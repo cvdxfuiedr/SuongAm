@@ -1,0 +1,26 @@
+{
+  "name": "SuongAm",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" },
+      "DoHoa": {
+        "$className": "Folder",
+        "HoPhapGo": { "$path": { "optional": "art/HoPhapGo.rbxm" } },
+        "VuKhi": { "$path": { "optional": "art/VuKhi.rbxm" } },
+        "HieuUng": { "$path": { "optional": "art/HieuUng.rbxm" } },
+        "AnhSang": { "$path": { "optional": "art/AnhSang.rbxm" } }
+      }
+    },
+    "ServerScriptService": { "Server": { "$path": "src/server" } },
+    "StarterPlayer": {
+      "$properties": { "CharacterWalkSpeed": 18 },
+      "StarterPlayerScripts": { "Client": { "$path": "src/client" } },
+      "StarterCharacterScripts": { "Health": { "$path": "src/character/Health.server.luau" } }
+    },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false },
+      "SanDau": { "$path": { "optional": "art/SanDau.rbxm" } }
+    }
+  }
+}

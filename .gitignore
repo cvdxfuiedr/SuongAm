@@ -1,0 +1,6 @@
+*.rbxlx
+*.rbxl
+*.lock
+autotest*.project.json
+tmp/
+graphify-out/
