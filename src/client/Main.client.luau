@@ -20,6 +20,7 @@ local MobView = require(script.Parent.MobView)
 local LootView = require(script.Parent.LootView)
 local BagUi = require(script.Parent.BagUi)
 local MateView = require(script.Parent.MateView)
+local SanhView = require(script.Parent.SanhView)
 local Controls = require(script.Parent.Controls)
 
 L.WEAPONS = require(Shared.Weapons)
@@ -304,7 +305,7 @@ RunView.start(ctx)
 MateView.start(ctx)
 local roaming = ReplicatedStorage:WaitForChild("Mang"):GetAttribute("ChaySuong") == true
 if roaming then
-	for _, v in { FogView, MobView, LootView, BagUi } do
+	for _, v in { FogView, MobView, LootView, BagUi, SanhView } do
 		v.start(ctx)
 	end
 end
@@ -598,6 +599,7 @@ local function step(dt: number)
 		FogView.step(now, dt)
 		MobView.step(now, dt)
 		LootView.step(now, dt)
+		SanhView.step(now, dt)
 	end
 	RunView.step()
 	MateView.step(now, dt)
@@ -637,7 +639,7 @@ if ReplicatedStorage:WaitForChild("Mang"):GetAttribute("AutoTest") then
 			onDown(name, true)
 		end, release = onUp, Net = Net, Boss = Boss, Hud = Hud, Controls = Controls, View = View, Fx = Fx,
 		f = function() return f end,
-		RunView = RunView, FogView = FogView, MobView = MobView, LootView = LootView, BagUi = BagUi, MateView = MateView, roaming = roaming,
+		RunView = RunView, FogView = FogView, MobView = MobView, LootView = LootView, BagUi = BagUi, MateView = MateView, SanhView = SanhView, roaming = roaming,
 		mob = function() return mobId end,
 		lock = function(v) locked = v end,
 	})

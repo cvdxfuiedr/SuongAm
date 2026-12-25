@@ -18,6 +18,10 @@ A.MOC = {
 	"Trai1", "Trai2", "Trai3", "Trai4", "Trai5", "Trai6", "Trai7", "Trai8",
 }
 
+-- art/DoVatMoi.rbxm: luật như DoVat. art/Sanh.rbxm: Model Sanh gồm Moc + Hinh như BanDo
+A.DO_VAT_MOI = { "XeHang" }
+A.SANH = { "TamSanh", "DiemVao", "CongTran", "LoKinh", "NguoiRom", "BiaDa" }
+
 -- art/KeGacChuong.rbxm: mỗi bộ phận là 1 Model, trong đó có khối "Khop" (điểm xoay)
 A.KHOP = "Khop"
 A.BO_PHAN = { "Than", "Dau", "TayTrai", "TayPhai", "ChanTrai", "ChanPhai", "Chuy" }

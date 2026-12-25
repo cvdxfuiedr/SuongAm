@@ -42,6 +42,26 @@
           "$path": {
             "optional": "art/DoVat.rbxm"
           }
+        },
+        "CoThuTro": {
+          "$path": {
+            "optional": "art/CoThuTro.rbxm"
+          }
+        },
+        "NuHoangGuong": {
+          "$path": {
+            "optional": "art/NuHoangGuong.rbxm"
+          }
+        },
+        "HieuUngMoi": {
+          "$path": {
+            "optional": "art/HieuUngMoi.rbxm"
+          }
+        },
+        "DoVatMoi": {
+          "$path": {
+            "optional": "art/DoVatMoi.rbxm"
+          }
         }
       }
     },
@@ -78,6 +98,11 @@
       "BanDo": {
         "$path": {
           "optional": "art/BanDo.rbxm"
+        }
+      },
+      "Sanh": {
+        "$path": {
+          "optional": "art/Sanh.rbxm"
         }
       }
     }
