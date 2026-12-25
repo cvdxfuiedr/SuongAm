@@ -19,7 +19,7 @@ end
 
 -- báo rõ khi file đồ họa thiếu tên (game vẫn chạy, chỗ thiếu thì dùng khối xám hoặc bỏ qua)
 local art = ReplicatedStorage.DoHoa
-for file, names in { SanDau = ArtNames.SAN, HoPhapGo = ArtNames.BO_PHAN, VuKhi = ArtNames.VU_KHI, HieuUng = ArtNames.HIEU_UNG } do
+for file, names in { SanDau = ArtNames.SAN, KeGacChuong = ArtNames.BO_PHAN, VuKhi = ArtNames.VU_KHI, HieuUng = ArtNames.HIEU_UNG } do
 	local folder = file == "SanDau" and workspace:FindFirstChild("SanDau") or art:FindFirstChild(file)
 	local miss = ArtNames.missing(folder, names)
 	if #miss > 0 then

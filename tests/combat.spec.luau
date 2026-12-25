@@ -74,6 +74,33 @@ end
 check("chết khi hết máu", (function() local f = L.new(0); f.hp = 50; return (L.takeHit(f, 90, 1, false)) == "dead" and f.dead end)())
 check("giờ gửi lên bị kẹp", L.clampTime(5, 10) == 10 - C.MAX_REWIND and L.clampTime(11, 10) == 10 and L.clampTime("x", 10) == 10 and L.clampTime(0 / 0, 10) == 10)
 
+-- đòn chấm theo đúng lúc chạm người, kể cả khi server khựng
+do
+	local ring = { name = "DamChan", t = 10, x = 0, z = 0, yaw = 0 }
+	local r, t = BL.testStrike(ring, 10.9, 0, 8, false)
+	check("sóng đất: xét trễ vẫn tính đúng lúc sóng tới", r == "hit" and near(t, 10 + 8 / B.ATTACKS.DamChan.speed))
+	-- bấm né 0,2 giây trước khi sóng tới, chạy lùi 14 stud trong 0,45 giây
+	local function roll(useFrom)
+		local start = 10 + 8 / B.ATTACKS.DamChan.speed - 0.2
+		local prev
+		for i = 0, 200 do
+			local now = 10 + i / 60
+			local run = math.clamp((now - start) / 0.45, 0, 1) * C.DODGE.distance
+			local on = now >= start and now <= start + C.DODGE.iframe
+			local a, hitT = BL.testStrike(ring, now, 0, 8 + run, false, prev, useFrom and on and 0 or nil, useFrom and on and 8 or nil)
+			prev = now
+			if a == "hit" then return hitT >= start and hitT <= start + C.DODGE.iframe end
+			if a == "miss" then return true end
+		end
+		return false
+	end
+	check("né lùi khỏi sóng đất: thoát", roll(true) and not roll(false))
+	local fx, fz = BL.forward(0)
+	local lane = { name = "LaoVai", t = 10, x = 0, z = 0, yaw = 0 }
+	local a = BL.testStrike(lane, 10.4, fx * 12, fz * 12, false)
+	local b, bt = BL.testStrike(lane, 10.4, fx * 12, fz * 12, false, 10.05)
+	check("đòn lao: server khựng không bị nhảy cóc qua người", a ~= "hit" and b == "hit" and near(bt, 10 + 8 / B.ATTACKS.LaoVai.speed), a .. " " .. b .. " " .. bt)
+end
 check("khoảng chờ độ trễ nằm trong giới hạn", L.grace(0) == C.MIN_GRACE and L.grace(1) == C.MAX_REWIND and near(L.grace(0.07), 0.13))
 
 -- hình học đòn boss (boss ở gốc, nhìn -Z)

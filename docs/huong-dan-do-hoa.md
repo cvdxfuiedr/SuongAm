@@ -4,13 +4,17 @@ Mọi hình nằm trong thư mục `art/`. Code chỉ tìm theo **tên**, nên c
 
 | File | Là gì | Trong Studio nằm ở |
 |---|---|---|
-| `art/SanDau.rbxm` | Sân đình | `Workspace > SanDau` |
-| `art/HoPhapGo.rbxm` | Boss Hộ Pháp Gỗ | `ReplicatedStorage > DoHoa > HoPhapGo` |
+| `art/SanDau.rbxm` | Sân nhà thờ đổ | `Workspace > SanDau` |
+| `art/KeGacChuong.rbxm` | Boss Kẻ Gác Chuông | `ReplicatedStorage > DoHoa > KeGacChuong` |
 | `art/VuKhi.rbxm` | Vũ khí | `ReplicatedStorage > DoHoa > VuKhi` |
 | `art/HieuUng.rbxm` | Hạt, tiếng động, vạch báo đòn | `ReplicatedStorage > DoHoa > HieuUng` |
 | `art/AnhSang.rbxm` | Ánh sáng, sương, màu | `ReplicatedStorage > DoHoa > AnhSang` |
+| `src/shared/Lang.luau` | Chữ trong game (Việt + Anh) | Sửa bằng Notepad, chỉ đổi chữ trong ngoặc kép |
 | `src/shared/Theme.luau` | Màu giao diện | Sửa bằng Notepad, chỉ đổi số |
 | `src/shared/Poses.luau` | Góc động tác | Sửa bằng Notepad, chỉ đổi số |
+
+## Phong cách
+Trung cổ u tối: nhà thờ đổ nát, giáp sắt gỉ, đồng xỉn, đá lạnh, sương mù, lửa than là màu ấm duy nhất. Tự vẽ, đừng chép hình từ game khác.
 
 ## Cách sửa
 1. Chạy `tools/build.ps1`, mở `SuongAm.rbxlx` bằng Roblox Studio.
@@ -29,13 +33,13 @@ Hai người đừng sửa cùng một file `.rbxm` một lúc: file này không
 - `DiemBoss`, `DiemNguoi`: chỗ boss và người chơi xuất hiện.
 - Các khối `RaoVoHinh` chặn người chơi nhảy ra ngoài. Dời được, đừng xóa.
 
-**HoPhapGo**: 7 Model `Than`, `Dau`, `TayTrai`, `TayPhai`, `ChanTrai`, `ChanPhai`, `Chuy`.
+**KeGacChuong**: 7 Model `Than`, `Dau`, `TayTrai`, `TayPhai`, `ChanTrai`, `ChanPhai`, `Chuy`.
 - Mỗi Model có khối tàng hình `Khop`: đó là **điểm xoay** (vai, cổ, hông, chỗ nắm chùy).
 - Bên trong thêm bớt khối, thay bằng mesh gì cũng được. Không cần hàn, không cần Motor6D, code tự ráp.
 - Chân chạm đất ở độ cao 0, mặt nhìn về phía **-Z**, cao khoảng 12 stud.
 - Đòn đánh tính theo tầm cố định (chùy với tới khoảng 13 stud). Muốn đổi cỡ boss nhiều thì báo để chỉnh số.
 
-**VuKhi**: `ConGo`, bên trong có khối `Cam` là chỗ tay nắm, thân vũ khí hướng lên trên.
+**VuKhi**: `ChuyDai`, bên trong có khối `Cam` là chỗ tay nắm, thân vũ khí hướng lên trên.
 
 **HieuUng**: `TrungDon`, `DoThuong`, `DoChuan`, `BaoDon`, `SongDat`, `NeBui`, `HoiMau`, `Choang`, `KetLieu`, `BossChet`, `VongSong`, `VachLao`.
 - Mỗi cái là 1 khối, bên trong để `ParticleEmitter` và `Sound` tùy ý.

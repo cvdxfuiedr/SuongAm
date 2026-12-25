@@ -31,14 +31,14 @@ def add(p, m):
 def clear():
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 def shot(file, eye, look, w, h, ortho=None):
-    cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); bpy.context.collection.objects.link(cam); s = bpy.context.scene; s.camera = cam; cam.data.clip_end = 2000
+    cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); bpy.context.collection.objects.link(cam); s = bpy.context.scene; s.view_settings.view_transform = 'Standard'; s.camera = cam; cam.data.clip_end = 2000
     e, l = Y2Z @ Vector(eye), Y2Z @ Vector(look); cam.location = e; cam.rotation_euler = (l - e).to_track_quat('-Z', 'Y').to_euler()
     if ortho: cam.data.type = 'ORTHO'; cam.data.ortho_scale = ortho
     else: cam.data.lens = 24
     s.render.engine = 'BLENDER_WORKBENCH'; s.display.shading.light = 'STUDIO'; s.display.shading.color_type = 'OBJECT'; s.display.shading.show_shadows = True; s.display.shading.show_cavity = True
     s.render.resolution_x, s.render.resolution_y, s.render.filepath = w, h, os.path.join(out, file); bpy.ops.render.render(write_still=True)
 PARENT = dict(Dau='Than', TayTrai='Than', TayPhai='Than', Chuy='TayPhai'); ORDER = ['Than', 'Dau', 'TayTrai', 'TayPhai', 'ChanTrai', 'ChanPhai', 'Chuy']
-bm = find(root, 'HoPhapGo'); G = {n: parts(find(bm, n)) for n in ORDER}; PIV = {n: Matrix.Translation(next(p for p in G[n] if p['n'] == 'Khop')['m'].to_translation()) for n in ORDER}
+bm = find(root, 'KeGacChuong'); G = {n: parts(find(bm, n)) for n in ORDER}; PIV = {n: Matrix.Translation(next(p for p in G[n] if p['n'] == 'Khop')['m'].to_translation()) for n in ORDER}
 def boss(pose, base):
     W = {}; base = base @ Matrix.Translation((0, pose.get('cao', 0), 0))
     for n in ORDER:

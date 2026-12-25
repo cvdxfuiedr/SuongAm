@@ -91,7 +91,7 @@ end
 local function bossEvents(list)
 	for _, e in list do
 		if e.type == "strike" then
-			table.insert(strikes, { s = e, done = {} })
+			table.insert(strikes, { s = e, done = {}, prev = {} })
 		elseif e.type == "bossDead" then
 			table.clear(strikes)
 			setState("won")
@@ -127,6 +127,9 @@ function Fight.act(p: Player, kind: string, t: number)
 	if not act then
 		sync(p, d, { rejected = kind, why = why })
 		return
+	end
+	if kind == "dodge" then
+		d.dodgeX, d.dodgeZ = d.root.Position.X - origin.X, d.root.Position.Z - origin.Z
 	end
 	if kind == "finish" then
 		boss.finished = true
@@ -164,6 +167,7 @@ local function onAction(p: Player, name: any, a: any, t: any)
 	local now = clock()
 	d.tokens = math.min(C.ACTIONS_PER_SEC, d.tokens + (now - d.tokenAt) * C.ACTIONS_PER_SEC)
 	d.tokenAt = now
+	d.lateRaw = type(t) == "number" and now - t or 0 -- bấm xong bao lâu thì tới server
 	if d.tokens < 1 then
 		return
 	end
@@ -191,14 +195,18 @@ local function resolveStrikes(now: number)
 				local evalT = now - L.grace(p:GetNetworkPing() + d.lag)
 				local pos = d.root.Position
 				local air = pos.Y - origin.Y > d.restY + 1.2
-				local r = BL.testStrike(s, evalT, pos.X - origin.X, pos.Z - origin.Z, air)
+				local rolling = d.dodgeX and evalT >= d.f.dodgeAt and evalT <= d.f.dodgeAt + C.DODGE.iframe
+				local r, t = BL.testStrike(s, evalT, pos.X - origin.X, pos.Z - origin.Z, air, rec.prev[p], rolling and d.dodgeX or nil, rolling and d.dodgeZ or nil)
+				rec.prev[p] = evalT
+				if rolling then
+					t = math.max(t, d.f.dodgeAt)
+				end
 				if r == "wait" then
 					waiting = true
 				else
 					rec.done[p] = true
 					if r == "hit" then
 						local cfg = B.ATTACKS[s.name]
-						local t = cfg.shape == "cone" and s.t or evalT
 						local res, dealt = L.takeHit(d.f, cfg.damage, t, facingBoss(d, s.x, s.z, 0.1))
 						if res == "parry" then
 							bossEvents(BL.hurt(boss, 0, C.PARRY_POISE, now))
@@ -211,7 +219,7 @@ local function resolveStrikes(now: number)
 						end
 						sync(p, d, { result = res, dealt = dealt })
 						toAll("hurt", { userId = p.UserId, result = res, dealt = dealt })
-						Fight.lastResult = { player = p, result = res, attack = s.name, dealt = dealt }
+						Fight.lastResult = { player = p, result = res, attack = s.name, dealt = dealt, lateRaw = d.lateRaw, facing = facingBoss(d, s.x, s.z, 0.1), guardAgo = t - d.f.guardAt, waited = now - t, hitch = evalT - t }
 					end
 				end
 			end

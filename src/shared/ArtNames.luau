@@ -3,10 +3,10 @@
 local A = {}
 
 A.SAN = { "TamSan", "DiemBoss", "DiemNguoi" } -- art/SanDau.rbxm
-A.VU_KHI = { "ConGo" } -- art/VuKhi.rbxm, mỗi món có khối "Cam" (chỗ tay cầm)
+A.VU_KHI = { "ChuyDai" } -- art/VuKhi.rbxm, mỗi món có khối "Cam" (chỗ tay cầm)
 A.CAM = "Cam"
 
--- art/HoPhapGo.rbxm: mỗi bộ phận là 1 Model, trong đó có khối "Khop" (điểm xoay)
+-- art/KeGacChuong.rbxm: mỗi bộ phận là 1 Model, trong đó có khối "Khop" (điểm xoay)
 A.KHOP = "Khop"
 A.BO_PHAN = { "Than", "Dau", "TayTrai", "TayPhai", "ChanTrai", "ChanPhai", "Chuy" }
 A.CHA = { Dau = "Than", TayTrai = "Than", TayPhai = "Than", Chuy = "TayPhai" } -- còn lại gắn vào gốc

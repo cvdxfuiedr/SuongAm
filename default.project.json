@@ -6,7 +6,7 @@
       "Shared": { "$path": "src/shared" },
       "DoHoa": {
         "$className": "Folder",
-        "HoPhapGo": { "$path": { "optional": "art/HoPhapGo.rbxm" } },
+        "KeGacChuong": { "$path": { "optional": "art/KeGacChuong.rbxm" } },
         "VuKhi": { "$path": { "optional": "art/VuKhi.rbxm" } },
         "HieuUng": { "$path": { "optional": "art/HieuUng.rbxm" } },
         "AnhSang": { "$path": { "optional": "art/AnhSang.rbxm" } }

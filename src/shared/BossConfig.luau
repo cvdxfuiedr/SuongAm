@@ -1,7 +1,6 @@
--- Hộ Pháp Gỗ: mọi số. Thời gian tính bằng giây, khoảng cách bằng stud.
+-- Kẻ Gác Chuông: mọi số. Tên hiện trong game nằm ở Lang.luau. Thời gian tính bằng giây, khoảng cách bằng stud.
 local B = {}
 
-B.NAME = "HỘ PHÁP GỖ"
 B.HP = 2400
 B.HP_MULT = { 1, 1.8, 2.5 } -- theo số người đánh
 B.POISE = 100

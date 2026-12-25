@@ -17,6 +17,31 @@ function T.start(c)
 		c.release(name)
 		return true
 	end
+	-- báo khi nhân vật trôi: đang không né, không bấm đi mà vẫn chạy nhanh, hoặc lực đẩy bật quá lâu
+	local slideAt, pushAt, said = nil, nil, 0
+	local slides = 0
+	RunService.Heartbeat:Connect(function()
+		local ch = game:GetService("Players").LocalPlayer.Character
+		local hum, r = ch and ch:FindFirstChildOfClass("Humanoid"), ch and ch:FindFirstChild("HumanoidRootPart")
+		if not hum or not r then
+			return
+		end
+		local lv = r:FindFirstChild("DayNguoi")
+		local v = r.AssemblyLinearVelocity
+		local fast, pushing, now = Vector2.new(v.X, v.Z).Magnitude, lv ~= nil and lv.Enabled, os.clock()
+		pushAt = pushing and (pushAt or now) or nil
+		slideAt = (not pushing and fast > 5 and hum.MoveDirection.Magnitude < 0.05) and (slideAt or now) or nil
+		local bad = pushAt and now - pushAt > 0.8 and "ĐẨY QUÁ LÂU" or slideAt and now - slideAt > 0.25 and "TRÔI" or nil
+		if bad and now - said > 0.5 then
+			said = now
+			slides += 1
+			local f = c.f()
+			print(("[AUTOTEST] %s tốc độ %.0f hướng (%.0f, %.0f, %.0f) y %.1f | %s | sàn %s | act %s đỡ %s choáng %s | WalkSpeed %.0f | up %.2f"):format(bad, fast, v.X, v.Y, v.Z, r.Position.Y, hum:GetState().Name, hum.FloorMaterial.Name, f.act and f.act.kind or "-", tostring(f.guard), tostring(c.Net.now() < f.stunUntil), hum.WalkSpeed, r.CFrame.UpVector.Y))
+		end
+	end)
+	function cmd.slideCount()
+		return slides
+	end
 	function cmd.status()
 		local f = c.f()
 		return { hp = f.hp, stamina = f.stamina, flasks = f.flasks, boss = c.Boss.state, bossHp = c.Boss.hp, built = c.Boss.built, fps = fps, frames = n }
@@ -67,8 +92,14 @@ function T.start(c)
 		b:Destroy()
 		return got, ok and "" or tostring(err), c.Controls.mouse ~= nil
 	end
-	function cmd.phone(w, h)
+	function cmd.lang()
+		return require(ReplicatedStorage.Shared.Lang).code
+	end
+	function cmd.phone(w, h, code)
 		local H = c.Hud
+		local Lang = require(ReplicatedStorage.Shared.Lang)
+		local wasLang = Lang.code
+		H.setLang(code)
 		local was = H.touch
 		H.touch = true
 		H.root.Size = UDim2.fromOffset(w, h)
@@ -76,6 +107,16 @@ function T.start(c)
 		H.layout(w, h)
 		task.wait(0.1)
 		local bad = {}
+		-- mọi câu thông báo giữa màn
+		for key in Lang.TEXT do
+			if key:sub(1, 2) == "B_" then
+				H.banner(Lang.get(key), 0.3)
+				task.wait(0.05)
+				if not H.bannerLabel.TextFits then
+					table.insert(bad, "thông báo tràn: " .. key)
+				end
+			end
+		end
 		for _, d in H.root:GetDescendants() do
 			if d:IsA("GuiObject") and d.Visible then
 				if d:IsA("TextButton") and math.min(d.AbsoluteSize.X, d.AbsoluteSize.Y) < 43.5 then
@@ -91,6 +132,7 @@ function T.start(c)
 			end
 		end
 		H.touch = was
+		H.setLang(wasLang)
 		H.root.Size = UDim2.fromScale(1, 1)
 		task.wait(0.1)
 		H.layout(H.root.AbsoluteSize.X, H.root.AbsoluteSize.Y)

@@ -1,13 +1,15 @@
 # SƯƠNG ÂM (tên tạm): bản thiết kế
 
-Bản nháp 1, ngày 2026-12-25. Trạng thái: **đã duyệt 2026-12-25**, bước 1 đã code, chờ đánh thử.
+Bản nháp 1, ngày 2026-12-25. Trạng thái: **đã duyệt 2026-12-25**, bước 1 đã code, chờ đánh thử. Cùng ngày đổi bối cảnh từ dân gian Việt sang **trung cổ u tối** theo ý chủ dự án; tên trong bản này là tên tạm.
 
 Game Roblox gốc của mình, thể loại co-op chạy bo đánh boss theo ván. Tên, nhân vật, bộ chiêu, boss, map, hình, nhạc và số liệu đều tự thiết kế. File [co-che-nightreign.md](D:/claucode%20pro/co-che-nightreign.md) chỉ dùng để tham khảo thể loại.
 
 ## 1. Tóm tắt
 
-- **Một câu:** 3 người lao vào thung lũng ma, vừa farm vừa chạy sương, qua 2 đêm boss rồi hạ trùm cuối.
-- **Bối cảnh:** truyện dân gian Việt. Chưa làm cốt truyện, chỉ cần không khí: đình làng, đèn lồng, sương đen.
+- **Một câu:** 3 người lao vào vùng đất chìm trong sương, vừa farm vừa chạy sương, qua 2 đêm boss rồi hạ trùm cuối.
+- **Bối cảnh:** trung cổ u tối, một vương quốc đã tàn, tháp chuông câm, nhà thờ đổ, sương nuốt dần mọi thứ. Chưa làm cốt truyện, chỉ cần không khí.
+- **Dấu ấn riêng:** tiếng chuông. Chuông báo sương sắp thu, chuông là chỗ lên cấp, boss đầu cầm búa chuông.
+- **Ngôn ngữ:** chữ trong game tự đổi Việt / Anh theo máy người chơi.
 - **Người chơi:** 1-3 người mỗi trận, chơi được trên điện thoại và PC.
 - **Độ dài:** khoảng 33 phút nếu đi hết trận.
 - **Vui ở đâu:** né đúng lúc, tranh thủ từng phút trước khi sương tới, mỗi ván ra một bộ đồ khác.
@@ -61,7 +63,7 @@ Số khởi đầu, sẽ chỉnh sau khi đánh thử.
 
 **Khóa mục tiêu:** 1 nút bật/tắt, vuốt để đổi. Trên điện thoại tự khóa con gần nhất khi bắt đầu đánh, tắt được trong cài đặt.
 
-**Không có:** máu me, thân thể đứt lìa. Địch tan thành khói và tàn giấy.
+**Không có:** máu me, thân thể đứt lìa. Địch tan thành tro và tàn lửa.
 
 ## 5. Gục và cứu
 
@@ -75,18 +77,18 @@ Số khởi đầu, sẽ chỉnh sau khi đánh thử.
 | 3 trở lên | 220 | 22 |
 
 - Đòn nhẹ cứu 10 điểm, đòn nặng 22. Ngừng đánh 4 giây thì điểm tụt dần.
-- Chạm bàn thờ thì xóa số lần gục.
+- Rung Trụ Chuông thì xóa số lần gục.
 - Chết hẳn: tụt 1 cấp, rơi hết Đốm Sáng tại chỗ. Quay lại nhặt được 1 lần.
 - Chơi đơn: mỗi đêm tự dậy 1 lần.
 
 ## 6. Lên cấp và trang bị
 
-- **Đốm Sáng** rơi từ quái, chia cho cả đội. Lên cấp ở bàn thờ, tối đa cấp 15.
+- **Đốm Sáng** rơi từ quái, chia cho cả đội. Lên cấp ở Trụ Chuông, tối đa cấp 15.
 - Giá từ cấp n lên n+1: `100 + 60 × n`. Tổng lên cấp 15 là 7.700.
 - Mục tiêu nhịp: hết ngày 1 khoảng cấp 7 (cộng dồn 1.860), hết ngày 2 khoảng cấp 12 (5.060).
 - Mỗi cấp tăng khoảng 7% máu và 6% sát thương.
 - Mang **4 vũ khí** (ít hơn thể loại này thường có, để vừa màn điện thoại), 2 bùa, 3 đồ dùng.
-- Vũ khí có 4 bậc: Mộc, Đồng, Sơn Son, Thếp Vàng. Mở theo cấp 1 / 3 / 6 / 10.
+- Vũ khí có 4 bậc: Sắt Gỉ, Thép, Bạc, Hắc Kim. Mở theo cấp 1 / 3 / 6 / 10.
 - Mỗi vũ khí có 1 hiệu ứng phụ ngẫu nhiên, mang theo là có tác dụng.
 - Hạ boss ngoài map: mỗi người chọn 1 trong 3 phần thưởng.
 
@@ -98,67 +100,67 @@ Mỗi người có 1 nội tại, 1 kỹ năng, 1 chiêu cuối. Chiêu cuối n
 
 | Nhân vật | Vai trò | Nội tại | Kỹ năng | Chiêu cuối |
 |---|---|---|---|---|
-| **Đô Vật** | Chắn đòn | Đứng gần 2 địch trở lên thì khó bị ngắt đòn | *Quật*: ôm quật quái nhỏ, với boss thì trừ nhiều điểm trụ (12s) | *Dậm Đình*: dậm đất, dựng vòng cọc gỗ che cả đội 8s |
-| **Cung Thủ** | Bắn xa | Bắn trúng từ xa 3 lần liền thì mũi thứ 4 xuyên | *Dây Bẫy*: căng dây giữa 2 mũi tên, địch chạy qua bị vấp (14s) | *Mưa Tên*: phủ tên một vùng 5s, đứng trong đó đồng đội đánh nhanh hơn |
-| **Thầy Pháp** | Khống chế | Mỗi lá bùa đang dán giúp hồi thể lực nhanh hơn | *Dán Bùa*: đặt bùa Lửa, Gió hoặc Trói, tối đa 3 lá | *Lập Đàn*: kích nổ mọi lá bùa cùng lúc, bùa mọc lại ngay |
-| **Đào Hát** | Cơ động | Né sát đòn thì đòn kế mạnh hơn 40% | *Đổi Mặt Nạ*: mặt đỏ đánh mạnh, mặt trắng né rẻ (đổi mỗi 6s) | *Vở Cuối*: 3 bóng múa quanh địch, dụ đòn 6s |
+| **Tiên Phong** | Chắn đòn | Đứng gần 2 địch trở lên thì khó bị ngắt đòn | *Quật*: ôm quật quái nhỏ, với boss thì trừ nhiều điểm trụ (12s) | *Vòng Khiên*: cắm khiên sắt quanh mình che cả đội 8s |
+| **Thợ Săn** | Bắn xa | Bắn trúng từ xa 3 lần liền thì mũi thứ 4 xuyên | *Dây Bẫy*: căng dây giữa 2 mũi tên, địch chạy qua bị vấp (14s) | *Mưa Tên*: phủ tên một vùng 5s, đứng trong đó đồng đội đánh nhanh hơn |
+| **Thợ Khắc Ấn** | Khống chế | Mỗi ấn đang đặt giúp hồi thể lực nhanh hơn | *Đặt Ấn*: khắc ấn Lửa, Gió hoặc Trói xuống đất, tối đa 3 ấn | *Kích Ấn*: nổ mọi ấn cùng lúc, ấn mọc lại ngay |
+| **Kịch Sĩ** | Cơ động | Né sát đòn thì đòn kế mạnh hơn 40% | *Đổi Mặt Nạ*: mặt đỏ đánh mạnh, mặt trắng né rẻ (đổi mỗi 6s) | *Vở Cuối*: 3 bóng múa quanh địch, dụ đòn 6s |
 
-**Đợt sau (4 người):** Thợ Rèn (nung nóng vũ khí đồng đội), Thầy Lang (ném thuốc), Lái Đò (mái chèo tạo sóng đẩy), Múa Lân (húc và nhảy cọc).
+**Đợt sau (4 người):** Thợ Rèn (nung nóng vũ khí đồng đội), Thầy Thuốc (ném lọ thuốc), Người Đưa Đò (mái chèo tạo sóng đẩy), Dũng Sĩ Đầu Bò (húc và nhảy bổ).
 
 ## 8. Map: Lũng Sương
 
-Một thung lũng khoảng 1.200 × 1.200 stud, chia 5 vùng: ruộng bậc thang, rừng tre, làng bỏ hoang, đầm sen, sườn núi đá.
+Một thung lũng khoảng 1.200 × 1.200 stud, chia 5 vùng: đồng lúa hoang, rừng thông chết, làng bỏ hoang, đầm lầy, vách đá.
 
 | Địa điểm | Số lượng | Phần thưởng |
 |---|---|---|
-| Bàn thờ | 8 | Lên cấp, hồi bình, xóa phạt gục |
-| Chùa nhỏ | 3 | Thêm 1 bình máu (tối đa 6) |
-| Trại cướp giấy | 6 | Đốm Sáng, vũ khí |
+| Trụ Chuông | 8 | Lên cấp, hồi bình, xóa phạt gục |
+| Nhà nguyện | 3 | Thêm 1 bình máu (tối đa 6) |
+| Trại lính đào ngũ | 6 | Đốm Sáng, vũ khí |
 | Lò rèn | 2 | Đá mài để nâng bậc |
-| Miếu bùa | 2 | Câu đố ngắn, được sức mạnh |
-| Chợ âm phủ | 1-2 | Mua bùa, đá mài, chìa khóa |
-| Giếng cổ | 3 | Cần chìa, đánh boss nhỏ |
-| Đình lớn | 1 | Giữa map, khó nhất, đồ xịn nhất |
+| Tháp ấn cổ | 2 | Câu đố ngắn, được sức mạnh |
+| Xe hàng lái buôn | 1-2 | Mua bùa, đá mài, chìa khóa |
+| Hầm mộ | 3 | Cần chìa, đánh boss nhỏ |
+| Đại thánh đường | 1 | Giữa map, khó nhất, đồ xịn nhất |
 
 - Địa hình cố định, loại địa điểm ở mỗi ô xáo lại theo từng trận (dùng mã seed để tái hiện khi sửa lỗi).
-- Di chuyển: bật tường, cột gió hất lên cao, dây đu giữa các cây tre. Rơi không mất máu.
+- Di chuyển: bật tường, cột gió hất lên cao, dây xích đu giữa các tháp. Rơi không mất máu.
 
-**Sự kiện ngẫu nhiên (tối đa 1 lần mỗi trận):** đám rước ma đi ngang map, mưa đèn trời rơi đồ, kẻ săn nhắm 1 người trong đội.
+**Sự kiện ngẫu nhiên (tối đa 1 lần mỗi trận):** đoàn xe tang ma đi ngang map, mưa tàn lửa rơi đồ, kẻ săn nhắm 1 người trong đội.
 
 ## 9. Boss
 
 | Boss | Xuất hiện | Ý tưởng đánh |
 |---|---|---|
-| **Hộ Pháp Gỗ** | Bản thử, đêm 1 | Tượng gỗ giữ đình, đòn chậm và rõ, dạy người chơi né và đỡ |
-| **Cặp Ngựa Giấy** | Đêm 1 | 2 con thay nhau lao, hạ 1 con thì con kia nổi điên |
-| **Mộc Tinh** | Đêm 2 | Cây cổ thụ, rễ chia sân thành từng ô |
-| **Ngư Tinh** | Trùm cuối | Sân ngập dần, phải đổi chỗ đứng |
-| **Hồ Tinh** | Trùm cuối | Phân thân, tìm con có bóng thật |
+| **Kẻ Gác Chuông** | Bản thử, đêm 1 | Hiệp sĩ giáp sắt, búa là quả chuông nứt, đòn chậm và rõ, dạy người chơi né và đỡ |
+| **Cặp Chó Xích** | Đêm 1 | 2 con nối nhau bằng sợi xích, hạ 1 con thì con kia nổi điên |
+| **Cổ Thụ Tro** | Đêm 2 | Cây cháy dở, rễ chia sân thành từng ô |
+| **Mẹ Đầm Lầy** | Trùm cuối | Sân ngập dần, phải đổi chỗ đứng |
+| **Nữ Hoàng Gương** | Trùm cuối | Phân thân, tìm con có bóng thật |
 
-Mộc Tinh, Ngư Tinh, Hồ Tinh lấy từ truyện dân gian, hình dáng tự vẽ.
+Tất cả là quái tự nghĩ ra, hình dáng tự vẽ.
 
-### Hộ Pháp Gỗ (boss bản thử)
+### Kẻ Gác Chuông (boss bản thử)
 
 2.400 máu, 100 điểm trụ. Mục tiêu: người mới thắng sau 3-6 lần thử, trận dài 2-3 phút.
 
 | Đòn | Báo trước | Sát thương | Cách xử lý |
 |---|---|---|---|
-| Bổ chùy | Giơ chùy 0,9s | 78 | Né ngang hoặc đỡ chuẩn |
+| Bổ búa | Giơ búa 0,9s | 78 | Né ngang hoặc đỡ chuẩn |
 | Quét vòng | Xoay hông 0,7s | 55 | Né xuyên vào trong |
 | Dậm chân | Nhấc chân 1,0s | 60, vòng lan ra | Nhảy hoặc né đúng nhịp |
 | Lao vai | Cúi người 1,1s | 95 | Né sang bên, boss hở 1,5s |
 
 Sát thương đã giảm so với nháp đầu: mô phỏng cho thấy né đúng 80% mà gần như không thắng nổi.
 
-Còn 50% máu: vỏ gỗ nứt, thêm đòn nối (quét rồi bổ), nhanh hơn 15%. Thời gian báo trước không bao giờ dưới 0,55 giây.
+Còn 50% máu: chuông nứt vang lên, thêm đòn nối (quét rồi bổ), nhanh hơn 15%. Thời gian báo trước không bao giờ dưới 0,55 giây.
 
 Máu boss theo số người: 1 người ×1, 2 người ×1,8, 3 người ×2,5.
 
 ## 10. Ngoài trận
 
-- **Sảnh:** sân đình ban đêm, có chỗ chọn nhân vật, sân tập, bảng chọn trùm, chỗ ghép đội.
-- **Khuyên Ngọc:** thưởng cuối trận, 4 màu, mỗi viên 1-3 hiệu ứng. Mỗi nhân vật đeo 3 viên theo màu ô.
-- **Tiền xu cổ:** mua dây đeo ngọc và trang phục.
+- **Sảnh:** sân tu viện ban đêm, có chỗ chọn nhân vật, sân tập, bảng chọn trùm, chỗ ghép đội.
+- **Mảnh Kính Màu:** thưởng cuối trận, 4 màu, mỗi viên 1-3 hiệu ứng. Mỗi nhân vật đeo 3 viên theo màu ô.
+- **Tiền xu cổ:** mua khung kính và trang phục.
 - **Độ khó thêm:** mở sau khi hạ một trùm lần đầu.
 - **Kiếm tiền:** chỉ bán trang phục, hiệu ứng, tư thế. Không bán sức mạnh, không bán lượt hồi sinh.
 
@@ -188,11 +190,11 @@ Máu boss theo số người: 1 người ×1, 2 người ×1,8, 3 người ×2,5
 
 | Bước | Nội dung | Qua được khi |
 |---|---|---|
-| **1. Đánh boss** | Đô Vật với đòn cơ bản, né, đỡ, Hộ Pháp Gỗ, hình khối thô | Mày đánh thấy sướng tay, chơi được trên điện thoại, ổn ở độ trễ 150 ms |
+| **1. Đánh boss** | Tiên Phong với đòn cơ bản, né, đỡ, Kẻ Gác Chuông, hình khối thô | Mày đánh thấy sướng tay, chơi được trên điện thoại, ổn ở độ trễ 150 ms |
 | **2. Chạy sương** | Map thô 600 stud, sương thu, 3 loại quái, nhặt đồ, lên cấp | Chạy bo thấy căng mà không ức chế |
 | **3. Co-op** | 3 người, gục và cứu, chỉnh máu theo số người | 3 người chơi hết 1 ngày không lỗi |
 | **4. Một trận đủ** | 2 đêm, trùm cuối, thưởng, sảnh | Đi hết trận trong 30-35 phút |
-| **5. Nội dung** | 4 nhân vật, 5 boss, Khuyên Ngọc | Mỗi nhân vật chơi khác hẳn nhau |
+| **5. Nội dung** | 4 nhân vật, 5 boss, Mảnh Kính Màu | Mỗi nhân vật chơi khác hẳn nhau |
 | **6. Đồ họa, âm thanh** | Blender, nhạc riêng, hiệu ứng | Duyệt ảnh từng khu |
 
 Bước 1 chưa làm kỹ năng và chiêu cuối. Nếu đánh chưa vui thì dừng lại sửa, không làm tiếp bước 2.
@@ -206,6 +208,6 @@ Bước 1 chưa làm kỹ năng và chiêu cuối. Nếu đánh chưa vui thì d
 
 ## 15. Cần chốt
 
-1. **Tên:** "Sương Âm" hay tên khác?
+1. **Tên:** "Sương Âm" vẫn là tên tạm. Cần thêm tên tiếng Anh khi mở công khai.
 2. **Độ dài ngày:** đang để 10 phút cho hợp Roblox, thay vì 15 phút.
 3. **Số vũ khí mang theo:** đang để 4 cho vừa màn điện thoại, thay vì 6.

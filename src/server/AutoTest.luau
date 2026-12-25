@@ -39,7 +39,7 @@ function A.run(Fight)
 		local function boss() local _, b = Fight.debug(); return b end
 		check("trận bắt đầu", state == "fight" and boss() ~= nil, state)
 		local art = ReplicatedStorage.DoHoa
-		for file, names in { SanDau = ArtNames.SAN, HoPhapGo = ArtNames.BO_PHAN, VuKhi = ArtNames.VU_KHI, HieuUng = ArtNames.HIEU_UNG } do
+		for file, names in { SanDau = ArtNames.SAN, KeGacChuong = ArtNames.BO_PHAN, VuKhi = ArtNames.VU_KHI, HieuUng = ArtNames.HIEU_UNG } do
 			local miss = ArtNames.missing(file == "SanDau" and workspace:FindFirstChild(file) or art:FindFirstChild(file), names)
 			check("đồ họa đủ tên: " .. file, #miss == 0, table.concat(miss, ","))
 		end
@@ -58,6 +58,7 @@ function A.run(Fight)
 		if only ~= "danh" then
 		-- từng đòn: đứng yên thì trúng, né thì thoát, đỡ chuẩn thì ăn
 		local DIST = 8
+		local trace = ""
 		local function round(attack, button, lead)
 			Fight.hold()
 			Fight.refill(p)
@@ -68,11 +69,44 @@ function A.run(Fight)
 				task.wait(0.35)
 			end
 			Fight.force(p, attack, DIST)
-			until_(function() return Fight.lastResult ~= nil end, 2.6)
+			local t0, last = os.clock(), nil
+			trace = ""
+			local con = game:GetService("RunService").Heartbeat:Connect(function()
+				local q, b = d.root.Position - workspace.SanDau.TamSan.Position, boss()
+				local now = ("người %.0f,%.0f boss %.0f,%.0f"):format(q.X, q.Z, b.x, b.z)
+				if now ~= last and #trace < 700 then
+					last = now
+					trace ..= (" [%.2f] %s"):format(os.clock() - t0, now)
+				end
+			end)
+			-- xong khi có kết quả, hoặc đòn đã bay qua mà không chạm ai
+			local flew = false
+			until_(function()
+				local _, _, list = Fight.debug()
+				flew = flew or #list > 0
+				return Fight.lastResult ~= nil or (flew and #list == 0)
+			end, 5)
+			con:Disconnect()
 			local r = Fight.lastResult
 			Fight.hold()
 			task.wait(0.5)
 			return r and r.result or "không chạm", late
+		end
+		if only:sub(1, 3) == "lap" then
+			-- lặp né rồi đỡ nhiều lần để đo độ ổn định
+			local slid = ask("slideCount")
+			for i = 1, 6 do
+				local n = round("DamChan", "Ne", 0.2)
+				local r, late = round("DamChan", "Do", 0.1)
+				print("[AUTOTEST] vết " .. i .. " " .. r .. " bấm lệch " .. tostring(late) .. trace)
+				local x = Fight.lastResult or {}
+				local s = ask("slideCount")
+				check("lặp né " .. i .. " không bị văng", s == slid, s)
+				slid = s
+				check("lặp né " .. i, n == "dodge" or n == "không chạm", n)
+				check("lặp đỡ chuẩn " .. i, r == "parry", ("né %s rồi %s | tới server sau %.3f | server chờ %.3f | server khựng %.3f | giơ đỡ trước %.3f"):format(n, r, x.lateRaw or -1, x.waited or -1, x.hitch or -1, x.guardAgo or -1))
+			end
+			return
 		end
 		for _, lag in only == "don0" and { 0 } or only == "don150" and { 0.15 } or { 0, 0.15 } do
 			ask("lag", lag)
@@ -127,15 +161,29 @@ function A.run(Fight)
 		local gone = (ask("where") - p0).Magnitude
 		check("né đi khoảng 14 stud", gone > 10 and gone < 18, gone)
 
+		-- lăn 4 lần vào tường: không ngã, không văng, vẫn ở sát tường
+		local s0 = ask("slideCount")
+		for _ = 1, 4 do
+			Fight.refill(p); Fight.hold()
+			local q = d.root.Position - workspace.SanDau.TamSan.Position
+			boss().x, boss().z = q.X, q.Z - 10
+			task.wait(0.4); ask("tap", "Ne"); task.wait(0.8)
+		end
+		local wall = d.root.Position - workspace.SanDau.TamSan.Position
+		check("lăn vào tường không bị văng", ask("slideCount") == s0 and wall.Z > 44 and math.abs(wall.Y - d.restY) < 1, ("z %.1f, văng %d lần"):format(wall.Z, ask("slideCount") - s0))
+
 		-- nút qua Input Action System
 		for _, name in { "Ne", "Do", "Binh" } do
 			local got, e, mouse = ask("binding", name)
 			check("Input Action System bắn nút " .. name, got, e .. " chuột IAS=" .. tostring(mouse))
 		end
+		print("[AUTOTEST] tiếng theo máy: " .. ask("lang"))
 		-- điện thoại
 		for _, z in { { 667, 375 }, { 740, 360 }, { 812, 375 }, { 844, 390 } } do
-			local bad = ask("phone", z[1], z[2] - 58)
-			check(("giao diện điện thoại %dx%d"):format(z[1], z[2]), bad == "", bad)
+			for _, code in { "vi", "en" } do
+				local bad = ask("phone", z[1], z[2] - 58, code)
+				check(("giao diện điện thoại %dx%d tiếng %s"):format(z[1], z[2], code), bad == "", bad)
+			end
 		end
 		-- pha 2, chết, thắng
 		Fight.refill(p); Fight.hold(); near()

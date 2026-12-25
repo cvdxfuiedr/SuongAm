@@ -7,6 +7,8 @@ local Theme = require(Shared.Theme)
 local Touch = require(Shared.TouchLayout)
 local C = require(Shared.CombatConfig)
 local B = require(Shared.BossConfig)
+local Lang = require(Shared.Lang)
+Lang.code = Lang.pick(game:GetService("LocalizationService").RobloxLocaleId, Players.LocalPlayer.LocaleId)
 local H = { buttons = {}, touch = UserInputService.TouchEnabled }
 local FONT = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.ExtraBold)
 
@@ -28,6 +30,13 @@ local function text(props, parent, class)
 	end
 	return t
 end
+-- chữ cố định: nhớ lại để đổi được thứ tiếng
+local labels = {}
+local function say(t, key: string)
+	labels[t] = key
+	t.Text = Lang.get(key)
+	return t
+end
 local function bar(parent, pos, size, color)
 	local f = new("Frame", { Position = pos, Size = size, BackgroundColor3 = rgb(Theme.NEN), BackgroundTransparency = 0.25, BorderSizePixel = 0 }, parent)
 	new("UICorner", { CornerRadius = UDim.new(0, 4) }, f)
@@ -47,11 +56,13 @@ local _, st = bar(root, UDim2.fromOffset(12, 32), UDim2.new(0.2, 0, 0, 10), Them
 local flask = text({ Position = UDim2.fromOffset(12, 46), Size = UDim2.new(0.24, 0, 0, 20), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15 }, root)
 
 local bossBox = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Size = UDim2.new(0.42, 0, 0, 44), BackgroundTransparency = 1 }, root)
-text({ Size = UDim2.new(1, 0, 0, 18), Text = B.NAME, TextSize = 15 }, bossBox)
+say(text({ Size = UDim2.new(1, 0, 0, 18), TextSize = 15 }, bossBox), "BOSS_NAME")
 local _, bhp = bar(bossBox, UDim2.fromOffset(0, 20), UDim2.new(1, 0, 0, 14), Theme.BOSS)
 local _, bpo = bar(bossBox, UDim2.new(0.15, 0, 0, 38), UDim2.new(0.7, 0, 0, 5), Theme.DIEM_TRU)
 
-local banner = text({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.34), Size = UDim2.new(0.6, 0, 0, 54), TextSize = 32, TextTransparency = 1, TextStrokeTransparency = 1 }, root)
+local banner = text({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.34), Size = UDim2.new(0.7, 0, 0, 54), TextScaled = true, TextTransparency = 1, TextStrokeTransparency = 1 }, root)
+new("UITextSizeConstraint", { MaxTextSize = 32, MinTextSize = 16 }, banner)
+H.bannerLabel = banner
 local bannerId = 0
 function H.banner(msg: string, secs: number, color)
 	bannerId += 1
@@ -77,12 +88,11 @@ function H.lock(pos: Vector3?)
 end
 
 -- nút cảm ứng (gắn với hành động trong Controls)
-local LABEL = { Danh = "ĐÁNH", Ne = "NÉ", Do = "ĐỠ", Khoa = "KHÓA", Binh = "BÌNH" }
-for name, label in LABEL do
-	local b = text({ Name = name, AnchorPoint = Vector2.new(0.5, 0.5), Text = label, BackgroundTransparency = 0.25, BackgroundColor3 = rgb(name == "Danh" and Theme.NUT_CHINH or Theme.NUT), AutoButtonColor = true, TextSize = 14, Visible = false }, root, "TextButton")
+for _, name in { "Danh", "Ne", "Do", "Khoa", "Binh" } do
+	local b = text({ Name = name, AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 0.25, BackgroundColor3 = rgb(name == "Danh" and Theme.NUT_CHINH or Theme.NUT), AutoButtonColor = true, TextSize = 14, Visible = false }, root, "TextButton")
 	new("UICorner", { CornerRadius = UDim.new(1, 0) }, b)
 	new("UIStroke", { Color = rgb(Theme.VIEN), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
-	H.buttons[name] = b
+	H.buttons[name] = say(b, "BTN_" .. name)
 end
 function H.layout(w: number, h: number)
 	for name, r in Touch.layout(w, h) do
@@ -98,8 +108,7 @@ relayout()
 
 -- gợi ý phím trên PC
 if not H.touch then
-	text({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.new(0.9, 0, 0, 20), TextSize = 14, TextTransparency = 0.2,
-		Text = "Chuột trái: đánh (giữ: đòn nặng)  ·  Shift: né  ·  F: đỡ  ·  R: bình máu  ·  Q: khóa mục tiêu  ·  Cách: nhảy" }, root)
+	say(text({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.new(0.9, 0, 0, 20), TextSize = 14, TextTransparency = 0.2 }, root), "KEYS")
 end
 
 -- bảng thử: trễ giả + chơi lại
@@ -112,20 +121,33 @@ function H.devPanel(onLag, onAgain)
 		return b
 	end
 	local steps, i = { 0, 80, 150, 250 }, 1
-	local lag, again = btn("Trễ giả: 0 ms"), btn("Đánh lại")
+	local lag, again = btn(Lang.get("DEV_LAG", 0)), say(btn(""), "DEV_AGAIN")
 	lag.Activated:Connect(function()
 		i = i % #steps + 1
-		lag.Text = ("Trễ giả: %d ms"):format(steps[i])
+		lag.Text = Lang.get("DEV_LAG", steps[i])
 		onLag(steps[i] / 1000)
 	end)
 	again.Activated:Connect(onAgain)
 	H.dev = box
+	H.lagText = function()
+		lag.Text = Lang.get("DEV_LAG", steps[i])
+	end
+end
+
+function H.setLang(code: string)
+	Lang.code = code
+	for t, key in labels do
+		t.Text = Lang.get(key)
+	end
+	if H.lagText then
+		H.lagText()
+	end
 end
 
 function H.update(f, boss)
 	hp.Size = UDim2.fromScale(math.clamp(f.hp / C.HP, 0, 1), 1)
 	st.Size = UDim2.fromScale(math.clamp(f.stamina / C.STAMINA, 0, 1), 1)
-	flask.Text = ("Bình máu: %d"):format(f.flasks)
+	flask.Text = Lang.get("FLASKS", f.flasks)
 	bhp.Size = UDim2.fromScale(math.clamp(boss.hp / boss.maxHp, 0, 1), 1)
 	bpo.Size = UDim2.fromScale(math.clamp(boss.poise / B.POISE, 0, 1), 1)
 	bossBox.Visible = boss.state ~= "none"

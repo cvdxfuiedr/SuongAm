@@ -7,6 +7,7 @@ local C = require(Shared.CombatConfig)
 local L = require(Shared.CombatLogic)
 local B = require(Shared.BossConfig)
 local Theme = require(Shared.Theme)
+local Lang = require(Shared.Lang)
 local Net = require(script.Parent.Net)
 local Fx = require(script.Parent.Fx)
 local Boss = require(script.Parent.BossView)
@@ -27,6 +28,19 @@ local function parts()
 	local r, h = c and c:FindFirstChild("HumanoidRootPart"), c and c:FindFirstChildOfClass("Humanoid")
 	return r, h
 end
+-- tắt trạng thái ngã: lăn mạnh vào tường mà bị ngã là văng đi, mất điều khiển
+local function steady(char: Model)
+	local hum = char:WaitForChild("Humanoid", 10)
+	if hum and hum:IsA("Humanoid") then
+		hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+		hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+	end
+end
+me.CharacterAdded:Connect(steady)
+if me.Character then
+	task.spawn(steady, me.Character)
+end
+
 -- lực đẩy khi né / nhích tới: dùng LinearVelocity để đi đúng quãng đường ở mọi mức khung hình
 local pusher: LinearVelocity? = nil
 local function push(root: BasePart, v: Vector3?)
@@ -37,7 +51,7 @@ local function push(root: BasePart, v: Vector3?)
 		lv.RelativeTo = Enum.ActuatorRelativeTo.World
 		lv.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
 		lv.PrimaryTangentAxis, lv.SecondaryTangentAxis = Vector3.xAxis, Vector3.zAxis
-		lv.MaxForce, lv.Enabled, lv.Parent = 1e6, false, root
+		lv.MaxForce, lv.Enabled, lv.Parent = root.AssemblyMass * 1200, false, root -- đủ để bật đi ngay, không đủ để húc văng khi vướng tường
 		pusher = lv
 	end
 	local lv = pusher :: LinearVelocity
@@ -147,15 +161,15 @@ if Net.dev then
 	Hud.devPanel(Net.setLag, again)
 end
 
-local RESULT = { dodge = "NÉ!", parry = "ĐỠ CHUẨN!", block = "ĐỠ", guardbreak = "VỠ THẾ!" }
+local RESULT = { dodge = "R_dodge", parry = "R_parry", block = "R_block", guardbreak = "R_guardbreak" }
 Net.onEvent(function(name, d)
 	local root = parts()
 	if name == "boss" then
 		Boss.event(d)
 		if d.type == "stagger" then
-			Hud.banner("BOSS CHOÁNG! LẠI GẦN ĐÁNH", 1.6, Theme.KET_LIEU)
+			Hud.banner(Lang.get("B_stagger"), 1.6, Theme.KET_LIEU)
 		elseif d.type == "roar" then
-			Hud.banner("VỎ GỖ NỨT RA...", 1.6, Theme.KET_LIEU)
+			Hud.banner(Lang.get("B_roar"), 1.6, Theme.KET_LIEU)
 		end
 	elseif name == "fight" then
 		Boss.reset(d.maxHp)
@@ -180,7 +194,7 @@ Net.onEvent(function(name, d)
 			if root then
 				local word = RESULT[d.result]
 				if word then
-					Fx.number(root.Position + Vector3.new(0, 4, 0), word, d.result == "parry" and Theme.KET_LIEU or Theme.CHU, d.result == "parry")
+					Fx.number(root.Position + Vector3.new(0, 4, 0), Lang.get(word), d.result == "parry" and Theme.KET_LIEU or Theme.CHU, d.result == "parry")
 				end
 				local hitFx = d.result == "parry" and "DoChuan" or d.result == "block" and "DoThuong" or nil
 				if hitFx then
@@ -198,7 +212,7 @@ Net.onEvent(function(name, d)
 					Fx.number(root.Position + Vector3.new(0, 3, 0), "-" .. d.dealt, Theme.MAU)
 				end
 				if d.result == "dead" then
-					Hud.banner("GỤC NGÃ", 2.5, Theme.MAU)
+					Hud.banner(Lang.get("B_dead"), 2.5, Theme.MAU)
 				end
 			end
 		elseif d.healed and root then
@@ -221,7 +235,7 @@ Net.onEvent(function(name, d)
 			View.play(p, { kind = d.kind, step = d.step, startAt = d.startAt, hitAt = d.startAt + (m.hit or 0), freeAt = d.startAt + m.free })
 		end
 	elseif name == "won" then
-		Hud.banner("HẠ ĐƯỢC HỘ PHÁP GỖ!", 6, Theme.KET_LIEU)
+		Hud.banner(Lang.get("B_won"), 6, Theme.KET_LIEU)
 	end
 end)
 Net.onBeat(Boss.beat)

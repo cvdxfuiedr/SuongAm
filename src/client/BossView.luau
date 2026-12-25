@@ -1,4 +1,4 @@
--- Hình Hộ Pháp Gỗ trên máy người chơi: ráp từ art/HoPhapGo.rbxm theo tên bộ phận, diễn dáng theo Poses.
+-- Hình Kẻ Gác Chuông trên máy người chơi: ráp từ art/KeGacChuong.rbxm theo tên bộ phận, diễn dáng theo Poses.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local ArtNames = require(Shared.ArtNames)
@@ -24,7 +24,7 @@ function V.build()
 	end
 	table.clear(groups)
 	table.clear(order)
-	local src = ReplicatedStorage.DoHoa:FindFirstChild("HoPhapGo")
+	local src = ReplicatedStorage.DoHoa:FindFirstChild("KeGacChuong")
 	model = src and src:Clone() or Instance.new("Model")
 	model.Name = "Boss"
 	if not src then -- thiếu file: khối xám để vẫn chơi được

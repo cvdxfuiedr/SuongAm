@@ -39,7 +39,7 @@ C.FACING_DOT = 0.25
 
 -- mạng
 C.MAX_REWIND = 0.15 -- server nhận mốc giờ bấm lùi tối đa chừng này
-C.MIN_GRACE = 0.1 -- chờ nút né / đỡ tới server; thấp hơn thì máy 10-30 khung/giây bấm đúng vẫn trúng đòn
+C.MIN_GRACE = 0.1 -- chờ nút né / đỡ tới server. Đo trong Studio: bấm xong khoảng 0,03 giây là tới, để dư cho mạng chập chờn
 C.SLACK = 0.04 -- bỏ qua lệch giờ nhỏ khi nối đòn
 C.BUFFER = 0.25 -- client nhớ nút bấm sớm
 C.ACTIONS_PER_SEC = 25

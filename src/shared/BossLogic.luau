@@ -1,4 +1,4 @@
--- Bộ não Hộ Pháp Gỗ + hình học đòn đánh. Hàm thuần (toạ độ x, z là số), test được bằng luau CLI.
+-- Bộ não Kẻ Gác Chuông + hình học đòn đánh. Hàm thuần (toạ độ x, z là số), test được bằng luau CLI.
 -- Quy ước hướng: yaw = 0 nhìn về -Z, giống CFrame.Angles(0, yaw, 0).
 local B = script and require(script.Parent.BossConfig) or require("./BossConfig")
 local L = {}
@@ -209,41 +209,49 @@ end
 
 -- một đòn đã tung đang chạy tới mốc evalT có chạm người ở (px, pz) không?
 -- "wait" chưa tới | "miss" hết cơ hội | "jump" nhảy qua | "hit"
-function L.testStrike(s, evalT: number, px: number, pz: number, airborne: boolean): string
+-- Trả về kết quả + ĐÚNG lúc đòn chạm người (server có khựng thì vẫn chấm theo lúc chạm, không theo lúc xét).
+-- prevT: lần xét trước, để đòn lao không nhảy cóc qua người. fromX, fromZ: chỗ bắt đầu né (đang bất tử):
+-- sóng quét qua chỗ đó là tính né xong, không thì né lùi sẽ bị sóng bám theo tới lúc hết bất tử.
+function L.testStrike(s, evalT: number, px: number, pz: number, airborne: boolean, prevT: number?, fromX: number?, fromZ: number?): (string, number)
 	local a = B.ATTACKS[s.name]
 	if evalT < s.t then
-		return "wait"
+		return "wait", evalT
 	end
 	local dx, dz = px - s.x, pz - s.z
 	local dist = math.sqrt(dx * dx + dz * dz)
 	if a.shape == "cone" then
 		if dist > a.range then
-			return "miss"
+			return "miss", s.t
 		end
 		if dist > 1.5 and math.abs(L.angleDiff(s.yaw, L.yawTo(dx, dz))) > a.half then
-			return "miss"
+			return "miss", s.t
 		end
-		return "hit"
+		return "hit", s.t
 	elseif a.shape == "ring" then
+		if fromX and fromZ then
+			dist = math.min(dist, math.sqrt((fromX - s.x) ^ 2 + (fromZ - s.z) ^ 2))
+		end
 		local front = (evalT - s.t) * a.speed
 		if dist > a.range and front > a.range then
-			return "miss"
+			return "miss", evalT
 		end
 		if front < dist then
-			return "wait"
+			return "wait", evalT
 		end
-		return airborne and "jump" or "hit"
+		return airborne and "jump" or "hit", s.t + dist / a.speed
 	end
 	local gone = (evalT - s.t) * a.speed
-	if gone > a.range + 3 then
-		return "miss"
+	local before = prevT and math.max(0, (prevT - s.t) * a.speed) or gone
+	if before > a.range + 3 then
+		return "miss", evalT
 	end
 	local fx, fz = L.forward(s.yaw)
 	local along, side = dx * fx + dz * fz, math.abs(dx * fz - dz * fx)
-	if side <= a.half and along >= math.min(gone, a.range) - 5 and along <= math.min(gone, a.range) + 4 then
-		return "hit"
+	if side <= a.half and along >= math.min(before, a.range) - 5 and along <= math.min(gone, a.range) + 4 then
+		-- lúc mép trước của boss chạm tới người
+		return "hit", math.clamp(s.t + math.max(0, along - 4) / a.speed, math.min(prevT or evalT, evalT), evalT)
 	end
-	return "wait"
+	return "wait", evalT
 end
 
 return L
