@@ -131,10 +131,12 @@ do
 end
 
 -- mô phỏng cả trận: người chơi né đúng với xác suất skill, đánh lúc boss hở
-local function sim(seed, skill)
+local function sim(seed, skill, mods, bossMult)
 	local s = seed
 	local function rand() s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648 end
-	local f, b, now, dt = L.new(0), BL.new(0, 0, 0, 1, 0), 0, 1 / 60
+	local f, b, now, dt = L.new(0, mods), BL.new(0, 0, 0, 1, 0), 0, 1 / 60
+	b.maxHp *= bossMult or 1
+	b.hp = b.maxHp
 	local px, pz, strikes, dodgePlan = 0, 12, {}, nil
 	while now < 900 do
 		now += dt
@@ -167,14 +169,14 @@ local function sim(seed, skill)
 		local a = f.act
 		if a and a.move.damage and not a.done and now >= a.hitAt then
 			a.done = true
-			for _, e in BL.hurt(b, a.move.damage, a.move.poise, now) do if e.type == "bossDead" then return "thắng", now, 0 end end
+			for _, e in BL.hurt(b, a.damage or a.move.damage, a.poise or a.move.poise, now) do if e.type == "bossDead" then return "thắng", now, 0 end end
 		end
 	end
 	return "hết giờ", now, b.hp / b.maxHp
 end
-local function rate(skill)
+local function rate(skill, mods, bossMult)
 	local win, tsum = 0, 0
-	for i = 1, 200 do local r, t = sim(i * 7919, skill); if r == "thắng" then win += 1; tsum += t end end
+	for i = 1, 200 do local r, t = sim(i * 7919, skill, mods, bossMult); if r == "thắng" then win += 1; tsum += t end end
 	return win / 200, win > 0 and tsum / win or 0
 end
 for _, sk in { 0.3, 0.6, 0.8, 0.95 } do
@@ -204,5 +206,46 @@ for _, z in { { 667, 375 }, { 740, 360 }, { 812, 375 }, { 844, 390 }, { 1024, 76
 	end
 	check(("nút điện thoại %dx%d"):format(z[1], z[2]), ok, why)
 end
+-- chỉ số từ cấp và đồ, chạy nhanh, mất máu vì sương
+do
+	local function with(t)
+		local m = table.clone(C.MODS)
+		for k, v in t do m[k] = v end
+		return m
+	end
+	local f = L.new(0, with({ hpMax = 400, dmg = 1.5, dodge = 0.5, flasks = 4 }))
+	check("máu và bình theo chỉ số", f.hp == 400 and f.flasks == 4)
+	check("sát thương nhân theo chỉ số", L.start(f, "light", 1).damage == 30)
+	L.start(f, "dodge", 2)
+	check("né rẻ hơn", f.stamina >= 100 - 10 - 10 and f.stamina < 100, f.stamina)
+	f.hp = 100
+	L.setMods(f, with({ hpMax = 500, flasks = 5 }))
+	check("tăng máu tối đa thì được thêm máu, thêm bình", f.hp == 200 and f.hpMax == 500 and f.flasks == 5, f.hp)
+	L.setMods(f, C.MODS)
+	check("giảm chỉ số thì máu không vượt trần", f.hp == 200 and f.flasks == 3)
+	f.hp = 300
+	L.setMods(f, with({ hpMax = 250 }))
+	check("máu bị kéo về trần mới", f.hp == 250)
+	local g = L.new(0, with({ cut = 0.5 }))
+	local r, dealt = L.takeHit(g, 40, 1, true)
+	check("giảm sát thương nhận", r == "hit" and dealt == 20, dealt)
+	local s = L.new(0)
+	check("chạy nhanh được", L.setSprint(s, true, 0))
+	L.settle(s, 5)
+	check("chạy nhanh tốn 8 thể lực mỗi giây", math.abs(s.stamina - 60) < 0.01, s.stamina)
+	L.settle(s, 30)
+	check("hết hơi thì thôi chạy", s.stamina == 0 and not s.sprint)
+	L.settle(s, 30.5)
+	check("hết hơi phải nghỉ mới hồi", s.stamina == 0)
+	L.settle(s, 32)
+	check("nghỉ xong hồi lại", s.stamina > 20, s.stamina)
+	L.setSprint(s, true, 40)
+	L.start(s, "light", 41)
+	check("ra đòn thì ngừng chạy", not s.sprint)
+	local x = L.new(0)
+	check("sương trừ máu", not L.drain(x, 100) and x.hp == 200)
+	check("sương làm gục đúng 1 lần", L.drain(x, 300) and x.dead and not L.drain(x, 5))
+end
+
 print(("KẾT QUẢ: %d PASS, %d FAIL"):format(pass, fail))
 if fail > 0 then error("có test FAIL") end

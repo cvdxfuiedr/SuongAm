@@ -1,0 +1,603 @@
+-- Giao diện đồ: dòng cấp + nút TÚI, dòng báo nhỏ, 4 bảng: "tui" (túi), "tru" (trụ chuông), "thuong" (chọn thưởng), "thay" (túi đầy).
+-- Bảng dựng lại mỗi lần mở và xóa hẳn khi đóng. Chỉ hiện trạng thái server gửi, bấm nút là gửi yêu cầu.
+local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local Shared = game:GetService("ReplicatedStorage").Shared
+local K = require(Shared.LootLogic)
+local Level = require(Shared.LevelLogic)
+
+local U = {}
+local ctx, Hud, Lang, Theme, channel
+local S = nil -- gói trạng thái mới nhất từ server
+local cur = nil -- { name, id (món đang chờ), demo, at (chỗ đứng lúc mở) }
+local panel, sign = nil, ""
+local strip, bagBtn, capLabel, soulLabel, toastLabels
+local toasts = {} -- { text, color, till }
+local shown = {} -- món chờ đã tự mở bảng 1 lần rồi
+local pulseTill = 0
+local closeCtx
+
+local TIER = { { 176, 154, 132 }, { 168, 194, 216 }, { 238, 238, 250 }, { 200, 146, 255 } } -- màu chữ 4 bậc (luôn kèm tên bậc)
+local THE = { 26, 27, 34 }
+local MO = { 150, 148, 142 }
+local SIZE = { tui = { 760, 400 }, tru = { 480, 310 }, thuong = { 740, 330 }, thay = { 760, 400 } }
+
+-- dữ liệu giả dài nhất cho autotest
+local FAKE = {
+	match = 0, level = 9, souls = 99999, kills = 120, equip = 1, prayed = 3, opened = {}, chapels = {},
+	weapons = {
+		{ id = "GiaoDai", tier = 4, fx = "giap", val = 0.09 }, { id = "GuomDai", tier = 4, fx = "theluc", val = 0.18 },
+		{ id = "RiuLon", tier = 3, fx = "nere", val = 0.1 }, { id = "ChuyDai", tier = 1 },
+	},
+	charms = { { fx = "domsang", val = 0.24 }, { fx = "hutmau", val = 11 }, { fx = "mau", val = 0.13 } },
+	pending = {
+		{ id = 1, kind = "thay", item = { id = "GuomDai", tier = 4, fx = "giap", val = 0.09 } },
+		{ id = 2, kind = "thuong", options = {
+			{ kind = "vukhi", item = { id = "GuomDai", tier = 4, fx = "giap", val = 0.09 } }, { kind = "bua", fx = "giap", val = 0.09 }, { kind = "bua", fx = "theluc", val = 0.18 },
+		} },
+	},
+}
+
+local function view()
+	return cur and cur.demo and FAKE or S
+end
+
+-- ===== mảnh ghép =====
+-- chữ tự co trong khoảng 10..max để vừa khung ở cả 2 thứ tiếng
+local function lab(parent, x: number, y: number, w: number, h: number, str: string, max: number, color, align): TextLabel
+	local t = Hud.text({
+		Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), Text = str, TextScaled = true, TextWrapped = true,
+		TextColor3 = Hud.rgb(color or Theme.CHU), TextXAlignment = align or Enum.TextXAlignment.Left,
+	}, parent)
+	Hud.new("UITextSizeConstraint", { MaxTextSize = max, MinTextSize = 10 }, t)
+	return t
+end
+
+local function btn(parent, name: string, x: number, y: number, w: number, h: number, str: string, look: string, fn): TextButton
+	local off = look == "tat"
+	local b = Hud.text({
+		Name = name, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), Text = str, TextScaled = true, TextWrapped = true,
+		BackgroundColor3 = Hud.rgb(look == "chinh" and Theme.NUT_CHINH or Theme.NUT), BackgroundTransparency = off and 0.6 or 0.05,
+		TextColor3 = Hud.rgb(off and MO or Theme.CHU), AutoButtonColor = not off,
+	}, parent, "TextButton")
+	Hud.new("UITextSizeConstraint", { MaxTextSize = 15, MinTextSize = 10 }, b)
+	Hud.new("UIPadding", { PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 5), PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 3) }, b)
+	Hud.new("UICorner", { CornerRadius = UDim.new(0, 6) }, b)
+	Hud.new("UIStroke", { Color = Hud.rgb(Theme.VIEN), Transparency = off and 0.75 or 0.35, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+	if fn and not off then
+		b.Activated:Connect(function()
+			fn(b)
+		end)
+	end
+	return b
+end
+
+local function box(parent, x: number, y: number, w: number, h: number, edge): Frame
+	local f = Hud.new("Frame", { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), BackgroundColor3 = Hud.rgb(THE), BackgroundTransparency = 0.1, BorderSizePixel = 0 }, parent)
+	Hud.new("UICorner", { CornerRadius = UDim.new(0, 6) }, f)
+	Hud.new("UIStroke", { Color = Hud.rgb(edge or Theme.VIEN), Transparency = edge and 0.25 or 0.65 }, f)
+	return f
+end
+
+local function send(...: any)
+	if not (cur and cur.demo) then
+		channel.send(...)
+	end
+end
+
+local function pct(x: number): string
+	return ("%d%%"):format(math.floor(x * 100 + 0.5))
+end
+
+local function fxText(fx: string?, val: number?): string
+	local def = fx and K.FX[fx]
+	if not def or not val then
+		return Lang.get("FX_khong")
+	end
+	return Lang.get("FX_" .. fx, def.flat and val or math.floor(val * 100 + 0.5))
+end
+
+local function weaponLines(f, w: number, item)
+	lab(f, 10, 5, w - 20, 19, Lang.get("VK_" .. item.id), 16)
+	lab(f, 10, 24, w - 20, 16, Lang.get("BAC_" .. item.tier), 13, TIER[item.tier])
+	lab(f, 10, 41, w - 20, 17, fxText(item.fx, item.val), 13, Theme.DIEM_TRU)
+end
+
+local function need(item): string
+	return Lang.get("N_CAN_CAP", Level.TIER_AT[item.tier])
+end
+
+local function firstPending(kind: string?)
+	local v = view()
+	for _, p in v and v.pending or {} do
+		if not kind or p.kind == kind then
+			return p
+		end
+	end
+	return nil
+end
+
+-- ===== 4 bảng =====
+local draw = {}
+
+function draw.tui(w: number, h: number)
+	local v = view()
+	local n = #v.pending
+	if n > 0 then
+		btn(panel, "Cho", w - 52 - 138, 4, 130, 44, Lang.get("N_CHO", n), "chinh", function()
+			local p = firstPending()
+			if p then
+				U.open(p.kind, p)
+			end
+		end)
+	end
+	local top, sw = 54, 212
+	local bh = h - top - 8
+	local cw, ch = math.floor((w - sw - 32) / 2), math.floor((bh - 8) / 2)
+	for i = 1, K.SLOTS do
+		local item = v.weapons[i]
+		local x, y = 8 + (i - 1) % 2 * (cw + 8), top + (i - 1) // 2 * (ch + 8)
+		local held = i == v.equip
+		local f = box(panel, x, y, cw, ch, held and Theme.DIEM_TRU or nil)
+		if not item then
+			lab(f, 10, 0, cw - 20, ch, Lang.get("O_TRONG"), 14, MO, Enum.TextXAlignment.Center)
+			continue
+		end
+		weaponLines(f, cw, item)
+		local can, by, half = K.canHold(v, item), ch - 50, math.floor((cw - 24) / 2)
+		if held then
+			lab(f, 10, by, cw - 20, 44, can and Lang.get("N_DANG_CAM") or Lang.get("N_YEU", Level.TIER_AT[item.tier]), 14, can and Theme.DIEM_TRU or Theme.MAU_CHU)
+		else
+			btn(f, "Cam" .. i, 8, by, half, 44, can and Lang.get("N_CAM") or need(item), can and "chinh" or "tat", function()
+				send("cam", i)
+			end)
+			local sure = 0
+			btn(f, "Bo" .. i, 16 + half, by, half, 44, Lang.get("N_BO"), "thuong", function(b)
+				if os.clock() < sure then
+					send("bo", i)
+					return
+				end
+				sure = os.clock() + 2.5
+				b.Text = Lang.get("N_CHAC")
+				task.delay(2.5, function()
+					if b.Parent and os.clock() >= sure then
+						b.Text = Lang.get("N_BO")
+					end
+				end)
+			end)
+		end
+	end
+	local m = K.mods(v)
+	local rows = {
+		{ "CS_CAP", v.level }, { "CS_MAU", m.hpMax }, { "CS_DANH", pct(m.dmg) }, { "CS_PHATHE", pct(m.poise) }, { "CS_THELUC", pct(m.stamina) },
+		{ "CS_NE", pct(m.dodge) }, { "CS_GIAP", pct(m.cut) }, { "CS_HUTMAU", m.heal }, { "CS_CHAN", pct(m.speed) }, { "CS_DOM", pct(m.souls) },
+		{ "CS_BINH", m.flasks }, { "CS_BUA", #v.charms },
+	}
+	local f = box(panel, w - sw - 8, top, sw, bh)
+	local rh = math.min(26, (bh - 4) / #rows)
+	for i, r in rows do
+		local y = 2 + (i - 1) * rh
+		lab(f, 10, y, sw - 84, rh, Lang.get(r[1]), 14, MO)
+		lab(f, sw - 72, y, 62, rh, tostring(r[2]), 14, Theme.CHU, Enum.TextXAlignment.Right)
+	end
+end
+
+function draw.tru(w: number, h: number)
+	local v = view()
+	local cost = Level.cost(v.level)
+	local now, nxt = K.mods(v), nil
+	if cost then
+		local up = table.clone(v)
+		up.level += 1
+		nxt = K.mods(up)
+	end
+	lab(panel, 12, 54, w - 24, 26, cost and Lang.get("TRU_CAP", v.level, v.level + 1) or Lang.get("TRU_CAP_MAX", v.level), 20, Theme.DIEM_TRU)
+	lab(panel, 12, 82, w - 24, 20, Lang.get("TRU_CO", v.souls, (Level.afford(v.level, v.souls))), 14)
+	local rows = { { "CS_MAU", tostring(now.hpMax), nxt and tostring(nxt.hpMax) }, { "CS_DANH", pct(now.dmg), nxt and pct(nxt.dmg) } }
+	local f = box(panel, 12, 108, w - 24, 60)
+	for i, r in rows do
+		local y = 4 + (i - 1) * 26
+		lab(f, 12, y, 170, 26, Lang.get(r[1]), 15, MO)
+		lab(f, 190, y, w - 24 - 202, 26, r[3] and r[2] .. "  >  " .. r[3] or r[2], 16, Theme.CHU, Enum.TextXAlignment.Right)
+	end
+	local nextTier = Level.maxTier(v.level) + 1
+	lab(panel, 12, 174, w - 24, 22, Level.TIER_AT[nextTier] and Lang.get("TRU_MO", Level.TIER_AT[nextTier], Lang.get("BAC_" .. nextTier)) or Lang.get("TRU_MO_HET"), 14, MO)
+	local ok = cost ~= nil and v.souls >= cost
+	local str = not cost and Lang.get("N_TOI_DA") or ok and Lang.get("N_LEN_CAP", cost) or Lang.get("N_THIEU", cost - v.souls)
+	btn(panel, "LenCap", 12, h - 66, w - 24, 54, str, ok and "chinh" or "tat", function()
+		send("len")
+	end)
+end
+
+local function bagButton(w: number)
+	btn(panel, "XemTui", w - 52 - 118, 4, 110, 44, Lang.get("N_XEM_TUI"), "thuong", function()
+		U.open("tui")
+	end)
+end
+
+function draw.thuong(w: number, h: number)
+	local v, p = view(), cur.pending
+	bagButton(w)
+	local cw, ch = math.floor((w - 32) / 3), h - 62
+	for i, o in p.options do
+		local item = o.item
+		local f = box(panel, 8 + (i - 1) * (cw + 8), 54, cw, ch, item and TIER[item.tier] or Theme.DIEM_TRU)
+		if item then
+			weaponLines(f, cw, item)
+			lab(f, 10, 62, cw - 20, 34, Lang.get("VKM_" .. item.id), 13, MO)
+			if not K.canHold(v, item) then
+				lab(f, 10, 98, cw - 20, 18, need(item), 13, Theme.MAU_CHU)
+			end
+		else
+			lab(f, 10, 5, cw - 20, 19, Lang.get("BUA"), 16)
+			lab(f, 10, 26, cw - 20, 34, fxText(o.fx, o.val), 15, Theme.DIEM_TRU)
+			lab(f, 10, 62, cw - 20, 34, Lang.get("BUA_MOTA"), 13, MO)
+		end
+		btn(f, "Chon" .. i, 8, ch - 56, cw - 16, 48, Lang.get("N_CHON"), "chinh", function()
+			send("chon", p.id, i)
+		end)
+	end
+end
+
+function draw.thay(w: number, h: number)
+	local v, p = view(), cur.pending
+	bagButton(w)
+	local top, nw = 54, 194
+	local bh = h - top - 8
+	local new = p.item
+	local f = box(panel, 8, top, nw, bh, TIER[new.tier])
+	lab(f, 10, 3, nw - 20, 15, Lang.get("MON_MOI"), 12, MO)
+	local inner = Hud.new("Frame", { Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 62), BackgroundTransparency = 1 }, f)
+	weaponLines(inner, nw, new)
+	lab(f, 10, 80, nw - 20, 34, Lang.get("VKM_" .. new.id), 13, MO)
+	if not K.canHold(v, new) then
+		lab(f, 10, 116, nw - 20, 18, need(new), 13, Theme.MAU_CHU)
+	end
+	btn(f, "KhongLay", 8, bh - 56, nw - 16, 48, Lang.get("N_KHONG_LAY"), "thuong", function()
+		send("khong", p.id)
+	end)
+	local cw, ch = math.floor((w - nw - 32) / 2), math.floor((bh - 8) / 2)
+	for i = 1, K.SLOTS do
+		local item = v.weapons[i]
+		if item then
+			local c = box(panel, 16 + nw + (i - 1) % 2 * (cw + 8), top + (i - 1) // 2 * (ch + 8), cw, ch, i == v.equip and Theme.DIEM_TRU or nil)
+			weaponLines(c, cw, item)
+			local ok = K.canReplace(v, i, new)
+			btn(c, "Doi" .. i, 8, ch - 50, cw - 16, 44, ok and Lang.get("N_DOI") or need(new), ok and "chinh" or "tat", function()
+				send("thay", p.id, i)
+			end)
+		end
+	end
+end
+
+-- ===== mở, đóng, vẽ lại =====
+local function pad(): boolean
+	return UserInputService:GetLastInputType().Name:match("^Gamepad") ~= nil
+end
+
+local function signature(): string
+	local v = view()
+	local t = { cur.name, Lang.code, Hud.root.AbsoluteSize.X, Hud.root.AbsoluteSize.Y, v.level, v.equip, #v.charms, #v.pending, v.prayed }
+	if cur.name == "tru" then
+		table.insert(t, v.souls)
+	end
+	if cur.pending then
+		table.insert(t, cur.pending.id)
+	end
+	for _, w in v.weapons do
+		table.insert(t, w.id .. w.tier .. tostring(w.fx))
+	end
+	return table.concat(t, "|")
+end
+
+local function render(force: boolean?)
+	if not cur then
+		return
+	end
+	local s = signature()
+	if s == sign and not force and panel then
+		return
+	end
+	sign = s
+	local sel = GuiService.SelectedObject
+	local keep = sel and panel and sel:IsDescendantOf(panel) and sel.Name or nil
+	if panel then
+		panel:Destroy()
+	end
+	local full, max = Hud.root.AbsoluteSize, SIZE[cur.name]
+	local k = math.clamp(math.min(full.X / 900, full.Y / 520), 1, 1.6)
+	local w, h = math.floor(math.min((full.X - 16) / k, max[1])), math.floor(math.min((full.Y - 16) / k, max[2]))
+	panel = Hud.new("Frame", {
+		Name = "Bang_" .. cur.name, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(w, h),
+		BackgroundColor3 = Hud.rgb(Theme.NEN), BackgroundTransparency = 0.08, BorderSizePixel = 0, Active = true, ZIndex = 40, SelectionGroup = true,
+	}, nil)
+	for _, side in { "Up", "Down", "Left", "Right" } do
+		panel["SelectionBehavior" .. side] = Enum.SelectionBehavior.Stop
+	end
+	Hud.new("UIScale", { Scale = k }, panel)
+	Hud.new("UICorner", { CornerRadius = UDim.new(0, 8) }, panel)
+	Hud.new("UIStroke", { Color = Hud.rgb(Theme.VIEN), Transparency = 0.3 }, panel)
+	local side = cur.name == "tru" and 64 or 200
+	lab(panel, 14, 6, w - 14 - side, 40, Lang.get(cur.name == "tui" and "T_TUI" or cur.name == "tru" and "T_TRU" or cur.name == "thuong" and "T_THUONG" or "T_THAY"), 20)
+	btn(panel, "Dong", w - 48, 4, 44, 44, Lang.get("N_DONG"), "thuong", function()
+		U.close()
+	end)
+	draw[cur.name](w, h)
+	panel.Parent = Hud.root
+	if keep or pad() then
+		local to = keep and panel:FindFirstChild(keep, true)
+		if not to then
+			for _, name in { "LenCap", "Chon1", "Doi1", "Cam1", "Cam2", "Dong" } do
+				to = to or panel:FindFirstChild(name, true)
+			end
+		end
+		GuiService.SelectedObject = to
+	end
+end
+
+local function refreshStrip()
+	local v = view()
+	if not v then
+		return
+	end
+	local up = Level.afford(v.level, v.souls)
+	capLabel.Text = up > 0 and Lang.get("DO_CAP_LEN", v.level, up) or Lang.get("DO_CAP", v.level)
+	capLabel.TextColor3 = Hud.rgb(up > 0 and Theme.KET_LIEU or Theme.CHU)
+	soulLabel.Text = Lang.get("DO_DOM", v.souls)
+	local n = #v.pending
+	bagBtn.Text = Hud.touch and (n > 0 and Lang.get("DO_TUI_CHO", n) or Lang.get("DO_TUI")) or (n > 0 and Lang.get("DO_TUI_PHIM_CHO", n) or Lang.get("DO_TUI_PHIM"))
+	bagBtn.BackgroundColor3 = Hud.rgb(n > 0 and Theme.NUT_CHINH or Theme.NUT)
+end
+
+local function drawToasts()
+	local now = os.clock()
+	for i = #toasts, 1, -1 do
+		if now >= toasts[i].till then
+			table.remove(toasts, i)
+		end
+	end
+	for i, t in toastLabels do
+		local m = toasts[#toasts - #toastLabels + i + math.max(0, #toastLabels - #toasts)]
+		t.Text = m and m.text or ""
+		if m then
+			t.TextColor3 = Hud.rgb(m.color)
+		end
+	end
+end
+
+local function toast(text: string, color)
+	table.insert(toasts, { text = text, color = color or Theme.CHU, till = os.clock() + 3.5 })
+	if #toasts > 6 then
+		table.remove(toasts, 1)
+	end
+	drawToasts()
+end
+
+-- name: "tui" | "tru" | "thuong" | "thay". data: món đang chờ (thuong, thay), bỏ trống thì lấy món đầu tiên
+function U.open(name: string, data: any?, demo: boolean?)
+	if not SIZE[name] or not ctx then
+		return
+	end
+	demo = demo or (cur ~= nil and cur.demo) or false
+	local v = demo and FAKE or S
+	if not v then
+		return
+	end
+	local was = cur
+	cur = { name = name, demo = demo, pending = nil, at = ctx.root() and ctx.root().Position }
+	if name == "thuong" or name == "thay" then
+		cur.pending = data or firstPending(name)
+		if not cur.pending then
+			cur = was
+			return
+		end
+		if not demo then
+			shown[cur.pending.id] = true
+		end
+	end
+	if closeCtx then
+		closeCtx.Enabled = true
+	end
+	render(true)
+	refreshStrip()
+end
+
+function U.close()
+	cur = nil
+	if panel then
+		local sel = GuiService.SelectedObject
+		if sel and sel:IsDescendantOf(panel) then
+			GuiService.SelectedObject = nil
+		end
+		panel:Destroy()
+		panel = nil
+	end
+	if closeCtx then
+		closeCtx.Enabled = false
+	end
+	if ctx then
+		refreshStrip()
+	end
+end
+
+function U.isOpen(): boolean
+	return cur ~= nil
+end
+
+function U.demo(name: string)
+	U.close()
+	U.open(name, nil, true)
+end
+
+local function toggle()
+	if cur then
+		U.close()
+		return
+	end
+	local p = firstPending()
+	if p then
+		U.open(p.kind, p)
+	else
+		U.open("tui")
+	end
+end
+
+local function dead(): boolean
+	return ctx.me:GetAttribute("Guc") == true
+end
+
+local function onState(tt)
+	local old = S
+	S = tt
+	if old and old.match ~= tt.match then
+		table.clear(shown)
+		if cur and not cur.demo then
+			U.close()
+		end
+	elseif old and tt.souls > old.souls then
+		soulLabel.TextColor3 = Hud.rgb(Theme.KET_LIEU)
+		pulseTill = os.clock() + 0.5
+	end
+	local had = {}
+	for _, p in old and old.match == tt.match and old.pending or {} do
+		had[p.id] = true
+	end
+	for _, p in tt.pending do
+		if not had[p.id] then
+			toast(Lang.get("TB_CHO"), Theme.KET_LIEU)
+			break
+		end
+	end
+	if cur and not cur.demo then
+		if cur.pending then
+			local still = nil
+			for _, p in tt.pending do
+				still = p.id == cur.pending.id and p or still
+			end
+			if not still then -- chọn xong: qua món chờ kế, hết thì đóng
+				local p = firstPending()
+				if p then
+					U.open(p.kind, p)
+				else
+					U.close()
+				end
+				return
+			end
+		end
+		render()
+	end
+	refreshStrip()
+end
+
+local function buildStrip()
+	strip = Hud.new("Frame", { Name = "DoCap", Position = UDim2.fromOffset(12, 68), Size = UDim2.new(0.24, 0, 0, 50), BackgroundTransparency = 1 }, Hud.root)
+	Hud.new("UISizeConstraint", { MinSize = Vector2.new(214, 50), MaxSize = Vector2.new(260, 50) }, strip)
+	local bw = Hud.touch and 62 or 92
+	bagBtn = btn(strip, "Tui", 0, 3, bw, 44, "", "thuong", nil)
+	bagBtn.Selectable = false
+	bagBtn.Activated:Connect(toggle)
+	capLabel = lab(strip, 0, 4, 10, 22, "", 16)
+	soulLabel = lab(strip, 0, 26, 10, 20, "", 13)
+	for _, t in { capLabel, soulLabel } do
+		t.Position = UDim2.fromOffset(bw + 8, t.Position.Y.Offset)
+		t.Size = UDim2.new(1, -bw - 8, 0, t.Size.Y.Offset)
+	end
+	local holder = Hud.new("Frame", { Name = "TinNho", Position = UDim2.fromOffset(12, 122), Size = UDim2.new(0.36, 0, 0, 42), BackgroundTransparency = 1 }, Hud.root)
+	Hud.new("UISizeConstraint", { MaxSize = Vector2.new(380, 42) }, holder)
+	toastLabels = {}
+	for i = 1, 2 do
+		local t = lab(holder, 0, (i - 1) * 21, 10, 20, "", 14)
+		t.Size = UDim2.new(1, 0, 0, 20)
+		t.TextStrokeTransparency = 0.3
+		toastLabels[i] = t
+	end
+end
+
+local function buildInput()
+	local gui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local function action(name: string, priority: number, keys, fn): InputContext
+		local c = Instance.new("InputContext")
+		c.Name, c.Priority = name, priority
+		local a = Instance.new("InputAction")
+		a.Name, a.Type = name, Enum.InputActionType.Bool
+		for _, key in keys do
+			local b = Instance.new("InputBinding")
+			b.KeyCode, b.Parent = key, a
+		end
+		a.Pressed:Connect(fn)
+		a.Parent = c
+		return c
+	end
+	-- Tab vướng bảng người chơi của Roblox nên dùng B
+	action("MoTui", 900, { Enum.KeyCode.B, Enum.KeyCode.DPadDown }, function()
+		if UserInputService:GetFocusedTextBox() == nil and not (cur and pad()) then -- tay cầm đang mở bảng thì DPad để chọn nút, đóng bằng B
+			toggle()
+		end
+	end).Parent = gui
+	closeCtx = action("DongBang", 2000, { Enum.KeyCode.ButtonB }, function()
+		if cur then
+			U.close()
+		end
+	end)
+	closeCtx.Sink, closeCtx.Enabled = true, false -- đang mở bảng thì nút B của tay cầm là đóng, không phải né
+	closeCtx.Parent = gui
+end
+
+function U.start(c)
+	ctx, Hud, Lang, Theme = c, c.Hud, c.Lang, c.Theme
+	buildStrip()
+	buildInput()
+	channel = c.Net.channel("DoCap")
+	channel.on(function(name, a, ...)
+		if name == "tt" then
+			onState(a)
+		elseif name == "tin" then
+			toast(Lang.get(a, ...))
+		elseif name == "mon" then
+			toast(Lang.get((...) and "TB_CAM" or "TB_VUKHI", Lang.get("VK_" .. a.id), Lang.get("BAC_" .. a.tier)), TIER[a.tier])
+		elseif name == "bua" then
+			toast(Lang.get("TB_BUA", fxText(a, (...))), Theme.DIEM_TRU)
+		elseif name == "mo" and not (cur and cur.demo) then
+			U.open(a)
+		end
+	end)
+	Hud.root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		render()
+	end)
+	channel.send("san sang")
+	local lang = Lang.code
+	task.spawn(function()
+		while true do
+			task.wait(0.2)
+			if #toasts > 0 then
+				drawToasts()
+			end
+			if pulseTill > 0 and os.clock() > pulseTill then
+				pulseTill = 0
+				soulLabel.TextColor3 = Hud.rgb(Theme.CHU)
+			end
+			if lang ~= Lang.code then
+				lang = Lang.code
+				refreshStrip()
+				render()
+			end
+			if cur and not cur.demo then
+				local root = ctx.root()
+				if dead() or workspace:GetAttribute("CoBoss") or cur.name == "tru" and root and cur.at and (root.Position - cur.at).Magnitude > 14 then
+					U.close()
+				end
+			elseif not cur and S and not dead() and ctx.me:GetAttribute("GiaoTranh") ~= true and not workspace:GetAttribute("CoBoss") then
+				-- món chờ chọn: tự mở 1 lần khi đã rảnh tay
+				for _, p in S.pending do
+					if not shown[p.id] then
+						U.open(p.kind, p)
+						break
+					end
+				end
+			end
+		end
+	end)
+end
+
+return U

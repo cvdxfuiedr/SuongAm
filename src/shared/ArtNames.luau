@@ -27,6 +27,8 @@ A.HIEU_UNG = { -- art/HieuUng.rbxm
 	"TrungDon", "DoThuong", "DoChuan", "BaoDon", "SongDat", "NeBui", "HoiMau", "Choang", "KetLieu", "BossChet",
 	"VongSong", "VachLao",
 }
+-- không bắt buộc: có thì dùng, chưa có thì code tự dựng tạm
+A.HIEU_UNG_THEM = { "TuongSuong", "ChuongBao" }
 
 -- trả về danh sách tên bị thiếu
 function A.missing(folder: Instance?, names: { string }): { string }

@@ -20,6 +20,14 @@ local function rec(p: Player)
 	if not r or r.char ~= p.Character then
 		r = { char = p.Character, joints = nil, act = nil, hold = nil, cur = {}, w = 0 }
 		V.list[p] = r
+		-- ngoại hình tải xong thì Roblox thay tay chân (có khi mỗi bàn tay), khớp cũ hết tác dụng: tìm lại
+		if r.char then
+			r.char.DescendantAdded:Connect(function(d)
+				if d:IsA("Motor6D") or d:IsA("AnimationConstraint") then
+					r.joints = nil
+				end
+			end)
+		end
 	end
 	return r
 end
@@ -87,7 +95,7 @@ Players.PlayerRemoving:Connect(function(p)
 	V.list[p] = nil
 end)
 RunService.PreSimulation:Connect(function(dt)
-	V.step(workspace:GetServerTimeNow(), dt)
+	V.step(V.fixed or workspace:GetServerTimeNow(), dt) -- fixed: autotest dừng giờ để chụp dáng
 end)
 
 return V

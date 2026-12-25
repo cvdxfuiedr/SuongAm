@@ -1,21 +1,44 @@
 -- Luật của một người chơi: thể lực, nối đòn, né, đỡ, trúng đòn. Hàm thuần, server và client dùng CHUNG
 -- (client chạy trước cho mượt, server chạy lại để quyết định).
 local C = script and require(script.Parent.CombatConfig) or require("./CombatConfig")
-local L = {}
+local L = { WEAPONS = {} } -- WEAPONS: bảng số từng vũ khí, Fight và Main nạp từ Weapons.luau
+local BASE = { LIGHT = C.LIGHT, HEAVY = C.HEAVY, range = C.RANGE, targets = C.TARGETS }
 
-function L.new(now: number)
+function L.kit(f)
+	return L.WEAPONS[f.mods.weapon] or BASE
+end
+
+function L.new(now: number, mods: any?)
+	local m = mods or C.MODS
 	return {
-		hp = C.HP, stamina = C.STAMINA, stAt = now, restUntil = 0, flasks = C.FLASKS,
+		mods = m, hpMax = m.hpMax, sprint = false,
+		hp = m.hpMax, stamina = C.STAMINA, stAt = now, restUntil = 0, flasks = m.flasks,
 		act = nil, combo = 0, comboUntil = 0, dodgeAt = -1e9, healed = true,
 		guard = false, guardAt = -1e9, guardEnd = -1e9, parryOk = false,
 		stunUntil = 0, invulnUntil = 0, dead = false,
 	}
 end
 
+-- đổi chỉ số giữa trận: máu tối đa và số bình tăng bao nhiêu thì được thêm bấy nhiêu
+function L.setMods(f, m)
+	local up, more = m.hpMax - f.hpMax, m.flasks - f.mods.flasks
+	f.mods, f.hpMax = m, m.hpMax
+	if not f.dead then
+		f.hp = math.clamp(f.hp + math.max(0, up), 1, f.hpMax)
+	end
+	f.flasks = math.clamp(f.flasks + math.max(0, more), 0, m.flasks)
+end
+
 function L.settle(f, now: number)
+	if f.sprint and now > f.stAt then
+		f.stamina = math.max(0, f.stamina - (now - f.stAt) * C.RUN_COST)
+		f.stAt, f.restUntil = now, math.max(f.restUntil, now + C.REGEN_DELAY)
+		f.sprint = f.stamina > 0
+		return
+	end
 	local from = math.max(f.stAt, f.restUntil)
 	if now > from then
-		local rate = C.REGEN * (f.guard and C.REGEN_GUARD_MULT or 1)
+		local rate = C.REGEN * f.mods.stamina * (f.guard and C.REGEN_GUARD_MULT or 1)
 		f.stamina = math.min(C.STAMINA, f.stamina + (now - from) * rate)
 	end
 	f.stAt = math.max(f.stAt, now)
@@ -28,15 +51,20 @@ local function spend(f, n: number, now: number)
 	end
 end
 
+function L.dodgeCost(f): number
+	return C.DODGE.cost * f.mods.dodge
+end
+
 function L.moveOf(f, kind: string, now: number)
+	local kit = L.kit(f)
 	if kind == "light" then
 		local i = 1
 		if now <= f.comboUntil + C.SLACK then
-			i = f.combo % #C.LIGHT + 1
+			i = f.combo % #kit.LIGHT + 1
 		end
-		return C.LIGHT[i], i
+		return kit.LIGHT[i], i
 	elseif kind == "heavy" then
-		return C.HEAVY, 0
+		return kit.HEAVY, 0
 	elseif kind == "finish" then
 		return C.FINISH, 0
 	elseif kind == "dodge" then
@@ -65,11 +93,11 @@ function L.block(f, kind: string, now: number): string?
 	if kind == "heal" and f.flasks <= 0 then
 		return "empty"
 	end
-	if kind == "heal" and f.hp >= C.HP then
+	if kind == "heal" and f.hp >= f.hpMax then
 		return "full"
 	end
 	-- còn chút thể lực là ra đòn được, chỉ né mới cần đủ
-	if kind == "dodge" and f.stamina < C.DODGE.cost then
+	if kind == "dodge" and f.stamina < L.dodgeCost(f) then
 		return "tired"
 	end
 	if (kind == "light" or kind == "heavy") and f.stamina < 1 then
@@ -91,9 +119,11 @@ function L.start(f, kind: string, now: number): (any, string?)
 	if f.guard then
 		L.guardUp(f, now)
 	end
-	spend(f, m.cost, now)
+	f.sprint = false
+	spend(f, kind == "dodge" and L.dodgeCost(f) or m.cost, now)
 	local act = {
 		kind = kind, step = i, startAt = now, move = m, done = false,
+		damage = m.damage and math.floor(m.damage * f.mods.dmg + 0.5), poise = m.poise and m.poise * f.mods.poise,
 		hitAt = now + (m.hit or 0), cancelAt = now + m.cancel, freeAt = now + m.free,
 	}
 	f.act = act
@@ -121,7 +151,7 @@ function L.guardDown(f, now: number): (boolean, string?)
 	if why then
 		return false, why
 	end
-	f.act = nil
+	f.act, f.sprint = nil, false
 	f.parryOk = now - f.guardAt >= C.PARRY_RETAP
 	f.guard, f.guardAt = true, now
 	return true, nil
@@ -139,7 +169,27 @@ function L.tickHeal(f, now: number): boolean
 	local a = f.act
 	if a and a.kind == "heal" and not a.done and now >= a.hitAt then
 		a.done = true
-		f.hp = math.min(C.HP, f.hp + C.HP * C.HEAL.frac)
+		f.hp = math.min(f.hpMax, f.hp + f.hpMax * C.HEAL.frac)
+		return true
+	end
+	return false
+end
+
+-- chạy nhanh lúc giao tranh (tốn thể lực)
+function L.setSprint(f, on: boolean, now: number): boolean
+	L.settle(f, now)
+	f.sprint = on and not f.dead and not f.guard and now >= f.stunUntil and f.stamina >= 5 and not (f.act and now < f.act.freeAt - C.SLACK)
+	return f.sprint
+end
+
+-- mất máu không né được (sương). Trả về true nếu vừa gục
+function L.drain(f, n: number): boolean
+	if f.dead then
+		return false
+	end
+	f.hp = math.max(0, f.hp - n)
+	if f.hp <= 0 then
+		f.dead, f.act, f.guard, f.sprint = true, nil, false, false
 		return true
 	end
 	return false
@@ -171,7 +221,8 @@ function L.takeHit(f, damage: number, t: number, facing: boolean): (string, numb
 		end
 		spend(f, cost, t)
 	end
-	dealt = math.floor(dealt + 0.5)
+	dealt = math.floor(dealt * (1 - f.mods.cut) + 0.5)
+	f.sprint = false
 	f.hp = math.max(0, f.hp - dealt)
 	if result ~= "block" then
 		f.act, f.combo, f.comboUntil = nil, 0, 0

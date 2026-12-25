@@ -1,0 +1,853 @@
+-- Bộ não quái ban ngày. Hàm thuần: raycast, số ngẫu nhiên được truyền vào qua env nên chạy được bằng luau CLI.
+-- env = {
+--   rand() -> 0..1
+--   ground(x, z, y) -> y mặt đất gần độ cao y, nil nếu không có chỗ đứng
+--   wall(x, y, z, dx, dz, dist) -> khoảng từ tâm tới mặt tường, nx, nz (pháp tuyến). nil nếu trống
+--   see(x1, y1, z1, x2, y2, z2) -> bool (y là chân)
+--   shot(x, y, z, dx, dy, dz, dist) -> mũi tên bay được bao xa
+--   clear(x, y, z, r) -> bool, chỗ này không vướng đồ
+-- }
+-- players: { { player = khóa bất kỳ, x, y = chân, z, dead } }. Hướng: yaw = 0 nhìn về -Z như BossLogic.
+local M = script and require(script.Parent.MobConfig) or require("./MobConfig")
+local BL = script and require(script.Parent.BossLogic) or require("./BossLogic")
+local L = {}
+
+local forward, yawTo, angleDiff = BL.forward, BL.yawTo, BL.angleDiff
+
+-- trạng thái: thứ tự này là mã gửi qua mạng
+L.STATES = { "idle", "chase", "windup", "dash", "recover", "flinch", "stagger", "home" }
+local CODE = {}
+for i, s in L.STATES do
+	CODE[s] = i
+end
+
+local kinds = {} -- số liệu đã gộp phần tinh nhuệ
+for name, k in M.KINDS do
+	local e = table.clone(k)
+	for key, v in M.ELITE do
+		e[key] = v
+	end
+	e.hp, e.poise, e.radius, e.height = k.hp * M.ELITE.hp, k.poise * M.ELITE.poise, k.radius * M.ELITE.scale, k.height * M.ELITE.scale
+	e.close, e.startAt = (k.close or 0) * M.ELITE.reach, k.startAt * M.ELITE.reach
+	kinds[name] = { [false] = k, [true] = e }
+end
+function L.kind(name: string, elite: boolean?)
+	return kinds[name][elite == true]
+end
+
+local function at(t, i: number)
+	return t[math.clamp(i, 1, #t)]
+end
+
+function L.world(team: number, nextId: number?)
+	return { mobs = {}, active = {}, team = team, nextId = nextId or 1, pickAt = -1e9, track = {} }
+end
+
+function L.add(w, kind: string, elite: boolean, bac: number, x: number, y: number, z: number, yaw: number, camp: number)
+	local k = L.kind(kind, elite)
+	local hp = math.floor(k.hp * at(M.BAC.hp, bac) * at(M.TEAM.hp, w.team) + 0.5)
+	local m = {
+		id = w.nextId, kind = kind, elite = elite, bac = bac, camp = camp, k = k, radius = k.radius,
+		hp = hp, maxHp = hp, poise = k.poise, dmg = (elite and k.dmg or 1) * at(M.BAC.dmg, bac) * at(M.TEAM.dmg, w.team),
+		x = x, y = y, z = z, yaw = yaw, hx = x, hy = y, hz = z,
+		state = "idle", untilT = 0, target = nil, slot = nil, slotUntil = 0, cool = 0, begunAt = -1e9, victim = nil,
+		atk = nil, strike = nil, seq = 0, lastHitAt = -1e9, flinchAt = -1e9, senseAt = 0, retargetAt = 0,
+		side = w.nextId % 2 == 0 and 1 or -1, sideAt = 0, backing = 0,
+		vx = 0, vz = 0, cx = 0, cz = 0, kx = 0, kz = 0, free = 0, rx = 0, rz = 0, nx = 0, nz = 0, ty = y, slideT = -1e9, sx = 0, sz = 0,
+	}
+	w.nextId += 1
+	w.mobs[m.id] = m
+	return m
+end
+
+-- rải quái quanh từng trại. camps: { { x, y, z, bac, linh, cho, xa, captain } }
+function L.fill(w, camps, env)
+	local total = 0
+	for i, c in camps do
+		local list = {}
+		if c.captain then
+			table.insert(list, { "LinhDaoNgu", true, 0, 5 })
+		end
+		for _, row in { { "LinhDaoNgu", c.linh, 4, 12 }, { "ChoTro", c.cho, 5, 14 }, { "XaThu", c.xa, 9, 16 } } do
+			for _ = 1, row[2] do
+				table.insert(list, { row[1], false, row[3], row[4] })
+			end
+		end
+		local spots = {}
+		for _, one in list do
+			if total >= M.MAX_TOTAL then
+				return total
+			end
+			local px, py, pz
+			for try = 1, 30 do
+				local a, r = env.rand() * math.pi * 2, one[3] + env.rand() * (one[4] - one[3])
+				local x, z = c.x + math.cos(a) * r, c.z + math.sin(a) * r
+				local y = env.ground(x, z, c.y)
+				if y and math.abs(y - c.y) < 7 and (try > 20 or env.clear(x, y, z, 1.6)) then
+					local ok = true
+					for _, s in spots do
+						if (s[1] - x) ^ 2 + (s[2] - z) ^ 2 < (try > 20 and 9 or 22) then
+							ok = false
+							break
+						end
+					end
+					if ok then
+						px, py, pz = x, y, z
+						break
+					end
+				end
+			end
+			if not px then
+				px, py, pz = c.x + #spots * 0.7, c.y, c.z
+			end
+			table.insert(spots, { px, pz })
+			L.add(w, one[1], one[2], c.bac, px, py, pz, env.rand() * math.pi * 2 - math.pi, i)
+			total += 1
+		end
+	end
+	return total
+end
+
+-- ===== đi lại =====
+
+local function probe(m, dx: number, dz: number, len: number, env)
+	local look = math.max(M.PROBE, len + 0.1)
+	local hit, nx, nz = env.wall(m.x, m.y, m.z, dx, dz, look + m.radius)
+	local free = hit and math.max(0, hit - m.radius) or look
+	m.nx, m.nz = nx or -dx, nz or -dz
+	if free > 0.05 then
+		local gy = env.ground(m.x + dx * free, m.z + dz * free, m.y)
+		if not gy or gy - m.y > free * M.CLIMB + 0.4 or m.y - gy > M.DROP then
+			free, m.nx, m.nz = 0, -dx, -dz
+		else
+			m.ty = gy
+		end
+	end
+	m.free, m.rx, m.rz = free, dx, dz
+end
+
+local function advance(m, dx: number, dz: number, len: number): number
+	if len <= 0 then
+		return 0
+	end
+	m.x += dx * len
+	m.z += dz * len
+	m.y += (m.ty - m.y) * math.clamp(len / math.max(m.free, len), 0, 1)
+	m.free -= len
+	return len
+end
+
+-- đi len stud theo hướng (dx, dz) đã chuẩn hóa. Vướng thì trượt dọc tường. Trả về quãng đi được
+local function travel(m, dx: number, dz: number, len: number, now: number, env, noSlide: boolean?): number
+	if len < 1e-4 then
+		return 0
+	end
+	if not noSlide and now < m.slideT and m.free >= len and m.sx == m.rx and m.sz == m.rz and dx * m.sx + dz * m.sz > -0.2 then
+		return advance(m, m.sx, m.sz, len)
+	end
+	if m.free < len or dx * m.rx + dz * m.rz < 0.97 then
+		probe(m, dx, dz, len, env)
+	end
+	-- luôn đi đúng trên đường đã dò (không theo hướng muốn đi lệch vài độ), nhờ vậy không bao giờ lấn vào tường
+	if m.free >= len then
+		return advance(m, m.rx, m.rz, len)
+	end
+	if noSlide then
+		return advance(m, m.rx, m.rz, m.free)
+	end
+	local nx, nz = m.nx, m.nz
+	local into = dx * nx + dz * nz
+	local tx, tz = dx - nx * into, dz - nz * into
+	local tl = math.sqrt(tx * tx + tz * tz)
+	if tl < 0.35 then -- đâm thẳng: chọn hẳn một bên mà lách
+		tx, tz, tl = -nz * m.side, nx * m.side, 1
+	end
+	tx, tz = tx / tl, tz / tl
+	probe(m, tx, tz, len, env)
+	if m.free < len then
+		m.side, m.slideT = -m.side, -1e9
+		return 0
+	end
+	m.sx, m.sz, m.slideT = tx, tz, now + 0.35
+	return advance(m, tx, tz, len)
+end
+
+local function turn(m, yaw: number, dt: number)
+	local step = m.k.turn * dt
+	m.yaw = angleDiff(0, m.yaw + math.clamp(angleDiff(m.yaw, yaw), -step, step))
+end
+
+local function go(m, dx: number, dz: number, speed: number)
+	m.vx, m.vz = dx * speed, dz * speed
+end
+
+-- ===== trạng thái =====
+
+local function drop(m)
+	m.slot, m.atk = nil, nil
+end
+
+local function set(m, state: string, untilT: number)
+	m.state, m.untilT = state, untilT
+end
+
+local function goHome(m, now: number)
+	drop(m)
+	m.target = nil
+	set(m, "home", now + M.HOME_MAX)
+end
+
+local function settleHome(m, now: number)
+	drop(m)
+	m.x, m.y, m.z, m.ty, m.free = m.hx, m.hy, m.hz, m.hy, 0
+	m.hp, m.poise, m.target, m.wakeAt, m.goX = m.maxHp, m.k.poise, nil, nil, nil
+	m.kx, m.kz, m.cx, m.cz = 0, 0, 0, 0
+	set(m, "idle", now + 1)
+end
+
+local function engage(w, m, key, now: number, env, ev)
+	m.target, m.wakeAt, m.goX = key, nil, nil
+	m.cool = math.max(m.cool, now + 0.3 + env.rand() * 0.9)
+	m.retargetAt = now + 1
+	set(m, "chase", 0)
+	table.insert(ev, { type = "alert", id = m.id })
+	for _, o in w.mobs do
+		if o ~= m and o.camp == m.camp and o.state == "idle" and not o.wakeAt and (o.x - m.x) ^ 2 + (o.z - m.z) ^ 2 <= M.CALL ^ 2 then
+			o.wakeAt, o.wakeKey = now + 0.25 + env.rand() * 0.5, key
+		end
+	end
+end
+
+local function begin(m, name: string, now: number, ev)
+	local a = M.ATTACKS[name]
+	local windup = math.max(M.MIN_WINDUP, a.windup)
+	m.seq += 1
+	m.begunAt, m.victim, m.backing = now, m.target, 0
+	m.atk = { name = name, startAt = now, hitAt = now + windup, endAt = now + windup + a.recover, seq = m.seq }
+	if a.shape == "dash" then
+		m.atk.endAt += a.range / a.speed
+	end
+	set(m, "windup", m.atk.hitAt)
+	table.insert(ev, { type = "attack", id = m.id, name = name, startAt = now, hitAt = m.atk.hitAt, endAt = m.atk.endAt })
+end
+L.begin = begin
+
+-- vừa có con cùng loại ra đòn vào người này xong thì chờ một nhịp
+local function tooSoon(w, m, now: number): boolean
+	for _, o in w.mobs do
+		if o ~= m and o.victim == m.target and now - o.begunAt < M.SLOT_GAP and (o.k.ranged == true) == (m.k.ranged == true) then
+			return true
+		end
+	end
+	return false
+end
+
+-- vé đánh: mỗi người chỉ bị một số con ra đòn cùng lúc
+local function askSlot(w, m, now: number): boolean
+	if m.slot then
+		return true
+	end
+	if now < m.cool then
+		return false
+	end
+	local ranged = m.k.ranged == true
+	local n = 0
+	for _, o in w.mobs do
+		if o ~= m and o.slot == m.target and (o.k.ranged == true) == ranged then
+			n += 1
+		end
+	end
+	if n >= (ranged and M.RANGED_SLOTS or M.MELEE_SLOTS) then
+		return false
+	end
+	m.slot, m.slotUntil = m.target, now + M.SLOT_HOLD
+	return true
+end
+
+local function chooseAttack(m, rand: () -> number): string
+	local names, total = {}, 0
+	for n, wt in m.k.attacks do
+		table.insert(names, n)
+		total += wt
+	end
+	table.sort(names)
+	local r = rand() * total
+	for _, n in names do
+		r -= m.k.attacks[n]
+		if r <= 0 then
+			return n
+		end
+	end
+	return names[#names]
+end
+
+local function chooseTarget(m, players, now: number)
+	local best, score
+	for _, p in players do
+		if not p.dead then
+			local d = math.sqrt((p.x - m.x) ^ 2 + (p.z - m.z) ^ 2 + (p.y - m.y) ^ 2)
+			local home = math.sqrt((p.x - m.hx) ^ 2 + (p.z - m.hz) ^ 2)
+			if d <= M.LOSE and home <= M.LEASH + 12 then
+				if p.player == m.target then
+					d *= 0.75
+				end
+				if p.player == m.grudge and now - m.lastHitAt < 4 then
+					d *= 0.6
+				end
+				if not score or d < score then
+					best, score = p, d
+				end
+			end
+		end
+	end
+	return best
+end
+
+local function rest(m, now: number, rand: () -> number)
+	drop(m)
+	m.cool = now + m.k.cool[1] + rand() * (m.k.cool[2] - m.k.cool[1])
+	set(m, "chase", 0)
+end
+
+local think = {}
+
+function think.idle(w, m, players, by, now, dt, env, ev)
+	if m.wakeAt and now >= m.wakeAt then
+		local t = by[m.wakeKey]
+		m.wakeAt = nil
+		if t and not t.dead then
+			engage(w, m, m.wakeKey, now, env, ev)
+			return
+		end
+	end
+	if now >= m.senseAt then
+		m.senseAt = now + M.SENSE_EVERY * (0.8 + env.rand() * 0.4)
+		for _, p in players do
+			local dx, dz = p.x - m.x, p.z - m.z
+			local d = math.sqrt(dx * dx + dz * dz)
+			if not p.dead and d <= m.k.sight and math.abs(p.y - m.y) <= M.EYE_UP then
+				if d <= M.HEAR or (math.abs(angleDiff(m.yaw, yawTo(dx, dz))) <= M.VIEW and env.see(m.x, m.y, m.z, p.x, p.y, p.z)) then
+					engage(w, m, p.player, now, env, ev)
+					return
+				end
+			end
+		end
+	end
+	if m.goX then
+		local dx, dz = m.goX - m.x, m.goZ - m.z
+		local d = math.sqrt(dx * dx + dz * dz)
+		if d < 1 or now >= m.untilT then
+			m.goX = nil
+			m.untilT = now + 2 + env.rand() * 5
+		else
+			go(m, dx / d, dz / d, m.k.walk)
+			turn(m, yawTo(dx, dz), dt * 0.5)
+		end
+	elseif now >= m.untilT then
+		local a, r = env.rand() * math.pi * 2, env.rand() * M.WANDER
+		m.goX, m.goZ, m.untilT = m.hx + math.cos(a) * r, m.hz + math.sin(a) * r, now + 5
+	end
+end
+
+function think.chase(w, m, players, by, now, dt, env, ev)
+	local k = m.k
+	local t = by[m.target]
+	if not t or t.dead or now >= m.retargetAt then
+		m.retargetAt = now + 1
+		t = chooseTarget(m, players, now)
+		if t and t.player ~= m.target then
+			m.target, m.slot = t.player, nil
+		end
+	end
+	if not t or (m.x - m.hx) ^ 2 + (m.z - m.hz) ^ 2 > M.LEASH ^ 2 then
+		goHome(m, now)
+		return
+	end
+	local dx, dz = t.x - m.x, t.z - m.z
+	local d = math.max(0.05, math.sqrt(dx * dx + dz * dz))
+	local ux, uz, want = dx / d, dz / d, yawTo(dx, dz)
+	local level = math.abs(t.y - m.y) < 6
+	if m.slot and now > m.slotUntil then
+		m.slot, m.cool = nil, now + 0.6
+	end
+	if now >= m.sideAt then
+		m.sideAt = now + 2 + env.rand() * 3
+		if env.rand() < 0.5 then
+			m.side = -m.side
+		end
+	end
+	local face = want
+	local aligned = math.abs(angleDiff(m.yaw, want)) < math.rad(35)
+
+	if k.ranged then
+		if d < k.near and m.backing < k.backFor then
+			m.backing += dt
+			go(m, -ux, -uz, k.back)
+		else
+			m.backing = math.max(0, m.backing - dt * 0.6)
+			local open = false
+			if d <= k.startAt and now >= m.cool then
+				if now >= (m.seeAt or 0) then
+					m.seeAt, m.sees = now + 0.25, env.see(m.x, m.y, m.z, t.x, t.y, t.z)
+				end
+				open = m.sees == true
+				if open and aligned and askSlot(w, m, now) and not tooSoon(w, m, now) then
+					begin(m, chooseAttack(m, env.rand), now, ev)
+					return
+				end
+			end
+			if d > k.far or (now >= m.cool and d <= k.startAt and not open) then
+				go(m, ux, uz, k.run)
+			else
+				go(m, -uz * m.side, ux * m.side, k.strafe)
+			end
+		end
+	elseif askSlot(w, m, now) then
+		if d <= k.startAt and level and aligned and not tooSoon(w, m, now) and env.see(m.x, m.y, m.z, t.x, t.y, t.z) then
+			begin(m, chooseAttack(m, env.rand), now, ev)
+			return
+		end
+		if d > k.close then
+			go(m, ux, uz, k.run)
+		end
+	elseif d > k.ring + 2.5 then
+		go(m, ux, uz, k.run)
+	else -- chưa tới lượt: vờn quanh
+		local out = math.clamp((d - k.ring) * 1.5, -k.strafe, k.strafe)
+		m.vx, m.vz = -uz * m.side * k.strafe + ux * out, ux * m.side * k.strafe + uz * out
+		if m.kind == "ChoTro" then
+			face = yawTo(m.vx, m.vz)
+		end
+	end
+	turn(m, face, dt)
+end
+
+local function cutStrike(m)
+	if m.strike and m.strike.cfg.shape ~= "arrow" then
+		m.strike.gone = true
+	end
+	m.strike = nil
+end
+
+local function release(w, m, t, now: number, env, ev)
+	local name = m.atk.name
+	local a = M.ATTACKS[name]
+	local reach = m.elite and M.ELITE.reach or 1
+	local cfg = {
+		shape = a.shape, range = a.shape == "cone" and a.range * reach or a.range, half = a.half,
+		speed = a.speed, front = a.front, tail = a.tail,
+	}
+	local s = { name = name, id = m.id, seq = m.atk.seq, t = m.atk.hitAt, x = m.x, z = m.z, y = m.y, yaw = m.yaw, cfg = cfg }
+	local fx, fz = forward(m.yaw)
+	if a.shape == "cone" then
+		set(m, "recover", m.atk.hitAt + a.recover)
+	elseif a.shape == "dash" then
+		local hit = env.wall(m.x, m.y, m.z, fx, fz, a.range + m.radius)
+		if hit then
+			cfg.range = math.max(0.5, hit - m.radius)
+		end
+		m.gone = 0
+		set(m, "dash", s.t + cfg.range / a.speed)
+	else
+		local dy = 0
+		if t then
+			dy = math.clamp((t.y - m.y) / math.max(6, math.sqrt((t.x - m.x) ^ 2 + (t.z - m.z) ^ 2)), -0.6, 0.6)
+			s.y = t.y -- chấm chênh cao theo chỗ người bị nhắm
+		end
+		s.fromY, s.dy = m.y, dy
+		cfg.range = math.max(1, env.shot(m.x, m.y, m.z, fx, dy, fz, a.range))
+		set(m, "recover", s.t + a.recover)
+	end
+	m.strike = s
+	table.insert(ev, { type = "strike", id = m.id, s = s, damage = math.floor(a.damage * m.dmg + 0.5), melee = a.shape ~= "arrow" })
+end
+
+function think.windup(w, m, players, by, now, dt, env, ev)
+	local a, atk = M.ATTACKS[m.atk.name], m.atk
+	local t = by[m.target]
+	if t and t.dead then
+		t = nil
+	end
+	if t and now < atk.hitAt - M.LOCK then
+		local dx, dz = t.x - m.x, t.z - m.z
+		local d = math.sqrt(dx * dx + dz * dz)
+		if a.shape == "arrow" then
+			local v = w.track[m.target]
+			if v then
+				local lead = (d / a.speed + M.LOCK) * M.LEAD
+				dx += v.vx * lead
+				dz += v.vz * lead
+			end
+		end
+		turn(m, yawTo(dx, dz), dt)
+		if a.step and d > m.k.close * 0.8 then
+			local fx, fz = forward(m.yaw)
+			go(m, fx, fz, a.step)
+		end
+	end
+	if now >= atk.hitAt then
+		release(w, m, t, now, env, ev)
+	end
+end
+
+function think.dash(w, m, players, by, now, dt, env, ev)
+	local s = m.strike
+	if not s then
+		rest(m, now, env.rand)
+		return
+	end
+	local want = math.min(s.cfg.range, (now - s.t) * s.cfg.speed)
+	local len = math.min(6, want - m.gone)
+	local fx, fz = forward(s.yaw)
+	local did = len > 0 and travel(m, fx, fz, len, now, env, true) or 0
+	m.gone += did
+	if m.gone >= s.cfg.range - 0.05 or did < len - 0.01 or now > m.untilT + 0.5 then
+		set(m, "recover", math.max(now, s.t) + M.ATTACKS[s.name].recover)
+	end
+end
+
+function think.recover(w, m, players, by, now, dt, env, ev)
+	if now < m.untilT then
+		return
+	end
+	local follow = m.atk and M.ATTACKS[m.atk.name].next
+	local t = by[m.target]
+	if follow and t and not t.dead and (t.x - m.x) ^ 2 + (t.z - m.z) ^ 2 < (m.k.startAt + 5) ^ 2 then
+		begin(m, follow, now, ev)
+		return
+	end
+	rest(m, now, env.rand)
+end
+
+function think.flinch(w, m, players, by, now)
+	if now >= m.untilT then
+		set(m, "chase", 0)
+	end
+end
+
+function think.stagger(w, m, players, by, now)
+	if now >= m.untilT then
+		m.poise = m.k.poise
+		m.cool = now + 0.5
+		set(m, "chase", 0)
+	end
+end
+
+function think.home(w, m, players, by, now, dt)
+	local dx, dz = m.hx - m.x, m.hz - m.z
+	local d = math.sqrt(dx * dx + dz * dz)
+	m.hp = math.min(m.maxHp, m.hp + m.maxHp * M.HOME_REGEN * dt)
+	if d < 2.5 then
+		m.hp, m.poise = m.maxHp, m.k.poise
+		set(m, "idle", now + 1)
+	elseif now >= m.untilT then
+		settleHome(m, now)
+	else
+		go(m, dx / d, dz / d, M.HOME_SPEED)
+		turn(m, yawTo(dx, dz), dt)
+	end
+end
+
+-- chọn con nào được tính: có người ở gần, con đang đánh nhau được ưu tiên
+local function pick(w, players, now: number)
+	local near = {}
+	for _, m in w.mobs do
+		local best = math.huge
+		for _, p in players do
+			best = math.min(best, (p.x - m.x) ^ 2 + (p.z - m.z) ^ 2)
+		end
+		if best <= M.AWAKE ^ 2 then
+			m.rank = math.sqrt(best) - (m.state ~= "idle" and 1000 or 0)
+			table.insert(near, m)
+		elseif m.state ~= "idle" then
+			settleHome(m, now) -- không còn ai quanh đây: về trại luôn
+		end
+	end
+	table.sort(near, function(a, b)
+		if a.rank == b.rank then
+			return a.id < b.id
+		end
+		return a.rank < b.rank
+	end)
+	for i = #near, M.MAX_AWAKE + 1, -1 do
+		local m = near[i]
+		if m.state ~= "idle" then
+			drop(m)
+			set(m, "chase", 0)
+		end
+		near[i] = nil
+	end
+	w.active = near
+end
+
+local FIXED = { windup = true, dash = true, stagger = true }
+
+-- tản ra: cộng thêm lực đẩy khỏi con bên cạnh và khỏi người
+local function spread(list, players)
+	for _, m in list do
+		m.px, m.pz = 0, 0
+	end
+	for i, a in list do
+		for j = i + 1, #list do
+			local b = list[j]
+			local dx, dz = a.x - b.x, a.z - b.z
+			local need = a.radius + b.radius + M.GAP + 1.4
+			local d2 = dx * dx + dz * dz
+			if d2 < need * need and math.abs(a.y - b.y) < 6 then
+				local d = math.sqrt(d2)
+				if d < 0.05 then -- trùng khít: tách theo id cho chắc
+					local ang = a.id * 2.4
+					dx, dz, d = math.cos(ang) * 0.05, math.sin(ang) * 0.05, 0.05
+				end
+				local f = (need - d) * 5
+				local fa = FIXED[a.state] and 0 or FIXED[b.state] and f * 1.6 or f
+				local fb = FIXED[b.state] and 0 or FIXED[a.state] and f * 1.6 or f
+				a.px += dx / d * fa
+				a.pz += dz / d * fa
+				b.px -= dx / d * fb
+				b.pz -= dz / d * fb
+			end
+		end
+		if not FIXED[a.state] then
+			for _, p in players do
+				local dx, dz = a.x - p.x, a.z - p.z
+				local need = a.radius + 2
+				local d = math.sqrt(dx * dx + dz * dz)
+				if not p.dead and d < need and d > 0.05 and math.abs(a.y - p.y) < 5 then
+					a.px += dx / d * (need - d) * 7
+					a.pz += dz / d * (need - d) * 7
+				end
+			end
+		end
+	end
+end
+
+-- một nhịp. Trả về sự kiện: alert | attack | strike { s, damage, melee }
+function L.step(w, players, now: number, dt: number, env)
+	local ev = {}
+	dt = math.clamp(dt, 0, M.MAX_DT) -- server khựng thì quái không nhảy vọt
+	local by, track = {}, {}
+	for _, p in players do
+		by[p.player] = p
+		local o = w.track[p.player]
+		local vx, vz = 0, 0
+		if o and now - o.t > 1e-3 then
+			-- lọc mượt, bỏ qua cú dịch chuyển (hồi sinh)
+			local a = math.clamp((now - o.t) * 8, 0, 1)
+			local nx, nz = (p.x - o.x) / (now - o.t), (p.z - o.z) / (now - o.t)
+			if nx * nx + nz * nz < 60 * 60 then
+				vx, vz = o.vx + (nx - o.vx) * a, o.vz + (nz - o.vz) * a
+			end
+		elseif o then
+			vx, vz = o.vx, o.vz
+		end
+		track[p.player] = { x = p.x, z = p.z, t = now, vx = vx, vz = vz }
+	end
+	w.track = track
+	if now >= w.pickAt then
+		w.pickAt = now + M.PICK_EVERY
+		pick(w, players, now)
+	end
+	local list = w.active
+	for i = #list, 1, -1 do
+		if list[i].state == "dead" then
+			table.remove(list, i)
+		end
+	end
+	for _, m in list do
+		m.vx, m.vz = 0, 0
+		if m.state ~= "stagger" and now - m.lastHitAt > M.POISE_DELAY then
+			m.poise = math.min(m.k.poise, m.poise + M.POISE_REGEN * dt)
+		end
+		think[m.state](w, m, players, by, now, dt, env, ev)
+	end
+	spread(list, players)
+	local fade, ease = math.exp(-10 * dt), 1 - math.exp(-12 * dt)
+	for _, m in list do
+		if m.state ~= "dash" then
+			-- đổi hướng từ từ: đi mềm hơn và đỡ phải dò lại địa hình
+			m.cx += (m.vx + m.px - m.cx) * ease
+			m.cz += (m.vz + m.pz - m.cz) * ease
+			local vx, vz = m.cx + m.kx, m.cz + m.kz
+			local v = math.sqrt(vx * vx + vz * vz)
+			if v > 0.6 then
+				travel(m, vx / v, vz / v, math.min(v, 30) * dt, now, env)
+			end
+		else
+			m.cx, m.cz = 0, 0
+		end
+		m.kx *= fade
+		m.kz *= fade
+	end
+	return ev
+end
+
+-- người chơi (key) đánh trúng, đứng ở (fromX, fromZ). Trả về sát thương thật, sự kiện: dead | stagger | flinch | alert
+function L.hurt(w, m, damage: number, poise: number, now: number, key: any, fromX: number?, fromZ: number?, env)
+	local ev = {}
+	if m.state == "dead" then
+		return 0, ev
+	end
+	local k = m.k
+	local dealt = damage > 0 and math.max(1, math.floor(damage * (m.state == "stagger" and M.STAGGER_MULT or 1) + 0.5)) or 0
+	m.hp = math.max(0, m.hp - dealt)
+	m.lastHitAt, m.grudge = now, key
+	if m.hp <= 0 then
+		cutStrike(m)
+		drop(m)
+		m.state, m.target = "dead", nil
+		w.mobs[m.id] = nil
+		table.insert(ev, { type = "dead", id = m.id })
+		return dealt, ev
+	end
+	if key ~= nil then
+		local near = (m.x - m.hx) ^ 2 + (m.z - m.hz) ^ 2 < (M.LEASH * 0.7) ^ 2
+		if m.state == "idle" or (m.state == "home" and near) then
+			engage(w, m, key, now, env, ev)
+		end
+	end
+	w.pickAt = math.min(w.pickAt, now)
+	if m.state == "stagger" or m.state == "home" then
+		return dealt, ev
+	end
+	m.poise -= poise
+	local busy = m.state == "windup" or m.state == "dash"
+	local moved = true
+	if m.poise <= 0 then
+		m.poise = 0
+		cutStrike(m)
+		drop(m)
+		set(m, "stagger", now + M.STAGGER)
+		table.insert(ev, { type = "stagger", id = m.id, untilT = m.untilT })
+	elseif damage > 0 and now >= m.flinchAt and (not busy or poise >= k.armor) then
+		m.flinchAt = now + k.flinchEvery
+		if busy then
+			cutStrike(m)
+		end
+		drop(m)
+		m.cool = math.max(m.cool, now + k.flinch + 0.2 + env.rand() * 0.6)
+		set(m, "flinch", now + k.flinch)
+		table.insert(ev, { type = "flinch", id = m.id, untilT = m.untilT })
+	else
+		moved = not busy
+	end
+	if moved and fromX and fromZ then
+		local dx, dz = m.x - fromX, m.z - fromZ
+		local d = math.sqrt(dx * dx + dz * dz)
+		if d > 0.05 then
+			local push = (poise >= 12 and 17 or 10) * (m.elite and 0.3 or 1)
+			m.kx, m.kz = dx / d * push, dz / d * push
+		end
+	end
+	return dealt, ev
+end
+
+-- ===== hình học =====
+
+-- đòn quái chấm trúng người. Cùng kiểu BossLogic.testStrike. Không nhảy cóc: quét cả đoạn từ lần xét trước,
+-- lần xét đầu thì quét từ lúc tung đòn. s.gone = quái chết / choáng giữa chừng.
+function L.testStrike(s, evalT: number, px: number, pz: number, airborne: boolean?, prevT: number?, fromX: number?, fromZ: number?): (string, number)
+	if s.gone then
+		return "miss", s.t
+	end
+	local a = s.cfg
+	if a.shape ~= "dash" and a.shape ~= "arrow" then
+		return BL.testStrike(s, evalT, px, pz, airborne == true, prevT, fromX, fromZ)
+	end
+	if evalT < s.t then
+		return "wait", evalT
+	end
+	local start = math.max(s.t, prevT or s.t)
+	local before, gone = (start - s.t) * a.speed, math.min(a.range, (evalT - s.t) * a.speed)
+	if before >= a.range and prevT then
+		return "miss", evalT
+	end
+	local fx, fz = forward(s.yaw)
+	local function touch(x: number, z: number): number?
+		local dx, dz = x - s.x, z - s.z
+		local along, side = dx * fx + dz * fz, math.abs(dx * fz - dz * fx)
+		if side <= a.half and along >= before - a.tail and along <= gone + a.front then
+			return math.clamp(s.t + math.max(0, along - a.front) / a.speed, math.min(start, evalT), evalT)
+		end
+		return nil
+	end
+	local t = (fromX and fromZ and touch(fromX, fromZ)) or touch(px, pz)
+	if t then
+		return "hit", t
+	end
+	return "wait", evalT
+end
+
+-- người ở (x, y chân, z) chém: những con trúng đòn, gần và ngay trước mặt xếp trước.
+-- range tính từ người tới MÉP thân quái
+function L.inReach(mobs, x: number, y: number, z: number, lookX: number, lookZ: number, range: number, minDot: number, maxTargets: number)
+	local out = {}
+	local lm = math.sqrt(lookX * lookX + lookZ * lookZ)
+	local cone = math.acos(math.clamp(minDot, -1, 1))
+	for _, m in mobs do
+		local dx, dz = m.x - x, m.z - z
+		local d = math.sqrt(dx * dx + dz * dz)
+		local gap = math.sqrt(math.max(0, d - m.radius) ^ 2 + math.max(0, math.abs(m.y - y) - 3) ^ 2)
+		if m.state ~= "dead" and gap <= range then
+			local off = 0
+			if lm > 0.01 and d > 0.3 then
+				local ang = math.acos(math.clamp((dx * lookX + dz * lookZ) / (d * lm), -1, 1))
+				off = math.max(0, ang - math.asin(math.min(1, m.radius / d)))
+			end
+			if off <= cone then
+				table.insert(out, { m = m, score = gap + off * 2 })
+			end
+		end
+	end
+	table.sort(out, function(a, b)
+		if a.score == b.score then
+			return a.m.id < b.m.id
+		end
+		return a.score < b.score
+	end)
+	local list = {}
+	for i = 1, math.min(#out, maxTargets) do
+		list[i] = out[i].m
+	end
+	return list
+end
+
+-- ===== gói mạng: 8 byte giờ + 12 byte mỗi con =====
+local SCALE = 24
+local ROW = 12
+L.MAX_ROWS = 74 -- 8 + 74 * 12 = 896 byte
+
+local function put(b: buffer, o: number, v: number)
+	buffer.writei16(b, o, math.clamp(math.round(v * SCALE), -32768, 32767))
+end
+
+function L.pack(list, now: number): buffer
+	local n = math.min(#list, L.MAX_ROWS)
+	local b = buffer.create(8 + n * ROW)
+	buffer.writef64(b, 0, now)
+	for i = 1, n do
+		local m, o = list[i], 8 + (i - 1) * ROW
+		buffer.writeu16(b, o, m.id % 65536)
+		put(b, o + 2, m.x)
+		put(b, o + 4, m.y)
+		put(b, o + 6, m.z)
+		buffer.writeu16(b, o + 8, math.round((m.yaw % (2 * math.pi)) / (2 * math.pi) * 65535))
+		buffer.writeu8(b, o + 10, CODE[m.state] or 1)
+		buffer.writeu8(b, o + 11, math.clamp(math.ceil(m.hp / m.maxHp * 255), 0, 255))
+	end
+	return b
+end
+
+-- each(id, x, y, z, yaw, state, hp 0..1)
+function L.unpack(b: buffer, each): number
+	local now = buffer.readf64(b, 0)
+	for o = 8, buffer.len(b) - ROW, ROW do
+		each(
+			buffer.readu16(b, o), buffer.readi16(b, o + 2) / SCALE, buffer.readi16(b, o + 4) / SCALE, buffer.readi16(b, o + 6) / SCALE,
+			buffer.readu16(b, o + 8) / 65535 * 2 * math.pi, L.STATES[buffer.readu8(b, o + 10)] or "idle", buffer.readu8(b, o + 11) / 255
+		)
+	end
+	return now
+end
+
+return L

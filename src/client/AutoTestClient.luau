@@ -44,7 +44,7 @@ function T.start(c)
 	end
 	function cmd.status()
 		local f = c.f()
-		return { hp = f.hp, stamina = f.stamina, flasks = f.flasks, boss = c.Boss.state, bossHp = c.Boss.hp, built = c.Boss.built, fps = fps, frames = n }
+		return { hp = f.hp, hpMax = f.hpMax, weapon = f.mods.weapon, stamina = f.stamina, dead = f.dead, flasks = f.flasks, boss = c.Boss.state, bossHp = c.Boss.hp, built = c.Boss.built, fps = fps, frames = n }
 	end
 	function cmd.lag(s)
 		c.Net.setLag(s)
@@ -117,18 +117,80 @@ function T.start(c)
 				end
 			end
 		end
-		for _, d in H.root:GetDescendants() do
-			if d:IsA("GuiObject") and d.Visible then
-				if d:IsA("TextButton") and math.min(d.AbsoluteSize.X, d.AbsoluteSize.Y) < 43.5 then
-					table.insert(bad, d.Name .. " nhỏ")
+		local function shown(d)
+			while d and d ~= H.root do
+				if d:IsA("GuiObject") and not d.Visible then
+					return false
 				end
-				if (d:IsA("TextButton") or d:IsA("TextLabel")) and d.Text ~= "" and d.TextTransparency < 1 and not d.TextFits then
-					table.insert(bad, "chữ tràn: " .. d.Text)
+				d = d.Parent
+			end
+			return true
+		end
+		-- ô cuộn được thì phần thò ra ngoài khung là bình thường
+		local function scrolls(d)
+			return d:FindFirstAncestorWhichIsA("ScrollingFrame") ~= nil
+		end
+		-- khung cha tự cắt (bản đồ nhỏ) thì phần thò ra không hiện
+		local function clipped(d)
+			d = d.Parent
+			while d and d ~= H.root do
+				if d:IsA("GuiObject") and d.ClipsDescendants then
+					return true
+				end
+				d = d.Parent
+			end
+			return false
+		end
+		local function scan(where)
+			for _, d in H.root:GetDescendants() do
+				if d:IsA("GuiObject") and shown(d) then
+				if d:IsA("GuiButton") and math.min(d.AbsoluteSize.X, d.AbsoluteSize.Y) < 43.5 then
+					table.insert(bad, where .. d.Name .. " nhỏ")
+				end
+				if (d:IsA("TextButton") or d:IsA("TextLabel")) and d.Text ~= "" and d.TextTransparency < 1 and not d.TextFits and d.TextTruncate == Enum.TextTruncate.None then
+					table.insert(bad, where .. "chữ tràn: " .. d.Text)
 				end
 				local p, r = d.AbsolutePosition - H.root.AbsolutePosition, d.AbsoluteSize
-				if p.X < -1 or p.Y < -1 or p.X + r.X > w + 1 or p.Y + r.Y > h + 1 then
-					table.insert(bad, d.Name .. " ra ngoài màn")
+				if scrolls(d) or clipped(d) or d.AbsoluteSize.X == 0 or d.Name == "VienSuong" or d:FindFirstAncestor("VienSuong") then
+					continue
 				end
+				if p.X < -1 or p.Y < -1 or p.X + r.X > w + 1 or p.Y + r.Y > h + 1 then
+					table.insert(bad, where .. d:GetFullName():sub(-60) .. " ra ngoài màn")
+				end
+			end
+		end
+		end
+		scan("")
+		-- nút bấm không được đè lên nhau (2 nút tròn thì đo theo tâm)
+		local list = {}
+		for _, d in H.root:GetDescendants() do
+			if d:IsA("GuiButton") and shown(d) and not scrolls(d) then
+				table.insert(list, d)
+			end
+		end
+		for i, a in list do
+			for j = i + 1, #list do
+				local b = list[j]
+				local pa, sa, pb, sb = a.AbsolutePosition, a.AbsoluteSize, b.AbsolutePosition, b.AbsoluteSize
+				local hit = pa.X < pb.X + sb.X - 1 and pb.X < pa.X + sa.X - 1 and pa.Y < pb.Y + sb.Y - 1 and pb.Y < pa.Y + sa.Y - 1
+				if hit and H.buttons[a.Name] == a and H.buttons[b.Name] == b then
+					hit = ((pa + sa / 2) - (pb + sb / 2)).Magnitude < (sa.X + sb.X) / 2 - 1
+				end
+				if hit then
+					table.insert(bad, a.Name .. " đè " .. b.Name)
+				end
+			end
+		end
+		if c.roaming then
+			c.RunView.demo(true)
+			task.wait(0.1)
+			scan("tổng kết: ")
+			c.RunView.demo(false)
+			for _, name in { "tui", "tru", "thuong", "thay" } do
+				c.BagUi.demo(name)
+				task.wait(0.15)
+				scan(name .. ": ")
+				c.BagUi.close()
 			end
 		end
 		H.touch = was
@@ -138,6 +200,162 @@ function T.start(c)
 		H.layout(H.root.AbsoluteSize.X, H.root.AbsoluteSize.Y)
 		return table.concat(bad, "; ")
 	end
+	-- chạy bằng chân tới chỗ đích, trả về tốc độ cao nhất, còn bao xa, mất mấy giây
+	local controls
+	function cmd.runTo(goal: Vector3, secs: number, near: number?)
+		local me = game:GetService("Players").LocalPlayer
+		controls = controls or require(me:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule")):GetControls()
+		controls:Disable()
+		local char = me.Character
+		local hum, r = char.Humanoid, char.HumanoidRootPart
+		local t0, top, last, stuckAt = os.clock(), 0, r.Position, os.clock()
+		local side = 1
+		local function left()
+			return Vector3.new(goal.X - r.Position.X, 0, goal.Z - r.Position.Z)
+		end
+		while os.clock() - t0 < secs and left().Magnitude > (near or 4) do
+			local dir = left().Unit
+			local v = r.AssemblyLinearVelocity
+			top = math.max(top, Vector2.new(v.X, v.Z).Magnitude)
+			if (r.Position - last).Magnitude > 5 then
+				last, stuckAt = r.Position, os.clock()
+			end
+			-- vướng thì nhảy, vướng lâu thì đi vòng như người chơi thật
+			local stuck = os.clock() - stuckAt
+			if stuck > 0.5 then
+				hum.Jump = true
+			end
+			if stuck > 1 then
+				side = -side
+				local turn = CFrame.Angles(0, side * 1.4, 0):VectorToWorldSpace(dir)
+				local till = os.clock() + 1.2
+				while os.clock() < till do
+					hum:Move(turn)
+					task.wait()
+				end
+				stuckAt, last = os.clock(), r.Position
+			end
+			hum:Move(dir)
+			RunService.RenderStepped:Wait()
+		end
+		hum:Move(Vector3.zero)
+		controls:Enable()
+		return { top = top, left = left().Magnitude, secs = os.clock() - t0 }
+	end
+	-- tìm đường rồi chạy theo từng chặng
+	function cmd.walk(goal: Vector3, secs: number)
+		local r = game:GetService("Players").LocalPlayer.Character.HumanoidRootPart
+		local path = game:GetService("PathfindingService"):CreatePath({ AgentRadius = 2.5, AgentHeight = 6, AgentCanJump = true, WaypointSpacing = 24 })
+		path:ComputeAsync(r.Position, goal)
+		local t0 = os.clock()
+		for _, w in path:GetWaypoints() do
+			local left = secs - (os.clock() - t0)
+			if left <= 0 then
+				break
+			end
+			cmd.runTo(w.Position, left, 5)
+		end
+		return { left = Vector3.new(goal.X - r.Position.X, 0, goal.Z - r.Position.Z).Magnitude, secs = os.clock() - t0, found = path.Status.Name }
+	end
+	function cmd.mobSeen(id)
+		return c.MobView.get(id) ~= nil
+	end
+	-- áp sát con quái rồi bấm Đánh như người chơi
+	function cmd.chase(id)
+		local m = c.MobView.get(id)
+		local char = game:GetService("Players").LocalPlayer.Character
+		if m and char then
+			local r = char.HumanoidRootPart
+			local v = Vector3.new(m.pos.X - r.Position.X, 0, m.pos.Z - r.Position.Z)
+			if v.Magnitude > 9 then
+				cmd.runTo(m.pos, 0.5, 6)
+			end
+			if v.Magnitude > 0.1 then
+				r.CFrame = CFrame.lookAt(r.Position, r.Position + v)
+			end
+		end
+		cmd.tap("Danh")
+		task.wait(0.25)
+	end
+	-- chờ quái báo đòn rồi bấm nút
+	function cmd.mobReact(name)
+		local t0 = c.Net.now()
+		while c.Net.now() - t0 < 6 do
+			local due = c.MobView.nextHit and c.MobView.nextHit(c.Net.now())
+			if due and due - c.Net.now() < 0.2 then
+				local early = due - c.Net.now()
+				c.press(name)
+				task.wait(0.35)
+				c.release(name)
+				return ("%.2f"):format(early)
+			end
+			RunService.Heartbeat:Wait()
+		end
+		return false
+	end
+	-- dừng ở 1 dáng, máy quay nhìn ngang
+	function cmd.pose(kind, step, u)
+		local me = game:GetService("Players").LocalPlayer
+		local C = require(ReplicatedStorage.Shared.CombatConfig)
+		local r = me.Character.HumanoidRootPart
+		local now = c.Net.now()
+		c.View.hold(me, kind == "guard" and "guard" or nil)
+		if kind == "guard" then
+			c.f().guard = true
+			c.View.stop(me)
+		else
+			local m = kind == "light" and C.LIGHT[step] or C[string.upper(kind)]
+			local hit = m.hit or 0.5
+			c.View.play(me, { kind = kind, step = step, startAt = now - hit * u, hitAt = now + hit * (1 - u), freeAt = now + 1 })
+		end
+		c.View.fixed = now
+		local cam = workspace.CurrentCamera
+		RunService:UnbindFromRenderStep("ThuDang")
+		RunService:BindToRenderStep("ThuDang", Enum.RenderPriority.Camera.Value + 9, function()
+			cam.CFrame = CFrame.lookAt((r.CFrame * CFrame.new(8, 2, -5)).Position, r.Position + Vector3.new(0, 0.8, 0))
+		end)
+	end
+	function cmd.aim(at)
+		local cam = workspace.CurrentCamera
+		local r = game:GetService("Players").LocalPlayer.Character.HumanoidRootPart
+		local d = Vector3.new(at.X - r.Position.X, 0, at.Z - r.Position.Z).Unit
+		cam.CFrame = CFrame.lookAt(r.Position - d * 13 + Vector3.new(0, 5, 0), r.Position + d * 10)
+	end
+	function cmd.bag(name)
+		if name then
+			c.BagUi.demo(name)
+		else
+			c.BagUi.close()
+		end
+	end
+	function cmd.bagOpen()
+		return c.BagUi.isOpen()
+	end
+	function cmd.level()
+		c.Net.channel("DoCap").send("len")
+	end
+	-- bấm lời nhắc của món đồ tên đó
+	function cmd.prompt(name)
+		local m = workspace.DoTranDau:FindFirstChild(name)
+		local pr = m and m:FindFirstChildWhichIsA("ProximityPrompt", true)
+		if not pr or not pr.Enabled then
+			return pr ~= nil
+		end
+		pr:InputHoldBegin()
+		task.wait(pr.HoldDuration + 0.25)
+		pr:InputHoldEnd()
+		return true
+	end
+	function cmd.small(w, h)
+		c.Hud.touch = true
+		c.Hud.root.Size = UDim2.fromOffset(w, h)
+		task.wait(0.1)
+		c.Hud.layout(w, h)
+	end
+	function cmd.result()
+		c.RunView.demo(true)
+	end
+
 	function cmd.where()
 		local r = game:GetService("Players").LocalPlayer.Character.HumanoidRootPart
 		return r.Position
@@ -151,6 +369,98 @@ function T.start(c)
 			end
 		end
 		return table.concat(bad, "; ")
+	end
+	-- Studio chạy ẩn không vẽ 3D: gửi máy quay + mọi khối động + giao diện để tools/xem-canh.mjs dựng lại thành ảnh
+	function cmd.scene()
+		local Players, Http = game:GetService("Players"), game:GetService("HttpService")
+		local cam = workspace.CurrentCamera
+		local function r(v, k)
+			return math.round(v * (k or 100)) / (k or 100)
+		end
+		local function col(x)
+			return { math.round(x.R * 255), math.round(x.G * 255), math.round(x.B * 255) }
+		end
+		local function cf(x)
+			local l = { x:GetComponents() }
+			for i, v in l do
+				l[i] = r(v, 1000)
+			end
+			return l
+		end
+		local out = { cam = cf(cam.CFrame), fov = cam.FieldOfView, view = { cam.ViewportSize.X, cam.ViewportSize.Y }, parts = {}, beams = {}, gui = {} }
+		local still = workspace:FindFirstChild("BanDo")
+		for _, d in workspace:GetDescendants() do
+			if still and d:IsDescendantOf(still) then
+				continue
+			end
+			if d:IsA("BasePart") and not d:IsA("Terrain") then
+				local t = 1 - (1 - d.Transparency) * (1 - d.LocalTransparencyModifier)
+				if t < 0.97 and (d.Position - cam.CFrame.Position).Magnitude < 330 then
+					local kind = d:IsA("Part") and d.Shape.Value or 1
+					table.insert(out.parts, { d.ClassName, cf(d.CFrame), { r(d.Size.X), r(d.Size.Y), r(d.Size.Z) }, col(d.Color), r(t), kind, d.Material == Enum.Material.Neon and 1 or 0 })
+				end
+			elseif d:IsA("Beam") and d.Enabled and d.Attachment0 and d.Attachment1 then
+				local a, b = d.Attachment0.WorldPosition, d.Attachment1.WorldPosition
+				if (a - cam.CFrame.Position).Magnitude < 330 then
+					local k = d.Transparency.Keypoints
+					table.insert(out.beams, { { r(a.X), r(a.Y), r(a.Z) }, { r(b.X), r(b.Y), r(b.Z) }, r(d.Width0), r(d.Width1), col(d.Color.Keypoints[1].Value), r(k[math.ceil(#k / 2)].Value) })
+				end
+			end
+		end
+		local inset = game:GetService("GuiService"):GetGuiInset()
+		local function walk(o, alpha)
+			local list = {}
+			for _, x in o:GetChildren() do
+				if x:IsA("GuiObject") and x.Visible then
+					table.insert(list, x)
+				end
+			end
+			table.sort(list, function(a, b)
+				return a.ZIndex < b.ZIndex
+			end)
+			for _, x in list do
+				local p, s = x.AbsolutePosition + inset, x.AbsoluteSize
+				local g = { x = r(p.X, 10), y = r(p.Y, 10), w = r(s.X, 10), h = r(s.Y, 10), bg = col(x.BackgroundColor3), bt = r(x.BackgroundTransparency), rot = r(x.AbsoluteRotation) }
+				local round, line = x:FindFirstChildOfClass("UICorner"), x:FindFirstChildOfClass("UIStroke")
+				if round then
+					g.r = round.CornerRadius.Scale * math.min(s.X, s.Y) + round.CornerRadius.Offset
+				end
+				if line and line.Enabled and line.ApplyStrokeMode == Enum.ApplyStrokeMode.Border then
+					g.line = { col(line.Color), r(line.Transparency), line.Thickness }
+				end
+				if (x:IsA("TextLabel") or x:IsA("TextButton")) and x.Text ~= "" and x.TextTransparency < 1 then
+					g.text, g.tc, g.tt = x.Text, col(x.TextColor3), r(x.TextTransparency)
+					g.ts = x.TextScaled and math.min(x.TextBounds.Y, x:FindFirstChildOfClass("UITextSizeConstraint") and x:FindFirstChildOfClass("UITextSizeConstraint").MaxTextSize or 100) or x.TextSize
+					g.ax, g.ay, g.wrap = x.TextXAlignment.Name, x.TextYAlignment.Name, x.TextWrapped
+				end
+				if x.ClipsDescendants then
+					g.clip = 1
+				end
+				table.insert(out.gui, g)
+				walk(x)
+				if x.ClipsDescendants then
+					table.insert(out.gui, { stop = 1 })
+				end
+			end
+		end
+		local screens = {}
+		for _, s in Players.LocalPlayer.PlayerGui:GetChildren() do
+			if s:IsA("ScreenGui") and s.Enabled and s.Name ~= "TouchGui" then
+				table.insert(screens, s)
+			end
+		end
+		table.sort(screens, function(a, b)
+			return a.DisplayOrder < b.DisplayOrder
+		end)
+		for _, s in screens do
+			walk(s)
+		end
+		local root = c.Hud.root
+		out.root = { root.AbsolutePosition.X + inset.X, root.AbsolutePosition.Y + inset.Y, root.AbsoluteSize.X, root.AbsoluteSize.Y }
+		return (Http:JSONEncode(out):gsub("[\194-\244][\128-\191]*", function(ch)
+			local n = utf8.codepoint(ch)
+			return n < 65536 and ("\\u%04x"):format(n) or "?"
+		end))
 	end
 	local rf = ReplicatedStorage:WaitForChild("ThuNghiem", 20)
 	if rf then

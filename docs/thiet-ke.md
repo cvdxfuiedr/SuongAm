@@ -1,6 +1,6 @@
 # SƯƠNG ÂM (tên tạm): bản thiết kế
 
-Bản nháp 1, ngày 2026-12-25. Trạng thái: **đã duyệt 2026-12-25**, bước 1 đã code, chờ đánh thử. Cùng ngày đổi bối cảnh từ dân gian Việt sang **trung cổ u tối** theo ý chủ dự án; tên trong bản này là tên tạm.
+Bản nháp 1, ngày 2026-12-25. Trạng thái: **đã duyệt 2026-12-25**, bước 1 và bước 2 đã code (bước 2 ở nhánh `buoc-2`), chờ đánh thử. Cùng ngày đổi bối cảnh từ dân gian Việt sang **trung cổ u tối** theo ý chủ dự án; tên trong bản này là tên tạm.
 
 Game Roblox gốc của mình, thể loại co-op chạy bo đánh boss theo ván. Tên, nhân vật, bộ chiêu, boss, map, hình, nhạc và số liệu đều tự thiết kế. File [co-che-nightreign.md](D:/claucode%20pro/co-che-nightreign.md) chỉ dùng để tham khảo thể loại.
 
@@ -198,6 +198,8 @@ Máu boss theo số người: 1 người ×1, 2 người ×1,8, 3 người ×2,5
 | **6. Đồ họa, âm thanh** | Blender, nhạc riêng, hiệu ứng | Duyệt ảnh từng khu |
 
 Bước 1 chưa làm kỹ năng và chiêu cuối. Nếu đánh chưa vui thì dừng lại sửa, không làm tiếp bước 2.
+
+Bước 2 (2026-12-25) đang để ngày 290 giây thay vì 10 phút cho dễ thử, và mới có 1 ngày + 1 đêm. Chưa có: gục và cứu nhau, chống hack dịch chuyển.
 
 ## 14. Rủi ro
 

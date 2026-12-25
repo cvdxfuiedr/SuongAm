@@ -4,6 +4,7 @@ return {
 	VIEN = { 138, 134, 126 },
 	CHU = { 232, 230, 222 },
 	MAU = { 164, 38, 42 },
+	MAU_CHU = { 226, 96, 92 }, -- chữ đỏ, sáng hơn thanh máu cho dễ đọc
 	THE_LUC = { 92, 136, 104 },
 	DIEM_TRU = { 214, 176, 96 },
 	BOSS = { 146, 40, 40 },

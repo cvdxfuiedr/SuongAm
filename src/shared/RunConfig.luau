@@ -12,10 +12,10 @@ R.DAY = {
 }
 R.R0 = 430 -- bán kính lúc mở: trùm cả góc map
 R.R1 = 165
-R.R2 = 62 -- vừa trùm sân boss
+R.R2 = 80 -- trùm sân boss và một dải quanh tường, tới đêm thì cả đội được đưa vào sân
 R.PAIN = { { upTo = 15, frac = 0.02 }, { upTo = 30, frac = 0.04 }, { upTo = math.huge, frac = 0.08 } } -- mất máu / giây theo số giây đứng trong sương
-R.TEAM_HP = { 1, 1.8, 2.5 }
-R.BOSS_HP = 1.6 -- boss cuối ngày trâu hơn bản thử vì người chơi đã lên cấp
+R.GATHER = 5 -- người đầu tiên vào rồi thì đợi thêm chừng này giây cho đồng đội vào cùng
+R.BOSS_HP = 1.15 -- boss cuối ngày trâu hơn bản thử vì người chơi đã lên cấp
 R.RESPAWN = 4
 R.RESULT_SECS = 10
 

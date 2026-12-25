@@ -1,0 +1,341 @@
+-- Quái ban ngày phía server: giữ vị trí bằng số, dò địa hình bằng raycast thưa, gửi cho client. Luật ở Shared/MobLogic.
+-- Run gọi init / start / step / clear. Fight gọi hit khi người chơi chém.
+local Players = game:GetService("Players")
+local Shared = game:GetService("ReplicatedStorage").Shared
+local M = require(Shared.MobConfig)
+local L = require(Shared.MobLogic)
+
+local Mobs = { onDead = nil }
+local api = nil
+local world = L.world(1)
+local evTin: RemoteEvent, evNhip: UnreliableRemoteEvent
+local sendAt, slowBeat = 0, 0
+local askedAt = {} -- [player] = lần xin danh sách gần nhất
+local warned = false
+
+local KIND = {}
+for i, k in M.ORDER do
+	KIND[k] = i
+end
+
+-- ===== địa hình =====
+local solid = RaycastParams.new()
+solid.FilterType = Enum.RaycastFilterType.Include
+solid.RespectCanCollide = true
+solid.IgnoreWater = true
+local overlap = OverlapParams.new()
+overlap.FilterType = Enum.RaycastFilterType.Include
+overlap.RespectCanCollide = true
+local flat = false -- không có map: coi như sân phẳng, không tường
+
+local env = {
+	rand = function(): number
+		return api.rand()
+	end,
+}
+function env.ground(x: number, z: number, y: number): number?
+	if flat then
+		return y
+	end
+	local hit = workspace:Raycast(Vector3.new(x, y + 5, z), Vector3.new(0, -18, 0), solid)
+	return hit and hit.Position.Y
+end
+-- quét khối cầu nhỏ ngang hông để không lách qua khe hẹp hơn thân. Mặt thoải thì không phải tường
+function env.wall(x: number, y: number, z: number, dx: number, dz: number, dist: number): (number?, number?, number?)
+	if flat then
+		return nil
+	end
+	local from, dir, pad = Vector3.new(x, y + 2.5, z), Vector3.new(dx, 0, dz) * dist, 0.7
+	local hit = workspace:Spherecast(from, pad, dir, solid)
+	if not hit or hit.Normal.Y > 0.6 then
+		return nil
+	end
+	local n = Vector3.new(hit.Normal.X, 0, hit.Normal.Z)
+	n = n.Magnitude > 0.05 and n.Unit or Vector3.new(-dx, 0, -dz)
+	return hit.Distance + pad, n.X, n.Z
+end
+function env.see(x1: number, y1: number, z1: number, x2: number, y2: number, z2: number): boolean
+	if flat then
+		return true
+	end
+	local from = Vector3.new(x1, y1 + 3.4, z1)
+	return workspace:Raycast(from, Vector3.new(x2, y2 + 3.4, z2) - from, solid) == nil
+end
+function env.shot(x: number, y: number, z: number, dx: number, dy: number, dz: number, dist: number): number
+	if flat then
+		return dist
+	end
+	-- dist đo theo mặt phẳng, tia thì nghiêng theo dy
+	local v = Vector3.new(dx, dy, dz) * dist
+	local hit = workspace:Raycast(Vector3.new(x, y + 3.4, z), v, solid)
+	return hit and dist * hit.Distance / v.Magnitude or dist
+end
+function env.clear(x: number, y: number, z: number, r: number): boolean
+	return flat or #workspace:GetPartBoundsInRadius(Vector3.new(x, y + r + 1, z), r, overlap) == 0
+end
+
+local function readMap(moc: Instance)
+	local list = {}
+	local map = moc.Parent
+	local shape = map and map:FindFirstChild("Hinh")
+	if shape then
+		table.insert(list, shape)
+	end
+	local arena = workspace:FindFirstChild("SanDau")
+	if arena then
+		table.insert(list, arena)
+	end
+	solid.FilterDescendantsInstances = list
+	overlap.FilterDescendantsInstances = list
+	flat = shape == nil
+end
+
+-- ===== mạng =====
+local function near(x: number, z: number, fn: (any) -> ())
+	for _, p in api.players() do
+		if (p.x - x) ^ 2 + (p.z - z) ^ 2 <= M.SEND_RANGE ^ 2 then
+			fn(p.player)
+		end
+	end
+end
+
+local function tell(m, name: string, ...: any)
+	local pack = table.pack(...)
+	near(m.x, m.z, function(p)
+		evTin:FireClient(p, name, m.id, table.unpack(pack, 1, pack.n))
+	end)
+end
+
+local function cm(v: number): number
+	return math.round(v * 100) / 100
+end
+
+local function roster()
+	local out = {}
+	for _, m in world.mobs do
+		table.insert(out, { m.id, KIND[m.kind], m.elite, cm(m.x), cm(m.y), cm(m.z), cm(m.yaw), cm(m.hp / m.maxHp), m.bac })
+	end
+	return out
+end
+
+-- danh sách đầy đủ: client thay hết những gì đang có
+function Mobs.sync(player: Player)
+	evTin:FireClient(player, "ds", roster())
+end
+
+local function sendBeat(now: number)
+	slowBeat += 1
+	local all = slowBeat % 12 == 0 -- mỗi giây 1 lần gửi cả con đang ngủ, phòng client lệch chỗ
+	local awake = world.active
+	if all then
+		awake = {}
+		for _, m in world.mobs do
+			table.insert(awake, m)
+		end
+	end
+	if #awake == 0 then
+		return
+	end
+	for _, p in api.players() do
+		local list = {}
+		for _, m in awake do
+			if m.state ~= "dead" and (m.x - p.x) ^ 2 + (m.z - p.z) ^ 2 <= M.SEND_RANGE ^ 2 then
+				table.insert(list, m)
+			end
+		end
+		if #list > 0 then
+			evNhip:FireClient(p.player, L.pack(list, now))
+		end
+	end
+end
+
+-- ===== sự kiện từ bộ não =====
+local handle
+
+local function parried(m, player: Player, now: number, x: number, z: number)
+	if world.mobs[m.id] == m then
+		local _, ev = L.hurt(world, m, 0, M.PARRY_POISE, now, player, x, z, env)
+		handle(ev, m, player)
+	end
+end
+
+local function strike(e, m)
+	local s = e.s
+	local arrow = s.cfg.shape == "arrow"
+	if arrow then
+		tell(m, "ban", s.seq, s.t, { cm(s.x), cm(s.fromY), cm(s.z), s.yaw, s.dy, s.cfg.range })
+	elseif s.cfg.shape == "dash" then
+		tell(m, "lao", s.t, { cm(s.x), cm(s.z), s.yaw, s.cfg.range, s.cfg.speed })
+	end
+	local spent = false
+	api.addStrike({
+		s = s,
+		damage = e.damage,
+		world = true,
+		test = function(st, evalT, px, pz, airborne, prevT, fromX, fromZ)
+			if spent then
+				return "miss", st.t
+			end
+			local r, t = L.testStrike(st, evalT, px, pz, airborne, prevT, fromX, fromZ)
+			-- tên cắm vào người thì dừng (đang lăn né thì tên bay tiếp)
+			if arrow and r == "hit" and not fromX then
+				spent = true
+				tell(m, "het", s.seq)
+			end
+			return r, t
+		end,
+		onParry = function(player, now)
+			if not arrow then
+				local root = player.Character and player.Character.PrimaryPart
+				local at = root and root.Position or Vector3.new(s.x, 0, s.z)
+				parried(m, player, now, at.X, at.Z)
+			end
+		end,
+	})
+end
+
+function handle(list, m, by: Player?)
+	for _, e in list do
+		local who = e.id and (world.mobs[e.id] or (m and m.id == e.id and m)) or nil
+		if who then
+			if e.type == "attack" then
+				tell(who, "don", e.name, e.startAt, e.hitAt, e.endAt, who.target and who.target.UserId or 0)
+			elseif e.type == "strike" then
+				strike(e, who)
+			elseif e.type == "stagger" then
+				tell(who, "choang", e.untilT)
+			elseif e.type == "flinch" then
+				tell(who, "khung", e.untilT)
+			elseif e.type == "dead" then
+				evTin:FireAllClients("chet", who.id)
+				if Mobs.onDead then
+					Mobs.onDead({ id = who.id, kind = who.kind, elite = who.elite, bac = who.bac, x = who.x, y = who.y, z = who.z, by = by })
+				end
+			end
+		end
+	end
+end
+
+-- ===== API =====
+function Mobs.init(theApi)
+	api = theApi
+	evTin = Instance.new("RemoteEvent")
+	evTin.Name = M.TIN
+	evNhip = Instance.new("UnreliableRemoteEvent")
+	evNhip.Name = M.NHIP
+	evTin.Parent, evNhip.Parent = api.net, api.net
+	evTin.OnServerEvent:Connect(function(player, what)
+		local now = os.clock()
+		if what ~= "san sang" or now - (askedAt[player] or -10) < 1 then
+			return
+		end
+		for p in askedAt do
+			if p.Parent ~= Players then
+				askedAt[p] = nil
+			end
+		end
+		askedAt[player] = now
+		Mobs.sync(player)
+	end)
+end
+
+local function camps(moc: Instance)
+	local list = {}
+	for i = 1, 40 do
+		local p = moc:FindFirstChild("Trai" .. i)
+		if p and p:IsA("BasePart") then
+			local function num(name: string): number?
+				local v = p:GetAttribute(name)
+				return type(v) == "number" and math.clamp(math.floor(v), 0, 12) or nil
+			end
+			local linh, cho, xa = num("Linh"), num("Cho"), num("Xa")
+			if not linh and not cho and not xa then
+				linh, cho = 2, 1 -- mốc chưa ghi số con
+			end
+			local pos = p.Position
+			table.insert(list, {
+				x = pos.X, y = env.ground(pos.X, pos.Z, pos.Y) or pos.Y, z = pos.Z,
+				bac = math.clamp(num("Bac") or 1, 1, 3), linh = linh or 0, cho = cho or 0, xa = xa or 0,
+				captain = p:GetAttribute("TinhNhue") == true,
+			})
+		end
+	end
+	return list
+end
+
+function Mobs.start(seed: number, moc: Folder, teamSize: number)
+	readMap(moc)
+	local rng = Random.new(seed + 4242)
+	local list = camps(moc)
+	if #list == 0 and not warned then
+		warned = true
+		warn("[QUAI] BanDo.Moc không có mốc Trai nào")
+	end
+	world = L.world(math.max(1, teamSize), world.nextId < 60000 and world.nextId or 1) -- id không dùng lại, gói tin cũ tới muộn thì client bỏ qua
+	local seeded = table.clone(env)
+	seeded.rand = function()
+		return rng:NextNumber()
+	end
+	L.fill(world, list, seeded)
+	sendAt = 0
+	evTin:FireAllClients("ds", roster())
+end
+
+function Mobs.clear()
+	for _, m in world.mobs do
+		if m.strike and m.strike.cfg.shape ~= "arrow" then
+			m.strike.gone = true
+		end
+	end
+	world = L.world(1, world.nextId)
+	evTin:FireAllClients("ds", {})
+end
+
+function Mobs.step(now: number, dt: number)
+	if next(world.mobs) == nil then
+		return
+	end
+	handle(L.step(world, api.players(), now, dt, env))
+	sendAt += dt
+	if sendAt >= M.SEND_EVERY then
+		sendAt = math.min(sendAt - M.SEND_EVERY, M.SEND_EVERY)
+		sendBeat(now)
+	end
+end
+
+-- người chơi chém. (x, y chân, z), range tính tới mép thân quái
+function Mobs.hit(player: Player, x: number, y: number, z: number, lookX: number, lookZ: number, range: number, minDot: number, damage: number, poise: number, now: number, maxTargets: number)
+	local out = {}
+	for _, m in L.inReach(world.mobs, x, y, z, lookX, lookZ, range, minDot, maxTargets) do
+		local weak = m.state == "stagger"
+		local dealt, ev = L.hurt(world, m, damage, poise, now, player, x, z, env)
+		local dead = m.state == "dead"
+		table.insert(out, { id = m.id, dealt = dealt, dead = dead, weak = weak, x = m.x, y = m.y, z = m.z })
+		if not dead then
+			tell(m, "mau", cm(m.hp / m.maxHp))
+		end
+		handle(ev, m, player)
+	end
+	return out
+end
+
+-- quái đang nhắm người này và đã tới gần. Mới bị thấy từ xa thì chưa tính, để còn chạy nhanh qua được
+function Mobs.engaged(player: Player): boolean
+	local root = player.Character and player.Character.PrimaryPart
+	if not root then
+		return false
+	end
+	local x, z = root.Position.X, root.Position.Z
+	for _, m in world.mobs do
+		if m.target == player and m.state ~= "idle" and m.state ~= "home" and (m.x - x) ^ 2 + (m.z - z) ^ 2 < M.ENGAGE ^ 2 then
+			return true
+		end
+	end
+	return false
+end
+
+function Mobs.list()
+	return world.mobs
+end
+
+return Mobs

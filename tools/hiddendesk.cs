@@ -27,13 +27,14 @@ namespace HbttDesk
 
         [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
 
-        static IntPtr desk = IntPtr.Zero; // giữ handle suốt đời tiến trình PowerShell (đóng hết handle thì desktop bị huỷ)
+        static IntPtr desk = IntPtr.Zero; static string deskIs = null; // giữ handle suốt đời tiến trình PowerShell (đóng hết handle thì desktop bị huỷ)
 
         // trả PID; ném lỗi nếu không mở được
         public static int Start(string exe, string args, string deskName)
         {
-            if (desk == IntPtr.Zero)
+            if (deskIs != deskName) // chay lai trong cung 1 cua so PowerShell voi ten khac thi phai tao desktop moi
             {
+                deskIs = deskName;
                 desk = CreateDesktop(deskName, IntPtr.Zero, IntPtr.Zero, 0, 0x10000000 /* GENERIC_ALL */, IntPtr.Zero);
                 if (desk == IntPtr.Zero) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
             }

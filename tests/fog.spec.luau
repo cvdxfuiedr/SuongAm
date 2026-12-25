@@ -1,0 +1,106 @@
+local R = require("../src/shared/RunConfig")
+local F = require("../src/shared/FogLogic")
+local pass, fail = 0, 0
+local function check(name, ok, d)
+	if ok then pass += 1 else fail += 1 end
+	print(("%s | %s%s"):format(ok and "PASS" or "FAIL", name, d ~= nil and (" | " .. tostring(d)) or ""))
+end
+local function dist(a, b) return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2) end
+
+local RUN = 28 -- tốc độ chạy, stud / giây
+local C = { x = 0, z = 700 }
+-- 3 sân đúng chỗ trong tools/tao-ban-do-tho.mjs
+local SITES = { { x = -80, z = 569 }, { x = 172, z = 740 }, { x = -25, z = 860 } }
+local SEEDS = 300
+local LAST = R.DAY[#R.DAY].at
+
+-- vòng lồng nhau, nằm trong map, mép không chạy nhanh hơn người
+do
+	local nested, inMap, onSite, nestedMid, fastest, spread = true, true, true, true, 0, 0
+	for _, site in SITES do
+		local first
+		for seed = 1, SEEDS do
+			local p = F.plan(seed * 7919, C, site)
+			local r0, r1, r2 = p.rings[1], p.rings[2], p.rings[3]
+			nested = nested and dist(r1, r2) + r2.r <= r1.r + 1e-6
+			inMap = inMap and math.abs(r1.x - C.x) + r1.r <= R.HALF + 1e-6 and math.abs(r1.z - C.z) + r1.r <= R.HALF + 1e-6
+			onSite = onSite and r2.x == site.x and r2.z == site.z and r2.r == R.R2 and r0.r == R.R0
+			first = first or r1
+			spread = math.max(spread, dist(first, r1))
+			-- điểm trên mép lùi nhanh nhất = tốc độ co + tốc độ dời tâm
+			for t = 0, LAST, 2 do
+				local a, b = F.at(p, t), F.at(p, t + 0.1)
+				fastest = math.max(fastest, (math.abs(a.r - b.r) + dist(a, b)) / 0.1)
+				if a.next then nestedMid = nestedMid and dist(a, a.next) + a.next.r <= a.r + 1e-6 end
+			end
+		end
+	end
+	check("vòng 1 chứa trọn vòng 2", nested)
+	check("lúc đang thu vẫn chứa trọn vòng kế", nestedMid)
+	check("vòng 1 nằm trong map", inMap)
+	check("vòng 2 ngay sân boss", onSite)
+	check("seed khác thì vòng 1 khác chỗ", spread > 40, ("lệch tối đa %.0f stud"):format(spread))
+	check("mép vòng chậm hơn tốc độ chạy", fastest < RUN, ("nhanh nhất %.2f / %d stud/giây"):format(fastest, RUN))
+end
+do
+	local a, b = F.plan(12345, C, SITES[2]), F.plan(12345, C, SITES[2])
+	check("cùng seed ra cùng vòng", a.rings[2].x == b.rings[2].x and a.rings[2].z == b.rings[2].z)
+	local ok = true
+	for _, s in { 0, -5, 1.5, 2 ^ 40, 0 / 0, math.huge } do
+		local r = F.plan(s, C, SITES[1]).rings[2]
+		ok = ok and r.x == r.x and r.z == r.z and dist(r, SITES[1]) <= R.R1 - R.R2 + 1e-6
+	end
+	check("seed lạ không hỏng", ok)
+	local far = { x = 290, z = 990 }
+	local r1 = F.plan(3, C, far).rings[2]
+	check("sân sát góc map vẫn nằm trong vòng 1", dist(r1, far) + R.R2 <= R.R1 + 1e-6)
+end
+
+-- các chặng
+do
+	local p = F.plan(1, C, SITES[1])
+	local ok, bad = true, ""
+	for i, e in R.DAY do
+		local s = F.at(p, e.at)
+		local nextAt = e.till or (R.DAY[i + 1] and R.DAY[i + 1].at) or e.at
+		if s.stage ~= e.kind or math.abs(s.till - (nextAt - e.at)) > 1e-6 or (s.next ~= nil) ~= (e.kind == "warn" or e.kind == "shrink") then
+			ok, bad = false, e.kind .. " " .. e.at
+		end
+		if e.kind == "shrink" then
+			local h, ring = F.at(p, e.till), p.rings[e.ring + 1]
+			ok = ok and h.stage == "hold" and h.r == ring.r and h.x == ring.x and h.next == nil
+			local m = F.at(p, (e.at + e.till) / 2)
+			local from = p.rings[e.ring]
+			ok = ok and math.abs(m.r - (from.r + ring.r) / 2) < 1e-6 and math.abs(m.x - (from.x + ring.x) / 2) < 1e-6
+		end
+	end
+	check("đúng chặng, đúng giờ, thu đều", ok, bad ~= "" and bad or nil)
+	local jump = 0
+	for t = 0, LAST + 5, 0.05 do
+		local a, b = F.at(p, t), F.at(p, t + 0.05)
+		jump = math.max(jump, math.abs(a.r - b.r) + dist(a, b))
+	end
+	check("vòng không nhảy cóc", jump < RUN * 0.05, jump)
+	local early, late = F.at(p, -5), F.at(p, LAST + 999)
+	check("trước giờ và quá giờ không lỗi", early.stage == "open" and early.r == R.R0 and early.till == 5 and late.stage == "night" and late.till == 0 and late.r == R.R2)
+	local corner = true
+	for _, sx in { -1, 1 } do for _, sz in { -1, 1 } do corner = corner and F.outside(F.at(p, 0), C.x + sx * R.HALF, C.z + sz * R.HALF) < 0 end end
+	check("lúc mở không ai đứng trong sương", corner)
+	check("outside đúng dấu", F.outside({ x = 0, z = 0, r = 10 }, 13, 0) == 3 and F.outside({ x = 0, z = 0, r = 10 }, 4, 0) == -6)
+end
+
+-- mất máu: đứng lì khoảng 32 giây là gục, máu nhiều hay ít cũng vậy
+do
+	for _, hpMax in { 300, 321, 613 } do
+		local rec, hp, secs = { secs = 0, rest = 0 }, hpMax, 0
+		while hp > 0 and secs < 100 do
+			hp -= F.soak(rec, hpMax, 0.5)
+			secs += 0.5
+		end
+		check(("đứng lì trong sương, %d máu"):format(hpMax), secs >= 31 and secs <= 33, secs .. " giây")
+	end
+	check("mức đau theo giây", F.pain(0) == 0.02 and F.pain(15) == 0.04 and F.pain(30) == 0.08 and F.pain(999) == 0.08)
+end
+
+print(("SƯƠNG: %d qua, %d lỗi"):format(pass, fail))
+if fail > 0 then error("fog spec FAIL") end

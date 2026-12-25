@@ -59,6 +59,9 @@ function V.attack()
 end
 
 function V.beat(_t, x, z, yaw, st, hp, poise, finished)
+	if not model then
+		return -- chưa vào trận boss, hoặc gói tới muộn sau khi đã hết trận
+	end
 	target.x, target.z, target.yaw = x, z, yaw
 	if V.state == "none" then
 		V.pos, V.yaw = V.origin() + Vector3.new(x, 0, z), yaw
@@ -82,6 +85,16 @@ function V.reset(maxHp: number)
 	V.maxHp, V.hp, V.state, attack, V.freezeUntil = maxHp, maxHp, "none", nil, 0
 	clearMarks()
 	V.build()
+end
+
+-- ban ngày: cất boss đi
+function V.clear()
+	V.state, attack = "none", nil
+	clearMarks()
+	if model then
+		model:Destroy()
+		model = nil
+	end
 end
 
 function V.event(e)

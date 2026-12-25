@@ -52,7 +52,8 @@
     },
     "StarterPlayer": {
       "$properties": {
-        "CharacterWalkSpeed": 18
+        "CharacterWalkSpeed": 18,
+        "EnableMouseLockOption": false
       },
       "StarterPlayerScripts": {
         "Client": {

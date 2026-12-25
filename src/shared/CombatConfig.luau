@@ -9,6 +9,13 @@ C.REGEN_GUARD_MULT = 0.4 -- đang giơ đỡ thì hồi chậm
 C.WALK_SPEED = 18
 C.GUARD_SPEED = 8
 C.HEAL_SPEED = 6
+C.RUN_SPEED = 28 -- ngoài giao tranh tự chạy nhanh, miễn phí. Đang giao tranh: giữ nút né
+C.RUN_COST = 8 -- thể lực / giây khi chạy nhanh lúc giao tranh
+C.RUN_AFTER = 0.5 -- đi liền chừng này giây thì chuyển sang chạy
+C.COMBAT_HOLD = 4 -- trúng đòn xong chừng này giây vẫn tính là đang giao tranh
+
+-- chỉ số cộng thêm từ cấp và đồ. Người mới = bảng này
+C.MODS = { hpMax = C.HP, dmg = 1, poise = 1, stamina = 1, dodge = 1, cut = 0, heal = 0, speed = 1, souls = 1, flasks = 3, weapon = "ChuyDai" }
 
 -- hit: giây tới lúc trúng | cancel: từ lúc này né / đỡ được | free: từ lúc này làm gì cũng được
 C.LIGHT = {
@@ -34,6 +41,7 @@ C.GUARDBREAK_MULT = 0.5
 C.HIT_STUN = 0.35
 C.HIT_INVULN = 0.5
 
+C.TARGETS = { light = 1, heavy = 3 } -- chém trúng tối đa mấy con quái
 C.RANGE = { light = 9, heavy = 10, finish = 11 } -- đo tới TÂM boss (thân boss dày 3,5)
 C.FACING_DOT = 0.25
 

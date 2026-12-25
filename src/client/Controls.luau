@@ -11,11 +11,12 @@ M.mouse = okMouse and mouse or nil
 
 local MAP = {
 	Danh = { M.mouse, K.ButtonR1 },
-	Nang = { K.E, K.ButtonR2 },
+	Nang = { K.V, K.ButtonR2 },
 	Ne = { K.LeftShift, K.ButtonB },
 	Do = { K.F, K.ButtonL1 },
 	Binh = { K.R, K.DPadUp },
 	Khoa = { K.Q, K.ButtonR3 },
+	Doi = { K.X, K.DPadRight },
 }
 
 function M.start(buttons, onDown, onUp)

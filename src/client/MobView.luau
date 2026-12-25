@@ -1,0 +1,713 @@
+-- Hình quái ban ngày trên máy người chơi: ráp từ DoHoa.Quai theo tên bộ phận, diễn dáng theo MobPoses, báo đòn, tên bay.
+-- Vị trí thật do server giữ, ở đây chỉ nội suy cho mượt. Tin nhận: ds don ban lao het khung choang mau chet (xem server/Mobs).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local M = require(Shared.MobConfig)
+local ML = require(Shared.MobLogic)
+local MP = require(Shared.MobPoses)
+local Poses = require(Shared.Poses)
+local BL = require(Shared.BossLogic)
+local ArtNames = require(Shared.ArtNames)
+
+local V = {}
+local SHOW, HIDE = 170, 185 -- xa hơn thì cất hình đi
+local WARN = 0.45 -- loé báo đòn trước lúc trúng chừng này
+local CHEST = 3.4
+local FALL, FADE = 0.5, 1.1 -- ngã rồi tan
+local AIM_COLOR, BAR_BACK = Color3.fromRGB(255, 96, 50), Color3.fromRGB(16, 17, 22)
+local ZERO = { 0, 0, 0 }
+
+local ctx = nil
+local mobs = {} -- [id] = bản ghi
+local protos, pool = {}, {} -- theo khóa "loại" hoặc "loại+" (tinh nhuệ)
+local arrows, arrowPool, stripPool = {}, {}, {}
+local frame = 0
+local moveParts, moveCFs = {}, {}
+local shotRay = RaycastParams.new()
+shotRay.FilterType = Enum.RaycastFilterType.Include
+shotRay.RespectCanCollide = true
+
+local folder = Instance.new("Folder")
+folder.Name = "QuaiTam"
+folder.Parent = workspace
+
+-- ===== hình =====
+local function quiet(p: BasePart)
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+end
+
+local function greybox(kind: string): Model
+	local model = Instance.new("Model")
+	local function piece(name: string, size: Vector3, at: Vector3, pivot: Vector3)
+		local m = Instance.new("Model")
+		m.Name = name
+		local p, k = Instance.new("Part"), Instance.new("Part")
+		p.Size, p.Position, p.Color = size, at, Color3.fromRGB(96, 96, 104)
+		k.Name, k.Size, k.Position, k.Transparency = ArtNames.KHOP, Vector3.one * 0.2, pivot, 1
+		p.Parent, k.Parent, m.Parent = m, m, model
+	end
+	if kind == "ChoTro" then
+		piece("Than", Vector3.new(1.6, 1.5, 4), Vector3.new(0, 2, 0.4), Vector3.new(0, 2, 0))
+		piece("Dau", Vector3.new(1.1, 1.1, 1.8), Vector3.new(0, 2.5, -2.4), Vector3.new(0, 2.4, -1.6))
+	else
+		piece("Than", Vector3.new(2, 4.6, 1.2), Vector3.new(0, 2.3, 0), Vector3.new(0, 2.4, 0))
+		piece("Dau", Vector3.new(1.2, 1.2, 1.4), Vector3.new(0, 5.3, -0.1), Vector3.new(0, 4.6, 0))
+	end
+	return model
+end
+
+local warned = {}
+local function protoOf(kind: string, elite: boolean)
+	local key = elite and kind .. "+" or kind
+	if protos[key] then
+		return protos[key]
+	end
+	local kit = ReplicatedStorage.DoHoa:FindFirstChild("Quai")
+	local src = kit and kit:FindFirstChild(kind)
+	local set = MP.BO[kind]
+	local names = set == "CHO" and MP.PHAN_CHO or MP.PHAN_NGUOI
+	local dads = set == "CHO" and MP.CHA_CHO or MP.CHA_NGUOI
+	local model: Model
+	if src and src:IsA("Model") and src:FindFirstChild("Than") then
+		model = src:Clone()
+	else
+		if not warned[kind] then
+			warned[kind] = true
+			warn("[DO HOA] Quai thiếu mẫu " .. kind .. ", dùng khối xám")
+		end
+		model = greybox(kind)
+	end
+	model.Name = kind
+	local shift = Vector3.zero
+	if elite then
+		-- phóng to quanh gốc toạ độ (chân), không phải quanh pivot của model
+		local ref = model:FindFirstChildWhichIsA("BasePart", true)
+		local was = ref and ref.Position or Vector3.zero
+		model:ScaleTo(model:GetScale() * M.ELITE.scale)
+		shift = ref and was * M.ELITE.scale - ref.Position or shift
+	end
+	local function pivotOf(m: Instance): Vector3
+		local khop = m:FindFirstChild(ArtNames.KHOP)
+		return (khop and khop:IsA("BasePart") and khop.Position or (m :: Model):GetPivot().Position) + shift
+	end
+	-- mẫu lỡ đặt lệch khỏi gốc toạ độ thì kéo về giữa
+	local mid = pivotOf(model:FindFirstChild("Than") :: Instance)
+	if math.abs(mid.X) + math.abs(mid.Z) > 4 then
+		shift -= Vector3.new(mid.X, 0, mid.Z)
+	end
+	local proto = { key = key, set = set, model = model, groups = {} }
+	local index = {}
+	for _, name in names do
+		local m = model:FindFirstChild(name)
+		if m and m:IsA("Model") then
+			local pivot = CFrame.new(pivotOf(m))
+			local khop = m:FindFirstChild(ArtNames.KHOP)
+			if khop then
+				khop:Destroy()
+			end
+			local g = { name = name, pivot = pivot, dad = nil, link = pivot, offs = {} }
+			local up = dads[name] and index[dads[name]]
+			if up then
+				g.dad, g.link = up, proto.groups[up].pivot:ToObjectSpace(pivot)
+			end
+			for _, p in m:GetDescendants() do
+				if p:IsA("BasePart") then
+					quiet(p)
+					p.CastShadow = name == "Than" and p.CastShadow
+					table.insert(g.offs, pivot:ToObjectSpace(p.CFrame + shift))
+				end
+			end
+			table.insert(proto.groups, g)
+			index[name] = #proto.groups
+		end
+	end
+	for _, c in model:GetChildren() do -- món thừa không thuộc bộ phận nào thì không đi theo người được
+		if not index[c.Name] then
+			c:Destroy()
+		end
+	end
+	protos[key] = proto
+	return proto
+end
+
+local function makeBody(kind: string, elite: boolean)
+	local proto = protoOf(kind, elite)
+	local model = proto.model:Clone()
+	local body = { proto = proto, model = model, parts = {}, clear = {}, all = {} }
+	for i, g in proto.groups do
+		local list = {}
+		for _, p in (model:FindFirstChild(g.name) :: Instance):GetDescendants() do
+			if p:IsA("BasePart") then
+				table.insert(list, p)
+				table.insert(body.all, p)
+				table.insert(body.clear, p.Transparency)
+			end
+		end
+		body.parts[i] = list
+	end
+	local Hud, Theme = ctx.Hud, ctx.Theme
+	local gui = Instance.new("BillboardGui")
+	gui.Name, gui.AlwaysOnTop, gui.LightInfluence, gui.MaxDistance, gui.Enabled = "Mau", true, 0, 110, false
+	gui.Size = UDim2.fromOffset(elite and 90 or 54, elite and 26 or 6)
+	local k = ML.kind(kind, elite)
+	local anchor = body.parts[1] and body.parts[1][1]
+	gui.StudsOffsetWorldSpace = Vector3.new(0, k.height + 0.9 - (anchor and proto.groups[1].pivot.Y or 0), 0)
+	gui.Adornee, gui.Parent = anchor, model
+	local back = Instance.new("Frame")
+	back.AnchorPoint, back.Position, back.Size = Vector2.new(0, 1), UDim2.fromScale(0, 1), UDim2.new(1, 0, 0, 6)
+	back.BackgroundColor3, back.BackgroundTransparency, back.BorderSizePixel, back.Parent = BAR_BACK, 0.25, 0, gui
+	local fill = Instance.new("Frame")
+	fill.Size, fill.BackgroundColor3, fill.BorderSizePixel, fill.Parent = UDim2.fromScale(1, 1), Hud.rgb(Theme.MAU), 0, back
+	if elite then
+		Hud.say(Hud.text({ Size = UDim2.new(1, 0, 0, 18), TextSize = 15 }, gui), "Q_DoiTruong")
+	end
+	body.gui, body.fill = gui, fill
+	return body
+end
+
+local function takeBody(r)
+	local list = pool[r.key]
+	local b = list and table.remove(list) or makeBody(r.kind, r.elite)
+	b.model.Parent = folder
+	r.body, r.bar, r.fade = b, nil, nil
+end
+
+local function giveBody(r)
+	local b = r.body
+	if not b then
+		return
+	end
+	r.body = nil
+	if r.fade then
+		for i, p in b.all do
+			p.Transparency = b.clear[i]
+		end
+	end
+	b.gui.Enabled = false
+	b.model.Parent = nil
+	pool[r.key] = pool[r.key] or {}
+	table.insert(pool[r.key], b)
+end
+
+-- ===== vạch báo, mũi tên =====
+local function takeStrip(): BasePart
+	local s = table.remove(stripPool)
+	if not s then
+		s = ctx.Fx.clone("VachLao")
+		if not s then
+			s = Instance.new("Part")
+			s.Material, s.Color, s.CastShadow = Enum.Material.Neon, AIM_COLOR, false
+			quiet(s)
+		end
+	end
+	s.Parent = folder
+	return s
+end
+local function giveStrip(r)
+	if r.strip then
+		r.strip.Parent = nil
+		table.insert(stripPool, r.strip)
+		r.strip = nil
+	end
+end
+
+local function takeArrow(): BasePart
+	local p = table.remove(arrowPool)
+	if not p then
+		p = Instance.new("Part")
+		p.Name, p.Size, p.Color, p.Material, p.CastShadow = "MuiTen", Vector3.new(0.24, 0.24, 3.4), Color3.fromRGB(196, 178, 150), Enum.Material.Wood, false
+		quiet(p)
+		local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+		a.Position, b.Position, a.Parent, b.Parent = Vector3.new(0, 0.2, 1.4), Vector3.new(0, -0.2, 1.4), p, p
+		local t = Instance.new("Trail")
+		t.Attachment0, t.Attachment1, t.Lifetime, t.LightEmission, t.FaceCamera = a, b, 0.16, 0.6, true
+		t.Color, t.Transparency = ColorSequence.new(Color3.fromRGB(255, 190, 130)), NumberSequence.new(0.35, 1)
+		t.Parent = p
+	end
+	return p
+end
+local function giveArrow(key: string)
+	local a = arrows[key]
+	if a then
+		arrows[key] = nil
+		a.part.Parent = nil
+		table.insert(arrowPool, a.part)
+	end
+end
+
+-- ===== nhận tin =====
+local function calm(r) -- bỏ đòn đang diễn
+	r.atk, r.dash = nil, nil
+	giveStrip(r)
+end
+
+local function remove(id: number)
+	local r = mobs[id]
+	if r then
+		calm(r)
+		giveBody(r)
+		mobs[id] = nil
+	end
+end
+
+local function add(row)
+	local id, kindNo, elite, x, y, z, yaw, hp = table.unpack(row, 1, 8)
+	local kind = M.ORDER[kindNo]
+	if not kind then
+		return
+	end
+	local k = ML.kind(kind, elite)
+	local pos = Vector3.new(x, y, z)
+	mobs[id] = {
+		id = id, kind = kind, elite = elite, key = elite and kind .. "+" or kind, k = k, set = MP.BO[kind],
+		pos = pos, goal = pos, vel = Vector3.zero, yaw = yaw, goalYaw = yaw, seenT = 0, state = "idle", hp = hp,
+		phase = id * 1.7, speed = 0, cur = {}, lag = 0, flinchTill = 0, stunTill = 0, freezeTill = 0,
+		out = { id = id, pos = pos, radius = k.radius, height = k.height, elite = elite, dead = false },
+	}
+end
+
+local on = {}
+
+function on.ds(rows)
+	local keep = {}
+	for _, row in rows do
+		keep[row[1]] = true
+		if not mobs[row[1]] then
+			add(row)
+		else
+			mobs[row[1]].hp = row[8]
+		end
+	end
+	for id, r in mobs do
+		if not keep[id] and not r.dead then
+			remove(id)
+		end
+	end
+	if #rows == 0 then
+		for key in arrows do
+			giveArrow(key)
+		end
+	end
+end
+
+function on.don(id, name, startAt, hitAt, endAt, userId)
+	local r = mobs[id]
+	if r and not r.dead and M.ATTACKS[name] then
+		calm(r)
+		r.flinchTill = 0
+		r.atk = { name = name, startAt = startAt, hitAt = hitAt, endAt = endAt, userId = userId, warned = false }
+	end
+end
+
+function on.lao(id, t, d)
+	local r = mobs[id]
+	if r and not r.dead then
+		local fx, fz = BL.forward(d[3])
+		r.dash = { t = t, from = Vector3.new(d[1], r.goal.Y, d[2]), dir = Vector3.new(fx, 0, fz), yaw = d[3], range = d[4], speed = d[5], till = t + d[4] / d[5] }
+	end
+end
+
+function on.ban(id, seq, t, d)
+	local key = id .. ":" .. seq
+	giveArrow(key)
+	local fx, fz = BL.forward(d[4])
+	local part = takeArrow()
+	arrows[key] = { part = part, t = t, from = Vector3.new(d[1], d[2] + CHEST, d[3]), dir = Vector3.new(fx, d[5], fz), range = d[6], fresh = true }
+end
+
+function on.het(id, seq)
+	giveArrow(id .. ":" .. seq)
+end
+
+function on.khung(id, untilT)
+	local r = mobs[id]
+	if r and not r.dead then
+		calm(r)
+		r.flinchTill = untilT
+	end
+end
+
+function on.choang(id, untilT)
+	local r = mobs[id]
+	if r and not r.dead then
+		calm(r)
+		r.stunTill = untilT
+		ctx.Fx.play("Choang", r.pos + Vector3.new(0, r.k.height, 0))
+	end
+end
+
+function on.mau(id, hp)
+	local r = mobs[id]
+	if r then
+		r.hp = hp
+	end
+end
+
+function on.chet(id)
+	local r = mobs[id]
+	if not r or r.dead then
+		return
+	end
+	calm(r)
+	r.dead, r.out.dead, r.deadAt, r.hp, r.vel = true, true, ctx.now(), 0, Vector3.zero
+	if r.body then
+		r.body.gui.Enabled = false
+	end
+end
+
+local function onBeat(b: buffer)
+	if typeof(b) ~= "buffer" then
+		return
+	end
+	local t = buffer.readf64(b, 0)
+	ML.unpack(b, function(id, x, y, z, yaw, state, hp)
+		local r = mobs[id]
+		if not r or r.dead or t <= r.seenT then -- gói tới lộn thứ tự thì bỏ
+			return
+		end
+		local at = Vector3.new(x, y, z)
+		local gap = t - r.seenT
+		local v = gap < 0.4 and (at - r.goal) / gap or Vector3.zero
+		r.vel = v.Magnitude < 45 and v or Vector3.zero
+		r.goal, r.goalYaw, r.seenT, r.state, r.hp = at, yaw, t, state, hp
+	end)
+end
+
+-- ===== API cho phần khác =====
+function V.get(id: number)
+	local r = mobs[id]
+	return r and r.out or nil
+end
+
+-- con gần nhất. Có look: chỉ tính con phía trước mặt, ưu tiên con nằm giữa hướng nhìn
+function V.nearest(pos: Vector3, range: number, look: Vector3?)
+	local best, score
+	local lx, lz = look and look.X or 0, look and look.Z or 0
+	local lm = math.sqrt(lx * lx + lz * lz)
+	for _, r in mobs do
+		if not r.dead then
+			local dx, dz = r.pos.X - pos.X, r.pos.Z - pos.Z
+			local d = math.sqrt(dx * dx + dz * dz)
+			if d <= range and math.abs(r.pos.Y - pos.Y) < 16 then
+				local s = d
+				if lm > 0.01 and d > 0.5 then
+					local dot = (dx * lx + dz * lz) / (d * lm)
+					s = dot > 0.25 and d * (1.8 - dot) or math.huge
+				end
+				if s < (score or math.huge) then
+					best, score = r, s
+				end
+			end
+		end
+	end
+	return best and best.out or nil
+end
+
+-- vừa chém trúng: khựng hình một nhịp cho đã tay
+function V.flinch(id: number, now: number)
+	local r = mobs[id]
+	if r and not r.dead then
+		r.freezeTill = now + 0.05
+		if not r.atk and now >= r.stunTill then
+			r.flinchTill = math.max(r.flinchTill, now + 0.16)
+		end
+	end
+end
+
+-- lúc đòn quái gần nhất sẽ chạm mình, nil nếu không có đòn nào nhắm tới (autotest dùng)
+function V.nextHit(now: number): number?
+	local root = ctx and ctx.root()
+	if not root then
+		return nil
+	end
+	local best
+	for _, r in mobs do
+		local a = r.atk
+		if a and not r.dead and a.userId == ctx.me.UserId then
+			local cfg = M.ATTACKS[a.name]
+			local d = ((root.Position - r.pos) * Vector3.new(1, 0, 1)).Magnitude
+			local due = a.hitAt + (cfg.speed and math.max(0, d - cfg.front) / cfg.speed or 0)
+			if due > now and d <= cfg.range + 3 and (not best or due < best) then
+				best = due
+			end
+		end
+	end
+	return best
+end
+
+-- ===== mỗi khung hình =====
+local function wantPose(r, now: number)
+	local set = MP[r.set]
+	if r.dead then
+		return Poses.eval(set.Chet, 0), 9
+	elseif now < r.stunTill then
+		return Poses.eval(set.Choang, 0), 10
+	elseif now < r.flinchTill then
+		return Poses.eval(set.Khung, 0), 38
+	end
+	local a = r.atk
+	if a then
+		if now <= a.endAt then
+			local u
+			if now < a.hitAt then
+				u = (now - a.startAt) / math.max(0.01, a.hitAt - a.startAt)
+			else
+				u = 1 + (now - a.hitAt) / math.max(0.01, a.endAt - a.hitAt)
+			end
+			return Poses.eval(set[a.name], math.clamp(u, 0, 2)), 36
+		end
+		r.atk = nil
+	end
+	local p = Poses.eval(set.Dung, 0)
+	if r.speed > 1 then
+		p = MP.gait(r.set, p, r.phase, math.clamp((r.speed - 3) / (r.k.run - 3), 0, 1))
+	else
+		p.cao = (p.cao or 0) + math.sin(now * 2.2 + r.id) * 0.05 -- thở
+	end
+	return p, 18
+end
+
+local function moveRecord(r, now: number, dt: number)
+	local goal, rate, yaw = r.goal, 15, r.goalYaw
+	local d = r.dash
+	if d then
+		if r.seenT >= d.till or now > d.till + 0.6 then
+			r.dash = nil
+		else
+			goal = d.from + d.dir * math.clamp((now - d.t) * d.speed, 0, d.range)
+			goal = Vector3.new(goal.X, r.goal.Y, goal.Z)
+			rate, yaw = 32, d.yaw
+		end
+	elseif not r.dead then
+		goal += r.vel * math.clamp(now - r.seenT, 0, 0.18)
+	end
+	local before = r.pos
+	if (goal - before).Magnitude > 28 then
+		r.pos = goal
+	else
+		r.pos = before:Lerp(goal, 1 - math.exp(-rate * dt))
+	end
+	r.yaw += BL.angleDiff(r.yaw, yaw) * (1 - math.exp(-16 * dt))
+	local dx, dz = r.pos.X - before.X, r.pos.Z - before.Z
+	local run = math.sqrt(dx * dx + dz * dz)
+	if run < 6 and dt > 0 then
+		r.speed += (run / dt - r.speed) * (1 - math.exp(-12 * dt))
+		local fx, fz = BL.forward(r.yaw)
+		r.phase += run * (r.set == "CHO" and 0.72 or 1.0) / (r.elite and M.ELITE.scale or 1) * (dx * fx + dz * fz < 0 and -1 or 1)
+	end
+	r.out.pos = r.pos
+end
+
+-- xếp dáng, đưa các khối vào danh sách dời chung. Trả về khung của đầu
+local function place(r, now: number, dt: number, count: number): (number, CFrame)
+	local b = r.body
+	local cur = r.cur
+	if now >= r.freezeTill then
+		local want, rate = wantPose(r, now)
+		local a = 1 - math.exp(-rate * dt)
+		for _, g in b.proto.groups do
+			local w, c = want[g.name] or ZERO, cur[g.name]
+			if not c then
+				c = { 0, 0, 0 }
+				cur[g.name] = c
+			end
+			c[1] += (w[1] - c[1]) * a
+			c[2] += (w[2] - c[2]) * a
+			c[3] += (w[3] - c[3]) * a
+		end
+		cur.cao = (cur.cao or 0) + ((want.cao or 0) - (cur.cao or 0)) * a
+	end
+	local base = CFrame.new(r.pos + Vector3.new(0, (cur.cao or 0) * (r.elite and M.ELITE.scale or 1), 0)) * CFrame.Angles(0, r.yaw, 0)
+	local world, head = b.world or {}, base
+	b.world = world
+	for i, g in b.proto.groups do
+		local c = cur[g.name] or ZERO
+		local cf = (g.dad and world[g.dad] or base) * g.link * CFrame.Angles(math.rad(c[1]), math.rad(c[2]), math.rad(c[3]))
+		world[i] = cf
+		if g.name == "Dau" then
+			head = cf
+		end
+		local offs = g.offs
+		for j, p in b.parts[i] do
+			count += 1
+			moveParts[count] = p
+			moveCFs[count] = cf * offs[j]
+		end
+	end
+	return count, head
+end
+
+local function showBar(r)
+	local b = r.body
+	local show = r.hp < 0.999 and not r.dead
+	if b.gui.Enabled ~= show then
+		b.gui.Enabled = show
+	end
+	if show and r.bar ~= r.hp then
+		r.bar = r.hp
+		b.fill.Size = UDim2.fromScale(math.clamp(r.hp, 0, 1), 1)
+	end
+end
+
+local function warnAttack(r, now: number, head: CFrame)
+	local a = r.atk
+	if not a or now >= a.hitAt or r.dead then
+		giveStrip(r)
+		return
+	end
+	local cfg = M.ATTACKS[a.name]
+	if not a.warned and a.hitAt - now < WARN then
+		a.warned = true
+		ctx.Fx.play("BaoDon", (head * CFrame.new(0, r.set == "CHO" and 0.6 or 1, -1)).Position)
+	end
+	if cfg.shape == "cone" then
+		return
+	end
+	local s = r.strip or takeStrip()
+	r.strip = s
+	local u = math.clamp((now - a.startAt) / (a.hitAt - a.startAt), 0, 1)
+	if cfg.shape == "dash" then
+		-- vạch dưới đất: chó sẽ lao dọc theo đây
+		s.Size = Vector3.new(cfg.half * 2, 0.1, cfg.range)
+		s.CFrame = CFrame.new(r.pos + Vector3.new(0, 0.14, 0)) * CFrame.Angles(0, r.yaw, 0) * CFrame.new(0, 0, -cfg.range / 2)
+		s.Transparency = 0.85 - 0.35 * u
+	else
+		-- tia ngắm ngang ngực, càng sắp bắn càng rõ
+		if not a.seeAt or now >= a.seeAt then
+			a.seeAt = now + 0.1
+			local fx, fz = BL.forward(r.yaw)
+			local slope = 0
+			local who = game:GetService("Players"):GetPlayerByUserId(a.userId or 0)
+			local body = who and who.Character and who.Character.PrimaryPart
+			if body then
+				local v = body.Position - r.pos
+				slope = math.clamp((v.Y - 3) / math.max(6, math.sqrt(v.X * v.X + v.Z * v.Z)), -0.6, 0.6)
+			end
+			local dir = Vector3.new(fx, slope, fz) * cfg.range
+			local hit = workspace:Raycast(r.pos + Vector3.new(0, CHEST, 0), dir, shotRay)
+			a.slope, a.len = slope, math.max(2, hit and hit.Distance or dir.Magnitude)
+		end
+		local w = 0.12 + 0.2 * u
+		s.Size = Vector3.new(w, w, a.len)
+		s.CFrame = CFrame.new(r.pos + Vector3.new(0, CHEST, 0)) * CFrame.Angles(0, r.yaw, 0) * CFrame.Angles(math.atan(a.slope), 0, 0) * CFrame.new(0, 0, -a.len / 2)
+		s.Transparency = a.hitAt - now < M.LOCK and 0.1 or 0.75 - 0.4 * u -- khóa hướng rồi thì sáng hẳn
+	end
+end
+
+local function stepArrows(now: number, count: number): number
+	for key, a in arrows do
+		local gone = (now - a.t) * M.ATTACKS.BanNo.speed
+		local over = gone - a.range
+		if over > (a.range < M.ATTACKS.BanNo.range - 0.5 and M.ATTACKS.BanNo.speed * 1.5 or 0) then -- cắm vào tường thì để lại 1,5 giây
+			giveArrow(key)
+		else
+			local at = a.from + a.dir * math.clamp(gone, 0, a.range)
+			local cf = CFrame.lookAt(at, at + a.dir)
+			if a.fresh then
+				a.fresh = false
+				a.part.CFrame = cf
+				a.part.Parent = folder
+				local trail = a.part:FindFirstChildOfClass("Trail")
+				if trail then
+					trail:Clear()
+				end
+			end
+			count += 1
+			moveParts[count] = a.part
+			moveCFs[count] = cf
+		end
+	end
+	return count
+end
+
+local function dissolve(r, now: number): boolean -- true = tan hết
+	local t = now - r.deadAt
+	if not r.fade then
+		r.fade = 0
+		local name = r.elite and "BossChet" or ctx.Fx.template("TanTro") and "TanTro" or "NeBui"
+		ctx.Fx.play(name, r.pos + Vector3.new(0, r.k.height * 0.4, 0))
+	end
+	local a = math.clamp((t - FALL) / FADE, 0, 1)
+	if a - r.fade > 0.07 or (a >= 1 and r.fade < 1) then
+		r.fade = a
+		for i, p in r.body.all do
+			p.Transparency = r.body.clear[i] + (1 - r.body.clear[i]) * a
+		end
+	end
+	return a >= 1
+end
+
+function V.step(now: number, dt: number)
+	if not ctx then
+		return
+	end
+	frame += 1
+	local cam = workspace.CurrentCamera
+	local eye = cam and cam.CFrame.Position or Vector3.zero
+	local count, built = 0, 0
+	for id, r in mobs do
+		local dist = (r.pos - eye).Magnitude
+		r.lag += dt
+		local every = dist > 130 and 4 or dist > 75 and 2 or 1 -- ở xa thì diễn thưa hơn
+		if every == 1 or (frame + id) % every == 0 then
+			local step = r.lag
+			r.lag = 0
+			moveRecord(r, now, step)
+			if r.body and dist > HIDE then
+				giveStrip(r)
+				giveBody(r)
+			elseif not r.body and dist < SHOW and built < 2 and not r.dead then
+				built += 1
+				takeBody(r)
+			end
+			if r.body then
+				local head
+				count, head = place(r, now, step, count)
+				showBar(r)
+				warnAttack(r, now, head)
+				if r.dead and dissolve(r, now) then
+					remove(id)
+				end
+			elseif r.dead then
+				remove(id)
+			end
+		end
+	end
+	count = stepArrows(now, count)
+	for i = #moveParts, count + 1, -1 do
+		moveParts[i], moveCFs[i] = nil, nil
+	end
+	if count > 0 then
+		workspace:BulkMoveTo(moveParts, moveCFs, Enum.BulkMoveMode.FireCFrameChanged)
+	end
+end
+
+function V.start(theCtx)
+	if ctx then
+		return
+	end
+	ctx = theCtx
+	local solid = {}
+	local map, arena = workspace:FindFirstChild("BanDo"), workspace:FindFirstChild("SanDau")
+	for _, x in { map and map:FindFirstChild("Hinh") or false, arena or false } do
+		if x then
+			table.insert(solid, x)
+		end
+	end
+	shotRay.FilterDescendantsInstances = solid
+	for _, kind in M.ORDER do -- dựng sẵn mẫu để lúc gặp quái không khựng
+		protoOf(kind, false)
+	end
+	protoOf("LinhDaoNgu", true)
+	local tin, nhip = ctx.Net.channel(M.TIN), ctx.Net.channel(M.NHIP)
+	tin.on(function(name, ...)
+		local fn = on[name]
+		if fn then
+			fn(...)
+		end
+	end)
+	nhip.on(onBeat)
+	tin.send("san sang")
+end
+
+return V
