@@ -1,5 +1,5 @@
 -- Quái ban ngày phía server: giữ vị trí bằng số, dò địa hình bằng raycast thưa, gửi cho client. Luật ở Shared/MobLogic.
--- Run gọi init / start / step / clear. Fight gọi hit khi người chơi chém.
+-- Run gọi init / start / step / clear. Fight gọi hit khi người chơi chém. DiaDiem, SuKien gọi spawn / remove cho quái riêng.
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local M = require(Shared.MobConfig)
@@ -85,6 +85,10 @@ local function readMap(moc: Instance)
 	if arena then
 		table.insert(list, arena)
 	end
+	local tombs = workspace:FindFirstChild("DiaDiem") -- hầm mộ, lò rèn dựng sau trong thư mục này vẫn tính là tường
+	if tombs then
+		table.insert(list, tombs)
+	end
 	solid.FilterDescendantsInstances = list
 	overlap.FilterDescendantsInstances = list
 	flat = shape == nil
@@ -110,10 +114,14 @@ local function cm(v: number): number
 	return math.round(v * 100) / 100
 end
 
+local function rowOf(m)
+	return { m.id, KIND[m.kind], m.elite, cm(m.x), cm(m.y), cm(m.z), cm(m.yaw), cm(m.hp / m.maxHp), m.bac }
+end
+
 local function roster()
 	local out = {}
 	for _, m in world.mobs do
-		table.insert(out, { m.id, KIND[m.kind], m.elite, cm(m.x), cm(m.y), cm(m.z), cm(m.yaw), cm(m.hp / m.maxHp), m.bac })
+		table.insert(out, rowOf(m))
 	end
 	return out
 end
@@ -163,7 +171,7 @@ local function strike(e, m)
 	local s = e.s
 	local arrow = s.cfg.shape == "arrow"
 	if arrow then
-		tell(m, "ban", s.seq, s.t, { cm(s.x), cm(s.fromY), cm(s.z), s.yaw, s.dy, s.cfg.range })
+		tell(m, "ban", s.seq, s.t, { cm(s.x), cm(s.fromY), cm(s.z), s.yaw, s.dy, s.cfg.range, s.name })
 	elseif s.cfg.shape == "dash" then
 		tell(m, "lao", s.t, { cm(s.x), cm(s.z), s.yaw, s.cfg.range, s.cfg.speed })
 	end
@@ -194,6 +202,16 @@ local function strike(e, m)
 	})
 end
 
+-- lửa thả xuống đất: mỗi chỗ một đòn, báo trước cho client vẽ vòng. Đỡ chuẩn thì khỏi mất máu, không làm con thả lung lay
+local function fire(e, m)
+	local spots = {}
+	for _, s in e.list do
+		api.addStrike({ s = s, damage = e.damage, world = true })
+		table.insert(spots, { cm(s.x), cm(s.y), cm(s.z), s.cfg.range, s.from, s.t })
+	end
+	tell(m, "lua", spots)
+end
+
 function handle(list, m, by: Player?)
 	for _, e in list do
 		local who = e.id and (world.mobs[e.id] or (m and m.id == e.id and m)) or nil
@@ -202,14 +220,22 @@ function handle(list, m, by: Player?)
 				tell(who, "don", e.name, e.startAt, e.hitAt, e.endAt, who.target and who.target.UserId or 0)
 			elseif e.type == "strike" then
 				strike(e, who)
+			elseif e.type == "fire" then
+				fire(e, who)
+			elseif e.type == "guard" then
+				tell(who, "gat", e.untilT)
 			elseif e.type == "stagger" then
 				tell(who, "choang", e.untilT)
 			elseif e.type == "flinch" then
 				tell(who, "khung", e.untilT)
 			elseif e.type == "dead" then
 				evTin:FireAllClients("chet", who.id)
+				local info = { id = who.id, kind = who.kind, elite = who.elite, bac = who.bac, x = who.x, y = who.y, z = who.z, by = by, rieng = who.rieng }
 				if Mobs.onDead then
-					Mobs.onDead({ id = who.id, kind = who.kind, elite = who.elite, bac = who.bac, x = who.x, y = who.y, z = who.z, by = by })
+					Mobs.onDead(info)
+				end
+				if who.onDead then
+					who.onDead(who, info)
 				end
 			end
 		end
@@ -282,6 +308,75 @@ function Mobs.start(seed: number, moc: Folder, teamSize: number, day: number?)
 	evTin:FireAllClients("ds", roster())
 end
 
+-- Gọi 1 con riêng ở (x, y, z), kẹt thì dời ra chỗ trống gần nhất. nil = không có chỗ, hoặc map đã đủ M.MAX_TOTAL con mà không bớt được.
+-- opt = { bac, elite, leash = xa chỗ này quá thì quay về, target = nhắm ai trước, onDead(m, info) khi bị hạ,
+--         only = chỉ bám đúng người này, march = đi theo chỗ Mobs.lead đặt và chỉ đánh khi bị đánh, camp = cùng số thì gọi nhau, quiet = khỏi diễn lúc hiện }
+-- Hết ngày thì Mobs.clear dọn luôn, không gọi onDead.
+function Mobs.spawn(kind: string, x: number, y: number, z: number, opt)
+	opt = opt or {}
+	if not KIND[kind] or x ~= x or y ~= y or z ~= z then
+		return nil
+	end
+	local elite = opt.elite == true and not M.KINDS[kind].big
+	local k = L.kind(kind, elite)
+	local px, py, pz = L.spot(x, y, z, k.radius, env)
+	if not px then
+		return nil
+	end
+	local people, now = api.players(), api.clock()
+	local room, gone = L.makeRoom(world, people)
+	if gone then
+		evTin:FireAllClients("tan", gone.id)
+	end
+	if not room then
+		return nil
+	end
+	local aim = nil
+	for _, p in people do
+		if p.player == (opt.only or opt.target) and not p.dead then
+			aim = p
+		end
+	end
+	local yaw = aim and math.atan2(px - aim.x, pz - aim.z) or opt.yaw or 0
+	local m = L.add(world, kind, elite, math.clamp(math.floor(opt.bac or 1), 1, 3), px, py, pz, yaw, opt.camp or -world.nextId)
+	m.rieng, m.leash, m.onDead, m.only, m.march, m.hyaw = true, opt.leash, opt.onDead, opt.only, opt.march, yaw
+	world.pickAt = 0
+	evTin:FireAllClients("them", rowOf(m), opt.quiet ~= true)
+	if aim then
+		L.engage(world, m, aim.player, now, env, {})
+		m.cool = now + 1.4 -- vừa hiện ra: đứng dậy đã rồi mới đánh
+	end
+	return m
+end
+
+-- bỏ 1 con, không tính mạng, không rơi gì. Con đã chết hoặc của ngày cũ thì thôi
+function Mobs.remove(m)
+	if m and L.remove(world, m) then
+		evTin:FireAllClients("tan", m.id)
+	end
+end
+
+-- con march: chỗ của nó lúc này
+function Mobs.lead(m, x: number, y: number, z: number, yaw: number)
+	m.hx, m.hy, m.hz, m.hyaw = x, y, z, yaw
+end
+
+-- đưa con này tới chỗ khác ngay (kẻ săn nhảy tới gần con mồi). false nếu chỗ đó không đứng được
+function Mobs.jump(m, x: number, y: number, z: number): boolean
+	local px, py, pz = L.spot(x, y, z, m.radius, env)
+	if not px or world.mobs[m.id] ~= m then
+		return false
+	end
+	m.x, m.y, m.z, m.ty, m.free, m.kx, m.kz, m.cx, m.cz = px, py, pz, py, 0, 0, 0, 0, 0
+	evTin:FireAllClients("hien", m.id, cm(px), cm(py), cm(pz))
+	return true
+end
+
+-- con này còn sống trong ngày hôm nay không
+function Mobs.has(m): boolean
+	return m ~= nil and world.mobs[m.id] == m
+end
+
 -- có người vào / rời giữa ngày. Client chỉ giữ phần trăm máu nên không phải gửi lại
 function Mobs.setTeam(n: number)
 	L.setTeam(world, math.max(1, n))
@@ -338,7 +433,7 @@ function Mobs.foes()
 	local out = {}
 	for _, m in world.active do
 		if m.state ~= "dead" and world.mobs[m.id] == m then
-			table.insert(out, { x = m.x, y = m.y, z = m.z, radius = m.radius, ref = m, big = m.elite })
+			table.insert(out, { x = m.x, y = m.y, z = m.z, radius = m.radius, ref = m, big = m.elite or m.k.big == true })
 		end
 	end
 	return out
@@ -348,7 +443,7 @@ function Mobs.see(x1: number, y1: number, z1: number, x2: number, y2: number, z2
 	return env.see(x1, y1, z1, x2, y2, z2)
 end
 
--- h = { damage, poise, slow, stun }. Quái thường dính stun là choáng, tinh nhuệ thì chỉ mất nhiều điểm trụ
+-- h = { damage, poise, slow, stun }. Quái thường dính stun là choáng, tinh nhuệ và kẻ canh mộ thì chỉ mất nhiều điểm trụ
 function Mobs.strike(player: Player, m, h, now: number, x: number, z: number)
 	if world.mobs[m.id] ~= m then
 		return nil
@@ -359,7 +454,7 @@ function Mobs.strike(player: Player, m, h, now: number, x: number, z: number)
 	if h.damage <= 0 and h.poise <= 0 then
 		return nil
 	end
-	return wound(player, m, h.damage, h.stun and not m.elite and 999 or h.poise, now, x, z)
+	return wound(player, m, h.damage, h.stun and not m.elite and not m.k.big and 999 or h.poise, now, x, z)
 end
 
 -- quái đang nhắm người này và đã tới gần. Mới bị thấy từ xa thì chưa tính, để còn chạy nhanh qua được
@@ -377,8 +472,15 @@ function Mobs.engaged(player: Player): boolean
 	return false
 end
 
+Mobs.env = env -- dò đất, dò chỗ trống: SuKien dùng chung
+
 function Mobs.list()
 	return world.mobs
+end
+
+-- số con đang được tính ở nhịp vừa rồi (không quá M.MAX_AWAKE)
+function Mobs.awake(): number
+	return #(world.active or {})
 end
 
 return Mobs

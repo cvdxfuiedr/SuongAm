@@ -324,10 +324,12 @@ function V.toggleMap()
 	end
 end
 
+local SPOT = { ham = { 134, 224, 186 }, lo = { 255, 142, 74 } } -- hầm mộ, lò rèn: ô vuông xoay chéo
+
 local function buildUi()
 	local Hud, Theme = ctx.Hud, ctx.Theme
 	local root = Hud.root
-	ui = { mates = {}, marks = {} }
+	ui = { mates = {}, marks = {}, spots = {} }
 	ui.box = Hud.new("Frame", { Name = "Suong", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false }, root)
 
 	-- viền màn hình, tràn ra ngoài 60 px để phủ cả thanh trên
@@ -368,13 +370,13 @@ local function buildUi()
 	ui.me = chevron(ui.map, 13, 4, Theme.CHU)
 	ui.me.ZIndex = 6
 
-	ui.legend = Hud.new("Frame", { Position = UDim2.new(0, 8, 1, -60), Size = UDim2.fromOffset(120, 54), BackgroundColor3 = rgb(Theme.NEN), BackgroundTransparency = 0.35, BorderSizePixel = 0, Visible = false, ZIndex = 8 }, ui.map)
-	for i, row in { { "FOG_MAP_BELL", Theme.DIEM_TRU }, { "FOG_MAP_CHAPEL", Theme.CHU }, { "FOG_MAP_CLOSE" } } do
-		local y = (i - 1) * 18
+	ui.legend = Hud.new("Frame", { Position = UDim2.new(1, -104, 0, 6), Size = UDim2.fromOffset(98, 78), BackgroundColor3 = rgb(Theme.NEN), BackgroundTransparency = 0.35, BorderSizePixel = 0, Visible = false, ZIndex = 8 }, ui.map)
+	for i, row in { { "FOG_MAP_BELL", Theme.DIEM_TRU }, { "FOG_MAP_CHAPEL", Theme.CHU }, { "DD_BD_HAM", SPOT.ham }, { "DD_BD_LO", SPOT.lo }, { "FOG_MAP_CLOSE" } } do
+		local y = (i - 1) * 15 + 1
 		if row[2] then
-			Hud.new("Frame", { Position = UDim2.fromOffset(6, y + 5), Size = UDim2.fromOffset(8, 8), BackgroundColor3 = rgb(row[2]), BorderSizePixel = 0 }, ui.legend)
+			Hud.new("Frame", { Position = UDim2.fromOffset(6, y + 4), Size = UDim2.fromOffset(8, 8), Rotation = row[1]:match("^DD_") and 45 or 0, BackgroundColor3 = rgb(row[2]), BorderSizePixel = 0 }, ui.legend)
 		end
-		Hud.say(Hud.text({ Position = UDim2.fromOffset(row[2] and 20 or 6, y), Size = UDim2.fromOffset(row[2] and 96 or 110, 18), TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left }, ui.legend), row[1])
+		Hud.say(Hud.text({ Position = UDim2.fromOffset(row[2] and 19 or 6, y), Size = UDim2.fromOffset(row[2] and 78 or 90, 15), TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left }, ui.legend), row[1])
 	end
 	layoutMap()
 	ui.map.Activated:Connect(V.toggleMap)
@@ -424,6 +426,35 @@ local function findMarks()
 	end
 end
 
+-- hầm mộ, lò rèn đổi chỗ mỗi ngày nên dò lại mãi. Hầm đã lấy xong thì bỏ khỏi bản đồ
+local spotKey, spotsAt = "", 0
+local function findSpots()
+	local world, list, key = workspace:FindFirstChild("DiaDiem"), {}, ""
+	for _, m in world and world:GetChildren() or {} do
+		local kind = m:GetAttribute("Loai")
+		local neo = SPOT[kind] and m:GetAttribute("TrangThai") ~= "xong" and m:FindFirstChild("Neo")
+		if neo then
+			table.insert(list, { kind, neo.Position })
+			key ..= ("%s%d,%d "):format(kind, neo.Position.X, neo.Position.Z)
+		end
+	end
+	if key == spotKey then
+		return
+	end
+	spotKey = key
+	for _, f in ui.spots do
+		f:Destroy()
+	end
+	table.clear(ui.spots)
+	for _, s in list do
+		local f = dot(SPOT[s[1]], 8, 4, true)
+		f.Name, f.Rotation = "Dau_" .. s[1], 45
+		ctx.Hud.new("UIStroke", { Color = rgb(ctx.Theme.NEN), Transparency = 0.2 }, f)
+		put(f, s[2].X, s[2].Z)
+		table.insert(ui.spots, f)
+	end
+end
+
 local function stepMates(now: number)
 	for p, f in ui.mates do
 		if not p.Parent then
@@ -470,6 +501,7 @@ local function show()
 	end
 	wall.folder.Parent = workspace
 	clearMarks()
+	spotKey, spotsAt = "", 0
 	ui.box.Visible = true
 end
 
@@ -553,6 +585,10 @@ local function stepSlow(st, pos: Vector3?, cam: Camera, now: number)
 	if #ui.marks == 0 and now >= marksAt then
 		marksAt = now + 2 -- map tới trễ thì thử lại, thiếu mốc thì thôi
 		findMarks()
+	end
+	if now >= spotsAt then
+		spotsAt = now + 0.5
+		findSpots()
 	end
 	ui.me.Visible = pos ~= nil
 	if pos then

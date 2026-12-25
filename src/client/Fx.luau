@@ -1,13 +1,12 @@
 -- Hiệu ứng: lấy mẫu theo TÊN trong art/HieuUng.rbxm, rồi art/HieuUngMoi.rbxm. Thiếu mẫu thì bỏ qua, không lỗi.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Debris = game:GetService("Debris")
-local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local AmThanh = require(script.Parent.AmThanh)
 local Fx = { shake = 0 }
 local art = ReplicatedStorage:WaitForChild("DoHoa")
 local libs = {}
-for _, n in { "HieuUng", "HieuUngMoi", "HieuUngNhanVat", "HieuUngBoss" } do
+for _, n in { "HieuUng", "HieuUngMoi", "HieuUngNhanVat", "HieuUngBoss" } do -- mẫu trùng tên thì file đứng trước được dùng
 	table.insert(libs, art:FindFirstChild(n))
 end
 
@@ -74,6 +73,25 @@ function Fx.give(p: BasePart)
 	table.insert(pool[name], p)
 end
 
+-- vòng báo dưới đất: nền nhạt đủ cỡ + ruột lớn dần, ruột đầy là lúc trúng. Mượn bằng ring, trả bằng ringOff
+local FLAT = CFrame.Angles(0, 0, math.rad(90)) -- khối trụ nằm dọc trục X, lật xuống mặt đất
+local function disc(p: BasePart, at: Vector3, r: number)
+	p.Size, p.CFrame = Vector3.new(p.Size.X, r * 2, r * 2), CFrame.new(at) * FLAT
+end
+function Fx.ring(at: Vector3, r: number)
+	local h = { back = Fx.take("VongBao"), fill = Fx.take("VongDay") }
+	Fx.ringAt(h, at, r, 0)
+	return h
+end
+function Fx.ringAt(h, at: Vector3, r: number, u: number)
+	disc(h.back, at + Vector3.new(0, 0.12, 0), r)
+	disc(h.fill, at + Vector3.new(0, 0.2, 0), math.max(0.3, r * math.clamp(u, 0, 1)))
+end
+function Fx.ringOff(h)
+	Fx.give(h.back)
+	Fx.give(h.fill)
+end
+
 -- phun hạt + kêu một phát. Tiếng lấy trong art/AmThanh theo tên hiệu ứng, chưa có thì dùng Sound để sẵn trong mẫu.
 -- tieng: kêu tên khác thay cho tên hiệu ứng. false = để im, chỗ gọi tự lo tiếng
 local shots = {} -- [tên] = mẫu đã xong, dùng lại cho lần sau
@@ -114,21 +132,46 @@ function Fx.kick(amount: number)
 	Fx.shake = math.max(Fx.shake, amount)
 end
 
-function Fx.number(pos: Vector3, text: string, color, big: boolean?)
+-- số sát thương bay lên: dùng lại khối cũ, không tạo mới mỗi nhát chém
+local RISE, HIGH = 0.7, 3
+local numbers, spare = {}, {} -- đang bay | đang rảnh
+local function newNumber()
 	local p = Instance.new("Part")
-	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size = true, false, false, false, 1, Vector3.one * 0.2
-	p.CFrame = CFrame.new(pos + Vector3.new(math.random() * 3 - 1.5, 0, math.random() * 3 - 1.5))
+	p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size = "So", true, false, false, false, 1, Vector3.one * 0.2
 	local g = Instance.new("BillboardGui")
 	g.Size, g.AlwaysOnTop, g.Parent = UDim2.fromOffset(160, 50), true, p
 	local t = Instance.new("TextLabel")
-	t.Size, t.BackgroundTransparency, t.Text = UDim2.fromScale(1, 1), 1, text
+	t.Size, t.BackgroundTransparency = UDim2.fromScale(1, 1), 1
 	t.FontFace = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.ExtraBold)
-	t.TextSize, t.TextColor3, t.TextStrokeTransparency = big and 34 or 22, Color3.fromRGB(table.unpack(color or Theme.SAT_THUONG)), 0.4
 	t.Parent = g
 	p.Parent = holder
-	TweenService:Create(p, TweenInfo.new(0.7), { CFrame = p.CFrame + Vector3.new(0, 3, 0) }):Play()
-	TweenService:Create(t, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
-	Debris:AddItem(p, 0.8)
+	return { p = p, g = g, t = t, at = Vector3.zero, from = 0 }
 end
+
+function Fx.number(pos: Vector3, text: string, color, big: boolean?)
+	local n = table.remove(spare) or newNumber()
+	n.at, n.from = pos + Vector3.new(math.random() * 3 - 1.5, 0, math.random() * 3 - 1.5), os.clock()
+	n.p.CFrame = CFrame.new(n.at)
+	n.t.Text, n.t.TextSize, n.t.TextColor3 = text, big and 34 or 22, Color3.fromRGB(table.unpack(color or Theme.SAT_THUONG))
+	n.t.TextTransparency, n.t.TextStrokeTransparency = 0, 0.4
+	n.g.Enabled = true
+	table.insert(numbers, n)
+end
+
+RunService.PreRender:Connect(function()
+	local now = os.clock()
+	for i = #numbers, 1, -1 do
+		local n = numbers[i]
+		local u = (now - n.from) / RISE
+		if u >= 1 then
+			n.g.Enabled, n.p.CFrame = false, AWAY
+			table.remove(numbers, i)
+			table.insert(spare, n)
+		else
+			n.p.CFrame = CFrame.new(n.at + Vector3.new(0, HIGH * u * (2 - u), 0)) -- lên nhanh rồi chậm lại, mờ dần về cuối
+			n.t.TextTransparency, n.t.TextStrokeTransparency = u * u, 0.4 + 0.6 * u * u
+		end
+	end
+end)
 
 return Fx

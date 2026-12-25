@@ -27,10 +27,53 @@ M.KINDS = {
 		flinch = 0.45, flinchEvery = 1.0, armor = 5,
 		attacks = { BanNo = 1 },
 	},
-}
-M.ORDER = { "LinhDaoNgu", "ChoTro", "XaThu" } -- thứ tự gửi qua mạng
 
--- shape: cone chém quạt | dash lao cả thân | arrow mũi tên bay. windup: báo trước. step: vừa vung vừa bước tới
+	-- Kẻ canh mộ, kẻ săn: gọi riêng bằng Mobs.spawn, không ở trại nào.
+	-- big: đứng vững, kỹ năng làm choáng chỉ trừ điểm trụ | ten: tên trên đầu | team: máu theo số người (thay cho M.TEAM.hp) | dmg: nhân vào mọi đòn
+	-- Búa: chậm, nặng, đòn rộng. Đứng xa thì nó húc vai tới
+	CanhMoBua = {
+		big = true, ten = "Q_CanhMoBua", hp = 940, dmg = 1.45, poise = 84, radius = 2.3, height = 8.6, team = { 1, 1.9, 2.65 },
+		walk = 5, run = 12.5, strafe = 4, turn = math.rad(210),
+		sight = 60, ring = 12, close = 6.6, startAt = 9.5,
+		cool = { 0.7, 1.4 },
+		flinch = 0.3, flinchEvery = 7, armor = 99,
+		attacks = { BuaBo = 3, BuaQuet = 3, BuaDat = 2, BuaHuc = 3 },
+	},
+	-- Kiếm: nhanh, chém chuỗi 3 đòn, biết giơ kiếm gạt đòn nhẹ từ phía trước (đòn nặng thì phá được)
+	CanhMoKiem = {
+		big = true, ten = "Q_CanhMoKiem", hp = 790, dmg = 1.45, poise = 66, radius = 1.8, height = 7.6, team = { 1, 2.1, 2.9 },
+		walk = 6, run = 19, strafe = 8, turn = math.rad(420),
+		sight = 60, ring = 11, close = 5.6, startAt = 7.6,
+		cool = { 0.9, 1.8 },
+		flinch = 0.3, flinchEvery = 6, armor = 30,
+		block = { chance = 0.3, secs = 0.55, every = 5, heavy = 11, near = 16, cut = 0.6 }, -- đòn trừ trụ từ heavy trở lên, hoặc đánh từ xa hơn near (tên bay), thì không gạt được
+		attacks = { KiemChem = 4, KiemXoay = 2, KiemLao = 3 },
+	},
+	-- Đèn: giữ khoảng cách, thả lửa xuống chân người. Áp sát thì nó quạt đèn rồi lùi
+	CanhMoDen = {
+		big = true, ten = "Q_CanhMoDen", hp = 900, dmg = 1.4, poise = 60, radius = 1.8, height = 8, team = { 1, 2.1, 2.75 }, ranged = true,
+		walk = 5, run = 13, strafe = 5, back = 9.5, turn = math.rad(280),
+		sight = 64, ring = 20, near = 13, far = 32, close = 5, startAt = 46,
+		backFor = 1.4,
+		cool = { 0.9, 1.6 },
+		flinch = 0.35, flinchEvery = 5, armor = 14,
+		attacks = { DenRoi = 4, DenCau = 3, DenQuat = 5 },
+	},
+	-- Kẻ săn (sự kiện): bám đúng 1 người, nhanh
+	KeSan = {
+		big = true, ten = "Q_KeSan", hp = 900, dmg = 1.4, poise = 64, radius = 1.8, height = 7.8, team = { 1, 1.9, 2.8 },
+		walk = 8, run = 21.5, strafe = 8, turn = math.rad(400),
+		sight = 80, ring = 11, close = 5.8, startAt = 8,
+		cool = { 0.8, 1.6 },
+		flinch = 0.3, flinchEvery = 6, armor = 30,
+		attacks = { SanChem = 4, SanVong = 2, SanLao = 3 },
+	},
+}
+M.ORDER = { "LinhDaoNgu", "ChoTro", "XaThu", "CanhMoBua", "CanhMoKiem", "CanhMoDen", "KeSan" } -- thứ tự gửi qua mạng
+
+-- shape: cone chém quạt (half = pi là cả vòng quanh mình, có vòng báo) | dash lao cả thân | arrow bay thẳng | lua thả lửa xuống đất.
+-- windup: báo trước. step: vừa vung vừa bước tới. from, to: chỉ dùng khi người ở trong khoảng này (không ghi: 0 tới startAt). every: dùng xong thì nghỉ đòn này chừng ấy giây
+-- lua: spots chỗ rơi, range bán kính, fall giây từ lúc hiện vòng tới lúc nổ, gap chỗ sau trễ hơn chỗ trước
 M.ATTACKS = {
 	ChemDon = { damage = 24, windup = 0.7, recover = 0.8, shape = "cone", range = 8.2, half = math.rad(50), step = 5 },
 	ChemDoi = { damage = 18, windup = 0.62, recover = 0.3, shape = "cone", range = 8.2, half = math.rad(55), step = 5, next = "ChemHai" },
@@ -38,6 +81,25 @@ M.ATTACKS = {
 	BoManh = { damage = 38, windup = 1.05, recover = 1.3, shape = "cone", range = 9.2, half = math.rad(34), step = 4 },
 	Can = { damage = 18, windup = 0.6, recover = 0.7, shape = "dash", range = 14, half = 1.9, speed = 38, front = 2.8, tail = 1.2 },
 	BanNo = { damage = 22, windup = 1.0, recover = 0.7, shape = "arrow", range = 75, half = 1.5, speed = 72, front = 1.2, tail = 1.2 },
+
+	BuaBo = { damage = 38, windup = 1.05, recover = 1.25, shape = "cone", range = 11.5, half = math.rad(30), step = 4 },
+	BuaQuet = { damage = 28, windup = 0.85, recover = 0.95, shape = "cone", range = 11, half = math.rad(80), step = 3 },
+	BuaDat = { damage = 34, windup = 1.25, recover = 1.4, shape = "cone", range = 13, half = math.pi },
+	BuaHuc = { damage = 24, windup = 0.8, recover = 1.0, shape = "dash", range = 22, half = 2.6, speed = 34, front = 3.2, tail = 1.6, from = 12, to = 24, every = 5 },
+
+	KiemChem = { damage = 20, windup = 0.62, recover = 0.2, shape = "cone", range = 9, half = math.rad(55), step = 8, next = "KiemTra" },
+	KiemTra = { damage = 20, windup = 0.6, recover = 0.3, shape = "cone", range = 9.2, half = math.rad(60), step = 8, next = "KiemDam" },
+	KiemDam = { damage = 26, windup = 0.66, recover = 1.6, shape = "dash", range = 11, half = 1.7, speed = 42, front = 3.4, tail = 1.4 },
+	KiemXoay = { damage = 24, windup = 0.85, recover = 1.3, shape = "cone", range = 10, half = math.pi },
+	KiemLao = { damage = 26, windup = 0.7, recover = 1.2, shape = "dash", range = 20, half = 1.8, speed = 44, front = 3.4, tail = 1.4, from = 11, to = 24, every = 4 },
+
+	DenRoi = { damage = 26, windup = 0.7, recover = 0.8, shape = "lua", range = 5.5, spots = 3, fall = 0.95, gap = 0.32 },
+	DenCau = { damage = 24, windup = 0.85, recover = 0.7, shape = "arrow", range = 60, half = 1.7, speed = 46, front = 1.4, tail = 1.4, from = 9 },
+	DenQuat = { damage = 24, windup = 0.72, recover = 0.8, shape = "cone", range = 10, half = math.rad(75), step = 2, to = 9 },
+
+	SanChem = { damage = 22, windup = 0.62, recover = 0.7, shape = "cone", range = 9.4, half = math.rad(60), step = 8 },
+	SanVong = { damage = 26, windup = 0.9, recover = 1.0, shape = "cone", range = 10.5, half = math.pi },
+	SanLao = { damage = 26, windup = 0.72, recover = 0.9, shape = "dash", range = 24, half = 1.9, speed = 46, front = 3.2, tail = 1.4, from = 11, to = 28, every = 3.5 },
 }
 M.MIN_WINDUP = 0.5
 M.LOCK = 0.18 -- trước lúc trúng chừng này thì thôi xoay theo người
@@ -55,6 +117,7 @@ M.TEAM = { hp = { 1, 1.3, 1.6 }, dmg = { 1, 1.05, 1.1 } } -- theo số người 
 
 M.DAY = { hp = { 1, 1.15 }, dmg = { 1, 1.1 } } -- ngày 2 trâu, đau thêm (ngoài việc lên 1 bậc)
 
+M.BIG_STAGGER = 3 -- kẻ canh mộ, kẻ săn choáng lâu hơn một chút: đáng công phá thế
 M.STAGGER = 2.5
 M.STAGGER_MULT = 1.5 -- choáng thì ăn thêm 50%
 M.POISE_REGEN = 4

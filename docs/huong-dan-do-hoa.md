@@ -24,6 +24,7 @@ Mọi hình nằm trong thư mục `art/`. Code chỉ tìm theo **tên**, nên c
 | `art/NhanVat.rbxm` | Bộ đồ 4 nhân vật (**chưa có, đang chờ vẽ**) | `ReplicatedStorage > DoHoa > NhanVat` |
 | `art/HieuUngNhanVat.rbxm` | Khiên, tên, dấu ấn, hạt và tiếng của kỹ năng | `ReplicatedStorage > DoHoa > HieuUngNhanVat` |
 | `art/AmThanh.rbxm` | Nhạc nền và mọi tiếng | `ReplicatedStorage > DoHoa > AmThanh` |
+| `art/DiaDiem.rbxm` | Hầm mộ, lò rèn, chìa khóa, đá mài | `ReplicatedStorage > DoHoa > DiaDiem` |
 | `src/shared/Lang.luau` | Chữ trong game (Việt + Anh) | Sửa bằng Notepad, chỉ đổi chữ trong ngoặc kép |
 | `src/shared/Theme.luau` | Màu giao diện | Sửa bằng Notepad, chỉ đổi số |
 | `src/shared/Poses.luau` | Góc động tác | Sửa bằng Notepad, chỉ đổi số |
@@ -161,6 +162,20 @@ Cả 4 bộ đồ nằm trong **một** file: `art/NhanVat.rbxm`. File này chư
 Bóng múa trong chiêu cuối của Kịch Sĩ dùng luôn đồ `KichSi`, nên vẽ xong là bóng cũng đẹp theo.
 
 **HieuUngNhanVat**: tên giữ nguyên (`KhienSat`, `MuiTen`, `DauAn`...), đủ danh sách ở `src/shared/ArtNames.luau`, mục `HIEU_UNG_NHAN_VAT`. Mũi tên vẽ dài theo -Z, `SoiDay` dài theo X, `DauAn` là trụ nằm. Game tự đổi cỡ `SoiDay` và `DauAn`.
+
+## Hầm mộ, lò rèn (bước 7)
+
+**DiaDiem**: `HamMo`, `LoRen`, `ChiaKhoa`, `DaMai` và thư mục `Tieng`. Hình đang có là hình thô, vẽ lại thoải mái.
+- Luật như `DoVat`: khối tàng hình `Goc` ở đáy chính giữa là PrimaryPart, chân ở y = 0, mặt trước là -Z. Mỗi món tối đa 60 khối, 1 đèn.
+- `HamMo` giữ 3 Model con: `CanhTrai`, `CanhPhai` (mở hầm thì game cho lún xuống đất), `Xich` (mở thì biến mất). Phía sau cửa để một tấm đen che ruột nhà mồ. Cửa nằm quanh z = -5, người chơi bấm mở ở z = -8.
+- `LoRen`: đe ở bên phải phía trước (x 1,4, z -2,8). Ống khói cao là để đứng xa cũng nhận ra, đừng bỏ.
+- `HamMo` nên nằm gọn trong 19 x 15 stud, `LoRen` trong 12 x 10: chỗ đặt trên map tính theo cỡ đó.
+- `ChiaKhoa` xoay trên nắp rương có chìa, `DaMai` bay lên khi nhặt.
+- `Tieng`: `MoHam`, `LoRen` (Folder nhiều tiếng), `NhatChia`, `NhatDa`. Đổi như phần nhạc và tiếng ở dưới.
+
+Hai món lớn không đặt sẵn trong map: mỗi ngày game chọn 2 trong 3 chỗ hầm và 2 trong 7 chỗ lò. Toạ độ ở `src/shared/DiaDiemLogic.luau`. Sửa hình, dời chỗ hay sửa map quanh đó xong thì chạy `node tests/dia-diem.mjs`: nó báo chỗ nào đè cảnh, chắn lối, sân đánh bị chật.
+
+`node tools/tao-dia-diem.mjs` không đụng file đã có. Cờ `--lam-lai` thì **ghi đè, mất hết đồ sửa tay**.
 
 ## Đổi nhạc và tiếng (bước 6)
 

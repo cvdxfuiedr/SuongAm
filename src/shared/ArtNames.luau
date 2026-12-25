@@ -45,6 +45,11 @@ function A.drawn(m: Instance?): boolean
 	return false
 end
 
+-- art/DiaDiem.rbxm: luật như DoVat (chân ở y = 0, mặt trước -Z). HamMo có 2 Model CanhTrai, CanhPhai (mở thì lún xuống) và Model Xich (mở thì mất).
+-- Thư mục Tieng trong DiaDiem.rbxm, SuKien.rbxm: tên nào cũng được, AmThanh tự nạp
+A.DIA_DIEM = { "HamMo", "LoRen", "ChiaKhoa", "DaMai" }
+A.DIA_DIEM_TIENG = { "MoHam", "LoRen", "NhatChia", "NhatDa" }
+
 -- art/KeGacChuong.rbxm: mỗi bộ phận là 1 Model, trong đó có khối "Khop" (điểm xoay)
 A.KHOP = "Khop"
 A.BO_PHAN = { "Than", "Dau", "TayTrai", "TayPhai", "ChanTrai", "ChanPhai", "Chuy" }

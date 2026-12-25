@@ -92,6 +92,20 @@ Một tên có nhiều id thì mỗi lần phát bốc một.
 | `NutBam` | 15675032796 | Roblox_UI_Small_Click (Roblox) | Roblox | 0 |
 | `MoBang` | 9118835414 | Scrapbook Open And Turn Pages 2 | ProSoundEffects | 1 |
 
+## Tiếng của hầm mộ, lò rèn
+Nằm trong `art/DiaDiem.rbxm`, thư mục `Tieng`, sinh bằng `tools/tao-dia-diem.mjs`. Tra ngày 2026-12-26, cũng chưa ai nghe thử.
+
+| Tên trong game | id | Tên trên Creator Store | Người đăng | Giây |
+|---|---|---|---|---|
+| `MoHam` | 9125881604 | Rock Scrape Deep Tumbling Clunks Gritty Slid | ProSoundEffects | 3 |
+| `LoRen` | 9113447116 | Blacksmith Anvil Hammer Hits 11 | ProSoundEffects | 2 |
+| `LoRen` | 9113445644 | Blacksmith Anvil Hammer Hits 9 | ProSoundEffects | 2 |
+| `LoRen` | 9113447191 | Blacksmith Anvil Hammer Hits 13 | ProSoundEffects | 2 |
+| `NhatChia` | 9116176803 | Keys Jingle 1 | ProSoundEffects | 1 |
+| `NhatDa` | 9125901862 | Scissor Scrape Sharpening Blades Metal Shing | ProSoundEffects | 1 |
+
+`AmThanh` tự nạp mọi tên trong thư mục `Tieng` của `art/DiaDiem.rbxm` và `art/SuKien.rbxm`, không cần khai trong `ArtNames`. Trùng tên với `art/AmThanh.rbxm` thì bản trong `AmThanh.rbxm` được dùng.
+
 ## Luật phát
 - Hai nhóm `SoundService.Nhac` và `SoundService.Tieng`, người chơi chỉnh riêng (phím N, giữ cần trái tay cầm, nút ÂM THANH trên đầu màn). Mức chỉnh chỉ nhớ tới khi thoát game.
 - Nhạc: `AmThanh.pick` quyết định bài theo chặng. Bài cũ nhỏ dần tới tắt hẳn rồi bài mới mới lên. `NhacBoss` và `NhacBoss2` là một bản (không / có dàn hợp xướng) nên nối đúng chỗ đang nghe.

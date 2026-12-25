@@ -1,0 +1,97 @@
+// Sinh bản THÔ của art/SuKien.rbxm: 3 kẻ canh mộ, kẻ săn, xe tang, đốm tàn lửa. File đã có thì BỎ QUA, không ghi đè.
+// Chạy:             node tools/tao-su-kien.mjs [--ra <file khác>]
+// Làm lại:          node tools/tao-su-kien.mjs --lam-lai     (MẤT mọi sửa tay trong file đó)
+// Xem dáng:         node tools/xem-quai.mjs CanhMoBua        Góc xoay từng đòn: src/shared/MobPoses.luau
+// Luật hình: chân ở y = 0, mặt nhìn -Z, mỗi bộ phận 1 Model có khối "Khop" (điểm xoay), vũ khí vẽ đứng thẳng, Khop của VuKhi là chỗ tay nắm.
+import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
+const root = path.resolve(import.meta.dirname, '..'), tmp = path.join(root, 'tmp', 'su-kien'), arg = process.argv.slice(2);
+const out = arg.includes('--ra') ? path.resolve(arg[arg.indexOf('--ra') + 1]) : path.join(root, 'art', 'SuKien.rbxm');
+if (fs.existsSync(out) && !arg.includes('--lam-lai')) { console.log('BỎ QUA (đã có):', out); process.exit(0); }
+
+// ===== đồ nghề (rút gọn từ tools/tao-ban-do-tho.mjs) =====
+const D = Math.PI / 180, r4 = v => Math.round(v * 1e4) / 1e4, shade = (c, k) => c.map(v => Math.max(0, Math.min(255, Math.round(v * k))));
+function rot(x = 0, y = 0, z = 0) { // CFrame.Angles(x,y,z), độ
+  const [a, b, c] = [x * D, y * D, z * D], [ca, sa, cb, sb, cc, sc] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b), Math.cos(c), Math.sin(c)];
+  return [[cb * cc, -cb * sc, sb], [ca * sc + sa * sb * cc, ca * cc - sa * sb * sc, -sa * cb], [sa * sc - ca * sb * cc, sa * cc + ca * sb * sc, ca * cb]].map(r => r.map(r4));
+}
+// p(cỡ, chỗ, màu, chất liệu, { rot, cls, shape, tr, shadow, kids })
+const p = (size, pos, color, material = 'Fabric', o = {}) => ({ $className: o.cls || 'Part', $properties: { Size: size.map(r4), CFrame: { CFrame: { position: pos.map(r4), orientation: rot(...(o.rot || [])) } }, Color: color.map(v => v / 255), Material: material, Anchored: true,
+  CanCollide: false, CanQuery: false, CanTouch: false, CastShadow: o.shadow ?? true, Transparency: o.tr ?? 0, TopSurface: 'Smooth', BottomSurface: 'Smooth', ...(o.shape ? { Shape: o.shape } : {}) }, ...(o.kids || {}) });
+const w = (size, pos, c, m, r = [], o = {}) => p(size, pos, c, m, { cls: 'WedgePart', rot: r, ...o }); // nêm: cao dần về +Z
+const cy = (d, h, pos, c, m, o = {}) => p([h, d, d], pos, c, m, { shape: 'Cylinder', rot: [0, 0, 90], ...o }), ball = (d, pos, c, m, o = {}) => p([d, d, d], pos, c, m, { shape: 'Ball', ...o });
+const glow = (size, pos, c, o = {}) => p(size, pos, c, 'Neon', { shadow: false, ...o });
+const limb = (khop, parts) => ({ $className: 'Model', Khop: p([0.3, 0.3, 0.3], khop, [255, 0, 255], 'SmoothPlastic', { tr: 1, shadow: false }), ...parts });
+const lamp = (c, range, b) => ({ Den: { $className: 'PointLight', $properties: { Color: c.map(v => v / 255), Range: range, Brightness: b, Shadows: false } } });
+const GO_DAM = [52, 42, 38], GO = [74, 61, 52], DA = [96, 98, 106], DA_TOI = [68, 70, 79], REU = [62, 72, 60], SAT = [92, 97, 108], SAT_TOI = [50, 53, 62], DONG = [138, 112, 66], VAI = [70, 28, 34], VAI_XAM = [78, 76, 78], THAN_HONG = [255, 128, 52], TOI = [18, 18, 23], XUONG = [150, 142, 124], MA = [126, 196, 168]; // MA: lục nhợt như khe sáng ở cửa hầm mộ
+const F = 'Fabric', S = 'Slate', M = 'Metal', G = 'CorrodedMetal', B = 'Cobblestone', V = 'Wood';
+
+// Kẻ Nện Huyệt: to bè, lưng gù, đầu tụt giữa hai vai, búa là cả tấm bia mộ
+const CanhMoBua = { $className: 'Model',
+  Than: limb([0, 3.3, 0], { Hong: p([3, 1.4, 2], [0, 3.6, 0], VAI, F), DaiLung: p([3.2, 0.5, 2.2], [0, 4.3, 0], GO_DAM, F), KhoaDai: cy(0.9, 0.3, [0, 4.3, -1.15], DONG, G, { rot: [0, 90, 0] }), Bung: p([3, 1.4, 2.1], [0, 5, 0], shade(VAI_XAM, 0.7), F), Nguc: p([4, 2, 2.6], [0, 6.4, 0.1], SAT_TOI, G), TamNguc: p([2.6, 1.6, 0.3], [0, 6.4, -1.3], SAT, G, { rot: [6, 0, 0] }), Gu: p([3.2, 1.7, 1.8], [0, 7.3, 0.9], shade(DA_TOI, 0.8), S, { rot: [-24, 0, 0] }), Gai1: p([0.4, 1.2, 0.5], [-0.8, 8.2, 1.2], XUONG, S, { rot: [28, 0, 10] }), Gai2: p([0.4, 1.4, 0.5], [0.3, 8.4, 1.2], XUONG, S, { rot: [28, 0, -4] }),
+    VatTruoc: p([1.6, 2.4, 0.2], [0, 2.5, -0.95], VAI, F), VatSau: p([2.8, 2.6, 0.2], [0, 2.5, 1], shade(VAI, 0.8), F, { rot: [-5, 0, 0] }), Xich: p([0.35, 3.4, 0.35], [-0.2, 6.3, -1.5], SAT, M, { rot: [0, 0, 50] }), KheNguc: glow([0.3, 0.9, 0.12], [0, 6.4, -1.5], MA) }),
+  Dau: limb([0, 7, -0.8], { Mu: p([1.6, 1.5, 1.6], [0, 7.4, -1.2], SAT_TOI, M), TamMat: p([1.3, 1.5, 0.25], [0, 7.2, -2.05], SAT, G), SongMu: w([0.3, 0.7, 1.7], [0, 8.4, -1.15], SAT, G), KheMat: glow([1, 0.16, 0.14], [0, 7.5, -2.18], MA), Tho1: p([0.12, 0.5, 0.1], [-0.25, 6.9, -2.18], TOI, M, { shadow: false }), Tho2: p([0.12, 0.5, 0.1], [0.25, 6.9, -2.18], TOI, M, { shadow: false }) }),
+  TayTrai: limb([-2.3, 6.8, 0], { Vai: ball(1.9, [-2.6, 6.9, 0], SAT_TOI, G), Bap: p([1.2, 1.7, 1.3], [-2.7, 5.7, 0], shade(VAI_XAM, 0.8), F), Cang: p([1.3, 1.7, 1.4], [-2.7, 4.2, 0], SAT_TOI, G), Ban: p([1.1, 0.9, 1.1], [-2.7, 3, 0], GO_DAM, F) }),
+  TayPhai: limb([2.3, 6.8, 0], { Vai: ball(2.3, [2.7, 7, 0], SAT, G), GaiVai: w([0.6, 1.3, 0.9], [3.2, 8.1, 0], SAT_TOI, M, [0, 90, 0]), Bap: p([1.2, 1.7, 1.3], [2.7, 5.7, 0], shade(VAI_XAM, 0.8), F), Cang: p([1.3, 1.7, 1.4], [2.7, 4.2, 0], SAT_TOI, G), Ban: p([1.1, 0.9, 1.1], [2.7, 3, 0], GO_DAM, F) }),
+  ChanTrai: limb([-0.95, 3.3, 0], { Dui: p([1.4, 1.8, 1.5], [-0.95, 2.4, 0], shade(VAI_XAM, 0.7), F), Ong: p([1.5, 1.4, 1.6], [-0.95, 1.1, 0], SAT_TOI, G), Ung: p([1.6, 0.6, 2.2], [-0.95, 0.3, -0.25], TOI, M) }),
+  ChanPhai: limb([0.95, 3.3, 0], { Dui: p([1.4, 1.8, 1.5], [0.95, 2.4, 0], shade(VAI_XAM, 0.7), F), Ong: p([1.5, 1.4, 1.6], [0.95, 1.1, 0], SAT_TOI, G), Ung: p([1.6, 0.6, 2.2], [0.95, 0.3, -0.25], TOI, M) }),
+  VuKhi: limb([2.7, 3, -0.1], { Can: p([0.5, 7, 0.5], [2.7, 4.9, -0.1], GO_DAM, V), QuanTay: p([0.64, 1.6, 0.64], [2.7, 3, -0.1], VAI, F), DuoiCan: p([0.8, 0.5, 0.8], [2.7, 1.3, -0.1], SAT_TOI, M), Bia: p([1.5, 2.6, 3.6], [2.7, 8.1, -0.1], DA, S), VomTruoc: p([1.7, 2.2, 0.5], [2.7, 8.1, -1.95], DA_TOI, B), VomSau: p([1.7, 2.2, 0.5], [2.7, 8.1, 1.75], DA_TOI, B), Dai: p([1.7, 0.4, 3.9], [2.7, 7.4, -0.1], SAT_TOI, G), Reu: p([1.56, 0.5, 2], [2.7, 9.2, 0.3], REU, 'Grass'), ChuKhac: glow([0.1, 1.2, 0.2], [1.92, 8.2, -0.1], MA), ChuNgang: glow([0.1, 0.2, 0.9], [1.92, 8.4, -0.1], MA) }) };
+
+// Kẻ Gác Quan Tài: cao gầy, giáp kín, lưng đeo nắp quan tài, kiếm dài hai tay
+const CanhMoKiem = { $className: 'Model',
+  Than: limb([0, 3.3, 0], { Hong: p([1.8, 1, 1.2], [0, 3.5, 0], SAT_TOI, M), DaiLung: p([2, 0.35, 1.4], [0, 4.1, 0], GO_DAM, F), Bung: p([1.6, 0.9, 1.1], [0, 4.6, 0], shade(SAT_TOI, 0.8), M), Nguc: p([2.4, 1.5, 1.5], [0, 5.6, 0], SAT_TOI, G), SongNguc: w([1.9, 0.5, 1.2], [0, 5.6, -0.95], SAT, G, [-90, 0, 0]), Co: cy(1.1, 0.5, [0, 6.4, 0], SAT, M),
+    VatTruoc: p([0.9, 2.6, 0.14], [0, 2.4, -0.62], VAI, F), VatTrai: p([0.14, 2, 1], [-1, 2.8, 0], shade(VAI, 0.8), F, { rot: [0, 0, -6] }), VatPhai: p([0.14, 2, 1], [1, 2.8, 0], shade(VAI, 0.8), F, { rot: [0, 0, 6] }),
+    NapVai: p([2.6, 1.8, 0.35], [0, 6, 1.05], GO, 'WoodPlanks', { rot: [-4, 0, 0] }), NapThan: p([2, 3.2, 0.35], [0, 3.6, 1.2], GO, 'WoodPlanks', { rot: [-4, 0, 0] }), NepNgang: p([2.2, 0.25, 0.45], [0, 5.3, 1.1], SAT, G), NepDuoi: p([2.1, 0.25, 0.45], [0, 3, 1.24], SAT, G), ThapDoc: p([0.3, 2.6, 0.14], [0, 4.7, 1.34], DONG, G), ThapNgang: p([1.2, 0.3, 0.14], [0, 5.5, 1.3], DONG, G), Day1: p([0.3, 2.2, 1.6], [-0.7, 5.6, 0], GO_DAM, F, { rot: [0, 0, 28] }), Day2: p([0.3, 2.2, 1.6], [0.7, 5.6, 0], GO_DAM, F, { rot: [0, 0, -28] }) }),
+  Dau: limb([0, 6.4, 0], { Mu: cy(1.15, 1.2, [0, 7, 0], SAT_TOI, M), MatNa: w([1, 1.1, 0.5], [0, 6.95, -0.6], SAT, G, [0, 180, 0]), KheNgang: glow([0.9, 0.14, 0.12], [0, 7.15, -0.72], MA), KheDoc: glow([0.12, 0.6, 0.12], [0, 6.9, -0.76], MA), Chop: p([0.9, 0.3, 0.9], [0, 7.7, 0], SAT, G), Mao: p([0.16, 0.9, 1.7], [0, 8, 0.35], VAI, F, { rot: [-16, 0, 0] }) }),
+  TayTrai: limb([-1.35, 6, 0], { Vai: ball(1.35, [-1.5, 6.1, 0], SAT, G), Bap: p([0.7, 1.4, 0.8], [-1.6, 5.2, 0], shade(SAT_TOI, 0.85), M), Khuyu: ball(0.8, [-1.6, 4.4, 0], SAT, G), Cang: p([0.75, 1.3, 0.85], [-1.6, 3.8, 0], SAT_TOI, M), Ban: p([0.65, 0.6, 0.7], [-1.6, 2.9, 0], TOI, M) }),
+  TayPhai: limb([1.35, 6, 0], { Vai: ball(1.35, [1.5, 6.1, 0], SAT, G), VaiNhon: w([0.7, 0.9, 0.7], [1.9, 6.9, 0], SAT_TOI, M, [0, 90, 0]), Bap: p([0.7, 1.4, 0.8], [1.6, 5.2, 0], shade(SAT_TOI, 0.85), M), Khuyu: ball(0.8, [1.6, 4.4, 0], SAT, G), Cang: p([0.75, 1.3, 0.85], [1.6, 3.8, 0], SAT_TOI, M), Ban: p([0.65, 0.6, 0.7], [1.6, 2.9, 0], TOI, M) }),
+  ChanTrai: limb([-0.6, 3.3, 0], { Dui: p([0.85, 1.6, 0.95], [-0.6, 2.5, 0], shade(SAT_TOI, 0.85), M), Goi: ball(0.95, [-0.6, 1.7, -0.1], SAT, G), Ong: p([0.8, 1.4, 0.9], [-0.6, 0.95, 0], SAT_TOI, M), Ung: p([0.85, 0.4, 1.5], [-0.6, 0.2, -0.25], TOI, M) }),
+  ChanPhai: limb([0.6, 3.3, 0], { Dui: p([0.85, 1.6, 0.95], [0.6, 2.5, 0], shade(SAT_TOI, 0.85), M), Goi: ball(0.95, [0.6, 1.7, -0.1], SAT, G), Ong: p([0.8, 1.4, 0.9], [0.6, 0.95, 0], SAT_TOI, M), Ung: p([0.85, 0.4, 1.5], [0.6, 0.2, -0.25], TOI, M) }),
+  VuKhi: limb([1.6, 2.9, -0.1], { Chuoi: p([0.3, 1.8, 0.3], [1.6, 2.8, -0.1], GO_DAM, F), Num: ball(0.55, [1.6, 1.8, -0.1], DONG, G), Chan: p([0.35, 0.3, 2.3], [1.6, 3.8, -0.1], DONG, G), Luoi: p([0.2, 4.4, 0.75], [1.6, 6.1, -0.1], SAT, G), Ranh: glow([0.24, 3, 0.12], [1.6, 5.6, -0.1], MA), Mui1: w([0.2, 1, 0.375], [1.6, 8.8, -0.29], SAT, G), Mui2: w([0.2, 1, 0.375], [1.6, 8.8, 0.09], SAT, G, [0, 180, 0]) }) };
+
+// Kẻ Cầm Đèn Tang: áo thầy tu dài chấm đất, mũ rộng vành che mặt, gậy cong treo đèn
+const AO = [44, 42, 50], AO2 = [58, 55, 64];
+const CanhMoDen = { $className: 'Model',
+  Than: limb([0, 3.4, 0], { Vay1: p([2.4, 1.6, 1.9], [0, 2.4, 0], AO, F), Vay2: p([2.8, 1.5, 2.3], [0, 1.1, 0.05], shade(AO, 0.85), F), Hong: p([1.8, 1.2, 1.4], [0, 3.7, 0], AO, F), Nguc: p([1.9, 2, 1.3], [0, 5.2, 0], AO, F), DaiLung: p([1.95, 0.3, 1.5], [0, 4.2, 0], VAI, F), DayBuong: p([0.35, 2.4, 0.15], [0.4, 2.9, -1], VAI, F), Khan: p([0.6, 3.4, 0.14], [-0.35, 4.2, -0.74], XUONG, F), KhanThap: p([0.4, 0.5, 0.16], [-0.35, 3, -0.78], VAI, F), AoChoang: p([2.6, 4.6, 0.25], [0, 3.8, 1], shade(AO, 0.75), F, { rot: [-7, 0, 0] }), VaiAo: p([2.7, 0.7, 1.7], [0, 6.1, 0], AO2, F), Chuoi: p([1.2, 0.2, 0.2], [0, 5.5, -0.78], DONG, G) }),
+  Dau: limb([0, 6.4, 0], { Co: p([0.6, 0.5, 0.6], [0, 6.5, 0], TOI, F), Mat: p([0.95, 1, 0.95], [0, 7.05, 0], TOI, F), KhanMat: p([0.8, 1.1, 0.12], [0, 6.7, -0.52], XUONG, F), MatTrai: glow([0.18, 0.12, 0.1], [-0.2, 7.12, -0.6], THAN_HONG), MatPhai: glow([0.18, 0.12, 0.1], [0.2, 7.12, -0.6], THAN_HONG), Vanh: cy(3, 0.16, [0, 7.55, 0], AO2, F), Mu: cy(1.5, 0.6, [0, 7.85, 0], AO, F), ChopMu: cy(0.8, 0.5, [0, 8.35, 0], AO, F), DaiMu: cy(1.56, 0.18, [0, 7.7, 0], VAI, F) }),
+  TayTrai: limb([-1.15, 6, 0], { TayAo: p([0.8, 1.7, 0.9], [-1.35, 5.3, 0], AO, F), OngAo: p([1, 1.3, 1.2], [-1.35, 4, 0], AO2, F), Ban: p([0.4, 0.7, 0.4], [-1.35, 3.1, 0], XUONG, S) }),
+  TayPhai: limb([1.15, 6, 0], { TayAo: p([0.8, 1.7, 0.9], [1.35, 5.3, 0], AO, F), OngAo: p([1, 1.3, 1.2], [1.35, 4, 0], AO2, F), Ban: p([0.4, 0.7, 0.4], [1.35, 3.1, 0], XUONG, S) }),
+  ChanTrai: limb([-0.5, 3.4, 0], { Ong: p([0.7, 2.2, 0.8], [-0.5, 1.6, 0], TOI, F), Ung: p([0.75, 0.45, 1.3], [-0.5, 0.22, -0.3], TOI, F) }),
+  ChanPhai: limb([0.5, 3.4, 0], { Ong: p([0.7, 2.2, 0.8], [0.5, 1.6, 0], TOI, F), Ung: p([0.75, 0.45, 1.3], [0.5, 0.22, -0.3], TOI, F) }),
+  VuKhi: limb([1.35, 3.1, -0.1], { Gay: p([0.32, 7.4, 0.32], [1.35, 4.5, -0.1], GO_DAM, V), Bit: p([0.45, 0.5, 0.45], [1.35, 0.9, -0.1], SAT_TOI, M), Vong: p([0.44, 0.3, 0.44], [1.35, 7.4, -0.1], DONG, G), Cong1: p([0.28, 1, 0.28], [1.35, 8.4, -0.45], GO_DAM, V, { rot: [-45, 0, 0] }), Cong2: p([0.28, 0.28, 1.2], [1.35, 8.7, -1.3], GO_DAM, V), Moc: p([0.12, 0.5, 0.12], [1.35, 8.4, -1.8], SAT, M), NapDen: p([1.1, 0.25, 1.1], [1.35, 8.1, -1.8], SAT_TOI, G), Lua: glow([0.7, 1, 0.7], [1.35, 7.5, -1.8], THAN_HONG, { kids: lamp([255, 150, 80], 22, 1.8) }), DayDen: p([1.1, 0.25, 1.1], [1.35, 6.9, -1.8], SAT_TOI, G), Nan1: p([0.12, 1.2, 0.12], [0.87, 7.5, -2.28], SAT, M), Nan2: p([0.12, 1.2, 0.12], [1.83, 7.5, -2.28], SAT, M), Nan3: p([0.12, 1.2, 0.12], [0.87, 7.5, -1.32], SAT, M), Nan4: p([0.12, 1.2, 0.12], [1.83, 7.5, -1.32], SAT, M) }) };
+
+// Kẻ săn: gầy, trùm áo lông rách, sọ hươu gạc nhọn, giáo lưỡi dài
+const LONG = [40, 36, 40], san = [226, 72, 48];
+const KeSan = { $className: 'Model',
+  Than: limb([0, 3.4, 0], { Hong: p([1.5, 0.9, 1], [0, 3.6, 0], GO_DAM, F), Bung: p([1.2, 1, 0.9], [0, 4.4, 0], shade(LONG, 0.8), F), Nguc: p([2, 1.6, 1.3], [0, 5.5, 0], LONG, F), Suon1: p([1.6, 0.16, 0.2], [0, 5.7, -0.7], XUONG, S), Suon2: p([1.4, 0.16, 0.2], [0, 5.3, -0.7], XUONG, S), Suon3: p([1.1, 0.16, 0.2], [0, 4.9, -0.62], XUONG, S), Long1: p([2.9, 1, 1.9], [0, 6.2, 0.2], shade(LONG, 1.25), 'Grass'), Ao1: p([1.1, 4.4, 0.2], [-0.75, 3.7, 0.95], LONG, F, { rot: [-10, 0, -5] }), Ao2: p([1.1, 5, 0.2], [0.35, 3.5, 1], shade(LONG, 0.8), F, { rot: [-12, 0, 3] }), Ao3: p([0.6, 3.6, 0.2], [1.1, 4, 0.9], LONG, F, { rot: [-8, 0, 9] }), Vat: p([0.8, 1.9, 0.16], [0, 2.6, -0.55], VAI, F), OngDao: p([0.5, 2, 0.5], [-0.9, 3.4, 0.4], GO_DAM, F, { rot: [30, 0, 0] }) }),
+  Dau: limb([0, 6.3, -0.2], { Trum: p([1.3, 1.3, 1.3], [0, 6.9, 0.05], shade(LONG, 0.8), F), So: p([0.9, 0.8, 0.9], [0, 7, -0.6], XUONG, S), Mom: w([0.6, 0.6, 1.1], [0, 6.75, -1.4], XUONG, S, [0, 0, 0]), MatTrai: glow([0.12, 0.22, 0.28], [-0.45, 7.05, -0.8], san), MatPhai: glow([0.12, 0.22, 0.28], [0.45, 7.05, -0.8], san),
+    Gac1: p([0.22, 1.4, 0.22], [-0.75, 7.9, -0.3], XUONG, S, { rot: [0, 0, 36] }), Gac2: p([0.18, 1.3, 0.18], [-1.25, 8.9, -0.3], XUONG, S, { rot: [0, 0, 6] }), Gac3: p([0.16, 0.8, 0.16], [-1.5, 8.3, -0.55], XUONG, S, { rot: [-30, 0, 50] }), Gac4: p([0.22, 1.4, 0.22], [0.75, 7.9, -0.3], XUONG, S, { rot: [0, 0, -36] }), Gac5: p([0.18, 1.3, 0.18], [1.25, 8.9, -0.3], XUONG, S, { rot: [0, 0, -6] }), Gac6: p([0.16, 0.8, 0.16], [1.5, 8.3, -0.55], XUONG, S, { rot: [-30, 0, -50] }) }),
+  TayTrai: limb([-1.15, 6, 0], { Bap: p([0.6, 1.5, 0.65], [-1.3, 5.3, 0], LONG, F), Cang: p([0.5, 1.5, 0.55], [-1.3, 3.9, 0], GO_DAM, F), Bang: p([0.58, 0.5, 0.62], [-1.3, 4.1, 0], VAI, F), Vuot: p([0.5, 0.7, 0.4], [-1.3, 2.9, -0.05], XUONG, S) }),
+  TayPhai: limb([1.15, 6, 0], { Vai: ball(1.1, [1.3, 6.1, 0], SAT_TOI, G), Bap: p([0.6, 1.5, 0.65], [1.3, 5.3, 0], LONG, F), Cang: p([0.5, 1.5, 0.55], [1.3, 3.9, 0], GO_DAM, F), Ban: p([0.5, 0.6, 0.5], [1.3, 2.9, 0], XUONG, S) }),
+  ChanTrai: limb([-0.5, 3.4, 0], { Dui: p([0.7, 1.7, 0.8], [-0.5, 2.6, 0], GO_DAM, F), Ong: p([0.5, 1.6, 0.55], [-0.5, 1.1, 0.05], TOI, F), Ung: p([0.6, 0.4, 1.4], [-0.5, 0.2, -0.3], TOI, F) }),
+  ChanPhai: limb([0.5, 3.4, 0], { Dui: p([0.7, 1.7, 0.8], [0.5, 2.6, 0], GO_DAM, F), Ong: p([0.5, 1.6, 0.55], [0.5, 1.1, 0.05], TOI, F), Ung: p([0.6, 0.4, 1.4], [0.5, 0.2, -0.3], TOI, F) }),
+  VuKhi: limb([1.3, 2.9, -0.1], { Can: p([0.28, 5.4, 0.28], [1.3, 3.5, -0.1], GO_DAM, V), Day: p([0.38, 1, 0.38], [1.3, 2.9, -0.1], VAI, F), Co: p([0.45, 0.5, 0.45], [1.3, 6.2, -0.1], XUONG, S), Luoi: p([0.16, 1.8, 0.8], [1.3, 7.2, -0.15], SAT, G), Mui: w([0.16, 1.4, 0.8], [1.3, 8.8, -0.15], SAT, G, [0, 180, 0]), Mach: glow([0.2, 1.5, 0.1], [1.3, 7.2, -0.35], san), MocSau: w([0.16, 0.9, 0.6], [1.3, 6.8, 0.5], SAT, G, [180, 0, 0]) }) };
+
+// Xe tang: xe gỗ đen chở quan tài, 4 cột mái, đèn 2 bên, xích kéo phía trước. Dài theo trục Z, đầu xe ở -Z
+const banh = (x, z, d) => limb([x, d / 2, z], { Vanh: cy(d, 0.4, [x, d / 2, z], GO_DAM, V, { rot: [0, 0, 0] }), Long: cy(d * 0.72, 0.46, [x, d / 2, z], TOI, V, { rot: [0, 0, 0] }), Truc: cy(0.8, 0.7, [x, d / 2, z], SAT, G, { rot: [0, 0, 0] }), Nan1: p([0.52, d * 0.86, 0.3], [x, d / 2, z], GO, V), Nan2: p([0.52, d * 0.86, 0.3], [x, d / 2, z], GO, V, { rot: [60, 0, 0] }), Nan3: p([0.52, d * 0.86, 0.3], [x, d / 2, z], GO, V, { rot: [120, 0, 0] }) });
+const XE = [40, 35, 36], xe = {};
+for (const s of [-1, 1]) { const T = s < 0 ? 'Trai' : 'Phai';
+  xe['Thanh' + T] = p([0.3, 0.8, 10.6], [s * 2.3, 3.6, 0], GO_DAM, 'WoodPlanks'); xe['Rem' + T] = p([0.15, 1.6, 9], [s * 2.35, 7.6, 0.3], VAI, F); xe['Cang' + T] = p([0.3, 0.3, 5], [s * 1.1, 2.4, -7.2], GO_DAM, V, { rot: [-6, 0, 0] });
+  for (const z of [-4, 4.6]) xe['Cot' + T + (z < 0 ? 'Truoc' : 'Sau')] = p([0.35, 4.6, 0.35], [s * 2.2, 6, z], XE, V);
+  xe['GiaDen' + T] = p([0.9, 0.2, 0.2], [s * 2.7, 7, -4.3], SAT_TOI, M); xe['HopDen' + T] = p([0.8, 0.2, 0.8], [s * 3.1, 6.8, -4.3], SAT_TOI, G); xe['Den' + T] = glow([0.55, 0.9, 0.55], [s * 3.1, 6.2, -4.3], MA, s > 0 ? { kids: lamp(MA, 26, 1.6) } : {}); xe['DayDen' + T] = p([0.8, 0.15, 0.8], [s * 3.1, 5.7, -4.3], SAT_TOI, G);
+}
+const XeTang = { $className: 'Model', San: p([4.6, 0.5, 11], [0, 3.1, 0], XE, 'WoodPlanks'), Gam: p([1.2, 0.7, 9], [0, 2.6, 0], GO_DAM, V), TrucTruoc: p([5.6, 0.35, 0.35], [0, 1.7, -3.6], SAT_TOI, M), TrucSau: p([5.6, 0.35, 0.35], [0, 2.1, 3.6], SAT_TOI, M),
+  QuanDuoi: p([2.4, 1.3, 7.4], [0, 4.1, 0.4], GO, 'WoodPlanks'), QuanNap: p([2.7, 0.35, 7.8], [0, 4.9, 0.4], shade(GO, 0.8), 'WoodPlanks'), QuanSong: w([2.2, 0.5, 3.6], [0, 5.3, -1.2], shade(GO, 0.7), 'WoodPlanks'), ThapDoc: p([0.35, 0.14, 4.4], [0, 5.16, 0.6], DONG, G), ThapNgang: p([1.6, 0.14, 0.35], [0, 5.16, -0.4], DONG, G), KheSang: glow([2.5, 0.12, 7.5], [0, 4.72, 0.4], MA),
+  Mai: p([5, 0.4, 9.6], [0, 8.4, 0.3], XE, V), MaiTren1: w([9.2, 1.4, 2.4], [-1.2, 9.3, 0.3], TOI, F, [0, 90, 0]), MaiTren2: w([9.2, 1.4, 2.4], [1.2, 9.3, 0.3], TOI, F, [0, -90, 0]), Chop: p([0.5, 1.4, 0.5], [0, 10.4, 0.3], SAT, G, { rot: [0, 45, 0] }), Ghe: p([4, 0.9, 1.4], [0, 3.9, -4.7], GO_DAM, 'WoodPlanks'), ThanhNgang: p([2.8, 0.3, 0.3], [0, 2.15, -9.6], GO_DAM, V), ...xe,
+  Banh1: banh(-2.8, -3.6, 3.4), Banh2: banh(2.8, -3.6, 3.4), Banh3: banh(-2.8, 3.6, 4.2), Banh4: banh(2.8, 3.6, 4.2) };
+
+// tàn lửa: vệt rơi, đốm nằm lại, đốm có đá mài. Tâm vẽ ở (0, 0, 0) sát đất
+const SAO = [255, 170, 84], NUOC = [150, 196, 232];
+const SaoRoi = { $className: 'Model', Loi: glow([1.4, 1.4, 1.4], [0, 0.7, 0], [255, 214, 150], { shape: 'Ball' }), Duoi1: glow([0.9, 6, 0.9], [0, 4, 0], SAO, { tr: 0.25 }), Duoi2: glow([0.45, 9, 0.45], [0, 9.5, 0], [255, 120, 60], { tr: 0.55 }) };
+const DomLua = { $className: 'Model', Tan: p([2.6, 0.12, 2.6], [0, 0.02, 0], [30, 26, 26], S, { rot: [0, 30, 0], shadow: false }), Hat: glow([0.95, 0.95, 0.95], [0, 1.5, 0], SAO, { rot: [45, 0, 35] }), Hat2: glow([0.4, 0.4, 0.4], [0.7, 0.9, 0.3], [255, 214, 150], { rot: [20, 0, 50] }), CotSang: glow([0.22, 8, 0.22], [0, 5, 0], SAO, { tr: 0.72 }) };
+const DomDa = { $className: 'Model', Tan: p([2.6, 0.12, 2.6], [0, 0.02, 0], [30, 26, 26], S, { rot: [0, 30, 0], shadow: false }), Da: p([0.9, 0.55, 1.5], [0, 1.4, 0], DA, S, { rot: [18, 0, 12] }), Mach: glow([0.95, 0.12, 1.1], [0, 1.5, 0], NUOC, { rot: [18, 0, 12] }), CotSang: glow([0.3, 12, 0.3], [0, 7, 0], NUOC, { tr: 0.65 }) };
+
+const tree = { $className: 'Folder', CanhMoBua, CanhMoKiem, CanhMoDen, KeSan, XeTang, SaoRoi, DomLua, DomDa };
+const dem = o => Object.entries(o).reduce((n, [k, v]) => k[0] === '$' || k === 'Khop' || !v?.$className ? n : n + (/Part$/.test(v.$className) ? 1 : 0) + dem(v), 0);
+for (const [k, v] of Object.entries(tree)) if (k[0] !== '$') console.log(k.padEnd(12), dem(v), 'khối');
+fs.mkdirSync(tmp, { recursive: true }); const pj = path.join(tmp, 'SuKien.project.json'); fs.writeFileSync(pj, JSON.stringify({ name: 'SuKien', tree }));
+execFileSync('D:\\tools\\rojo\\rojo.exe', ['build', pj, '-o', out], { stdio: 'inherit' }); console.log('TẠO:', out);

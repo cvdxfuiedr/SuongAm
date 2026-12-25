@@ -34,7 +34,7 @@ M.TEXT = {
 }
 
 -- chữ của từng phần nằm ở Chu/*.luau
-for _, part in script and { require(script.Parent.Chu.Suong), require(script.Parent.Chu.Quai), require(script.Parent.Chu.Do), require(script.Parent.Chu.Doi), require(script.Parent.Chu.Boss), require(script.Parent.Chu.Sanh), require(script.Parent.Chu.NhanVat), require(script.Parent.Chu.Am) } or { require("./Chu/Suong"), require("./Chu/Quai"), require("./Chu/Do"), require("./Chu/Doi"), require("./Chu/Boss"), require("./Chu/Sanh"), require("./Chu/NhanVat"), require("./Chu/Am") } do
+for _, part in script and { require(script.Parent.Chu.Suong), require(script.Parent.Chu.Quai), require(script.Parent.Chu.Do), require(script.Parent.Chu.Doi), require(script.Parent.Chu.Boss), require(script.Parent.Chu.Sanh), require(script.Parent.Chu.NhanVat), require(script.Parent.Chu.Am), require(script.Parent.Chu.DiaDiem), require(script.Parent.Chu.SuKien) } or { require("./Chu/Suong"), require("./Chu/Quai"), require("./Chu/Do"), require("./Chu/Doi"), require("./Chu/Boss"), require("./Chu/Sanh"), require("./Chu/NhanVat"), require("./Chu/Am"), require("./Chu/DiaDiem"), require("./Chu/SuKien") } do
 	for k, t in part do
 		assert(M.TEXT[k] == nil, "trùng tên chữ: " .. k)
 		M.TEXT[k] = t

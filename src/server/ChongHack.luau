@@ -212,7 +212,7 @@ end
 function ChongHack.init(fight)
 	Fight = fight
 	local list = {}
-	for _, name in { "BanDo", "SanDau", "Sanh", "NenSanh", "GiaAo", "DoTranDau" } do
+	for _, name in { "BanDo", "SanDau", "Sanh", "NenSanh", "GiaAo", "DoTranDau", "DiaDiem" } do
 		table.insert(list, workspace:FindFirstChild(name))
 	end
 	wall.FilterDescendantsInstances = list

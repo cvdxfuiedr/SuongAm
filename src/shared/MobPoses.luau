@@ -3,7 +3,7 @@
 -- Chó: đòn Can mốc u = 1 là lúc bật người lao đi.
 local P = {}
 
-P.BO = { LinhDaoNgu = "NGUOI", XaThu = "NO", ChoTro = "CHO" }
+P.BO = { LinhDaoNgu = "NGUOI", XaThu = "NO", ChoTro = "CHO", CanhMoBua = "BUA", CanhMoKiem = "KIEM", CanhMoDen = "DEN", KeSan = "SAN" }
 P.PHAN_NGUOI = { "Than", "Dau", "TayTrai", "TayPhai", "VuKhi", "ChanTrai", "ChanPhai" } -- cha đứng trước con
 P.PHAN_CHO = { "Than", "Dau", "ChanTT", "ChanTP", "ChanST", "ChanSP", "Duoi" }
 P.CHA_NGUOI = { Dau = "Than", TayTrai = "Than", TayPhai = "Than", VuKhi = "TayPhai" }
@@ -86,6 +86,149 @@ P.CHO = {
 	Khung = { { u = 0, cao = -0.2, Than = { 10, 18, -8 }, Dau = { 22, 24, 0 }, ChanTT = { 30, 0, 0 }, ChanTP = { 10, 0, 0 }, ChanST = { 20, 0, 0 }, ChanSP = { -10, 0, 0 }, Duoi = { -40, 0, 0 } } },
 	Choang = { { u = 0, cao = -1.2, Than = { -6, 0, 14 }, Dau = { -30, 0, 16 }, ChanTT = { 60, 0, 0 }, ChanTP = { 66, 0, 0 }, ChanST = { 60, 0, 0 }, ChanSP = { 56, 0, 0 }, Duoi = { -50, 0, 0 } } },
 	Chet = { { u = 0, cao = -1.4, Than = { 0, 0, 82 }, Dau = { -14, 0, 0 }, ChanTT = { 20, 0, 0 }, ChanTP = { 34, 0, 0 }, ChanST = { -20, 0, 0 }, ChanSP = { -34, 0, 0 }, Duoi = { -20, 0, 0 } } },
+}
+
+-- ===== kẻ canh mộ, kẻ săn: bộ phận như lính, vũ khí cũng vẽ đứng thẳng, tay nắm ở KhopXoay =====
+-- từ dáng nghỉ d, trả về hàm tạo mốc về thế đứng
+local function rest(d)
+	return function()
+		local k = table.clone(d)
+		k.u = 2
+		return k
+	end
+end
+
+-- Búa: vác búa trên vai, đi khom, đòn nào cũng lấy đà rất dài
+local VAC = { u = 0, cao = -0.2, Than = { -8, 6, 0 }, Dau = { 4, -6, 0 }, TayPhai = { 62, 0, 4 }, TayTrai = { 24, 0, -12 }, VuKhi = { -22, 0, 0 } }
+local veBua = rest(VAC)
+P.BUA = {
+	Dung = { VAC },
+	BuaBo = { -- hai tay giơ búa qua đầu, ngả hẳn ra sau rồi bổ thẳng
+		VAC,
+		{ u = 0.5, cao = 0.1, Than = { 14, -8, 0 }, Dau = { -6, 0, 0 }, TayPhai = { 160, 0, 6 }, TayTrai = { 140, 0, 18 }, ChanPhai = { -18, 0, 0 }, VuKhi = { -132, 0, 0 } },
+		{ u = 0.88, cao = 0.3, Than = { 24, -10, 0 }, Dau = { -14, 0, 0 }, TayPhai = { 182, 0, 6 }, TayTrai = { 158, 0, 18 }, ChanPhai = { -24, 0, 0 }, ChanTrai = { 16, 0, 0 }, VuKhi = { -138, 0, 0 } },
+		{ u = 1, cao = -0.8, Than = { -40, 0, 0 }, Dau = { 14, 0, 0 }, TayPhai = { 84, 0, 2 }, TayTrai = { 70, 0, 14 }, ChanTrai = { 36, 0, 0 }, ChanPhai = { -24, 0, 0 }, VuKhi = { -146, 0, 0 } },
+		{ u = 1.55, cao = -0.8, Than = { -42, 0, 0 }, Dau = { 18, 0, 0 }, TayPhai = { 82, 0, 2 }, TayTrai = { 62, 0, 12 }, ChanTrai = { 36, 0, 0 }, ChanPhai = { -24, 0, 0 }, VuKhi = { -144, 0, 0 } },
+		veBua(),
+	},
+	BuaQuet = { -- vặn cả người sang phải, búa kéo lê phía sau, quét ngang
+		VAC,
+		{ u = 0.75, cao = -0.5, Than = { -8, -78, 0 }, Dau = { 0, 56, 0 }, TayPhai = { 60, 0, 46 }, TayTrai = { 64, 0, 16 }, ChanPhai = { -20, 0, 0 }, ChanTrai = { 14, 0, 0 }, VuKhi = { -150, 0, 0 } },
+		{ u = 1, cao = -0.5, Than = { -10, 8, 0 }, TayPhai = { 76, 0, 18 }, TayTrai = { 30, 0, -24 }, ChanTrai = { 26, 0, 0 }, ChanPhai = { -20, 0, 0 }, VuKhi = { -160, 0, 0 } },
+		{ u = 1.35, cao = -0.4, Than = { -8, 84, 0 }, Dau = { 0, -50, 0 }, TayPhai = { 76, 0, -10 }, TayTrai = { 6, 0, -40 }, ChanTrai = { 26, 0, 0 }, ChanPhai = { -20, 0, 0 }, VuKhi = { -160, 0, 0 } },
+		veBua(),
+	},
+	BuaDat = { -- nhảy nhấc người, nện búa xuống sát chân: sóng đá quanh mình
+		VAC,
+		{ u = 0.4, cao = -0.9, Than = { -18, 0, 0 }, TayPhai = { 40, 0, 20 }, TayTrai = { 40, 0, -20 }, ChanTrai = { 30, 0, 0 }, ChanPhai = { 26, 0, 0 }, VuKhi = { -60, 0, 0 } },
+		{ u = 0.85, cao = 1.5, Than = { 20, 0, 0 }, Dau = { -18, 0, 0 }, TayPhai = { 174, 0, 14 }, TayTrai = { 168, 0, -4 }, ChanTrai = { 44, 0, 0 }, ChanPhai = { 30, 0, 0 }, VuKhi = { -170, 0, 0 } },
+		{ u = 1, cao = -1.1, Than = { -44, 0, 0 }, Dau = { 20, 0, 0 }, TayPhai = { 60, 0, 6 }, TayTrai = { 58, 0, 2 }, ChanTrai = { 58, 0, 0 }, ChanPhai = { -30, 0, 0 }, VuKhi = { -104, 0, 0 } },
+		{ u = 1.6, cao = -1.1, Than = { -46, 0, 0 }, Dau = { 24, 0, 0 }, TayPhai = { 60, 0, 6 }, TayTrai = { 56, 0, 2 }, ChanTrai = { 58, 0, 0 }, ChanPhai = { -30, 0, 0 }, VuKhi = { -102, 0, 0 } },
+		veBua(),
+	},
+	BuaHuc = { -- hạ vai trái rồi lao
+		VAC,
+		{ u = 0.7, cao = -0.9, Than = { -26, -44, 0 }, Dau = { 16, 32, 0 }, TayPhai = { -30, 0, 14 }, TayTrai = { 70, 0, 30 }, ChanTrai = { 32, 0, 0 }, ChanPhai = { -36, 0, 0 }, VuKhi = { -30, 0, 0 } },
+		{ u = 1, cao = -0.7, Than = { -42, -50, 0 }, Dau = { 28, 36, 0 }, TayPhai = { -46, 0, 14 }, TayTrai = { 82, 0, 40 }, ChanTrai = { -34, 0, 0 }, ChanPhai = { 36, 0, 0 }, VuKhi = { -20, 0, 0 } },
+		{ u = 1.5, cao = -0.7, Than = { -38, -46, 0 }, Dau = { 24, 34, 0 }, TayPhai = { -40, 0, 14 }, TayTrai = { 76, 0, 40 }, ChanTrai = { 34, 0, 0 }, ChanPhai = { -30, 0, 0 }, VuKhi = { -24, 0, 0 } },
+		veBua(),
+	},
+	Khung = { { u = 0, Than = { 14, 10, 0 }, Dau = { 10, 0, 0 }, TayPhai = { 40, 0, 20 }, TayTrai = { -6, 0, -24 }, ChanPhai = { -12, 0, 0 }, VuKhi = { -30, 0, 0 } } },
+	Choang = { { u = 0, cao = -1.5, Than = { -38, 0, 8 }, Dau = { -26, 0, 12 }, TayPhai = { 46, 0, 6 }, TayTrai = { 16, 0, -10 }, ChanTrai = { 66, 0, 0 }, ChanPhai = { -36, 0, 0 }, VuKhi = { -8, 0, 0 } } },
+	Chet = { { u = 0, cao = -2.6, Than = { -78, 0, 10 }, Dau = { -20, 0, 0 }, TayPhai = { 166, 0, 24 }, TayTrai = { 160, 0, -30 }, ChanTrai = { -78, 0, 0 }, ChanPhai = { -84, 0, 0 }, VuKhi = { -178, 0, 0 } } },
+}
+
+-- Kiếm: đứng nghiêng, mũi kiếm chúc xuống đất phía sau
+local HA = { u = 0, Than = { -4, -22, 0 }, Dau = { 0, 20, 0 }, TayPhai = { 8, 0, 16 }, TayTrai = { 24, 0, -14 }, ChanTrai = { 10, 0, 0 }, ChanPhai = { -10, 0, 0 }, VuKhi = { -120, 0, 0 } }
+local veKiem = rest(HA)
+P.KIEM = {
+	Dung = { HA },
+	KiemChem = { -- nhát 1: từ phải sang trái, giữ người vặn để nối
+		HA,
+		{ u = 0.7, Than = { 4, -66, 0 }, Dau = { 0, 50, 0 }, TayPhai = { 104, 0, 50 }, TayTrai = { 56, 0, 4 }, ChanPhai = { -18, 0, 0 }, ChanTrai = { 14, 0, 0 }, VuKhi = { -124, 0, 0 } },
+		{ u = 1, cao = -0.3, Than = { -14, 12, 0 }, TayPhai = { 84, 0, 10 }, TayTrai = { 0, 0, -34 }, ChanTrai = { 30, 0, 0 }, ChanPhai = { -24, 0, 0 }, VuKhi = { -166, 0, 0 } },
+		{ u = 2, cao = -0.3, Than = { -10, 60, 0 }, Dau = { 0, -40, 0 }, TayPhai = { 80, 0, -30 }, TayTrai = { -6, 0, -30 }, ChanTrai = { 28, 0, 0 }, ChanPhai = { -20, 0, 0 }, VuKhi = { -166, 0, 0 } },
+	},
+	KiemTra = { -- nhát 2: vung ngược lên từ bên trái
+		{ u = 0, cao = -0.3, Than = { -10, 60, 0 }, Dau = { 0, -40, 0 }, TayPhai = { 80, 0, -30 }, TayTrai = { -6, 0, -30 }, ChanTrai = { 28, 0, 0 }, ChanPhai = { -20, 0, 0 }, VuKhi = { -166, 0, 0 } },
+		{ u = 0.75, cao = -0.4, Than = { 0, 78, 0 }, Dau = { 0, -56, 0 }, TayPhai = { 112, 0, -50 }, TayTrai = { 30, 0, -16 }, ChanTrai = { 20, 0, 0 }, ChanPhai = { -10, 0, 0 }, VuKhi = { -136, 0, 0 } },
+		{ u = 1, cao = -0.3, Than = { -14, -8, 0 }, TayPhai = { 88, 0, 8 }, TayTrai = { -16, 0, -34 }, ChanPhai = { 28, 0, 0 }, ChanTrai = { -20, 0, 0 }, VuKhi = { -168, 0, 0 } },
+		{ u = 2, cao = -0.3, Than = { -8, -46, 0 }, Dau = { 0, 34, 0 }, TayPhai = { 60, 0, 40 }, TayTrai = { 40, 0, -10 }, ChanPhai = { 22, 0, 0 }, ChanTrai = { -16, 0, 0 }, VuKhi = { -150, 0, 0 } },
+	},
+	KiemDam = { -- nhát 3: thu kiếm ngang hông rồi đâm thẳng
+		{ u = 0, cao = -0.3, Than = { -8, -46, 0 }, Dau = { 0, 34, 0 }, TayPhai = { 60, 0, 40 }, TayTrai = { 40, 0, -10 }, ChanPhai = { 22, 0, 0 }, ChanTrai = { -16, 0, 0 }, VuKhi = { -150, 0, 0 } },
+		{ u = 0.8, cao = -0.7, Than = { -10, -56, 0 }, Dau = { 4, 48, 0 }, TayPhai = { -34, 0, 10 }, TayTrai = { 84, 0, 6 }, ChanTrai = { 34, 0, 0 }, ChanPhai = { -34, 0, 0 }, VuKhi = { -46, 0, 0 } },
+		{ u = 1, cao = -0.6, Than = { -22, 24, 0 }, Dau = { 10, -18, 0 }, TayPhai = { 88, 0, -2 }, TayTrai = { -30, 0, -20 }, ChanTrai = { 40, 0, 0 }, ChanPhai = { -40, 0, 0 }, VuKhi = { -156, 0, 0 } },
+		{ u = 1.5, cao = -0.6, Than = { -26, 28, 0 }, Dau = { 12, -20, 0 }, TayPhai = { 90, 0, -4 }, TayTrai = { -34, 0, -20 }, ChanTrai = { 42, 0, 0 }, ChanPhai = { -42, 0, 0 }, VuKhi = { -154, 0, 0 } },
+		veKiem(),
+	},
+	KiemXoay = { -- cuộn người lấy đà thật thấp rồi quét một vòng
+		HA,
+		{ u = 0.8, cao = -1, Than = { -14, -104, 0 }, Dau = { 6, 72, 0 }, TayPhai = { 74, 0, 34 }, TayTrai = { 70, 0, 20 }, ChanTrai = { 34, 0, 0 }, ChanPhai = { -30, 0, 0 }, VuKhi = { -160, 0, 0 } },
+		{ u = 1, cao = -0.6, Than = { -8, 20, 0 }, TayPhai = { 84, 0, 30 }, TayTrai = { 30, 0, -60 }, ChanTrai = { 24, 0, 0 }, ChanPhai = { -24, 0, 0 }, VuKhi = { -172, 0, 0 } },
+		{ u = 1.25, cao = -0.4, Than = { -4, 170, 0 }, TayPhai = { 84, 0, 20 }, TayTrai = { 20, 0, -60 }, ChanTrai = { -14, 0, 0 }, ChanPhai = { 20, 0, 0 }, VuKhi = { -170, 0, 0 } },
+		{ u = 1.5, cao = -0.4, Than = { -6, 176, 0 }, Dau = { 0, -30, 0 }, TayPhai = { 70, 0, 10 }, TayTrai = { 10, 0, -40 }, VuKhi = { -164, 0, 0 } },
+		veKiem(),
+	},
+	KiemLao = { -- khuỵu gối, kiếm chĩa ngang vai, rồi phóng tới
+		HA,
+		{ u = 0.8, cao = -1.1, Than = { -26, -34, 0 }, Dau = { 18, 30, 0 }, TayPhai = { 20, 0, 40 }, TayTrai = { 88, 0, 10 }, ChanTrai = { 50, 0, 0 }, ChanPhai = { -44, 0, 0 }, VuKhi = { -88, 0, 0 } },
+		{ u = 1, cao = -0.7, Than = { -40, 16, 0 }, Dau = { 28, -10, 0 }, TayPhai = { 98, 0, 0 }, TayTrai = { -40, 0, -20 }, ChanTrai = { 44, 0, 0 }, ChanPhai = { -50, 0, 0 }, VuKhi = { -148, 0, 0 } },
+		{ u = 1.45, cao = -0.7, Than = { -38, 18, 0 }, Dau = { 26, -10, 0 }, TayPhai = { 98, 0, 0 }, TayTrai = { -36, 0, -20 }, ChanTrai = { 40, 0, 0 }, ChanPhai = { -48, 0, 0 }, VuKhi = { -150, 0, 0 } },
+		veKiem(),
+	},
+	Do = { { u = 0, cao = -0.3, Than = { 2, -26, 0 }, Dau = { 0, 22, 0 }, TayPhai = { 84, 0, -28 }, TayTrai = { 88, 0, 20 }, ChanPhai = { -18, 0, 0 }, ChanTrai = { 16, 0, 0 }, VuKhi = { -84, 0, 46 } } }, -- kiếm dựng chéo che trước ngực
+	Khung = { { u = 0, Than = { 20, 12, 0 }, Dau = { 14, 0, 0 }, TayPhai = { -6, 0, 28 }, TayTrai = { -10, 0, -28 }, ChanPhai = { -14, 0, 0 }, VuKhi = { -110, 0, 0 } } },
+	Choang = { { u = 0, cao = -1.5, Than = { -34, 0, 8 }, Dau = { -28, 0, 12 }, TayPhai = { 40, 0, 6 }, TayTrai = { 20, 0, -6 }, ChanTrai = { 66, 0, 0 }, ChanPhai = { -34, 0, 0 }, VuKhi = { -94, 0, 0 } } },
+	Chet = { { u = 0, cao = -2.4, Than = { -78, 0, 10 }, Dau = { -20, 0, 0 }, TayPhai = { 166, 0, 24 }, TayTrai = { 160, 0, -30 }, ChanTrai = { -78, 0, 0 }, ChanPhai = { -84, 0, 0 }, VuKhi = { -178, 0, 0 } } },
+}
+
+-- Đèn: chống gậy treo đèn, gậy thẳng đứng cạnh người
+local CHONG = { u = 0, Than = { -8, 0, 0 }, Dau = { -6, 0, 0 }, TayPhai = { 52, 0, 12 }, TayTrai = { 14, 0, -10 }, VuKhi = { -44, 0, 0 } }
+local veDen = rest(CHONG)
+P.DEN = {
+	Dung = { CHONG },
+	DenRoi = { -- giơ cao đèn, tay trái xòe lên trời rồi giật xuống
+		CHONG,
+		{ u = 0.75, cao = 0.4, Than = { 14, 0, 0 }, Dau = { 22, 0, 0 }, TayPhai = { 166, 0, 14 }, TayTrai = { 156, 0, -26 }, VuKhi = { -180, 0, 0 } },
+		{ u = 1, cao = -0.3, Than = { -18, 0, 0 }, Dau = { -4, 0, 0 }, TayPhai = { 100, 0, 6 }, TayTrai = { 60, 0, -20 }, ChanTrai = { 18, 0, 0 }, ChanPhai = { -14, 0, 0 }, VuKhi = { -118, 0, 0 } },
+		{ u = 1.5, cao = -0.3, Than = { -20, 0, 0 }, TayPhai = { 96, 0, 6 }, TayTrai = { 46, 0, -20 }, ChanTrai = { 18, 0, 0 }, ChanPhai = { -14, 0, 0 }, VuKhi = { -114, 0, 0 } },
+		veDen(),
+	},
+	DenCau = { -- kéo đèn về sau vai rồi hất tới
+		CHONG,
+		{ u = 0.8, cao = -0.3, Than = { 12, -46, 0 }, Dau = { 0, 38, 0 }, TayPhai = { 40, 0, 50 }, TayTrai = { 88, 0, 0 }, ChanTrai = { 18, 0, 0 }, ChanPhai = { -22, 0, 0 }, VuKhi = { -10, 0, 0 } },
+		{ u = 1, cao = -0.3, Than = { -18, 22, 0 }, Dau = { 0, -16, 0 }, TayPhai = { 96, 0, 4 }, TayTrai = { 0, 0, -30 }, ChanTrai = { 26, 0, 0 }, ChanPhai = { -22, 0, 0 }, VuKhi = { -150, 0, 0 } },
+		{ u = 1.4, cao = -0.3, Than = { -20, 26, 0 }, Dau = { 0, -18, 0 }, TayPhai = { 92, 0, 2 }, TayTrai = { -6, 0, -30 }, ChanTrai = { 26, 0, 0 }, ChanPhai = { -22, 0, 0 }, VuKhi = { -148, 0, 0 } },
+		veDen(),
+	},
+	DenQuat = { -- quét gậy ngang tầm hông đuổi người áp sát
+		CHONG,
+		{ u = 0.75, cao = -0.4, Than = { -4, -70, 0 }, Dau = { 0, 54, 0 }, TayPhai = { 66, 0, 44 }, TayTrai = { 60, 0, 10 }, ChanPhai = { -16, 0, 0 }, VuKhi = { -150, 0, 0 } },
+		{ u = 1, cao = -0.3, Than = { -10, 10, 0 }, TayPhai = { 78, 0, 14 }, TayTrai = { 10, 0, -30 }, ChanTrai = { 22, 0, 0 }, ChanPhai = { -16, 0, 0 }, VuKhi = { -162, 0, 0 } },
+		{ u = 1.4, cao = -0.3, Than = { -8, 74, 0 }, Dau = { 0, -46, 0 }, TayPhai = { 74, 0, -16 }, TayTrai = { 0, 0, -34 }, ChanTrai = { 22, 0, 0 }, ChanPhai = { -16, 0, 0 }, VuKhi = { -160, 0, 0 } },
+		veDen(),
+	},
+	Khung = { { u = 0, Than = { 20, -12, 0 }, Dau = { 16, 0, 0 }, TayPhai = { 50, 0, 24 }, TayTrai = { -10, 0, -30 }, ChanTrai = { -14, 0, 0 }, VuKhi = { -40, 0, 0 } } },
+	Choang = { { u = 0, cao = -1.6, Than = { -30, 0, -8 }, Dau = { -28, 0, -12 }, TayPhai = { 84, 0, 6 }, TayTrai = { 20, 0, -6 }, ChanTrai = { 66, 0, 0 }, ChanPhai = { -34, 0, 0 }, VuKhi = { -54, 0, 0 } } },
+	Chet = { { u = 0, cao = -2.5, Than = { -78, 0, -10 }, Dau = { -20, 0, 0 }, TayPhai = { 166, 0, 24 }, TayTrai = { 160, 0, -30 }, ChanTrai = { -78, 0, 0 }, ChanPhai = { -84, 0, 0 }, VuKhi = { -178, 0, 0 } } },
+}
+
+-- Kẻ săn: khom thấp, giáo chúc mũi về trước. Đòn vòng và đòn lao mượn dáng của kẻ cầm kiếm
+local RINH = { u = 0, cao = -0.7, Than = { -26, -16, 0 }, Dau = { 20, 14, 0 }, TayPhai = { 34, 0, 14 }, TayTrai = { 56, 0, 6 }, ChanTrai = { 28, 0, 0 }, ChanPhai = { -24, 0, 0 }, VuKhi = { -106, 0, 0 } }
+local veSan = rest(RINH)
+P.SAN = {
+	Dung = { RINH },
+	SanChem = {
+		RINH,
+		{ u = 0.75, cao = -0.2, Than = { 8, -62, 0 }, Dau = { 0, 48, 0 }, TayPhai = { 128, 0, 44 }, TayTrai = { 66, 0, 4 }, ChanPhai = { -22, 0, 0 }, ChanTrai = { 16, 0, 0 }, VuKhi = { -128, 0, 0 } },
+		{ u = 1, cao = -0.6, Than = { -24, 14, 0 }, Dau = { 14, 0, 0 }, TayPhai = { 84, 0, 4 }, TayTrai = { 4, 0, -34 }, ChanTrai = { 36, 0, 0 }, ChanPhai = { -30, 0, 0 }, VuKhi = { -158, 0, 0 } },
+		{ u = 1.4, cao = -0.6, Than = { -22, 56, 0 }, Dau = { 10, -36, 0 }, TayPhai = { 70, 0, -28 }, TayTrai = { 0, 0, -34 }, ChanTrai = { 36, 0, 0 }, ChanPhai = { -30, 0, 0 }, VuKhi = { -156, 0, 0 } },
+		veSan(),
+	},
+	SanVong = P.KIEM.KiemXoay,
+	SanLao = P.KIEM.KiemLao,
+	Khung = P.KIEM.Khung, Choang = P.KIEM.Choang, Chet = P.KIEM.Chet,
 }
 
 -- thêm nhịp chân vào dáng. phase tăng theo quãng đường, run 0..1 = chậm..chạy hết tốc

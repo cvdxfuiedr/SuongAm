@@ -174,7 +174,7 @@ function T.start(c)
 		-- mọi câu thông báo giữa màn
 		for key in Lang.TEXT do
 			if key:sub(1, 2) == "B_" then
-				H.banner(Lang.get(key), 0.3)
+				H.banner((Lang.get(key):gsub("%%s", "NguoiChoiTenRatDai20")), 0.3)
 				task.wait(0.05)
 				if not H.bannerLabel.TextFits then
 					table.insert(bad, "thông báo tràn: " .. key)
@@ -291,6 +291,19 @@ function T.start(c)
 				scan(name .. ": ")
 			end
 			c.SanhView.demo(nil)
+			c.SuKienView.demo(true)
+			task.wait(0.1)
+			scan("sự kiện: ")
+			local line = H.root:FindFirstChild("SuKien")
+			for _, o in { H.bannerLabel, H.root:FindFirstChild("DongHo") or false, H.buttons.Danh } do
+				if o then
+					local pa, sa, pb, sb = line.AbsolutePosition, line.AbsoluteSize, o.AbsolutePosition, o.AbsoluteSize
+					if pa.X < pb.X + sb.X - 1 and pb.X < pa.X + sa.X - 1 and pa.Y < pb.Y + sb.Y - 1 and pb.Y < pa.Y + sa.Y - 1 then
+						table.insert(bad, "dòng sự kiện đè " .. o.Name)
+					end
+				end
+			end
+			c.SuKienView.demo(false)
 			for _, name in { "tui", "tru", "thuong", "thay", "buon", "lo", "bia", "am" } do
 				c.BagUi.demo(name)
 				task.wait(0.15)
@@ -835,6 +848,80 @@ function T.start(c)
 			end
 		end
 		return table.concat(bad, "; ")
+	end
+	-- ===== kẻ canh mộ, sự kiện (chayCanh, chaySK) =====
+	-- đếm vòng báo đang nằm dưới đất, chữ giữa màn đã hiện
+	local most, banners = 0, {}
+	local function watch()
+		local n = 0
+		for _, p in workspace.HieuUngTam:GetChildren() do
+			if p:IsA("BasePart") and p:GetAttribute("Mau") == "VongDay" and p.Position.Y > -200 then n += 1 end
+		end
+		most = math.max(most, n)
+		local b = c.Hud.bannerLabel
+		if b.TextTransparency < 1 and b.Text ~= "" then banners[b.Text] = true end
+	end
+	function cmd.skWatch() -- chỉ hai bài đó gọi, bài đo tải khỏi tốn
+		RunService.Heartbeat:Connect(watch)
+	end
+
+	function cmd.skRings() -- nhiều nhất từ lần hỏi trước
+		local n = most
+		most = 0
+		return n
+	end
+	function cmd.skMob(id, kind)
+		local r = c.MobView.get(id)
+		if not r then return nil end
+		local best, far = nil, 6
+		for _, m in workspace.QuaiTam:GetChildren() do
+			if m.Name == kind and m:FindFirstChild("Than") then
+				local d = ((m.Than:FindFirstChildWhichIsA("BasePart").Position - r.pos) * Vector3.new(1, 0, 1)).Magnitude
+				if d < far then best, far = m, d end
+			end
+		end
+		if not best then return { pos = r.pos } end
+		local n = 0
+		for _, p in best:GetDescendants() do if p:IsA("BasePart") then n += 1 end end
+		local label = best:FindFirstChildWhichIsA("TextLabel", true)
+		return { pos = r.pos, parts = n, weapon = best:FindFirstChild("VuKhi") ~= nil, name = label and label.Text, fits = label and label.TextBounds.X > 0 and label.TextBounds.X <= label.Parent.Size.X.Offset }
+	end
+	function cmd.skBodies()
+		return #workspace.QuaiTam:GetChildren()
+	end
+	function cmd.skBanner(key)
+		local want = require(ReplicatedStorage.Shared.Lang).get(key)
+		local a = want:gsub("%%s", "") -- có tên người ở giữa thì so phần đầu
+		for text in banners do
+			if text == want or a ~= want and text:sub(1, 12) == a:sub(1, 12) then
+				banners[text] = nil
+				return true
+			end
+		end
+		return false
+	end
+	function cmd.sk()
+		local at = c.SuKienView.cartAt(c.Net.now())
+		local line = c.Hud.root:FindFirstChild("SuKien")
+		local cart, orbs = workspace.SuKienTam:FindFirstChild("XeTang"), 0
+		for _, m in workspace.SuKienTam:GetChildren() do
+			if m.Name == "DomLua" or m.Name == "DomDa" then orbs += 1 end
+		end
+		return { kind = c.SuKienView.state and c.SuKienView.state.kind, line = line.Visible and line.Text or "", fits = line.TextFits, at = at, now = c.Net.now(), cart = cart and cart:GetPivot().Position, embers = c.SuKienView.embers, orbs = orbs, state = c.SuKienView.state }
+	end
+	function cmd.skReask()
+		c.SuKienView.state = nil
+		c.Net.channel("SuKienTin").send("san sang")
+	end
+	function cmd.skLook(from, to)
+		if not from then
+			RunService:UnbindFromRenderStep("NhinSK")
+			return
+		end
+		RunService:UnbindFromRenderStep("NhinSK")
+		RunService:BindToRenderStep("NhinSK", Enum.RenderPriority.Camera.Value + 9, function()
+			workspace.CurrentCamera.CFrame = CFrame.lookAt(from, to)
+		end)
 	end
 	-- Studio chạy ẩn không vẽ 3D: gửi máy quay + mọi khối động + giao diện để tools/xem-canh.mjs dựng lại thành ảnh
 	function cmd.scene()

@@ -343,7 +343,7 @@ end
 -- ===== dáng =====
 do
 	local bad = {}
-	for set, names in { NGUOI = P.PHAN_NGUOI, NO = P.PHAN_NGUOI, CHO = P.PHAN_CHO } do
+	for set, names in { NGUOI = P.PHAN_NGUOI, NO = P.PHAN_NGUOI, CHO = P.PHAN_CHO, BUA = P.PHAN_NGUOI, KIEM = P.PHAN_NGUOI, DEN = P.PHAN_NGUOI, SAN = P.PHAN_NGUOI } do
 		local okName = { u = true, cao = true }
 		for _, n in names do okName[n] = true end
 		for track, keys in P[set] do
@@ -370,6 +370,8 @@ do
 			local name = n
 			while name do if not P[P.BO[kind]][name] then table.insert(bad, kind .. " thiếu dáng " .. name) end; name = M.ATTACKS[name].next end
 		end
+		if k.block and not P[P.BO[kind]].Do then table.insert(bad, kind .. " thiếu dáng Do") end
+		if k.ten then check(kind .. " có tên 2 thứ tiếng", Lang.TEXT[k.ten] ~= nil) end
 		for _, n in { "Dung", "Khung", "Choang", "Chet" } do if not P[P.BO[kind]][n] then table.insert(bad, kind .. " thiếu dáng " .. n) end end
 	end
 	for n in M.ELITE.attacks do if not P.NGUOI[n] then table.insert(bad, "đội trưởng thiếu dáng " .. n) end end

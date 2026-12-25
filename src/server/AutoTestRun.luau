@@ -90,6 +90,22 @@ function A.run(Fight, Run)
 			end
 			return nil
 		end
+		-- dọn mấy con đứng cạnh để chỉ còn m đánh mình. Con cuối của mỗi loại thì để lại cho bài sau
+		local function alone(m)
+			local count, near = {}, {}
+			for _, o in Mobs.list() do
+				count[o.kind] = (count[o.kind] or 0) + 1
+				if o ~= m and (o.x - m.x) ^ 2 + (o.z - m.z) ^ 2 < 70 ^ 2 then
+					table.insert(near, o)
+				end
+			end
+			for _, o in near do
+				if count[o.kind] > 1 then
+					count[o.kind] -= 1
+					Mobs.remove(o)
+				end
+			end
+		end
 
 		if only:sub(1, 5) == "chayN" then
 			require(script.Parent.AutoTestNhom).run(only, { check = check, until_ = until_, Fight = Fight, Run = Run, Mobs = Mobs, Loot = Loot, rf = rf, shot = shot, readyCount = function()
@@ -169,6 +185,7 @@ function A.run(Fight, Run)
 				local m = camp(kind)
 				check("có " .. kind, m ~= nil)
 				if m then
+					alone(m)
 					Fight.refill(p)
 					put(m.x, m.z + 9, Vector3.new(m.x, 0, m.z))
 					check(kind .. ": thấy người thì vào đánh", until_(function() return Mobs.engaged(p) end, 5))
@@ -187,7 +204,8 @@ function A.run(Fight, Run)
 						end
 						return false
 					end, 15)
-					check(kind .. ": đứng yên thì ăn đòn", hit, table.concat(seen, ", "))
+					local at = me().root.Position
+					check(kind .. ": đứng yên thì ăn đòn", hit, ("%s | %s, quái (%.0f %.0f %.0f), người (%.0f %.0f %.0f)"):format(table.concat(seen, ", "), tostring(m.state), m.x, m.y, m.z, at.X, at.Y, at.Z))
 					local id, t0 = m.id, os.clock()
 					local dead = until_(function()
 						local x = Mobs.list()[id]
@@ -207,6 +225,7 @@ function A.run(Fight, Run)
 					for _ = 1, 4 do
 						Fight.refill(p)
 						if not Mobs.list()[m.id] then m = camp("LinhDaoNgu") end
+						alone(m)
 						put(m.x, m.z + 6, Vector3.new(m.x, 0, m.z))
 						Fight.lastResult = nil
 						local pressed = ask("mobReact", how)

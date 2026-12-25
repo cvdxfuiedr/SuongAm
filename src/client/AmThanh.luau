@@ -37,7 +37,20 @@ local live = {} -- loa đang kêu, cũ đứng trước
 local lastAt = {}
 
 -- ===== nạp mẫu =====
-function A.load(folder: Instance?)
+local function addKit(name: string, src: Instance?)
+	local kit = { most = (name:match("^Gio_") or name:match("^Gam_")) and 1 or A.EACH } -- boss giơ đòn mới thì cắt tiếng đòn cũ, chuông ngân dài khỏi chồng nhau
+	for _, s in src and (src:IsA("Sound") and { src } or src:GetChildren()) or {} do
+		if s:IsA("Sound") then
+			table.insert(kit, { mau = s, loa = {} })
+		end
+	end
+	if #kit > 0 then
+		kits[name] = kit
+	end
+end
+
+-- more: các file hình có thư mục Tieng riêng (DiaDiem, SuKien). Tên nào trong đó cũng nạp, trùng tên thì bản ở art/AmThanh được giữ
+function A.load(folder: Instance?, more: { Instance }?)
 	for _, t in tunes do
 		t.s:Destroy()
 	end
@@ -62,15 +75,14 @@ function A.load(folder: Instance?)
 		end
 	end
 	for _, name in ArtNames.AM_THANH.TIENG do
-		local src = tieng and tieng:FindFirstChild(name)
-		local kit = { most = (name:match("^Gio_") or name:match("^Gam_")) and 1 or A.EACH } -- boss giơ đòn mới thì cắt tiếng đòn cũ, chuông ngân dài khỏi chồng nhau
-		for _, s in src and (src:IsA("Sound") and { src } or src:GetChildren()) or {} do
-			if s:IsA("Sound") then
-				table.insert(kit, { mau = s, loa = {} })
+		addKit(name, tieng and tieng:FindFirstChild(name))
+	end
+	for _, file in more or {} do
+		local list = file:FindFirstChild("Tieng")
+		for _, src in list and list:GetChildren() or {} do
+			if not kits[src.Name] then
+				addKit(src.Name, src)
 			end
-		end
-		if #kit > 0 then
-			kits[name] = kit
 		end
 	end
 	for part, names in { Nhac = ArtNames.AM_THANH.NHAC, Tieng = ArtNames.AM_THANH.TIENG } do
@@ -357,7 +369,7 @@ function A.toggle()
 end
 
 local function buildUi()
-	local U, Hud, Lang = ctx.BagUi, ctx.Hud, ctx.Lang
+	local U, Hud = ctx.BagUi, ctx.Hud
 	U.add("am", { 480, 172 }, "T_AM", draw, function()
 		return ""
 	end, true)
@@ -398,15 +410,18 @@ local function buildUi()
 end
 
 -- ===== nghe các phần khác =====
-local LOOT = { ruong = "MoRuong", nguyen = "CauNguyen", chuong = "ThapChuong", mua = "MuaDo", tui = "NhatDo", cap = "LenCap" }
+local LOOT = {
+	ruong = "MoRuong", nguyen = "CauNguyen", chuong = "ThapChuong", mua = "MuaDo", tui = "NhatDo", cap = "LenCap",
+	ham = "MoHam", ren = "LoRen", chia = "NhatChia", da = "NhatDa",
+}
 local function onLoot(d)
 	local at = d.x and Vector3.new(d.x, d.y + 2, d.z)
-	if d.kind == "cap" then
-		local p = Players:GetPlayerByUserId(d.userId)
+	if d.kind == "cap" or d.kind == "da" then -- đá mài: server gửi riêng cho người nhận
+		local p = d.kind == "da" and ctx.me or Players:GetPlayerByUserId(d.userId)
 		local root = p and rootOf(p)
 		at = root and root.Position
 	elseif not at and d.name then
-		local world = workspace:FindFirstChild("DoTranDau")
+		local world = workspace:FindFirstChild(d.kind == "ham" and "DiaDiem" or "DoTranDau")
 		local m = world and world:FindFirstChild(d.name)
 		at = m and m:IsA("Model") and m:GetPivot().Position
 	end
@@ -450,12 +465,20 @@ function A.start(c)
 			end
 		end)
 	end
-	local folder = ReplicatedStorage.DoHoa:FindFirstChild("AmThanh")
-	if folder then -- tải sẵn: tiếng báo đòn mà đợi tải thì kêu muộn
-		task.spawn(function()
-			game:GetService("ContentProvider"):PreloadAsync(folder:GetDescendants())
-		end)
-	end
+	task.spawn(function() -- tải sẵn: tiếng báo đòn mà đợi tải thì kêu muộn
+		local list = {}
+		for _, name in { "AmThanh", "DiaDiem", "SuKien" } do
+			local folder = ReplicatedStorage.DoHoa:FindFirstChild(name)
+			for _, s in folder and folder:GetDescendants() or {} do
+				if s:IsA("Sound") then
+					table.insert(list, s)
+				end
+			end
+		end
+		if #list > 0 then
+			game:GetService("ContentProvider"):PreloadAsync(list)
+		end
+	end)
 end
 
 -- autotest
@@ -477,6 +500,7 @@ function A.debug()
 	return { loa = n, day = full, keu = #live, nhac = on, cur = A.cur, vol = now and now.s.Volume or 0, played = A.played }
 end
 
-A.load(ReplicatedStorage:WaitForChild("DoHoa"):FindFirstChild("AmThanh"))
+local art = ReplicatedStorage:WaitForChild("DoHoa")
+A.load(art:FindFirstChild("AmThanh"), { art:FindFirstChild("DiaDiem"), art:FindFirstChild("SuKien") })
 
 return A

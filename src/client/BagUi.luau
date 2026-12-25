@@ -1,5 +1,5 @@
--- Giao diện đồ: dòng cấp + nút TÚI, dòng báo nhỏ, 5 bảng: "tui" (túi), "tru" (trụ chuông), "thuong" (chọn thưởng), "thay" (túi đầy),
--- "buon" (lái buôn). Phần khác thêm bảng của mình bằng U.add (SanhView: "lo", "bia", AmThanh: "am").
+-- Giao diện đồ: dòng cấp + nút TÚI, dòng báo nhỏ, 6 bảng: "tui" (túi), "tru" (trụ chuông), "thuong" (chọn thưởng), "thay" (túi đầy),
+-- "buon" (lái buôn), "ren" (lò rèn). Phần khác thêm bảng của mình bằng U.add (SanhView: "lo", "bia", AmThanh: "am").
 -- Bảng dựng lại mỗi lần mở và xóa hẳn khi đóng. Chỉ hiện trạng thái server gửi, bấm nút là gửi yêu cầu.
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
@@ -24,15 +24,15 @@ local closeCtx
 local TIER = { { 176, 154, 132 }, { 168, 194, 216 }, { 238, 238, 250 }, { 200, 146, 255 } } -- màu chữ 4 bậc (luôn kèm tên bậc)
 local THE = { 26, 27, 34 }
 local MO = { 150, 148, 142 }
-local SIZE = { tui = { 760, 400 }, tru = { 480, 310 }, thuong = { 740, 330 }, thay = { 760, 400 }, buon = { 720, 360 } }
-local TITLE = { tui = "T_TUI", tru = "T_TRU", thuong = "T_THUONG", thay = "T_THAY", buon = "T_BUON" }
-local SPOT = { tru = true, buon = true } -- bảng của đồ đặt ở 1 chỗ: đi xa thì tự đóng
+local SIZE = { tui = { 760, 400 }, tru = { 480, 310 }, thuong = { 740, 330 }, thay = { 760, 400 }, buon = { 720, 360 }, ren = { 700, 300 } }
+local TITLE = { tui = "T_TUI", tru = "T_TRU", thuong = "T_THUONG", thay = "T_THAY", buon = "T_BUON", ren = "T_REN" }
+local SPOT = { tru = true, buon = true, ren = true } -- bảng của đồ đặt ở 1 chỗ: đi xa thì tự đóng
 local extra = {} -- [tên] = { draw, sign } của bảng do phần khác thêm
 local loose = {} -- bảng mở lúc nào cũng được, kể cả đang gục hay đang đánh boss
 
 -- dữ liệu giả dài nhất cho autotest
 local FAKE = {
-	match = 0, level = 9, souls = 99999, kills = 120, equip = 1, prayed = 2, opened = {}, chapels = {},
+	match = 0, level = 9, souls = 99999, kills = 120, equip = 1, prayed = 2, opened = {}, chapels = {}, stones = 1, keys = 2,
 	shop = { flask = false, charms = { { fx = "giap", val = 0.09, sold = false }, { fx = "theluc", val = 0.18, sold = true }, { fx = "nere", val = 0.13, sold = false } } },
 	weapons = {
 		{ id = "GiaoDai", tier = 4, fx = "giap", val = 0.09 }, { id = "GuomDai", tier = 4, fx = "theluc", val = 0.18 },
@@ -127,12 +127,27 @@ local function firstPending(kind: string?)
 	return nil
 end
 
+-- chỗ đặt 4 ô vũ khí xếp 2 hàng. Màn thấp quá (điện thoại nhỏ) thì cho cuộn, không bóp ô tới mức nút đè lên chữ
+local CARD = 110
+local function cards(x: number, top: number, w: number, bh: number): (GuiObject, number, number, number)
+	local ch = math.floor((bh - 8) / 2)
+	if ch >= CARD then
+		return panel, x, top, ch
+	end
+	local s = Hud.new("ScrollingFrame", {
+		Name = "Cuon", Position = UDim2.fromOffset(x - 2, top), Size = UDim2.fromOffset(w + 10, bh), CanvasSize = UDim2.fromOffset(0, CARD * 2 + 12), BackgroundTransparency = 1, BorderSizePixel = 0,
+		ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 5, ScrollBarImageColor3 = Hud.rgb(Theme.VIEN), ElasticBehavior = Enum.ElasticBehavior.Never,
+	}, panel)
+	return s, 2, 2, CARD
+end
+
 -- ===== các bảng =====
 local draw = {}
 
 function draw.tui(w: number, h: number)
 	local v = view()
 	local n = #v.pending
+	lab(panel, 134, 6, w - 134 - (n > 0 and 198 or 60), 40, Lang.get("DD_DO", v.stones or 0, K.MAX_STONES, v.keys or 0, K.MAX_KEYS), 14, Theme.DIEM_TRU).Name = "DoDem"
 	if n > 0 then
 		btn(panel, "Cho", w - 52 - 138, 4, 130, 44, Lang.get("N_CHO", n), "chinh", function()
 			local p = firstPending()
@@ -143,12 +158,13 @@ function draw.tui(w: number, h: number)
 	end
 	local top, sw = 54, 212
 	local bh = h - top - 8
-	local cw, ch = math.floor((w - sw - 32) / 2), math.floor((bh - 8) / 2)
+	local cw = math.floor((w - sw - 32) / 2)
+	local host, x0, y0, ch = cards(8, top, cw * 2 + 8, bh)
 	for i = 1, K.SLOTS do
 		local item = v.weapons[i]
-		local x, y = 8 + (i - 1) % 2 * (cw + 8), top + (i - 1) // 2 * (ch + 8)
+		local x, y = x0 + (i - 1) % 2 * (cw + 8), y0 + (i - 1) // 2 * (ch + 8)
 		local held = i == v.equip
-		local f = box(panel, x, y, cw, ch, held and Theme.DIEM_TRU or nil)
+		local f = box(host, x, y, cw, ch, held and Theme.DIEM_TRU or nil)
 		if not item then
 			lab(f, 10, 0, cw - 20, ch, Lang.get("O_TRONG"), 14, MO, Enum.TextXAlignment.Center)
 			continue
@@ -259,18 +275,21 @@ function draw.thay(w: number, h: number)
 	lab(f, 10, 3, nw - 20, 15, Lang.get("MON_MOI"), 12, MO)
 	local inner = Hud.new("Frame", { Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 62), BackgroundTransparency = 1 }, f)
 	weaponLines(inner, nw, new)
-	lab(f, 10, 80, nw - 20, 34, Lang.get("VKM_" .. new.id), 13, MO)
+	if bh > 192 or K.canHold(v, new) then
+		lab(f, 10, 80, nw - 20, math.min(34, bh - 140), Lang.get("VKM_" .. new.id), 13, MO)
+	end
 	if not K.canHold(v, new) then
-		lab(f, 10, 116, nw - 20, 18, need(new), 13, Theme.MAU_CHU)
+		lab(f, 10, math.min(116, bh - 76), nw - 20, 18, need(new), 13, Theme.MAU_CHU) -- màn thấp thì ngồi vào chỗ dòng mô tả
 	end
 	btn(f, "KhongLay", 8, bh - 56, nw - 16, 48, Lang.get("N_KHONG_LAY"), "thuong", function()
 		send("khong", p.id)
 	end)
-	local cw, ch = math.floor((w - nw - 32) / 2), math.floor((bh - 8) / 2)
+	local cw = math.floor((w - nw - 32) / 2)
+	local host, x0, y0, ch = cards(16 + nw, top, cw * 2 + 8, bh)
 	for i = 1, K.SLOTS do
 		local item = v.weapons[i]
 		if item then
-			local c = box(panel, 16 + nw + (i - 1) % 2 * (cw + 8), top + (i - 1) // 2 * (ch + 8), cw, ch, i == v.equip and Theme.DIEM_TRU or nil)
+			local c = box(host, x0 + (i - 1) % 2 * (cw + 8), y0 + (i - 1) // 2 * (ch + 8), cw, ch, i == v.equip and Theme.DIEM_TRU or nil)
 			weaponLines(c, cw, item)
 			local ok = K.canReplace(v, i, new)
 			btn(c, "Doi" .. i, 8, ch - 50, cw - 16, 44, ok and Lang.get("N_DOI") or need(new), ok and "chinh" or "tat", function()
@@ -315,6 +334,35 @@ function draw.buon(w: number, h: number)
 	end
 end
 
+-- lò rèn: 4 ô như túi, mỗi món 1 nút rèn. Không rèn được thì nút mờ và ghi luôn lý do
+function draw.ren(w: number, h: number)
+	local v = view()
+	local have = v.stones or 0
+	lab(panel, w - 52 - 158, 4, 150, 44, Lang.get("DD_DA", have, K.MAX_STONES), 16, Theme.DIEM_TRU, Enum.TextXAlignment.Right).Name = "DoDem"
+	local top = 54
+	local cw, ch = math.floor((w - 24) / 2), math.floor((h - top - 16) / 2)
+	for i = 1, K.SLOTS do
+		local item = v.weapons[i]
+		local f = box(panel, 8 + (i - 1) % 2 * (cw + 8), top + (i - 1) // 2 * (ch + 8), cw, ch, item and i == v.equip and Theme.DIEM_TRU or nil)
+		if not item then
+			lab(f, 10, 0, cw - 20, ch, Lang.get("O_TRONG"), 14, MO, Enum.TextXAlignment.Center)
+			continue
+		end
+		local bw = math.min(130, math.floor(cw * 0.46)) -- nút nằm bên phải chữ: màn thấp vẫn đủ chỗ
+		weaponLines(f, cw - bw - 4, item)
+		local cost, why = K.forgeCost(v, i)
+		local ok = cost ~= nil and have >= cost
+		if cost then
+			lab(f, 10, 59, cw - bw - 24, 18, Lang.get("REN_LEN", Lang.get("BAC_" .. item.tier + 1)), 13, TIER[item.tier + 1])
+		end
+		local str = ok and Lang.get("N_REN", cost) or cost and Lang.get("N_REN_THIEU", cost, cost - have)
+			or why == "max" and Lang.get("N_HET_BAC") or Lang.get("N_CAN_CAP", Level.TIER_AT[item.tier + 1])
+		btn(f, "Ren" .. i, cw - bw - 6, math.floor((ch - 60) / 2), bw, 60, str, ok and "chinh" or "tat", function()
+			send("ren", i, K.mark(item)) -- gửi kèm món đang nhìn thấy: túi vừa đổi thì server không rèn nhầm
+		end)
+	end
+end
+
 -- ===== mở, đóng, vẽ lại =====
 local function pad(): boolean
 	return UserInputService:GetLastInputType().Name:match("^Gamepad") ~= nil
@@ -326,7 +374,7 @@ local function signature(): string
 		return table.concat({ cur.name, Lang.code, Hud.root.AbsoluteSize.X, Hud.root.AbsoluteSize.Y, more.sign(cur.demo) }, "|")
 	end
 	local v = view()
-	local t = { cur.name, Lang.code, Hud.root.AbsoluteSize.X, Hud.root.AbsoluteSize.Y, v.level, v.equip, #v.charms, #v.pending, v.prayed }
+	local t = { cur.name, Lang.code, Hud.root.AbsoluteSize.X, Hud.root.AbsoluteSize.Y, v.level, v.equip, #v.charms, #v.pending, v.prayed, v.stones or 0, v.keys or 0 }
 	if SPOT[cur.name] then
 		table.insert(t, v.souls)
 	end
@@ -373,7 +421,7 @@ local function render(force: boolean?)
 	Hud.new("UICorner", { CornerRadius = UDim.new(0, 8) }, panel)
 	Hud.new("UIStroke", { Color = Hud.rgb(Theme.VIEN), Transparency = 0.3 }, panel)
 	local side = (cur.name == "tru" or cur.name == "bia" or cur.name == "am") and 64 or 200
-	lab(panel, 14, 6, w - 14 - side, 40, Lang.get(TITLE[cur.name]), 20)
+	lab(panel, 14, 6, cur.name == "tui" and 114 or w - 14 - side - (cur.name == "ren" and 20 or 0), 40, Lang.get(TITLE[cur.name]), 20) -- túi: chừa chỗ cho số đá, số chìa
 	btn(panel, "Dong", w - 48, 4, 44, 44, Lang.get("N_DONG"), "thuong", function()
 		U.close()
 	end)
@@ -386,7 +434,7 @@ local function render(force: boolean?)
 	if keep or pad() then
 		local to = keep and panel:FindFirstChild(keep, true)
 		if not to then
-			for _, name in { "LenCap", "Chon1", "Doi1", "Cam1", "Cam2", "MuaMai", "Thoi", "NhacGiam", "Dong" } do
+			for _, name in { "LenCap", "Chon1", "Doi1", "Cam1", "Cam2", "MuaMai", "Ren1", "Ren2", "Ren3", "Ren4", "Thoi", "NhacGiam", "Dong" } do
 				to = to or panel:FindFirstChild(name, true)
 			end
 		end
@@ -432,7 +480,7 @@ local function toast(text: string, color)
 	drawToasts()
 end
 
--- name: "tui" | "tru" | "thuong" | "thay" | "buon" hoặc tên đã U.add. data: món đang chờ (thuong, thay), bỏ trống thì lấy món đầu tiên
+-- name: "tui" | "tru" | "thuong" | "thay" | "buon" | "ren" hoặc tên đã U.add. data: món đang chờ (thuong, thay), bỏ trống thì lấy món đầu tiên
 function U.open(name: string, data: any?, demo: boolean?)
 	if not SIZE[name] or not ctx then
 		return
@@ -644,6 +692,8 @@ function U.start(c)
 			toast(Lang.get(a, ...))
 		elseif name == "mon" then
 			toast(Lang.get((...) and "TB_CAM" or "TB_VUKHI", Lang.get("VK_" .. a.id), Lang.get("BAC_" .. a.tier)), TIER[a.tier])
+		elseif name == "ren" then
+			toast(Lang.get("TB_REN", Lang.get("VK_" .. a.id), Lang.get("BAC_" .. a.tier)), TIER[a.tier])
 		elseif name == "bua" then
 			toast(Lang.get("TB_BUA", fxText(a, (...))), Theme.DIEM_TRU)
 		elseif name == "mo" and not (cur and cur.demo) and not dead() then

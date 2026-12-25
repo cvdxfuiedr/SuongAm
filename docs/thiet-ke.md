@@ -211,6 +211,8 @@ Bước 4 (2026-12-25): sảnh, 2 ngày + 3 đêm, trại nghỉ có lái buôn,
 
 Bước 5 (2026-12-26): 4 nhân vật, Cặp Chó Xích (đêm 1), Mẹ Đầm Lầy (trùm cuối thứ hai), chọn trùm ở bia đá. Chi tiết ở `docs/hop-dong-buoc-5.md`. Kỹ năng bị chém ngắt trước khi ra thì chờ 1,5 giây là bấm lại được. Hình 4 nhân vật do bạn của chủ dự án làm, khung mẫu ở `art/mau/KhungNhanVat.rbxm`. Cân bằng mới dựa vào mô phỏng, chưa có người đánh thử.
 
+Bước 7 (2026-12-26): hầm mộ khóa (chìa ở trại tinh anh, mở ra kẻ canh mộ), lò rèn và đá mài (nâng bậc vũ khí), 3 kẻ canh, 3 sự kiện trong ngày (đoàn xe tang, mưa tàn lửa, kẻ săn), mỗi trận nhiều nhất 1 sự kiện. Chi tiết ở `docs/hop-dong-buoc-7.md`. Người đang gục mà nằm trong tầm vẫn được chia thưởng. Rèn làm đêm 1 dễ hơn dự tính một chút, chờ chơi thật rồi mới chỉnh.
+
 ## 14. Rủi ro
 
 - **Độ trễ:** né đúng mà vẫn trúng đòn là người chơi bỏ. Phải thử độ trễ giả ngay ở bước 1.

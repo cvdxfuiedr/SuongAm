@@ -1,5 +1,5 @@
 -- Hình quái ban ngày trên máy người chơi: ráp từ DoHoa.Quai theo tên bộ phận, diễn dáng theo MobPoses, báo đòn, tên bay.
--- Vị trí thật do server giữ, ở đây chỉ nội suy cho mượt. Tin nhận: ds don ban lao het khung choang mau chet (xem server/Mobs).
+-- Vị trí thật do server giữ, ở đây chỉ nội suy cho mượt. Tin nhận: ds them tan hien don ban lao lua gat het khung choang mau chet (xem server/Mobs).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local M = require(Shared.MobConfig)
@@ -20,7 +20,8 @@ local ZERO = { 0, 0, 0 }
 local ctx = nil
 local mobs = {} -- [id] = bản ghi
 local protos, pool = {}, {} -- theo khóa "loại" hoặc "loại+" (tinh nhuệ)
-local arrows, arrowPool, stripPool = {}, {}, {}
+local arrows, arrowPool, ballPool, stripPool = {}, {}, {}, {}
+local fires = {} -- vòng lửa đang chờ nổ: { at, r, from, t, ring }
 local frame = 0
 local moveParts, moveCFs = {}, {}
 local shotRay = RaycastParams.new()
@@ -62,8 +63,11 @@ local function protoOf(kind: string, elite: boolean)
 	if protos[key] then
 		return protos[key]
 	end
-	local kit = ReplicatedStorage.DoHoa:FindFirstChild("Quai")
-	local src = kit and kit:FindFirstChild(kind)
+	local src = nil
+	for _, name in { "Quai", "SuKien" } do -- kẻ canh mộ, kẻ săn nằm ở art/SuKien.rbxm
+		local kit = ReplicatedStorage.DoHoa:FindFirstChild(name)
+		src = src or kit and kit:FindFirstChild(kind)
+	end
 	local set = MP.BO[kind]
 	local names = set == "CHO" and MP.PHAN_CHO or MP.PHAN_NGUOI
 	local dads = set == "CHO" and MP.CHA_CHO or MP.CHA_NGUOI
@@ -73,7 +77,7 @@ local function protoOf(kind: string, elite: boolean)
 	else
 		if not warned[kind] then
 			warned[kind] = true
-			warn("[DO HOA] Quai thiếu mẫu " .. kind .. ", dùng khối xám")
+			warn("[DO HOA] Quai, SuKien thiếu mẫu " .. kind .. ", dùng khối xám")
 		end
 		model = greybox(kind)
 	end
@@ -148,8 +152,9 @@ local function makeBody(kind: string, elite: boolean)
 	local Hud, Theme = ctx.Hud, ctx.Theme
 	local gui = Instance.new("BillboardGui")
 	gui.Name, gui.AlwaysOnTop, gui.LightInfluence, gui.MaxDistance, gui.Enabled = "Mau", true, 0, 110, false
-	gui.Size = UDim2.fromOffset(elite and 90 or 54, elite and 26 or 6)
 	local k = ML.kind(kind, elite)
+	local title = k.ten or elite and "Q_DoiTruong"
+	gui.Size = UDim2.fromOffset(k.ten and 170 or elite and 90 or 54, title and 26 or 6)
 	local anchor = body.parts[1] and body.parts[1][1]
 	gui.StudsOffsetWorldSpace = Vector3.new(0, k.height + 0.9 - (anchor and proto.groups[1].pivot.Y or 0), 0)
 	gui.Adornee, gui.Parent = anchor, model
@@ -158,8 +163,8 @@ local function makeBody(kind: string, elite: boolean)
 	back.BackgroundColor3, back.BackgroundTransparency, back.BorderSizePixel, back.Parent = BAR_BACK, 0.25, 0, gui
 	local fill = Instance.new("Frame")
 	fill.Size, fill.BackgroundColor3, fill.BorderSizePixel, fill.Parent = UDim2.fromScale(1, 1), Hud.rgb(Theme.MAU), 0, back
-	if elite then
-		Hud.say(Hud.text({ Size = UDim2.new(1, 0, 0, 18), TextSize = 15 }, gui), "Q_DoiTruong")
+	if title then
+		Hud.say(Hud.text({ Size = UDim2.new(1, 0, 0, 18), TextSize = 15 }, gui), title)
 	end
 	body.gui, body.fill = gui, fill
 	return body
@@ -226,19 +231,42 @@ local function takeArrow(): BasePart
 	end
 	return p
 end
+-- cầu lửa của kẻ cầm đèn
+local function takeBall(): BasePart
+	local p = table.remove(ballPool)
+	if not p then
+		p = Instance.new("Part")
+		p.Name, p.Shape, p.Size, p.Color, p.Material, p.CastShadow = "CauLua", Enum.PartType.Ball, Vector3.one * 1.9, Color3.fromRGB(255, 132, 52), Enum.Material.Neon, false
+		quiet(p)
+		local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+		a.Position, b.Position, a.Parent, b.Parent = Vector3.new(0, 0.8, 0), Vector3.new(0, -0.8, 0), p, p
+		local t = Instance.new("Trail")
+		t.Attachment0, t.Attachment1, t.Lifetime, t.LightEmission, t.FaceCamera = a, b, 0.3, 0.8, true
+		t.Color, t.Transparency = ColorSequence.new(Color3.fromRGB(255, 150, 70), Color3.fromRGB(120, 30, 20)), NumberSequence.new(0.2, 1)
+		t.Parent = p
+	end
+	return p
+end
 local function giveArrow(key: string)
 	local a = arrows[key]
 	if a then
 		arrows[key] = nil
 		a.part.Parent = nil
-		table.insert(arrowPool, a.part)
+		table.insert(a.ball and ballPool or arrowPool, a.part)
 	end
 end
 
 -- ===== nhận tin =====
+local function dropRing(r)
+	if r.ring then
+		ctx.Fx.ringOff(r.ring)
+		r.ring = nil
+	end
+end
 local function calm(r) -- bỏ đòn đang diễn
 	r.atk, r.dash = nil, nil
 	giveStrip(r)
+	dropRing(r)
 end
 
 local function remove(id: number)
@@ -261,7 +289,7 @@ local function add(row)
 	mobs[id] = {
 		id = id, kind = kind, elite = elite, key = elite and kind .. "+" or kind, k = k, set = MP.BO[kind],
 		pos = pos, goal = pos, vel = Vector3.zero, yaw = yaw, goalYaw = yaw, seenT = 0, state = "idle", hp = hp,
-		phase = id * 1.7, speed = 0, cur = {}, lag = 0, flinchTill = 0, stunTill = 0, freezeTill = 0,
+		phase = id * 1.7, speed = 0, cur = {}, lag = 0, flinchTill = 0, stunTill = 0, freezeTill = 0, guardTill = 0,
 		out = { id = id, pos = pos, radius = k.radius, height = k.height, elite = elite, dead = false },
 	}
 end
@@ -287,6 +315,62 @@ function on.ds(rows)
 		for key in arrows do
 			giveArrow(key)
 		end
+		for _, o in fires do
+			if o.ring then
+				ctx.Fx.ringOff(o.ring)
+			end
+		end
+		table.clear(fires)
+	end
+end
+
+-- 1 con gọi riêng vừa hiện ra giữa ngày
+function on.them(row, show)
+	if not mobs[row[1]] then
+		add(row)
+		local r = mobs[row[1]]
+		if r and show then
+			ctx.Fx.play("HienRa", r.pos + Vector3.new(0, r.k.height / 2, 0))
+		end
+	end
+end
+
+-- bỏ đi, không phải bị hạ: tan tại chỗ, không ngã
+function on.tan(id)
+	local r = mobs[id]
+	if r and not r.dead then
+		calm(r)
+		r.dead, r.gone, r.out.dead, r.deadAt, r.vel = true, true, true, ctx.now() - FALL, Vector3.zero
+		if r.body then
+			r.body.gui.Enabled = false
+		end
+	end
+end
+
+-- nhảy tới chỗ khác ngay (kẻ săn)
+function on.hien(id, x, y, z)
+	local r = mobs[id]
+	if r and not r.dead then
+		calm(r)
+		ctx.Fx.play("TanBien", r.pos + Vector3.new(0, r.k.height / 2, 0))
+		r.pos = Vector3.new(x, y, z)
+		r.goal, r.vel, r.seenT = r.pos, Vector3.zero, ctx.now()
+		ctx.Fx.play("HienRa", r.pos + Vector3.new(0, r.k.height / 2, 0))
+	end
+end
+
+-- lửa sắp rơi xuống đất: mỗi chỗ { x, y, z, bán kính, lúc hiện vòng, lúc nổ }
+function on.lua(_, spots)
+	for _, s in spots do
+		table.insert(fires, { at = Vector3.new(s[1], s[2], s[3]), r = s[4], from = s[5], t = s[6] })
+	end
+end
+
+-- giơ kiếm gạt đòn
+function on.gat(id, untilT)
+	local r = mobs[id]
+	if r and not r.dead then
+		r.guardTill = untilT
 	end
 end
 
@@ -311,8 +395,9 @@ function on.ban(id, seq, t, d)
 	local key = id .. ":" .. seq
 	giveArrow(key)
 	local fx, fz = BL.forward(d[4])
-	local part = takeArrow()
-	arrows[key] = { part = part, t = t, from = Vector3.new(d[1], d[2] + CHEST, d[3]), dir = Vector3.new(fx, d[5], fz), range = d[6], fresh = true }
+	local ball = d[7] ~= nil and d[7] ~= "BanNo"
+	local cfg = M.ATTACKS[d[7]] or M.ATTACKS.BanNo
+	arrows[key] = { part = ball and takeBall() or takeArrow(), ball = ball, speed = cfg.speed, full = cfg.range, t = t, from = Vector3.new(d[1], d[2] + CHEST, d[3]), dir = Vector3.new(fx, d[5], fz), range = d[6], fresh = true }
 end
 
 function on.het(id, seq)
@@ -428,9 +513,16 @@ function V.nextHit(now: number): (number?, any)
 			local cfg = M.ATTACKS[a.name]
 			local d = ((root.Position - r.pos) * Vector3.new(1, 0, 1)).Magnitude
 			local due = a.hitAt + (cfg.speed and math.max(0, d - cfg.front) / cfg.speed or 0)
-			if due > now and d <= cfg.range + 3 and (not best or due < best) then
+			local reach = cfg.shape == "lua" and -1 or cfg.range * (r.elite and M.ELITE.reach or 1) + 3 -- đòn thả lửa thì xem vòng dưới đất
+			if due > now and d <= reach and (not best or due < best) then
 				best, who = due, r
 			end
+		end
+	end
+	for _, o in fires do
+		local d = ((root.Position - o.at) * Vector3.new(1, 0, 1)).Magnitude
+		if o.t > now and d <= o.r and (not best or o.t < best) then
+			best, who = o.t, nil
 		end
 	end
 	return best, who
@@ -439,7 +531,9 @@ end
 -- ===== mỗi khung hình =====
 local function wantPose(r, now: number)
 	local set = MP[r.set]
-	if r.dead then
+	if r.gone then
+		return Poses.eval(set.Dung, 0), 9
+	elseif r.dead then
 		return Poses.eval(set.Chet, 0), 9
 	elseif now < r.stunTill then
 		return Poses.eval(set.Choang, 0), 10
@@ -458,6 +552,9 @@ local function wantPose(r, now: number)
 			return Poses.eval(set[a.name], math.clamp(u, 0, 2)), 36
 		end
 		r.atk = nil
+	end
+	if now < r.guardTill and set.Do then
+		return Poses.eval(set.Do, 0), 30
 	end
 	local p = Poses.eval(set.Dung, 0)
 	if r.speed > 1 then
@@ -554,6 +651,7 @@ local function warnAttack(r, now: number, head: CFrame)
 	local a = r.atk
 	if not a or now >= a.hitAt or r.dead then
 		giveStrip(r)
+		dropRing(r)
 		return
 	end
 	local cfg = M.ATTACKS[a.name]
@@ -561,7 +659,11 @@ local function warnAttack(r, now: number, head: CFrame)
 		a.warned = true
 		ctx.Fx.play("BaoDon", (head * CFrame.new(0, r.set == "CHO" and 0.6 or 1, -1)).Position)
 	end
-	if cfg.shape == "cone" then
+	if cfg.shape == "cone" and cfg.half >= math.pi then -- đòn quanh mình: vòng dưới đất, ruột đầy là lúc trúng
+		r.ring = r.ring or ctx.Fx.ring(r.pos, cfg.range)
+		ctx.Fx.ringAt(r.ring, r.pos, cfg.range, (now - a.startAt) / (a.hitAt - a.startAt))
+	end
+	if cfg.shape == "cone" or cfg.shape == "lua" then
 		return
 	end
 	local s = r.strip or takeStrip()
@@ -597,9 +699,12 @@ end
 
 local function stepArrows(now: number, count: number): number
 	for key, a in arrows do
-		local gone = (now - a.t) * M.ATTACKS.BanNo.speed
+		local gone = (now - a.t) * a.speed
 		local over = gone - a.range
-		if over > (a.range < M.ATTACKS.BanNo.range - 0.5 and M.ATTACKS.BanNo.speed * 1.5 or 0) then -- cắm vào tường thì để lại 1,5 giây
+		if over > (not a.ball and a.range < a.full - 0.5 and a.speed * 1.5 or 0) then -- tên cắm vào tường thì để lại 1,5 giây, cầu lửa thì nổ
+			if a.ball then
+				ctx.Fx.play("LuaRoi", a.from + a.dir * a.range)
+			end
 			giveArrow(key)
 		else
 			local at = a.from + a.dir * math.clamp(gone, 0, a.range)
@@ -621,11 +726,29 @@ local function stepArrows(now: number, count: number): number
 	return count
 end
 
+local function stepFires(now: number)
+	for i = #fires, 1, -1 do
+		local o = fires[i]
+		if now >= o.t then
+			if o.ring then
+				ctx.Fx.ringOff(o.ring)
+			end
+			if now - o.t < 0.5 then
+				ctx.Fx.play("LuaRoi", o.at + Vector3.new(0, 1, 0))
+			end
+			table.remove(fires, i)
+		elseif now >= o.from then
+			o.ring = o.ring or ctx.Fx.ring(o.at, o.r)
+			ctx.Fx.ringAt(o.ring, o.at, o.r, (now - o.from) / (o.t - o.from))
+		end
+	end
+end
+
 local function dissolve(r, now: number): boolean -- true = tan hết
 	local t = now - r.deadAt
 	if not r.fade then
 		r.fade = 0
-		local name = r.elite and "BossChet" or ctx.Fx.template("TanTro") and "TanTro" or "NeBui"
+		local name = r.gone and "TanBien" or (r.elite or r.k.big) and "BossChet" or ctx.Fx.template("TanTro") and "TanTro" or "NeBui"
 		ctx.Fx.play(name, r.pos + Vector3.new(0, r.k.height * 0.4, 0))
 	end
 	local a = math.clamp((t - FALL) / FADE, 0, 1)
@@ -661,6 +784,7 @@ function V.step(now: number, dt: number)
 			moveRecord(r, now, step)
 			if r.body and dist > HIDE then
 				giveStrip(r)
+				dropRing(r)
 				giveBody(r)
 			elseif not r.body and dist < SHOW and built < 2 and not r.dead then
 				built += 1
@@ -680,6 +804,7 @@ function V.step(now: number, dt: number)
 		end
 	end
 	count = stepArrows(now, count)
+	stepFires(now)
 	V.moved = count
 	for i = #moveParts, count + 1, -1 do
 		moveParts[i], moveCFs[i] = nil, nil

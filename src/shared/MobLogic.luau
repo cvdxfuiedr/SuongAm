@@ -15,7 +15,7 @@ local L = {}
 local forward, yawTo, angleDiff = BL.forward, BL.yawTo, BL.angleDiff
 
 -- trạng thái: thứ tự này là mã gửi qua mạng
-L.STATES = { "idle", "chase", "windup", "dash", "recover", "flinch", "stagger", "home" }
+L.STATES = { "idle", "chase", "windup", "dash", "recover", "flinch", "stagger", "home", "guard" }
 local CODE = {}
 for i, s in L.STATES do
 	CODE[s] = i
@@ -45,7 +45,7 @@ end
 
 -- máu tối đa và hệ số sát thương theo bậc trại, số người trong đội, ngày thứ mấy
 local function might(w, k, elite: boolean, bac: number): (number, number)
-	return math.floor(k.hp * at(M.BAC.hp, bac) * at(M.TEAM.hp, w.team) * at(M.DAY.hp, w.day) + 0.5), (elite and k.dmg or 1) * at(M.BAC.dmg, bac) * at(M.TEAM.dmg, w.team) * at(M.DAY.dmg, w.day)
+	return math.floor(k.hp * at(M.BAC.hp, bac) * at(k.team or M.TEAM.hp, w.team) * at(M.DAY.hp, w.day) + 0.5), (k.dmg or 1) * at(M.BAC.dmg, bac) * at(M.TEAM.dmg, w.team) * at(M.DAY.dmg, w.day)
 end
 
 -- số người đổi giữa ngày: mọi con còn sống đổi theo, giữ nguyên phần trăm máu
@@ -78,6 +78,60 @@ function L.add(w, kind: string, elite: boolean, bac: number, x: number, y: numbe
 	w.nextId += 1
 	w.mobs[m.id] = m
 	return m
+end
+
+-- bỏ 1 con khỏi thế giới, không tính là hạ. Đòn đang vung thì thôi, tên và lửa đã thả thì vẫn rơi
+function L.remove(w, m)
+	if w.mobs[m.id] ~= m then
+		return false
+	end
+	if m.strike and m.strike.cfg.shape ~= "arrow" then
+		m.strike.gone = true
+	end
+	m.strike, m.slot, m.atk, m.target, m.state = nil, nil, nil, nil, "dead"
+	w.mobs[m.id] = nil
+	return true
+end
+
+-- chừa chỗ cho quái gọi riêng: đang đủ M.MAX_TOTAL thì bỏ con thường đang nghỉ, xa người nhất.
+-- Trả về đủ chỗ hay không, và con vừa bỏ
+function L.makeRoom(w, players): (boolean, any)
+	local total, best, far = 0, nil, -1
+	for _, m in w.mobs do
+		total += 1
+		if m.state == "idle" and not m.rieng and not m.elite then
+			local near = math.huge
+			for _, p in players do
+				near = math.min(near, (p.x - m.x) ^ 2 + (p.z - m.z) ^ 2)
+			end
+			if near > far or near == far and m.id < best.id then
+				best, far = m, near
+			end
+		end
+	end
+	if total < M.MAX_TOTAL then
+		return true, nil
+	elseif not best or far < 60 ^ 2 then -- còn trong tầm mắt thì không cho biến mất
+		return false, nil
+	end
+	L.remove(w, best)
+	return true, best
+end
+
+-- chỗ trống gần (x, y, z) cho thân bán kính r: thử ngay chỗ đó rồi rộng dần ra. nil nếu quanh đây toàn vật cản
+function L.spot(x: number, y: number, z: number, r: number, env, reach: number?): (number?, number?, number?)
+	for ring = 0, math.floor((reach or 14) / 2) do
+		local n = ring == 0 and 1 or 5 + ring
+		for i = 1, n do
+			local a = i / n * 2 * math.pi + ring * 0.7
+			local px, pz = x + math.cos(a) * ring * 2, z + math.sin(a) * ring * 2
+			local py = env.ground(px, pz, y)
+			if py and math.abs(py - y) < 6 and env.clear(px, py, pz, r) and (ring == 0 or env.see(x, y, z, px, py, pz)) then
+				return px, py, pz
+			end
+		end
+	end
+	return nil
 end
 
 -- rải quái quanh từng trại. camps: { { x, y, z, bac, linh, cho, xa, captain } }
@@ -214,6 +268,11 @@ end
 
 local function goHome(m, now: number)
 	drop(m)
+	if m.only then -- kẻ săn không có nhà: đứng đợi con mồi
+		m.target = nil
+		set(m, "idle", now + 0.5)
+		return
+	end
 	m.target = nil
 	set(m, "home", now + M.HOME_MAX)
 end
@@ -226,7 +285,7 @@ local function settleHome(m, now: number)
 	set(m, "idle", now + 1)
 end
 
-local function engage(w, m, key, now: number, env, ev)
+function L.engage(w, m, key, now: number, env, ev)
 	m.target, m.wakeAt, m.goX = key, nil, nil
 	m.cool = math.max(m.cool, now + 0.3 + env.rand() * 0.9)
 	m.retargetAt = now + 1
@@ -244,6 +303,10 @@ local function begin(m, name: string, now: number, ev)
 	local windup = math.max(M.MIN_WINDUP, a.windup)
 	m.seq += 1
 	m.begunAt, m.victim, m.backing = now, m.target, 0
+	if a.every then
+		m.ready = m.ready or {}
+		m.ready[name] = now + a.every
+	end
 	m.atk = { name = name, startAt = now, hitAt = now + windup, endAt = now + windup + a.recover, seq = m.seq }
 	if a.shape == "dash" then
 		m.atk.endAt += a.range / a.speed
@@ -252,6 +315,7 @@ local function begin(m, name: string, now: number, ev)
 	table.insert(ev, { type = "attack", id = m.id, name = name, startAt = now, hitAt = m.atk.hitAt, endAt = m.atk.endAt })
 end
 L.begin = begin
+local engage = L.engage
 
 -- vừa có con cùng loại ra đòn vào người này xong thì chờ một nhịp
 local function tooSoon(w, m, now: number): boolean
@@ -285,11 +349,28 @@ local function askSlot(w, m, now: number): boolean
 	return true
 end
 
-local function chooseAttack(m, rand: () -> number): string
+-- cách d stud thì đòn này dùng được không
+local function fits(m, n: string, d: number, now: number): boolean
+	local a = M.ATTACKS[n]
+	return d >= (a.from or 0) and d <= (a.to or m.k.startAt) and (not a.every or now >= (m.ready and m.ready[n] or 0))
+end
+
+local function canReach(m, d: number, now: number): boolean
+	for n in m.k.attacks do
+		if fits(m, n, d, now) then
+			return true
+		end
+	end
+	return false
+end
+
+local function chooseAttack(m, d: number, now: number, rand: () -> number): string
 	local names, total = {}, 0
 	for n, wt in m.k.attacks do
-		table.insert(names, n)
-		total += wt
+		if fits(m, n, d, now) then
+			table.insert(names, n)
+			total += wt
+		end
 	end
 	table.sort(names)
 	local r = rand() * total
@@ -305,10 +386,12 @@ end
 local function chooseTarget(m, players, now: number)
 	local best, score, lure = nil, nil, false
 	for _, p in players do
-		if not p.dead and (p.decoy or not lure) then
+		if m.only and p.player == m.only and not p.dead and not lure then
+			best, score = p, math.huge -- kẻ săn: chỉ người này (hoặc bóng của Kịch Sĩ ở gần)
+		elseif not p.dead and (p.decoy or not lure and not m.only) then
 			local d = math.sqrt((p.x - m.x) ^ 2 + (p.z - m.z) ^ 2 + (p.y - m.y) ^ 2)
 			local home = math.sqrt((p.x - m.hx) ^ 2 + (p.z - m.hz) ^ 2)
-			if d <= M.LOSE and home <= M.LEASH + 12 then
+			if d <= (m.only and 40 or M.LOSE) and (m.only or home <= (m.leash or M.LEASH) + 12) then
 				if p.player == m.target then
 					d *= 0.75
 				end
@@ -336,6 +419,13 @@ end
 local think = {}
 
 function think.idle(w, m, players, by, now, dt, env, ev)
+	if m.only then
+		local t = chooseTarget(m, players, now)
+		if t then
+			engage(w, m, t.player, now, env, ev)
+		end
+		return
+	end
 	if m.wakeAt and now >= m.wakeAt then
 		local t = by[m.wakeKey]
 		m.wakeAt = nil
@@ -343,6 +433,15 @@ function think.idle(w, m, players, by, now, dt, env, ev)
 			engage(w, m, m.wakeKey, now, env, ev)
 			return
 		end
+	end
+	if m.march then -- hộ tống: đi theo chỗ của mình bên xe, không ai đánh thì không gây sự
+		local dx, dz = m.hx - m.x, m.hz - m.z
+		local d = math.sqrt(dx * dx + dz * dz)
+		if d > 0.8 then
+			go(m, dx / d, dz / d, math.min(m.k.run, d * 2.5))
+		end
+		turn(m, m.hyaw or m.yaw, dt * 0.6)
+		return
 	end
 	if now >= m.senseAt then
 		m.senseAt = now + M.SENSE_EVERY * (0.8 + env.rand() * 0.4)
@@ -384,7 +483,7 @@ function think.chase(w, m, players, by, now, dt, env, ev)
 			m.target, m.slot = t.player, nil
 		end
 	end
-	if not t or (m.x - m.hx) ^ 2 + (m.z - m.hz) ^ 2 > M.LEASH ^ 2 then
+	if not t or (m.x - m.hx) ^ 2 + (m.z - m.hz) ^ 2 > (m.leash or M.LEASH) ^ 2 and not m.only then
 		goHome(m, now)
 		return
 	end
@@ -407,7 +506,22 @@ function think.chase(w, m, players, by, now, dt, env, ev)
 	if k.ranged then
 		if d < k.near and m.backing < k.backFor then
 			m.backing += dt
-			go(m, -ux, -uz, k.back)
+			local bx, bz = -ux, -uz
+			if m.leash then -- canh một chỗ: càng xa chỗ canh thì càng lùi vòng về, không để bị dồn ra khỏi sân
+				local hx, hz = m.hx - m.x, m.hz - m.z
+				local h = math.sqrt(hx * hx + hz * hz)
+				local pull = math.clamp((h - 8) / 8, 0, 2.5)
+				if h > 0.1 then
+					bx, bz = bx + hx / h * pull, bz + hz / h * pull
+				end
+				if bx * -ux + bz * -uz < 0 then -- đường về nằm sau lưng người: lách ngang qua
+					local side = hx * -uz + hz * ux >= 0 and 1 or -1
+					bx, bz = -uz * side, ux * side
+				end
+				local l = math.max(0.05, math.sqrt(bx * bx + bz * bz))
+				bx, bz = bx / l, bz / l
+			end
+			go(m, bx, bz, k.back)
 		else
 			m.backing = math.max(0, m.backing - dt * 0.6)
 			local open = false
@@ -416,8 +530,8 @@ function think.chase(w, m, players, by, now, dt, env, ev)
 					m.seeAt, m.sees = now + 0.25, env.see(m.x, m.y, m.z, t.x, t.y, t.z)
 				end
 				open = m.sees == true
-				if open and aligned and askSlot(w, m, now) and not tooSoon(w, m, now) then
-					begin(m, chooseAttack(m, env.rand), now, ev)
+				if open and aligned and canReach(m, d, now) and askSlot(w, m, now) and not tooSoon(w, m, now) then
+					begin(m, chooseAttack(m, d, now, env.rand), now, ev)
 					return
 				end
 			end
@@ -428,8 +542,8 @@ function think.chase(w, m, players, by, now, dt, env, ev)
 			end
 		end
 	elseif askSlot(w, m, now) then
-		if d <= k.startAt and level and aligned and not tooSoon(w, m, now) and env.see(m.x, m.y, m.z, t.x, t.y, t.z) then
-			begin(m, chooseAttack(m, env.rand), now, ev)
+		if canReach(m, d, now) and level and aligned and not tooSoon(w, m, now) and env.see(m.x, m.y, m.z, t.x, t.y, t.z) then
+			begin(m, chooseAttack(m, d, now, env.rand), now, ev)
 			return
 		end
 		if d > k.close then
@@ -447,6 +561,31 @@ function think.chase(w, m, players, by, now, dt, env, ev)
 	turn(m, face, dt)
 end
 
+-- thả lửa: chỗ đầu đón đầu người đang chạy, các chỗ sau rải quanh. Mỗi chỗ là một đòn riêng, đã thả là rơi
+local function dropFire(w, m, t, now: number, env, ev)
+	local a = M.ATTACKS[m.atk.name]
+	set(m, "recover", m.atk.hitAt + a.recover)
+	if not t then
+		return
+	end
+	local v = w.track[m.target] or { vx = 0, vz = 0 }
+	local list = {}
+	for i = 1, a.spots do
+		local at = m.atk.hitAt + a.fall + (i - 1) * a.gap
+		local lead = (at - now) * 0.55
+		local x, z = t.x + v.vx * lead, t.z + v.vz * lead
+		if i > 1 then
+			local ang, r = env.rand() * 2 * math.pi, a.range * (0.9 + env.rand() * 0.7)
+			x, z = x + math.cos(ang) * r, z + math.sin(ang) * r
+		end
+		local y = env.ground(x, z, t.y)
+		if y then
+			table.insert(list, { name = m.atk.name, id = m.id, seq = m.atk.seq * 4 + i, t = at, from = now, x = x, y = y, z = z, yaw = 0, cfg = { shape = "cone", range = a.range, half = math.pi, anyDir = true } })
+		end
+	end
+	table.insert(ev, { type = "fire", id = m.id, list = list, damage = math.floor(a.damage * m.dmg + 0.5) })
+end
+
 local function cutStrike(m)
 	if m.strike and m.strike.cfg.shape ~= "arrow" then
 		m.strike.gone = true
@@ -457,6 +596,10 @@ end
 local function release(w, m, t, now: number, env, ev)
 	local name = m.atk.name
 	local a = M.ATTACKS[name]
+	if a.shape == "lua" then
+		dropFire(w, m, t, now, env, ev)
+		return
+	end
 	local reach = m.elite and M.ELITE.reach or 1
 	local cfg = {
 		shape = a.shape, range = a.shape == "cone" and a.range * reach or a.range, half = a.half,
@@ -550,6 +693,18 @@ function think.flinch(w, m, players, by, now)
 	end
 end
 
+-- vừa gạt được đòn: hạ kiếm xuống là đánh trả ngay
+function think.guard(w, m, players, by, now, dt)
+	local t = by[m.target]
+	if t then
+		turn(m, yawTo(t.x - m.x, t.z - m.z), dt)
+	end
+	if now >= m.untilT then
+		m.cool = math.min(m.cool, now)
+		set(m, "chase", 0)
+	end
+end
+
 function think.stagger(w, m, players, by, now)
 	if now >= m.untilT then
 		m.poise = m.k.poise
@@ -582,10 +737,12 @@ local function pick(w, players, now: number)
 			best = math.min(best, (p.x - m.x) ^ 2 + (p.z - m.z) ^ 2)
 		end
 		if best <= M.AWAKE ^ 2 then
-			m.rank = math.sqrt(best) - (m.state ~= "idle" and 1000 or 0)
+			m.rank = math.sqrt(best) - (m.rieng and 2000 or m.state ~= "idle" and 1000 or 0) -- quái gọi riêng luôn được thức
 			table.insert(near, m)
 		elseif m.state ~= "idle" then
 			settleHome(m, now) -- không còn ai quanh đây: về trại luôn
+		elseif m.march then
+			m.x, m.y, m.z, m.ty, m.free = m.hx, m.hy, m.hz, m.hy, 0
 		end
 	end
 	table.sort(near, function(a, b)
@@ -605,7 +762,7 @@ local function pick(w, players, now: number)
 	w.active = near
 end
 
-local FIXED = { windup = true, dash = true, stagger = true }
+local FIXED = { windup = true, dash = true, stagger = true, guard = true }
 
 -- tản ra: cộng thêm lực đẩy khỏi con bên cạnh và khỏi người
 local function spread(list, players)
@@ -710,14 +867,31 @@ function L.step(w, players, now: number, dt: number, env)
 	return ev
 end
 
--- người chơi (key) đánh trúng, đứng ở (fromX, fromZ). Trả về sát thương thật, sự kiện: dead | stagger | flinch | alert
+-- kiếm sĩ gạt đòn: chỉ đòn nhẹ từ phía trước, lúc nó đang rảnh tay
+local function blocks(m, poise: number, now: number, fromX: number?, fromZ: number?, env): boolean
+	local b = m.k.block
+	if not b or not fromX or not fromZ or poise <= 0 or poise >= b.heavy or (fromX - m.x) ^ 2 + (fromZ - m.z) ^ 2 > b.near ^ 2 or math.abs(angleDiff(m.yaw, yawTo(fromX - m.x, fromZ - m.z))) > math.rad(70) then
+		return false
+	elseif m.state == "guard" then
+		return true
+	end
+	if m.state ~= "chase" or now < (m.blockAt or 0) or env.rand() >= b.chance then
+		return false
+	end
+	m.blockAt = now + b.every
+	return true
+end
+
+-- người chơi (key) đánh trúng, đứng ở (fromX, fromZ). Trả về sát thương thật, sự kiện: dead | stagger | flinch | guard | alert
 function L.hurt(w, m, damage: number, poise: number, now: number, key: any, fromX: number?, fromZ: number?, env)
 	local ev = {}
 	if m.state == "dead" then
 		return 0, ev
 	end
 	local k = m.k
-	local dealt = damage > 0 and math.max(1, math.floor(damage * (m.state == "stagger" and M.STAGGER_MULT or 1) + 0.5)) or 0
+	local block = damage > 0 and blocks(m, poise, now, fromX, fromZ, env)
+	local mult = m.state == "stagger" and M.STAGGER_MULT or block and 1 - k.block.cut or 1
+	local dealt = damage > 0 and math.max(1, math.floor(damage * mult + 0.5)) or 0
 	m.hp = math.max(0, m.hp - dealt)
 	m.lastHitAt, m.grudge = now, key
 	if m.hp <= 0 then
@@ -729,13 +903,21 @@ function L.hurt(w, m, damage: number, poise: number, now: number, key: any, from
 		return dealt, ev
 	end
 	if key ~= nil then
-		local near = (m.x - m.hx) ^ 2 + (m.z - m.hz) ^ 2 < (M.LEASH * 0.7) ^ 2
+		local near = (m.x - m.hx) ^ 2 + (m.z - m.hz) ^ 2 < ((m.leash or M.LEASH) * 0.7) ^ 2
 		if m.state == "idle" or (m.state == "home" and near) then
 			engage(w, m, key, now, env, ev)
 		end
 	end
 	w.pickAt = math.min(w.pickAt, now)
 	if m.state == "stagger" or m.state == "home" then
+		return dealt, ev
+	end
+	if block then
+		if m.state ~= "guard" then
+			drop(m)
+			set(m, "guard", now + k.block.secs)
+			table.insert(ev, { type = "guard", id = m.id, untilT = m.untilT })
+		end
 		return dealt, ev
 	end
 	m.poise -= poise
@@ -745,7 +927,7 @@ function L.hurt(w, m, damage: number, poise: number, now: number, key: any, from
 		m.poise = 0
 		cutStrike(m)
 		drop(m)
-		set(m, "stagger", now + M.STAGGER)
+		set(m, "stagger", now + (k.big and M.BIG_STAGGER or M.STAGGER))
 		table.insert(ev, { type = "stagger", id = m.id, untilT = m.untilT })
 	elseif damage > 0 and now >= m.flinchAt and (not busy or poise >= k.armor) then
 		m.flinchAt = now + k.flinchEvery
@@ -763,7 +945,7 @@ function L.hurt(w, m, damage: number, poise: number, now: number, key: any, from
 		local dx, dz = m.x - fromX, m.z - fromZ
 		local d = math.sqrt(dx * dx + dz * dz)
 		if d > 0.05 then
-			local push = (poise >= 12 and 17 or 10) * (m.elite and 0.3 or 1)
+			local push = (poise >= 12 and 17 or 10) * (k.big and 0.15 or m.elite and 0.3 or 1)
 			m.kx, m.kz = dx / d * push, dz / d * push
 		end
 	end

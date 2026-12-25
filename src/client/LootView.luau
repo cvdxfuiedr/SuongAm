@@ -1,15 +1,17 @@
 -- Hình của đồ trên map: chữ lời nhắc theo thứ tiếng, cột sáng theo bậc, đồ xoay nhẹ, nắp rương, chuông đung đưa, hiệu ứng.
 -- Server dựng khối trong workspace.DoTranDau, ở đây chỉ trang trí tại máy mình.
 local LootView = {}
-local ctx, world
+local ctx, world, places -- workspace.DoTranDau, workspace.DiaDiem (hầm mộ, lò rèn)
 local items = {} -- [Model] = { kind, prompt, beam, hinh, home, at, lid, openAt }
 local near = {} -- đồ gần người, tính lại mỗi 0,25 giây
+local stones, keys = 0, 0 -- đá mài của mình, chìa của đội
 local opened, chapels, match = {}, {}, nil -- match: trận + ngày, đổi thì rương mới
 local nextScan, lang = 0, nil
 local NEAR = 90
 
 LootView.TIER = { { 168, 146, 124 }, { 176, 200, 220 }, { 240, 240, 255 }, { 190, 120, 255 } } -- màu 4 bậc, sáng dần
 local SOUL = { 255, 206, 120 }
+local KEY = { 255, 214, 96 } -- cột sáng của rương có chìa
 
 local function part(size: Vector3, color, transparency: number): BasePart
 	local p = Instance.new("Part")
@@ -35,13 +37,18 @@ local function label(m: Model, r)
 	if r.kind == "tru" then
 		pr.ActionText, pr.ObjectText = L.get("P_TRU"), L.get("P_TRU_TEN")
 	elseif r.kind == "ruong" then
-		pr.ActionText, pr.ObjectText = L.get("P_RUONG"), L.get("P_RUONG_TEN")
+		pr.ActionText, pr.ObjectText = L.get("P_RUONG"), L.get(m:GetAttribute("Chia") and "P_RUONG_CHIA" or "P_RUONG_TEN")
 		pr.Enabled = not opened[m.Name]
 	elseif r.kind == "nha" then
 		pr.ActionText, pr.ObjectText = L.get("P_NHA"), L.get("P_NHA_TEN")
 		pr.Enabled = not chapels[m.Name]
 	elseif r.kind == "buon" then
 		pr.ActionText, pr.ObjectText = L.get("P_BUON"), L.get("P_BUON_TEN")
+	elseif r.kind == "ham" then
+		pr.ActionText, pr.ObjectText = keys > 0 and L.get("P_HAM", keys) or L.get("P_HAM_THIEU"), L.get("P_HAM_TEN")
+		pr.Enabled = m:GetAttribute("TrangThai") == "dong"
+	elseif r.kind == "lo" then
+		pr.ActionText, pr.ObjectText = L.get("P_REN", stones), L.get("P_REN_TEN")
 	elseif r.kind == "tui" then
 		pr.ActionText, pr.ObjectText = L.get("P_NHAT"), L.get("P_DOM_TEN", m:GetAttribute("SoDom") or 0)
 		pr.Enabled = m:GetAttribute("Chu") == ctx.me.UserId
@@ -97,12 +104,111 @@ local function ring(r, now: number)
 	r.ringAt = r.hook and now or nil
 end
 
+-- bản sao 1 món nhỏ trong art/DiaDiem để bay lên, xoay
+local function piece(name: string): Model?
+	local art = game:GetService("ReplicatedStorage"):FindFirstChild("DoHoa")
+	art = art and art:FindFirstChild("DiaDiem")
+	local src = art and art:FindFirstChild(name)
+	if not src or not src:IsA("Model") then
+		return nil
+	end
+	local m = src:Clone()
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch, d.CastShadow = true, false, false, false, false
+		end
+	end
+	return m
+end
+
 local function chestBeam(m: Model, r)
-	if r.kind == "ruong" and not opened[m.Name] and not r.beam and not r.openAt then
+	if r.kind ~= "ruong" then
+		return
+	end
+	local key = m:GetAttribute("Chia") == true
+	if r.beam and r.key ~= key then
+		r.beam:Destroy()
+		r.beam = nil
+	end
+	if not opened[m.Name] and not r.beam and not r.openAt then
 		local bac = math.clamp(m:GetAttribute("Bac") or 1, 1, 3)
-		r.beam = beam(r.at, LootView.TIER[bac + 1], 6 + bac * 5)
+		r.beam = beam(r.at, key and KEY or LootView.TIER[bac + 1], key and 30 or 6 + bac * 5)
 		r.beam.Parent = m
 	end
+	r.key = key
+	if key and not r.float then -- chìa xoay trên nắp rương, còn chìa thì ai cũng thấy kể cả người đã mở rương
+		r.float = piece("ChiaKhoa")
+		if r.float then
+			r.float.Name, r.float.Parent = "ChiaXoay", m
+			r.float:PivotTo(CFrame.new(r.at + Vector3.new(0, 3.4, 0)))
+		end
+	elseif not key and r.float then
+		r.float:Destroy()
+		r.float = nil
+	end
+end
+
+-- đá mài, chìa vừa nhận: bay lên khỏi chỗ đó rồi mất
+local function pop(name: string, from: () -> Vector3?)
+	local m = piece(name)
+	if not m then
+		return
+	end
+	m.Parent = workspace
+	task.spawn(function()
+		local t0 = os.clock()
+		while os.clock() - t0 < 1.4 do
+			local at = from()
+			if not at then
+				break
+			end
+			local u = (os.clock() - t0) / 1.4
+			m:PivotTo(CFrame.new(at + Vector3.new(0, 1 + 3.2 * (1 - (1 - u) ^ 2), 0)) * CFrame.Angles(0, u * 7, 0))
+			task.wait()
+		end
+		m:Destroy()
+	end)
+end
+
+-- cửa hầm mở: xích mất, 2 cánh lún xuống đất. Khối chắn vô hình ở lại để không ai chui vào trong ruột nhà mồ
+local SINK = 7.4
+local function openTomb(r, quick: boolean)
+	if r.sunk or not r.hinh then
+		return
+	end
+	r.sunk = true
+	local chain = r.hinh:FindFirstChild("Xich")
+	if chain then
+		chain:Destroy()
+	end
+	local leaves = {}
+	for _, name in { "CanhTrai", "CanhPhai" } do
+		local leaf = r.hinh:FindFirstChild(name)
+		if leaf and leaf:IsA("Model") then
+			table.insert(leaves, { leaf, leaf:GetPivot() })
+			for _, d in leaf:GetDescendants() do
+				if d:IsA("BasePart") and d.CanCollide then
+					local wall = Instance.new("Part")
+					wall.Name, wall.Anchored, wall.Transparency, wall.CanQuery, wall.CanTouch = "ChanCua", true, 1, false, false
+					wall.Size, wall.CFrame, wall.Parent = d.Size, d.CFrame, r.hinh
+					d.CanCollide = false
+				end
+			end
+		end
+	end
+	task.spawn(function()
+		local t0 = os.clock()
+		local u = quick and 1 or 0
+		repeat
+			u = quick and 1 or math.min(1, (os.clock() - t0) / 1.8)
+			for i, l in leaves do
+				if l[1].Parent then
+					l[1]:PivotTo(CFrame.new((u < 1 and math.sin(os.clock() * 60 + i) * 0.05 or 0), -SINK * u * u, 0) * l[2])
+				end
+			end
+			task.wait()
+		until u >= 1
+	end)
 end
 
 local function add(m: Instance)
@@ -118,7 +224,22 @@ local function add(m: Instance)
 	local foot = neo.Position - Vector3.new(0, 3, 0)
 	local r = { kind = m:GetAttribute("Loai"), prompt = pr, hinh = hinh, at = foot, home = hinh and hinh:IsA("PVInstance") and hinh:GetPivot() or nil, lid = nil, openAt = nil, beam = nil }
 	items[m] = r
-	if r.kind == "tui" and m:GetAttribute("Chu") ~= ctx.me.UserId then
+	if r.kind == "ham" then
+		if m:GetAttribute("TrangThai") ~= "dong" then
+			openTomb(r, true) -- vào giữa trận
+		end
+		m:GetAttributeChangedSignal("TrangThai"):Connect(function()
+			if m:GetAttribute("TrangThai") ~= "dong" then
+				openTomb(r, false)
+			end
+			label(m, r)
+		end)
+	elseif r.kind == "ruong" then
+		m:GetAttributeChangedSignal("Chia"):Connect(function()
+			chestBeam(m, r)
+			label(m, r)
+		end)
+	elseif r.kind == "tui" and m:GetAttribute("Chu") ~= ctx.me.UserId then
 		-- túi của người khác: giấu đi cho đỡ rối, chỉ chủ mới nhặt được
 		for _, d in m:GetDescendants() do
 			if d:IsA("BasePart") or d:IsA("Decal") then
@@ -178,6 +299,14 @@ end
 
 -- tt: gói trạng thái server gửi cho riêng mình
 local function onState(tt)
+	if stones ~= (tt.stones or 0) or keys ~= (tt.keys or 0) then
+		stones, keys = tt.stones or 0, tt.keys or 0
+		for m, r in items do
+			if r.kind == "ham" or r.kind == "lo" then
+				label(m, r)
+			end
+		end
+	end
 	local key = tt.match .. "/" .. (tt.day or 1)
 	local fresh = match ~= key
 	match = key
@@ -206,7 +335,7 @@ local function onState(tt)
 end
 
 local function find(name: string)
-	local m = world and world:FindFirstChild(name)
+	local m = world and world:FindFirstChild(name) or places and places:FindFirstChild(name)
 	return m, m and items[m]
 end
 
@@ -234,6 +363,30 @@ local function onFx(d)
 			ring(r, ctx.now())
 			Fx.play("DoChuan", r.at + Vector3.new(0, 6, 0))
 		end
+	elseif d.kind == "ham" then
+		local _, r = find(d.name)
+		if r then
+			Fx.play("NeBui", r.at + Vector3.new(0, 1, 0))
+			Fx.play("SongDat", r.at)
+			local root = ctx.root()
+			if root and (root.Position - r.at).Magnitude < 60 then
+				Fx.kick(0.4)
+			end
+		end
+	elseif d.kind == "ren" then
+		Fx.play("DoChuan", Vector3.new(d.x, d.y + 4, d.z))
+		Fx.play("TrungDon", Vector3.new(d.x, d.y + 4, d.z))
+	elseif d.kind == "da" then
+		pop("DaMai", function()
+			local root = ctx.root()
+			return root and root.Position + Vector3.new(0, 1.5, 0)
+		end)
+	elseif d.kind == "chia" then
+		local at = Vector3.new(d.x, d.y + 2, d.z)
+		Fx.play("DoChuan", at)
+		pop("ChiaKhoa", function()
+			return at
+		end)
 	elseif d.kind == "mua" then
 		Fx.play("DoThuong", Vector3.new(d.x, d.y + 5, d.z))
 	elseif d.kind == "tui" then
@@ -271,6 +424,14 @@ function LootView.start(c)
 		for _, m in world:GetChildren() do
 			task.spawn(add, m)
 		end
+		places = workspace:WaitForChild("DiaDiem", 30)
+		if places then
+			places.ChildAdded:Connect(add)
+			places.ChildRemoved:Connect(remove)
+			for _, m in places:GetChildren() do
+				task.spawn(add, m)
+			end
+		end
 	end)
 	ch.send("san sang")
 end
@@ -299,7 +460,7 @@ function LootView.step(now: number, _dt: number)
 		local pos = root and root.Position
 		table.clear(near)
 		for m, r in items do
-			local moves = r.home and (r.kind == "do" or r.kind == "tui") or r.openAt and now - r.openAt < 1 or r.ringAt
+			local moves = r.float or r.home and (r.kind == "do" or r.kind == "tui") or r.openAt and now - r.openAt < 1 or r.ringAt
 			if pos and moves and (r.at - pos).Magnitude < NEAR then
 				near[m] = r
 			elseif r.openAt and r.lid and now - r.openAt >= 1 and not r.lidDone then
@@ -308,6 +469,9 @@ function LootView.step(now: number, _dt: number)
 		end
 	end
 	for _, r in near do
+		if r.float then
+			r.float:PivotTo(CFrame.new(r.at + Vector3.new(0, 3.4 + math.sin(now * 2) * 0.25, 0)) * CFrame.Angles(0, now * 1.4 % (2 * math.pi), 0))
+		end
 		if r.ringAt then
 			local t = now - r.ringAt
 			local a = t < 4 and math.rad(20) * math.exp(-0.9 * t) * math.sin(5 * t) or 0

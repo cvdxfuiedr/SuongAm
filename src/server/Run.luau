@@ -11,6 +11,21 @@ local Sanh = require(script.Parent.Sanh)
 local Kho = require(script.Parent.Kho)
 local Night = require(Shared.NightConfig)
 local K = require(Shared.KinhLogic)
+-- hầm mộ, lò rèn (DiaDiem) và sự kiện trong ngày (SuKien): file nào chưa có thì ngày vẫn chạy, chỉ thiếu phần đó
+local EXTRA = {}
+for _, name in { "DiaDiem", "SuKien" } do
+	local file = script.Parent:FindFirstChild(name)
+	if file then
+		EXTRA[name] = require(file)
+	end
+end
+local function extras(what: string, ...: any)
+	for _, mod in EXTRA do
+		if mod[what] then
+			mod[what](...)
+		end
+	end
+end
 
 -- stage: wait | lobby | day | dusk | night | dawn | camp | result. day: 1..3, đêm n thuộc ngày n
 -- seed: của trận, startAt: đầu ngày, beganAt: đầu trận, sites: sân boss của từng ngày
@@ -115,10 +130,16 @@ local function campSpawn(i: number): CFrame
 	return campCF({ x = n.x + ((i - 1) % 3 - 1) * 4, z = n.z + (i - 1) // 3 * 4 }, 0)
 end
 
+-- dọn những gì chỉ có ban ngày
+local function endDay()
+	Fog.stop()
+	extras("stop")
+	Mobs.clear()
+end
+
 -- dọn mọi thứ của chặng trước, mode: "lobby" | "camp" | nil (ngày thường)
 local function rest(mode: string?)
-	Fog.stop()
-	Mobs.clear()
+	endDay()
 	table.clear(respawn)
 	Fight.mobs = mode and Sanh or Mobs
 	Sanh.setMode(mode)
@@ -149,6 +170,12 @@ local function startDay(n: number)
 	local mid = moc.TamBanDo.Position
 	Run.plan = FogLogic.plan(seed, { x = mid.X, z = mid.Z }, { x = Run.site.Position.X, z = Run.site.Position.Z })
 	Fog.start(Run.plan, Run.startAt)
+	if EXTRA.DiaDiem then
+		EXTRA.DiaDiem.start(seed, n, Fight.count())
+	end
+	if EXTRA.SuKien and (not Run.forceSeed or EXTRA.SuKien.force) then -- place test: bài nào cần sự kiện thì tự ép, bài khác khỏi bị chen ngang
+		EXTRA.SuKien.start(Run.seed, n, Fight.count(), Run.plan) -- seed của TRẬN: cả trận chỉ có một sự kiện
+	end
 	setStage("day")
 	for i, m in team() do
 		Fight.revive(m.player, startCF(i))
@@ -199,8 +226,7 @@ local function nextDay()
 end
 
 local function night()
-	Fog.stop()
-	Mobs.clear()
+	endDay()
 	table.clear(respawn)
 	Fight.mobs = Mobs
 	Sanh.setMode(nil)
@@ -274,8 +300,7 @@ function Run.step(dt: number)
 		end
 		stageAt = now -- phòng chờ tính giờ từ lúc có người
 		if Run.stage ~= "wait" then
-			Fog.stop()
-			Mobs.clear()
+			endDay()
 			Loot.clear()
 			Sanh.setMode(nil)
 			table.clear(nights)
@@ -315,6 +340,8 @@ function Run.step(dt: number)
 		wakeUp(now)
 		if now - Run.startAt >= NIGHT then
 			Run.toNight()
+		else
+			extras("step", now, dt) -- để cuối: lỗi ở đây cũng không chặn được trời tối
 		end
 	elseif Run.stage == "dusk" then
 		if now - stageAt >= DUSK then
@@ -345,6 +372,7 @@ function Run.init(fight)
 	end
 	Fight.onLeave = function(p)
 		respawn[p] = nil
+		extras("leave", p)
 		Loot.leave(p)
 		Sanh.leave(p)
 		if Run.stage == "day" then
@@ -407,6 +435,7 @@ function Run.init(fight)
 		Fog.init(api)
 		Mobs.init(api)
 		Loot.init(api)
+		extras("init", api)
 		Sanh.init(api)
 		stageAt = api.clock()
 	end

@@ -33,6 +33,8 @@ Loot.BAC_MULT = { 1, 1.3, 1.65 }
 -- tỉ lệ ra từng bậc đồ theo Bac của rương / trại
 Loot.TIER_ODDS = { { 75, 25, 0, 0 }, { 25, 55, 20, 0 }, { 0, 40, 45, 15 } }
 Loot.WEAPON_ODDS = { ChuyDai = 1, GuomDai = 2, RiuLon = 2, GiaoDai = 2 }
+-- kẻ canh mộ: gọi ra bằng chìa nên cho nhiều hơn đội trưởng
+Loot.TOMB_SOULS = { CanhMoBua = 170, CanhMoKiem = 170, CanhMoDen = 170 }
 Loot.PICK_RANGE = 80 -- đội trưởng chết: ai ở trong khoảng này thì được chọn thưởng
 
 -- thưởng hạ boss đêm 1, 2: Đốm Sáng + chọn 1 trong 3
@@ -42,10 +44,21 @@ Loot.NIGHT_CHARM = 4 -- bùa theo giá trị bậc này
 -- lái buôn ở trại nghỉ. mai: giá theo bậc SAU khi mài
 Loot.PRICE = { mai = { 0, 250, 450, 700 }, bua = 450, binh = 500 }
 
+-- Đá mài: đồ cả trận của riêng từng người, rèn 1 bậc ở Lò Rèn. FORGE: số viên theo bậc SAU khi rèn
+Loot.MAX_STONES = 5
+Loot.FORGE = { 0, 1, 2, 3 }
+Loot.STONE_ELITE = 0.35 -- đội trưởng đầu tiên trong ngày chắc chắn cho 1 viên, từ con thứ hai thì chừng này khả năng
+Loot.STONE_CHEST = { 0, 0.08, 0.12 } -- rương theo Bac có chừng này khả năng kèm 1 viên
+Loot.STONE_SOULS = 60 -- túi đủ đá rồi: mỗi viên thừa đổi ra chừng này Đốm Sáng
+-- Chìa khóa: tính theo cả đội
+Loot.MAX_KEYS = 2
+Loot.KEY_SOULS = 80 -- đội đủ chìa rồi: mỗi người nhận chừng này thay cho chìa
+Loot.GIFT_ODDS = { 0, 0, 55, 45 } -- vũ khí trong phần thưởng bậc 4 (hầm mộ ngày 2)
+
 -- hero: tên nhân vật, mỗi người cầm vũ khí khởi đầu riêng
 function Loot.new(hero: string?)
 	local h = Hero.get(hero)
-	return { hero = h and hero or nil, level = 1, souls = 0, kills = 0, weapons = { { id = h and h.weapon or "ChuyDai", tier = 1 } }, equip = 1, charms = {}, kinh = {}, prayed = 0 }
+	return { hero = h and hero or nil, level = 1, souls = 0, kills = 0, weapons = { { id = h and h.weapon or "ChuyDai", tier = 1 } }, equip = 1, charms = {}, kinh = {}, prayed = 0, stones = 0 }
 end
 
 local function bacOf(b: any): number
@@ -150,8 +163,16 @@ function Loot.nightReward(seed: any, night: number, userId: number)
 	return offer(Loot.rng(seed, "dem", night, userId), Loot.NIGHT_ODDS[math.clamp(night, 1, #Loot.NIGHT_ODDS)], Loot.NIGHT_CHARM)
 end
 
+-- 3 phần thưởng của hầm mộ, sự kiện. bac 1..3 như đội trưởng, 4 thì hơn hẳn. id phải khác nhau trong cùng một ngày
+function Loot.gift(seed: any, id: any, userId: number, bac: any)
+	if type(bac) == "number" and bac >= 4 then
+		return offer(Loot.rng(seed, "qua", id, userId), Loot.GIFT_ODDS, 4)
+	end
+	return Loot.reward(seed, "qua" .. tostring(id), userId, bac)
+end
+
 function Loot.mobSouls(kind: any, elite: any, bac: any): number
-	local base = elite and Loot.ELITE_SOULS or Loot.MOB_SOULS[kind] or Loot.MOB_OTHER
+	local base = Loot.TOMB_SOULS[kind] or elite and Loot.ELITE_SOULS or Loot.MOB_SOULS[kind] or Loot.MOB_OTHER
 	return math.floor(base * Loot.BAC_MULT[bacOf(bac)] + 0.5)
 end
 
@@ -273,6 +294,64 @@ function Loot.levelUp(s): boolean
 	return true
 end
 
+-- ===== đá mài, lò rèn =====
+-- rương này có kèm đá không: mỗi người một kết quả, bốc riêng để không đổi món trong rương
+function Loot.chestStone(seed: any, name: string, userId: number, bac: any): boolean
+	return Loot.rng(seed, "da", name, userId)() < Loot.STONE_CHEST[bacOf(bac)]
+end
+
+-- đội trưởng này có cho người này đá không. nth: con thứ mấy người này được tính trong ngày
+function Loot.eliteStone(seed: any, nth: number, userId: number): boolean
+	return nth <= 1 or Loot.rng(seed, "da doi truong", nth, userId)() < Loot.STONE_ELITE
+end
+
+-- thêm đá, trả về số viên vào túi và số viên thừa
+function Loot.addStones(s, n: number): (number, number)
+	local got = math.clamp(math.floor(n), 0, Loot.MAX_STONES - s.stones)
+	s.stones += got
+	return got, math.max(0, math.floor(n) - got)
+end
+
+-- rèn món ở ô này tốn mấy viên, hoặc nil + lý do ("doi" không còn món | "max" hết bậc | "cap" chưa đủ cấp)
+function Loot.forgeCost(s, slot: any): (number?, string?)
+	local w = s.weapons[slot]
+	if not w then
+		return nil, "doi"
+	elseif w.tier >= #Loot.TIER_DMG then
+		return nil, "max"
+	elseif w.tier + 1 > Level.maxTier(s.level) then
+		return nil, "cap"
+	end
+	return Loot.FORGE[w.tier + 1], nil
+end
+
+-- dấu của món đang nhìn thấy trên bảng rèn. Bấm rèn thì gửi kèm: túi vừa đổi (bỏ, đổi, vừa rèn xong) là không khớp nữa, không rèn nhầm món
+function Loot.mark(w): string
+	return ("%s/%d/%s"):format(w.id, w.tier, tostring(w.fx))
+end
+
+local function raise(w)
+	w.tier += 1
+	w.val = w.fx and Loot.FX[w.fx].val[w.tier] or w.val
+end
+
+-- rèn 1 bậc. Trả về true, hoặc false + lý do (như forgeCost, thêm "thieu" = thiếu đá)
+function Loot.forge(s, slot: any, seen: any): (boolean, string?)
+	local w = type(slot) == "number" and s.weapons[slot] or nil
+	if not w or Loot.mark(w) ~= seen then
+		return false, "doi"
+	end
+	local cost, why = Loot.forgeCost(s, slot)
+	if not cost then
+		return false, why
+	elseif s.stones < cost then
+		return false, "thieu"
+	end
+	s.stones -= cost
+	raise(w)
+	return true, nil
+end
+
 -- ===== lái buôn =====
 -- hàng của riêng từng người: 3 lá bùa khác nhau, 1 bình
 function Loot.shop(seed: any, userId: number)
@@ -327,9 +406,7 @@ function Loot.buy(s, shop, what: any, index: any): (boolean, string?)
 	end
 	s.souls -= price
 	if what == "mai" then
-		local w = s.weapons[s.equip]
-		w.tier += 1
-		w.val = w.fx and Loot.FX[w.fx].val[w.tier] or w.val
+		raise(s.weapons[s.equip])
 	elseif what == "binh" then
 		shop.flask = true
 		s.prayed += 1 -- tính chung với bình của nhà nguyện

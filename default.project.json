@@ -92,6 +92,16 @@
           "$path": {
             "optional": "art/AmThanh.rbxm"
           }
+        },
+        "DiaDiem": {
+          "$path": {
+            "optional": "art/DiaDiem.rbxm"
+          }
+        },
+        "SuKien": {
+          "$path": {
+            "optional": "art/SuKien.rbxm"
+          }
         }
       }
     },
