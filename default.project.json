@@ -53,6 +53,31 @@
             "optional": "art/NuHoangGuong.rbxm"
           }
         },
+        "CapChoXich": {
+          "$path": {
+            "optional": "art/CapChoXich.rbxm"
+          }
+        },
+        "MeDamLay": {
+          "$path": {
+            "optional": "art/MeDamLay.rbxm"
+          }
+        },
+        "HieuUngBoss": {
+          "$path": {
+            "optional": "art/HieuUngBoss.rbxm"
+          }
+        },
+        "NhanVat": {
+          "$path": {
+            "optional": "art/NhanVat.rbxm"
+          }
+        },
+        "HieuUngNhanVat": {
+          "$path": {
+            "optional": "art/HieuUngNhanVat.rbxm"
+          }
+        },
         "HieuUngMoi": {
           "$path": {
             "optional": "art/HieuUngMoi.rbxm"

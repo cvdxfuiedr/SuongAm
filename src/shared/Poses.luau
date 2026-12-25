@@ -195,6 +195,136 @@ P.NuHoangGuong = {
 }
 
 -- người chơi (khớp R15). Bộ phận không ghi thì giữ hoạt ảnh gốc của Roblox
+-- Cặp Chó Xích: mỗi con một thân này. Than x âm = chúi đầu, Dau x dương = ngẩng, Ham x ÂM = há mồm, Duoi x âm = vểnh. Chân x dương = đưa ra trước
+P.CapChoXich = {
+	Dung = {
+		{ u = 0, Than = { -4, 0, 0 }, Dau = { -6, 0, 0 }, Ham = { -6, 0, 0 }, Duoi = { 24, 0, 0 } },
+		{ u = 1, cao = -0.15, Than = { -6, 0, 0 }, Dau = { -10, 6, 0 }, Ham = { -14, 0, 0 }, Duoi = { 30, 10, 0 } },
+		{ u = 2, Than = { -4, 0, 0 }, Dau = { -6, 0, 0 }, Ham = { -6, 0, 0 }, Duoi = { 24, 0, 0 } },
+	},
+	-- rụt cổ, há mồm, rồi thọc đầu tới táp
+	Ngoam = {
+		{ u = 0, Dau = { -6, 0, 0 }, Ham = { -6, 0, 0 } },
+		{ u = 0.5, cao = -0.5, Than = { 8, -14, 0 }, Dau = { 22, -18, 10 }, Ham = { -40, 0, 0 }, Duoi = { -10, 0, 0 }, ChanST = { 16, 0, 0 }, ChanSP = { 16, 0, 0 } },
+		{ u = 0.88, cao = -0.6, Than = { 11, -18, 0 }, Dau = { 28, -22, 12 }, Ham = { -48, 0, 0 }, Duoi = { -16, 0, 0 }, ChanST = { 20, 0, 0 }, ChanSP = { 20, 0, 0 } },
+		{ u = 1, Than = { -12, 10, 0 }, Dau = { -8, 10, -8 }, Ham = { -4, 0, 0 }, Duoi = { 10, 0, 0 }, ChanTT = { 26, 0, 0 }, ChanTP = { 18, 0, 0 } },
+		{ u = 1.4, Than = { -10, 16, 0 }, Dau = { -4, 20, -16 }, Ham = { -2, 0, 0 }, Duoi = { 10, 0, 0 }, ChanTT = { 22, 0, 0 } },
+		{ u = 2, Than = { -4, 0, 0 }, Dau = { -6, 0, 0 }, Ham = { -6, 0, 0 }, Duoi = { 24, 0, 0 } },
+	},
+	-- hất đầu sang bên kia rồi táp ngược lại
+	NgoamNua = {
+		{ u = 0, Than = { -10, 16, 0 }, Dau = { -4, 20, -16 }, Ham = { -4, 0, 0 } },
+		{ u = 0.6, cao = -0.4, Than = { 6, 26, 0 }, Dau = { 16, 34, -14 }, Ham = { -40, 0, 0 }, Duoi = { -10, -20, 0 }, ChanST = { 12, 0, 0 } },
+		{ u = 0.88, cao = -0.4, Than = { 8, 30, 0 }, Dau = { 20, 38, -16 }, Ham = { -48, 0, 0 }, Duoi = { -14, -24, 0 }, ChanST = { 16, 0, 0 } },
+		{ u = 1, Than = { -12, -10, 0 }, Dau = { -8, -14, 10 }, Ham = { -4, 0, 0 }, ChanTP = { 26, 0, 0 } },
+		{ u = 1.4, Than = { -10, -20, 0 }, Dau = { -4, -28, 16 }, Ham = { -2, 0, 0 }, ChanTP = { 20, 0, 0 } },
+		{ u = 2, Than = { -4, 0, 0 }, Dau = { -6, 0, 0 }, Ham = { -6, 0, 0 }, Duoi = { 24, 0, 0 } },
+	},
+	-- rạp ngực xuống đất, mông nhổng lên, rồi phóng cả người
+	Vo = {
+		{ u = 0, Dau = { -6, 0, 0 }, Ham = { -6, 0, 0 } },
+		{ u = 0.55, cao = -0.9, Than = { -14, 0, 0 }, Dau = { 26, 0, 0 }, Ham = { -14, 0, 0 }, Duoi = { -30, 0, 0 }, ChanTT = { 52, 0, 0 }, ChanTP = { 52, 0, 0 }, ChanST = { 24, 0, 0 }, ChanSP = { 24, 0, 0 } },
+		{ u = 0.92, cao = -1.1, Than = { -17, 0, 0 }, Dau = { 32, 0, 0 }, Ham = { -24, 0, 0 }, Duoi = { -40, 0, 0 }, ChanTT = { 58, 0, 0 }, ChanTP = { 58, 0, 0 }, ChanST = { 34, 0, 0 }, ChanSP = { 34, 0, 0 } },
+		{ u = 1, cao = 1.2, Than = { 10, 0, 0 }, Dau = { 4, 0, 0 }, Ham = { -46, 0, 0 }, Duoi = { 0, 0, 0 }, ChanTT = { 78, 0, 0 }, ChanTP = { 70, 0, 0 }, ChanST = { -60, 0, 0 }, ChanSP = { -52, 0, 0 } },
+		{ u = 1.3, cao = 0.8, Than = { -6, 0, 0 }, Dau = { 0, 0, 0 }, Ham = { -40, 0, 0 }, Duoi = { 6, 0, 0 }, ChanTT = { 50, 0, 0 }, ChanTP = { 44, 0, 0 }, ChanST = { -30, 0, 0 }, ChanSP = { -24, 0, 0 } },
+		{ u = 1.6, cao = -0.6, Than = { -14, 0, 0 }, Dau = { 6, 0, 0 }, Ham = { -10, 0, 0 }, ChanTT = { 30, 0, 0 }, ChanTP = { 30, 0, 0 }, ChanST = { 24, 0, 0 }, ChanSP = { 24, 0, 0 } },
+		{ u = 2, Than = { -4, 0, 0 }, Dau = { -6, 0, 0 }, Ham = { -6, 0, 0 }, Duoi = { 24, 0, 0 } },
+	},
+	-- hai con cùng ghì chân kéo lùi, rồi hất cổ một cái
+	GiatXich = {
+		{ u = 0, Dau = { -6, 0, 0 } },
+		{ u = 0.5, cao = -0.6, Than = { 9, 0, 6 }, Dau = { -20, 0, 14 }, Ham = { -4, 0, 0 }, Duoi = { -20, 0, 0 }, ChanTT = { 40, 0, 0 }, ChanTP = { 40, 0, 0 }, ChanST = { 26, 0, 0 }, ChanSP = { 26, 0, 0 } },
+		{ u = 0.9, cao = -0.8, Than = { 13, 0, 8 }, Dau = { -28, 0, 18 }, Ham = { -4, 0, 0 }, Duoi = { -30, 0, 0 }, ChanTT = { 48, 0, 0 }, ChanTP = { 48, 0, 0 }, ChanST = { 34, 0, 0 }, ChanSP = { 34, 0, 0 } },
+		{ u = 1, cao = 0.3, Than = { 16, 0, -8 }, Dau = { 40, 0, -16 }, Ham = { -36, 0, 0 }, Duoi = { 10, 0, 0 }, ChanTT = { 20, 0, 0 }, ChanTP = { 20, 0, 0 } },
+		{ u = 1.4, Than = { 8, 0, -4 }, Dau = { 26, 0, -8 }, Ham = { -24, 0, 0 }, ChanTT = { 10, 0, 0 } },
+		{ u = 2, Than = { -4, 0, 0 }, Dau = { -6, 0, 0 }, Ham = { -6, 0, 0 }, Duoi = { 24, 0, 0 } },
+	},
+	-- con còn lại quật đầu xích quanh người
+	QuayXich = {
+		{ u = 0, Dau = { -6, 0, 0 } },
+		{ u = 0.45, cao = -0.4, Than = { 4, -30, 0 }, Dau = { 14, -40, -20 }, Ham = { -10, 0, 0 }, Duoi = { -20, 30, 0 } },
+		{ u = 0.88, cao = -0.5, Than = { 6, 34, 0 }, Dau = { 18, 44, 22 }, Ham = { -24, 0, 0 }, Duoi = { -20, -30, 0 } },
+		{ u = 1, cao = 0.2, Than = { -4, -34, 0 }, Dau = { 6, -46, -20 }, Ham = { -40, 0, 0 }, Duoi = { 0, 30, 0 } },
+		{ u = 1.4, Than = { -6, -10, 0 }, Dau = { -10, -20, 0 }, Ham = { -26, 0, 0 } },
+		{ u = 2, Than = { -4, 0, 0 }, Dau = { -6, 0, 0 }, Ham = { -6, 0, 0 }, Duoi = { 24, 0, 0 } },
+	},
+	Choang = { { u = 0, cao = -1.7, Than = { -8, 0, 8 }, Dau = { -38, 0, 12 }, Ham = { -20, 0, 0 }, Duoi = { 44, 0, 0 }, ChanTT = { 66, 0, 0 }, ChanTP = { 56, 0, 0 }, ChanST = { 50, 0, 0 }, ChanSP = { 60, 0, 0 } } },
+	Gam = { { u = 0, cao = 0.2, Than = { 12, 0, 0 }, Dau = { 34, 0, 0 }, Ham = { -44, 0, 0 }, Duoi = { -30, 0, 0 }, ChanTT = { 16, 0, 0 }, ChanTP = { 22, 0, 0 }, ChanST = { -8, 0, 0 }, ChanSP = { -4, 0, 0 } } },
+	Nga = { { u = 0, cao = -2.1, Than = { 0, 0, 82 }, Dau = { -16, 20, 0 }, Ham = { -24, 0, 0 }, Duoi = { 30, 0, 0 }, ChanTT = { 60, 0, 78 }, ChanTP = { 40, 0, 78 }, ChanST = { -44, 0, 78 }, ChanSP = { -24, 0, 78 } } },
+}
+
+-- Mẹ Đầm Lầy. Nửa dưới lẫn vào ụ bùn (Goc). Tay buông thẳng xuống, Cang là từ khuỷu trở đi
+local ME = { Than = { -10, 0, 0 }, Dau = { 8, 0, 0 }, TayPhai = { 34, 0, 20 }, CangPhai = { 34, 0, -8 }, TayTrai = { 28, 0, -24 }, CangTrai = { 42, 0, 8 } }
+local function me(u: number, k)
+	local out = table.clone(ME)
+	for name, v in k do out[name] = v end
+	out.u = u
+	return out
+end
+P.MeDamLay = {
+	Dung = {
+		me(0, {}),
+		me(1, { cao = 0.3, Than = { -14, 4, 0 }, Dau = { 12, -6, 6 }, TayPhai = { 40, 0, 24 }, TayTrai = { 24, 0, -20 } }),
+		me(2, {}),
+	},
+	-- tay phải vung hẳn ra sau rồi quạt ngang trước mặt
+	QuatTay = {
+		me(0, {}),
+		me(0.45, { Than = { 2, -46, -4 }, Dau = { 4, 36, 0 }, TayPhai = { 64, 0, 78 }, CangPhai = { 20, 0, 0 }, TayTrai = { 60, 0, 4 }, CangTrai = { 60, 0, 0 } }),
+		me(0.87, { Than = { 4, -62, -6 }, Dau = { 6, 50, 0 }, TayPhai = { 70, 0, 92 }, CangPhai = { 12, 0, 0 }, TayTrai = { 70, 0, 8 }, CangTrai = { 70, 0, 0 } }),
+		me(1, { Than = { -20, 0, 0 }, TayPhai = { 76, 0, 22 }, CangPhai = { 6, 0, 0 }, TayTrai = { 20, 0, -40 } }),
+		me(1.3, { Than = { -18, 56, 6 }, Dau = { 10, -36, 0 }, TayPhai = { 72, 0, -6 }, CangPhai = { 20, 0, 0 }, TayTrai = { 0, 0, -56 } }),
+		me(2, {}),
+	},
+	VaNguoc = {
+		me(0, { Than = { -18, 50, 6 }, TayPhai = { 72, 0, -6 } }),
+		me(0.6, { Than = { 2, 58, 4 }, Dau = { 6, -46, 0 }, TayTrai = { 68, 0, -84 }, CangTrai = { 16, 0, 0 }, TayPhai = { 60, 0, -4 }, CangPhai = { 60, 0, 0 } }),
+		me(0.88, { Than = { 4, 66, 6 }, Dau = { 6, -52, 0 }, TayTrai = { 72, 0, -94 }, CangTrai = { 10, 0, 0 }, TayPhai = { 66, 0, -6 }, CangPhai = { 66, 0, 0 } }),
+		me(1, { Than = { -20, 0, 0 }, TayTrai = { 76, 0, -22 }, CangTrai = { 6, 0, 0 }, TayPhai = { 20, 0, 40 } }),
+		me(1.3, { Than = { -18, -56, -6 }, Dau = { 10, 36, 0 }, TayTrai = { 72, 0, 6 }, CangTrai = { 20, 0, 0 }, TayPhai = { 0, 0, 56 } }),
+		me(2, {}),
+	},
+	-- nhổm cao, hai tay chắp trên đầu, nện xuống
+	DapBun = {
+		me(0, {}),
+		me(0.5, { cao = 0.6, Than = { 14, 0, 0 }, Dau = { 14, 0, 0 }, TayPhai = { 152, 0, -4 }, CangPhai = { 26, 0, 0 }, TayTrai = { 152, 0, 4 }, CangTrai = { 26, 0, 0 } }),
+		me(0.88, { cao = 1.1, Than = { 20, 0, 0 }, Dau = { 18, 0, 0 }, TayPhai = { 170, 0, -6 }, CangPhai = { 14, 0, 0 }, TayTrai = { 170, 0, 6 }, CangTrai = { 14, 0, 0 } }),
+		me(1, { cao = -0.8, Than = { -40, 0, 0 }, Dau = { 26, 0, 0 }, TayPhai = { 78, 0, 6 }, CangPhai = { 4, 0, 0 }, TayTrai = { 78, 0, -6 }, CangTrai = { 4, 0, 0 } }),
+		me(1.4, { cao = -0.8, Than = { -38, 0, 0 }, Dau = { 24, 0, 0 }, TayPhai = { 74, 0, 10 }, CangPhai = { 6, 0, 0 }, TayTrai = { 74, 0, -10 }, CangTrai = { 6, 0, 0 } }),
+		me(2, {}),
+	},
+	-- hai tay dang rộng sát đất, gom bùn, rồi hất tung ra bốn phía
+	SongBun = {
+		me(0, {}),
+		me(0.55, { cao = -1.2, Than = { -24, 0, 0 }, Dau = { 26, 0, 0 }, TayPhai = { 30, 0, 74 }, CangPhai = { 10, 0, -40 }, TayTrai = { 30, 0, -74 }, CangTrai = { 10, 0, 40 } }),
+		me(0.88, { cao = -1.7, Than = { -30, 0, 0 }, Dau = { 30, 0, 0 }, TayPhai = { 44, 0, 60 }, CangPhai = { 10, 0, -50 }, TayTrai = { 44, 0, -60 }, CangTrai = { 10, 0, 50 } }),
+		me(1, { cao = 1, Than = { 12, 0, 0 }, Dau = { 20, 0, 0 }, TayPhai = { 60, 0, 104 }, CangPhai = { 0, 0, 10 }, TayTrai = { 60, 0, -104 }, CangTrai = { 0, 0, -10 } }),
+		me(1.4, { cao = 0.6, Than = { 8, 0, 0 }, Dau = { 16, 0, 0 }, TayPhai = { 50, 0, 90 }, CangPhai = { 0, 0, 14 }, TayTrai = { 50, 0, -90 }, CangTrai = { 0, 0, -14 } }),
+		me(2, {}),
+	},
+	-- ngửa cổ hít sâu, hai tay ôm bụng, rồi chúi ra phun
+	PhunDoc = {
+		me(0, {}),
+		me(0.55, { cao = 0.5, Than = { 18, 0, 0 }, Dau = { 40, 0, 0 }, TayPhai = { 40, 0, -20 }, CangPhai = { 80, 0, 0 }, TayTrai = { 40, 0, 20 }, CangTrai = { 80, 0, 0 } }),
+		me(0.9, { cao = 0.8, Than = { 24, 0, 0 }, Dau = { 48, 0, 0 }, TayPhai = { 44, 0, -24 }, CangPhai = { 90, 0, 0 }, TayTrai = { 44, 0, 24 }, CangTrai = { 90, 0, 0 } }),
+		me(1, { Than = { -34, 0, 0 }, Dau = { 14, 0, 0 }, TayPhai = { -10, 0, 50 }, CangPhai = { 20, 0, 0 }, TayTrai = { -10, 0, -50 }, CangTrai = { 20, 0, 0 } }),
+		me(1.4, { Than = { -30, 0, 0 }, Dau = { 12, 0, 0 }, TayPhai = { -6, 0, 46 }, CangPhai = { 20, 0, 0 }, TayTrai = { -6, 0, -46 }, CangTrai = { 20, 0, 0 } }),
+		me(2, {}),
+	},
+	-- hai tay từ từ nâng nước lên, rồi úp xuống
+	DangNuoc = {
+		me(0, {}),
+		me(0.4, { Than = { -16, 0, 0 }, Dau = { 0, 0, 0 }, TayPhai = { 40, 0, 40 }, CangPhai = { 20, 0, 0 }, TayTrai = { 40, 0, -40 }, CangTrai = { 20, 0, 0 } }),
+		me(0.9, { cao = 1, Than = { 12, 0, 0 }, Dau = { 26, 0, 0 }, TayPhai = { 138, 0, 54 }, CangPhai = { 24, 0, 0 }, TayTrai = { 138, 0, -54 }, CangTrai = { 24, 0, 0 } }),
+		me(1, { cao = -0.4, Than = { -18, 0, 0 }, Dau = { 0, 0, 0 }, TayPhai = { 60, 0, 44 }, CangPhai = { 0, 0, 0 }, TayTrai = { 60, 0, -44 }, CangTrai = { 0, 0, 0 } }),
+		me(1.4, { Than = { -16, 0, 0 }, TayPhai = { 54, 0, 40 }, CangPhai = { 6, 0, 0 }, TayTrai = { 54, 0, -40 }, CangTrai = { 6, 0, 0 } }),
+		me(2, {}),
+	},
+	Choang = { { u = 0, cao = -1.6, Than = { -44, 0, 10 }, Dau = { -24, 0, 16 }, TayPhai = { 50, 0, 14 }, CangPhai = { 4, 0, 0 }, TayTrai = { 46, 0, -8 }, CangTrai = { 8, 0, 0 } } },
+	Gam = { { u = 0, cao = 1, Than = { 14, 0, 0 }, Dau = { 34, 0, 0 }, TayPhai = { 70, 0, 92 }, CangPhai = { 40, 0, 0 }, TayTrai = { 70, 0, -92 }, CangTrai = { 40, 0, 0 } } },
+	Nga = { { u = 0, cao = -5.5, Than = { -66, 0, 12 }, Dau = { -14, 0, 20 }, TayPhai = { 120, 0, 40 }, CangPhai = { 20, 0, 0 }, TayTrai = { 130, 0, -30 }, CangTrai = { 10, 0, 0 } } },
+}
+
 P.NGUOI = {
 	light1 = {
 		{ u = 0, RightWrist = { -30, 0, 0 }, RightShoulder = { 60, 0, 40 }, Waist = { 0, -20, 0 } },
@@ -232,6 +362,59 @@ P.NGUOI = {
 		{ u = 0.4, LeftShoulder = { 100, 0, 30 }, LeftElbow = { 100, 0, 0 }, Neck = { 20, 0, 0 } },
 		{ u = 1, LeftShoulder = { 112, 0, 30 }, LeftElbow = { 112, 0, 0 }, Neck = { 28, 0, 0 } },
 		{ u = 2, LeftShoulder = { 10, 0, 0 } },
+	},
+	-- nhân vật: shot giương cung (cung ở tay trái), skill_<tên>, ult_<tên>
+	shot = {
+		{ u = 0, LeftShoulder = { 60, 0, 10 }, RightShoulder = { 70, 0, -20 }, RightElbow = { 60, 0, 0 }, Waist = { 0, -30, 0 } },
+		{ u = 0.7, LeftShoulder = { 90, 0, -34 }, LeftElbow = { 0, 0, 0 }, RightShoulder = { 84, 0, 44 }, RightElbow = { 118, 0, 0 }, Waist = { 0, -46, 0 }, Neck = { 0, 40, 0 } },
+		{ u = 1, LeftShoulder = { 90, 0, -36 }, LeftElbow = { 0, 0, 0 }, RightShoulder = { 80, 0, 58 }, RightElbow = { 96, 0, 0 }, Waist = { 0, -48, 0 }, Neck = { 0, 42, 0 } },
+		{ u = 2, LeftShoulder = { 58, 0, -10 }, RightShoulder = { 40, 0, 20 }, RightElbow = { 30, 0, 0 }, Waist = { 0, -20, 0 } },
+	},
+	skill_TienPhong = { -- ôm nhấc lên rồi quật xuống
+		{ u = 0, LeftShoulder = { 50, 0, -30 }, RightShoulder = { 50, 0, 30 }, Waist = { -20, 0, 0 } },
+		{ u = 0.55, LeftShoulder = { 176, 0, 18 }, RightShoulder = { 176, 0, -18 }, Waist = { 26, 0, 0 }, Neck = { 18, 0, 0 } },
+		{ u = 1, LeftShoulder = { 46, 0, 12 }, RightShoulder = { 46, 0, -12 }, Waist = { -56, 0, 0 }, LeftHip = { 34, 0, 0 }, LeftKnee = { -46, 0, 0 } },
+		{ u = 2, LeftShoulder = { 16, 0, 0 }, RightShoulder = { 16, 0, 0 }, Waist = { -14, 0, 0 } },
+	},
+	ult_TienPhong = { -- giơ hai tay, đấm xuống đất
+		{ u = 0, LeftShoulder = { 60, 0, -20 }, RightShoulder = { 60, 0, 20 } },
+		{ u = 0.6, LeftShoulder = { 170, 0, -24 }, RightShoulder = { 170, 0, 24 }, Waist = { 20, 0, 0 } },
+		{ u = 1, LeftShoulder = { 30, 0, 26 }, RightShoulder = { 30, 0, -26 }, Waist = { -48, 0, 0 }, LeftHip = { 40, 0, 0 }, LeftKnee = { -60, 0, 0 } },
+		{ u = 2, LeftShoulder = { 20, 0, 40 }, RightShoulder = { 20, 0, -40 }, Waist = { 0, 0, 0 } },
+	},
+	skill_ThoSan = { -- cúi xuống căng dây
+		{ u = 0, LeftShoulder = { 40, 0, -20 }, RightShoulder = { 40, 0, 20 }, Waist = { -20, 0, 0 } },
+		{ u = 1, LeftShoulder = { 56, 0, -44 }, RightShoulder = { 56, 0, 44 }, Waist = { -52, 0, 0 }, LeftHip = { 50, 0, 0 }, LeftKnee = { -70, 0, 0 } },
+		{ u = 2, LeftShoulder = { 20, 0, 0 }, RightShoulder = { 20, 0, 0 }, Waist = { -6, 0, 0 } },
+	},
+	ult_ThoSan = { -- giương cung lên trời
+		{ u = 0, LeftShoulder = { 90, 0, 0 }, RightShoulder = { 80, 0, 20 }, RightElbow = { 60, 0, 0 } },
+		{ u = 0.7, LeftShoulder = { 158, 0, -14 }, RightShoulder = { 128, 0, 34 }, RightElbow = { 112, 0, 0 }, Waist = { 22, -18, 0 }, Neck = { 28, 0, 0 } },
+		{ u = 1, LeftShoulder = { 160, 0, -14 }, RightShoulder = { 118, 0, 52 }, RightElbow = { 90, 0, 0 }, Waist = { 24, -18, 0 }, Neck = { 28, 0, 0 } },
+		{ u = 2, LeftShoulder = { 40, 0, 0 }, RightShoulder = { 30, 0, 0 } },
+	},
+	skill_ThoKhacAn = { -- ấn lòng bàn tay xuống
+		{ u = 0, LeftShoulder = { 80, 0, 10 }, LeftElbow = { 70, 0, 0 } },
+		{ u = 0.5, LeftShoulder = { 140, 0, -14 }, LeftElbow = { 40, 0, 0 }, Waist = { 10, 14, 0 } },
+		{ u = 1, LeftShoulder = { 66, 0, 10 }, LeftElbow = { 0, 0, 0 }, Waist = { -28, -10, 0 } },
+		{ u = 2, LeftShoulder = { 20, 0, 0 }, Waist = { 0, 0, 0 } },
+	},
+	ult_ThoKhacAn = { -- khép hai tay rồi bung ra
+		{ u = 0, LeftShoulder = { 80, 0, 30 }, RightShoulder = { 80, 0, -30 } },
+		{ u = 0.7, LeftShoulder = { 96, 0, 44 }, RightShoulder = { 96, 0, -44 }, LeftElbow = { 60, 0, 0 }, RightElbow = { 60, 0, 0 }, Waist = { -18, 0, 0 } },
+		{ u = 1, LeftShoulder = { 100, 0, -76 }, RightShoulder = { 100, 0, 76 }, Waist = { 20, 0, 0 }, Neck = { 14, 0, 0 } },
+		{ u = 2, LeftShoulder = { 30, 0, -20 }, RightShoulder = { 30, 0, 20 } },
+	},
+	skill_KichSi = { -- vuốt tay qua mặt
+		{ u = 0, LeftShoulder = { 110, 0, 30 }, LeftElbow = { 100, 0, 0 } },
+		{ u = 1, LeftShoulder = { 130, 0, 34 }, LeftElbow = { 116, 0, 0 }, Neck = { -14, 16, 0 } },
+		{ u = 2, LeftShoulder = { 40, 0, -50 }, Neck = { 0, 0, 0 } },
+	},
+	ult_KichSi = { -- cúi chào rồi dang tay
+		{ u = 0, RightShoulder = { 40, 0, 40 }, LeftShoulder = { 30, 0, 20 }, LeftElbow = { 80, 0, 0 } },
+		{ u = 0.6, RightShoulder = { 20, 0, 84 }, LeftShoulder = { 46, 0, 34 }, LeftElbow = { 100, 0, 0 }, Waist = { -46, 0, 0 }, Neck = { -20, 0, 0 } },
+		{ u = 1, RightShoulder = { 96, 0, 88 }, LeftShoulder = { 96, 0, -88 }, Waist = { 18, 0, 0 }, Neck = { 16, 0, 0 } },
+		{ u = 2, RightShoulder = { 40, 0, 30 }, LeftShoulder = { 30, 0, -30 } },
 	},
 	guard = { { u = 0, RightWrist = { -50, 0, 60 }, RightShoulder = { 82, 0, -30 }, RightElbow = { 60, 0, 0 }, LeftShoulder = { 82, 0, 30 }, LeftElbow = { 50, 0, 0 }, Waist = { -8, 0, 0 } } },
 	stun = { { u = 0, RightShoulder = { -20, 0, 30 }, LeftShoulder = { -20, 0, -30 }, Waist = { 18, 0, 0 }, Neck = { -20, 0, 0 } } },

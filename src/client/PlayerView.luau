@@ -34,7 +34,8 @@ end
 
 -- act = { kind, step, startAt, hitAt, freeAt }
 function V.play(p: Player, act)
-	rec(p).act = act
+	local r = rec(p)
+	r.act, r.hero = act, p:GetAttribute("NhanVat")
 end
 
 function V.hold(p: Player, name: string?)
@@ -57,7 +58,8 @@ local function wanted(r, now: number)
 			local u = math.clamp((now - a.startAt) / 0.5, 0, 1)
 			return { Root = { -360 * u, 0, 0 }, Waist = { -40, 0, 0 }, Neck = { -20, 0, 0 }, RightShoulder = { 70, 0, 0 }, LeftShoulder = { 70, 0, 0 } }, true
 		end
-		local track = Poses.NGUOI[a.kind == "light" and "light" .. a.step or a.kind]
+		local own = a.kind == "skill" or a.kind == "ult"
+		local track = Poses.NGUOI[a.kind == "light" and "light" .. a.step or own and a.kind .. "_" .. (r.hero or "") or a.kind]
 		if track then
 			local u = now < a.hitAt and (now - a.startAt) / (a.hitAt - a.startAt) or 1 + (now - a.hitAt) / (a.freeAt - a.hitAt)
 			return Poses.eval(track, math.clamp(u, 0, 2))

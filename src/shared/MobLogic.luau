@@ -198,6 +198,7 @@ local function turn(m, yaw: number, dt: number)
 end
 
 local function go(m, dx: number, dz: number, speed: number)
+	speed *= m.slowK or 1
 	m.vx, m.vz = dx * speed, dz * speed
 end
 
@@ -310,6 +311,9 @@ local function chooseTarget(m, players, now: number)
 			if d <= M.LOSE and home <= M.LEASH + 12 then
 				if p.player == m.target then
 					d *= 0.75
+				end
+				if p.decoy then
+					d *= 0.15 -- bóng của Kịch Sĩ: gần như luôn bị dụ
 				end
 				if p.player == m.grudge and now - m.lastHitAt < 4 then
 					d *= 0.6
@@ -676,6 +680,7 @@ function L.step(w, players, now: number, dt: number, env)
 	end
 	for _, m in list do
 		m.vx, m.vz = 0, 0
+		m.slowK = now < (m.slowTill or 0) and 0.4 or 1 -- dính dây bẫy, ấn Trói
 		if m.state ~= "stagger" and now - m.lastHitAt > M.POISE_DELAY then
 			m.poise = math.min(m.k.poise, m.poise + M.POISE_REGEN * dt)
 		end

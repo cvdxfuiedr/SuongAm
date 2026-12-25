@@ -2,6 +2,7 @@
 -- món = { id, tier, fx?, val? } | bùa, hiệu ứng mảnh kính = { fx, val } | s (state) = xem Loot.new
 local C = script and require(script.Parent.CombatConfig) or require("./CombatConfig")
 local Level = script and require(script.Parent.LevelLogic) or require("./LevelLogic")
+local Hero = script and require(script.Parent.NhanVat) or require("./NhanVat")
 local Loot = {}
 
 Loot.ORDER = { "ChuyDai", "GuomDai", "RiuLon", "GiaoDai" }
@@ -41,8 +42,10 @@ Loot.NIGHT_CHARM = 4 -- bùa theo giá trị bậc này
 -- lái buôn ở trại nghỉ. mai: giá theo bậc SAU khi mài
 Loot.PRICE = { mai = { 0, 250, 450, 700 }, bua = 450, binh = 500 }
 
-function Loot.new()
-	return { level = 1, souls = 0, kills = 0, weapons = { { id = "ChuyDai", tier = 1 } }, equip = 1, charms = {}, kinh = {}, prayed = 0 }
+-- hero: tên nhân vật, mỗi người cầm vũ khí khởi đầu riêng
+function Loot.new(hero: string?)
+	local h = Hero.get(hero)
+	return { hero = h and hero or nil, level = 1, souls = 0, kills = 0, weapons = { { id = h and h.weapon or "ChuyDai", tier = 1 } }, equip = 1, charms = {}, kinh = {}, prayed = 0 }
 end
 
 local function bacOf(b: any): number
@@ -178,15 +181,18 @@ end
 
 function Loot.mods(s)
 	local t, w = Loot.totals(s), s.weapons[s.equip]
+	local h = Hero.get(s.hero)
+	local own = h and h.mods or {}
 	return {
-		hpMax = math.floor(C.HP * Level.hpMult(s.level) * (1 + t.mau) + 0.5),
+		hero = s.hero,
+		hpMax = math.floor(C.HP * Level.hpMult(s.level) * (1 + t.mau) * (own.hpMax or 1) + 0.5),
 		dmg = Loot.TIER_DMG[Loot.tierNow(w, s.level)] * Level.dmgMult(s.level) * (1 + t.satthuong),
 		poise = 1 + t.phathe,
 		stamina = 1 + t.theluc,
-		dodge = 1 - t.nere,
+		dodge = (1 - t.nere) * (own.dodge or 1),
 		cut = t.giap,
 		heal = t.hutmau,
-		speed = 1 + t.chanhanh,
+		speed = (1 + t.chanhanh) * (own.speed or 1),
 		souls = 1 + t.domsang,
 		flasks = math.min(Loot.MAX_FLASKS, C.FLASKS + s.prayed),
 		weapon = w.id,

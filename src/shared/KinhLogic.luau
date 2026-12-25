@@ -1,6 +1,7 @@
 -- Mảnh Kính Màu và Xu Cổ: thưởng mang về giữa các trận. Hàm thuần, server và client dùng chung. Lưu trữ ở server/Kho.luau.
 -- mảnh = { i = số thứ tự trong kho, f = { { hiệu ứng, số nấc }, ... } } | d (dữ liệu 1 người) = xem K.new
 local Loot = script and require(script.Parent.LootLogic) or require("./LootLogic")
+local Hero = script and require(script.Parent.NhanVat) or require("./NhanVat")
 local K = {}
 
 K.VERSION = 1
@@ -24,7 +25,7 @@ K.COLOR = { satthuong = "do", phathe = "do", mau = "lam", giap = "lam", theluc =
 
 function K.new()
 	return {
-		v = K.VERSION, xu = 0, so = 1, -- so: số thứ tự cấp cho mảnh kế tiếp
+		v = K.VERSION, xu = 0, nv = Hero.DEFAULT, so = 1, -- nv: nhân vật đang chọn | so: số thứ tự cấp cho mảnh kế tiếp
 		kinh = {}, deo = {}, -- deo: số thứ tự các mảnh đang đeo
 		kl = { tran = 0, xa = 0, trum = 0 }, -- kỷ lục: số trận, qua nhiều nhất mấy đêm, số lần hạ trùm cuối
 	}
@@ -60,6 +61,7 @@ function K.clean(raw: any): any
 	end
 	local d, seen = K.new(), {}
 	d.xu = whole(raw.xu, 1e9)
+	d.nv = Hero.get(raw.nv) and raw.nv or Hero.DEFAULT
 	for _, m in type(raw.kinh) == "table" and raw.kinh or {} do
 		local f = type(m) == "table" and cleanFx(m.f)
 		local i = type(m) == "table" and whole(m.i, 1e9) or 0
@@ -93,7 +95,7 @@ local function pack(d, ma: string?, now: number)
 		end
 		table.insert(kinh, { i = m.i, f = f })
 	end
-	return { v = K.VERSION, xu = d.xu, so = d.so, kinh = kinh, deo = table.clone(d.deo), kl = table.clone(d.kl), khoa = ma and { ma = ma, luc = now } or nil }
+	return { v = K.VERSION, xu = d.xu, nv = d.nv, so = d.so, kinh = kinh, deo = table.clone(d.deo), kl = table.clone(d.kl), khoa = ma and { ma = ma, luc = now } or nil }
 end
 
 -- mở: trả về bảng ghi, dữ liệu, hoặc lý do "hong" (đừng đụng vào) | "ban" (server khác chưa nhả)

@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local K = require(Shared.LootLogic)
+local Hero = require(Shared.NhanVat)
 
 local Loot = { onWeapon = nil, onBell = nil } -- gán từ ngoài: onWeapon(player, weaponId), onBell(player) = vừa dùng trụ chuông
 
@@ -39,7 +40,7 @@ local function snapshot(st)
 		table.insert(prayed, name)
 	end
 	return {
-		match = match, day = day, level = s.level, souls = s.souls, kills = s.kills, weapons = s.weapons, equip = s.equip,
+		match = match, day = day, level = s.level, souls = s.souls, kills = s.kills, weapons = s.weapons, equip = s.equip, hero = s.hero,
 		charms = s.charms, kinh = s.kinh, prayed = s.prayed, shop = st.shop, opened = opened, chapels = prayed, pending = st.pending,
 	}
 end
@@ -507,7 +508,7 @@ end
 -- trận mới: về tay trắng, chỉ còn mảnh kính đang đeo
 local function fresh(st)
 	local worn = st.s and st.s.kinh or {}
-	st.s, st.pending = K.new(), {}
+	st.s, st.pending = K.new(st.s and st.s.hero or Hero.DEFAULT), {}
 	st.s.kinh = worn
 	st.weapon, st.mods = nil, K.mods(st.s)
 	newDay(st)
@@ -644,6 +645,17 @@ function Loot.setKinh(p: Player, list)
 	local st = states[p]
 	if st then
 		st.s.kinh = list
+		apply(p, st, true)
+	end
+end
+
+-- đổi nhân vật (chỉ ở sảnh, lúc chưa có đồ): cầm lại vũ khí khởi đầu của người đó
+function Loot.setHero(p: Player, id: string)
+	local st = states[p]
+	if st and st.s.hero ~= id and Hero.get(id) then
+		local worn = st.s.kinh
+		st.s = K.new(id)
+		st.s.kinh = worn
 		apply(p, st, true)
 	end
 end

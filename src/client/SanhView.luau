@@ -5,6 +5,8 @@ local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local K = require(Shared.KinhLogic)
+local Hero = require(Shared.NhanVat)
+local Night = require(Shared.NightConfig)
 local BagUi = require(script.Parent.BagUi)
 local RunView = require(script.Parent.RunView)
 
@@ -145,6 +147,49 @@ local function forgeSign(isDemo: boolean?): string
 	return table.concat(t, "|")
 end
 
+-- ===== chọn nhân vật: trái là 4 tên, phải là người đang xem =====
+local HCOLOR = { TienPhong = { 214, 176, 96 }, ThoSan = { 126, 190, 140 }, ThoKhacAn = { 176, 140, 240 }, KichSi = { 236, 104, 98 } }
+local viewing = nil
+local function drawHero(panel, w: number, h: number, isDemo: boolean?)
+	local lab, btn, box = BagUi.lab, BagUi.btn, BagUi.box
+	local cur = kho.nv or Hero.DEFAULT
+	local id = isDemo and (viewing or "ThoSan") or viewing or cur
+	local top, lw = 54, 190
+	local bh = math.floor((h - top - 8 - 18) / 4)
+	for i, name in Hero.ORDER do
+		local y = top + (i - 1) * (bh + 6)
+		local b = btn(panel, "Xem" .. name, 8, y, lw, bh, "", name == id and "chinh" or "thuong", function()
+			viewing = name
+			BagUi.refresh()
+		end)
+		lab(b, 12, 6, lw - 20, bh / 2 - 6, Lang.get("NV_" .. name), 17, HCOLOR[name])
+		lab(b, 12, bh / 2, lw - 20, bh / 2 - 6, Lang.get(name == cur and "NV_DANG" or "NV_" .. name .. "_VAI"), 13)
+	end
+	local hero = Hero.get(id)
+	local x, rw = lw + 18, w - lw - 26
+	local f = box(panel, x, top, rw, h - top - 8, HCOLOR[id])
+	lab(f, 14, 6, rw - 28, 26, Lang.get("NV_" .. id) .. "  ·  " .. Lang.get("NV_" .. id .. "_VAI"), 19, HCOLOR[id])
+	local rows = {
+		{ Lang.get("NV_NT"), Lang.get("NV_" .. id .. "_NT") },
+		{ Lang.get("NV_KN", Lang.get("NV_" .. id .. "_KN_T"), hero.cd), Lang.get("NV_" .. id .. "_KN") },
+		{ Lang.get("NV_CC", Lang.get("NV_" .. id .. "_CC_T")), Lang.get("NV_" .. id .. "_CC") },
+	}
+	local rh = math.floor((h - top - 8 - 36 - 64) / 3)
+	for i, r in rows do
+		local y = 36 + (i - 1) * rh
+		lab(f, 14, y, rw - 28, 20, r[1], 15, Theme.DIEM_TRU)
+		lab(f, 14, y + 20, rw - 28, rh - 24, r[2], 15)
+	end
+	local by = h - top - 8 - 56
+	lab(f, 14, by, rw - 28 - 190, 48, Lang.get("NV_VK", Lang.get("VK_" .. hero.weapon)), 14)
+	local mine = id == cur
+	btn(f, "ChonNhanVat", rw - 190, by, 180, 48, Lang.get(kho.state == "tai" and "LO_DANG_TAI" or mine and "NV_DANG" or "NV_CHON"), (mine or kho.state == "tai") and "tat" or "chinh", function()
+		if not isDemo then
+			channel.send("nv", id)
+		end
+	end)
+end
+
 -- ===== bia đá =====
 local function records(d)
 	return {
@@ -159,6 +204,18 @@ local function drawStele(panel, w: number, _h: number, isDemo: boolean?)
 		local f = BagUi.box(panel, 12, 54 + (i - 1) * 50, w - 24, 44)
 		BagUi.lab(f, 12, 0, w * 0.55, 44, r[1], 16)
 		BagUi.lab(f, w * 0.55 + 16, 0, w * 0.45 - 52, 44, r[2], 18, Theme.DIEM_TRU, Enum.TextXAlignment.Right)
+	end
+	BagUi.lab(panel, 14, 206, w - 28, 22, Lang.get("TRUM_CHON"), 14, Theme.KET_LIEU)
+	local list = { "" }
+	table.move(Night[3].list, 1, #Night[3].list, 2, list)
+	local bw = (w - 24 - (#list - 1) * 8) / #list
+	local now = workspace:GetAttribute("TrumCuoi") or ""
+	for i, id in list do
+		BagUi.btn(panel, "Trum" .. i, 12 + (i - 1) * (bw + 8), 232, bw, 52, Lang.get(id == "" and "TRUM_NGAU" or "BOSS_" .. id), id == now and "chinh" or "thuong", function()
+			if not isDemo then
+				channel.send("trum", id)
+			end
+		end)
 	end
 end
 
@@ -198,9 +255,13 @@ local function decorate()
 	local moc = model and model:WaitForChild("Moc", 5)
 	local function mark(name: string): CFrame?
 		local p = moc and moc:FindFirstChild(name)
+		if not p and name == "TuAo" then -- mốc này có thể chưa có trong file sảnh, server tự đặt chỗ
+			p = workspace:WaitForChild("NeoTuAo", 10)
+			return p and p.CFrame - Vector3.new(0, 3, 0) or nil
+		end
 		return p and p:IsA("BasePart") and p.CFrame or nil
 	end
-	for _, s in { { "CongTran", 8, "S_BIEN_CONG", Theme.KET_LIEU }, { "LoKinh", 9, "S_BIEN_LO" }, { "NguoiRom", 8.5, "S_BIEN_ROM" }, { "BiaDa", 12.4, "S_BIEN_BIA" } } do
+	for _, s in { { "CongTran", 8, "S_BIEN_CONG", Theme.KET_LIEU }, { "LoKinh", 9, "S_BIEN_LO" }, { "NguoiRom", 8.5, "S_BIEN_ROM" }, { "BiaDa", 12.4, "S_BIEN_BIA" }, { "TuAo", 9, "S_BIEN_NV", Theme.KET_LIEU } } do
 		local at = mark(s[1])
 		if at then
 			sign(at, s[2], s[3], s[4])
@@ -250,11 +311,19 @@ function V.start(c)
 	ctx, Hud, Lang, Theme = c, c.Hud, c.Lang, c.Theme
 	buildStrip()
 	BagUi.add("lo", { 760, 420 }, "T_LO", drawForge, forgeSign)
-	BagUi.add("bia", { 420, 214 }, "T_BIA", drawStele, function(isDemo)
-		return table.concat({ isDemo and "demo" or "", kho.kl.tran, kho.kl.xa, kho.kl.trum }, "|")
+	BagUi.add("bia", { 480, 296 }, "T_BIA", drawStele, function(isDemo)
+		return table.concat({ isDemo and "demo" or "", kho.kl.tran, kho.kl.xa, kho.kl.trum, workspace:GetAttribute("TrumCuoi") or "" }, "|")
+	end)
+	BagUi.add("nhanvat", { 760, 420 }, "T_NV", drawHero, function(isDemo)
+		return table.concat({ isDemo and "demo" or "", kho.state, kho.nv or "", viewing or "" }, "|")
+	end)
+	workspace:GetAttributeChangedSignal("TrumCuoi"):Connect(function()
+		if BagUi.isOpen() then
+			BagUi.refresh()
+		end
 	end)
 	task.spawn(decorate)
-	for name, key in { NeoLoKinh = "P_LO", NeoBiaDa = "P_BIA" } do
+	for name, key in { NeoLoKinh = "P_LO", NeoBiaDa = "P_BIA", NeoTuAo = "P_NV" } do
 		task.spawn(function()
 			local neo = workspace:WaitForChild(name, 20)
 			local pr = neo and neo:WaitForChild("ProximityPrompt", 5)
@@ -282,6 +351,9 @@ function V.start(c)
 	channel = c.Net.channel("Sanh")
 	channel.on(function(what, d)
 		if what == "kho" then
+			if kho.nv and d.nv and kho.nv ~= d.nv then
+				BagUi.toast(Lang.get("TB_NV", Lang.get("NV_" .. d.nv)), HCOLOR[d.nv])
+			end
 			kho = d
 			lang = nil
 			if BagUi.isOpen() then
@@ -293,6 +365,7 @@ function V.start(c)
 			BagUi.toast(Lang.get("TB_NAU", d), Theme.DIEM_TRU)
 		elseif what == "mo" and ctx.me:GetAttribute("Guc") ~= true then
 			listY = 0
+			viewing = nil
 			BagUi.open(d)
 		end
 	end)
@@ -354,6 +427,12 @@ function V.step(now: number, _dt: number)
 			set(dawn, "Text", Lang.get("S_BINH_MINH", left))
 		end
 	end
+end
+
+-- autotest: xem trang của một nhân vật
+function V.view(id: string?)
+	viewing = id
+	BagUi.refresh()
 end
 
 -- autotest: name = "lobby" | "camp" | "dawn" với chữ dài nhất, nil = thôi. Bảng thì gọi BagUi.demo("lo" | "bia" | "buon")

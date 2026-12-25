@@ -4,6 +4,8 @@ local ArtNames = require(Shared.ArtNames)
 local R = require(Shared.RunConfig)
 local K = require(Shared.KinhLogic)
 local MobLogic = require(Shared.MobLogic)
+local Hero = require(Shared.NhanVat)
+local Night = require(Shared.NightConfig)
 local Kho = require(script.Parent.Kho)
 local Loot = require(script.Parent.Loot)
 
@@ -12,14 +14,21 @@ local Sanh = { mode = nil }
 local FORGE_RANGE = 22
 local PER_SEC = 6
 local ORIGIN = Vector3.new(0, 0, -900)
+-- tâm từng bộ phận của người đứng thẳng, chân ở y = 0
+local STAND = {
+	Head = Vector3.new(0, 4.6, 0), UpperTorso = Vector3.new(0, 3.2, 0), LowerTorso = Vector3.new(0, 2.2, 0),
+	LeftUpperArm = Vector3.new(-1.5, 3.4, 0), RightUpperArm = Vector3.new(1.5, 3.4, 0), LeftLowerArm = Vector3.new(-1.5, 2.4, 0), RightLowerArm = Vector3.new(1.5, 2.4, 0),
+	LeftHand = Vector3.new(-1.5, 1.7, 0), RightHand = Vector3.new(1.5, 1.7, 0),
+}
 -- thiếu art/Sanh.rbxm thì đặt mốc tạm ở đây
-local SPARE = { TamSanh = Vector3.zero, DiemVao = Vector3.new(0, 0, 30), CongTran = Vector3.new(0, 0, -34), LoKinh = Vector3.new(-26, 0, 0), NguoiRom = Vector3.new(26, 0, 6), BiaDa = Vector3.new(14, 0, 34) }
+local SPARE = { TamSanh = Vector3.zero, DiemVao = Vector3.new(0, 0, 30), CongTran = Vector3.new(0, 0, -34), LoKinh = Vector3.new(-26, 0, 0), NguoiRom = Vector3.new(26, 0, 6), BiaDa = Vector3.new(14, 0, 34), TuAo = Vector3.new(-13, 0, 17) }
 
 local api, remote
 local marks = {} -- [tên mốc] = CFrame
 local dummy = nil
 local gate = {} -- xem R.gate
 local tokens = {} -- [player] = { n, at }
+local stands
 
 local function findMarks()
 	local model = workspace:FindFirstChild("Sanh")
@@ -28,6 +37,8 @@ local function findMarks()
 		local p = moc and moc:FindFirstChild(name)
 		marks[name] = p and p:IsA("BasePart") and p.CFrame or CFrame.new(ORIGIN + at)
 	end
+	local mid = flat(marks.TamSanh)
+	marks.TuAo = CFrame.lookAt(marks.TuAo.Position, Vector3.new(mid.X, marks.TuAo.Y, mid.Z))
 	if not moc then
 		local miss = ArtNames.missing(model, ArtNames.SANH)
 		warn("[DO HOA] art/Sanh.rbxm thiếu, dựng nền xám: " .. table.concat(miss, ", "))
@@ -96,6 +107,18 @@ function Sanh.hit(_player: Player, x: number, y: number, z: number, lookX: numbe
 	return { { id = 0, dealt = damage, dead = false, weak = false, x = dummy.x, y = dummy.y, z = dummy.z } }
 end
 
+function Sanh.foes()
+	return Sanh.mode == "lobby" and { { x = dummy.x, y = dummy.y, z = dummy.z, radius = dummy.radius, ref = dummy } } or {}
+end
+
+function Sanh.see(): boolean
+	return true
+end
+
+function Sanh.strike(_player: Player, _m, h)
+	return h.damage > 0 and { id = 0, dealt = h.damage, dead = false, weak = false, x = dummy.x, y = dummy.y, z = dummy.z } or nil
+end
+
 function Sanh.engaged(_player: Player): boolean
 	return false
 end
@@ -103,7 +126,7 @@ end
 -- ===== kho đồ mang về =====
 local function sync(p: Player)
 	local d, state = Kho.get(p)
-	remote:FireClient(p, "kho", { state = state, xu = d and d.xu or 0, kinh = d and d.kinh or {}, deo = d and d.deo or {}, kl = d and d.kl or { tran = 0, xa = 0, trum = 0 } })
+	remote:FireClient(p, "kho", { state = state, xu = d and d.xu or 0, nv = d and d.nv, kinh = d and d.kinh or {}, deo = d and d.deo or {}, kl = d and d.kl or { tran = 0, xa = 0, trum = 0 } })
 end
 
 local function reach(p: Player, mark: CFrame, range: number): boolean
@@ -119,6 +142,16 @@ local function wear(p: Player)
 	local d = Kho.get(p)
 	if d then
 		Loot.setKinh(p, K.worn(d))
+	end
+end
+
+-- đổi nhân vật: đầy lại chiêu cuối để thử với người rơm
+local function pickHero(p: Player, id: any)
+	local d = Kho.get(p)
+	if d and type(id) == "string" and Hero.get(id) and d.nv ~= id then
+		d.nv = id
+		Loot.setHero(p, id)
+		Kho.touch(p)
 	end
 end
 
@@ -172,6 +205,12 @@ local function onRemote(p: Player, what: any, id: any)
 		if Sanh.mode == "camp" then
 			p:SetAttribute("SanSang", p:GetAttribute("SanSang") ~= true)
 		end
+	elseif what == "nv" and Sanh.mode == "lobby" and reach(p, marks.TuAo, FORGE_RANGE) then
+		pickHero(p, id)
+	elseif what == "trum" and Sanh.mode == "lobby" and reach(p, marks.BiaDa, FORGE_RANGE) then
+		if id == "" or table.find(Night[3].list, id) then
+			workspace:SetAttribute("TrumCuoi", id)
+		end
 	elseif LO[what] and Sanh.mode == "lobby" and reach(p, marks.LoKinh, FORGE_RANGE) then
 		local d = Kho.get(p)
 		if d and LO[what](p, d, id) then
@@ -200,6 +239,38 @@ local function prompt(name: string, mark: CFrame, what: string)
 	neo.Parent = workspace
 end
 
+-- bốn bộ đồ treo trên cọc quanh chỗ chọn nhân vật
+function stands()
+	local art = game:GetService("ReplicatedStorage").DoHoa:FindFirstChild("NhanVat")
+	local out = Instance.new("Model")
+	out.Name = "GiaAo"
+	for i, id in Hero.ORDER do
+		local cf = marks.TuAo * CFrame.new((i - 2.5) * 4.2, 0, math.abs(i - 2.5) * -0.9)
+		local base = Instance.new("Part")
+		base.Name, base.Size, base.Shape, base.Material, base.Color = "Be", Vector3.new(0.6, 3, 3), Enum.PartType.Cylinder, Enum.Material.Slate, Color3.fromRGB(68, 70, 79)
+		base.CFrame, base.Anchored, base.Parent = cf * CFrame.new(0, 0.3, 0) * CFrame.Angles(0, 0, math.rad(90)), true, out
+		local post = Instance.new("Part")
+		post.Name, post.Size, post.Material, post.Color = "Coc", Vector3.new(0.5, 4.2, 0.5), Enum.Material.Wood, Color3.fromRGB(52, 42, 38)
+		post.CFrame, post.Anchored, post.CanCollide, post.Parent = cf * CFrame.new(0, 2.6, 0), true, false, out
+		for _, m in art and art:FindFirstChild(id) and art[id]:GetChildren() or {} do
+			local at = STAND[m.Name]
+			local khop = m:FindFirstChild(ArtNames.KHOP)
+			if at and khop then
+				local c = m:Clone()
+				local to = cf * CFrame.new(at.X, at.Y + 0.6, at.Z)
+				for _, x in c:GetDescendants() do
+					if x:IsA("BasePart") then
+						x.CFrame = to * khop.CFrame:ToObjectSpace(x.CFrame)
+						x.Anchored, x.CanCollide, x.CanTouch, x.CanQuery = true, false, false, false
+					end
+				end
+				c.Name, c.Parent = id .. "_" .. m.Name, out
+			end
+		end
+	end
+	out.Parent = workspace
+end
+
 function Sanh.join(p: Player)
 	Kho.join(p)
 	p:SetAttribute("SanSang", false)
@@ -221,11 +292,15 @@ function Sanh.init(a)
 	remote.Parent = api.net
 	prompt("NeoLoKinh", marks.LoKinh, "lo")
 	prompt("NeoBiaDa", marks.BiaDa, "bia")
+	prompt("NeoTuAo", marks.TuAo, "nhanvat")
+	workspace:SetAttribute("TrumCuoi", "")
+	stands()
 	local given = {} -- [player] = đã gắn mảnh kính lúc đọc xong dữ liệu
 	Kho.onChange = function(p)
 		if not given[p] then
 			given[p] = true
 			wear(p) -- vào giữa trận cũng được dùng mảnh đang đeo
+			Loot.setHero(p, (Kho.get(p)).nv)
 		end
 		sync(p)
 	end

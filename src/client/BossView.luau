@@ -13,6 +13,8 @@ local art = ArtNames.BOSS[B.id]
 local bodies = {} -- thân 1 = hình thật, 2.. = hình giả { id, on, pos, yaw, tx, tz, tyaw, cur, model, groups, order, parts, cfs }
 local attack, warned = nil, false
 local marks = {} -- thứ đang vẽ dưới đất / trên không: { tag, parts, step(now) -> còn vẽ không }
+local chain = nil -- xích nối hai con: { các mắt xích }, tail = chỗ đầu xích kéo lê khi một con đã ngã
+local tail = Vector3.zero
 local shadow = nil -- bóng tròn của hình thật { bóng, viền }, rộng hơn vạt váy để nhìn xa vẫn thấy
 local walk = 0
 local since = 0 -- nhịp boss gửi trước mốc này là cũ (lúc vừa tách hình), bỏ
@@ -34,7 +36,7 @@ local function newBody(id: number, src: Instance?)
 		local w = V.cfg.RADIUS * 1.4
 		p.Size, p.CFrame, p.Parent, m.Parent = Vector3.new(w, 11, w * 0.6), CFrame.new(0, 5.5, 0), m, model
 	end
-	local b = { id = id, on = id == 1, pos = Vector3.zero, yaw = 0, tx = 0, tz = 0, tyaw = 0, cur = {}, model = model, groups = {}, order = {}, parts = {}, cfs = {} }
+	local b = { id = id, on = id == 1 or V.cfg.PAIR ~= nil, walk = 0, pos = Vector3.zero, yaw = 0, tx = 0, tz = 0, tyaw = 0, cur = {}, model = model, groups = {}, order = {}, parts = {}, cfs = {} }
 	for _, name in art.BO_PHAN do
 		local m = model:FindFirstChild(name)
 		if m then
@@ -70,6 +72,10 @@ local function unbuild()
 		b.model:Destroy()
 	end
 	table.clear(bodies)
+	for _, p in chain or {} do
+		Fx.give(p)
+	end
+	chain = nil
 	if shadow then
 		Fx.give(shadow[1])
 		Fx.give(shadow[2])
@@ -80,11 +86,17 @@ end
 function V.build()
 	unbuild()
 	local src = ReplicatedStorage.DoHoa:FindFirstChild(V.id)
-	for i = 1, 1 + (V.cfg.SPLIT and V.cfg.SPLIT.count or 0) do
+	for i = 1, 1 + (V.cfg.SPLIT and V.cfg.SPLIT.count or V.cfg.PAIR and 1 or 0) do
 		bodies[i] = newBody(i, src)
 		park(bodies[i])
 	end
 	V.built += #bodies[1].parts
+	if V.cfg.PAIR then
+		chain = {}
+		for i = 1, 26 do
+			chain[i] = Fx.take("MatXich")
+		end
+	end
 	if V.cfg.SPLIT then
 		shadow = { Fx.take("BongDen"), Fx.take("VienBong") }
 	end
@@ -102,7 +114,15 @@ local function puff(b)
 	Fx.play("TanBien", b.pos + Vector3.new(0, 5, 0))
 end
 
+-- thân còn đứng (cặp chó: con đầu ngã thì là con kia)
+local function lead()
+	return bodies[1].fallen and bodies[2] or bodies[1]
+end
+
 local function dropFakes()
+	if V.cfg.PAIR then
+		return
+	end
 	for i = 2, #bodies do
 		if bodies[i].on then
 			bodies[i].on = false
@@ -118,12 +138,18 @@ function V.targets()
 	table.clear(seen)
 	if not V.hidden then
 		for _, b in bodies do
-			if b.on then
+			if b.on and not b.fallen then
 				table.insert(seen, b)
 			end
 		end
 	end
 	return seen
+end
+
+-- chỗ của thân số by (nil = hình thật), để hiện số sát thương
+function V.bodyPos(by: number?): Vector3
+	local b = bodies[(by or 0) + 1]
+	return b and b.on and b.pos or V.pos
 end
 
 function V.attack()
@@ -136,12 +162,16 @@ function V.beat(t, x, z, yaw, st, hp, poise, finished, figs)
 		return -- chưa vào trận boss, hoặc gói tới muộn sau khi đã hết trận
 	end
 	b.tx, b.tz, b.tyaw = x, z, yaw
-	if V.state == "none" then
+	local first = V.state == "none"
+	if first then
 		put(b, x, z, yaw)
 	end
 	for i = 2, #bodies do
 		local at = figs and (i - 2) * 3
 		if at and figs[at + 3] then
+			if first and V.cfg.PAIR then
+				put(bodies[i], figs[at + 1], figs[at + 2], figs[at + 3])
+			end
 			bodies[i].tx, bodies[i].tz, bodies[i].tyaw = figs[at + 1], figs[at + 2], figs[at + 3]
 		end
 	end
@@ -225,8 +255,8 @@ local function tell(e, b)
 		m = draw("don", function(now)
 			local at, g = ground(e.x, e.z, 0.16), grow(e, now)
 			for i, yaw in e.yaws do
-				strip(back[i], at, yaw, 0, a.range, a.half * 2)
-				strip(fill[i], at + Vector3.new(0, 0.05, 0), yaw, 0, a.range * g, a.half * 2 * 0.7)
+				strip(back[i], at, yaw, 0, e.len or a.range, a.half * 2)
+				strip(fill[i], at + Vector3.new(0, 0.05, 0), yaw, 0, (e.len or a.range) * g, a.half * 2 * 0.7)
 			end
 			return now < e.hitAt + 0.15
 		end)
@@ -297,14 +327,14 @@ end
 -- ===== đòn đã ra =====
 -- vòng sóng chạy ra: đất nứt, rễ hoặc mảnh gương
 local function wave(e, a)
-	local kind = V.cfg == B and "VongSong" or V.cfg.SPLIT and "ManhBay" or "SongRe"
+	local kind = V.cfg == B and "VongSong" or V.cfg.SPLIT and "ManhBay" or V.cfg.POOL and "SongBun" or "SongRe"
 	local m, list
 	m = draw("bay", function(now)
 		local r = (now - e.t) * a.speed
 		if r > a.range then
 			return false
 		end
-		local at = ground(e.x, e.z, kind == "ManhBay" and 1.6 or kind == "SongRe" and 0.8 or 0.4)
+		local at = ground(e.x, e.z, kind == "ManhBay" and 1.6 or (kind == "SongRe" or kind == "SongBun") and 0.8 or 0.4)
 		for i, p in list do
 			local yaw = i / #list * math.pi * 2
 			if r < (a.inner or 0) then
@@ -324,15 +354,17 @@ end
 -- đòn chạy theo vạch: gương thì mảnh bay, cây thì rễ nhọn trồi lên lần lượt rồi thụt xuống
 local function shoot(e, a)
 	local m, list
-	if V.cfg.SPLIT then
+	if V.cfg.SPLIT or V.cfg.POOL then
 		m = draw("bay", function(now)
 			local r = (now - e.t) * a.speed
+			-- bãi độc phun từ miệng: rơi dần xuống sát đất
+			local up = V.cfg.SPLIT and 3 or 2.4 + 5 * math.max(0, 1 - r / 16)
 			for i, yaw in e.yaws do
-				list[i].CFrame = CFrame.new(ground(e.x, e.z, 3)) * CFrame.Angles(0, yaw, 0) * CFrame.new(0, 0, -math.max(1, r)) * CFrame.Angles(0, 0, r * 0.4)
+				list[i].CFrame = CFrame.new(ground(e.x, e.z, up)) * CFrame.Angles(0, yaw, 0) * CFrame.new(0, 0, -math.max(1, r)) * CFrame.Angles(0, 0, r * 0.4)
 			end
 			return r < a.range
 		end)
-		list = some(m, "ManhBay", #e.yaws)
+		list = some(m, V.cfg.SPLIT and "ManhBay" or "DocBay", #e.yaws)
 		return
 	end
 	local GAP, HOLD, first = 5.5, 0.55, V.cfg.RADIUS + 1.5
@@ -367,7 +399,7 @@ local function burn(z)
 			strip(list[i], ground(z.x, z.z, 0.1), yaw, 0, a.range, a.half * 2)
 		end
 	else
-		list = some(m, "LuaVong", #z.spots)
+		list = some(m, V.cfg.POOL and "NuocSau" or "LuaVong", #z.spots)
 		for i, p in z.spots do
 			disc(list[i], ground(p.x, p.z, 0.1 + i * 0.012), a.radius)
 		end
@@ -396,7 +428,19 @@ local function strike(e)
 			Fx.kick(0.9)
 		end
 		wave(e, a)
+	elseif a.toMate then -- sợi xích giật căng: tia lửa dọc cả sợi
+		local fx, fz = BL.forward(e.yaws[1])
+		for i = 0, 3 do
+			local far = e.len * i / 3
+			Fx.play("TuXich", at + Vector3.new(fx * far, 2.2, fz * far))
+		end
+		Fx.kick(0.7)
 	elseif e.yaws then
+		if V.cfg.POOL then
+			Fx.play("BunNo", at + Vector3.new(0, 7, 0))
+			shoot(e, a)
+			return
+		end
 		if not V.cfg.SPLIT then
 			local fx, fz = BL.forward(e.yaw)
 			Fx.play("ReNo", at + Vector3.new(fx * 7, 1, fz * 7))
@@ -407,13 +451,13 @@ local function strike(e)
 		shoot(e, a)
 	elseif e.spots then
 		for _, p in e.spots do
-			Fx.play("LuaRoi", ground(p.x, p.z, 1))
+			Fx.play(V.cfg.POOL and "BunNo" or "LuaRoi", ground(p.x, p.z, 1))
 		end
 		Fx.kick(0.6)
 	elseif e.name == "BoChuy" or a.fan then
 		local fx, fz = BL.forward(e.yaw)
 		local far = a.half >= math.pi and 0 or 8
-		Fx.play("SongDat", at + Vector3.new(fx * far, 0.5, fz * far))
+		Fx.play(V.cfg.POOL and "BunNo" or V.cfg.PAIR and "TuXich" or "SongDat", at + Vector3.new(fx * far, V.cfg.PAIR and 1.5 or 0.5, fz * far))
 		Fx.kick(0.8)
 	elseif a.glide or a.hide then
 		slash(e, a)
@@ -477,6 +521,23 @@ function V.event(e)
 				end
 			end
 		end
+	elseif e.type == "pair" then -- vào giữa trận
+		put(me, e.x, e.z, e.yaw)
+		me.fallen = e.fallen
+		for i, k in e.figs do
+			put(bodies[i + 1], k.x, k.z, k.yaw)
+			bodies[i + 1].fallen = k.fallen
+		end
+	elseif e.type == "fallen" then
+		local b = bodies[(e.id or 0) + 1]
+		b.fallen = true
+		tail = b.pos
+		if attack and (attack.by or 0) == (e.id or 0) then
+			attack = nil
+			wipe("don")
+		end
+		Fx.play("BossChet", b.pos + Vector3.new(0, 2, 0))
+		Fx.kick(1)
 	elseif e.type == "shatter" then
 		local b = bodies[e.id + 1]
 		if attack and attack.by == e.id then
@@ -522,7 +583,10 @@ end
 -- ===== mỗi khung hình =====
 local function wantPose(b, now: number)
 	local set = Poses[V.id]
-	if attack and (attack.by or 0) + 1 == b.id and now <= attack.endAt then
+	if b.fallen then
+		return Poses.eval(set.Nga, 0), 5
+	end
+	if attack and ((attack.by or 0) + 1 == b.id or attack.len) and now <= attack.endAt then -- giật xích: cả hai con cùng ghì
 		local u
 		if now < attack.hitAt then
 			u = (now - attack.startAt) / (attack.hitAt - attack.startAt)
@@ -531,7 +595,7 @@ local function wantPose(b, now: number)
 		end
 		return Poses.eval(set[attack.name], math.clamp(u, 0, 2)), 34
 	end
-	if b.id == 1 then
+	if b.id == 1 or V.cfg.PAIR then
 		if V.state == "stagger" then
 			return Poses.eval(set.Choang, 0), 9
 		elseif V.state == "daze" then
@@ -542,7 +606,13 @@ local function wantPose(b, now: number)
 			return Poses.eval(set.Nga, 0), 5
 		end
 	end
-	local p = Poses.eval(set.Dung, #set.Dung > 1 and (now * 0.7) % 2 or 0)
+	local p = Poses.eval(set.Dung, #set.Dung > 1 and (now * 0.7 + b.id * 0.6) % 2 or 0)
+	if b.groups.ChanTT then -- bốn chân: chéo nhau từng đôi, đứng yên thì chân thẳng
+		local s = math.sin(b.walk * 0.75) * b.pace
+		p.ChanTT, p.ChanSP = { s * 34, 0, 0 }, { s * 30, 0, 0 }
+		p.ChanTP, p.ChanST = { -s * 34, 0, 0 }, { -s * 30, 0, 0 }
+		p.cao = (p.cao or 0) + math.abs(s) * 0.35
+	end
 	if b.groups.ChanTrai then
 		local s = math.sin(walk * 1.1)
 		p.ChanTrai, p.ChanPhai = { s * 26, 0, 0 }, { -s * 26, 0, 0 }
@@ -580,6 +650,48 @@ local function pose(b, now: number, dt: number)
 	return world, base
 end
 
+-- sợi xích: võng giữa hai cổ, giật thì căng thẳng. Một con ngã thì con kia kéo lê đầu xích, quay xích là vung tròn quanh người
+local function drawChain(now: number)
+	local n, one = #chain, lead()
+	local neck = art.CO
+	local function at(b): Vector3
+		return (CFrame.new(b.pos + Vector3.new(0, b.cur.cao or 0, 0)) * CFrame.Angles(0, b.yaw, 0) * CFrame.new(neck[1], neck[2], neck[3])).Position
+	end
+	local from, to, sag = at(one), nil, 0
+	local other = bodies[one.id == 1 and 2 or 1]
+	if other.fallen then
+		local a = attack and V.cfg.ATTACKS[attack.name].alone and attack or nil
+		if a and now > a.startAt + 0.25 and now < a.hitAt + 0.5 then
+			local spin = (now - a.startAt) * (now < a.hitAt and 9 or 15)
+			tail = one.pos + Vector3.new(math.sin(spin), 0, math.cos(spin)) * V.cfg.ATTACKS[a.name].range * (now < a.hitAt and 0.55 or 0.95) + Vector3.new(0, 2.4, 0)
+		else
+			local d = (tail - one.pos) * Vector3.new(1, 0, 1)
+			if d.Magnitude > 10 then
+				d = d.Unit * 10
+			end
+			tail = one.pos + d + Vector3.new(0, 0.25, 0)
+			sag = 2.4
+		end
+		to = tail
+	else
+		to = at(other)
+		local taut = attack and attack.len and now > attack.startAt + 0.35 and now < attack.hitAt + 0.35
+		sag = taut and 0.15 or math.clamp(V.cfg.PAIR.chain + 4 - (to - from).Magnitude, 1, 12) * 0.3
+	end
+	local floor = V.origin().Y + 0.2
+	local function point(i: number): Vector3
+		local u = i / n
+		local p = from:Lerp(to, u) - Vector3.new(0, sag * 4 * u * (1 - u), 0)
+		return Vector3.new(p.X, math.max(floor, p.Y), p.Z)
+	end
+	for i, p in chain do
+		local a, b = point(i - 1), point(i)
+		local gap = (b - a).Magnitude
+		p.Size = Vector3.new(p.Size.X, p.Size.Y, math.max(0.3, gap * 1.15))
+		p.CFrame = gap > 0.01 and CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, 0, i % 2 * math.pi / 2) or AWAY
+	end
+end
+
 function V.step(now: number, dt: number)
 	local real = bodies[1]
 	if not real or V.state == "none" then
@@ -591,12 +703,15 @@ function V.step(now: number, dt: number)
 			local before = b.pos
 			b.pos = before:Lerp(origin + Vector3.new(b.tx, 0, b.tz), k)
 			b.yaw += BL.angleDiff(b.yaw, b.tyaw) * k
+			local moved = (b.pos - before).Magnitude
+			b.walk += moved
+			b.pace = (b.pace or 0) + (math.clamp(moved / math.max(dt, 1e-3) / 8, 0, 1) - (b.pace or 0)) * math.min(1, dt * 10)
 			if b == real then
-				walk += (b.pos - before).Magnitude
+				walk += moved
 			end
 		end
 	end
-	V.pos, V.yaw = real.pos, real.yaw
+	V.pos, V.yaw = lead().pos, lead().yaw
 
 	-- giờ hiện hình tính theo đồng hồ chung, không chờ gói tin
 	local gone
@@ -630,6 +745,9 @@ function V.step(now: number, dt: number)
 				Fx.play("BaoDon", ((world[mat[1]] or base) * CFrame.new(mat[2], mat[3], mat[4])).Position)
 			end
 		end
+	end
+	if chain then
+		drawChain(now)
 	end
 	for i = #marks, 1, -1 do
 		local m = marks[i]

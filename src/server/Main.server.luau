@@ -19,7 +19,7 @@ end
 
 -- báo rõ khi file đồ họa thiếu tên (game vẫn chạy, chỗ thiếu thì dùng khối xám hoặc bỏ qua)
 local art = ReplicatedStorage.DoHoa
-for file, names in { SanDau = ArtNames.SAN, KeGacChuong = ArtNames.BO_PHAN, VuKhi = ArtNames.VU_KHI, HieuUng = ArtNames.HIEU_UNG, VuKhiMoi = ArtNames.VU_KHI_MOI, Quai = ArtNames.QUAI, DoVat = ArtNames.DO_VAT, DoVatMoi = ArtNames.DO_VAT_MOI, HieuUngMoi = ArtNames.HIEU_UNG_MOI, BanDo = ArtNames.MOC } do
+for file, names in { SanDau = ArtNames.SAN, KeGacChuong = ArtNames.BO_PHAN, VuKhi = ArtNames.VU_KHI, HieuUng = ArtNames.HIEU_UNG, VuKhiMoi = ArtNames.VU_KHI_MOI, NhanVat = ArtNames.NHAN_VAT, HieuUngNhanVat = ArtNames.HIEU_UNG_NHAN_VAT, HieuUngBoss = ArtNames.HIEU_UNG_BOSS, Quai = ArtNames.QUAI, DoVat = ArtNames.DO_VAT, DoVatMoi = ArtNames.DO_VAT_MOI, HieuUngMoi = ArtNames.HIEU_UNG_MOI, BanDo = ArtNames.MOC } do
 	local folder = (file == "SanDau" or file == "BanDo") and workspace:FindFirstChild(file) or art:FindFirstChild(file)
 	local miss = ArtNames.missing(folder, names)
 	if #miss > 0 then
@@ -28,7 +28,7 @@ for file, names in { SanDau = ArtNames.SAN, KeGacChuong = ArtNames.BO_PHAN, VuKh
 end
 
 -- boss mới: bộ phận khai ở ArtNames.BOSS
-for _, id in { "CoThuTro", "NuHoangGuong" } do
+for _, id in { "CapChoXich", "CoThuTro", "NuHoangGuong", "MeDamLay" } do
 	local folder = art:FindFirstChild(id)
 	local miss = ArtNames.missing(folder, ArtNames.BOSS[id].BO_PHAN)
 	if not folder then

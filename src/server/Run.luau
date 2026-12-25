@@ -130,6 +130,7 @@ function Run.toLobby()
 	table.clear(nights)
 	rest("lobby")
 	Loot.clear()
+	Fight.setCharge(100) -- ở sảnh cho thử chiêu cuối với người rơm
 	setStage("lobby")
 	for i, m in team() do
 		Fight.revive(m.player, Sanh.spawnCF(i))
@@ -158,6 +159,7 @@ end
 function Run.startMatch(seed: number?)
 	Run.seed = seed or math.floor(api.rand() * 1e6)
 	Run.beganAt = api.clock()
+	Fight.setCharge(0)
 	table.clear(nights)
 	-- 3 ngày 3 sân khác nhau
 	local rng, left = Random.new(Run.seed), { 1, 2, 3 }
@@ -204,8 +206,8 @@ local function night()
 	Sanh.setMode(nil)
 	setGate(false)
 	setStage("night")
-	local cfg = Night[Run.day]
-	Fight.start(cfg.hp, cfg.boss)
+	Run.boss = Night.pick(Run.day, Run.seed, Run.forceBoss or workspace:GetAttribute("TrumCuoi"))
+	Fight.start(Night[Run.day].hp, Run.boss)
 end
 
 local function result(won: boolean)
@@ -238,7 +240,7 @@ local function finish(how: string)
 	end
 	workspace:SetAttribute("CoBoss", false) -- boss chết rồi: cho mở bảng chọn thưởng
 	nextAt = api.clock() + R.DAWN_SECS
-	setStage("dawn", { boss = Night[Run.day].boss, nextAt = nextAt })
+	setStage("dawn", { boss = Run.boss, nextAt = nextAt })
 	Loot.nightWon(Run.day)
 end
 

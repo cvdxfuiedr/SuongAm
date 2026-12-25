@@ -1,16 +1,25 @@
 -- Luật của một người chơi: thể lực, nối đòn, né, đỡ, trúng đòn. Hàm thuần, server và client dùng CHUNG
 -- (client chạy trước cho mượt, server chạy lại để quyết định).
 local C = script and require(script.Parent.CombatConfig) or require("./CombatConfig")
-local L = { WEAPONS = {} } -- WEAPONS: bảng số từng vũ khí, Fight và Main nạp từ Weapons.luau
+-- WEAPONS, HEROES: bảng số vũ khí và nhân vật, Fight và Main nạp từ Weapons.luau, NhanVat.luau. Không nạp thì ai cũng như nhau
+local L = { WEAPONS = {}, HEROES = {} }
+local FULL = 100 -- chiêu cuối đầy
 local BASE = { LIGHT = C.LIGHT, HEAVY = C.HEAVY, range = C.RANGE, targets = C.TARGETS }
 
 function L.kit(f)
 	return L.WEAPONS[f.mods.weapon] or BASE
 end
 
-function L.new(now: number, mods: any?)
+function L.hero(f): any
+	return L.HEROES[f.mods.hero]
+end
+
+-- old: trạng thái cũ của cùng người. Dựng lại nhân vật thì chiêu cuối, giờ hồi kỹ năng và mặt nạ vẫn giữ
+function L.new(now: number, mods: any?, old: any?)
 	local m = mods or C.MODS
 	return {
+		skillAt = old and old.skillAt or 0, ult = old and old.ult or 0, mask = old and old.mask or "do", seal = old and old.seal or 0,
+		focus = 0, ambush = -1e9, shield = false, haste = false, firm = false, regen = 1,
 		mods = m, hpMax = m.hpMax, sprint = false,
 		hp = m.hpMax, stamina = C.STAMINA, stAt = now, restUntil = 0, flasks = m.flasks,
 		act = nil, combo = 0, comboUntil = 0, dodgeAt = -1e9, healed = true,
@@ -38,7 +47,7 @@ function L.settle(f, now: number)
 	end
 	local from = math.max(f.stAt, f.restUntil)
 	if now > from then
-		local rate = C.REGEN * f.mods.stamina * (f.guard and C.REGEN_GUARD_MULT or 1)
+		local rate = C.REGEN * f.mods.stamina * f.regen * (f.guard and C.REGEN_GUARD_MULT or 1)
 		f.stamina = math.min(C.STAMINA, f.stamina + (now - from) * rate)
 	end
 	f.stAt = math.max(f.stAt, now)
@@ -52,7 +61,8 @@ local function spend(f, n: number, now: number)
 end
 
 function L.dodgeCost(f): number
-	return C.DODGE.cost * f.mods.dodge
+	local h = L.hero(f)
+	return C.DODGE.cost * f.mods.dodge * (h and h.mask and h.mask[f.mask].dodge or 1)
 end
 
 function L.moveOf(f, kind: string, now: number)
@@ -71,6 +81,9 @@ function L.moveOf(f, kind: string, now: number)
 		return C.DODGE, 0
 	elseif kind == "heal" then
 		return C.HEAL, 0
+	elseif kind == "shot" or kind == "skill" or kind == "ult" then
+		local h = L.hero(f)
+		return h and h[kind], 0
 	end
 	return nil, 0
 end
@@ -100,8 +113,14 @@ function L.block(f, kind: string, now: number): string?
 	if kind == "dodge" and f.stamina < L.dodgeCost(f) then
 		return "tired"
 	end
-	if (kind == "light" or kind == "heavy") and f.stamina < 1 then
+	if (kind == "light" or kind == "heavy" or kind == "shot") and f.stamina < 1 then
 		return "tired"
+	end
+	if kind == "skill" and now < f.skillAt - C.SLACK then
+		return "cool"
+	end
+	if kind == "ult" and f.ult < FULL then
+		return "charge"
 	end
 	return nil
 end
@@ -121,10 +140,12 @@ function L.start(f, kind: string, now: number): (any, string?)
 	end
 	f.sprint = false
 	spend(f, kind == "dodge" and L.dodgeCost(f) or m.cost, now)
+	local hero = L.hero(f)
+	local k = f.haste and m.damage and kind ~= "finish" and L.HEROES.ThoSan.Mua.haste or 1 -- đứng trong Mưa Tên thì vung nhanh hơn
 	local act = {
 		kind = kind, step = i, startAt = now, move = m, done = false,
 		damage = m.damage and math.floor(m.damage * f.mods.dmg + 0.5), poise = m.poise and m.poise * f.mods.poise,
-		hitAt = now + (m.hit or 0), cancelAt = now + m.cancel, freeAt = now + m.free,
+		hitAt = now + (m.hit or 0) * k, cancelAt = now + m.cancel * k, freeAt = now + m.free * k,
 	}
 	f.act = act
 	if kind == "light" then
@@ -138,8 +159,37 @@ function L.start(f, kind: string, now: number): (any, string?)
 		f.flasks -= 1
 	elseif kind == "finish" then
 		f.invulnUntil = math.max(f.invulnUntil, act.freeAt)
+	elseif kind == "skill" then
+		f.skillAt = now + hero.cd
+		if hero.mask then
+			f.mask = f.mask == "do" and "trang" or "do"
+		end
+	elseif kind == "ult" then
+		f.ult = 0
+		f.invulnUntil = math.max(f.invulnUntil, act.hitAt) -- không bị ngắt giữa lúc tung
 	end
 	return act, nil
+end
+
+-- làm trúng thì nạp chiêu cuối. what: khóa trong NhanVat.CHARGE
+function L.charge(f, what: string, times: number?)
+	local h = L.hero(f)
+	if h then
+		f.ult = math.min(FULL, f.ult + (L.HEROES.CHARGE[what] or 0) * (times or 1))
+	end
+end
+
+-- cú đánh vừa trúng: nhân bao nhiêu nữa (mặt nạ đỏ, đòn sau khi né sát). Đòn sau khi né chỉ mạnh 1 lần
+function L.power(f, now: number): number
+	local h, k = L.hero(f), 1
+	if h and h.mask then
+		k *= h.mask[f.mask].dmg or 1
+	end
+	if h and h.ambush and now <= f.ambush then
+		k *= h.ambush.mult
+		f.ambush = -1e9
+	end
+	return k
 end
 
 function L.guardDown(f, now: number): (boolean, string?)
@@ -210,7 +260,11 @@ function L.takeHit(f, damage: number, t: number, facing: boolean): (string, numb
 	if f.dead then
 		return "none", 0
 	end
+	local hero = L.hero(f)
 	if t >= f.dodgeAt and t <= f.dodgeAt + C.DODGE.iframe then
+		if hero and hero.ambush then
+			f.ambush = t + hero.ambush.secs
+		end
 		return "dodge", 0
 	end
 	if t < f.invulnUntil then
@@ -231,9 +285,18 @@ function L.takeHit(f, damage: number, t: number, facing: boolean): (string, numb
 		end
 		spend(f, cost, t)
 	end
+	if f.shield then
+		dealt *= 1 - L.HEROES.TienPhong.Khien.cut
+	end
 	dealt = math.floor(dealt * (1 - f.mods.cut) + 0.5)
 	f.sprint = false
 	f.hp = math.max(0, f.hp - dealt)
+	-- trong Vòng Khiên, hoặc Tiên Phong đứng giữa đám đông / đang vung đòn nặng: mất máu mà không bị ngắt
+	local heavy = hero and hero.firm and f.act and f.act.kind == "heavy" and t < f.act.freeAt
+	if result == "hit" and f.hp > 0 and (f.shield or f.firm or heavy) then
+		f.invulnUntil = t + C.HIT_INVULN
+		return "tough", dealt
+	end
 	if result ~= "block" then
 		f.act, f.combo, f.comboUntil = nil, 0, 0
 		f.guard, f.guardEnd = false, t

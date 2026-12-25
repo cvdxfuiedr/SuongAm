@@ -18,12 +18,18 @@ end
 function L.new(x: number, z: number, yaw: number, players: number, now: number, cfg: any?)
 	local c = cfg or B
 	local hp = c.HP * c.HP_MULT[math.clamp(players, 1, #c.HP_MULT)]
+	local mate = nil
+	if c.PAIR then -- hai con thật: con thứ hai nằm trong clones, mỗi con giữ nửa máu (own)
+		mate = { { id = 1, x = x + c.PAIR.apart, z = z, yaw = yaw, own = hp / 2 } }
+		x -= c.PAIR.apart
+	end
 	return {
+		own = c.PAIR and hp / 2 or nil, fallen = false,
 		cfg = c, x = x, z = z, yaw = yaw, hp = hp, maxHp = hp, poise = c.POISE, lastHitAt = -1e9,
 		phase = 1, roarDue = false, state = "wake", untilT = now + c.WAKE,
 		atk = nil, last = nil, repeats = 0, seq = 0,
 		zones = {}, later = {}, -- lửa đang cháy trên đất | đòn hẹn giờ nổ (mảnh gương vỡ)
-		clones = nil, actor = nil, splitTill = 0, splitAt = 0, -- hình giả { x, z, yaw, id, gone } | hình giả đang ra đòn (nil = hình thật)
+		clones = mate, actor = nil, splitTill = 0, splitAt = 0, -- hình giả { x, z, yaw, id, gone } | hình giả đang ra đòn (nil = hình thật)
 	}
 end
 
@@ -44,8 +50,12 @@ function L.choose(b, dist: number, rand: () -> number, rows: any?): string?
 		return nil
 	end
 	local names, total = {}, 0
-	for name in b.cfg.ATTACKS do
+	local alone = b.cfg.PAIR and #L.bodies(b) < 2
+	for name, a in b.cfg.ATTACKS do
 		local w = (row :: any)[name]
+		if a.both and alone or a.alone and not alone then
+			w = nil
+		end
 		if w and not (name == b.last and b.repeats >= 2) then
 			table.insert(names, name)
 		end
@@ -66,7 +76,14 @@ end
 
 local function nearest(o, targets)
 	local best, bd
+	local lure = false -- có bóng của Kịch Sĩ thì chỉ thấy bóng
 	for _, t in targets do
+		lure = lure or t.decoy == true
+	end
+	for _, t in targets do
+		if lure and not t.decoy then
+			continue
+		end
 		local d = math.sqrt((t.x - o.x) ^ 2 + (t.z - o.z) ^ 2)
 		if not bd or d < bd then
 			best, bd = t, d
@@ -124,22 +141,26 @@ function L.begin(b, name: string, now: number, base: number?, targets: any?, ran
 	local e = { type = "attack", name = name, startAt = now, hitAt = now + w, endAt = now + w + a.recover, seq = b.seq, by = o.id }
 	if a.shape == "rays" then
 		local t = nearest(o, targets or {})
+		if a.toMate then -- dọc sợi xích, tới tận chỗ con kia
+			t = o == b and b.clones[1] or b
+			e.len = math.sqrt((t.x - o.x) ^ 2 + (t.z - o.z) ^ 2)
+		end
 		e.x, e.z, e.yaws = o.x, o.z, rays(a, b.phase, t and L.yawTo(t.x - o.x, t.z - o.z) or o.yaw)
 	elseif a.shape == "spots" then
 		e.spots = spots(b.cfg, a, b, targets or {}, rand or math.random)
 	end
-	b.atk = { name = name, startAt = now, hitAt = now + w, seq = b.seq, by = o.id, x = e.x, z = e.z, yaws = e.yaws, spots = e.spots }
+	b.atk = { name = name, startAt = now, hitAt = now + w, seq = b.seq, by = o.id, x = e.x, z = e.z, yaws = e.yaws, spots = e.spots, len = e.len }
 	return e
 end
 
 -- sát thương gốc của một cú đánh: hình giả đánh nhẹ hơn
 function L.damageOf(b, e): number
-	return b.cfg.ATTACKS[e.name].damage * (e.by and b.cfg.SPLIT.weak or 1)
+	return b.cfg.ATTACKS[e.name].damage * (e.by and b.cfg.SPLIT and b.cfg.SPLIT.weak or 1)
 end
 
 -- các hình giả tan hết
 local function unsplit(b, now: number)
-	if b.clones then
+	if b.clones and b.cfg.SPLIT then
 		b.clones, b.actor = nil, nil
 		b.splitAt = now + b.cfg.SPLIT.every[b.phase]
 	end
@@ -147,7 +168,10 @@ end
 
 -- hết trận giữa chừng: hiện hình lại, dọn hình giả, lửa, đòn hẹn giờ
 function L.calm(b)
-	b.clones, b.actor, b.atk = nil, nil, nil
+	b.actor, b.atk = b.fallen and b.clones[1] or nil, nil
+	if not b.cfg.PAIR then
+		b.clones = nil
+	end
 	table.clear(b.zones)
 	table.clear(b.later)
 	if b.state ~= "dead" then
@@ -160,9 +184,9 @@ function L.bodies(b)
 	if b.state == "hidden" then
 		return {}
 	end
-	local out = { b }
+	local out = b.fallen and {} or { b }
 	for _, k in b.clones or {} do
-		if not k.gone then
+		if not k.gone and not k.fallen then
 			table.insert(out, k)
 		end
 	end
@@ -204,7 +228,10 @@ end
 function L.splitEvent(b)
 	local figs = {}
 	for i, k in b.clones do
-		figs[i] = { x = k.x, z = k.z, yaw = k.yaw, gone = k.gone }
+		figs[i] = { x = k.x, z = k.z, yaw = k.yaw, gone = k.gone, fallen = k.fallen }
+	end
+	if b.cfg.PAIR then
+		return { type = "pair", x = b.x, z = b.z, yaw = b.yaw, fallen = b.fallen, figs = figs }
 	end
 	return { type = "split", t = b.splitTill - b.cfg.SPLIT.secs, x = b.x, z = b.z, yaw = b.yaw, figs = figs }
 end
@@ -231,8 +258,47 @@ end
 -- hình nào ra đòn kế
 local function pickActor(b, rand)
 	local all = L.bodies(b)
+	if b.cfg.PAIR and #all > 1 and rand() < b.cfg.PAIR.swap then
+		b.last2 = b.last2 == 1 and 2 or 1 -- thay phiên
+		b.actor = all[b.last2] ~= b and all[b.last2] or nil
+		return
+	end
 	local o = all[math.min(#all, 1 + math.floor(rand() * #all))]
 	b.actor = o ~= b and o or nil
+end
+
+-- con đang rình: lượn sau lưng người, không xa con kia quá sợi xích
+local function prowl(b, o, targets, dt: number)
+	local c, p = b.cfg, b.cfg.PAIR
+	for _, k in L.bodies(b) do
+		local t = k ~= o and nearest(k, targets)
+		if t then
+			turn(c, k, t, dt)
+			-- chỗ muốn tới: phía đối diện con đang đánh, qua đầu người
+			local ax, az = t.x - o.x, t.z - o.z
+			local m = math.max(0.1, math.sqrt(ax * ax + az * az))
+			local gx, gz = t.x + ax / m * p.prowl, t.z + az / m * p.prowl
+			local far = math.sqrt((gx - o.x) ^ 2 + (gz - o.z) ^ 2)
+			if far > p.chain then
+				gx, gz = o.x + (gx - o.x) * p.chain / far, o.z + (gz - o.z) * p.chain / far
+			end
+			local dx, dz = gx - k.x, gz - k.z
+			local d = math.sqrt(dx * dx + dz * dz)
+			-- không chạy xuyên qua người: đang ở cùng phía thì vòng ngang
+			local tx, tz = t.x - k.x, t.z - k.z
+			local near = math.sqrt(tx * tx + tz * tz)
+			if near < p.prowl * 0.8 and dx * tx + dz * tz > 0 and near > 0.1 then
+				local side = dx * tz - dz * tx > 0 and 1 or -1
+				dx, dz, d = tz / near * side - tx / near * 0.6, -tx / near * side - tz / near * 0.6, 1.2
+			end
+			if d > 1 then
+				local step = math.min(d, p.speed * dt)
+				k.x += dx / d * step
+				k.z += dz / d * step
+				clampArena(c, k)
+			end
+		end
+	end
 end
 
 -- một nhịp. targets: { {x, z} } còn sống. Trả về danh sách sự kiện
@@ -256,6 +322,9 @@ function L.step(b, targets, now: number, dt: number, rand: () -> number)
 	end
 	local o = b.actor or b -- hình đang ra đòn
 	local t, dist = nearest(o, targets)
+	if c.PAIR and b.state ~= "stagger" and b.state ~= "roar" and b.state ~= "wake" and not (b.atk and c.ATTACKS[b.atk.name].toMate) then
+		prowl(b, o, targets, dt)
+	end
 	if b.state == "hidden" then
 		local a = b.atk
 		if not a.marked and now >= a.hitAt - c.MARK_BEFORE then
@@ -271,7 +340,7 @@ function L.step(b, targets, now: number, dt: number, rand: () -> number)
 	elseif b.state == "windup" then
 		local a = b.atk
 		local cfg = c.ATTACKS[a.name]
-		if t and now < a.hitAt - c.LOCK_BEFORE_HIT then
+		if t and now < a.hitAt - c.LOCK_BEFORE_HIT and not cfg.toMate then
 			turn(c, o, t, dt)
 			if cfg.glide and dist > c.CLOSE then
 				local step = math.min(dist - c.CLOSE, cfg.glide * dt)
@@ -285,8 +354,8 @@ function L.step(b, targets, now: number, dt: number, rand: () -> number)
 				table.insert(ev, split(b, t, now, rand))
 				return ev
 			end
-			table.insert(ev, { type = "strike", name = a.name, t = a.hitAt, x = a.x or o.x, z = a.z or o.z, yaw = o.yaw, seq = a.seq, by = a.by, yaws = a.yaws, spots = a.spots })
-			if cfg.burn and b.phase >= 2 and #b.zones < c.FIRES then
+			table.insert(ev, { type = "strike", name = a.name, t = a.hitAt, x = a.x or o.x, z = a.z or o.z, yaw = o.yaw, seq = a.seq, by = a.by, yaws = a.yaws, spots = a.spots, len = a.len })
+			if cfg.burn and b.phase >= (cfg.burnPhase or 2) and #b.zones < (type(c.FIRES) == "table" and c.FIRES[b.phase] or c.FIRES) then
 				local from = a.hitAt + (cfg.speed and cfg.range / cfg.speed or 0) + 0.3
 				local z = { type = "fire", name = a.name, x = a.x, z = a.z, yaws = a.yaws, spots = a.spots, from = from, till = from + cfg.burn }
 				table.insert(b.zones, z)
@@ -295,7 +364,7 @@ function L.step(b, targets, now: number, dt: number, rand: () -> number)
 			if cfg.shape == "lane" then
 				b.state, b.untilT = "charge", a.hitAt + cfg.range / cfg.speed
 				b.fromX, b.fromZ = o.x, o.z
-			elseif cfg.comboTo and o == b and b.phase >= (cfg.comboPhase or 2) and rand() < (cfg.comboChance or c.COMBO_CHANCE) then
+			elseif cfg.comboTo and (o == b or c.PAIR) and b.phase >= (cfg.comboPhase or 2) and rand() < (cfg.comboChance or c.COMBO_CHANCE) then
 				table.insert(ev, L.begin(b, cfg.comboTo, now, cfg.comboWindup, targets, rand))
 			else
 				b.state, b.untilT = "recover", a.hitAt + cfg.recover
@@ -318,6 +387,7 @@ function L.step(b, targets, now: number, dt: number, rand: () -> number)
 		if b.roarDue then
 			unsplit(b, now)
 			b.roarDue, b.phase = false, b.phase + 1
+			b.actor, b.atk = b.fallen and b.clones[1] or nil, nil
 			b.splitAt = now -- sang pha mới thì tách hình ngay
 			b.state, b.untilT = "roar", now + c.ROAR
 			table.insert(ev, { type = "roar", untilT = b.untilT, phase = b.phase })
@@ -331,7 +401,7 @@ function L.step(b, targets, now: number, dt: number, rand: () -> number)
 			end
 			return ev
 		end
-		if b.clones and now >= b.splitTill then
+		if b.clones and c.SPLIT and now >= b.splitTill then
 			unsplit(b, now)
 			table.insert(ev, { type = "merge" })
 			return ev
@@ -340,7 +410,7 @@ function L.step(b, targets, now: number, dt: number, rand: () -> number)
 			turn(c, o, t, dt)
 			local name = "TachHinh"
 			if not c.SPLIT or b.clones or b.phase < c.SPLIT.phase or now < b.splitAt then
-				name = L.choose(b, dist, rand, b.clones and c.SPLIT.CHOICES)
+				name = L.choose(b, dist, rand, c.SPLIT and b.clones and c.SPLIT.CHOICES or nil)
 			end
 			local off = math.abs(L.angleDiff(o.yaw, L.yawTo(t.x - o.x, t.z - o.z)))
 			if name and off < math.rad(50) then
@@ -350,32 +420,58 @@ function L.step(b, targets, now: number, dt: number, rand: () -> number)
 		end
 	end
 	if b.state == "chase" and t then
-		if b.clones then -- đang tách: đứng tại chỗ, hình nào cũng quay theo người gần nó
+		if b.clones and c.SPLIT then -- đang tách: đứng tại chỗ, hình nào cũng quay theo người gần nó
 			for _, k in L.bodies(b) do
 				turn(c, k, nearest(k, targets), dt)
 			end
 			return ev
 		end
 		if now < b.untilT then
-			turn(c, b, t, dt)
+			turn(c, o, t, dt)
 		end
 		if dist > c.CLOSE then
-			local step = math.min(dist - c.CLOSE, c.SPEED[b.phase] * dt)
-			b.x += (t.x - b.x) / dist * step
-			b.z += (t.z - b.z) / dist * step
-			clampArena(c, b)
+			local step = math.min(dist - c.CLOSE, c.SPEED[b.phase] * (now < (b.slowTill or 0) and 0.45 or 1) * dt)
+			o.x += (t.x - o.x) / dist * step
+			o.z += (t.z - o.z) / dist * step
+			clampArena(c, o)
 		end
 	end
 	return ev
 end
 
--- hình thật trúng đòn (damage = 0: bị đỡ chuẩn, chỉ mất điểm trụ)
-function L.hurt(b, damage: number, poise: number, now: number)
+-- đổi máu theo số người giữa trận
+function L.scale(b, k: number)
+	b.maxHp *= k
+	b.hp *= k
+	for _, o in b.cfg.PAIR and { b, b.clones[1] } or {} do
+		o.own *= k
+	end
+end
+
+-- hình thật trúng đòn (damage = 0: bị đỡ chuẩn, chỉ mất điểm trụ). who: trúng con nào (cặp chó), không nói thì con đang đứng
+function L.hurt(b, damage: number, poise: number, now: number, who: any?)
 	local ev, c = {}, b.cfg
 	if b.state == "dead" then
 		return ev
 	end
-	b.hp = math.max(0, b.hp - damage)
+	if c.PAIR then
+		local k, mate = who or L.bodies(b)[1], b.clones[1]
+		if not k or k.fallen then
+			return ev
+		end
+		k.own = math.max(0, k.own - damage)
+		b.hp = b.own + mate.own
+		if k.own <= 0 and b.hp > 0 then -- một con ngã: con kia nổi điên
+			k.fallen, b.roarDue = true, true
+			if (b.actor or b) == k and b.state ~= "stagger" and b.state ~= "roar" then
+				b.atk = nil
+				b.state, b.untilT = "recover", now + 0.5
+			end
+			table.insert(ev, { type = "fallen", id = k.id })
+		end
+	else
+		b.hp = math.max(0, b.hp - damage)
+	end
 	b.lastHitAt = now
 	if b.hp <= 0 then
 		L.calm(b)
@@ -394,7 +490,7 @@ function L.hurt(b, damage: number, poise: number, now: number)
 			b.state, b.untilT, b.atk = "stagger", now + c.STAGGER, nil
 			b.finished = false
 			table.insert(ev, { type = "stagger", untilT = b.untilT })
-		elseif b.clones and damage > 0 then -- tìm đúng hình thật: cả đám tan, cô choáng ngắn
+		elseif b.clones and c.SPLIT and damage > 0 then -- tìm đúng hình thật: cả đám tan, cô choáng ngắn
 			unsplit(b, now)
 			b.state, b.untilT, b.atk = "daze", now + c.SPLIT.daze, nil
 			table.insert(ev, { type = "reveal", untilT = b.untilT })
@@ -406,10 +502,11 @@ end
 -- người ở (px, pz) nằm trên vạch nào không: trả về quãng từ gốc vạch
 local function onRay(s, a, px: number, pz: number): number?
 	local dx, dz = px - s.x, pz - s.z
+	local range = s.len or a.range
 	for _, yaw in s.yaws do
 		local fx, fz = L.forward(yaw)
 		local along = dx * fx + dz * fz
-		if along >= -1 and along <= a.range and math.abs(dx * fz - dz * fx) <= a.half then
+		if along >= -1 and along <= range and math.abs(dx * fz - dz * fx) <= a.half then
 			return math.max(0, along)
 		end
 	end

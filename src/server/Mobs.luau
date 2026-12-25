@@ -300,7 +300,11 @@ function Mobs.step(now: number, dt: number)
 	if next(world.mobs) == nil then
 		return
 	end
-	handle(L.step(world, api.players(), now, dt, env))
+	local people = api.players()
+	for _, z in api.decoys(now) do
+		table.insert(people, { player = z.key, x = z.x, y = z.y, z = z.z, dead = false, decoy = true })
+	end
+	handle(L.step(world, people, now, dt, env))
 	sendAt += dt
 	if sendAt >= M.SEND_EVERY then
 		sendAt = math.min(sendAt - M.SEND_EVERY, M.SEND_EVERY)
@@ -312,16 +316,49 @@ end
 function Mobs.hit(player: Player, x: number, y: number, z: number, lookX: number, lookZ: number, range: number, minDot: number, damage: number, poise: number, now: number, maxTargets: number)
 	local out = {}
 	for _, m in L.inReach(world.mobs, x, y, z, lookX, lookZ, range, minDot, maxTargets) do
-		local weak = m.state == "stagger"
-		local dealt, ev = L.hurt(world, m, damage, poise, now, player, x, z, env)
-		local dead = m.state == "dead"
-		table.insert(out, { id = m.id, dealt = dealt, dead = dead, weak = weak, x = m.x, y = m.y, z = m.z })
-		if not dead then
-			tell(m, "mau", cm(m.hp / m.maxHp))
-		end
-		handle(ev, m, player)
+		table.insert(out, wound(player, m, damage, poise, now, x, z))
 	end
 	return out
+end
+
+local function wound(player: Player, m, damage: number, poise: number, now: number, x: number, z: number)
+	local weak = m.state == "stagger"
+	local dealt, ev = L.hurt(world, m, damage, poise, now, player, x, z, env)
+	local dead = m.state == "dead"
+	if not dead then
+		tell(m, "mau", cm(m.hp / m.maxHp))
+	end
+	handle(ev, m, player)
+	return { id = m.id, dealt = dealt, dead = dead, weak = weak, x = m.x, y = m.y, z = m.z }
+end
+
+-- ===== cho kỹ năng nhân vật =====
+function Mobs.foes()
+	local out = {}
+	for _, m in world.active do
+		if m.state ~= "dead" and world.mobs[m.id] == m then
+			table.insert(out, { x = m.x, y = m.y, z = m.z, radius = m.radius, ref = m, big = m.elite })
+		end
+	end
+	return out
+end
+
+function Mobs.see(x1: number, y1: number, z1: number, x2: number, y2: number, z2: number): boolean
+	return env.see(x1, y1, z1, x2, y2, z2)
+end
+
+-- h = { damage, poise, slow, stun }. Quái thường dính stun là choáng, tinh nhuệ thì chỉ mất nhiều điểm trụ
+function Mobs.strike(player: Player, m, h, now: number, x: number, z: number)
+	if world.mobs[m.id] ~= m then
+		return nil
+	end
+	if h.slow then
+		m.slowTill = math.max(m.slowTill or 0, now + h.slow)
+	end
+	if h.damage <= 0 and h.poise <= 0 then
+		return nil
+	end
+	return wound(player, m, h.damage, h.stun and not m.elite and 999 or h.poise, now, x, z)
 end
 
 -- quái đang nhắm người này và đã tới gần. Mới bị thấy từ xa thì chưa tính, để còn chạy nhanh qua được

@@ -58,8 +58,14 @@ end
 -- ===== khung nhiều boss =====
 ok("không nói tên thì ra Kẻ Gác Chuông", B.get() == B and B.get("la hoac") == B and B.id == "KeGacChuong")
 ok("tên lấy đúng bảng", CAY.id == "CoThuTro" and NU.id == "NuHoangGuong")
-for i, n in N do
-	ok("đêm " .. i .. " có bảng boss và chữ", B.get(n.boss).id == n.boss and CHU["BOSS_" .. n.boss] and CHU["B_WON_" .. n.boss] and CHU["B_ROAR_" .. n.boss], n.boss)
+for i, n in ipairs(N) do
+	for _, id in n.list or { n.boss } do
+		ok("đêm " .. i .. " có bảng boss và chữ", B.get(id).id == id and CHU["BOSS_" .. id] and CHU["B_WON_" .. id] and CHU["B_ROAR_" .. id], id)
+	end
+	local seen, all = {}, true
+	for s = 1, 40 do seen[N.pick(i, s)] = true end
+	for _, id in n.list or { n.boss } do all = all and seen[id] and N.pick(i, 1, id) == id end
+	ok("đêm " .. i .. ": boss nào trong danh sách cũng gặp được, chọn trước thì đúng con đó", all and N.pick(i, 3, "la hoac") == N.pick(i, 3))
 end
 for _, cfg in B.LIST do
 	local low, miss = math.huge, {}

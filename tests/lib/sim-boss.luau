@@ -23,7 +23,8 @@ end
 function S.sim(night, seed, skill, n, o)
 	local s = seed
 	local function rand() s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648 end
-	local cfg, mods = B.get(N[night].boss), S.with(N[night].who)
+	local cfg, mods = B.get(o.boss or N[night].boss), S.with(o.mods or N[night].who)
+	local pair = cfg.PAIR ~= nil
 	local old = cfg == B -- Kẻ Gác Chuông: giữ nguyên cách tính từ bước 3 để so được với số cũ
 	local b, now, dt = BL.new(0, 0, 0, n, 0, cfg), 0, 1 / 60
 	b.maxHp *= N[night].hp * (o.mult and o.mult / cfg.HP_MULT[n] or 1)
@@ -46,7 +47,7 @@ function S.sim(night, seed, skill, n, o)
 		if old or not m.plan then m.plan = at else m.plan2 = at end
 	end
 	local function gap(m, p) return math.sqrt((m.x - p.x) ^ 2 + (m.z - p.z) ^ 2) end
-	local function live(p) return p == b or b.clones ~= nil and b.clones[p.id] == p and not p.gone end
+	local function live(p) if pair then return not p.fallen end return p == b or b.clones ~= nil and b.clones[p.id] == p and not p.gone end
 	-- hướng ngắn nhất để bước ra khỏi vạch hoặc vòng
 	local function out(m, e, a)
 		if e.spots then
@@ -71,6 +72,12 @@ function S.sim(night, seed, skill, n, o)
 	end
 	local function pick(m, wait)
 		local all = BL.bodies(b)
+		if pair then -- cặp chó: đánh con gần nhất
+			m.pick = nil
+			for _, k in all do if not m.pick or gap(m, k) < gap(m, m.pick) then m.pick = k end end
+			m.look = now
+			return
+		end
 		if b.clones and #all > 1 then
 			m.pick = rand() < GUESS and b or all[2 + math.floor(rand() * (#all - 1))]
 			m.look = now + wait
@@ -174,7 +181,7 @@ function S.sim(night, seed, skill, n, o)
 		for _, m in team do
 			local f = m.f
 			if not f.dead then
-				if m.pick and not live(m.pick) then pick(m, 0.5) end
+				if pair and rand() < 0.03 or pair and not m.pick or m.pick and not live(m.pick) then pick(m, 0.5) end
 				if not b.clones then m.pick = nil end
 				local foe = m.pick or b
 				local goal, stop = foe, cfg.RADIUS + 4
@@ -217,7 +224,9 @@ function S.sim(night, seed, skill, n, o)
 						end
 					elseif old or b.state ~= "hidden" and gap(m, foe) <= C.RANGE[a.kind] + cfg.RADIUS - B.RADIUS + 0.5 then
 						local evs
-						if foe ~= b then
+						if pair then
+							evs = BL.hurt(b, a.damage, a.poise, now, foe)
+						elseif foe ~= b then
 							evs = BL.shatter(b, foe.id, now)
 							for _, e in evs do
 								for _, q in up do
@@ -256,15 +265,15 @@ end
 
 -- chạy và chấm một cỡ đội. want = { thắng ít nhất, nhiều nhất, trận ngắn nhất, dài nhất }. Đội 2-3 người: trung bình của dồn một phía và tản ra,
 -- hoặc chỉ một kiểu nếu truyền only (tách 2 file cho nhanh)
-function S.report(night, n, want, runs, only)
-	local id, fail = N[night].boss, 0
+function S.report(night, n, want, runs, only, boss)
+	local id, fail = boss or N[night].boss, 0
 	local function check(name, ok, d)
 		if not ok then fail += 1 end
 		print(("%s | %s: %s | %s"):format(ok and "PASS" or "FAIL", id, name, d))
 	end
 	local wins, count = 0, 0
 	for _, stand in n == 1 and { "" } or only and { only } or { "chum", "tản" } do
-		local w, t, d, s, m = S.rate(night, 0.7, n, { stand = stand, runs = runs })
+		local w, t, d, s, m = S.rate(night, 0.7, n, { stand = stand, runs = runs, boss = boss })
 		wins += w; count += 1
 		print(("ĐỘI %d người%s | %s: thắng %.0f%% / %.0f giây | gục %.1f, cứu %.1f, tách hình %.1f, trúng hình thật %.1f lần mỗi trận"):format(n, stand == "" and "" or " " .. stand, id, w * 100, t, d, s, m.splits / runs, m.found / runs))
 		local hurts = {}

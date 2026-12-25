@@ -10,6 +10,8 @@ T.OFFSETS = {
 	Khoa = { 0, -138, 46 },
 	Binh = { -74, -144, 50 },
 	Doi = { -140, -66, 46 },
+	KyNang = { -158, -4, 56 },
+	ChieuCuoi = { -138, -124, 54 },
 }
 
 function T.jump(w: number, h: number)

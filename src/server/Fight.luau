@@ -9,6 +9,8 @@ local B = require(Shared.BossConfig)
 local BL = require(Shared.BossLogic)
 local D = require(Shared.DownLogic)
 local ArtNames = require(Shared.ArtNames)
+local Phep = require(script.Parent.PhepNhanVat)
+local TrangPhuc = require(script.Parent.TrangPhuc)
 
 local Fight = {
 	DEV = true, -- bật bảng thử (trễ giả, chơi lại, tới boss). Tắt trước khi mở công khai
@@ -26,7 +28,8 @@ local Fight = {
 	spawnAt = nil, -- (player) -> CFrame?
 	beforePlayers = nil, -- tạo remote của các phần khác, trước khi nhận người chơi
 }
-local KINDS = { light = true, heavy = true, finish = true, dodge = true, heal = true }
+local KINDS = { light = true, heavy = true, finish = true, dodge = true, heal = true, shot = true, skill = true, ult = true }
+L.HEROES = require(Shared.NhanVat).TABLE
 local Weapons = Shared:FindFirstChild("Weapons")
 if Weapons then
 	L.WEAPONS = require(Weapons)
@@ -40,6 +43,7 @@ local LOADING = 15 -- chờ nhân vật nạp lại tối đa chừng này giây
 local TICK = 0.2 -- nhịp đếm giờ chờ cứu và gửi thanh cứu
 local BURN_TICK = 0.5 -- nhịp trừ máu khi đứng trong lửa của boss
 local strikes = {}
+local nearBody
 local boss, state, stateAt = nil, "wait", 0 -- wait | roam (farm ban ngày) | dusk (sắp tối, ngừng mọi đòn) | fight | won | wiped
 local origin, bossMark, playerMark
 local evAction, evEvent, evBeat
@@ -74,6 +78,9 @@ local function sync(p: Player, d, extra)
 	local f = d.f
 	local msg = extra or {}
 	msg.hp, msg.stamina, msg.flasks, msg.stunUntil, msg.dead = f.hp, f.stamina, f.flasks, f.stunUntil, f.dead
+	if f.mods.hero then
+		msg.nv = { skillAt = f.skillAt, ult = f.ult, mask = f.mask, seal = f.seal, focus = f.focus, ambush = f.ambush, shield = f.shield, haste = d.rain == true, firm = f.firm, regen = f.regen }
+	end
 	if d.note then -- "down" | "died": báo đúng 1 lần, kèm tin kế tiếp
 		msg[d.note], d.note = true, nil
 	end
@@ -90,7 +97,7 @@ end
 
 -- hồi sinh / vào trận: người mới tinh theo chỉ số đang có
 local function renew(p: Player, d)
-	d.f = L.new(clock(), d.mods)
+	d.f = L.new(clock(), d.mods, d.f)
 	d.deadAt, d.dodgeX, d.down, d.selfAt, d.note = nil, nil, nil, nil, nil
 	sync(p, d, { reset = true, mods = d.mods })
 end
@@ -260,6 +267,9 @@ end
 
 local function living()
 	local out = {}
+	for _, z in Phep.decoys(clock()) do
+		table.insert(out, { x = z.x - origin.X, z = z.z - origin.Z, decoy = true })
+	end
 	for _, d in fighters do
 		if d.root and d.root.Parent and not d.f.dead and d.root.Position == d.root.Position then -- NaN thì bỏ
 			local pos = d.root.Position
@@ -282,8 +292,7 @@ local function rescale()
 	n = math.clamp(n, 1, #mult)
 	local k = mult[n] / mult[math.clamp(boss.team, 1, #mult)]
 	if k ~= 1 then
-		boss.maxHp *= k
-		boss.hp *= k
+		BL.scale(boss, k)
 		boss.team = n
 		toAll("bossMax", boss.maxHp)
 	end
@@ -306,13 +315,13 @@ function Fight.start(hpMult: number?, bossId: string?)
 		state = "wait"
 		return
 	end
+	Phep.clear()
 	n = math.max(1, n) -- cả đội đang nạp lại nhân vật: boss vẫn ra, đứng chờ
 	table.clear(strikes)
 	local m = bossMark.Position - origin
 	boss = BL.new(m.X, m.Z, math.pi, n, now, B.get(bossId or Fight.auto and Fight.autoBoss or nil))
 	boss.team = n
-	boss.maxHp *= hpMult or 1
-	boss.hp = boss.maxHp
+	BL.scale(boss, hpMult or 1)
 	workspace:SetAttribute("CoBoss", true)
 	state, stateAt = "fight", now
 	toAll("fight", { maxHp = boss.maxHp, boss = boss.cfg.id })
@@ -320,6 +329,7 @@ end
 
 local function setState(s: string)
 	state, stateAt = s, clock()
+	Phep.clear()
 	if boss then
 		BL.calm(boss) -- cả đội gục lúc boss đang biến mất hay tách hình: hiện lại một mình, tắt lửa
 	end
@@ -340,6 +350,7 @@ end
 -- ban ngày: không có boss, đánh quái tự do
 function Fight.roam()
 	boss = nil
+	Phep.clear()
 	table.clear(strikes)
 	state, stateAt = "roam", clock()
 	workspace:SetAttribute("CoBoss", false)
@@ -349,6 +360,7 @@ end
 
 -- màn hình đang tối dần để sang đêm: không ai mất máu, giờ chờ cứu đứng yên
 function Fight.dusk()
+	Phep.clear()
 	table.clear(strikes)
 	state, stateAt = "dusk", clock()
 end
@@ -391,13 +403,107 @@ local function facing(d, x: number, z: number, need: number, dir: Vector3?): boo
 	return m < 0.5 or lm < 0.01 or (dx * look.X + dz * look.Z) / (m * lm) >= need
 end
 
+-- tới thân gần nhất của boss
+function nearBody(d): number
+	local best = math.huge
+	for _, k in BL.bodies(boss) do
+		best = math.min(best, flatDist(d, k))
+	end
+	return best
+end
+
+-- ===== cho PhepNhanVat =====
+-- mọi địch đang đánh được, toạ độ thế giới
+function Fight.foes(): { any }
+	if boss and state == "fight" then
+		local out = {}
+		if boss.state ~= "dead" then
+			for _, k in BL.bodies(boss) do
+				table.insert(out, { x = k.x + origin.X, y = origin.Y, z = k.z + origin.Z, radius = boss.cfg.RADIUS, ref = k, boss = true })
+			end
+		end
+		return out
+	end
+	return state == "roam" and Fight.mobs and Fight.mobs.foes() or {}
+end
+
+-- chỉ cần đếm địch quanh người khi có Tiên Phong
+function Fight.foesNear(allies): { any }
+	for _, m in allies do
+		if m.f.mods.hero == "TienPhong" then
+			return Fight.foes()
+		end
+	end
+	return {}
+end
+
+function Fight.allies(): { any }
+	local out = {}
+	for p, d in fighters do
+		if d.root and d.root.Parent and not d.f.dead and d.f.mods.hero then
+			local pos = d.root.Position
+			table.insert(out, { key = p, f = d.f, x = pos.X, y = pos.Y - d.restY, z = pos.Z })
+		end
+	end
+	return out
+end
+
+function Fight.fighter(p: Player)
+	return fighters[p]
+end
+
+function Fight.sync(p: Player)
+	if fighters[p] then
+		sync(p, fighters[p])
+	end
+end
+
+function Fight.see(x: number, y: number, z: number, foe): boolean
+	return foe.boss == true or Fight.mobs.see(x, y, z, foe.x, foe.y, foe.z)
+end
+
+-- h = { foe, damage, poise, kind, slow, stun }. Trả về true (boss), bảng trúng (quái), nil (trượt)
+function Fight.strikeFoe(p: Player, h, now: number): any
+	local foe = h.foe
+	if foe.boss then
+		if not boss or state ~= "fight" or boss.state == "dead" or boss.state == "hidden" then
+			return nil
+		end
+		if h.slow then
+			boss.slowTill = math.max(boss.slowTill or 0, now + h.slow)
+		end
+		if foe.ref ~= boss and not boss.cfg.PAIR then
+			if h.kind == "tick" or foe.ref.gone then
+				return nil -- mưa tên, ấn cháy không tự vạch mặt hình giả
+			end
+			bossEvents(BL.shatter(boss, foe.ref.id, now))
+			return true
+		end
+		if h.damage > 0 or h.poise > 0 then
+			bossEvents(BL.hurt(boss, h.damage, h.poise, now, foe.ref))
+			toAll("bossHit", { userId = p.UserId, dealt = h.damage, kind = h.kind, by = foe.ref.id })
+		end
+		return true
+	end
+	local d = fighters[p]
+	local from = d and d.root and d.root.Position or Vector3.new(foe.x, foe.y, foe.z)
+	return Fight.mobs.strike(p, foe.ref, h, now, from.X, from.Z)
+end
+
+function Fight.setCharge(n: number)
+	for p, d in fighters do
+		d.f.ult, d.f.skillAt = n, 0
+		sync(p, d)
+	end
+end
+
 function Fight.act(p: Player, kind: string, t: number, yaw: any)
 	local d = fighters[p]
 	if not d or not d.root or state == "wait" then
 		return
 	end
 	if kind == "finish" then
-		if not boss or boss.state ~= "stagger" or boss.finished or flatDist(d) > C.RANGE.finish + 2 then
+		if not boss or boss.state ~= "stagger" or boss.finished or nearBody(d) > C.RANGE.finish + 2 then
 			kind = "light"
 		end
 	end
@@ -528,6 +634,7 @@ local function resolveStrikes(now: number)
 						local res, dealt = L.takeHit(d.f, rec.damage, t, front)
 						d.hitAt = now
 						if res == "parry" then
+							L.charge(d.f, "parry")
 							if rec.onParry then
 								rec.onParry(p, now)
 							elseif boss and not rec.world then
@@ -580,6 +687,7 @@ local function rescue(p: Player, d, a, kit, dot: number, now: number)
 			local reach = D.reach(kit.range[a.kind] or C.RANGE[a.kind])
 			if dx * dx + dz * dz <= reach * reach and high <= D.HIGH and facing(d, at.X, at.Z, dot, a.look) then
 				if D.hit(e.down, a.kind, now) and hasBody(e) then
+					L.charge(d.f, "rescue")
 					wakeUp(q, e, now, p.UserId)
 				else
 					toAll("rescue", { userId = q.UserId, by = p.UserId, done = false })
@@ -595,6 +703,13 @@ local function resolveAttacks(now: number)
 		local kit = a and a.kit or L.kit(d.f)
 		if L.tickHeal(d.f, now) then
 			sync(p, d, { healed = true })
+		elseif a and (a.kind == "skill" or a.kind == "ult" or a.kind == "shot") then
+			if not a.done and now >= a.hitAt and d.root and d.root.Parent then
+				a.done = true
+				if state == "roam" or state == "fight" then
+					Phep[a.kind == "shot" and "shoot" or "cast"](p, d, a, now)
+				end
+			end
 		elseif a and a.move.damage and not a.done and now >= a.hitAt then
 			a.done = true
 			local dot = kit.dot and kit.dot[a.kind] or C.FACING_DOT
@@ -607,9 +722,12 @@ local function resolveAttacks(now: number)
 						o, gap = k, far
 					end
 				end
-				if o == boss then
-					bossEvents(BL.hurt(boss, a.damage, a.poise, now))
-					toAll("bossHit", { userId = p.UserId, dealt = a.damage, kind = a.kind })
+				if o and (o == boss or boss.cfg.PAIR) then
+					local dealt = math.floor(a.damage * L.power(d.f, now) + 0.5)
+					L.charge(d.f, a.kind)
+					bossEvents(BL.hurt(boss, dealt, a.poise, now, o))
+					toAll("bossHit", { userId = p.UserId, dealt = dealt, kind = a.kind, by = o.id })
+					sync(p, d)
 				elseif o then
 					bossEvents(BL.shatter(boss, o.id, now))
 				end
@@ -617,8 +735,14 @@ local function resolveAttacks(now: number)
 				-- tầm của vũ khí đo tới tâm boss (thân dày 3,5), với quái thì tính từ mép thân
 				local pos, look = d.root.Position, a.look or d.root.CFrame.LookVector
 				local reach = (kit.range[a.kind] or C.RANGE.light) - B.RADIUS
-				local hits = Fight.mobs.hit(p, pos.X, pos.Y - d.restY, pos.Z, look.X, look.Z, reach + 0.5, dot, a.damage, a.poise, now, kit.targets[a.kind] or 1)
-				if #hits > 0 then
+				local was = d.f.ambush
+				local dealt = math.floor(a.damage * L.power(d.f, now) + 0.5)
+				local hits = Fight.mobs.hit(p, pos.X, pos.Y - d.restY, pos.Z, look.X, look.Z, reach + 0.5, dot, dealt, a.poise, now, kit.targets[a.kind] or 1)
+				if #hits == 0 then
+					d.f.ambush = was -- vung hụt thì đòn mạnh vẫn còn
+				else
+					L.charge(d.f, a.kind)
+					sync(p, d)
 					toAll("mobHit", { userId = p.UserId, kind = a.kind, hits = hits })
 				end
 			end
@@ -673,6 +797,7 @@ local function step(dt: number)
 	end
 	if state == "roam" then
 		resolveStrikes(now)
+		Phep.step(now)
 	elseif state == "fight" then
 		local alive = living()
 		bossEvents(BL.step(boss, alive, now, math.min(dt, 0.1), Fight.rand))
@@ -682,6 +807,7 @@ local function step(dt: number)
 			burnBeat = 0
 			burn(now)
 		end
+		Phep.step(now)
 		local waiting = waitSelf(now)
 		if not waiting and not anyUp(now) then
 			setState("wiped")
@@ -772,7 +898,7 @@ local function onCharacter(p: Player, char: Model)
 	local keep = live and (d.f.dead or d.back == true)
 	d.hum, d.root, d.ready, d.back = hum, root, false, nil
 	if not keep then
-		d.f = L.new(clock(), d.mods)
+		d.f = L.new(clock(), d.mods, d.f)
 	end
 	-- nhân vật chết kiểu Roblox (reset, rơi khỏi map) cũng tính là gục, không thì được hồi đầy máu miễn phí
 	hum.Died:Connect(function()
@@ -789,6 +915,10 @@ local function onCharacter(p: Player, char: Model)
 		end
 	end)
 	task.spawn(giveWeapon, char, d.mods.weapon)
+	TrangPhuc.wear(char, d.mods.hero)
+	TrangPhuc.watch(char, function()
+		return d.mods.hero
+	end)
 	-- ngoại hình tải xong thì Roblox thay cả bàn tay: bàn tay cũ mất, vũ khí hàn vào đó rơi xuống đất
 	char.ChildAdded:Connect(function(x)
 		if x.Name == "RightHand" then
@@ -816,6 +946,7 @@ local function onCharacter(p: Player, char: Model)
 	else
 		renew(p, d)
 	end
+	Phep.show(p)
 	if boss and state ~= "wait" then
 		rescale()
 		evEvent:FireClient(p, "fight", { maxHp = boss.maxHp, boss = boss.cfg.id })
@@ -893,7 +1024,7 @@ end
 
 -- các hàm cho Fog, Mobs, Loot dùng (xem docs/hop-dong-buoc-2.md)
 function Fight.api(net: Folder)
-	local api = { net = net, clock = clock, rand = Fight.rand, addStrike = Fight.addStrike, inCombat = Fight.inCombat }
+	local api = { net = net, clock = clock, rand = Fight.rand, addStrike = Fight.addStrike, inCombat = Fight.inCombat, decoys = Phep.decoys }
 	function api.players()
 		local out = {}
 		for p, d in fighters do
@@ -933,8 +1064,15 @@ function Fight.api(net: Folder)
 	function api.setMods(p, mods)
 		local d = fighters[p]
 		if d then
-			local was = d.mods.weapon
+			local was, hero = d.mods.weapon, d.mods.hero
 			d.mods = mods
+			if hero ~= mods.hero then
+				p:SetAttribute("NhanVat", mods.hero)
+				d.f.skillAt, d.f.mask, d.f.seal, d.f.told = 0, "do", 0, nil
+				if p.Character then
+					TrangPhuc.wear(p.Character, mods.hero)
+				end
+			end
 			L.setMods(d.f, mods)
 			sync(p, d, { mods = mods })
 			if was ~= mods.weapon and p.Character then
@@ -1011,6 +1149,7 @@ function Fight.setArena()
 end
 
 function Fight.init()
+	Phep.init(Fight)
 	Fight.setArena()
 	local net = Instance.new("Folder")
 	net.Name = "Mang"

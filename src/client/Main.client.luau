@@ -21,9 +21,11 @@ local LootView = require(script.Parent.LootView)
 local BagUi = require(script.Parent.BagUi)
 local MateView = require(script.Parent.MateView)
 local SanhView = require(script.Parent.SanhView)
+local NhanVatView = require(script.Parent.NhanVatView)
 local Controls = require(script.Parent.Controls)
 
 L.WEAPONS = require(Shared.Weapons)
+L.HEROES = require(Shared.NhanVat).TABLE
 
 local me = Players.LocalPlayer
 local f = L.new(Net.now())
@@ -163,6 +165,13 @@ local function prey(root, hum)
 		return t or bossFoe()
 	end
 	local dir = hum.MoveDirection.Magnitude > 0.1 and hum.MoveDirection or root.CFrame.LookVector
+	local hero = L.hero(f)
+	if hero and hero.shot then -- cung: nhắm theo hướng máy quay, xa hơn nhiều
+		local far = MobView.nearest(root.Position, 8) or MobView.nearest(root.Position, hero.Ban.range, workspace.CurrentCamera.CFrame.LookVector)
+		if far then
+			return far
+		end
+	end
 	local near = MobView.nearest(root.Position, 13, dir) or MobView.nearest(root.Position, 8)
 	return near
 end
@@ -192,10 +201,19 @@ local function try(kind: string): boolean
 				ally = { root = mate, pos = mate.Position, radius = 1 }
 				foe, away = ally, flat(root, mate.Position)
 			end
+			-- Thợ Săn: địch ở ngoài tầm tay thì nút Đánh thành bắn cung
+			local hero = L.hero(f)
+			local edge = foe and away.Magnitude - foe.radius or 0
+			if hero and hero.shot and foe and not ally and edge > hero.Ban.near and edge <= hero.Ban.range + 4 then
+				kind = "shot"
+			end
 		end
 	end
 	local act, why = L.start(f, kind, now)
 	if not act then
+		if why == "charge" and root then
+			Fx.number(root.Position + Vector3.new(0, 4, 0), Lang.get("R_charge"), Theme.VIEN)
+		end
 		return why ~= "busy" and why ~= "stun"
 	end
 	running, sprintSent = false, false
@@ -216,7 +234,10 @@ local function try(kind: string): boolean
 	elseif act.move.damage and foe and foe.id and not mobId and Hud.touch then
 		mobId = foe.id -- điện thoại: bắt đầu đánh là tự khóa
 	end
-	if act.move.damage and foe and away.Magnitude < BOSS_NEAR + thick and away.Magnitude > 0.05 then
+	local cast = kind == "skill" or kind == "ult"
+	if (kind == "shot" or cast and away.Magnitude < 46) and foe and away.Magnitude > 0.05 then
+		root.CFrame = CFrame.lookAt(root.Position, root.Position + away)
+	elseif act.move.damage and foe and away.Magnitude < BOSS_NEAR + thick and away.Magnitude > 0.05 then
 		-- tự hướng về boss, nhích tới một chút nếu còn xa
 		root.CFrame = CFrame.lookAt(root.Position, root.Position + away)
 		local stop = foe.radius + 2.5
@@ -290,6 +311,10 @@ local function onDown(name: string, fake: boolean?)
 		heavyFor = Net.now() -- còn giữ khi đòn nhẹ xong thì nối đòn nặng
 	elseif name == "Nang" then
 		press("heavy")
+	elseif name == "KyNang" then
+		press("skill")
+	elseif name == "ChieuCuoi" then
+		press("ult")
 	elseif name == "Ne" then
 		press("dodge")
 	elseif name == "Binh" then
@@ -383,6 +408,36 @@ local function rise(d, root: BasePart?)
 	end
 end
 
+-- phần nhân vật server gửi kèm mỗi tin "me". Vừa bấm xong mà tin cũ tới thì giữ con số của mình
+local function takeHero(nv, force: boolean?)
+	local now, hero = Net.now(), L.hero(f)
+	local root = parts()
+	if not hero then
+		return
+	end
+	local fresh = not force and f.act ~= nil and now - f.act.startAt < 0.6 and f.act.kind or nil
+	if fresh ~= "skill" then
+		f.skillAt, f.mask, f.seal = nv.skillAt, nv.mask, nv.seal
+	end
+	if fresh ~= "ult" then
+		if nv.ult >= 100 and f.ult < 100 and RunView.stage ~= "lobby" and root then
+			Fx.number(root.Position + Vector3.new(0, 5, 0), Lang.get("TB_CC_DAY"), Theme.KET_LIEU)
+		end
+		f.ult = nv.ult
+	end
+	if nv.ambush > now and f.ambush < now and root then
+		Fx.number(root.Position + Vector3.new(0, 5.5, 0), Lang.get("R_ambush"), Theme.KET_LIEU)
+	end
+	if hero.shot and nv.focus >= hero.Ban.need and f.focus < hero.Ban.need and root then
+		Fx.number(root.Position + Vector3.new(0, 5, 0), Lang.get("R_focus"), Theme.KET_LIEU)
+	end
+	f.focus, f.ambush, f.shield, f.haste, f.firm = nv.focus, nv.ambush, nv.shield, nv.haste, nv.firm
+	if f.regen ~= nv.regen then
+		L.settle(f, now)
+		f.regen = nv.regen
+	end
+end
+
 local RESULT = { dodge = "R_dodge", parry = "R_parry", block = "R_block", guardbreak = "R_guardbreak" }
 Net.onEvent(function(name, d)
 	local root = parts()
@@ -416,7 +471,7 @@ Net.onEvent(function(name, d)
 		end
 		f.hp, f.flasks, f.dead = d.hp, d.flasks, d.dead
 		if d.reset then
-			f = L.new(Net.now(), d.mods)
+			f = L.new(Net.now(), d.mods, f)
 			f.hp, f.flasks, f.dead = d.hp, d.flasks, d.dead -- nạp lại nhân vật lúc đang gục thì vẫn gục
 			running, sprintSent, mobId, aid, heavyFor = false, false, nil, nil, nil
 			View.stop(me)
@@ -446,6 +501,12 @@ Net.onEvent(function(name, d)
 			if d.result == "parry" then
 				Fx.kick(0.4)
 				Boss.freezeUntil = Net.now() + 0.08
+			elseif d.result == "tough" then -- mất máu mà không bị ngắt
+				f.sprint = false
+				Fx.kick(0.35)
+				if root then
+					Fx.number(root.Position + Vector3.new(0, 3, 0), "-" .. d.dealt, Theme.DIEM_TRU)
+				end
 			elseif d.result == "hit" or d.result == "guardbreak" or d.result == "dead" then
 				f.act, f.guard, buffer, dash, f.stunUntil = nil, false, nil, nil, math.max(d.stunUntil, Net.now() + 0.1)
 				View.stop(me)
@@ -460,20 +521,30 @@ Net.onEvent(function(name, d)
 			Fx.number(root.Position + Vector3.new(0, 3, 0), "-" .. d.dealt, Theme.MAU_CHU)
 			Fx.kick(0.2)
 		end
+		if d.nv then
+			takeHero(d.nv, d.reset or d.rejected ~= nil)
+		end
 		-- cờ down / died / wake đi kèm bất kỳ tin nào ở trên
 		if d.wake then
 			rise(d, root)
 		elseif d.dead and (d.down or d.died or d.result == "dead" or d.drain) then
 			fall(d)
 		end
+	elseif name == "phep" then
+		NhanVatView.event(d, Net.now())
+	elseif name == "bossHit" and d.kind == "tick" then
+		if d.dealt > 0 then
+			Fx.number(Boss.bodyPos(d.by) + Vector3.new(0, 5, 0), tostring(d.dealt), Theme.VIEN)
+		end
 	elseif name == "bossHit" then
-		local at = Boss.pos + Vector3.new(0, 6, 0)
+		local foePos = Boss.bodyPos(d.by)
+		local at = foePos + Vector3.new(0, 6, 0)
 		Fx.number(at, tostring(d.dealt), d.kind == "finish" and Theme.KET_LIEU or nil, d.kind == "finish")
-		local toward = root and (root.Position - Boss.pos) or Vector3.zero
+		local toward = root and (root.Position - foePos) or Vector3.zero
 		toward = toward.Magnitude > 0.1 and toward.Unit * (Boss.cfg.RADIUS - 1) or Vector3.zero
 		Fx.play(d.kind == "finish" and "KetLieu" or "TrungDon", at + toward - Vector3.new(0, 2, 0))
 		if d.userId == me.UserId then
-			Boss.freezeUntil = Net.now() + (d.kind == "light" and 0.03 or 0.07)
+			Boss.freezeUntil = Net.now() + ((d.kind == "light" or d.kind == "shot") and 0.03 or 0.07)
 			Fx.kick(d.kind == "finish" and 0.9 or d.kind == "heavy" and 0.35 or 0.12)
 		end
 	elseif name == "mobHit" then
@@ -482,19 +553,20 @@ Net.onEvent(function(name, d)
 			local m = MobView.get(h.id)
 			local at = Vector3.new(h.x, h.y + 3, h.z)
 			Fx.number(at + Vector3.new(0, 2, 0), tostring(math.floor(h.dealt + 0.5)), h.dead and Theme.KET_LIEU or nil, h.dead)
-			Fx.play("TrungDon", at)
+			if d.kind ~= "tick" then
+				Fx.play("TrungDon", at)
+			end
 			if m then
 				MobView.flinch(h.id, Net.now())
 			end
 		end
-		if mine then
+		if mine and d.kind ~= "tick" then
 			Fx.kick(d.kind == "heavy" and 0.35 or 0.12)
 		end
 	elseif name == "act" then
 		local p = Players:GetPlayerByUserId(d.userId)
 		if p then
-			local m = d.kind == "light" and C.LIGHT[d.step] or C[string.upper(d.kind)]
-			View.play(p, { kind = d.kind, step = d.step, startAt = d.startAt, hitAt = d.hitAt or d.startAt + (m.hit or 0), freeAt = d.freeAt or d.startAt + m.free })
+			View.play(p, { kind = d.kind, step = d.step, startAt = d.startAt, hitAt = d.hitAt, freeAt = d.freeAt })
 		end
 	elseif name == "hurt" then
 		local p = Players:GetPlayerByUserId(d.userId)
@@ -557,7 +629,9 @@ local function step(dt: number)
 	end
 	if heavyFor and held.Danh and now - heavyFor > 0.3 and not L.block(f, "heavy", now) then
 		heavyFor = nil
-		try("heavy")
+		if try("heavy") and f.act and f.act.kind == "shot" then
+			heavyFor = now -- giữ nút là bắn liên tục
+		end
 	end
 	local stunned = now < f.stunUntil
 	local crawl = crawling()
@@ -592,7 +666,7 @@ local function step(dt: number)
 		elseif f.dead or stunned then
 			speed = 0
 		elseif a and now < a.freeAt then
-			speed = a.kind == "heal" and C.HEAL_SPEED or 4
+			speed = a.kind == "heal" and C.HEAL_SPEED or a.kind == "shot" and 9 or a.kind == "skill" and 8 or 4
 		elseif f.guard then
 			speed = C.GUARD_SPEED
 		end
@@ -656,6 +730,7 @@ local function step(dt: number)
 		end
 	end
 	Boss.step(now, dt)
+	NhanVatView.step(now)
 	if roaming then
 		FogView.step(now, dt)
 		MobView.step(now, dt)
@@ -667,6 +742,7 @@ local function step(dt: number)
 	local foe = focus()
 	Hud.lock(foe and foe.pos + Vector3.new(0, foe.boss and Boss.cfg.DOT or 3.4, 0) or nil)
 	Hud.update(f, Boss)
+	Hud.hero(f, L.hero(f), now)
 end
 RunService:BindToRenderStep("SuongAmLuat", Enum.RenderPriority.Character.Value - 1, step)
 
@@ -714,7 +790,7 @@ if ReplicatedStorage:WaitForChild("Mang"):GetAttribute("AutoTest") then
 			onDown(name, true)
 		end, release = onUp, Net = Net, Boss = Boss, Hud = Hud, Controls = Controls, View = View, Fx = Fx,
 		f = function() return f end,
-		RunView = RunView, FogView = FogView, MobView = MobView, LootView = LootView, BagUi = BagUi, MateView = MateView, SanhView = SanhView, roaming = roaming,
+		RunView = RunView, FogView = FogView, MobView = MobView, LootView = LootView, BagUi = BagUi, MateView = MateView, SanhView = SanhView, NhanVatView = NhanVatView, roaming = roaming,
 		mob = function() return mobId end,
 		lock = function(v) locked = v end,
 	})

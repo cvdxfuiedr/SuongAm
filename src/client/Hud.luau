@@ -95,11 +95,23 @@ function H.lock(pos: Vector3?)
 end
 
 -- nút cảm ứng (gắn với hành động trong Controls)
-for _, name in { "Danh", "Ne", "Do", "Khoa", "Binh", "Doi" } do
+for _, name in { "Danh", "Ne", "Do", "Khoa", "Binh", "Doi", "KyNang", "ChieuCuoi" } do
 	local b = text({ Name = name, AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 0.25, BackgroundColor3 = rgb(name == "Danh" and Theme.NUT_CHINH or Theme.NUT), AutoButtonColor = true, TextSize = 14, Visible = false }, root, "TextButton")
 	new("UICorner", { CornerRadius = UDim.new(1, 0) }, b)
 	new("UIStroke", { Color = rgb(Theme.VIEN), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 	H.buttons[name] = say(b, "BTN_" .. name)
+end
+-- hai nút nhân vật: nền đầy dần theo giờ hồi / điểm nạp. Trên PC thì nằm góc dưới phải, kèm tên phím
+local own = {}
+for name, key in { KyNang = "C", ChieuCuoi = "Z" } do
+	local b = H.buttons[name]
+	labels[b] = nil -- chữ đổi theo trạng thái, H.hero lo
+	b.ClipsDescendants, b.TextSize = true, 13
+	b.ZIndex = 2
+	local fill = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0, 0), BackgroundTransparency = 0.45, BorderSizePixel = 0, ZIndex = 1 }, b)
+	new("UICorner", { CornerRadius = UDim.new(1, 0) }, fill)
+	local cap = text({ Name = "Phim" .. key, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 1), Size = UDim2.fromOffset(40, 16), Text = key, TextSize = 13, Visible = false }, root)
+	own[name] = { b = b, fill = fill, stroke = b:FindFirstChildOfClass("UIStroke"), cap = cap }
 end
 -- gợi ý phím trên PC
 local keys = say(text({ Name = "GoiYPhim", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.new(0.94, 0, 0, 20), TextScaled = true, TextTransparency = 0.2 }, root), "KEYS")
@@ -110,6 +122,16 @@ function H.layout(w: number, h: number)
 	for name, r in Touch.layout(w, h) do
 		local b = H.buttons[name]
 		b.Position, b.Size, b.Visible = UDim2.fromOffset(r.x, r.y), UDim2.fromOffset(r.size, r.size), H.touch and not H.hideKeys
+	end
+	for i, name in { "KyNang", "ChieuCuoi" } do
+		local o = own[name]
+		if not H.touch then
+			o.b.Position, o.b.Size, o.b.Visible = UDim2.fromOffset(w - 112 + (i - 1) * 68, h - 82), UDim2.fromOffset(58, 58), not H.hideKeys and H.heroId ~= nil
+			o.cap.Position = UDim2.fromOffset(w - 112 + (i - 1) * 68, h - 52)
+		else
+			o.b.Visible = o.b.Visible and H.heroId ~= nil
+		end
+		o.cap.Visible = not H.touch and o.b.Visible
 	end
 end
 local function relayout()
@@ -150,6 +172,39 @@ function H.devPanel(onLag, onAgain, onBoss)
 	H.dev = box
 	H.lagText = function()
 		lag.Text = Lang.get("DEV_LAG", steps[i])
+	end
+end
+
+-- mỗi khung hình: giờ hồi kỹ năng, điểm chiêu cuối
+local function put(i: Instance, prop: string, v: any)
+	if (i :: any)[prop] ~= v then
+		(i :: any)[prop] = v
+	end
+end
+local SEAL = { "lua", "gio", "troi" }
+function H.hero(f, hero, now: number)
+	local id = hero and f.mods.hero or nil
+	if H.heroId ~= id then
+		H.heroId = id
+		relayout()
+	end
+	if not id then
+		return
+	end
+	local left = math.max(0, f.skillAt - now)
+	local word = id == "ThoKhacAn" and "AN_" .. SEAL[f.seal % 3 + 1] or id == "KichSi" and "MAT_" .. f.mask or "BTN_KyNang"
+	local a, b = own.KyNang, own.ChieuCuoi
+	put(a.b, "Text", left > 0 and tostring(math.ceil(left)) or Lang.get(word))
+	put(a.b, "TextSize", left > 0 and 20 or 13)
+	put(b.b, "Text", f.ult >= 100 and Lang.get("BTN_ChieuCuoi") or math.floor(f.ult) .. "%")
+	put(b.b, "TextSize", f.ult >= 100 and 13 or 16)
+	for o, k in { [a] = 1 - math.clamp(left / hero.cd, 0, 1), [b] = math.clamp(f.ult / 100, 0, 1) } do
+		local full = k >= 1
+		k = math.floor(k * 50) / 50
+		put(o.fill, "Size", UDim2.fromScale(k, k))
+		put(o.fill, "BackgroundColor3", rgb(o == b and Theme.DIEM_TRU or Theme.THE_LUC))
+		put(o.fill, "BackgroundTransparency", full and (o == b and 0.25 or 0.45) or 0.65)
+		put(o.stroke, "Color", rgb(full and (o == b and Theme.KET_LIEU or Theme.CHU) or Theme.VIEN))
 	end
 end
 

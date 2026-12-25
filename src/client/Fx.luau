@@ -5,14 +5,23 @@ local TweenService = game:GetService("TweenService")
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local Fx = { shake = 0 }
 local art = ReplicatedStorage:WaitForChild("DoHoa")
-local lib, more = art:FindFirstChild("HieuUng"), art:FindFirstChild("HieuUngMoi")
+local libs = {}
+for _, n in { "HieuUng", "HieuUngMoi", "HieuUngNhanVat", "HieuUngBoss" } do
+	table.insert(libs, art:FindFirstChild(n))
+end
 
 local holder = Instance.new("Folder")
 holder.Name = "HieuUngTam"
 holder.Parent = workspace
 
 function Fx.template(name: string): Instance?
-	return lib and lib:FindFirstChild(name) or more and more:FindFirstChild(name)
+	for _, lib in libs do
+		local t = lib:FindFirstChild(name)
+		if t then
+			return t
+		end
+	end
+	return nil
 end
 
 function Fx.clone(name: string): BasePart?
@@ -29,8 +38,8 @@ end
 -- khối dùng lại nhiều lần (dấu báo đòn, lửa, sóng): mượn bằng take, trả bằng give, không hủy. Thiếu mẫu thì ra khối trơn
 local pool = {}
 local AWAY = CFrame.new(0, -300, 0)
-local ROUND = { VongBao = true, VongDay = true, LuaVong = true, BongDen = true, VienBong = true }
-local BULK = { ReNhon = Vector3.new(1.3, 5, 1.6), SongRe = Vector3.new(3, 2, 1.6), VongSong = Vector3.new(3, 1, 1.6), ManhBay = Vector3.new(1.3, 0.3, 3.6) }
+local ROUND = { VongBao = true, VongDay = true, LuaVong = true, BongDen = true, VienBong = true, DauAn = true, NuocSau = true }
+local BULK = { ReNhon = Vector3.new(1.3, 5, 1.6), SongRe = Vector3.new(3, 2, 1.6), VongSong = Vector3.new(3, 1, 1.6), ManhBay = Vector3.new(1.3, 0.3, 3.6), KhienSat = Vector3.new(3.6, 5, 0.5), MuiTen = Vector3.new(0.18, 0.18, 3), MuiTenXuyen = Vector3.new(0.4, 0.4, 5), CocDay = Vector3.new(0.3, 3, 0.3), SoiDay = Vector3.new(16, 0.08, 0.08), TenRoi = Vector3.new(0.18, 3, 0.18), BongMua = Vector3.new(2, 5, 1), MatXich = Vector3.new(0.5, 0.25, 1.1), SongBun = Vector3.new(3, 2.4, 1.6), DocBay = Vector3.new(1.6, 1.6, 2.4) }
 local function smoke(p: BasePart, on: boolean)
 	for _, d in p:GetDescendants() do
 		if d:IsA("ParticleEmitter") then

@@ -17,6 +17,8 @@ local MAP = {
 	Binh = { K.R, K.DPadUp },
 	Khoa = { K.Q, K.ButtonR3 },
 	Doi = { K.X, K.DPadRight },
+	KyNang = { K.C, K.ButtonY },
+	ChieuCuoi = { K.Z, K.ButtonL2 },
 }
 
 function M.start(buttons, onDown, onUp)

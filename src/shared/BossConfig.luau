@@ -41,6 +41,8 @@ B.MARK = { 255, 96, 50 } -- màu dấu báo dưới đất
 local LIST = {
 	KeGacChuong = B,
 	CoThuTro = script and require(script.Parent.Boss.CoThuTro) or require("./Boss/CoThuTro"),
+	CapChoXich = script and require(script.Parent.Boss.CapChoXich) or require("./Boss/CapChoXich"),
+	MeDamLay = script and require(script.Parent.Boss.MeDamLay) or require("./Boss/MeDamLay"),
 	NuHoangGuong = script and require(script.Parent.Boss.NuHoangGuong) or require("./Boss/NuHoangGuong"),
 }
 B.LIST = LIST

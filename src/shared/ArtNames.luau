@@ -21,6 +21,11 @@ A.MOC = {
 -- art/DoVatMoi.rbxm: luật như DoVat. art/Sanh.rbxm: Model Sanh gồm Moc + Hinh như BanDo
 A.DO_VAT_MOI = { "XeHang" }
 A.SANH = { "TamSanh", "DiemVao", "CongTran", "LoKinh", "NguoiRom", "BiaDa" }
+-- art/NhanVat.rbxm: mỗi nhân vật 1 Model, trong đó mỗi bộ phận người (Head, UpperTorso, LeftHand...) là 1 Model có khối "Khop" trùng tâm bộ phận đó.
+-- Không cần đủ bộ phận. art/HieuUngNhanVat.rbxm: đồ và hạt của kỹ năng, thiếu thì code dựng khối trơn
+A.NHAN_VAT = { "TienPhong", "ThoSan", "ThoKhacAn", "KichSi" }
+A.HIEU_UNG_BOSS = { "MatXich", "NuocSau", "SongBun", "BunNo", "DocBay", "TuXich" } -- art/HieuUngBoss.rbxm, thiếu thì khối trơn
+A.HIEU_UNG_NHAN_VAT = { "KhienSat", "MuiTen", "MuiTenXuyen", "CocDay", "SoiDay", "TenRoi", "DauAn", "QuatDat", "NoAn", "DoiMatNa", "TungChieu", "BongMua" }
 
 -- art/KeGacChuong.rbxm: mỗi bộ phận là 1 Model, trong đó có khối "Khop" (điểm xoay)
 A.KHOP = "Khop"
@@ -33,6 +38,17 @@ A.BOSS = {
 		BO_PHAN = { "Goc", "Than", "Tan", "TayTrai", "CangTrai", "TayPhai", "CangPhai" },
 		CHA = { Tan = "Than", TayTrai = "Than", CangTrai = "TayTrai", TayPhai = "Than", CangPhai = "TayPhai" },
 		MAT = { "Than", 0, 9, -5 },
+	},
+	CapChoXich = {
+		BO_PHAN = { "Than", "Dau", "Ham", "Duoi", "ChanTT", "ChanTP", "ChanST", "ChanSP" }, -- chân trước / sau, trái / phải
+		CHA = { Dau = "Than", Ham = "Dau", Duoi = "Than" },
+		MAT = { "Dau", 0, 0.8, -2.2 },
+		CO = { 0, 4.4, -2.6 }, -- chỗ buộc xích trên cổ, tính từ gốc
+	},
+	MeDamLay = {
+		BO_PHAN = { "Goc", "Than", "Dau", "TayTrai", "CangTrai", "TayPhai", "CangPhai" },
+		CHA = { Dau = "Than", TayTrai = "Than", CangTrai = "TayTrai", TayPhai = "Than", CangPhai = "TayPhai" },
+		MAT = { "Dau", 0, 0.6, -2 },
 	},
 	NuHoangGuong = {
 		BO_PHAN = { "Vay", "Than", "Dau", "Vong", "TayTrai", "TayPhai", "Guom" },
