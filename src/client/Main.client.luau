@@ -670,23 +670,36 @@ local function step(dt: number)
 end
 RunService:BindToRenderStep("SuongAmLuat", Enum.RenderPriority.Character.Value - 1, step)
 
+-- Boss tách hình: máy quay lùi xa cho thấy chân cả ba. Máy quay của Roblox mỗi khung đều kéo về khoảng cách cũ,
+-- nên chỗ đứng xa phải tự nhớ ở farCam rồi trộn vào (pull 0..1), trộn thẳng vào cam.CFrame thì lùi không tới nơi.
+local farCam: CFrame?, pull = nil, 0
 RunService:BindToRenderStep("SuongAmMay", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	local cam = workspace.CurrentCamera
 	local root = parts()
 	local foe = focus()
+	local wide = false
 	if root and foe then
 		local away = flat(root, foe.pos)
 		if away.Magnitude > 1 then
 			local dir = away.Unit
 			local side = dir:Cross(Vector3.yAxis)
 			local head = root.Position + Vector3.new(0, 2.5, 0)
-			local wide = foe.boss and #Boss.targets() > 1 -- boss tách hình: lùi ra cho thấy chân cả ba
+			wide = foe.boss and #Boss.targets() > 1
 			local want = -dir * (wide and 24 or 13) + side * 2.2 + Vector3.new(0, wide and 10.5 or 4.5, 0)
 			local hit = workspace:Raycast(head, want, ray)
 			local at = hit and head + want.Unit * math.max(3, hit.Distance - 0.8) or head + want
 			local goal = CFrame.lookAt(at, root.Position:Lerp(foe.pos + Vector3.new(0, foe.boss and Boss.cfg.LOOK or 1.5, 0), foe.boss and 0.55 or 0.45))
+			if wide then
+				farCam = (farCam or cam.CFrame):Lerp(goal, 1 - math.exp(-8 * dt))
+			end
 			cam.CFrame = cam.CFrame:Lerp(goal, 1 - math.exp((foe.boss and Boss.hidden and -5 or -10) * dt)) -- boss biến mất: xoay từ từ sang chỗ sắp hiện
 		end
+	end
+	pull = math.clamp(pull + (wide and 3 or -3) * dt, 0, 1)
+	if farCam and pull > 0 then
+		cam.CFrame = cam.CFrame:Lerp(farCam, pull * pull * (3 - 2 * pull))
+	else
+		farCam = nil
 	end
 	if Fx.shake > 0.01 then
 		local s = Fx.shake * Fx.shake * 0.6

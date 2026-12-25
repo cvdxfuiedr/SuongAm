@@ -588,7 +588,7 @@ function T.start(c)
 			if on and (on:IsA("BasePart") or on:IsA("Attachment")) then
 				local at = (on:IsA("Attachment") and on.WorldPosition or on.Position) + s.StudsOffsetWorldSpace + cam.CFrame:VectorToWorldSpace(s.StudsOffset)
 				local v, seen = cam:WorldToViewportPoint(at)
-				if seen then
+				if seen and v.Z <= s.MaxDistance then
 					local size = Vector2.new(s.Size.X.Offset + s.Size.X.Scale * cam.ViewportSize.Y / (2 * v.Z * math.tan(math.rad(cam.FieldOfView / 2))), s.Size.Y.Offset + s.Size.Y.Scale * cam.ViewportSize.Y / (2 * v.Z * math.tan(math.rad(cam.FieldOfView / 2))))
 					walk(s, Vector2.new(v.X, v.Y) - size / 2)
 				end

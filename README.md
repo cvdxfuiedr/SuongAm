@@ -40,7 +40,8 @@ Một trận (khoảng 20 phút): đứng vào vòng cổng ở sảnh → ngày
 | `tranA` | Sảnh: người rơm, lò kính, cổng |
 | `tranB` | Đi hết trận 3 đêm và thắng |
 | `tranC` | Thua giữa chừng, Reset ở từng chặng, nút DEV |
-| `tranX1`, `tranX2` | Chụp cảnh sảnh, trại, hai boss mới |
+| `tranN` (chạy với `-Nguoi 2`) | 2 người thật đi cả trận, cùng nhận thưởng |
+| `tranX1`, `tranX2`, `tranX3` | Chụp cảnh sảnh + trại, hai boss mới, riêng cảnh tách hình |
 
 - **Bấm Play mà màn hình chỉ xanh mờ:** Studio đang chờ mạng, không phải lỗi game. Đóng Studio, mở lại, đợi khoảng 20 giây rồi mới bấm Play.
 - **Nhiều người thật:** `tools/autotest.ps1 -Phan chayN1 -Nguoi 2 -TimeoutSec 170` (mở thêm 1 server + 2 máy khách, ngốn khoảng 6 GB RAM: tắt Studio khác, chạy từng phần một). `chayN1` gục và cứu ban ngày, `chayN2` ban đêm + có người rời, `chayN3`, `chayN4` hai máy tự chơi ban ngày, ban đêm.
