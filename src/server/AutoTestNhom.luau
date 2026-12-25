@@ -1,4 +1,4 @@
--- Autotest 2 người thật (tools/autotest.ps1 -Phan chayN1 -Nguoi 2). "chayN1": gục, cứu, chết hẳn ban ngày. "chayN2": đêm, boss, cả đội gục, có người rời.
+-- Autotest 2 người thật (tools/autotest.ps1 -Phan chayN1 -Nguoi 2). "chayN1": gục, cứu, chết hẳn ban ngày. "chayN2": đêm, boss, cả đội gục, có người rời. "chayN3" / "chayN4": hai máy tự chơi ban ngày / ban đêm.
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local R = require(Shared.RunConfig)
@@ -41,8 +41,7 @@ function N.run(only, t)
 	local dist = (feet(a) - feet(b)).Magnitude
 	check("2 người xuất phát cạnh nhau", dist < 14 and dist > 2, ("%.1f"):format(dist))
 
-	if only == "chayN3" then
-		-- hai máy tự chơi thật: ngày (tua nhanh qua đoạn sương thu) rồi đêm
+	if only == "chayN3" or only == "chayN4" then
 		local function both(secs)
 			local out, n = {}, 0
 			for i, p in { a, b } do
@@ -72,6 +71,7 @@ function N.run(only, t)
 			put(a, at + Vector3.new(8, 0, 0), at)
 			put(b, at + Vector3.new(-8, 0, 0), at)
 		end
+		if only == "chayN3" then
 		camp("Trai1")
 		local d1 = both(16)
 		camp("Trai6")
@@ -81,15 +81,21 @@ function N.run(only, t)
 		end
 		local sa, sb = Loot.summary(a), Loot.summary(b)
 		check("cả đội hạ được quái", sa.kills + sb.kills > 0, ("%d + %d mạng, %d + %d đốm"):format(sa.kills, sb.kills, sa.souls, sb.souls))
-		if Run.stage == "day" then
-			Run.toNight()
+		return
 		end
+		Run.toNight()
 		until_(function() return Run.stage == "night" end, 6)
 		task.wait(1)
-		local n1 = both(26)
+		-- ít máu, hết bình: để có người gục thật giữa trận, người kia phải cứu
+		for _, p in { a, b } do
+			F(p).f.hp, F(p).f.flasks = p == a and 40 or 200, 0
+		end
+		local n1 = both(32)
 		for i, r in n1 do
 			check("tự chơi ban đêm máy " .. i, r.err == nil, r.err or ("%d đòn, %d đòn cứu, %d nhịp bò, %d lần trôi"):format(r.hits, r.rescues, r.crawls, r.slides))
 		end
+		check("có người bị boss đánh gục", downs > 0, downs)
+		check("người gục được bạn cứu giữa trận", rescued > 0 and (n1[1].rescues or 0) + (n1[2].rescues or 0) > 0, ("%d lần dậy, %s / %s"):format(rescued, state(a), state(b)))
 		local _, boss = Fight.debug()
 		check("trận còn chạy đúng chặng", Run.stage == "night" or Run.stage == "result" or Run.stage == "day", Run.stage)
 		print(("[AUTOTEST] gục %d lần, được cứu %d, chết hẳn hoặc hết trận %d, boss còn %s"):format(downs, rescued, died, boss and ("%.0f/%.0f"):format(boss.hp, boss.maxHp) or "-"))

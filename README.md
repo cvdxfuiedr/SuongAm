@@ -35,5 +35,5 @@ Một trận: xuất phát ở rìa map → dọn trại quái, mở rương, l�
 | `chayD` | Chạy bộ khắp map |
 | `danh`, `don0`, `don150`, `lapA/B/C` | Trận boss, né và đỡ khi mạng trễ |
 
-- **Nhiều người thật:** `tools/autotest.ps1 -Phan chayN1 -Nguoi 2 -TimeoutSec 170` (mở thêm 1 server + 2 máy khách, ngốn khoảng 6 GB RAM: tắt Studio khác, chạy từng phần một). `chayN1` gục và cứu ban ngày, `chayN2` ban đêm + có người rời, `chayN3` hai máy tự chơi.
+- **Nhiều người thật:** `tools/autotest.ps1 -Phan chayN1 -Nguoi 2 -TimeoutSec 170` (mở thêm 1 server + 2 máy khách, ngốn khoảng 6 GB RAM: tắt Studio khác, chạy từng phần một). `chayN1` gục và cứu ban ngày, `chayN2` ban đêm + có người rời, `chayN3`, `chayN4` hai máy tự chơi ban ngày, ban đêm.
 - **Xem hình game mà không bật Studio lên màn hình:** `tools/autotest.ps1 -Phan xem1` (hoặc `xem2`), rồi `node tools/xem-canh.mjs xem1`. Ảnh ở `tmp/canh/`.
