@@ -40,6 +40,7 @@ local canJump, jumpHum = true, nil
 local aid = nil -- đang vung để cứu ai: { root, pos, radius, act }. Còn vung thì còn quay về họ
 local wonAt = -1e9 -- chữ thắng trận đang hiện thì đừng đè chữ khác lên
 local figId = nil -- boss đang tách hình: đang nhắm hình nào (số thứ tự của BossView, không nói hình đó thật hay giả)
+local roaming = false -- có chạy cả trận (map, sảnh) hay chỉ trận boss riêng
 local BOSS_NEAR, MOB_LOCK, MOB_LOSE = 15, 48, 62
 local AID = 9.5 -- đồng đội gục trong tầm này thì bấm Đánh là quay sang cứu
 
@@ -158,6 +159,27 @@ local function focus()
 	local m = mobId and MobView.get(mobId)
 	return m and not m.dead and m or nil
 end
+-- boss có từ 2 thân: thân đang giơ đòn mà nằm ngoài khung nhìn thì cho mũi tên chỉ về nó, máy quay giữ nguyên.
+-- Trả về hướng trên màn (0 = lên) tính từ chỗ mình đứng. Chỉ dò trong Boss.targets(): thân đã tan thì thôi,
+-- đừng dùng Boss.bodyPos vì nó trả về chỗ hình thật, lộ mất Nữ Hoàng
+local function threat(root, now: number): number?
+	local e, list = Boss.attack(), Boss.targets()
+	if not e or not root or f.dead or #list < 2 or now >= e.hitAt then
+		return nil
+	end
+	for _, k in list do
+		if k.id == (e.by or 0) + 1 then
+			local cam = workspace.CurrentCamera
+			local _, seen = cam:WorldToViewportPoint(k.pos + Vector3.new(0, Boss.cfg.DOT, 0))
+			if seen then
+				return nil
+			end
+			local to, right = flat(root, k.pos), cam.CFrame.RightVector
+			return math.atan2(to:Dot(right), to:Dot(Vector3.yAxis:Cross(right)))
+		end
+	end
+	return nil
+end
 -- đánh vào ai: con đang khóa, boss, hoặc con quái gần nhất phía đang đi / đang nhìn
 local function prey(root, hum)
 	local t = focus()
@@ -166,6 +188,13 @@ local function prey(root, hum)
 	end
 	local dir = hum.MoveDirection.Magnitude > 0.1 and hum.MoveDirection or root.CFrame.LookVector
 	local hero = L.hero(f)
+	local straw = RunView.stage == "lobby" and roaming and SanhView.straw() -- người rơm ở sảnh
+	if straw then
+		local to = flat(root, straw.pos)
+		local cam = workspace.CurrentCamera.CFrame.LookVector * Vector3.new(1, 0, 1)
+		local seen = to.Magnitude > 0.1 and cam.Magnitude > 0.1 and to.Unit:Dot(cam.Unit) > 0.7
+		return (to.Magnitude < 13 or hero and hero.shot and seen and to.Magnitude < hero.Ban.range) and straw or nil
+	end
 	if hero and hero.shot then -- cung: nhắm theo hướng máy quay, xa hơn nhiều
 		local far = MobView.nearest(root.Position, 8) or MobView.nearest(root.Position, hero.Ban.range, workspace.CurrentCamera.CFrame.LookVector)
 		if far then
@@ -372,7 +401,7 @@ local ctx = {
 }
 RunView.start(ctx)
 MateView.start(ctx)
-local roaming = ReplicatedStorage:WaitForChild("Mang"):GetAttribute("ChaySuong") == true
+roaming = ReplicatedStorage:WaitForChild("Mang"):GetAttribute("ChaySuong") == true
 if roaming then
 	for _, v in { FogView, MobView, LootView, BagUi, SanhView } do
 		v.start(ctx)
@@ -382,6 +411,10 @@ end
 -- vừa hết máu: gục (chờ cứu) hay chết hẳn thì cũng bỏ mọi thứ đang làm dở
 local function fall(d)
 	f.act, f.guard, f.sprint, buffer, dash, heavyFor, aid, mobId = nil, false, false, nil, nil, nil, nil, nil
+	local hum = me.Character and me.Character:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.WalkSpeed = 0 -- hạ ngay, đợi khung sau thì còn trượt một khung bằng tốc độ đi thường
+	end
 	View.stop(me)
 	if BagUi.isOpen() then
 		BagUi.close()
@@ -466,8 +499,13 @@ Net.onEvent(function(name, d)
 	elseif name == "run" then
 		RunView.event(d)
 	elseif name == "me" then
+		local swapped = d.mods ~= nil and d.mods.hero ~= f.mods.hero -- vừa đổi nhân vật: đòn, giờ hồi của người cũ bỏ hết
 		if d.mods and not d.reset then
 			L.setMods(f, d.mods)
+			if swapped and f.act then
+				f.act = nil
+				View.stop(me)
+			end
 		end
 		f.hp, f.flasks, f.dead = d.hp, d.flasks, d.dead
 		if d.reset then
@@ -522,7 +560,7 @@ Net.onEvent(function(name, d)
 			Fx.kick(0.2)
 		end
 		if d.nv then
-			takeHero(d.nv, d.reset or d.rejected ~= nil)
+			takeHero(d.nv, d.reset or swapped or d.rejected ~= nil)
 		end
 		-- cờ down / died / wake đi kèm bất kỳ tin nào ở trên
 		if d.wake then
@@ -741,6 +779,7 @@ local function step(dt: number)
 	MateView.step(now, dt)
 	local foe = focus()
 	Hud.lock(foe and foe.pos + Vector3.new(0, foe.boss and Boss.cfg.DOT or 3.4, 0) or nil)
+	Hud.threat(threat(root, now), now)
 	Hud.update(f, Boss)
 	Hud.hero(f, L.hero(f), now)
 end

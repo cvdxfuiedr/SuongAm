@@ -79,7 +79,8 @@ for _, cfg in B.LIST do
 		end
 	end
 	ok(cfg.id .. ": đòn nào, pha nào cũng báo trước ≥ 0,55 giây", low >= 0.55 - 1e-9, ("ngắn nhất %.2f"):format(low))
-	ok(cfg.id .. ": đủ số cho mọi pha", #cfg.PHASE_AT == #cfg.PHASE_SPEED - 1 and #cfg.SPEED == #cfg.PHASE_SPEED and #cfg.REST == #cfg.PHASE_SPEED and #cfg.HP_MULT == 3)
+	-- cặp chó sang pha 2 khi một con ngã, không có mốc máu
+	ok(cfg.id .. ": đủ số cho mọi pha", #cfg.PHASE_AT == (cfg.PAIR and 0 or #cfg.PHASE_SPEED - 1) and #cfg.SPEED == #cfg.PHASE_SPEED and #cfg.REST == #cfg.PHASE_SPEED and #cfg.HP_MULT == 3)
 	for _, row in cfg.CHOICES do
 		for name in row do
 			if name ~= "upTo" and not cfg.ATTACKS[name] then
@@ -369,6 +370,203 @@ do -- pha
 	L.hurt(b, 1, 0, now)
 	run(b, me, now, now + 12)
 	ok("mất máu một phát qua hai mốc: vẫn lần lượt pha 2, trúng thêm đòn nữa mới pha 3", two == 2 and b.phase == 3)
+end
+
+-- ===== Cặp Chó Xích =====
+local CHO, DAM = B.get("CapChoXich"), B.get("MeDamLay")
+local function gap(a, b)
+	return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
+end
+do -- máu
+	local b = L.new(0, 0, 0, 1, 0, CHO)
+	local mate = b.clones[1]
+	ok("cặp chó: ra sân đủ hai con, mỗi con nửa máu", #L.bodies(b) == 2 and near(b.own + mate.own, b.maxHp) and near(b.own, mate.own) and gap(b, mate) > 2 * CHO.RADIUS)
+	b = fresh(CHO)
+	mate = b.clones[1]
+	local a0, m0 = b.own, mate.own
+	L.hurt(b, 100, 5, 1, mate)
+	ok("cặp chó: chém con nào mất máu con đó, tổng đúng", near(b.own, a0) and near(mate.own, m0 - 100) and near(b.hp, a0 + m0 - 100))
+	L.hurt(b, 60, 5, 1.1, b)
+	ok("cặp chó: con kia cũng vậy", near(b.own, a0 - 60) and near(mate.own, m0 - 100) and near(b.hp, b.own + mate.own))
+	L.scale(b, 2)
+	ok("cặp chó: đổi máu theo số người thì từng con vẫn khớp tổng", near(b.hp, b.own + mate.own) and near(b.maxHp, 2 * (a0 + m0)))
+	ok("cặp chó: máu còn nhiều thì chưa sang pha 2", not b.roarDue and b.phase == 1)
+end
+for _, first in { "con đầu", "con sau" } do -- một con ngã
+	local b, me = fresh(CHO), { x = 0, z = -8 }
+	local dead = first == "con đầu" and b or b.clones[1]
+	local left = dead == b and b.clones[1] or b
+	local rest = left.own
+	local ev = L.hurt(b, dead.own + 500, 5, 1, dead)
+	ok(first .. " ngã: báo đúng con, máu dư không trừ sang con kia", ev[1].type == "fallen" and ev[1].id == dead.id and near(b.hp, rest) and b.state ~= "dead")
+	ok(first .. " ngã: chỉ còn chém được con kia", #L.bodies(b) == 1 and L.bodies(b)[1] == left)
+	local hp = b.hp
+	ok(first .. " ngã: chém xác không mất gì", #L.hurt(b, 100, 5, 1.1, dead) == 0 and b.hp == hp)
+	local lie = { dead.x, dead.z }
+	local other, quay = true, false
+	local out, now = run(b, { me }, 1, 40, function(e)
+		if e.type == "attack" or e.type == "strike" then
+			other = other and e.by == left.id and not CHO.ATTACKS[e.name].both
+			quay = quay or e.name == "QuayXich"
+		end
+	end)
+	local roar = find(out, "roar")
+	ok(first .. " ngã: con kia gầm, sang pha 2", roar ~= nil and roar.phase == 2 and b.phase == 2)
+	ok(first .. " ngã: xác không ra đòn, không nhúc nhích", other and dead.x == lie[1] and dead.z == lie[2])
+	ok(first .. " ngã: con còn lại có quay xích", quay)
+	L.calm(b)
+	run(b, {}, now, now + 5)
+	ok(first .. " ngã, cả đội gục rồi có người dậy: chạy tiếp êm", find(run(b, { me }, now + 5, now + 15), "strike") ~= nil and #L.bodies(b) == 1)
+	ev = L.hurt(b, 1e9, 5, now + 20, left)
+	ok(first .. " ngã, hạ nốt con kia mới thắng", ev[#ev].type == "bossDead" and b.state == "dead" and b.hp == 0)
+end
+do -- nổi điên
+	ok("chó nổi điên: chạy nhanh hơn, giơ đòn nhanh hơn, nghỉ ngắn hơn", CHO.SPEED[2] > CHO.SPEED[1] and CHO.PHASE_SPEED[2] < CHO.PHASE_SPEED[1] and CHO.REST[2] < CHO.REST[1])
+	local b = fresh(CHO)
+	b.actor = b.clones[1]
+	L.begin(b, "Ngoam", 1, nil, { { x = 0, z = -8 } }, rand)
+	L.hurt(b, 1e6, 0, 1.2, b.clones[1])
+	ok("hạ đúng con đang giơ đòn thì đòn đó mất", b.atk == nil and find(run(b, { { x = 0, z = -8 } }, 1.2, 1.7), "strike") == nil)
+	b = fresh(CHO)
+	L.begin(b, "GiatXich", 1, nil, { { x = 0, z = 0 } }, rand)
+	L.hurt(b, 1e6, 0, 1.2, b.clones[1])
+	ok("đang ghì xích mà một con ngã thì thôi giật", b.atk == nil and find(run(b, { { x = 0, z = -8 } }, 1.2, 1.7), "strike") == nil)
+	b = fresh(CHO)
+	L.begin(b, "Ngoam", 1, nil, { { x = 0, z = -8 } }, rand)
+	L.hurt(b, 1e6, 0, 1.2, b.clones[1])
+	ok("hạ con đang rình thì con kia vẫn cắn nốt", find(run(b, { { x = 0, z = -8 } }, 1.2, 2), "strike") ~= nil)
+end
+do -- giật xích
+	local b = fresh(CHO)
+	b.x, b.z, b.clones[1].x, b.clones[1].z = -9, 0, 9, 0
+	local e = L.begin(b, "GiatXich", 0, nil, { { x = 0, z = 3 } }, rand)
+	ok("giật xích: vạch đi từ con này tới con kia", #e.yaws == 1 and near(e.len, 18) and near(L.angleDiff(e.yaws[1], L.yawTo(1, 0)), 0, 1e-6))
+	local s = find(run(b, { { x = 0, z = 3 } }, 0, 1.2), "strike")
+	s.cfg = CHO.ATTACKS.GiatXich
+	local function test(x, z)
+		return (L.testStrike(s, s.t + 0.2, x, z, false, s.t))
+	end
+	ok("giật xích: đứng giữa hai con thì trúng", test(0, 0) == "hit" and test(5, 1.5) == "hit" and test(-5, -1.5) == "hit")
+	ok("giật xích: đứng lệch ra ngoài sợi xích thì không sao", test(0, 3.5) ~= "hit" and test(0, -3.5) ~= "hit")
+	ok("giật xích: đứng sau lưng hai con thì không sao", test(14, 0) ~= "hit" and test(-14, 0) ~= "hit")
+	ok("giật xích: hai con đứng yên lúc ghì", near(b.x, -9) and near(b.clones[1].x, 9))
+end
+do -- chọn đòn, con đang rình
+	local two, one, swap = {}, {}, {}
+	local b = fresh(CHO)
+	b.hp, b.own, b.clones[1].own = 1e9, 5e8, 5e8
+	b.maxHp = 1e9
+	local me, far, close = { x = 0, z = -8 }, 0, math.huge
+	run(b, { me }, 0, 240, function(e, now)
+		if e.type == "attack" then
+			two[e.name], swap[e.by or 0] = true, true
+		end
+	end)
+	for i = 1, 60 * 120 do -- người chạy vòng quanh sân cho hai con phải đuổi
+		local now = 240 + i * DT
+		me.x, me.z = math.sin(now * 0.4) * 30, math.cos(now * 0.4) * 30
+		L.step(b, { me }, now, DT, rand)
+		far, close = math.max(far, gap(b, b.clones[1])), math.min(close, gap(b, b.clones[1]))
+	end
+	ok("còn hai con: có giật xích, không quay xích", two.GiatXich and not two.QuayXich)
+	ok("hai con thay nhau ra đòn", swap[0] and swap[1])
+	ok("con đang rình không xa quá sợi xích", far <= CHO.PAIR.chain + 0.01, ("xa nhất %.1f"):format(far))
+	ok("hai con không chồng lên nhau", close >= CHO.RADIUS * 1.5, ("gần nhất %.1f"):format(close))
+	L.calm(b)
+	ok("cả đội gục giữa trận: vẫn đủ hai con", b.state == "chase" and #L.bodies(b) == 2 and b.atk == nil and #run(b, {}, 400, 405) >= 0 and #L.bodies(b) == 2)
+	ok("sau đó đánh tiếp được", find(run(b, { me }, 405, 420), "strike") ~= nil)
+	local e = L.splitEvent(b)
+	ok("vào giữa trận: gửi chỗ của cả hai con", e.type == "pair" and #e.figs == 1 and near(e.figs[1].x, b.clones[1].x))
+	b = fresh(CHO)
+	b.x, b.z, b.clones[1].x, b.clones[1].z = 0, 0, 0, 14
+	b.untilT, me = 1e9, { x = 0, z = 7 }
+	b.state = "recover"
+	for _, k in { b.clones[1] } do k.x, k.z = 0, -14 end
+	run(b, { me }, 0, 6)
+	ok("con đang rình vòng ra phía sau lưng người", b.clones[1].z > me.z + 5, ("z %.1f"):format(b.clones[1].z))
+	b = fresh(CHO)
+	L.hurt(b, 1, 1e6, 1, b.clones[1])
+	ok("gãy trụ: cả hai con cùng choáng", b.state == "stagger" and #L.bodies(b) == 2)
+end
+
+-- ===== Mẹ Đầm Lầy =====
+do -- nước dâng
+	local b, me = fresh(DAM), { x = 0, z = -8 }
+	local e = L.begin(b, "DangNuoc", 0, nil, { me }, rand)
+	local z = find(run(b, { me }, 0, 1.6), "fire")
+	ok("dâng nước: pha 1 đã để lại vũng", z ~= nil and #b.zones == 1 and #z.spots >= 1 and #z.spots <= #e.spots)
+	ok("dâng nước: đứng trong vũng mất máu dần, bước ra là hết", (function()
+		for i = 0, 400 do -- rải điểm khắp sân: trong vũng thì mất máu, ngoài mọi vũng thì không
+			local x, zz, under = math.sin(i) * i / 10, math.cos(i) * i / 10, false
+			for _, p in z.spots do
+				under = under or (x - p.x) ^ 2 + (zz - p.z) ^ 2 <= DAM.ATTACKS.DangNuoc.radius ^ 2
+			end
+			if (L.burning(b, x, zz, z.from + 1) == DAM.BURN) ~= under then
+				return false
+			end
+		end
+		return L.burning(b, 0, -8, z.from + 1) == DAM.BURN
+	end)())
+	ok("dâng nước: nước rút thì hết", L.burning(b, 0, -8, z.till) == 0)
+	local a = DAM.ATTACKS.DangNuoc
+	for phase = 1, 3 do
+		local walk = (L.windupOf(fresh(DAM, phase), "DangNuoc") - 0.35) * C.WALK_SPEED -- trừ giờ kịp nhận ra
+		ok("dâng nước, pha " .. phase .. ": đi bộ kịp ra khỏi vòng", walk > a.radius + 1, ("đi được %.1f / %.1f"):format(walk, a.radius))
+	end
+	ok("nước không giết quá nhanh", DAM.BURN <= 0.1)
+end
+for phase = 1, 3 do -- đánh lâu: số vũng, chỗ khô
+	for n = 1, 3 do
+		local b = fresh(DAM, phase)
+		b.hp, b.maxHp, b.roarDue = 1e9, 1e9, false
+		local team = {}
+		for i = 1, n do
+			team[i] = { x = math.sin(i * 2.1) * 8.5, z = math.cos(i * 2.1) * 8.5 }
+		end
+		local most, worst, sum, count = 0, 1, 0, 0
+		for i = 1, 60 * 240 do
+			local now = i * DT
+			L.step(b, team, now, DT, rand)
+			most = math.max(most, #b.zones)
+			for _, m in team do -- mỗi người tự tìm chỗ khô gần mình nhất quanh mụ
+				local best, bx, bz
+				for k = 0, 23 do
+					local x, z = b.x + math.sin(k / 24 * 2 * math.pi) * 8.4, b.z + math.cos(k / 24 * 2 * math.pi) * 8.4
+					if L.burning(b, x, z, now) == 0 and x * x + z * z < 43 ^ 2 then
+						local d = (x - m.x) ^ 2 + (z - m.z) ^ 2
+						if not best or d < best then
+							best, bx, bz = d, x, z
+						end
+					end
+				end
+				if best and best > 0.05 then
+					local d = math.sqrt(best)
+					local s = math.min(d, C.WALK_SPEED * DT)
+					m.x, m.z = m.x + (bx - m.x) / d * s, m.z + (bz - m.z) / d * s
+				end
+			end
+			if i % 30 == 0 then
+				local dry = L.dryShare(b)
+				worst, sum, count = math.min(worst, dry), sum + dry, count + 1
+			end
+		end
+		ok(("pha %d, %d người: không quá %d lượt nước"):format(phase, n, DAM.FIRES[phase]), most <= DAM.FIRES[phase] and most >= 1, most)
+		ok(("pha %d, %d người: luôn còn chỗ khô để đứng đánh"):format(phase, n), worst >= 0.15 and sum / count >= 0.55, ("ít nhất %.0f%%, trung bình %.0f%% vòng"):format(worst * 100, sum / count * 100))
+	end
+end
+do -- các đòn khác
+	local b, a = fresh(DAM), DAM.ATTACKS.SongBun
+	local s = strikeOf(b, "SongBun")
+	ok("sóng bùn: sát người mụ là chỗ an toàn, đủ chỗ đứng đánh", L.testStrike(s, 10.5, a.inner - 0.2, 0, false) == "miss" and a.inner - DAM.RADIUS >= 4)
+	ok("sóng bùn: ra ngoài thì trúng, nhảy thì qua", L.testStrike(s, 10.8, 15, 0, false) == "hit" and L.testStrike(s, 10.8, 15, 0, true) == "jump")
+	local e = L.begin(fresh(DAM), "PhunDoc", 0, nil, { { x = 0, z = -20 } }, rand)
+	ok("phun độc: xòe quanh hướng nhắm, giữa hai tia có khe đứng", #e.yaws == 3 and near(L.angleDiff(0, e.yaws[2]), 0, 1e-6) and 2 * 14 * math.sin(DAM.ATTACKS.PhunDoc.spread / 2) > 2 * DAM.ATTACKS.PhunDoc.half)
+	local fan = strikeOf(b, "QuatTay")
+	ok("quạt tay: trước mặt trúng, vòng ra sau lưng thì không", L.testStrike(fan, 10, 0, -12, false) == "hit" and L.testStrike(fan, 10, 0, 12, false) == "miss")
+	L.begin(b, "DangNuoc", 0, nil, { { x = 0, z = -8 } }, rand)
+	run(b, { { x = 0, z = -8 } }, 0, 2)
+	L.hurt(b, 1e9, 0, 2)
+	ok("hạ được mụ là nước rút hết", b.state == "dead" and #b.zones == 0 and L.burning(b, 0, -8, 3) == 0)
 end
 
 print(bad == 0 and "BOSS: 0 lỗi" or "BOSS: " .. bad .. " lỗi")

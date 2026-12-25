@@ -1,6 +1,6 @@
 -- Luật kỹ năng 4 nhân vật: thứ đặt dưới đất, ai trúng, ai được che. Hàm thuần, server cầm nhịp (server/PhepNhanVat).
 -- foe = { x, y, z, radius, ref, boss = là boss đêm, big = tinh nhuệ }   |   ally = { key, f, x, y, z }
--- Trả về 2 danh sách: hits = { { foe, damage, poise, by, kind, slow = giây, stun = quái thường choáng luôn } }, ev = tin cho client vẽ.
+-- Trả về 2 danh sách: hits = { { foe, damage, poise, by, kind = "skill" | "ult" | "tick", slow = giây, stun = quái thường choáng luôn } }, ev = tin cho client vẽ.
 local H = script and require(script.Parent.NhanVat) or require("./NhanVat")
 local L = {}
 
@@ -84,7 +84,7 @@ function cast.TienPhong_skill(w, h, who, foes, now, hits)
 		if i > a.targets then
 			break
 		end
-		table.insert(hits, { foe = foe, damage = a.damage, poise = a.poise, kind = "skill", stun = true })
+		table.insert(hits, { foe = foe, damage = a.damage, poise = a.poise, stun = true })
 	end
 end
 
@@ -93,7 +93,7 @@ function cast.TienPhong_ult(w, h, who, foes, now, hits, ev)
 	put(w, { type = "khien", owner = who.key, x = who.x, y = who.y, z = who.z, yaw = who.yaw, r = a.r, from = now, till = now + a.secs }, ev)
 	for _, foe in foes do
 		if gap(foe, who.x, who.z) <= a.r then
-			table.insert(hits, { foe = foe, damage = a.damage, poise = a.poise, kind = "skill" })
+			table.insert(hits, { foe = foe, damage = a.damage, poise = a.poise })
 		end
 	end
 end
@@ -132,7 +132,7 @@ function cast.ThoKhacAn_ult(w, h, who, foes, now, hits, ev, allies)
 		local k, r = a[z.kind], z.r * a.wide
 		for _, foe in foes do
 			if gap(foe, z.x, z.z) <= r then
-				table.insert(hits, { foe = foe, damage = k.no, poise = k.poise, slow = k.hold, kind = "skill" })
+				table.insert(hits, { foe = foe, damage = k.no, poise = k.poise, slow = k.hold })
 			end
 		end
 		if k.stamina then
@@ -144,7 +144,7 @@ function cast.ThoKhacAn_ult(w, h, who, foes, now, hits, ev, allies)
 			end
 		end
 		z.till = now + a.secs -- ấn mọc lại ngay
-		table.insert(ev, { op = "no", type = "an", kind = z.kind, x = z.x, y = z.y, z = z.z, r = r })
+		table.insert(ev, { op = "no", id = z.id, till = z.till, type = "an", kind = z.kind, x = z.x, y = z.y, z = z.z, r = r })
 	end
 end
 
@@ -161,10 +161,47 @@ function L.cast(w, id: string, which: string, who, foes, allies, now: number)
 	local hits, ev = {}, {}
 	cast[id .. "_" .. which](w, H.LIST[id], who, foes, now, hits, ev, allies)
 	for _, e in hits do
-		e.by = who.key
+		e.by, e.kind = who.key, which -- chiêu cuối trúng thì không tự nạp lại chính nó
 		e.damage = math.floor(e.damage * who.dmg + 0.5)
 	end
 	return hits, ev
+end
+
+-- một mũi tên của Thợ Săn: trúng địch gần đường ngắm nhất. Đủ 3 mũi trúng liền từ xa thì mũi này xuyên cả hàng.
+-- see(foe) = không bị che. Trả { hits = con trúng (đích đứng đầu), pierce } và đếm chuỗi vào f.focus
+function L.shoot(who, f, foes, see: (any) -> boolean)
+	local b = H.LIST.ThoSan.Ban
+	local fx, fz = fwd(who.yaw)
+	local best, score, far = nil, math.huge, 0
+	for _, foe in L.ahead(foes, who, b.range, b.dot) do
+		local dx, dz = foe.x - who.x, foe.z - who.z
+		local d = math.sqrt(dx * dx + dz * dz) - foe.radius
+		local s = d + math.abs(dx * fz - dz * fx) * 2 -- lệch khỏi đường ngắm thì kém ưu tiên
+		if s < score and see(foe) then
+			best, score, far = foe, s, d
+		end
+	end
+	if not best then
+		f.focus = 0
+		return { hits = {}, pierce = false }
+	end
+	local hits = { best }
+	if f.focus < b.need then
+		f.focus += far >= b.far and 1 or 0
+		return { hits = hits, pierce = false }
+	end
+	f.focus = 0
+	local dx, dz = best.x - who.x, best.z - who.z
+	local m = math.max(0.01, math.sqrt(dx * dx + dz * dz))
+	dx, dz = dx / m, dz / m
+	for _, foe in foes do
+		local ox, oz = foe.x - who.x, foe.z - who.z
+		local along = ox * dx + oz * dz
+		if foe.ref ~= best.ref and along > 0 and along <= b.range and math.abs(foe.y - who.y) < 14 and math.abs(ox * dz - oz * dx) <= b.wide + foe.radius and see(foe) then
+			table.insert(hits, foe)
+		end
+	end
+	return { hits = hits, pierce = true }
 end
 
 -- ba bóng múa đang đứng đâu. Client dùng chung công thức này để vẽ

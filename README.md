@@ -2,15 +2,15 @@
 
 Game Roblox gốc: co-op chạy sương, đánh boss theo ván, bối cảnh trung cổ u tối. Thiết kế: [docs/thiet-ke.md](docs/thiet-ke.md).
 
-**Đang ở bước 4 (nhánh `buoc-4`):** có sảnh, một trận đủ 3 đêm, phần thưởng mang về. 1-3 người, gục thì đồng đội đánh dậy. Bước 3 ở nhánh `buoc-3`, bước 2 ở `buoc-2`, bước 1 ở `master`.
+**Đang ở bước 5 (nhánh `buoc-5`):** 4 nhân vật chọn ở sảnh, mỗi người 1 kỹ năng (phím C) và 1 chiêu cuối (phím Z), 5 boss. Bước 4 (sảnh, trận đủ 3 đêm, phần thưởng) ở nhánh `buoc-4`, bước 3 ở nhánh `buoc-3`, bước 2 ở `buoc-2`, bước 1 ở `master`.
 
-Một trận (khoảng 20 phút): đứng vào vòng cổng ở sảnh → ngày 1 dọn trại, mở rương, lên cấp, sương thu về sân boss → đêm 1 Kẻ Gác Chuông → bình minh chọn thưởng → ngày 2, đêm 2 Cổ Thụ Tro → trại nghỉ (trụ chuông, lái buôn) → đêm 3 Nữ Hoàng Gương → tổng kết, nhận Xu Cổ và Mảnh Kính → về sảnh thổi, đeo, nấu mảnh ở lò kính.
+Một trận (khoảng 20 phút): đứng vào vòng cổng ở sảnh → ngày 1 dọn trại, mở rương, lên cấp, sương thu về sân boss → đêm 1 Kẻ Gác Chuông hoặc Cặp Chó Xích → bình minh chọn thưởng → ngày 2, đêm 2 Cổ Thụ Tro → trại nghỉ (trụ chuông, lái buôn) → đêm 3 Nữ Hoàng Gương hoặc Mẹ Đầm Lầy (chọn ở bia đá trong sảnh) → tổng kết, nhận Xu Cổ và Mảnh Kính → về sảnh thổi, đeo, nấu mảnh ở lò kính.
 
 ## Chạy và sửa
 - Dựng game: `tools/build.ps1`, rồi mở `SuongAm.rbxlx`.
 - Sửa đồ họa: [docs/huong-dan-do-hoa.md](docs/huong-dan-do-hoa.md). Hình ở `art/`, không nằm trong code.
 - Chữ trong game (Việt + Anh): `src/shared/Lang.luau` và `src/shared/Chu/`.
-- Cách các phần nối với nhau: [docs/hop-dong-buoc-2.md](docs/hop-dong-buoc-2.md), gục và cứu: [docs/hop-dong-buoc-3.md](docs/hop-dong-buoc-3.md), sảnh + 3 đêm + phần thưởng: [docs/hop-dong-buoc-4.md](docs/hop-dong-buoc-4.md).
+- Cách các phần nối với nhau: [docs/hop-dong-buoc-2.md](docs/hop-dong-buoc-2.md), gục và cứu: [docs/hop-dong-buoc-3.md](docs/hop-dong-buoc-3.md), sảnh + 3 đêm + phần thưởng: [docs/hop-dong-buoc-4.md](docs/hop-dong-buoc-4.md), nhân vật + boss bước 5: [docs/hop-dong-buoc-5.md](docs/hop-dong-buoc-5.md).
 - Số người mỗi server chỉnh trên trang Creator Dashboard (để 3), không nằm trong file game.
 - `Fight.DEV` trong `src/server/Fight.luau` bật nút DEV (trễ giả, trận mới, tới boss luôn). **Tắt trước khi mở công khai.**
 
@@ -20,7 +20,8 @@ Một trận (khoảng 20 phút): đứng vào vòng cổng ở sảnh → ngày
 | Đêm nào boss nào, máu nhân mấy | `NightConfig.luau` |
 | Xu, mảnh kính, giá thổi và nấu | `KinhLogic.luau` |
 | Người chơi: đòn, né, đỡ, tốc độ | `CombatConfig.luau` |
-| Boss, máu boss theo số người | `BossConfig.luau` (Kẻ Gác Chuông), `Boss/` (hai con mới) |
+| 4 nhân vật: máu, kỹ năng, chiêu cuối, giờ hồi | `NhanVat.luau` (chữ ở `Chu/NhanVat.luau`) |
+| Boss, máu boss theo số người | `BossConfig.luau` (Kẻ Gác Chuông), `Boss/` (bốn con còn lại) |
 | Gục và cứu | `DownLogic.luau` |
 | Quái | `MobConfig.luau` |
 | Vũ khí, đồ rơi, cấp | `Weapons.luau`, `LootLogic.luau`, `LevelLogic.luau` |
@@ -36,7 +37,9 @@ Một trận (khoảng 20 phút): đứng vào vòng cổng ở sảnh → ngày
 | `chayC` | Giao diện điện thoại, đêm, tổng kết |
 | `chayD` | Chạy bộ khắp map |
 | `danh`, `don0`, `don150`, `lapA/B/C` | Trận boss, né và đỡ khi mạng trễ |
-| `don0CT`, `don150CT`, `don0NH`, `don150NH` | Y như trên với Cổ Thụ Tro, Nữ Hoàng Gương |
+| đuôi `CT`, `NH`, `CX`, `DL` sau `don0`, `don150` | Y như trên với Cổ Thụ Tro, Nữ Hoàng Gương, Cặp Chó Xích, Mẹ Đầm Lầy |
+| `tranH` | Bảng chọn nhân vật, kỹ năng và chiêu cuối của cả 4, nút trên điện thoại |
+| `tranNB`, `tranNP` (thêm `-Nguoi 2`) | 2 người: trận với boss mới; kỹ năng giúp đồng đội |
 | `tranA` | Sảnh: người rơm, lò kính, cổng |
 | `tranB` | Đi hết trận 3 đêm và thắng |
 | `tranC` | Thua giữa chừng, Reset ở từng chặng, nút DEV |

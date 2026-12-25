@@ -25,7 +25,25 @@ A.SANH = { "TamSanh", "DiemVao", "CongTran", "LoKinh", "NguoiRom", "BiaDa" }
 -- Không cần đủ bộ phận. art/HieuUngNhanVat.rbxm: đồ và hạt của kỹ năng, thiếu thì code dựng khối trơn
 A.NHAN_VAT = { "TienPhong", "ThoSan", "ThoKhacAn", "KichSi" }
 A.HIEU_UNG_BOSS = { "MatXich", "NuocSau", "SongBun", "BunNo", "DocBay", "TuXich" } -- art/HieuUngBoss.rbxm, thiếu thì khối trơn
-A.HIEU_UNG_NHAN_VAT = { "KhienSat", "MuiTen", "MuiTenXuyen", "CocDay", "SoiDay", "TenRoi", "DauAn", "QuatDat", "NoAn", "DoiMatNa", "TungChieu", "BongMua" }
+A.HIEU_UNG_NHAN_VAT = { "KhienSat", "MuiTen", "MuiTenXuyen", "CocDay", "SoiDay", "TenRoi", "DauAn", "QuatDat", "NoAn", "DoiMatNa", "TungChieu", "BongMua", "BanCung" }
+-- khối xám làm người mẫu trong art/mau/KhungNhanVat.rbxm. Lỡ để sót trong NhanVat.rbxm thì game bỏ qua
+A.NGUOI_MAU = "NguoiMau"
+function A.dropModel(m: Instance)
+	for _, x in m:GetDescendants() do
+		if x.Name == A.NGUOI_MAU then
+			x:Destroy()
+		end
+	end
+end
+-- bộ phận này có gì để mặc không (chỉ còn Khop và người mẫu thì coi như chưa vẽ)
+function A.drawn(m: Instance?): boolean
+	for _, x in m and m:GetDescendants() or {} do
+		if x:IsA("BasePart") and x.Name ~= A.KHOP and x.Name ~= A.NGUOI_MAU and not x:FindFirstAncestor(A.NGUOI_MAU) then
+			return true
+		end
+	end
+	return false
+end
 
 -- art/KeGacChuong.rbxm: mỗi bộ phận là 1 Model, trong đó có khối "Khop" (điểm xoay)
 A.KHOP = "Khop"

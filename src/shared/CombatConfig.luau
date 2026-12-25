@@ -33,6 +33,7 @@ C.DODGE = { cost = 20, iframe = 0.4, cancel = 0.6, free = 0.6, distance = 14 }
 
 C.GUARD_CUT = 0.7 -- đỡ thường giảm 70%
 C.GUARD_COST = 0.4 -- thể lực tốn = sát thương gốc x số này
+C.SKILL_RETRY = 1.5 -- giây: kỹ năng bị chém ngắt giữa chừng thì chờ chừng này là bấm lại được
 C.PARRY_WINDOW = 0.2
 C.PARRY_POISE = 20
 C.PARRY_RETAP = 0.5 -- bấm đỡ liên tục thì không được tính đỡ chuẩn

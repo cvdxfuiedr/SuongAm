@@ -312,15 +312,6 @@ function Mobs.step(now: number, dt: number)
 	end
 end
 
--- người chơi chém. (x, y chân, z), range tính tới mép thân quái
-function Mobs.hit(player: Player, x: number, y: number, z: number, lookX: number, lookZ: number, range: number, minDot: number, damage: number, poise: number, now: number, maxTargets: number)
-	local out = {}
-	for _, m in L.inReach(world.mobs, x, y, z, lookX, lookZ, range, minDot, maxTargets) do
-		table.insert(out, wound(player, m, damage, poise, now, x, z))
-	end
-	return out
-end
-
 local function wound(player: Player, m, damage: number, poise: number, now: number, x: number, z: number)
 	local weak = m.state == "stagger"
 	local dealt, ev = L.hurt(world, m, damage, poise, now, player, x, z, env)
@@ -330,6 +321,15 @@ local function wound(player: Player, m, damage: number, poise: number, now: numb
 	end
 	handle(ev, m, player)
 	return { id = m.id, dealt = dealt, dead = dead, weak = weak, x = m.x, y = m.y, z = m.z }
+end
+
+-- người chơi chém. (x, y chân, z), range tính tới mép thân quái
+function Mobs.hit(player: Player, x: number, y: number, z: number, lookX: number, lookZ: number, range: number, minDot: number, damage: number, poise: number, now: number, maxTargets: number)
+	local out = {}
+	for _, m in L.inReach(world.mobs, x, y, z, lookX, lookZ, range, minDot, maxTargets) do
+		table.insert(out, wound(player, m, damage, poise, now, x, z))
+	end
+	return out
 end
 
 -- ===== cho kỹ năng nhân vật =====

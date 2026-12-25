@@ -18,7 +18,7 @@ local list = {} -- các đồng đội đang hiện, theo thứ tự khung
 local slowAt = 0
 local demo = nil
 local plates = {} -- [Humanoid] = kiểu hiện tên cũ, trả lại khi họ dậy
-local edges, edgeKey = nil, ""
+local boxKey = ""
 
 -- chỉ gán khi giá trị đổi
 local was = {}
@@ -71,19 +71,6 @@ function V.nearestDown(pos: Vector3, range: number): (BasePart?, number)
 end
 
 -- ===== dựng giao diện =====
-local function chevron(parent, size: number, thick: number, color, turn: number?)
-	local Hud = ctx.Hud
-	local f = Hud.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1, Rotation = turn or 0 }, parent)
-	for _, side in { -1, 1 } do
-		local b = Hud.new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5 + side * 0.22, 0.5), Size = UDim2.fromOffset(size * 0.72, thick),
-			Rotation = side * 48, BackgroundColor3 = Hud.rgb(color), BorderSizePixel = 0,
-		}, f)
-		Hud.new("UICorner", { CornerRadius = UDim.new(1, 0) }, b)
-	end
-	return f
-end
-
 local function fitted(parent, props, max: number, min: number): TextLabel
 	local t = ctx.Hud.text(props, parent)
 	t.TextScaled = true
@@ -114,16 +101,8 @@ local function buildMark(i: number)
 	local side = fitted(f, { Position = UDim2.fromOffset(0, 14), Size = UDim2.new(1, 0, 0, 20), Text = "", TextColor3 = Hud.rgb(Theme.GUC), TextStrokeTransparency = 0.2 }, 18, 10)
 	local _, fill = Hud.bar(f, UDim2.new(0.5, -36, 0, 36), UDim2.fromOffset(72, 8), Theme.DIEM_TRU)
 	local tip = Hud.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 46), Size = UDim2.fromOffset(16, 16), BackgroundTransparency = 1 }, f)
-	chevron(tip, 16, 5, Theme.GUC, 180)
+	Hud.chevron(tip, 16, 5, Theme.GUC, 180)
 	return { gui = g, box = f, name = name, side = side, fill = fill }
-end
-
-local function buildArrow(i: number)
-	local Hud, Theme = ctx.Hud, ctx.Theme
-	local f = Hud.new("Frame", { Name = "MuiTenGuc" .. i, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(Touch.ARROW, Touch.ARROW), BackgroundColor3 = Hud.rgb(Theme.GUC), BorderSizePixel = 0, Active = false, Visible = false, ZIndex = 4 }, Hud.root)
-	Hud.new("UICorner", { CornerRadius = UDim.new(1, 0) }, f)
-	chevron(f, 15, 4, Theme.NEN)
-	return f
 end
 
 local function buildMine()
@@ -140,10 +119,10 @@ end
 local function layout()
 	local s, touch = ctx.Hud.root.AbsoluteSize, ctx.Hud.touch
 	local key = ("%d|%d|%s"):format(s.X, s.Y, tostring(touch))
-	if key == edgeKey or s.X < 1 or s.Y < 1 then
+	if key == boxKey or s.X < 1 or s.Y < 1 then
 		return
 	end
-	edgeKey, edges = key, Touch.edges(s.X, s.Y, touch)
+	boxKey = key
 	local b = Touch.fallen(s.X, s.Y, touch)
 	set(ui.mine.box, "Position", UDim2.fromOffset(b.x, b.y))
 	set(ui.mine.box, "Size", UDim2.fromOffset(b.w, b.h))
@@ -282,9 +261,8 @@ local function refresh(now: number)
 end
 
 local function drawArrow(i: number, r, cam: Camera, now: number)
-	local f = ui.arrows[i]
 	local a = nil
-	if r and r.down and edges then
+	if r and r.down then
 		if r.angle then
 			a = r.angle -- cảnh thử
 		elseif r.root and r.root.Parent then
@@ -298,13 +276,7 @@ local function drawArrow(i: number, r, cam: Camera, now: number)
 			end
 		end
 	end
-	set(f, "Visible", a ~= nil)
-	if a then
-		local x, y = edges(a)
-		set(f, "Position", UDim2.fromOffset(math.floor(x + 0.5), math.floor(y + 0.5)))
-		set(f, "Rotation", math.floor(math.deg(a) + 0.5))
-		set(f, "BackgroundTransparency", now % 0.8 < 0.4 and 0 or 0.35)
-	end
+	ctx.Hud.point(ui.arrows[i], a, now)
 end
 
 -- ===== gọi từ ngoài =====
@@ -345,7 +317,7 @@ function V.start(c)
 	ctx = c
 	ui = { rows = {}, marks = {}, arrows = {}, mine = buildMine() }
 	for i = 1, SLOTS do
-		ui.rows[i], ui.marks[i], ui.arrows[i] = buildRow(i), buildMark(i), buildArrow(i)
+		ui.rows[i], ui.marks[i], ui.arrows[i] = buildRow(i), buildMark(i), ctx.Hud.arrow("MuiTenGuc" .. i, ctx.Theme.GUC, 4)
 	end
 	layout()
 	Players.PlayerRemoving:Connect(function(p)

@@ -7,7 +7,7 @@ local H = require(ReplicatedStorage.Shared.NhanVat)
 local ArtNames = require(ReplicatedStorage.Shared.ArtNames)
 local Fx = require(script.Parent.Fx)
 
-local V = { drawn = 0 }
+local V = { drawn = 0, shots = 0, casts = 0 } -- đếm cho autotest
 local things = {} -- [id] = { z, parts, step(now) }
 local flying = {} -- mũi tên đang bay
 local FLAT = CFrame.Angles(0, 0, math.rad(90))
@@ -88,9 +88,11 @@ end
 
 function make.an(t, z)
 	local c = COLOR[z.kind]
-	local rim = ring(t, z, z.r, c)
+	local nest = z.kind == "gio" and 1 or z.kind == "troi" and 2 or 0 -- đặt chồng một chỗ vẫn thấy đủ 3 vòng
+	local rim = ring(t, z, z.r - nest * 0.55, c)
 	local disc, core = take(t, "DauAn", c), {}
-	disc.Size, disc.CFrame = Vector3.new(disc.Size.X, z.r * 1.1, z.r * 1.1), CFrame.new(z.x, z.y + 0.14, z.z) * FLAT
+	local wide = z.r * (1.1 - nest * 0.3)
+	disc.Size, disc.CFrame = Vector3.new(disc.Size.X, wide, wide), CFrame.new(z.x, z.y + 0.14 + nest * 0.06, z.z) * FLAT
 	for i = 1, 3 do
 		core[i] = take(t, "VienBao", c)
 		core[i].Size = Vector3.new(z.kind == "gio" and 3.2 or 2.2, 0.3, 0.35)
@@ -124,7 +126,7 @@ local function ghost(t)
 		local m = src and src:FindFirstChild(name)
 		local khop = m and m:FindFirstChild(ArtNames.KHOP)
 		for _, x in khop and m:GetDescendants() or {} do
-			if x:IsA("BasePart") and x ~= khop then
+			if x:IsA("BasePart") and x ~= khop and x.Name ~= ArtNames.NGUOI_MAU and not x:FindFirstAncestor(ArtNames.NGUOI_MAU) then
 				local c = x:Clone()
 				c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch, c.CastShadow = true, false, false, false, false
 				c.Transparency = math.max(0.25, c.Transparency)
@@ -188,6 +190,7 @@ local function shoot(e, now: number)
 	if not from then
 		return
 	end
+	V.shots += 1
 	local to = Vector3.new(e.x, e.y, e.z)
 	local p = Fx.take(e.xuyen and "MuiTenXuyen" or "MuiTen")
 	table.insert(flying, { p = p, from = from, to = to, at = now, secs = math.max(0.05, (to - from).Magnitude / (e.xuyen and 260 or 190)) })
@@ -211,11 +214,15 @@ function V.event(e, now: number)
 			remove(id)
 		end
 	elseif e.op == "no" then
+		if things[e.id] then
+			things[e.id].z.till = e.till -- ấn mọc lại: nằm thêm trọn thời gian
+		end
 		Fx.play("NoAn", Vector3.new(e.x, e.y + 1.5, e.z))
 		Fx.kick(0.6)
 	elseif e.op == "ban" then
 		shoot(e, now)
 	elseif e.op == "cast" then
+		V.casts += 1
 		local fx, fz = -math.sin(e.yaw), -math.cos(e.yaw)
 		local front = e.id == "TienPhong" and e.what == "skill" and 5 or 0
 		Fx.play(CAST[e.id .. "_" .. e.what] or "TungChieu", Vector3.new(e.x + fx * front, e.y + 1.5, e.z + fz * front))

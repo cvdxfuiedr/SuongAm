@@ -130,7 +130,7 @@ function Run.toLobby()
 	table.clear(nights)
 	rest("lobby")
 	Loot.clear()
-	Fight.setCharge(100) -- ở sảnh cho thử chiêu cuối với người rơm
+	Fight.setCharge(100) -- ở sảnh cho thử chiêu cuối với người rơm, dùng xong lại đầy (Fight.topUp)
 	setStage("lobby")
 	for i, m in team() do
 		Fight.revive(m.player, Sanh.spawnCF(i))
@@ -293,6 +293,7 @@ function Run.step(dt: number)
 		wakeUp(now)
 		if now >= gateAt then
 			gateAt = now + 0.2
+			Fight.topUp()
 			local till = Sanh.gate(now, Fight.count())
 			if till and now >= till then
 				Run.startMatch(Run.forceSeed)

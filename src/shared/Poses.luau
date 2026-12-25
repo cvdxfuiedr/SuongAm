@@ -205,17 +205,17 @@ P.CapChoXich = {
 	-- rụt cổ, há mồm, rồi thọc đầu tới táp
 	Ngoam = {
 		{ u = 0, Dau = { -6, 0, 0 }, Ham = { -6, 0, 0 } },
-		{ u = 0.5, cao = -0.5, Than = { 8, -14, 0 }, Dau = { 22, -18, 10 }, Ham = { -40, 0, 0 }, Duoi = { -10, 0, 0 }, ChanST = { 16, 0, 0 }, ChanSP = { 16, 0, 0 } },
-		{ u = 0.88, cao = -0.6, Than = { 11, -18, 0 }, Dau = { 28, -22, 12 }, Ham = { -48, 0, 0 }, Duoi = { -16, 0, 0 }, ChanST = { 20, 0, 0 }, ChanSP = { 20, 0, 0 } },
-		{ u = 1, Than = { -12, 10, 0 }, Dau = { -8, 10, -8 }, Ham = { -4, 0, 0 }, Duoi = { 10, 0, 0 }, ChanTT = { 26, 0, 0 }, ChanTP = { 18, 0, 0 } },
+		{ u = 0.5, cao = -0.4, Than = { 8, -14, 0 }, Dau = { 22, -18, 10 }, Ham = { -40, 0, 0 }, Duoi = { -10, 0, 0 }, ChanTT = { 28, 0, 0 }, ChanTP = { 28, 0, 0 }, ChanST = { 28, 0, 0 }, ChanSP = { 28, 0, 0 } },
+		{ u = 0.88, cao = -0.52, Than = { 11, -18, 0 }, Dau = { 28, -22, 12 }, Ham = { -48, 0, 0 }, Duoi = { -16, 0, 0 }, ChanTT = { 32, 0, 0 }, ChanTP = { 32, 0, 0 }, ChanST = { 32, 0, 0 }, ChanSP = { 32, 0, 0 } },
+		{ u = 1, cao = -0.12, Than = { -12, 10, 0 }, Dau = { -8, 10, -8 }, Ham = { -4, 0, 0 }, Duoi = { 10, 0, 0 }, ChanTT = { 26, 0, 0 }, ChanTP = { 14, 0, 0 } },
 		{ u = 1.4, Than = { -10, 16, 0 }, Dau = { -4, 20, -16 }, Ham = { -2, 0, 0 }, Duoi = { 10, 0, 0 }, ChanTT = { 22, 0, 0 } },
 		{ u = 2, Than = { -4, 0, 0 }, Dau = { -6, 0, 0 }, Ham = { -6, 0, 0 }, Duoi = { 24, 0, 0 } },
 	},
 	-- hất đầu sang bên kia rồi táp ngược lại
 	NgoamNua = {
 		{ u = 0, Than = { -10, 16, 0 }, Dau = { -4, 20, -16 }, Ham = { -4, 0, 0 } },
-		{ u = 0.6, cao = -0.4, Than = { 6, 26, 0 }, Dau = { 16, 34, -14 }, Ham = { -40, 0, 0 }, Duoi = { -10, -20, 0 }, ChanST = { 12, 0, 0 } },
-		{ u = 0.88, cao = -0.4, Than = { 8, 30, 0 }, Dau = { 20, 38, -16 }, Ham = { -48, 0, 0 }, Duoi = { -14, -24, 0 }, ChanST = { 16, 0, 0 } },
+		{ u = 0.6, cao = -0.35, Than = { 6, 26, 0 }, Dau = { 16, 34, -14 }, Ham = { -40, 0, 0 }, Duoi = { -10, -20, 0 }, ChanTT = { 26, 0, 0 }, ChanTP = { 26, 0, 0 }, ChanST = { 27, 0, 0 }, ChanSP = { 27, 0, 0 } },
+		{ u = 0.88, cao = -0.4, Than = { 8, 30, 0 }, Dau = { 20, 38, -16 }, Ham = { -48, 0, 0 }, Duoi = { -14, -24, 0 }, ChanTT = { 28, 0, 0 }, ChanTP = { 28, 0, 0 }, ChanST = { 29, 0, 0 }, ChanSP = { 29, 0, 0 } },
 		{ u = 1, Than = { -12, -10, 0 }, Dau = { -8, -14, 10 }, Ham = { -4, 0, 0 }, ChanTP = { 26, 0, 0 } },
 		{ u = 1.4, Than = { -10, -20, 0 }, Dau = { -4, -28, 16 }, Ham = { -2, 0, 0 }, ChanTP = { 20, 0, 0 } },
 		{ u = 2, Than = { -4, 0, 0 }, Dau = { -6, 0, 0 }, Ham = { -6, 0, 0 }, Duoi = { 24, 0, 0 } },
@@ -223,34 +223,34 @@ P.CapChoXich = {
 	-- rạp ngực xuống đất, mông nhổng lên, rồi phóng cả người
 	Vo = {
 		{ u = 0, Dau = { -6, 0, 0 }, Ham = { -6, 0, 0 } },
-		{ u = 0.55, cao = -0.9, Than = { -14, 0, 0 }, Dau = { 26, 0, 0 }, Ham = { -14, 0, 0 }, Duoi = { -30, 0, 0 }, ChanTT = { 52, 0, 0 }, ChanTP = { 52, 0, 0 }, ChanST = { 24, 0, 0 }, ChanSP = { 24, 0, 0 } },
-		{ u = 0.92, cao = -1.1, Than = { -17, 0, 0 }, Dau = { 32, 0, 0 }, Ham = { -24, 0, 0 }, Duoi = { -40, 0, 0 }, ChanTT = { 58, 0, 0 }, ChanTP = { 58, 0, 0 }, ChanST = { 34, 0, 0 }, ChanSP = { 34, 0, 0 } },
+		{ u = 0.55, cao = -0.62, Than = { -20, 0, 0 }, Dau = { 30, 0, 0 }, Ham = { -14, 0, 0 }, Duoi = { -30, 0, 0 }, ChanTT = { 36, 0, 0 }, ChanTP = { 36, 0, 0 }, ChanST = { 34, 0, 0 }, ChanSP = { 34, 0, 0 } },
+		{ u = 0.92, cao = -0.82, Than = { -24, 0, 0 }, Dau = { 37, 0, 0 }, Ham = { -24, 0, 0 }, Duoi = { -40, 0, 0 }, ChanTT = { 41, 0, 0 }, ChanTP = { 41, 0, 0 }, ChanST = { 39, 0, 0 }, ChanSP = { 39, 0, 0 } },
 		{ u = 1, cao = 1.2, Than = { 10, 0, 0 }, Dau = { 4, 0, 0 }, Ham = { -46, 0, 0 }, Duoi = { 0, 0, 0 }, ChanTT = { 78, 0, 0 }, ChanTP = { 70, 0, 0 }, ChanST = { -60, 0, 0 }, ChanSP = { -52, 0, 0 } },
 		{ u = 1.3, cao = 0.8, Than = { -6, 0, 0 }, Dau = { 0, 0, 0 }, Ham = { -40, 0, 0 }, Duoi = { 6, 0, 0 }, ChanTT = { 50, 0, 0 }, ChanTP = { 44, 0, 0 }, ChanST = { -30, 0, 0 }, ChanSP = { -24, 0, 0 } },
-		{ u = 1.6, cao = -0.6, Than = { -14, 0, 0 }, Dau = { 6, 0, 0 }, Ham = { -10, 0, 0 }, ChanTT = { 30, 0, 0 }, ChanTP = { 30, 0, 0 }, ChanST = { 24, 0, 0 }, ChanSP = { 24, 0, 0 } },
+		{ u = 1.6, cao = -0.6, Than = { -14, 0, 0 }, Dau = { 6, 0, 0 }, Ham = { -10, 0, 0 }, ChanTT = { 35, 0, 0 }, ChanTP = { 35, 0, 0 }, ChanST = { 34, 0, 0 }, ChanSP = { 34, 0, 0 } },
 		{ u = 2, Than = { -4, 0, 0 }, Dau = { -6, 0, 0 }, Ham = { -6, 0, 0 }, Duoi = { 24, 0, 0 } },
 	},
 	-- hai con cùng ghì chân kéo lùi, rồi hất cổ một cái
 	GiatXich = {
 		{ u = 0, Dau = { -6, 0, 0 } },
-		{ u = 0.5, cao = -0.6, Than = { 9, 0, 6 }, Dau = { -20, 0, 14 }, Ham = { -4, 0, 0 }, Duoi = { -20, 0, 0 }, ChanTT = { 40, 0, 0 }, ChanTP = { 40, 0, 0 }, ChanST = { 26, 0, 0 }, ChanSP = { 26, 0, 0 } },
-		{ u = 0.9, cao = -0.8, Than = { 13, 0, 8 }, Dau = { -28, 0, 18 }, Ham = { -4, 0, 0 }, Duoi = { -30, 0, 0 }, ChanTT = { 48, 0, 0 }, ChanTP = { 48, 0, 0 }, ChanST = { 34, 0, 0 }, ChanSP = { 34, 0, 0 } },
-		{ u = 1, cao = 0.3, Than = { 16, 0, -8 }, Dau = { 40, 0, -16 }, Ham = { -36, 0, 0 }, Duoi = { 10, 0, 0 }, ChanTT = { 20, 0, 0 }, ChanTP = { 20, 0, 0 } },
+		{ u = 0.5, cao = -0.6, Than = { 9, 0, 6 }, Dau = { -20, 0, 14 }, Ham = { -4, 0, 0 }, Duoi = { -20, 0, 0 }, ChanTT = { 37, 0, 0 }, ChanTP = { 37, 0, 0 }, ChanST = { 34, 0, 0 }, ChanSP = { 34, 0, 0 } },
+		{ u = 0.9, cao = -0.8, Than = { 13, 0, 8 }, Dau = { -28, 0, 18 }, Ham = { -4, 0, 0 }, Duoi = { -30, 0, 0 }, ChanTT = { 41, 0, 0 }, ChanTP = { 41, 0, 0 }, ChanST = { 39, 0, 0 }, ChanSP = { 39, 0, 0 } },
+		{ u = 1, cao = 0, Than = { 16, 0, -8 }, Dau = { 40, 0, -16 }, Ham = { -36, 0, 0 }, Duoi = { 10, 0, 0 }, ChanTT = { 20, 0, 0 }, ChanTP = { 20, 0, 0 } },
 		{ u = 1.4, Than = { 8, 0, -4 }, Dau = { 26, 0, -8 }, Ham = { -24, 0, 0 }, ChanTT = { 10, 0, 0 } },
 		{ u = 2, Than = { -4, 0, 0 }, Dau = { -6, 0, 0 }, Ham = { -6, 0, 0 }, Duoi = { 24, 0, 0 } },
 	},
 	-- con còn lại quật đầu xích quanh người
 	QuayXich = {
 		{ u = 0, Dau = { -6, 0, 0 } },
-		{ u = 0.45, cao = -0.4, Than = { 4, -30, 0 }, Dau = { 14, -40, -20 }, Ham = { -10, 0, 0 }, Duoi = { -20, 30, 0 } },
-		{ u = 0.88, cao = -0.5, Than = { 6, 34, 0 }, Dau = { 18, 44, 22 }, Ham = { -24, 0, 0 }, Duoi = { -20, -30, 0 } },
-		{ u = 1, cao = 0.2, Than = { -4, -34, 0 }, Dau = { 6, -46, -20 }, Ham = { -40, 0, 0 }, Duoi = { 0, 30, 0 } },
+		{ u = 0.45, cao = -0.4, Than = { 4, -30, 0 }, Dau = { 14, -40, -20 }, Ham = { -10, 0, 0 }, Duoi = { -20, 30, 0 }, ChanTT = { 27, 0, 0 }, ChanTP = { 27, 0, 0 }, ChanST = { 28, 0, 0 }, ChanSP = { 28, 0, 0 } },
+		{ u = 0.88, cao = -0.45, Than = { 6, 34, 0 }, Dau = { 18, 44, 22 }, Ham = { -24, 0, 0 }, Duoi = { -20, -30, 0 }, ChanTT = { 29, 0, 0 }, ChanTP = { 29, 0, 0 }, ChanST = { 30, 0, 0 }, ChanSP = { 30, 0, 0 } },
+		{ u = 1, cao = 0, Than = { -4, -34, 0 }, Dau = { 6, -46, -20 }, Ham = { -40, 0, 0 }, Duoi = { 0, 30, 0 } },
 		{ u = 1.4, Than = { -6, -10, 0 }, Dau = { -10, -20, 0 }, Ham = { -26, 0, 0 } },
 		{ u = 2, Than = { -4, 0, 0 }, Dau = { -6, 0, 0 }, Ham = { -6, 0, 0 }, Duoi = { 24, 0, 0 } },
 	},
-	Choang = { { u = 0, cao = -1.7, Than = { -8, 0, 8 }, Dau = { -38, 0, 12 }, Ham = { -20, 0, 0 }, Duoi = { 44, 0, 0 }, ChanTT = { 66, 0, 0 }, ChanTP = { 56, 0, 0 }, ChanST = { 50, 0, 0 }, ChanSP = { 60, 0, 0 } } },
-	Gam = { { u = 0, cao = 0.2, Than = { 12, 0, 0 }, Dau = { 34, 0, 0 }, Ham = { -44, 0, 0 }, Duoi = { -30, 0, 0 }, ChanTT = { 16, 0, 0 }, ChanTP = { 22, 0, 0 }, ChanST = { -8, 0, 0 }, ChanSP = { -4, 0, 0 } } },
-	Nga = { { u = 0, cao = -2.1, Than = { 0, 0, 82 }, Dau = { -16, 20, 0 }, Ham = { -24, 0, 0 }, Duoi = { 30, 0, 0 }, ChanTT = { 60, 0, 78 }, ChanTP = { 40, 0, 78 }, ChanST = { -44, 0, 78 }, ChanSP = { -24, 0, 78 } } },
+	Choang = { { u = 0, cao = -1.55, Than = { -6, 0, 7 }, Dau = { -24, 0, 12 }, Ham = { -20, 0, 0 }, Duoi = { 44, 0, 0 }, ChanTT = { 60, 0, 0 }, ChanTP = { 56, 0, 0 }, ChanST = { 58, 0, 0 }, ChanSP = { 62, 0, 0 } } },
+	Gam = { { u = 0, cao = -0.1, Than = { 12, 0, 0 }, Dau = { 34, 0, 0 }, Ham = { -44, 0, 0 }, Duoi = { -30, 0, 0 }, ChanTT = { 16, 0, 0 }, ChanTP = { 22, 0, 0 }, ChanST = { -8, 0, 0 }, ChanSP = { -4, 0, 0 } } },
+	Nga = { { u = 0, cao = -2.6, Than = { 0, 0, 82 }, Dau = { -16, -15, 0 }, Ham = { -24, 0, 0 }, Duoi = { 30, 0, 0 }, ChanTT = { 60, 0, 78 }, ChanTP = { 40, 0, 78 }, ChanST = { -44, 0, 78 }, ChanSP = { -24, 0, 78 } } },
 }
 
 -- Mẹ Đầm Lầy. Nửa dưới lẫn vào ụ bùn (Goc). Tay buông thẳng xuống, Cang là từ khuỷu trở đi
@@ -289,8 +289,8 @@ P.MeDamLay = {
 		me(0, {}),
 		me(0.5, { cao = 0.6, Than = { 14, 0, 0 }, Dau = { 14, 0, 0 }, TayPhai = { 152, 0, -4 }, CangPhai = { 26, 0, 0 }, TayTrai = { 152, 0, 4 }, CangTrai = { 26, 0, 0 } }),
 		me(0.88, { cao = 1.1, Than = { 20, 0, 0 }, Dau = { 18, 0, 0 }, TayPhai = { 170, 0, -6 }, CangPhai = { 14, 0, 0 }, TayTrai = { 170, 0, 6 }, CangTrai = { 14, 0, 0 } }),
-		me(1, { cao = -0.8, Than = { -40, 0, 0 }, Dau = { 26, 0, 0 }, TayPhai = { 78, 0, 6 }, CangPhai = { 4, 0, 0 }, TayTrai = { 78, 0, -6 }, CangTrai = { 4, 0, 0 } }),
-		me(1.4, { cao = -0.8, Than = { -38, 0, 0 }, Dau = { 24, 0, 0 }, TayPhai = { 74, 0, 10 }, CangPhai = { 6, 0, 0 }, TayTrai = { 74, 0, -10 }, CangTrai = { 6, 0, 0 } }),
+		me(1, { cao = -0.6, Than = { -40, 0, 0 }, Dau = { 26, 0, 0 }, TayPhai = { 88, 0, 6 }, CangPhai = { 6, 0, 0 }, TayTrai = { 88, 0, -6 }, CangTrai = { 6, 0, 0 } }),
+		me(1.4, { cao = -0.6, Than = { -38, 0, 0 }, Dau = { 24, 0, 0 }, TayPhai = { 87, 0, 10 }, CangPhai = { 8, 0, 0 }, TayTrai = { 87, 0, -10 }, CangTrai = { 8, 0, 0 } }),
 		me(2, {}),
 	},
 	-- hai tay dang rộng sát đất, gom bùn, rồi hất tung ra bốn phía
@@ -305,8 +305,8 @@ P.MeDamLay = {
 	-- ngửa cổ hít sâu, hai tay ôm bụng, rồi chúi ra phun
 	PhunDoc = {
 		me(0, {}),
-		me(0.55, { cao = 0.5, Than = { 18, 0, 0 }, Dau = { 40, 0, 0 }, TayPhai = { 40, 0, -20 }, CangPhai = { 80, 0, 0 }, TayTrai = { 40, 0, 20 }, CangTrai = { 80, 0, 0 } }),
-		me(0.9, { cao = 0.8, Than = { 24, 0, 0 }, Dau = { 48, 0, 0 }, TayPhai = { 44, 0, -24 }, CangPhai = { 90, 0, 0 }, TayTrai = { 44, 0, 24 }, CangTrai = { 90, 0, 0 } }),
+		me(0.55, { cao = 0.5, Than = { 18, 0, 0 }, Dau = { 40, 0, 0 }, TayPhai = { -8, 0, 12 }, CangPhai = { 74, 0, -46 }, TayTrai = { -8, 0, -12 }, CangTrai = { 74, 0, 46 } }),
+		me(0.9, { cao = 0.8, Than = { 24, 0, 0 }, Dau = { 48, 0, 0 }, TayPhai = { -14, 0, 16 }, CangPhai = { 80, 0, -54 }, TayTrai = { -14, 0, -16 }, CangTrai = { 80, 0, 54 } }),
 		me(1, { Than = { -34, 0, 0 }, Dau = { 14, 0, 0 }, TayPhai = { -10, 0, 50 }, CangPhai = { 20, 0, 0 }, TayTrai = { -10, 0, -50 }, CangTrai = { 20, 0, 0 } }),
 		me(1.4, { Than = { -30, 0, 0 }, Dau = { 12, 0, 0 }, TayPhai = { -6, 0, 46 }, CangPhai = { 20, 0, 0 }, TayTrai = { -6, 0, -46 }, CangTrai = { 20, 0, 0 } }),
 		me(2, {}),
@@ -320,9 +320,9 @@ P.MeDamLay = {
 		me(1.4, { Than = { -16, 0, 0 }, TayPhai = { 54, 0, 40 }, CangPhai = { 6, 0, 0 }, TayTrai = { 54, 0, -40 }, CangTrai = { 6, 0, 0 } }),
 		me(2, {}),
 	},
-	Choang = { { u = 0, cao = -1.6, Than = { -44, 0, 10 }, Dau = { -24, 0, 16 }, TayPhai = { 50, 0, 14 }, CangPhai = { 4, 0, 0 }, TayTrai = { 46, 0, -8 }, CangTrai = { 8, 0, 0 } } },
+	Choang = { { u = 0, cao = -0.8, Than = { -40, 0, 8 }, Dau = { -14, 0, 16 }, TayPhai = { 84, 0, 22 }, CangPhai = { 14, 0, 0 }, TayTrai = { 92, 0, -16 }, CangTrai = { 10, 0, 0 } } },
 	Gam = { { u = 0, cao = 1, Than = { 14, 0, 0 }, Dau = { 34, 0, 0 }, TayPhai = { 70, 0, 92 }, CangPhai = { 40, 0, 0 }, TayTrai = { 70, 0, -92 }, CangTrai = { 40, 0, 0 } } },
-	Nga = { { u = 0, cao = -5.5, Than = { -66, 0, 12 }, Dau = { -14, 0, 20 }, TayPhai = { 120, 0, 40 }, CangPhai = { 20, 0, 0 }, TayTrai = { 130, 0, -30 }, CangTrai = { 10, 0, 0 } } },
+	Nga = { { u = 0, cao = -2, Than = { -72, 0, 10 }, Dau = { 22, 0, 20 }, TayPhai = { 138, 0, 40 }, CangPhai = { 26, 0, 0 }, TayTrai = { 150, 0, -30 }, CangTrai = { 10, 0, 0 } } },
 }
 
 P.NGUOI = {

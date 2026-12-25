@@ -18,6 +18,7 @@ local signs = {} -- { chữ, key }
 local prompts = {} -- { ProximityPrompt, tên key }
 local board -- 3 dòng trên bia đá
 local lang, slowAt, demo = nil, 0, nil
+local straw = nil -- { pos, radius } của người rơm
 local listY = 0 -- chỗ đang cuộn của danh sách mảnh
 
 local COLOR = { ["do"] = { 226, 86, 84 }, lam = { 104, 152, 238 }, luc = { 104, 196, 132 }, vang = { 240, 186, 84 } }
@@ -267,6 +268,8 @@ local function decorate()
 			sign(at, s[2], s[3], s[4])
 		end
 	end
+	local rom = mark("NguoiRom")
+	straw = rom and { pos = rom.Position + Vector3.new(0, 3, 0), radius = 1.4 } or nil
 	local face = model and model:FindFirstChild("MatBia", true)
 	if face and face:IsA("BasePart") then
 		local g = Hud.new("SurfaceGui", { Name = "ChuBia", Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 40, LightInfluence = 0.2 }, face)
@@ -427,6 +430,11 @@ function V.step(now: number, _dt: number)
 			set(dawn, "Text", Lang.get("S_BINH_MINH", left))
 		end
 	end
+end
+
+-- người rơm: { pos, radius }, cho Main nhắm đánh và bắn thử
+function V.straw()
+	return straw
 end
 
 -- autotest: xem trang của một nhân vật

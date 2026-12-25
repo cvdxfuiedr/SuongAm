@@ -298,6 +298,10 @@ function L.takeHit(f, damage: number, t: number, facing: boolean): (string, numb
 		return "tough", dealt
 	end
 	if result ~= "block" then
+		local a = f.act
+		if a and a.kind == "skill" and t < a.hitAt and not (hero and hero.mask) then -- bị chém ngắt trước khi chiêu kịp ra: không bắt chờ hết giờ hồi
+			f.skillAt = math.min(f.skillAt, t + C.SKILL_RETRY)
+		end
 		f.act, f.combo, f.comboUntil = nil, 0, 0
 		f.guard, f.guardEnd = false, t
 		f.stunUntil = t + (result == "guardbreak" and C.GUARDBREAK_STUN or C.HIT_STUN)

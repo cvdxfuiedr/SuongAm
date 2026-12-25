@@ -21,4 +21,6 @@
 - Đêm 1 gặp Kẻ Gác Chuông hoặc Cặp Chó Xích theo seed của trận. Đêm 3: trùm do cả đội chọn ở bia đá trong sảnh, thuộc tính `workspace.TrumCuoi` (`""` = ngẫu nhiên).
 - `NightConfig[n].boss` vẫn là boss mặc định; danh sách ở `NightConfig[n].list`. `NightConfig.pick(n, seed, want)` trả về dòng đang dùng.
 - Cặp Chó Xích dùng lại đường hình phụ (`clones`) nhưng hình phụ là con thật: `cfg.PAIR`. Mỗi con một thanh máu, thanh trên màn là tổng.
-- Mẹ Đầm Lầy: đòn `spots` có `flood`: chỗ nổ thành vũng nước sâu nằm lại, dùng chung `zones` với lửa.
+- Mẹ Đầm Lầy: đòn `spots` có `burn` + `burnPhase = 1`: chỗ nổ thành vũng nước nằm lại, dùng chung `zones` với lửa. `cfg.POOL` đổi hình sang nước, `cfg.DRY` giữ một phần vòng quanh boss luôn khô.
+- Boss có từ 2 thân: thân đang giơ đòn mà ở ngoài khung nhìn thì hiện mũi tên `MuiTenDon` ở mép màn, mọi thân như nhau (không lộ hình thật của Nữ Hoàng).
+- Xem dáng boss không cần Studio: `node tools/xem-dang.mjs <TênBoss>`, ảnh ra `tmp/dang/`.

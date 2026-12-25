@@ -18,6 +18,11 @@ Mọi hình nằm trong thư mục `art/`. Code chỉ tìm theo **tên**, nên c
 | `art/NuHoangGuong.rbxm` | Trùm cuối, Nữ Hoàng Gương | `ReplicatedStorage > DoHoa > NuHoangGuong` |
 | `art/DoVatMoi.rbxm` | Xe hàng của lái buôn | `ReplicatedStorage > DoHoa > DoVatMoi` |
 | `art/HieuUngMoi.rbxm` | Hạt, tiếng, vạch báo đòn của 2 boss mới | `ReplicatedStorage > DoHoa > HieuUngMoi` |
+| `art/CapChoXich.rbxm` | Boss đêm 1, Cặp Chó Xích (vẽ 1 con, game nhân đôi) | `ReplicatedStorage > DoHoa > CapChoXich` |
+| `art/MeDamLay.rbxm` | Trùm cuối thứ hai, Mẹ Đầm Lầy | `ReplicatedStorage > DoHoa > MeDamLay` |
+| `art/HieuUngBoss.rbxm` | Xích, nước, bùn của 2 boss trên | `ReplicatedStorage > DoHoa > HieuUngBoss` |
+| `art/NhanVat.rbxm` | Bộ đồ 4 nhân vật (**chưa có, đang chờ vẽ**) | `ReplicatedStorage > DoHoa > NhanVat` |
+| `art/HieuUngNhanVat.rbxm` | Khiên, tên, dấu ấn, hạt và tiếng của kỹ năng | `ReplicatedStorage > DoHoa > HieuUngNhanVat` |
 | `src/shared/Lang.luau` | Chữ trong game (Việt + Anh) | Sửa bằng Notepad, chỉ đổi chữ trong ngoặc kép |
 | `src/shared/Theme.luau` | Màu giao diện | Sửa bằng Notepad, chỉ đổi số |
 | `src/shared/Poses.luau` | Góc động tác | Sửa bằng Notepad, chỉ đổi số |
@@ -114,3 +119,44 @@ Hai người đừng sửa cùng một file `.rbxm` một lúc: file này không
 **HieuUngMoi**: dấu báo đòn dưới đất (`VachBao`, `VongBao`, `VienBao`...), lửa, rễ, mảnh gương. Dấu báo phải **dễ thấy** vì người chơi nhìn vào đó để né. Tên đủ nằm ở `src/shared/ArtNames.luau`, mục `HIEU_UNG_MOI`.
 
 **DoVatMoi**: `XeHang` của lái buôn, có khối `Goc` ở đáy như các món trong `DoVat`.
+
+## Hai boss bước 5
+
+**CapChoXich**: `Than`, `Dau`, `Ham`, `Duoi`, `ChanTT`, `ChanTP`, `ChanST`, `ChanSP` (chân trước / sau, trái / phải). Chỉ vẽ một con. Xích do game nối từ cổ con này sang cổ con kia, cổ ở cao 4,4 và nhô trước 2,6 stud.
+**MeDamLay**: `Goc` (ụ bùn, đứng yên), `Than`, `Dau`, `TayTrai`, `CangTrai`, `TayPhai`, `CangPhai`.
+- Ráp như các boss khác: mỗi bộ phận 1 Model, có khối `Khop` là điểm xoay, nhìn về -Z, chân ở y = 0.
+- **HieuUngBoss**: `MatXich`, `NuocSau`, `SongBun`, `BunNo`, `DocBay`, `TuXich`. `NuocSau` là vũng nước gây độc nằm lại trên sân, phải nhìn ra ngay nhưng đừng để phát sáng chói.
+- Xem thử dáng không cần Studio: `node tools/xem-dang.mjs CapChoXich`, ảnh ra `tmp/dang/`.
+
+## Vẽ 4 nhân vật (bước 5)
+
+Cả 4 bộ đồ nằm trong **một** file: `art/NhanVat.rbxm`. File này chưa có. Thiếu nó game vẫn chạy, người chơi mặc đồ Roblox của họ.
+
+**Bắt đầu**
+1. Mở Studio, tạo place trống. Chuột phải vào `Workspace`, chọn **Insert from File...**, lấy `art/mau/KhungNhanVat.rbxm`.
+2. Sẽ thấy 4 người mẫu xám trong mờ đứng cạnh nhau, từ trái qua: `TienPhong`, `ThoSan`, `ThoKhacAn`, `KichSi`. Mặt họ nhìn về **-Z**.
+3. Mở một nhân vật trong Explorer: mỗi bộ phận là 1 Model (`Head`, `UpperTorso`, `LeftUpperArm`...). Vẽ giáp, áo, mũ quanh người mẫu, rồi **kéo khối vừa vẽ vào đúng Model của bộ phận đó**. Khối nằm trong bộ phận nào thì đi theo bộ phận đó khi nhân vật cử động.
+4. Xong thì chuột phải vào **thư mục ngoài cùng** (`KhungNhanVat`), chọn **Save to File...**, lưu thành `art/NhanVat.rbxm`. Đừng lưu đè lên file khung.
+5. Chạy `tools/build.ps1`, mở lại place, bấm Play. Ở sảnh tới **Tủ Áo** đổi nhân vật để xem.
+
+**Giữ đúng**
+- Tên 4 nhân vật và tên các bộ phận. Đủ bộ: `Head`, `UpperTorso`, `LowerTorso`, rồi `Left` / `Right` ghép với `UpperArm`, `LowerArm`, `Hand`, `UpperLeg`, `LowerLeg`, `Foot`.
+- Khối `Khop` trong mỗi bộ phận: khối tàng hình ở đúng tâm. **Đừng xóa, đừng dời.** Muốn dời cả nhân vật thì chọn cả Model nhân vật rồi dời.
+- `NguoiMau` là khối xám làm mẫu. Quên xóa cũng không sao, game tự bỏ qua. Đừng đặt tên đó cho khối của mình.
+
+**Không cần làm đủ.** Bộ phận nào chưa vẽ thì để nguyên, game bỏ qua. Nên làm trước: `Head`, `UpperTorso`, hai `UpperArm`. Có vẽ `Head` thì game tự giấu tóc và mũ của người chơi.
+
+**Giới hạn**: mỗi nhân vật tối đa khoảng 60 khối, mỗi bộ phận khoảng 10. Không cần hàn, không cần Motor6D. Đừng vẽ dày quá 0,6 stud quanh khớp (khuỷu, gối), không thì cử động sẽ xuyên nhau. Đừng để đồ che mất vũ khí ở **tay phải**. Chừa hai lỗ mắt hoặc mặt nạ để nhận ra mặt trước.
+
+**Gợi ý tạo hình** (nhìn bóng đen cũng phải phân biệt được 4 người):
+
+| Nhân vật | Dáng chính | Chi tiết | Màu |
+|---|---|---|---|
+| `TienPhong` (Tiên Phong) | To ngang, vai lớn | Giáp sắt nặng, mũ trụ khe mắt, khiên gắn cẳng tay trái | Sắt gỉ, viền đồng |
+| `ThoSan` (Thợ Săn) | Gọn, mũ trùm nhọn | Áo choàng mũ trùm, ống tên sau lưng, cung ở tay trái | Xanh rêu, da nâu |
+| `ThoKhacAn` (Thợ Khắc Ấn) | Cao, áo dài thẳng | Áo dài thợ thủ công, tạp dề da, dấu ấn phát sáng nhẹ ở tay, ngực | Nâu than, một màu sáng lạnh |
+| `KichSi` (Kịch Sĩ) | Mảnh, vạt áo rách bay | Mặt nạ, cổ áo xòe, áo diễn rách nhiều lớp | Đỏ sẫm, trắng ngà |
+
+Bóng múa trong chiêu cuối của Kịch Sĩ dùng luôn đồ `KichSi`, nên vẽ xong là bóng cũng đẹp theo.
+
+**HieuUngNhanVat**: tên giữ nguyên (`KhienSat`, `MuiTen`, `DauAn`...), đủ danh sách ở `src/shared/ArtNames.luau`, mục `HIEU_UNG_NHAN_VAT`. Mũi tên vẽ dài theo -Z, `SoiDay` dài theo X, `DauAn` là trụ nằm. Game tự đổi cỡ `SoiDay` và `DauAn`.

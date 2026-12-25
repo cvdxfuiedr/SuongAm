@@ -39,11 +39,14 @@ end
 
 local function apply(hits, now: number)
 	local mobs = {} -- [player][kind] = các con quái trúng, gom lại gửi 1 lần
+	local fed = {} -- trúng cả đám cũng chỉ nạp chiêu cuối 1 lần
 	for _, h in hits do
 		local d = Fight.fighter(h.by)
 		local got = Fight.strikeFoe(h.by, h, now)
-		if got and d and h.kind == "skill" then
+		if got and d and h.kind == "skill" and not fed[h.by] then
+			fed[h.by] = true
 			L.charge(d.f, "skill")
+			Fight.sync(h.by)
 		end
 		if type(got) == "table" then
 			local key = h.by.UserId .. h.kind
@@ -63,7 +66,7 @@ end
 
 -- kỹ năng / chiêu cuối tới lúc có tác dụng
 function Phep.cast(p: Player, d, a, now: number)
-	local id = d.f.mods.hero
+	local id = a.hero
 	local who = whoOf(p, d, a)
 	local hits, ev = HL.cast(world, id, a.kind, who, Fight.foes(), Fight.allies(), now)
 	Fight.toAll("phep", { op = "cast", id = id, what = a.kind, userId = p.UserId, x = who.x, y = who.y, z = who.z, yaw = who.yaw, mask = d.f.mask })
@@ -74,46 +77,18 @@ end
 
 -- mũi tên: trúng địch gần hướng nhắm nhất. Đủ 3 mũi trúng từ xa thì mũi này xuyên cả hàng
 function Phep.shoot(p: Player, d, a, now: number)
-	local h = H.LIST[d.f.mods.hero]
-	local b = h.Ban
+	local b = H.LIST[a.hero].Ban
 	local who = whoOf(p, d, a)
-	local fx, fz = -math.sin(who.yaw), -math.cos(who.yaw)
-	local best, score, gap = nil, math.huge, 0
-	for _, foe in HL.ahead(Fight.foes(), who, b.range, b.dot) do
-		local dx, dz = foe.x - who.x, foe.z - who.z
-		local far = math.sqrt(dx * dx + dz * dz)
-		local s = far - foe.radius + math.abs(dx * fz - dz * fx) * 2 -- lệch khỏi đường ngắm thì kém ưu tiên
-		if s < score and Fight.see(who.x, who.y, who.z, foe) then
-			best, score, gap = foe, s, far - foe.radius
-		end
-	end
-	local pierce = best ~= nil and d.f.focus >= b.need
-	local hits = {}
-	if best then
-		table.insert(hits, best)
-		if pierce then
-			local dx, dz = (best.x - who.x), (best.z - who.z)
-			local m = math.max(0.01, math.sqrt(dx * dx + dz * dz))
-			dx, dz = dx / m, dz / m
-			for _, foe in Fight.foes() do
-				local ox, oz = foe.x - who.x, foe.z - who.z
-				local along = ox * dx + oz * dz
-				if foe.ref ~= best.ref and along > 0 and along <= b.range and math.abs(ox * dz - oz * dx) <= b.wide + foe.radius and Fight.see(who.x, who.y, who.z, foe) then
-					table.insert(hits, foe)
-				end
-			end
-		end
-	end
+	local shot = HL.shoot(who, d.f, Fight.foes(), function(foe)
+		return Fight.see(who.x, who.y, who.z, foe)
+	end)
+	local best, pierce = shot.hits[1], shot.pierce
 	local k = pierce and b.pierce or 1
 	local list = {}
-	for _, foe in hits do
+	for _, foe in shot.hits do
 		table.insert(list, { foe = foe, damage = math.floor(a.damage * k + 0.5), poise = a.poise * k, by = p, kind = pierce and "xuyen" or "shot" })
 	end
-	if pierce or not best then
-		d.f.focus = 0
-	elseif gap >= b.far then
-		d.f.focus += 1
-	end
+	local fx, fz = -math.sin(who.yaw), -math.cos(who.yaw)
 	local to = best and { best.x, best.y + 3.2, best.z } or { who.x + fx * b.range, who.y + 3, who.z + fz * b.range }
 	Fight.toAll("phep", { op = "ban", userId = p.UserId, x = to[1], y = to[2], z = to[3], xuyen = pierce })
 	apply(list, now)

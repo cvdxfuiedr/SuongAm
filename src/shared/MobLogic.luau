@@ -303,17 +303,17 @@ local function chooseAttack(m, rand: () -> number): string
 end
 
 local function chooseTarget(m, players, now: number)
-	local best, score
+	local best, score, lure = nil, nil, false
 	for _, p in players do
-		if not p.dead then
+		if not p.dead and (p.decoy or not lure) then
 			local d = math.sqrt((p.x - m.x) ^ 2 + (p.z - m.z) ^ 2 + (p.y - m.y) ^ 2)
 			local home = math.sqrt((p.x - m.hx) ^ 2 + (p.z - m.hz) ^ 2)
 			if d <= M.LOSE and home <= M.LEASH + 12 then
 				if p.player == m.target then
 					d *= 0.75
 				end
-				if p.decoy then
-					d *= 0.15 -- bóng của Kịch Sĩ: gần như luôn bị dụ
+				if p.decoy and not lure then
+					best, score, lure = nil, nil, true -- có bóng của Kịch Sĩ trong tầm thì chỉ nhắm bóng
 				end
 				if p.player == m.grudge and now - m.lastHitAt < 4 then
 					d *= 0.6
@@ -376,7 +376,8 @@ end
 function think.chase(w, m, players, by, now, dt, env, ev)
 	local k = m.k
 	local t = by[m.target]
-	if not t or t.dead or now >= m.retargetAt then
+	if not t or t.dead or now >= m.retargetAt or w.lure and not t.decoy and now >= (m.lureAt or 0) then
+		m.lureAt = now + 0.3
 		m.retargetAt = now + 1
 		t = chooseTarget(m, players, now)
 		if t and t.player ~= m.target then
@@ -651,8 +652,10 @@ function L.step(w, players, now: number, dt: number, env)
 	local ev = {}
 	dt = math.clamp(dt, 0, M.MAX_DT) -- server khựng thì quái không nhảy vọt
 	local by, track = {}, {}
+	w.lure = false -- đang có bóng của Kịch Sĩ: con nào đang nhắm người thì chọn lại ngay
 	for _, p in players do
 		by[p.player] = p
+		w.lure = w.lure or p.decoy == true
 		local o = w.track[p.player]
 		local vx, vz = 0, 0
 		if o and now - o.t > 1e-3 then

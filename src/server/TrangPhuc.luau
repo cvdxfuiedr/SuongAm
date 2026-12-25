@@ -7,11 +7,11 @@ local M = {}
 -- cỡ bộ phận mà đồ được vẽ theo (người R15 chuẩn)
 local REF = { Head = 1.2, UpperTorso = 1.6, LowerTorso = 0.4, LeftUpperArm = 1.17, RightUpperArm = 1.17, LeftLowerArm = 1.05, RightLowerArm = 1.05, LeftHand = 0.3, RightHand = 0.3, LeftUpperLeg = 1.22, RightUpperLeg = 1.22, LeftLowerLeg = 1.19, RightLowerLeg = 1.19 }
 
-local function hideHair(x: Instance)
+local function hideHair(x: Instance, off: boolean?)
 	if x:IsA("Accessory") and (x.AccessoryType == Enum.AccessoryType.Hat or x.AccessoryType == Enum.AccessoryType.Hair) then
 		local h = x:FindFirstChild("Handle")
 		if h and h:IsA("BasePart") then
-			h.Transparency = 1
+			h.Transparency = off and 0 or 1
 		end
 	end
 end
@@ -19,6 +19,11 @@ end
 function M.wear(char: Model, id: string?)
 	local old = char:FindFirstChild("TrangPhuc")
 	if old then
+		if old:FindFirstChild("Head") then -- bộ cũ có đầu: trả lại tóc mũ
+			for _, x in char:GetChildren() do
+				hideHair(x, true)
+			end
+		end
 		old:Destroy()
 	end
 	local art = ReplicatedStorage.DoHoa:FindFirstChild("NhanVat")
@@ -31,8 +36,9 @@ function M.wear(char: Model, id: string?)
 	out:SetAttribute("Ten", id)
 	for _, m in src:GetChildren() do
 		local limb = char:FindFirstChild(m.Name)
-		if m:IsA("Model") and limb and limb:IsA("BasePart") then
+		if m:IsA("Model") and limb and limb:IsA("BasePart") and ArtNames.drawn(m) then
 			local c = m:Clone()
+			ArtNames.dropModel(c)
 			local ref = REF[m.Name]
 			local k = ref and math.clamp(limb.Size.Y / ref, 0.7, 1.4) or 1
 			if m.Name == "Head" then
@@ -56,7 +62,7 @@ function M.wear(char: Model, id: string?)
 			end
 		end
 	end
-	if src:FindFirstChild("Head") then
+	if out:FindFirstChild("Head") then
 		for _, x in char:GetChildren() do
 			hideHair(x)
 		end
@@ -68,7 +74,8 @@ end
 function M.watch(char: Model, idOf: () -> string?)
 	local due = false
 	char.ChildAdded:Connect(function(x)
-		if x:IsA("Accessory") then
+		local worn = char:FindFirstChild("TrangPhuc")
+		if x:IsA("Accessory") and worn and worn:FindFirstChild("Head") then -- có vẽ đầu thì mới giấu tóc mũ
 			hideHair(x)
 		end
 		if not due and x:IsA("BasePart") and REF[x.Name] then

@@ -243,6 +243,23 @@ function T.start(c)
 			end
 		end
 		c.MateView.demo(false)
+		-- mũi tên báo đòn: hướng nào cũng nằm trong màn, không chạm nút (kể cả nút Nhảy của Roblox)
+		local keys, jump = require(ReplicatedStorage.Shared.TouchLayout).layout(w, h)
+		keys.Nhay = jump
+		local arrow = H.root.MuiTenDon
+		for deg = 0, 357, 3 do
+			H.threat(math.rad(deg), 0)
+			local x, y, r = arrow.Position.X.Offset, arrow.Position.Y.Offset, arrow.Size.X.Offset / 2
+			if not arrow.Visible or x < r or y < r or x > w - r or y > h - r then
+				table.insert(bad, "mũi tên báo đòn ra ngoài màn ở " .. deg)
+			end
+			for bn, b in keys do
+				if math.abs(x - b.x) < r + b.size / 2 - 1 and math.abs(y - b.y) < r + b.size / 2 - 1 then
+					table.insert(bad, ("mũi tên báo đòn đè %s ở %d"):format(bn, deg))
+				end
+			end
+		end
+		H.threat(nil, 0)
 		-- nút bấm không được đè lên nhau (2 nút tròn thì đo theo tâm)
 		local list = {}
 		for _, d in H.root:GetDescendants() do
@@ -280,6 +297,30 @@ function T.start(c)
 				scan(name .. ": ")
 				c.BagUi.close()
 			end
+			for _, id in require(ReplicatedStorage.Shared.NhanVat).ORDER do
+				c.BagUi.demo("nhanvat")
+				c.SanhView.view(id)
+				task.wait(0.15)
+				scan("nhân vật " .. id .. ": ")
+				c.BagUi.close()
+			end
+			c.SanhView.view(nil)
+		end
+		-- nút kỹ năng, chiêu cuối: có hiện, chữ nào cũng vừa
+		for _, name in c.f().mods.hero and { "KyNang", "ChieuCuoi" } or {} do -- trận boss riêng thì không có nhân vật
+			local b = H.buttons[name]
+			if not shown(b) then
+				table.insert(bad, name .. " không hiện")
+			else
+				for _, key in { "BTN_" .. name, "AN_lua", "AN_gio", "AN_troi", "MAT_do", "MAT_trang" } do
+					local was, size = b.Chu.Text, b.Chu.TextSize
+					b.Chu.Text, b.Chu.TextSize = Lang.get(key), 13
+					if not b.Chu.TextFits then
+						table.insert(bad, name .. " chữ tràn: " .. Lang.get(key))
+					end
+					b.Chu.Text, b.Chu.TextSize = was, size
+				end
+			end
 		end
 		H.touch = was
 		H.setLang(wasLang)
@@ -298,13 +339,20 @@ function T.start(c)
 		local hum, r = char.Humanoid, char.HumanoidRootPart
 		local t0, top, last, stuckAt = os.clock(), 0, r.Position, os.clock()
 		local side = 1
+		local over, frames, why = 0, 0, nil -- số khung chạy nhanh hơn tốc độ cho phép
 		local function left()
 			return Vector3.new(goal.X - r.Position.X, 0, goal.Z - r.Position.Z)
 		end
 		while os.clock() - t0 < secs and left().Magnitude > (near or 4) do
 			local dir = left().Unit
 			local v = r.AssemblyLinearVelocity
-			top = math.max(top, Vector2.new(v.X, v.Z).Magnitude)
+			local flatV = Vector2.new(v.X, v.Z).Magnitude
+			if flatV > hum.WalkSpeed * 1.7 then
+				over += 1
+				why = why or ("lúc %.2f giây: %.1f, WalkSpeed %.0f, %s"):format(os.clock() - t0, flatV, hum.WalkSpeed, hum:GetState().Name)
+			end
+			frames += 1
+			top = math.max(top, flatV)
 			if (r.Position - last).Magnitude > 5 then
 				last, stuckAt = r.Position, os.clock()
 			end
@@ -328,7 +376,7 @@ function T.start(c)
 		end
 		hum:Move(Vector3.zero)
 		controls:Enable()
-		return { top = top, left = left().Magnitude, secs = os.clock() - t0 }
+		return { top = top, left = left().Magnitude, secs = os.clock() - t0, over = over, frames = frames, why = why }
 	end
 	-- tìm đường rồi chạy theo từng chặng
 	function cmd.walk(goal: Vector3, secs: number)
@@ -453,6 +501,30 @@ function T.start(c)
 		end
 		return { strip = v.strip.Visible, hint = v.hint.Text, coins = v.coins.Visible, shown = v.coins.Text, kinh = #v.kho.kinh, boss = c.Boss.state, bag = up("DoCap"), map = up("BanDoNho") }
 	end
+	-- nhân vật: máy này đang nghĩ gì, đang vẽ gì
+	function cmd.hero()
+		local f, V = c.f(), c.NhanVatView
+		local kinds, n = {}, 0
+		for _, t in V.debug() do
+			kinds[t.z.type] = (kinds[t.z.type] or 0) + 1
+			n += 1
+		end
+		local b = c.Hud.buttons
+		return { id = f.mods.hero, hp = f.hp, hpMax = f.hpMax, weapon = f.mods.weapon, skillAt = f.skillAt, ult = f.ult, mask = f.mask, seal = f.seal, focus = f.focus, shield = f.shield, haste = f.haste, firm = f.firm, regen = f.regen,
+			kinds = kinds, live = n, drawn = V.drawn, shots = V.shots, casts = V.casts, buttons = b.KyNang.Visible and b.ChieuCuoi.Visible, word = b.KyNang.Chu.Text, word2 = b.ChieuCuoi.Chu.Text }
+	end
+	-- mở trang của một nhân vật trong bảng đang mở, trả chữ trên nút chọn
+	function cmd.heroPage(id)
+		c.SanhView.view(id)
+		task.wait(0.15)
+		local b = c.Hud.root:FindFirstChild("ChonNhanVat", true)
+		return b and b.Text or nil
+	end
+	-- người kia đang làm dáng gì
+	function cmd.posing(userId)
+		local p = game:GetService("Players"):GetPlayerByUserId(userId)
+		return p and c.View.doing(p)
+	end
 	function cmd.fire(ch, ...)
 		c.Net.channel(ch).send(...)
 	end
@@ -466,6 +538,12 @@ function T.start(c)
 	end
 	function cmd.figures()
 		return #c.Boss.targets()
+	end
+	-- mũi tên báo đòn ngoài khung nhìn, thân đang giơ đòn, thân đang khóa
+	function cmd.threat()
+		local a, e, root = c.Hud.root.MuiTenDon, c.Boss.attack(), game:GetService("Players").LocalPlayer.Character.HumanoidRootPart
+		local cam = workspace.CurrentCamera.CFrame.LookVector
+		return { on = a.Visible, turn = a.Rotation, by = e and (e.by or 0) or -1, left = e and e.hitAt - c.Net.now() or 0, look = Vector3.new(cam.X, 0, cam.Z).Unit, face = root.CFrame.LookVector }
 	end
 	function cmd.bossName()
 		return c.Boss.id or "KeGacChuong"

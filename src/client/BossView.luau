@@ -532,7 +532,7 @@ function V.event(e)
 		local b = bodies[(e.id or 0) + 1]
 		b.fallen = true
 		tail = b.pos
-		if attack and (attack.by or 0) == (e.id or 0) then
+		if attack and ((attack.by or 0) == (e.id or 0) or attack.len) then -- giật xích cần đủ hai con
 			attack = nil
 			wipe("don")
 		end
@@ -635,12 +635,13 @@ local function pose(b, now: number, dt: number)
 		cur.cao = (cur.cao or 0) + ((want.cao or 0) - (cur.cao or 0)) * a
 	end
 	local base = CFrame.new(b.pos + Vector3.new(0, cur.cao or 0, 0)) * CFrame.Angles(0, b.yaw, 0)
+	local foot = base - Vector3.new(0, cur.cao or 0, 0) -- gốc cây, ụ bùn bám đất: thân nhấp nhô, gốc thì không
 	local world = {}
 	for _, n in b.order do
 		local g, r = b.groups[n], cur[n] or { 0, 0, 0 }
 		local dad = art.CHA[n]
 		local up = dad and world[dad]
-		local cf = (up and up * b.groups[dad].pivot:ToObjectSpace(g.pivot) or base * g.pivot) * CFrame.Angles(math.rad(r[1]), math.rad(r[2]), math.rad(r[3]))
+		local cf = (up and up * b.groups[dad].pivot:ToObjectSpace(g.pivot) or (n == "Goc" and foot or base) * g.pivot) * CFrame.Angles(math.rad(r[1]), math.rad(r[2]), math.rad(r[3]))
 		world[n] = cf
 		for i, off in g.offs do
 			b.cfs[g.from + i] = cf * off

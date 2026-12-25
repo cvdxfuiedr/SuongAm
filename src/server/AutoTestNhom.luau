@@ -111,7 +111,7 @@ function N.run(only, t)
 		check("máy người gục biết mình gục", until_(function() return ask(a, "status").dead end, 2))
 		local s0 = feet(a)
 		local v = ask(a, "runTo", s0 + Vector3.new(0, 0, 40), 2)
-		check("gục thì bò chậm được", v.top > D.CRAWL * 0.5 and v.top < D.CRAWL * 1.7 and (feet(a) - s0).Magnitude > 3, ("%.1f stud/giây, đi %.1f"):format(v.top, (feet(a) - s0).Magnitude))
+		check("gục thì bò chậm được", v.top > D.CRAWL * 0.5 and v.top < D.CRAWL * 1.7 and (feet(a) - s0).Magnitude > 3, ("%.1f stud/giây, đi %.1f, quá %d/%d khung, %s"):format(v.top, (feet(a) - s0).Magnitude, v.over, v.frames, tostring(v.why)))
 		ask(a, "tap", "Danh")
 		ask(a, "tap", "Ne")
 		task.wait(0.3)
@@ -199,6 +199,99 @@ function N.run(only, t)
 end
 
 -- "tranN": 2 người đi từ cổng sảnh qua 3 đêm, sẵn sàng ở trại, cùng nhận thưởng
+-- "tranNB": y như tranN nhưng gặp 2 boss mới (Cặp Chó Xích, Mẹ Đầm Lầy), 2 máy tự đánh thật mỗi con một lúc
+-- "tranNP": kỹ năng nhân vật giữa 2 người, ngay ở sảnh. Người a làm, xem người b được gì và thấy gì
+function N.hero(t)
+	local check, until_, Fight, Run, rf = t.check, t.until_, t.Fight, t.Run, t.rf
+	local L, Hero, Phep = require(Shared.CombatLogic), require(Shared.NhanVat), require(script.Parent.PhepNhanVat)
+	check("đủ 2 người vào", until_(function() return #Players:GetPlayers() >= 2 and t.readyCount() >= 2 end, 30), #Players:GetPlayers())
+	local a, b = Players:GetPlayers()[1], Players:GetPlayers()[2]
+	local fighters = Fight.debug()
+	local function ask(p, ...) return rf:InvokeClient(p, ...) end
+	check("cả 2 đứng ở sảnh", until_(function() return Run.stage == "lobby" and fighters[a] and fighters[a].root and fighters[b] and fighters[b].root end, 25), Run.stage)
+	task.wait(1.5)
+	local moc = workspace.Sanh.Moc
+	local neo, rom = workspace.NeoTuAo.Position, moc.NguoiRom.Position
+	local mid = moc.TamSanh.Position
+	local function stand(p, at: Vector3, face: Vector3)
+		local pos = Vector3.new(at.X, moc.TamSanh.Position.Y + 3.2, at.Z)
+		p.Character:PivotTo(CFrame.lookAt(pos, Vector3.new(face.X, pos.Y, face.Z)))
+	end
+	local side = ((mid - neo) * Vector3.new(1, 0, 1)).Unit * 7
+	local dir = ((mid - rom) * Vector3.new(1, 0, 1)).Unit
+	local function pick(p, id: string)
+		stand(p, neo + side, neo)
+		task.wait(0.5)
+		ask(p, "fire", "Sanh", "nv", id)
+		return until_(function() return fighters[p].f.mods.hero == id and p:GetAttribute("NhanVat") == id end, 3)
+	end
+	local function near()
+		stand(a, rom + dir * 8, rom)
+		stand(b, rom + dir * 8 + dir:Cross(Vector3.yAxis) * 4, rom)
+		task.wait(0.6)
+	end
+	check("a chọn Tiên Phong, b chọn Kịch Sĩ, không lẫn nhau", pick(b, "KichSi") and fighters[a].f.mods.hero == "TienPhong" and ask(a, "hero").id == "TienPhong" and ask(b, "hero").id == "KichSi")
+	-- a bấm nút, b phải thấy dáng, thấy hiệu ứng
+	local function act(btn: string, name: string)
+		local was = ask(b, "hero").casts
+		local saw = false
+		task.spawn(ask, a, "tap", btn)
+		until_(function()
+			saw = saw or ask(b, "posing", a.UserId) == name
+			return saw
+		end, 1)
+		check("máy b thấy dáng " .. name .. " của a", saw)
+		check("máy b vẽ hiệu ứng " .. name, until_(function() return ask(b, "hero").casts > was end, 2))
+	end
+	near()
+	act("KyNang", "skill")
+	task.wait(1)
+	act("ChieuCuoi", "ult")
+	check("khiên của a che cả b, máy b biết", until_(function() return fighters[b].f.shield and ask(b, "hero").shield end, 2))
+	check("máy b vẽ vòng khiên", ask(b, "hero").kinds.khien == 1)
+	local fb = fighters[b].f
+	local cut = Hero.LIST.TienPhong.Khien.cut
+	local hp0 = fb.hp
+	local r, dealt = L.takeHit(fb, 100, Fight.clock(), false)
+	check("b ăn đòn 100 trong khiên: không bị ngắt, chỉ mất phần còn lại", r == "tough" and dealt == math.floor(100 * (1 - cut) + 0.5) and fb.hp == hp0 - dealt, ("%s %s"):format(r, tostring(dealt)))
+	stand(b, rom + dir * 34, rom)
+	check("b bước ra thì hết được che", until_(function() return not fb.shield and not ask(b, "hero").shield end, 2))
+	-- mưa tên
+	check("a đổi sang Thợ Săn", pick(a, "ThoSan"))
+	near()
+	act("KyNang", "skill")
+	task.wait(1)
+	stand(b, rom + dir * 5, rom)
+	act("ChieuCuoi", "ult")
+	check("b đứng trong mưa tên: đánh nhanh, máy b biết", until_(function() return fb.haste and ask(b, "hero").haste end, 2))
+	local kit = L.kit(fb).LIGHT[1]
+	fb.combo, fb.comboUntil = 0, 0
+	ask(b, "tap", "Danh")
+	local got = nil
+	until_(function()
+		got = fb.act and fb.act.kind == "light" and fb.act
+		return got ~= nil and got ~= false
+	end, 1)
+	check("đòn của b rút ngắn đúng tỉ lệ", got and math.abs((got.freeAt - got.startAt) - got.move.free * Hero.LIST.ThoSan.Mua.haste) < 0.01, got and ("%.3f so với %.3f"):format(got.freeAt - got.startAt, kit.free))
+	check("mưa tạnh thì b đánh như cũ", until_(function() return not fb.haste and not ask(b, "hero").haste end, 8))
+	-- bắn cung
+	stand(a, rom + dir * 26, rom)
+	stand(b, rom + dir * 5, rom)
+	task.wait(0.6)
+	local shots = ask(b, "hero").shots
+	ask(a, "aim", rom)
+	ask(a, "tap", "Danh")
+	check("máy b thấy mũi tên của a", until_(function() return ask(b, "hero").shots > shots end, 2))
+	-- khớp nhau
+	task.wait(1)
+	for _, p in { a, b } do
+		local c, s = ask(p, "hero"), fighters[p].f
+		check(p.Name .. ": máy khớp server", c.id == s.mods.hero and math.abs(c.ult - s.ult) < 0.1 and math.abs(c.skillAt - s.skillAt) < 0.3 and math.abs(c.hp - s.hp) < 1, ("%s/%s %.1f/%.1f %.2f/%.2f"):format(c.id, s.mods.hero, c.ult, s.ult, c.skillAt, s.skillAt))
+	end
+	Phep.clear()
+	check("dọn thì cả 2 máy hết vẽ", until_(function() return ask(a, "hero").live == 0 and ask(b, "hero").live == 0 end, 2))
+end
+
 function N.tran(t)
 	local check, until_, Fight, Run, Loot, rf = t.check, t.until_, t.Fight, t.Run, t.Loot, t.rf
 	local Night, K, Kho = require(Shared.NightConfig), require(Shared.KinhLogic), require(script.Parent.Kho)
@@ -217,6 +310,8 @@ function N.tran(t)
 	check("1 trong 2 người vào cổng: chờ lâu", wait1 > 20 and workspace:GetAttribute("CongTrong") == 1 and workspace:GetAttribute("CongTong") == 2, wait1)
 	b.Character:PivotTo(CFrame.new(gate - Vector3.new(3, 0, 0)))
 	check("đủ 2 người: còn khoảng 5 giây", until_(function() return workspace:GetAttribute("CongTrong") == 2 and workspace:GetAttribute("CongLuc") - Fight.clock() < R.GATE.hold + 0.5 end, 3))
+	local who = t.moi and { "CapChoXich", "CoThuTro", "MeDamLay" } or { "KeGacChuong", "CoThuTro", "NuHoangGuong" }
+	workspace:SetAttribute("TrumCuoi", who[3])
 	check("vào ngày 1", stage("day", R.GATE.hold + 2), Run.stage)
 	task.wait(1)
 	for n = 1, 3 do
@@ -227,14 +322,38 @@ function N.tran(t)
 			check("1 người sẵn sàng thì chưa đi", Run.stage == "camp" and a:GetAttribute("SanSang") == true and b:GetAttribute("SanSang") ~= true)
 			ask(b, "fire", "Sanh", "di")
 		else
-			Run.toNight()
+			Run.forceBoss = n == 1 and who[1] or nil
+			Run.toNight() -- boss bốc lúc đêm bắt đầu, không phải ngay ở dòng này
 		end
 		check("đêm " .. n, stage("night", 5), Run.stage)
 		task.wait(1)
 		local x = boss()
-		check(("đêm %d: đúng boss, máu theo 2 người"):format(n), x.cfg.id == Night[n].boss and math.abs(x.maxHp - x.cfg.HP * x.cfg.HP_MULT[2] * Night[n].hp) < 2, x.maxHp)
-		check(("đêm %d: cả 2 máy dựng đúng boss"):format(n), ask(a, "bossName") == Night[n].boss and ask(b, "bossName") == Night[n].boss)
-		if n == 3 then
+		check(("đêm %d: đúng boss, máu theo 2 người"):format(n), x.cfg.id == who[n] and math.abs(x.maxHp - x.cfg.HP * x.cfg.HP_MULT[2] * Night[n].hp) < 2, x.maxHp)
+		check(("đêm %d: cả 2 máy dựng đúng boss"):format(n), ask(a, "bossName") == who[n] and ask(b, "bossName") == who[n])
+		if t.moi and n ~= 2 then -- hai máy tự đánh thật, boss đánh trả
+			local from, done, got = x.hp, 0, {}
+			if x.cfg.PAIR then check("cả 2 máy thấy 2 con chó", until_(function() return ask(a, "figures") == 2 and ask(b, "figures") == 2 end, 3)) end
+			for i, p in { a, b } do
+				task.spawn(function()
+					got[i] = ask(p, "play", 25)
+					done += 1
+				end)
+			end
+			local wet = 0
+			until_(function()
+				wet = math.max(wet, #x.zones)
+				for _, p in { a, b } do if fighters[p].f.hp < fighters[p].f.hpMax * 0.35 and not fighters[p].f.dead then Fight.refill(p) end end
+				return done == 2
+			end, 35)
+			check(("%s: 2 máy đánh nhau thật 25 giây, boss mất máu, không ai trôi"):format(who[n]), done == 2 and x.hp < from and got[1].slides == 0 and got[2].slides == 0, ("máu boss %.0f -> %.0f, vũng nước %d, trôi %s/%s"):format(from, x.hp, wet, got[1] and got[1].slides or "?", got[2] and got[2].slides or "?"))
+			for i, p in { a, b } do
+				local s = ask(p, "status")
+				check("máy " .. i .. ": máu và máu boss khớp server", until_(function() s = ask(p, "status") return math.abs(s.hp - fighters[p].f.hp) < 1 and math.abs(s.bossHp - x.hp) < 1 end, 3), ("%.0f/%.0f, boss %.0f/%.0f"):format(s.hp, fighters[p].f.hp, s.bossHp, x.hp))
+			end
+			if x.cfg.POOL then check("có dâng nước", wet > 0, wet) end
+			if fighters[a].f.dead then check("a dậy lại được", until_(function() return not fighters[a].f.dead end, 25)) end
+		end
+		if n == 3 and not t.moi then
 			Fight.setBoss({ phase = 2 })
 			Fight.force(a, "TachHinh", 14)
 			check("tách hình: cả 2 máy thấy 3 hình", until_(function() return boss().clones ~= nil end, 4) and until_(function() return ask(a, "figures") == 3 and ask(b, "figures") == 3 end, 2))
@@ -244,6 +363,11 @@ function N.tran(t)
 		Fight.refill(a)
 		local at = fighters[a].root.Position - workspace.SanDau.TamSan.Position
 		Fight.setBoss({ hp = 5, x = at.X, z = at.Z - x.cfg.RADIUS - 3 })
+		if x.cfg.PAIR then -- mỗi con giữ máu riêng: coi như con kia đã ngã
+			Fight.setBoss({ own = 5, fallen = false, actor = false })
+			x.actor, x.clones[1].own, x.clones[1].fallen = nil, 0, true
+			Fight.toAll("boss", { type = "fallen", id = x.clones[1].id }) -- không báo thì máy người chơi còn khóa vào con đã ngã, chém hụt
+		end
 		task.wait(1)
 		for _ = 1, 4 do
 			ask(a, "tap", "Danh")

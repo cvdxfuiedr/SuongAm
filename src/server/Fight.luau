@@ -497,6 +497,17 @@ function Fight.setCharge(n: number)
 	end
 end
 
+-- ở sảnh: chiêu cuối luôn đầy để thử với người rơm
+function Fight.topUp()
+	local now = clock()
+	for p, d in fighters do
+		if d.f.mods.hero and d.f.ult < 100 and not (d.f.act and now < d.f.act.freeAt) then
+			d.f.ult = 100
+			sync(p, d)
+		end
+	end
+end
+
 function Fight.act(p: Player, kind: string, t: number, yaw: any)
 	local d = fighters[p]
 	if not d or not d.root or state == "wait" then
@@ -516,7 +527,7 @@ function Fight.act(p: Player, kind: string, t: number, yaw: any)
 	if type(yaw) == "number" and yaw == yaw and math.abs(yaw) < 10 then
 		act.look = Vector3.new(-math.sin(yaw), 0, -math.cos(yaw))
 	end
-	act.kit = L.kit(d.f) -- đổi vũ khí giữa lúc vung thì đòn này vẫn theo vũ khí cũ
+	act.kit, act.hero = L.kit(d.f), d.f.mods.hero -- đổi vũ khí, đổi nhân vật giữa lúc vung thì đòn này vẫn theo cái cũ
 	p:SetAttribute("Do", false)
 	if kind == "dodge" then
 		d.dodgeX, d.dodgeZ = d.root.Position.X, d.root.Position.Z
@@ -1066,8 +1077,10 @@ function Fight.api(net: Folder)
 		if d then
 			local was, hero = d.mods.weapon, d.mods.hero
 			d.mods = mods
-			if hero ~= mods.hero then
+			if p:GetAttribute("NhanVat") ~= mods.hero then -- vào lại giữa trận: người vẫn thế nhưng Player là bản mới
 				p:SetAttribute("NhanVat", mods.hero)
+			end
+			if hero ~= mods.hero then
 				d.f.skillAt, d.f.mask, d.f.seal, d.f.told = 0, "do", 0, nil
 				if p.Character then
 					TrangPhuc.wear(p.Character, mods.hero)

@@ -43,7 +43,7 @@ function A.run(Fight)
 			local miss = ArtNames.missing(art:FindFirstChild(id), set.BO_PHAN)
 			check("đủ bộ phận " .. id, #miss == 0, table.concat(miss, ", "))
 		end
-		for file, names in { HieuUngMoi = ArtNames.HIEU_UNG_MOI, SanDau = ArtNames.SAN, KeGacChuong = ArtNames.BO_PHAN, VuKhi = ArtNames.VU_KHI, HieuUng = ArtNames.HIEU_UNG } do
+		for file, names in { HieuUngMoi = ArtNames.HIEU_UNG_MOI, HieuUngBoss = ArtNames.HIEU_UNG_BOSS, SanDau = ArtNames.SAN, KeGacChuong = ArtNames.BO_PHAN, VuKhi = ArtNames.VU_KHI, HieuUng = ArtNames.HIEU_UNG } do
 			local miss = ArtNames.missing(file == "SanDau" and workspace:FindFirstChild(file) or art:FindFirstChild(file), names)
 			check("đồ họa đủ tên: " .. file, #miss == 0, table.concat(miss, ","))
 		end
@@ -62,6 +62,10 @@ function A.run(Fight)
 		local grounded = math.abs(d.root.Position.Y - workspace.SanDau.TamSan.Position.Y - d.restY)
 		check("đứng đúng mặt sân (để đo nhảy)", grounded < 0.6, grounded)
 
+		if only:sub(1, 3) == "anh" then
+			A.album(only, ask, until_, Fight, p, d, boss)
+			return
+		end
 		if only ~= "danh" then
 		-- từng đòn: đứng yên thì trúng, né thì thoát, đỡ chuẩn thì ăn
 		local DIST = 8
@@ -72,11 +76,26 @@ function A.run(Fight)
 			Fight.hold()
 			Fight.refill(p)
 			task.wait(0.7)
+			local function pairUp() -- cặp đôi: con ra đòn ở trước mặt, con kia sau lưng người
+				local q = d.root.Position - workspace.SanDau.TamSan.Position
+				boss().x, boss().z = q.X, q.Z - DIST
+				boss().clones[1].x, boss().clones[1].z = q.X, q.Z + 10
+			end
+			if c.PAIR then
+				-- đỡ phải quay mặt vào con đang đánh: đang khóa con sau lưng thì bấm KHÓA để đổi, như người chơi thật
+				for _ = 1, 3 do
+					pairUp()
+					task.wait(0.4)
+					if d.root.CFrame.LookVector.Z < -0.5 then break end
+					ask("tap", "Khoa")
+				end
+			end
 			local late
 			if button then
 				task.spawn(function() late = ask("react", button, lead, DIST) end)
 				task.wait(0.35)
 			end
+			if c.PAIR then pairUp() end
 			Fight.force(p, attack, DIST)
 			local t0, last = os.clock(), nil
 			trace = ""
@@ -138,6 +157,8 @@ function A.run(Fight)
 		end
 		if only:sub(1, 3) == "don" then
 			if boss().cfg.id == "NuHoangGuong" then A.split(check, until_, ask, Fight, p, d, boss) end
+			if boss().cfg.PAIR and only:match("^don0") then A.pair(check, until_, ask, Fight, p, d, boss) end
+			if boss().cfg.POOL and only:match("^don0") then A.pool(check, until_, ask, Fight, p, d, boss) end
 			return
 		end
 
@@ -220,20 +241,275 @@ function A.run(Fight)
 	StudioTestService:EndTest(("%d PASS, %d FAIL"):format(pass, fail))
 end
 
+-- dời hình k tới trước mặt người rồi bấm Đánh
+local function cutBody(ask, d, k)
+	local q = d.root.Position - workspace.SanDau.TamSan.Position
+	local look = d.root.CFrame.LookVector
+	k.x, k.z = q.X + look.X * 6, q.Z + look.Z * 6
+	task.wait(0.35)
+	local cf = d.root.CFrame
+	local at = Vector3.new(k.x, 0, k.z) + workspace.SanDau.TamSan.Position
+	d.root.Parent:PivotTo(CFrame.lookAt(cf.Position, Vector3.new(at.X, cf.Position.Y, at.Z)))
+	ask("tap", "Danh")
+	task.wait(0.6)
+end
+
+-- những khối client đang vẽ, lọc theo màu và vật liệu mẫu trong art/HieuUngBoss.rbxm: { vị trí so với tâm sân, cỡ }
+local function drawn(ask, name: string)
+	local src = ReplicatedStorage.DoHoa.HieuUngBoss[name]
+	local r, g, b = math.round(src.Color.R * 255), math.round(src.Color.G * 255), math.round(src.Color.B * 255)
+	local out = {}
+	for _, q in game:GetService("HttpService"):JSONDecode(ask("scene")).parts do
+		if q[4][1] == r and q[4][2] == g and q[4][3] == b and q[2][2] > -100 and (q[7] == 1) == (src.Material == Enum.Material.Neon) then
+			table.insert(out, { at = Vector3.new(q[2][1], q[2][2], q[2][3]) - workspace.SanDau.TamSan.Position, size = Vector3.new(q[3][1], q[3][2], q[3][3]) })
+		end
+	end
+	return out
+end
+
+-- Mũi tên báo đòn từ ngoài khung nhìn. Khóa một thân trước mặt, thân số by giơ đòn sau lưng thì có mũi tên, ở trước mặt thì không.
+-- figs: các thân { thân thật, thân 1, thân 2... }. Đang đứng yên (hold / gầm) nên báo đòn gửi thẳng cho client, không ai trúng gì.
+-- khóa đúng thân đang ở trước mặt: khóa thân khác thì bấm KHÓA để đổi, như người chơi thật. place: xếp lại chỗ đứng
+local function lockFront(until_, ask, d, place)
+	place()
+	task.wait(0.8)
+	return until_(function()
+		if d.root.CFrame.LookVector.Z < -0.99 then return true end
+		ask("tap", "Khoa")
+		place()
+		task.wait(0.8)
+		return false
+	end, 7)
+end
+local function threat(check, until_, ask, Fight, p, d, figs, attack: string)
+	local tam = workspace.SanDau.TamSan.Position
+	local function put(front: number, back: number?) -- thân front trước mặt, back sau lưng, còn lại đứng cạnh thân front
+		local q = d.root.Position - tam
+		local side = 6
+		for i, k in figs do
+			if i == front then
+				k.x, k.z = q.X, q.Z - 10
+			elseif i == back then
+				k.x, k.z = q.X, q.Z + 20
+			else
+				k.x, k.z = q.X + side, q.Z - 13
+				side = -side
+			end
+		end
+	end
+	local function raise(by: number): any
+		local t = Fight.clock()
+		Fight.toAll("boss", { type = "attack", name = attack, startAt = t, hitAt = t + 1, endAt = t + 2, seq = 0, by = by > 0 and by or nil })
+		task.wait(0.4)
+		return ask("threat")
+	end
+	local turns = {}
+	for i in figs do
+		local front = i % #figs + 1
+		check(("khóa được thân %d ở trước mặt"):format(front), lockFront(until_, ask, d, function() put(front, i) end), d.root.CFrame.LookVector.Z)
+		Fight.refill(p)
+		task.wait(0.5)
+		local before, s = ask("threat"), raise(i - 1)
+		check(("thân %d ra đòn sau lưng: mũi tên hiện, chỉ xuống dưới"):format(i), not before.on and s.on and s.by == i - 1 and math.abs(s.turn) > 135, ("trước %s, hiện %s, thân %d, góc %d"):format(tostring(before.on), tostring(s.on), s.by, s.turn))
+		check(("thân %d ra đòn sau lưng: máy quay không bị giật sang"):format(i), s.look:Dot(before.look) > 0.97 and s.face.Z < -0.9, ("%.2f, mặt %.2f"):format(s.look:Dot(before.look), s.face.Z))
+		-- góc mũi tên phải đúng hướng thân đang giơ đòn, nhìn theo máy quay
+		local to, right = Vector3.new(figs[i].x, 0, figs[i].z) + tam - d.root.Position, s.look:Cross(Vector3.yAxis)
+		local want = math.deg(math.atan2(to:Dot(right), to:Dot(s.look)))
+		check(("thân %d: mũi tên chỉ đúng hướng"):format(i), math.abs((s.turn - want + 180) % 360 - 180) <= 4, ("%d, đúng ra %.0f"):format(s.turn, want))
+		table.insert(turns, s.turn)
+		task.wait(0.75)
+		s = ask("threat")
+		check(("thân %d: tới lúc chém thì mũi tên tắt"):format(i), not s.on and s.left <= 0, s.left)
+		put(front)
+		task.wait(0.6)
+		s = raise(i - 1)
+		check(("thân %d ra đòn trong khung nhìn: không có mũi tên"):format(i), not s.on and s.by == i - 1 and s.left > 0, ("hiện %s, còn %.2f"):format(tostring(s.on), s.left))
+		task.wait(0.8)
+	end
+	return turns
+end
+
+-- Cặp Chó Xích: đủ hai con, máu tính riêng, một con ngã con kia vẫn đánh, xích nối hai cổ
+function A.pair(check, until_, ask, Fight, p, d, boss)
+	local function freeze() -- "gầm" mãi: hai con đứng im mà vẫn chém được
+		boss().state, boss().untilT = "roar", Fight.clock() + 999
+	end
+	Fight.hold()
+	Fight.refill(p)
+	task.wait(1)
+	freeze()
+	local b, mate = boss(), boss().clones[1]
+	check("server có đủ hai con chó", mate ~= nil and not b.fallen and not mate.fallen)
+	check("client thấy đủ hai con chó", ask("figures") == 2, ask("figures"))
+	task.wait(0.6)
+	threat(check, until_, ask, Fight, p, d, { b, mate }, "Ngoam")
+	-- đòn thật do server ra, con đầu ở sau lưng
+	local q = d.root.Position - workspace.SanDau.TamSan.Position
+	check("khóa con sau, con đầu ở sau lưng", lockFront(until_, ask, d, function()
+		b.x, b.z, mate.x, mate.z = q.X, q.Z + 22, q.X, q.Z - 10
+	end))
+	Fight.refill(p)
+	Fight.force(p, "Vo", -22)
+	mate.x, mate.z = q.X, q.Z - 10
+	task.wait(0.4)
+	local s = ask("threat")
+	check("đòn thật từ sau lưng: mũi tên hiện", s.on and s.by == 0, ("hiện %s, thân %d, còn %.2f, góc %d"):format(tostring(s.on), s.by, s.left, s.turn))
+	Fight.hold()
+	task.wait(0.3)
+	check("đòn bị hủy thì mũi tên tắt", not ask("threat").on)
+	freeze()
+	mate.x, mate.z = b.x + 12, b.z
+	Fight.refill(p)
+	task.wait(0.8)
+	local links, far0, far1 = drawn(ask, "MatXich"), math.huge, math.huge
+	for _, k in links do
+		far0 = math.min(far0, (Vector3.new(k.at.X - b.x, 0, k.at.Z - b.z)).Magnitude)
+		far1 = math.min(far1, (Vector3.new(k.at.X - mate.x, 0, k.at.Z - mate.z)).Magnitude)
+	end
+	check("xích hiện, nối từ con này tới con kia", #links >= 20 and far0 < 4 and far1 < 4, ("%d mắt, cách %.1f và %.1f"):format(#links, far0, far1))
+	local own, other = mate.own, b.own
+	cutBody(ask, d, mate)
+	check("chém con sau: chỉ con sau mất máu, thanh máu là tổng", mate.own < own and b.own == other and math.abs(b.hp - b.own - mate.own) < 0.01, ("%.0f"):format(own - mate.own))
+	mate.x, mate.z = mate.x + 16, mate.z
+	own = mate.own
+	cutBody(ask, d, b)
+	check("chém con đầu: chỉ con đầu mất máu, thanh máu là tổng", b.own < other and mate.own == own and math.abs(b.hp - b.own - mate.own) < 0.01, ("%.0f"):format(other - b.own))
+	b.own = 5
+	b.hp = b.own + mate.own
+	Fight.refill(p)
+	cutBody(ask, d, b)
+	check("con đầu ngã, trận vẫn tiếp", b.fallen == true and b.state ~= "dead" and select(4, Fight.debug()) == "fight")
+	check("client còn thấy một con", ask("figures") == 1, ask("figures"))
+	local lie = Vector3.new(b.x, 0, b.z)
+	b.untilT = Fight.clock()
+	check("con kia gầm rồi sang pha 2", until_(function() return b.phase == 2 end, 4), b.phase)
+	Fight.refill(p)
+	Fight.lastResult = nil
+	check("con kia vẫn đánh trúng người", until_(function() return Fight.lastResult ~= nil end, 15), Fight.lastResult and Fight.lastResult.attack)
+	check("con đã ngã nằm yên một chỗ", (Vector3.new(b.x, 0, b.z) - lie).Magnitude < 0.01)
+	Fight.refill(p)
+	freeze()
+	task.wait(0.5)
+	links = drawn(ask, "MatXich")
+	check("một con ngã: xích vẫn còn trên cổ con kia", #links >= 20, #links)
+	mate.own, b.hp = 5, 5
+	Fight.refill(p)
+	cutBody(ask, d, mate)
+	check("hạ nốt con kia thì thắng", until_(function() return select(4, Fight.debug()) == "won" end, 2), select(4, Fight.debug()))
+end
+
+-- Mẹ Đầm Lầy: vũng nước nằm lại, đứng trong thì mất máu, bước ra là hết
+function A.pool(check, until_, ask, Fight, p, d, boss)
+	Fight.hold()
+	Fight.refill(p)
+	task.wait(1)
+	Fight.force(p, "DangNuoc", 12)
+	check("dâng nước để lại vũng", until_(function() return #boss().zones > 0 end, 4))
+	local b = boss()
+	b.state, b.untilT = "roar", Fight.clock() + 999 -- đứng im cho dễ đo
+	table.clear(b.later)
+	local z = b.zones[1]
+	z.till += 30
+	until_(function() return Fight.clock() > z.from end, 3)
+	Fight.refill(p)
+	local h0, t0 = d.f.hp, Fight.clock()
+	task.wait(2)
+	local rate = (h0 - d.f.hp) / d.f.hpMax / (Fight.clock() - t0)
+	check("đứng trong nước mất máu dần, đúng tốc độ", rate > b.cfg.BURN * 0.6 and rate < b.cfg.BURN * 1.4, ("%.3f mỗi giây, bảng số %.3f"):format(rate, b.cfg.BURN))
+	local seen = drawn(ask, "NuocSau")
+	check("client vẽ đủ vũng nước", #seen == #z.spots, #seen .. "/" .. #z.spots)
+	local fits = #seen > 0
+	for _, k in seen do
+		fits = fits and math.abs(k.size.Y - 2 * b.cfg.ATTACKS.DangNuoc.radius) < 0.1 and k.at.Y < 1
+	end
+	check("vũng nước đúng cỡ vùng mất máu, nằm sát đất", fits)
+	local q = d.root.Position - workspace.SanDau.TamSan.Position
+	local out = nil
+	for i = 0, 23 do -- chỗ khô gần nhất
+		for _, r in { 8, 11, 14, 18 } do
+			local x, zz = q.X + math.sin(i / 24 * 6.283) * r, q.Z + math.cos(i / 24 * 6.283) * r
+			local dry = x * x + zz * zz < 38 ^ 2
+			for _, s in z.spots do
+				dry = dry and (x - s.x) ^ 2 + (zz - s.z) ^ 2 > 7.5 ^ 2
+			end
+			if dry and (not out or r < out.r) then out = { x = x, z = zz, r = r } end
+		end
+	end
+	d.root.Parent:PivotTo(CFrame.new(workspace.SanDau.TamSan.Position + Vector3.new(out.x, d.restY + 0.2, out.z)))
+	task.wait(0.8)
+	h0 = d.f.hp
+	task.wait(1.5)
+	check("bước ra khỏi nước là hết mất máu", d.f.hp >= h0 and d.f.hp > 0, h0 - d.f.hp)
+	Fight.hold()
+	task.wait(0.5)
+	check("hết trận thì nước rút", #b.zones == 0 and #drawn(ask, "NuocSau") == 0)
+end
+
+-- dựng cảnh trận để chụp hình: tools\autotest.ps1 -Phan anhCX rồi node tools/xem-canh.mjs anhCX
+function A.album(only: string, ask, until_, Fight, p, d, boss)
+	local function shot(name: string)
+		local json = ask("scene")
+		local n = math.ceil(#json / 900)
+		for i = 1, n do
+			print(("[CANH] %s %d/%d %s"):format(name, i, n, json:sub((i - 1) * 900 + 1, i * 900)))
+		end
+		task.wait(0.2)
+	end
+	local function hit(name: string, dist: number, wait_: number) -- ép ra đòn rồi chụp sau wait_ giây
+		Fight.hold()
+		Fight.refill(p)
+		task.wait(0.8)
+		if boss().cfg.PAIR and not boss().fallen then
+			local q = d.root.Position - workspace.SanDau.TamSan.Position
+			boss().clones[1].x, boss().clones[1].z = q.X + (name == "GiatXich" and 0 or 7), q.Z + 10
+		end
+		Fight.force(p, name, dist)
+		if boss().clones and boss().fallen then
+			local q = d.root.Position - workspace.SanDau.TamSan.Position
+			boss().clones[1].x, boss().clones[1].z = q.X, q.Z - dist
+		end
+		task.wait(wait_)
+		shot(name)
+	end
+	Fight.hold()
+	Fight.refill(p)
+	task.wait(1.5)
+	shot("Dung")
+	if boss().cfg.PAIR then
+		hit("Ngoam", 9, 0.5)
+		hit("Vo", 14, 0.7)
+		hit("GiatXich", 10, 0.85)
+		local b = boss()
+		Fight.hold()
+		b.own = 1
+		local q = d.root.Position - workspace.SanDau.TamSan.Position
+		b.x, b.z = q.X - 9, q.Z - 8
+		task.wait(0.5)
+		b.own = 0
+		b.fallen, b.phase = true, 2
+		Fight.toAll("boss", { type = "fallen" })
+		hit("QuayXich", 9, 0.8)
+	else
+		hit("QuatTay", 10, 0.8)
+		hit("DapBun", 10, 0.95)
+		hit("SongBun", 14, 1.55)
+		hit("PhunDoc", 16, 1.25)
+		hit("DangNuoc", 11, 1.1)
+		task.wait(1.4)
+		shot("NuocSau")
+		boss().hp = 5
+		boss().state = "roar"
+		boss().untilT = Fight.clock() + 99
+		cutBody(ask, d, boss())
+		task.wait(1.2)
+		shot("Nga")
+	end
+end
+
 -- Nữ Hoàng tách hình: chém hình giả thì vỡ, chém hình thật thì các hình tan
 function A.split(check, until_, ask, Fight, p, d, boss)
-	local function cut(k): boolean
-		-- dời hình tới trước mặt người rồi bấm Đánh
-		local q = d.root.Position - workspace.SanDau.TamSan.Position
-		local look = d.root.CFrame.LookVector
-		k.x, k.z = q.X + look.X * 6, q.Z + look.Z * 6
-		task.wait(0.35)
-		local cf = d.root.CFrame
-		local at = Vector3.new(k.x, 0, k.z) + workspace.SanDau.TamSan.Position
-		d.root.Parent:PivotTo(CFrame.lookAt(cf.Position, Vector3.new(at.X, cf.Position.Y, at.Z)))
-		ask("tap", "Danh")
-		task.wait(0.6)
-		return true
+	local function cut(k)
+		cutBody(ask, d, k)
 	end
 	Fight.hold()
 	Fight.refill(p)
@@ -243,6 +519,9 @@ function A.split(check, until_, ask, Fight, p, d, boss)
 	boss().untilT = Fight.clock() + 60 -- đứng yên cho dễ chém
 	task.wait(0.6)
 	check("client thấy đủ 3 hình", ask("figures") == 3, ask("figures"))
+	local turns = threat(check, until_, ask, Fight, p, d, { boss(), boss().clones[1], boss().clones[2] }, "ChemNgang")
+	check("mũi tên báo hình thật và hình giả như nhau", math.abs(math.abs(turns[1]) - math.abs(turns[2])) <= 6 and math.abs(math.abs(turns[1]) - math.abs(turns[3])) <= 6, table.concat(turns, ", "))
+	boss().untilT = Fight.clock() + 60
 	local hp, k = boss().hp, boss().clones[1]
 	cut(k)
 	check("chém hình giả: vỡ, boss không mất máu", k.gone == true and boss().hp == hp, boss().hp - hp)

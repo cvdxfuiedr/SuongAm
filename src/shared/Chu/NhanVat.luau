@@ -21,7 +21,7 @@ return {
 	NV_ThoKhacAn_KN = { vi = "Lần lượt đặt ấn Lửa (đốt), Gió (hồi thể lực cho đội), Trói (làm chậm). Tối đa 3.", en = "Place Fire (burns), Wind (restores team stamina), then Bind (slows). Up to 3." },
 	NV_ThoKhacAn_CC_T = { vi = "Kích Ấn", en = "Detonate" },
 	NV_ThoKhacAn_CC = { vi = "Nổ mọi ấn cùng lúc, ấn mọc lại ngay. Nhớ đặt ấn trước.", en = "Blow up every seal at once. They grow back instantly, so place them first." },
-	NV_KichSi = { vi = "KỊCH SĨ", en = "THE PLAYER" },
+	NV_KichSi = { vi = "KỊCH SĨ", en = "THE MUMMER" },
 	NV_KichSi_VAI = { vi = "Cơ động", en = "Agile" },
 	NV_KichSi_NT = { vi = "Né sát đòn thì đòn đánh kế tiếp mạnh hơn 40%.", en = "Dodge through a hit and your next strike deals 40% more." },
 	NV_KichSi_KN_T = { vi = "Đổi Mặt Nạ", en = "Change Mask" },

@@ -13,6 +13,7 @@ local S = {}
 
 local GUESS = 0.6 -- đoán đúng hình thật
 local SEE, REACT, HOT = 0.8, 0.35, 0.5 -- giây: tìm hình thật | nhận ra dấu báo rồi mới đi | đứng trong lửa rồi mới nhận ra
+local SLIP = 0.12 -- đang đi quanh vũng nước: mỗi giây chừng này phần khả năng lỡ chân bước xuống
 
 function S.with(t)
 	local m = table.clone(C.MODS)
@@ -84,6 +85,52 @@ function S.sim(night, seed, skill, n, o)
 		else
 			m.pick = nil
 		end
+	end
+	-- Mẹ Đầm Lầy: nước nằm lại 10-20 giây và ngập đúng chỗ đang đứng đánh, nên phải biết đi vòng và đổi chỗ đứng.
+	-- (lửa của Cổ Thụ tắt sau 5-6 giây: vẫn dùng cách cũ, đứng chờ ngoài mép)
+	local function wet(x, z, pad)
+		for _, k in b.zones do
+			local r = cfg.ATTACKS[k.name].radius + pad
+			for _, p in k.spots or {} do
+				if (x - p.x) ^ 2 + (z - p.z) ^ 2 <= r * r then return true end
+			end
+		end
+		return false
+	end
+	-- hướng tới chỗ khô gần nhất, quanh foe thì ưu tiên chỗ còn với tới foe
+	local function dry(m, foe, stop)
+		local best, bx, bz
+		for r = 2, 18, 2 do
+			for i = 0, 15 do
+				local a = i / 16 * 2 * math.pi
+				local x, z = m.x + math.sin(a) * r, m.z + math.cos(a) * r
+				if not wet(x, z, 0.4) and x * x + z * z < 43 ^ 2 then
+					local cost = r + math.max(0, math.sqrt((x - foe.x) ^ 2 + (z - foe.z) ^ 2) - stop) * 0.5
+					if not best or cost < best then best, bx, bz = cost, math.sin(a), math.cos(a) end
+				end
+			end
+		end
+		return bx, bz
+	end
+	-- đi tới goal mà không lội: chỗ đứng khô quanh goal gần mình nhất, bị chắn thì lách dần sang hai bên
+	local function skirt(m, goal, stop, step)
+		local gx, gz, best = goal.x, goal.z, nil
+		for i = 0, 23 do
+			local a = i / 24 * 2 * math.pi
+			local x, z = goal.x + math.sin(a) * (stop - 0.3), goal.z + math.cos(a) * (stop - 0.3)
+			local d = math.sqrt((x - m.x) ^ 2 + (z - m.z) ^ 2)
+			if not wet(x, z, 0.4) and x * x + z * z < 43 ^ 2 and (not best or d < best) then best, gx, gz = d, x, z end
+		end
+		local to = BL.yawTo(gx - m.x, gz - m.z)
+		local side = m.side or 1
+		for _, off in { 0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.7, -1.7, 2.2 } do
+			local fx, fz = BL.forward(to + off * side)
+			if not wet(m.x + fx * 1.2, m.z + fz * 1.2, 0) then
+				if math.abs(off) > 0.1 then m.side = off * side < 0 and -1 or 1 end
+				return fx * step, fz * step
+			end
+		end
+		return 0, 0
 	end
 	while now < 900 do
 		now += dt
@@ -192,12 +239,22 @@ function S.sim(night, seed, skill, n, o)
 				if m.flee then
 					if now > m.flee.till then m.flee = nil
 					elseif now >= m.flee.from then fx, fz = out(m, m.flee.e, m.flee.a) end
+				elseif m.hot and now > m.hot + HOT and cfg.POOL then
+					if not (m == saver and wet(goal.x, goal.z, 0)) then fx, fz = dry(m, foe, cfg.RADIUS + 4) end -- bạn nằm trong nước thì chịu lội vào cứu
 				elseif m.hot and now > m.hot + HOT then
 					for _, z in b.zones do if not fx then fx, fz = out(m, z, cfg.ATTACKS[z.name]) end end
 				end
 				local walk = C.WALK_SPEED * dt
 				if fx then
 					if not (f.act and now < f.act.freeAt) then m.x += fx * walk; m.z += fz * walk end
+				elseif cfg.POOL and not m.hot and not (m == saver and wet(goal.x, goal.z, 0)) then
+					if d > stop then
+						local slip = rand() < SLIP * dt -- lỡ chân bước xuống nước
+						local sx, sz = skirt(m, goal, stop, walk)
+						if slip then sx, sz = dx / d * 1.5, dz / d * 1.5 end
+						local x, z = m.x + sx, m.z + sz
+						if not (m.flee and out({ x = x, z = z }, m.flee.e, m.flee.a)) then m.x, m.z = x, z end
+					end
 				elseif d > stop and not (m.look and now < m.look) then
 					local nx, nz = m.x + dx / d * C.WALK_SPEED * dt, m.z + dz / d * C.WALK_SPEED * dt
 					-- đang chạy lại gần thì không bước vào chỗ sắp nổ hay đang cháy

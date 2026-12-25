@@ -267,6 +267,22 @@ local function pickActor(b, rand)
 	b.actor = o ~= b and o or nil
 end
 
+-- giữ con rình trong tầm xích (con kia lao đi thì bị kéo theo), không đứng chồng lên con kia
+local function leash(c, p, k, o)
+	local dx, dz = k.x - o.x, k.z - o.z
+	local d = math.sqrt(dx * dx + dz * dz)
+	if d < 0.1 then
+		dx, dz, d = 0.1, 0, 0.1
+	end
+	local want = math.clamp(d, 2 * c.RADIUS, p.chain)
+	if d < want then -- đang húc vào con kia: lách dần sang bên, không thì đứng khựng sau đuôi nó
+		dx, dz = dx - dz * 0.06, dz + dx * 0.06
+		d = math.sqrt(dx * dx + dz * dz)
+	end
+	k.x, k.z = o.x + dx / d * want, o.z + dz / d * want
+	clampArena(c, k)
+end
+
 -- con đang rình: lượn sau lưng người, không xa con kia quá sợi xích
 local function prowl(b, o, targets, dt: number)
 	local c, p = b.cfg, b.cfg.PAIR
@@ -295,10 +311,46 @@ local function prowl(b, o, targets, dt: number)
 				local step = math.min(d, p.speed * dt)
 				k.x += dx / d * step
 				k.z += dz / d * step
-				clampArena(c, k)
 			end
 		end
+		if k ~= o and not o.fallen then
+			leash(c, p, k, o)
+		end
 	end
+end
+
+-- phần vòng đứng đánh quanh boss (0..1) không bị vũng nào phủ. more: các vũng sắp thêm
+function L.dryShare(b, more: any?, radius: number?): number
+	local r, free = b.cfg.RADIUS + 4, 0
+	local function under(x, z, list, size)
+		for _, p in list or {} do
+			if (x - p.x) ^ 2 + (z - p.z) ^ 2 <= size * size then
+				return true
+			end
+		end
+		return false
+	end
+	for i = 1, 48 do
+		local x, z = b.x + math.sin(i / 48 * 2 * math.pi) * r, b.z + math.cos(i / 48 * 2 * math.pi) * r
+		local wet = under(x, z, more, radius or 0)
+		for _, k in b.zones do
+			wet = wet or under(x, z, k.spots, b.cfg.ATTACKS[k.name].radius)
+		end
+		free += wet and 0 or 1
+	end
+	return free / 48
+end
+
+-- chỗ nổ nào đọng lại thành vũng: bỏ vũng làm vòng đánh quanh boss còn khô ít hơn c.DRY
+local function settle(b, list, radius: number)
+	local out = {}
+	for _, p in list do
+		table.insert(out, p)
+		if L.dryShare(b, out, radius) < b.cfg.DRY then
+			table.remove(out)
+		end
+	end
+	return out
 end
 
 -- một nhịp. targets: { {x, z} } còn sống. Trả về danh sách sự kiện
@@ -357,7 +409,7 @@ function L.step(b, targets, now: number, dt: number, rand: () -> number)
 			table.insert(ev, { type = "strike", name = a.name, t = a.hitAt, x = a.x or o.x, z = a.z or o.z, yaw = o.yaw, seq = a.seq, by = a.by, yaws = a.yaws, spots = a.spots, len = a.len })
 			if cfg.burn and b.phase >= (cfg.burnPhase or 2) and #b.zones < (type(c.FIRES) == "table" and c.FIRES[b.phase] or c.FIRES) then
 				local from = a.hitAt + (cfg.speed and cfg.range / cfg.speed or 0) + 0.3
-				local z = { type = "fire", name = a.name, x = a.x, z = a.z, yaws = a.yaws, spots = a.spots, from = from, till = from + cfg.burn }
+				local z = { type = "fire", name = a.name, x = a.x, z = a.z, yaws = a.yaws, spots = c.DRY and settle(b, a.spots, cfg.radius) or a.spots, from = from, till = from + cfg.burn }
 				table.insert(b.zones, z)
 				table.insert(ev, z)
 			end
@@ -463,7 +515,8 @@ function L.hurt(b, damage: number, poise: number, now: number, who: any?)
 		b.hp = b.own + mate.own
 		if k.own <= 0 and b.hp > 0 then -- một con ngã: con kia nổi điên
 			k.fallen, b.roarDue = true, true
-			if (b.actor or b) == k and b.state ~= "stagger" and b.state ~= "roar" then
+			local cut = b.atk and c.ATTACKS[b.atk.name].both -- đang giật xích dở: đòn cần đủ hai con
+			if ((b.actor or b) == k or cut) and b.state ~= "stagger" and b.state ~= "roar" then
 				b.atk = nil
 				b.state, b.untilT = "recover", now + 0.5
 			end

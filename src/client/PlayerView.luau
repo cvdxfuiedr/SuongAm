@@ -46,6 +46,12 @@ function V.stop(p: Player)
 	rec(p).act = nil
 end
 
+-- autotest: người này đang làm dáng gì (đọc đúng thứ step đang vẽ)
+function V.doing(p: Player): string?
+	local a = rec(p).act
+	return a and a.kind
+end
+
 local function wanted(r, now: number)
 	local a = r.act
 	if r.hold == "dead" or r.hold == "stun" then

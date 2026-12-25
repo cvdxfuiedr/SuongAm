@@ -47,8 +47,11 @@ function A.run(Fight, Run)
 		check("client sẵn sàng", until_(function() return ready end, 40))
 		local p = Players:GetPlayers()[1]
 		local function ask(...) return rf:InvokeClient(p, ...) end
+		if only:sub(1, 4) ~= "tran" then
+			Run.forceBoss = "KeGacChuong" -- các phần này ép đòn của Kẻ Gác Chuông, trận sau bốc ra Cặp Chó Xích thì hỏng
+		end
 		if only:sub(1, 5) == "tranN" then
-			require(script.Parent.AutoTestNhom).tran({ check = check, until_ = until_, Fight = Fight, Run = Run, Loot = Loot, rf = rf, readyCount = function()
+			require(script.Parent.AutoTestNhom)[only == "tranNP" and "hero" or "tran"]({ check = check, until_ = until_, Fight = Fight, Run = Run, Loot = Loot, rf = rf, moi = only == "tranNB", readyCount = function()
 				local n = 0
 				for _ in readyBy do n += 1 end
 				return n
@@ -174,7 +177,8 @@ function A.run(Fight, Run)
 						if x then
 							table.insert(seen, x.attack .. " " .. x.result)
 							Fight.lastResult = nil
-							return x.result == "hit" and MobConfig.KINDS[kind].attacks[x.attack] ~= nil
+							-- "tough": Tiên Phong giữa đám đông mất máu mà không bị ngắt
+							return (x.result == "hit" or x.result == "tough") and MobConfig.KINDS[kind].attacks[x.attack] ~= nil
 						end
 						return false
 					end, 15)
@@ -244,7 +248,7 @@ function A.run(Fight, Run)
 			check("hạ boss đêm 1 thì bình minh", until_(function() return Run.stage == "dawn" end, 4), Run.stage)
 			Run.startMatch()
 			task.wait(1)
-			check("trận mới xóa cấp cũ", Loot.summary(p).level == 1 and me().f.hp == C.HP, Loot.summary(p).level)
+			check("trận mới xóa cấp cũ", Loot.summary(p).level == 1 and me().f.hpMax == math.floor(C.HP * require(Shared.NhanVat).LIST[me().f.mods.hero].mods.hpMax + 0.5) and me().f.hp == me().f.hpMax, ("cấp %d, máu %d/%d"):format(Loot.summary(p).level, me().f.hp, me().f.hpMax))
 			check("về lại ban ngày ở client", ask("status").boss == "none")
 			-- thua
 			Run.toNight()

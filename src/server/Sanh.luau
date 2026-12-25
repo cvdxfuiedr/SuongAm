@@ -30,6 +30,10 @@ local gate = {} -- xem R.gate
 local tokens = {} -- [player] = { n, at }
 local stands
 
+local function flat(cf: CFrame): Vector3
+	return cf.Position * Vector3.new(1, 0, 1)
+end
+
 local function findMarks()
 	local model = workspace:FindFirstChild("Sanh")
 	local moc = model and model:FindFirstChild("Moc")
@@ -47,10 +51,6 @@ local function findMarks()
 		floor.Position = ORIGIN - Vector3.new(0, 2, 0)
 		floor.Parent = workspace
 	end
-end
-
-local function flat(cf: CFrame): Vector3
-	return cf.Position * Vector3.new(1, 0, 1)
 end
 
 -- chỗ đứng của người thứ i, nhìn về cổng
@@ -145,7 +145,7 @@ local function wear(p: Player)
 	end
 end
 
--- đổi nhân vật: đầy lại chiêu cuối để thử với người rơm
+-- đổi nhân vật (chiêu cuối ở sảnh luôn đầy, Run gọi Fight.topUp)
 local function pickHero(p: Player, id: any)
 	local d = Kho.get(p)
 	if d and type(id) == "string" and Hero.get(id) and d.nv ~= id then
@@ -258,6 +258,7 @@ function stands()
 			if at and khop then
 				local c = m:Clone()
 				local to = cf * CFrame.new(at.X, at.Y + 0.6, at.Z)
+				ArtNames.dropModel(c)
 				for _, x in c:GetDescendants() do
 					if x:IsA("BasePart") then
 						x.CFrame = to * khop.CFrame:ToObjectSpace(x.CFrame)

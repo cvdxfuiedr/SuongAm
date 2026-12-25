@@ -94,6 +94,46 @@ function H.lock(pos: Vector3?)
 	end
 end
 
+-- ===== mũi tên ở mép màn: đồng đội gục (MateView), đòn ngoài khung nhìn =====
+function H.chevron(parent, size: number, thick: number, color, turn: number?)
+	local f = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1, Rotation = turn or 0 }, parent)
+	for _, side in { -1, 1 } do
+		local b = new("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5 + side * 0.22, 0.5), Size = UDim2.fromOffset(size * 0.72, thick),
+			Rotation = side * 48, BackgroundColor3 = rgb(color), BorderSizePixel = 0,
+		}, f)
+		new("UICorner", { CornerRadius = UDim.new(1, 0) }, b)
+	end
+	return f
+end
+function H.arrow(name: string, color, z: number)
+	local f = new("Frame", { Name = name, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(Touch.ARROW, Touch.ARROW), BackgroundColor3 = rgb(color), BorderSizePixel = 0, Active = false, Visible = false, ZIndex = z }, root)
+	new("UICorner", { CornerRadius = UDim.new(1, 0) }, f)
+	H.chevron(f, 15, 4, Theme.NEN)
+	return f
+end
+-- a: hướng trên màn, 0 = lên (phía trước máy quay), dương = sang phải. nil = cất đi
+local edges, edgeKey = nil, ""
+function H.point(f, a: number?, now: number)
+	local s = root.AbsoluteSize
+	f.Visible = a ~= nil and s.X >= 1 and s.Y >= 1
+	if not a or not f.Visible then
+		return
+	end
+	local key = ("%d|%d|%s"):format(s.X, s.Y, tostring(H.touch))
+	if key ~= edgeKey then
+		edgeKey, edges = key, Touch.edges(s.X, s.Y, H.touch)
+	end
+	local x, y = edges(a)
+	f.Position = UDim2.fromOffset(math.floor(x + 0.5), math.floor(y + 0.5))
+	f.Rotation = math.floor(math.deg(a) + 0.5)
+	f.BackgroundTransparency = now % 0.8 < 0.4 and 0 or 0.35
+end
+local threat = H.arrow("MuiTenDon", Theme.KET_LIEU, 5)
+function H.threat(a: number?, now: number)
+	H.point(threat, a, now)
+end
+
 -- nút cảm ứng (gắn với hành động trong Controls)
 for _, name in { "Danh", "Ne", "Do", "Khoa", "Binh", "Doi", "KyNang", "ChieuCuoi" } do
 	local b = text({ Name = name, AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 0.25, BackgroundColor3 = rgb(name == "Danh" and Theme.NUT_CHINH or Theme.NUT), AutoButtonColor = true, TextSize = 14, Visible = false }, root, "TextButton")
@@ -110,8 +150,11 @@ for name, key in { KyNang = "C", ChieuCuoi = "Z" } do
 	b.ZIndex = 2
 	local fill = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0, 0), BackgroundTransparency = 0.45, BorderSizePixel = 0, ZIndex = 1 }, b)
 	new("UICorner", { CornerRadius = UDim.new(1, 0) }, fill)
+	-- con luôn vẽ đè lên cha nên chữ phải là một nhãn riêng, không thì nền đầy che mất chữ
+	b.Text = ""
+	local word = text({ Name = "Chu", Size = UDim2.fromScale(1, 1), TextSize = 13, ZIndex = 2 }, b)
 	local cap = text({ Name = "Phim" .. key, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 1), Size = UDim2.fromOffset(40, 16), Text = key, TextSize = 13, Visible = false }, root)
-	own[name] = { b = b, fill = fill, stroke = b:FindFirstChildOfClass("UIStroke"), cap = cap }
+	own[name] = { b = b, word = word, fill = fill, stroke = b:FindFirstChildOfClass("UIStroke"), cap = cap }
 end
 -- gợi ý phím trên PC
 local keys = say(text({ Name = "GoiYPhim", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.new(0.94, 0, 0, 20), TextScaled = true, TextTransparency = 0.2 }, root), "KEYS")
@@ -194,10 +237,10 @@ function H.hero(f, hero, now: number)
 	local left = math.max(0, f.skillAt - now)
 	local word = id == "ThoKhacAn" and "AN_" .. SEAL[f.seal % 3 + 1] or id == "KichSi" and "MAT_" .. f.mask or "BTN_KyNang"
 	local a, b = own.KyNang, own.ChieuCuoi
-	put(a.b, "Text", left > 0 and tostring(math.ceil(left)) or Lang.get(word))
-	put(a.b, "TextSize", left > 0 and 20 or 13)
-	put(b.b, "Text", f.ult >= 100 and Lang.get("BTN_ChieuCuoi") or math.floor(f.ult) .. "%")
-	put(b.b, "TextSize", f.ult >= 100 and 13 or 16)
+	put(a.word, "Text", left > 0 and tostring(math.ceil(left)) or Lang.get(word))
+	put(a.word, "TextSize", left > 0 and 20 or 13)
+	put(b.word, "Text", f.ult >= 100 and Lang.get("BTN_ChieuCuoi") or math.floor(f.ult) .. "%")
+	put(b.word, "TextSize", f.ult >= 100 and 13 or 16)
 	for o, k in { [a] = 1 - math.clamp(left / hero.cd, 0, 1), [b] = math.clamp(f.ult / 100, 0, 1) } do
 		local full = k >= 1
 		k = math.floor(k * 50) / 50
