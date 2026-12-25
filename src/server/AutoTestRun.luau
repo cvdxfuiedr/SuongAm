@@ -50,6 +50,11 @@ function A.run(Fight, Run)
 		if only:sub(1, 4) ~= "tran" then
 			Run.forceBoss = "KeGacChuong" -- các phần này ép đòn của Kẻ Gác Chuông, trận sau bốc ra Cặp Chó Xích thì hỏng
 		end
+		local rieng = script.Parent:FindFirstChild("AutoTest_" .. only) -- mỗi phần mới 1 file riêng, khỏi sửa chung file này
+		if rieng then
+			require(rieng)({ check = check, until_ = until_, ask = ask, Fight = Fight, Run = Run, Mobs = Mobs, Loot = Loot, p = p, rf = rf, shot = shot })
+			return
+		end
 		if only:sub(1, 5) == "tranN" then
 			require(script.Parent.AutoTestNhom)[only == "tranNP" and "hero" or "tran"]({ check = check, until_ = until_, Fight = Fight, Run = Run, Loot = Loot, rf = rf, moi = only == "tranNB", readyCount = function()
 				local n = 0
