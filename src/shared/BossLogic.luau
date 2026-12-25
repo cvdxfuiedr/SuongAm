@@ -213,7 +213,7 @@ end
 -- prevT: lần xét trước, để đòn lao không nhảy cóc qua người. fromX, fromZ: chỗ bắt đầu né (đang bất tử):
 -- sóng quét qua chỗ đó là tính né xong, không thì né lùi sẽ bị sóng bám theo tới lúc hết bất tử.
 function L.testStrike(s, evalT: number, px: number, pz: number, airborne: boolean, prevT: number?, fromX: number?, fromZ: number?): (string, number)
-	local a = B.ATTACKS[s.name]
+	local a = s.cfg or B.ATTACKS[s.name] -- quái mang số đòn riêng trong s.cfg
 	if evalT < s.t then
 		return "wait", evalT
 	end

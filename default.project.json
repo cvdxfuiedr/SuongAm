@@ -3,24 +3,82 @@
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "Shared": { "$path": "src/shared" },
+      "Shared": {
+        "$path": "src/shared"
+      },
       "DoHoa": {
         "$className": "Folder",
-        "KeGacChuong": { "$path": { "optional": "art/KeGacChuong.rbxm" } },
-        "VuKhi": { "$path": { "optional": "art/VuKhi.rbxm" } },
-        "HieuUng": { "$path": { "optional": "art/HieuUng.rbxm" } },
-        "AnhSang": { "$path": { "optional": "art/AnhSang.rbxm" } }
+        "KeGacChuong": {
+          "$path": {
+            "optional": "art/KeGacChuong.rbxm"
+          }
+        },
+        "VuKhi": {
+          "$path": {
+            "optional": "art/VuKhi.rbxm"
+          }
+        },
+        "HieuUng": {
+          "$path": {
+            "optional": "art/HieuUng.rbxm"
+          }
+        },
+        "AnhSang": {
+          "$path": {
+            "optional": "art/AnhSang.rbxm"
+          }
+        },
+        "VuKhiMoi": {
+          "$path": {
+            "optional": "art/VuKhiMoi.rbxm"
+          }
+        },
+        "Quai": {
+          "$path": {
+            "optional": "art/Quai.rbxm"
+          }
+        },
+        "DoVat": {
+          "$path": {
+            "optional": "art/DoVat.rbxm"
+          }
+        }
       }
     },
-    "ServerScriptService": { "Server": { "$path": "src/server" } },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/server"
+      }
+    },
     "StarterPlayer": {
-      "$properties": { "CharacterWalkSpeed": 18 },
-      "StarterPlayerScripts": { "Client": { "$path": "src/client" } },
-      "StarterCharacterScripts": { "Health": { "$path": "src/character/Health.server.luau" } }
+      "$properties": {
+        "CharacterWalkSpeed": 18
+      },
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/client"
+        }
+      },
+      "StarterCharacterScripts": {
+        "Health": {
+          "$path": "src/character/Health.server.luau"
+        }
+      }
     },
     "Workspace": {
-      "$properties": { "StreamingEnabled": false },
-      "SanDau": { "$path": { "optional": "art/SanDau.rbxm" } }
+      "$properties": {
+        "StreamingEnabled": false
+      },
+      "SanDau": {
+        "$path": {
+          "optional": "art/SanDau.rbxm"
+        }
+      },
+      "BanDo": {
+        "$path": {
+          "optional": "art/BanDo.rbxm"
+        }
+      }
     }
   }
 }

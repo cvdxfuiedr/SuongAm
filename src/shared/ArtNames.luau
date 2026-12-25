@@ -4,7 +4,19 @@ local A = {}
 
 A.SAN = { "TamSan", "DiemBoss", "DiemNguoi" } -- art/SanDau.rbxm
 A.VU_KHI = { "ChuyDai" } -- art/VuKhi.rbxm, mỗi món có khối "Cam" (chỗ tay cầm)
+A.VU_KHI_MOI = { "GuomDai", "RiuLon", "GiaoDai" } -- art/VuKhiMoi.rbxm, luật như VuKhi
 A.CAM = "Cam"
+
+-- art/Quai.rbxm: mỗi con 1 Model, bên trong ráp bộ phận giống boss (Khop là điểm xoay). Con nào không có bộ phận nào thì bỏ
+A.QUAI = { "LinhDaoNgu", "ChoTro", "XaThu" }
+-- art/DoVat.rbxm: đồ đặt ra map lúc chạy, chân ở y = 0
+A.DO_VAT = { "TruChuong", "Ruong", "TuiSang", "DoRoi", "NhaNguyen" }
+-- art/BanDo.rbxm: Model BanDo gồm Moc (khối tàng hình đánh dấu chỗ) + Hinh (cảnh)
+A.MOC = {
+	"TamBanDo", "SanBoss1", "SanBoss2", "SanBoss3", "XuatPhat1", "XuatPhat2", "XuatPhat3", "XuatPhat4",
+	"TruChuong1", "TruChuong2", "TruChuong3", "TruChuong4", "TruChuong5", "NhaNguyen1", "NhaNguyen2",
+	"Trai1", "Trai2", "Trai3", "Trai4", "Trai5", "Trai6", "Trai7", "Trai8",
+}
 
 -- art/KeGacChuong.rbxm: mỗi bộ phận là 1 Model, trong đó có khối "Khop" (điểm xoay)
 A.KHOP = "Khop"

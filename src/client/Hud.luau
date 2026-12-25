@@ -46,6 +46,8 @@ local function bar(parent, pos, size, color)
 	return f, fill
 end
 
+H.rgb, H.new, H.text, H.say, H.bar, H.FONT = rgb, new, text, say, bar, FONT -- cho các phần giao diện khác dùng chung
+
 local gui = new("ScreenGui", { Name = "Hud", ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, Players.LocalPlayer:WaitForChild("PlayerGui"))
 H.gui = gui
 local root = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Name = "Goc" }, gui)

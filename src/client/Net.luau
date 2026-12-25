@@ -39,5 +39,22 @@ function Net.onBeat(fn)
 	end)
 end
 
+-- kênh riêng của từng phần (server tạo RemoteEvent / UnreliableRemoteEvent cùng tên trong ReplicatedStorage.Mang)
+function Net.channel(name: string)
+	local r = folder:WaitForChild(name)
+	return {
+		send = function(...)
+			later(function(...)
+				r:FireServer(...)
+			end, ...)
+		end,
+		on = function(fn)
+			r.OnClientEvent:Connect(function(...)
+				later(fn, ...)
+			end)
+		end,
+	}
+end
+
 Net.dev = folder:GetAttribute("Dev") == true
 return Net

@@ -26,6 +26,14 @@ M.TEXT = {
 	B_won = { vi = "ĐÃ HẠ KẺ GÁC CHUÔNG!", en = "THE BELL WARDEN FALLS!" },
 }
 
+-- chữ của từng phần nằm ở Chu/*.luau
+for _, part in script and { require(script.Parent.Chu.Suong), require(script.Parent.Chu.Quai), require(script.Parent.Chu.Do) } or { require("./Chu/Suong"), require("./Chu/Quai"), require("./Chu/Do") } do
+	for k, t in part do
+		assert(M.TEXT[k] == nil, "trùng tên chữ: " .. k)
+		M.TEXT[k] = t
+	end
+end
+
 function M.pick(...: string?): string
 	for _, id in { ... } do
 		if string.lower(string.sub(id, 1, 2)) == "vi" then
