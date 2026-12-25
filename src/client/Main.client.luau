@@ -6,6 +6,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local C = require(Shared.CombatConfig)
 local L = require(Shared.CombatLogic)
 local B = require(Shared.BossConfig)
+local D = require(Shared.DownLogic)
 local Theme = require(Shared.Theme)
 local Lang = require(Shared.Lang)
 local Net = require(script.Parent.Net)
@@ -18,6 +19,7 @@ local FogView = require(script.Parent.FogView)
 local MobView = require(script.Parent.MobView)
 local LootView = require(script.Parent.LootView)
 local BagUi = require(script.Parent.BagUi)
+local MateView = require(script.Parent.MateView)
 local Controls = require(script.Parent.Controls)
 
 L.WEAPONS = require(Shared.Weapons)
@@ -32,7 +34,10 @@ local running, movingSince, sprintSent = false, 0, false
 local dash = nil -- { dir, startAt, till, speed }
 local heavyFor = nil
 local canJump, jumpHum = true, nil
+local aid = nil -- đang vung để cứu ai: { root, pos, radius, act }. Còn vung thì còn quay về họ
+local wonAt = -1e9 -- chữ thắng trận đang hiện thì đừng đè chữ khác lên
 local BOSS_NEAR, MOB_LOCK, MOB_LOSE = 15, 48, 62
+local AID = 9.5 -- đồng đội gục trong tầm này thì bấm Đánh là quay sang cứu
 
 local function parts()
 	local c = me.Character
@@ -59,6 +64,15 @@ end)
 if me.Character then
 	task.spawn(steady, me.Character)
 end
+-- khung chat của Roblox nằm đè lên thanh máu: PC dời xuống góc dưới, điện thoại thì chỉ để bong bóng chat trên đầu
+task.spawn(function()
+	local win = game:GetService("TextChatService"):WaitForChild("ChatWindowConfiguration", 20)
+	if win and win:IsA("ChatWindowConfiguration") then
+		win.VerticalAlignment = Enum.VerticalAlignment.Bottom
+		win.HeightScale = 0.7
+		win.Enabled = not Hud.touch
+	end
+end)
 
 -- lực đẩy khi né / nhích tới: dùng LinearVelocity để đi đúng quãng đường ở mọi mức khung hình
 local pusher: LinearVelocity? = nil
@@ -88,7 +102,14 @@ local function flat(root, pos: Vector3): Vector3
 end
 -- mục tiêu đang khóa: { pos, radius, boss = true? }
 local BOSS = { pos = Vector3.zero, radius = B.RADIUS, boss = true }
+-- đang gục, chờ cứu: bò được, máy quay tự do. f.dead mà không phải thế này là chết hẳn
+local function crawling(): boolean
+	return f.dead and me:GetAttribute("ChoCuu") == true
+end
 local function focus()
+	if crawling() then
+		return nil
+	end
 	if bossUp() then
 		BOSS.pos = Boss.pos
 		return locked and BOSS or nil
@@ -119,14 +140,29 @@ local function try(kind: string): boolean
 	local now = Net.now()
 	local foe = prey(root, hum)
 	local away = foe and flat(root, foe.pos) or Vector3.zero
-	if (kind == "light" or kind == "heavy") and bossUp() and Boss.state == "stagger" and not Boss.finished and away.Magnitude <= C.RANGE.finish then
-		kind = "finish"
+	local ally = nil
+	if kind == "light" or kind == "heavy" then
+		if bossUp() and Boss.state == "stagger" and not Boss.finished and away.Magnitude <= C.RANGE.finish then
+			kind = "finish"
+		else
+			-- đồng đội gục nằm gần hơn địch thì đánh về phía họ, dù đang khóa ai
+			local kit = L.kit(f)
+			local mate, gap = MateView.nearestDown(root.Position, math.max(AID, D.reach(kit.range[kind] or C.RANGE[kind]) - 0.5))
+			if mate and (not foe or gap < away.Magnitude) then
+				ally = { root = mate, pos = mate.Position, radius = 1 }
+				foe, away = ally, flat(root, mate.Position)
+			end
+		end
 	end
 	local act, why = L.start(f, kind, now)
 	if not act then
 		return why ~= "busy" and why ~= "stun"
 	end
 	running, sprintSent = false, false
+	if ally then
+		ally.act = act
+	end
+	aid = ally
 	View.hold(me, nil)
 	View.play(me, act)
 	if kind == "dodge" then
@@ -145,7 +181,7 @@ local function try(kind: string): boolean
 		root.CFrame = CFrame.lookAt(root.Position, root.Position + away)
 		local stop = foe.radius + 2.5
 		if away.Magnitude > stop + 0.5 then
-			dash = { dir = away.Unit, startAt = now, till = act.hitAt, speed = math.min(18, (away.Magnitude - stop) / math.max(0.1, act.hitAt - now)) }
+			dash = { dir = away.Unit, startAt = now, till = act.hitAt, speed = math.min(ally and 26 or 18, (away.Magnitude - stop) / math.max(0.1, act.hitAt - now)) }
 		end
 	end
 	local look = root.CFrame.LookVector
@@ -265,10 +301,40 @@ local ctx = {
 	end,
 }
 RunView.start(ctx)
+MateView.start(ctx)
 local roaming = ReplicatedStorage:WaitForChild("Mang"):GetAttribute("ChaySuong") == true
 if roaming then
 	for _, v in { FogView, MobView, LootView, BagUi } do
 		v.start(ctx)
+	end
+end
+
+-- vừa hết máu: gục (chờ cứu) hay chết hẳn thì cũng bỏ mọi thứ đang làm dở
+local function fall(d)
+	f.act, f.guard, f.sprint, buffer, dash, heavyFor, aid, mobId = nil, false, false, nil, nil, nil, nil, nil
+	View.stop(me)
+	if BagUi.isOpen() then
+		BagUi.close()
+	end
+	if d.died or not (d.down or crawling()) then
+		Hud.banner(Lang.get("B_dead"), 2.5, Theme.MAU_CHU)
+	else
+		Hud.banner(Lang.get(#Players:GetPlayers() > 1 and "B_DOI_MINH_GUC" or "B_DOI_MOT_MINH"), 2.5, Theme.MAU_CHU)
+	end
+end
+
+-- được gọi dậy tại chỗ: giữ chỉ số và số bình, máu server đã gửi kèm
+local function rise(d, root: BasePart?)
+	L.wake(f, Net.now(), D.WAKE_HP, D.WAKE_INVULN)
+	f.hp, f.stamina, f.flasks = d.hp, d.stamina, d.flasks
+	buffer, dash, heavyFor, aid, running, sprintSent = nil, nil, nil, nil, false, false
+	View.stop(me)
+	View.hold(me, nil)
+	if root then
+		Fx.play("HoiMau", root.Position)
+	end
+	if Net.now() - wonAt > 6 then
+		Hud.banner(Lang.get("B_DOI_MINH_DAY"), 2, Theme.KET_LIEU)
 	end
 end
 
@@ -299,7 +365,8 @@ Net.onEvent(function(name, d)
 		f.hp, f.flasks, f.dead = d.hp, d.flasks, d.dead
 		if d.reset then
 			f = L.new(Net.now(), d.mods)
-			running, sprintSent, mobId = false, false, nil
+			f.hp, f.flasks, f.dead = d.hp, d.flasks, d.dead -- nạp lại nhân vật lúc đang gục thì vẫn gục
+			running, sprintSent, mobId, aid, heavyFor = false, false, nil, nil, nil
 			View.stop(me)
 			View.hold(me, nil)
 			buffer, dash = nil, nil
@@ -334,16 +401,15 @@ Net.onEvent(function(name, d)
 				if root then
 					Fx.number(root.Position + Vector3.new(0, 3, 0), "-" .. d.dealt, Theme.MAU)
 				end
-				if d.result == "dead" then
-					Hud.banner(Lang.get("B_dead"), 2.5, Theme.MAU)
-				end
 			end
 		elseif d.healed and root then
 			Fx.play("HoiMau", root.Position)
-		elseif d.drain and d.dead then
-			f.act, f.guard, buffer, dash = nil, false, nil, nil
-			View.stop(me)
-			Hud.banner(Lang.get("B_dead"), 2.5, Theme.MAU)
+		end
+		-- cờ down / died / wake đi kèm bất kỳ tin nào ở trên
+		if d.wake then
+			rise(d, root)
+		elseif d.dead and (d.down or d.died or d.result == "dead" or d.drain) then
+			fall(d)
 		end
 	elseif name == "bossHit" then
 		local at = Boss.pos + Vector3.new(0, 6, 0)
@@ -380,7 +446,10 @@ Net.onEvent(function(name, d)
 		if p and p ~= me and (d.result == "hit" or d.result == "guardbreak" or d.result == "dead") then
 			View.stop(p)
 		end
+	elseif name == "rescue" then
+		MateView.rescued(d, f.act and f.act.kind, Net.now() - wonAt < 6)
 	elseif name == "won" then
+		wonAt = Net.now()
 		Hud.banner(Lang.get("B_won"), 6, Theme.KET_LIEU)
 	end
 end)
@@ -401,10 +470,11 @@ local function watch(p: Player)
 	refilter()
 	if p ~= me then
 		local function show()
-			View.hold(p, p:GetAttribute("Guc") and "dead" or p:GetAttribute("Do") and "guard" or nil)
+			View.hold(p, p:GetAttribute("Guc") and (p:GetAttribute("ChoCuu") and "guc" or "dead") or p:GetAttribute("Do") and "guard" or nil)
 		end
 		p:GetAttributeChangedSignal("Do"):Connect(show)
 		p:GetAttributeChangedSignal("Guc"):Connect(show)
+		p:GetAttributeChangedSignal("ChoCuu"):Connect(show)
 		p.CharacterAdded:Connect(show)
 		show()
 	end
@@ -433,8 +503,9 @@ local function step(dt: number)
 		try("heavy")
 	end
 	local stunned = now < f.stunUntil
+	local crawl = crawling()
 	if f.dead then
-		View.hold(me, "dead")
+		View.hold(me, crawl and "guc" or "dead")
 	elseif stunned then
 		View.hold(me, "stun")
 	elseif not f.guard then
@@ -459,7 +530,9 @@ local function step(dt: number)
 		end
 		running = free and (f.sprint or not fighting and now - movingSince > C.RUN_AFTER)
 		local speed = (running and C.RUN_SPEED or C.WALK_SPEED) * f.mods.speed
-		if f.dead or stunned then
+		if crawl then
+			speed = D.CRAWL
+		elseif f.dead or stunned then
 			speed = 0
 		elseif a and now < a.freeAt then
 			speed = a.kind == "heal" and C.HEAL_SPEED or 4
@@ -481,7 +554,13 @@ local function step(dt: number)
 			end
 		end
 		local foe = focus()
-		if not foe and f.guard and not bossUp() then
+		if aid and (aid.act ~= f.act or now >= aid.act.freeAt or not aid.root.Parent) then
+			aid = nil
+		end
+		if aid then
+			aid.pos = aid.root.Position
+			foe = aid -- đang vung để cứu: giữ hướng về đồng đội, không quay lại con đang khóa
+		elseif not foe and f.guard and not bossUp() then
 			-- không khóa ai mà giơ đỡ: tự quay về con sắp đánh mình, không thì con gần nhất
 			local _, who = MobView.nextHit(now)
 			foe = who or prey(root, hum)
@@ -490,7 +569,7 @@ local function step(dt: number)
 		local rolling = a and a.kind == "dodge" and now < a.freeAt
 		local swinging = a and a.move.damage and now < a.freeAt -- đang vung thì giữ hướng, không xoay theo cần
 		local face = foe ~= nil and not f.dead and not rolling and not running
-		hum.AutoRotate = not face and not f.dead and not stunned and not swinging
+		hum.AutoRotate = crawl or not face and not f.dead and not stunned and not swinging
 		if face and away.Magnitude > 1 then
 			local goal = CFrame.lookAt(root.Position, root.Position + away)
 			root.CFrame = root.CFrame:Lerp(goal, 1 - math.exp(-16 * dt))
@@ -521,6 +600,7 @@ local function step(dt: number)
 		LootView.step(now, dt)
 	end
 	RunView.step()
+	MateView.step(now, dt)
 	local foe = focus()
 	Hud.lock(foe and foe.pos + Vector3.new(0, foe.boss and 7 or 3.4, 0) or nil)
 	Hud.update(f, Boss)
@@ -557,7 +637,7 @@ if ReplicatedStorage:WaitForChild("Mang"):GetAttribute("AutoTest") then
 			onDown(name, true)
 		end, release = onUp, Net = Net, Boss = Boss, Hud = Hud, Controls = Controls, View = View, Fx = Fx,
 		f = function() return f end,
-		RunView = RunView, FogView = FogView, MobView = MobView, LootView = LootView, BagUi = BagUi, roaming = roaming,
+		RunView = RunView, FogView = FogView, MobView = MobView, LootView = LootView, BagUi = BagUi, MateView = MateView, roaming = roaming,
 		mob = function() return mobId end,
 		lock = function(v) locked = v end,
 	})

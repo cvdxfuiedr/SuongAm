@@ -4,8 +4,8 @@
 // Là ảnh dựng lại: ánh sáng, khói, áo quần nhân vật khác game thật. Vị trí, cỡ, màu, chữ thì đúng.
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync, execFile } from 'node:child_process'; import { promisify } from 'node:util';
 const root = path.resolve(import.meta.dirname, '..'), [phan, ...only] = process.argv.slice(2), dir = path.join(root, 'tmp', 'canh'); fs.mkdirSync(dir, { recursive: true });
-const log = fs.readFileSync(path.join(root, 'tmp', `autotest${phan}.txt`), 'utf8').match(/LOG=(.+\.log)/)[1], got = {};
-for (const m of fs.readFileSync(log, 'utf8').matchAll(/\[CANH\] (\S+) (\d+)\/(\d+) (.*)/g)) (got[m[1]] ||= [])[+m[2] - 1] = m[4].replace(/\r$/, '');
+const logs = fs.readFileSync(path.join(root, 'tmp', `autotest${phan}.txt`), 'utf8').match(/LOG=(.+\.log)/)[1].split(/(?<=\.log) /), got = {}; // nhiều người: mỗi tiến trình 1 log
+for (const m of logs.map(l => fs.readFileSync(l, 'utf8')).join('\n').matchAll(/\[CANH\] (\S+) (\d+)\/(\d+) (.*)/g)) (got[m[1]] ||= [])[+m[2] - 1] = m[4].replace(/\r$/, '');
 const names = Object.keys(got).filter(n => !only.length || only.some(o => n.startsWith(o))), file = (n, e) => path.join(dir, `${phan}-${n}${e}`), data = {};
 for (const n of names) { data[n] = JSON.parse(got[n].join('')); fs.writeFileSync(file(n, '.json'), JSON.stringify(data[n])); }
 const go = promisify(execFile), half = Math.ceil(names.length / 2), t0 = Date.now();

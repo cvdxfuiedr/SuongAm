@@ -12,4 +12,6 @@ return {
 	NUT_CHINH = { 104, 34, 38 },
 	SAT_THUONG = { 240, 232, 212 },
 	KET_LIEU = { 255, 176, 78 },
+	DONG_DOI = { 126, 190, 140 },
+	GUC = { 240, 92, 70 }, -- đồng đội đang gục, chờ cứu
 }

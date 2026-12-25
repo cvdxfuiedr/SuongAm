@@ -26,6 +26,13 @@ namespace HbttDesk
             IntPtr env, string dir, ref STARTUPINFO si, out PROCESS_INFORMATION pi);
 
         [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+        [DllImport("kernel32.dll")] static extern bool SetProcessWorkingSetSize(IntPtr h, IntPtr min, IntPtr max);
+
+        // bảo tiến trình đang ngồi không nhả RAM (Windows tự nạp lại khi cần)
+        public static void Trim(int pid)
+        {
+            try { using (var p = System.Diagnostics.Process.GetProcessById(pid)) SetProcessWorkingSetSize(p.Handle, (IntPtr)(-1), (IntPtr)(-1)); } catch { }
+        }
 
         static IntPtr desk = IntPtr.Zero; static string deskIs = null; // giữ handle suốt đời tiến trình PowerShell (đóng hết handle thì desktop bị huỷ)
 

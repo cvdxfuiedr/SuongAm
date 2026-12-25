@@ -4,7 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local K = require(Shared.LootLogic)
 
-local Loot = { onWeapon = nil } -- onWeapon(player, weaponId) gán từ ngoài
+local Loot = { onWeapon = nil, onBell = nil } -- gán từ ngoài: onWeapon(player, weaponId), onBell(player) = vừa dùng trụ chuông
 
 local BELL_CD = 20 -- mỗi trụ mỗi người: chừng này giây mới hồi bình lại
 local BELL_RANGE = 18 -- đứng trong khoảng này mới lên cấp được
@@ -14,6 +14,7 @@ local PER_SEC = 10 -- số lệnh mỗi giây mỗi người
 
 local api, remote, world
 local states = {} -- [player] = { s, mods, opened, prayed, bell, pending, bag, tokens, tokenAt, dirty }
+local away = {} -- [UserId] = trạng thái của người vừa rời, vào lại cùng trận thì trả đủ. Sang trận mới thì xóa
 local bells = {} -- { name, x, y, z }
 local drops, dropOrder = {}, {} -- đồ nằm dưới đất ai nhặt cũng được
 local match, seed, nextId = 0, 0, 0
@@ -66,6 +67,7 @@ end
 -- ===== chỉ số =====
 local function apply(p: Player, st, gain: boolean?)
 	st.mods = K.mods(st.s)
+	p:SetAttribute("Cap", st.s.level)
 	local f = api.fighter(p)
 	local hp = f and f.hp
 	api.setMods(p, st.mods)
@@ -246,6 +248,9 @@ local function onBell(name: string, p: Player, st)
 	if not f then
 		return
 	end
+	if Loot.onBell then
+		Loot.onBell(p)
+	end
 	local full = f.hp >= st.mods.hpMax and f.flasks >= st.mods.flasks
 	local wait = (st.bell[name] or 0) - now
 	if not full then
@@ -339,12 +344,12 @@ local function dropBag(p: Player, st, n: number, x: number, y: number, z: number
 	local model, neo = build("TuiSang", "TuiSang" .. uid(), CFrame.new(x, groundY(x, z, y), z), { Loai = "tui", Chu = p.UserId, SoDom = n })
 	st.bag = { model = model, souls = n }
 	prompt(neo, 0, 10, function(who, wst)
-		if who == p and wst == st and st.bag and st.bag.model == model then
+		if wst == st and st.bag and st.bag.model == model then
 			st.s.souls += n
 			removeBag(st)
-			mark(p, st)
-			say(p, "TB_DOM", n)
-			remote:FireClient(p, "fx", { kind = "tui", x = x, y = neo.Position.Y - 3, z = z })
+			mark(who, st)
+			say(who, "TB_DOM", n)
+			remote:FireClient(who, "fx", { kind = "tui", x = x, y = neo.Position.Y - 3, z = z })
 		end
 	end)
 	model.Parent = world
@@ -474,8 +479,15 @@ function Loot.join(p: Player)
 	if states[p] then
 		return
 	end
-	local st = { tokens = PER_SEC, tokenAt = api.clock(), dirty = false }
-	fresh(st)
+	local st = away[p.UserId]
+	if st then
+		away[p.UserId] = nil
+		st.weapon = nil -- người mới dựng lại: báo vũ khí đang cầm lần nữa
+	else
+		st = {}
+		fresh(st)
+	end
+	st.tokens, st.tokenAt, st.dirty = PER_SEC, api.clock(), false
 	states[p] = st
 	apply(p, st)
 end
@@ -484,7 +496,7 @@ function Loot.leave(p: Player)
 	local st = states[p]
 	if st then
 		states[p] = nil
-		removeBag(st)
+		away[p.UserId] = st -- túi Đốm Sáng vẫn nằm trên map, chỉ chủ nó nhặt được
 	end
 end
 
@@ -493,6 +505,7 @@ function Loot.clear()
 	table.clear(bells)
 	table.clear(drops)
 	table.clear(dropOrder)
+	table.clear(away) -- túi của họ mất theo world:ClearAllChildren bên dưới
 	for _, st in states do
 		fresh(st)
 	end

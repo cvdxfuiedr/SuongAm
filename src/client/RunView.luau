@@ -3,7 +3,7 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local V = { stage = "wait" }
 local Hud, Theme, Lang, now
-local veil, panel, title, lines, nextLabel
+local veil, panel, title, lines, stats, nextLabel
 local info
 
 local function fade(to: number, secs: number)
@@ -21,8 +21,14 @@ function V.start(ctx)
 	title = Hud.text({ Position = UDim2.fromOffset(12, 10), Size = UDim2.new(1, -24, 0, 32), TextScaled = true, ZIndex = 21 }, panel)
 	Hud.new("UITextSizeConstraint", { MaxTextSize = 24, MinTextSize = 14 }, title)
 	lines = {}
+	stats = {}
 	for i = 1, 4 do
 		lines[i] = Hud.text({ Position = UDim2.fromOffset(16, 24 + i * 28), Size = UDim2.new(1, -32, 0, 24), TextSize = 16, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 21 }, panel)
+		if i > 1 then -- mỗi người 1 dòng: tên bên trái (dài thì cắt), cấp + số quái bên phải luôn đọc được
+			lines[i].Size, lines[i].TextXAlignment = UDim2.new(0.5, -20, 0, 24), Enum.TextXAlignment.Left
+			stats[i] = Hud.text({ Position = UDim2.new(0.5, 0, 0, 24 + i * 28), Size = UDim2.new(0.5, -16, 0, 24), Text = "", TextScaled = true, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 21 }, panel)
+			Hud.new("UITextSizeConstraint", { MaxTextSize = 15, MinTextSize = 9 }, stats[i])
+		end
 	end
 	nextLabel = Hud.text({ Position = UDim2.new(0, 12, 1, -32), Size = UDim2.new(1, -24, 0, 22), TextSize = 14, TextTransparency = 0.25, ZIndex = 21 }, panel)
 end
@@ -33,7 +39,8 @@ local function fill()
 	lines[1].Text = Lang.get("KQ_time", info.secs // 60, info.secs % 60)
 	for i = 1, 3 do
 		local r = info.rows[i]
-		lines[i + 1].Text = r and ("%s  ·  %s  ·  %s"):format(r.name, Lang.get("KQ_level", r.level), Lang.get("KQ_kills", r.kills)) or ""
+		lines[i + 1].Text = r and r.name or ""
+		stats[i + 1].Text = r and ("%s  ·  %s"):format(Lang.get("KQ_level", r.level), Lang.get("KQ_kills", r.kills)) or ""
 	end
 end
 
@@ -59,6 +66,9 @@ function V.event(d)
 		-- để xem cảnh boss ngã / chữ thắng đã rồi mới hiện bảng
 		task.delay(d.won and 2.5 or 1.5, function()
 			panel.Visible = V.stage == "result" and info == d
+			if panel.Visible then
+				Hud.banner("", 0) -- cất thông báo cũ, không thì chữ thò ra sau bảng
+			end
 		end)
 	end
 end
@@ -74,7 +84,7 @@ function V.demo(on: boolean)
 	panel.Visible = on
 	Hud.showKeys(not on)
 	if on then
-		info = { won = false, secs = 1199, nextAt = now() + 10, rows = { { name = "NguoiChoiTenRatDai20", level = 15, kills = 120 }, { name = "NguoiChoiTenRatDai20", level = 15, kills = 120 }, { name = "A", level = 1, kills = 0 } } }
+		info = { won = false, secs = 1199, nextAt = now() + 10, rows = { { name = "NguoiChoiTenRatDai20", level = 15, kills = 120 }, { name = "NguoiChoiTenRatDai20", level = 15, kills = 120 }, { name = "NguoiChoiTenRatDai20", level = 15, kills = 120 } } }
 		fill()
 		V.step()
 	end

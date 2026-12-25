@@ -15,7 +15,9 @@ for set, names in { BOSS = BODY, NGUOI = R15 } do
 			last = k.u or last
 			hit = hit or k.u == 1
 			for name, v in k do
-				if not names[name] then table.insert(bad, at .. " tên lạ: " .. tostring(name)) end
+				if set == "NGUOI" and name == "cao" then
+					if not k.Root then table.insert(bad, at .. " có cao thì phải có Root") end
+				elseif not names[name] then table.insert(bad, at .. " tên lạ: " .. tostring(name)) end
 				if name ~= "u" and name ~= "cao" then
 					local n = 0
 					for key, x in v do n += (type(key) == "number" and type(x) == "number") and 1 or 100 end

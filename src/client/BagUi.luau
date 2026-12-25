@@ -12,7 +12,7 @@ local ctx, Hud, Lang, Theme, channel
 local S = nil -- gói trạng thái mới nhất từ server
 local cur = nil -- { name, id (món đang chờ), demo, at (chỗ đứng lúc mở) }
 local panel, sign = nil, ""
-local strip, bagBtn, capLabel, soulLabel, toastLabels
+local strip, bagBtn, capLabel, soulLabel, toastLabels, toastBox
 local toasts = {} -- { text, color, till }
 local shown = {} -- món chờ đã tự mở bảng 1 lần rồi
 local pulseTill = 0
@@ -430,10 +430,17 @@ function U.demo(name: string)
 	U.open(name, nil, true)
 end
 
+local function dead(): boolean
+	return ctx.me:GetAttribute("Guc") == true
+end
+
 local function toggle()
 	if cur then
 		U.close()
 		return
+	end
+	if dead() then
+		return -- đang gục thì không lục túi
 	end
 	local p = firstPending()
 	if p then
@@ -441,10 +448,6 @@ local function toggle()
 	else
 		U.open("tui")
 	end
-end
-
-local function dead(): boolean
-	return ctx.me:GetAttribute("Guc") == true
 end
 
 local function onState(tt)
@@ -504,6 +507,7 @@ local function buildStrip()
 		t.Size = UDim2.new(1, -bw - 8, 0, t.Size.Y.Offset)
 	end
 	local holder = Hud.new("Frame", { Name = "TinNho", Position = UDim2.fromOffset(12, 122), Size = UDim2.new(0.36, 0, 0, 42), BackgroundTransparency = 1 }, Hud.root)
+	toastBox = holder
 	Hud.new("UISizeConstraint", { MaxSize = Vector2.new(380, 42) }, holder)
 	toastLabels = {}
 	for i = 1, 2 do
@@ -558,7 +562,7 @@ function U.start(c)
 			toast(Lang.get((...) and "TB_CAM" or "TB_VUKHI", Lang.get("VK_" .. a.id), Lang.get("BAC_" .. a.tier)), TIER[a.tier])
 		elseif name == "bua" then
 			toast(Lang.get("TB_BUA", fxText(a, (...))), Theme.DIEM_TRU)
-		elseif name == "mo" and not (cur and cur.demo) then
+		elseif name == "mo" and not (cur and cur.demo) and not dead() then
 			U.open(a)
 		end
 	end)
@@ -572,6 +576,10 @@ function U.start(c)
 			task.wait(0.2)
 			if #toasts > 0 then
 				drawToasts()
+			end
+			local y = Hud.toastY or 122 -- có khung đồng đội (MateView) thì lùi xuống dưới
+			if toastBox.Position.Y.Offset ~= y then
+				toastBox.Position = UDim2.fromOffset(12, y)
 			end
 			if pulseTill > 0 and os.clock() > pulseTill then
 				pulseTill = 0

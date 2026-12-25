@@ -1,4 +1,5 @@
 -- Gục và cứu: luật thuần, server chấm. Đánh vào đồng đội đang gục để gọi dậy.
+local B = script and require(script.Parent.BossConfig) or require("./BossConfig")
 local D = {}
 
 D.NEED = { 60, 120, 220 } -- điểm cần để gọi dậy ở lần gục 1 / 2 / 3 trở lên
@@ -12,6 +13,13 @@ D.WAKE_HP = 0.5
 D.WAKE_INVULN = 1.5 -- vừa dậy không trúng đòn ngay
 D.SELF_WAKE = 3 -- chơi một mình ban đêm: gục lần đầu thì sau chừng này giây tự dậy
 D.REACH = 1 -- cộng thêm vào tầm vũ khí khi đánh vào người nằm (stud)
+D.RADIUS = 1.5 -- nửa bề dày thân người nằm
+D.HIGH = 7 -- chênh cao hơn chừng này thì đánh không tới
+
+-- đứng cách TÂM người nằm bao xa thì đánh tới. range: tầm vũ khí, đo tới tâm boss nên trừ bề dày thân boss (như khi đánh quái)
+function D.reach(range: number): number
+	return range - B.RADIUS + 0.5 + D.RADIUS + D.REACH
+end
 
 -- count: đây là lần gục thứ mấy | timed: có đếm giờ chết hẳn không
 function D.new(count: number, now: number, timed: boolean)

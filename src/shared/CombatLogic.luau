@@ -195,6 +195,16 @@ function L.drain(f, n: number): boolean
 	return false
 end
 
+-- được gọi dậy tại chỗ: giữ chỉ số và số bình đang có, xóa mọi thứ đang làm dở
+function L.wake(f, now: number, frac: number, invuln: number)
+	f.dead, f.hp = false, math.clamp(math.floor(f.hpMax * frac + 0.5), 1, f.hpMax)
+	f.act, f.combo, f.comboUntil = nil, 0, 0
+	f.guard, f.guardAt, f.guardEnd, f.parryOk = false, -1e9, -1e9, false
+	f.sprint, f.dodgeAt, f.stunUntil = false, -1e9, 0
+	f.stamina, f.stAt, f.restUntil = C.STAMINA, now, 0
+	f.invulnUntil = now + invuln
+end
+
 -- đòn của địch chạm người ở mốc t. facing: đang quay mặt về phía địch
 function L.takeHit(f, damage: number, t: number, facing: boolean): (string, number)
 	if f.dead then

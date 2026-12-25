@@ -7,6 +7,7 @@ local C = require(Shared.CombatConfig)
 local L = require(Shared.CombatLogic)
 local B = require(Shared.BossConfig)
 local BL = require(Shared.BossLogic)
+local D = require(Shared.DownLogic)
 local ArtNames = require(Shared.ArtNames)
 
 local Fight = {
@@ -15,7 +16,8 @@ local Fight = {
 	auto = true, -- tự vào trận boss và tự đánh lại. Run tắt cái này để tự cầm nhịp
 	-- Run gán vào:
 	mobs = nil, -- server/Mobs
-	onDeath = nil, -- (player, vị trí)
+	onDeath = nil, -- (player, vị trí): chết hẳn ban ngày. Gục chờ cứu thì không gọi
+	inFog = nil, -- (x, z) -> bool: chỗ này có đang chìm trong sương không
 	onEnd = nil, -- ("won" | "wiped")
 	onDev = nil, -- (player, lệnh)
 	onSwap = nil, -- (player)
@@ -29,9 +31,14 @@ if Weapons then
 	L.WEAPONS = require(Weapons)
 end
 
-local fighters = {} -- [player] = { f, root, hum, restY, lag, tokens, tokenAt, deadAt, seen }
+-- [player] = { f, root, hum, restY, lag, tokens, tokenAt, deadAt, ready = nhân vật dựng xong, seen = lần cuối còn nhân vật,
+--   downs = số lần gục trong trận, down = bảng DownLogic khi đang chờ cứu, selfAt = lúc tự dậy, selfUsed = đêm nay đã tự dậy }
+local fighters = {}
+local away = {} -- [UserId] = { f?, down?, downs, selfUsed } của người vừa rời. Đêm xuống hoặc sang trận mới thì xóa
+local LOADING = 15 -- chờ nhân vật nạp lại tối đa chừng này giây, quá thì coi như không còn đứng
+local TICK = 0.2 -- nhịp đếm giờ chờ cứu và gửi thanh cứu
 local strikes = {}
-local boss, state, stateAt = nil, "wait", 0 -- wait | roam (farm ban ngày) | fight | won | wiped
+local boss, state, stateAt = nil, "wait", 0 -- wait | roam (farm ban ngày) | dusk (sắp tối, ngừng mọi đòn) | fight | won | wiped
 local origin, bossMark, playerMark
 local evAction, evEvent, evBeat
 local rng = Random.new()
@@ -65,24 +72,182 @@ local function sync(p: Player, d, extra)
 	local f = d.f
 	local msg = extra or {}
 	msg.hp, msg.stamina, msg.flasks, msg.stunUntil, msg.dead = f.hp, f.stamina, f.flasks, f.stunUntil, f.dead
+	if d.note then -- "down" | "died": báo đúng 1 lần, kèm tin kế tiếp
+		msg[d.note], d.note = true, nil
+	end
 	evEvent:FireClient(p, "me", msg)
 	p:SetAttribute("Mau", f.hp)
+	p:SetAttribute("MauMax", f.hpMax)
 	p:SetAttribute("Guc", f.dead)
+	p:SetAttribute("ChoCuu", d.down ~= nil)
+	if not d.down then
+		p:SetAttribute("CuuDiem", 0)
+		p:SetAttribute("CuuHet", 0)
+	end
 end
 
 -- hồi sinh / vào trận: người mới tinh theo chỉ số đang có
 local function renew(p: Player, d)
 	d.f = L.new(clock(), d.mods)
-	d.deadAt, d.dodgeX = nil, nil
+	d.deadAt, d.dodgeX, d.down, d.selfAt, d.note = nil, nil, nil, nil, nil
 	sync(p, d, { reset = true, mods = d.mods })
 end
 
-local function die(p: Player, d, now: number)
-	d.deadAt = now
-	p:SetAttribute("Do", false)
+-- ===== gục và cứu (docs/hop-dong-buoc-3.md) =====
+local function hasBody(d): boolean
+	return d.root ~= nil and d.root.Parent ~= nil and d.ready == true and d.hum.Health > 0
+end
+
+-- còn ai đứng không? Người đang nạp lại nhân vật vẫn tính là đứng, trừ khi nạp quá lâu
+local function anyUp(now: number): boolean
+	for _, d in fighters do
+		if not d.f.dead and (d.root and d.root.Parent or now - d.seen < LOADING) then
+			return true
+		end
+	end
+	return false
+end
+
+-- thanh cứu và mốc hết giờ: chỉ gửi khi đổi thật
+local function showDown(p: Player, d, now: number, fog: boolean)
+	p:SetAttribute("CuuDiem", math.floor(D.frac(d.down) * 100 + 0.5) / 100)
+	local till = d.down.left and now + math.max(0, d.down.left) / (fog and D.FOG_MULT or 1) or 0
+	if math.abs(till - (p:GetAttribute("CuuHet") or 0)) > 0.3 then
+		p:SetAttribute("CuuHet", till)
+	end
+end
+
+local function fogAt(d): boolean
+	return Fight.inFog ~= nil and d.root ~= nil and Fight.inFog(d.root.Position.X, d.root.Position.Z)
+end
+
+-- chết hẳn (chỉ có ban ngày): Run lo tụt cấp, rơi Đốm Sáng và giờ dậy. Gọi xong phải sync
+local function kill(p: Player, d)
+	d.down = nil
 	if Fight.onDeath and d.root then
 		Fight.onDeath(p, d.root.Position)
 	end
+	d.note = "died"
+end
+
+-- ban ngày không còn ai đứng: người đang chờ cứu chết hẳn theo
+local function sweep(now: number)
+	if state ~= "roam" or anyUp(now) then
+		return
+	end
+	for p, d in fighters do
+		if d.down then
+			kill(p, d)
+			sync(p, d)
+		end
+	end
+end
+
+-- mọi đường hết máu đều qua đây (d.f.dead đã bật). gone: mất luôn nhân vật (Reset, rơi khỏi map). Gọi xong phải sync
+local function die(p: Player, d, now: number, gone: boolean?)
+	d.deadAt = now
+	p:SetAttribute("Do", false)
+	if Fight.auto or (state ~= "roam" and state ~= "fight") then
+		return
+	end
+	local day = state == "roam"
+	if day and (gone or not anyUp(now)) then
+		kill(p, d)
+	else
+		d.downs += 1
+		d.down = D.new(d.downs, now, day)
+		d.note = "down"
+		showDown(p, d, now, day and fogAt(d))
+	end
+	sweep(now)
+end
+
+-- by = 0: tự dậy
+local function wakeUp(p: Player, d, now: number, by: number)
+	d.down, d.deadAt, d.selfAt, d.dodgeX, d.note = nil, nil, nil, nil, nil
+	L.wake(d.f, now, D.WAKE_HP, D.WAKE_INVULN)
+	sync(p, d, { wake = true })
+	toAll("rescue", { userId = p.UserId, by = by, done = true })
+end
+
+-- ban đêm chỉ còn một mình: mỗi đêm 1 lần tự dậy. true = đang chờ tự dậy, chưa tính là thua
+local function waitSelf(now: number): boolean
+	if Fight.auto then
+		return false
+	end
+	for p, d in fighters do
+		if d.selfAt then
+			if now >= d.selfAt and hasBody(d) then
+				wakeUp(p, d, now, 0)
+			elseif now > d.selfAt + LOADING then
+				d.selfAt = nil -- nhân vật không nạp lại được
+				return false
+			end
+			return true
+		end
+	end
+	local p, d = next(fighters)
+	if not d or next(fighters, p) or d.selfUsed or not d.down then
+		return false
+	end
+	d.selfUsed, d.selfAt = true, now + D.SELF_WAKE
+	return true
+end
+
+-- đếm giờ chờ cứu, gửi thanh cứu
+local function tickDowns(now: number)
+	for p, d in fighters do
+		if d.root and d.root.Parent then
+			d.seen = now
+		end
+		if d.down and (state == "roam" or state == "fight") then
+			local fog = state == "roam" and fogAt(d)
+			if D.step(d.down, now, fog) then
+				kill(p, d)
+				sync(p, d)
+			elseif D.frac(d.down) >= 1 and hasBody(d) then
+				wakeUp(p, d, now, 0) -- đủ điểm từ lúc nhân vật còn đang nạp
+			else
+				showDown(p, d, now, fog)
+			end
+		end
+	end
+	sweep(now) -- người đang đứng vừa rời game
+end
+
+-- đêm xuống / trận mới: ai cũng về 0 lần gục. Người đang mất nhân vật thì nạp xong là đứng dậy bình thường
+local function cleanSlate()
+	local now = clock()
+	table.clear(away)
+	for p, d in fighters do
+		d.downs, d.selfUsed, d.back = 0, false, nil
+		if not (d.root and d.root.Parent and d.hum.Health > 0) then
+			d.root, d.seen = nil, now
+			renew(p, d)
+		end
+	end
+end
+
+function Fight.clearDowns(p: Player)
+	if fighters[p] then
+		fighters[p].downs = 0
+	end
+end
+
+function Fight.count(): number
+	local n = 0
+	for _ in fighters do
+		n += 1
+	end
+	return n
+end
+
+function Fight.hasBody(p: Player): boolean
+	return fighters[p] ~= nil and hasBody(fighters[p])
+end
+
+function Fight.idle(): boolean
+	return state == "wait"
 end
 
 local function place(d, i: number)
@@ -100,16 +265,6 @@ local function living()
 		end
 	end
 	return out
-end
-
--- mọi người đều đã gục? Người đang nạp lại nhân vật thì chưa tính là gục
-local function allDown(): boolean
-	for _, d in fighters do
-		if d.root and not d.f.dead then
-			return false
-		end
-	end
-	return true
 end
 
 -- có người vào / rời giữa trận: máu boss đổi theo số người, giữ nguyên phần trăm
@@ -134,6 +289,9 @@ end
 
 function Fight.start(hpMult: number?)
 	local n, now = 0, clock()
+	if not Fight.auto then
+		cleanSlate()
+	end
 	for p, d in fighters do
 		if d.root and d.root.Parent then
 			n += 1
@@ -141,10 +299,11 @@ function Fight.start(hpMult: number?)
 			place(d, n)
 		end
 	end
-	if n == 0 then
+	if n == 0 and (Fight.auto or not next(fighters)) then
 		state = "wait"
 		return
 	end
+	n = math.max(1, n) -- cả đội đang nạp lại nhân vật: boss vẫn ra, đứng chờ
 	table.clear(strikes)
 	local m = bossMark.Position - origin
 	boss = BL.new(m.X, m.Z, math.pi, n, now)
@@ -159,6 +318,14 @@ end
 local function setState(s: string)
 	state, stateAt = s, clock()
 	toAll(s)
+	for p, d in fighters do
+		if d.down and s == "won" and hasBody(d) then
+			wakeUp(p, d, stateAt, 0) -- thắng rồi thì ai cũng đứng dậy
+		elseif d.down then
+			d.down = nil -- hết trận: thôi chờ cứu, sang trận mới mới dậy
+			sync(p, d)
+		end
+	end
 	if Fight.onEnd and (s == "won" or s == "wiped") then
 		task.defer(Fight.onEnd, s)
 	end
@@ -170,7 +337,14 @@ function Fight.roam()
 	table.clear(strikes)
 	state, stateAt = "roam", clock()
 	workspace:SetAttribute("CoBoss", false)
+	cleanSlate()
 	toAll("roam")
+end
+
+-- màn hình đang tối dần để sang đêm: không ai mất máu, giờ chờ cứu đứng yên
+function Fight.dusk()
+	table.clear(strikes)
+	state, stateAt = "dusk", clock()
 end
 
 function Fight.revive(p: Player, cf: CFrame?)
@@ -369,6 +543,26 @@ local function resolveStrikes(now: number)
 	end
 end
 
+-- cú vung của p có chạm đồng đội đang nằm không. Người đứng không bao giờ bị tính
+local function rescue(p: Player, d, a, kit, dot: number, now: number)
+	local pos = d.root.Position
+	for q, e in fighters do
+		if q ~= p and e.down and e.root and e.root.Parent then
+			local at = e.root.Position
+			local dx, dz = at.X - pos.X, at.Z - pos.Z
+			local high = math.abs((at.Y - e.restY) - (pos.Y - d.restY))
+			local reach = D.reach(kit.range[a.kind] or C.RANGE[a.kind])
+			if dx * dx + dz * dz <= reach * reach and high <= D.HIGH and facing(d, at.X, at.Z, dot, a.look) then
+				if D.hit(e.down, a.kind, now) and hasBody(e) then
+					wakeUp(q, e, now, p.UserId)
+				else
+					toAll("rescue", { userId = q.UserId, by = p.UserId, done = false })
+				end
+			end
+		end
+	end
+end
+
 local function resolveAttacks(now: number)
 	for p, d in fighters do
 		local a = d.f.act
@@ -392,11 +586,14 @@ local function resolveAttacks(now: number)
 					toAll("mobHit", { userId = p.UserId, kind = a.kind, hits = hits })
 				end
 			end
+			if (state == "roam" or state == "fight") and d.root and d.root.Parent then
+				rescue(p, d, a, kit, dot, now)
+			end
 		end
 	end
 end
 
-local beat, slow = 0, 0
+local beat, slow, downBeat = 0, 0, 0
 local function step(dt: number)
 	if Fight.paused then
 		return
@@ -430,9 +627,10 @@ local function step(dt: number)
 		local alive = living()
 		bossEvents(BL.step(boss, alive, now, math.min(dt, 0.1), Fight.rand))
 		resolveStrikes(now)
-		if allDown() then
+		local waiting = waitSelf(now)
+		if not waiting and not anyUp(now) then
 			setState("wiped")
-		else
+		elseif Fight.auto then
 			for p, d in fighters do
 				if d.f.dead and d.deadAt and now - d.deadAt > C.RESPAWN + 5 then
 					renew(p, d)
@@ -446,6 +644,12 @@ local function step(dt: number)
 		Fight.start()
 	end
 	resolveAttacks(now)
+	-- sau khi chấm đòn: cú đánh cứu trúng ngay lúc hết giờ thì vẫn kịp
+	downBeat += dt
+	if downBeat >= TICK then
+		downBeat = 0
+		tickDowns(now)
+	end
 	beat += dt
 	if boss and beat >= 0.05 then
 		beat = 0
@@ -502,14 +706,31 @@ local function onCharacter(p: Player, char: Model)
 	if not d then
 		return
 	end
-	d.hum, d.root = hum, root
-	d.f = L.new(clock(), d.mods)
+	-- đang gục mà nạp lại nhân vật thì vẫn gục, không được đầy máu miễn phí
+	local live = not Fight.auto and (state == "roam" or state == "fight")
+	if live and d.root and d.root ~= root and not d.f.dead then -- mất nhân vật mà không qua hum.Died
+		L.drain(d.f, math.huge)
+		die(p, d, clock(), true)
+	elseif d.down and state == "roam" then
+		kill(p, d)
+	end
+	local keep = live and (d.f.dead or d.back == true)
+	d.hum, d.root, d.ready, d.back = hum, root, false, nil
+	if not keep then
+		d.f = L.new(clock(), d.mods)
+	end
 	-- nhân vật chết kiểu Roblox (reset, rơi khỏi map) cũng tính là gục, không thì được hồi đầy máu miễn phí
 	hum.Died:Connect(function()
-		if fighters[p] == d and d.root == root and not d.f.dead then
+		if fighters[p] ~= d or d.root ~= root then
+			return
+		end
+		if not d.f.dead then
 			L.drain(d.f, math.huge)
-			die(p, d, clock())
+			die(p, d, clock(), true)
 			sync(p, d, { drain = "reset" })
+		elseif d.down and state == "roam" then -- đang chờ cứu mà mất nhân vật: chết hẳn
+			kill(p, d)
+			sync(p, d)
 		end
 	end)
 	task.spawn(giveWeapon, char, d.mods.weapon)
@@ -520,6 +741,9 @@ local function onCharacter(p: Player, char: Model)
 		end
 	end)
 	task.wait(0.2)
+	if fighters[p] ~= d or d.root ~= root then
+		return
+	end
 	d.restY = hum.HipHeight + root.Size.Y / 2
 	local cf = Fight.spawnAt and Fight.spawnAt(p)
 	if cf then
@@ -527,15 +751,63 @@ local function onCharacter(p: Player, char: Model)
 	else
 		place(d, 1)
 	end
-	renew(p, d)
+	d.ready = true
+	if keep or d.f.dead then
+		local note = d.down and "down" or d.note
+		d.note = nil
+		sync(p, d, { reset = true, mods = d.mods })
+		d.note = note
+		sync(p, d) -- máu, bình thật và trạng thái gục
+	else
+		renew(p, d)
+	end
 	if boss and state ~= "wait" then
 		rescale()
 		evEvent:FireClient(p, "fight", { maxHp = boss.maxHp })
 	end
 end
 
+-- rời game: nhớ máu, bình, số lần gục để vào lại không được làm mới
+local function forget(p: Player)
+	local d = fighters[p]
+	if not d then
+		return
+	end
+	if d.down and state == "roam" then
+		kill(p, d) -- bỏ đi lúc đang chờ cứu ban ngày: tính là chết hẳn
+	end
+	if not Fight.auto then
+		-- đã chết hẳn ban ngày thì vào lại là dậy luôn, chỉ nhớ số lần gục
+		local keep = state == "fight" or (state == "roam" and not d.f.dead)
+		d.f.act, d.f.guard, d.f.sprint = nil, false, false
+		away[p.UserId] = { f = keep and d.f or nil, down = d.down, downs = d.downs, selfUsed = d.selfUsed }
+	end
+	fighters[p] = nil
+	if Fight.onLeave then
+		Fight.onLeave(p)
+	end
+	if not next(fighters) then
+		state, boss = "wait", nil
+		table.clear(away)
+	end
+	rescale()
+end
+
 local function onPlayer(p: Player)
-	fighters[p] = { f = L.new(clock()), mods = C.MODS, root = nil, hum = nil, restY = 3, lag = 0, tokens = C.ACTIONS_PER_SEC, tokenAt = clock() }
+	for q in fighters do
+		if q ~= p and q.UserId == p.UserId then
+			forget(q) -- vào lại nhanh quá, bản cũ chưa kịp rời
+		end
+	end
+	local now, old = clock(), away[p.UserId] or {}
+	away[p.UserId] = nil
+	fighters[p] = {
+		f = old.f or L.new(now), mods = old.f and old.f.mods or C.MODS, back = old.f ~= nil, down = old.down, downs = old.downs or 0, selfUsed = old.selfUsed,
+		root = nil, hum = nil, restY = 3, lag = 0, tokens = C.ACTIONS_PER_SEC, tokenAt = now, seen = now,
+	}
+	if old.f then
+		sync(p, fighters[p])
+	end
 	stateAt = state == "wait" and clock() or stateAt
 	p.CharacterAdded:Connect(function(c)
 		onCharacter(p, c)
@@ -620,6 +892,26 @@ function Fight.setBoss(fields)
 	end
 end
 
+-- cho autotest: ép 1 người hết máu (gone = mất cả nhân vật), đọc trạng thái gục
+function Fight.knock(p: Player, gone: boolean?)
+	local d = fighters[p]
+	if d and gone and d.hum then
+		d.hum.Health = 0
+	elseif d and L.drain(d.f, math.huge) then
+		die(p, d, clock())
+		sync(p, d, { drain = "test" })
+	end
+end
+
+function Fight.status(p: Player)
+	local d = fighters[p]
+	local r = d and d.down
+	return d and {
+		state = state, dead = d.f.dead, down = r ~= nil, out = d.f.dead and r == nil, downs = d.downs, hp = d.f.hp, flasks = d.f.flasks,
+		points = r and r.points, need = r and r.need, left = r and r.left, selfAt = d.selfAt, selfUsed = d.selfUsed == true,
+	}
+end
+
 -- cho autotest: hồi đầy, đứng yên, ép ra đúng 1 đòn
 function Fight.refill(p: Player)
 	local d = fighters[p]
@@ -668,16 +960,7 @@ function Fight.init()
 	end
 	net.Parent = ReplicatedStorage
 	Players.PlayerAdded:Connect(onPlayer)
-	Players.PlayerRemoving:Connect(function(p)
-		if Fight.onLeave then
-			Fight.onLeave(p)
-		end
-		fighters[p] = nil
-		if not next(fighters) then
-			state, boss = "wait", nil
-		end
-		rescale()
-	end)
+	Players.PlayerRemoving:Connect(forget)
 	RunService.Heartbeat:Connect(step)
 	for _, p in Players:GetPlayers() do
 		onPlayer(p)

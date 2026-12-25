@@ -2,7 +2,7 @@
 local B = {}
 
 B.HP = 2400
-B.HP_MULT = { 1, 1.8, 2.5 } -- theo số người đánh
+B.HP_MULT = { 1, 2.2, 4.2 } -- theo số người đánh. Đông người thì chia đòn và cứu được nhau nên máu tăng nhanh hơn số người (tests/doi.spec.luau)
 B.POISE = 100
 B.POISE_REGEN = 4
 B.POISE_DELAY = 6

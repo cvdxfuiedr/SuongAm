@@ -19,6 +19,8 @@ Số ở `src/shared/DownLogic.luau`.
 - Số lần gục đếm trong cả trận. Dùng trụ chuông thì về 0. Đêm xuống, trận mới: về 0.
 - Nhân vật mất (Reset, rơi khỏi map) ban ngày: chết hẳn. Ban đêm: nạp lại xong thì ở trạng thái gục, không được đầy máu miễn phí.
 - Rời game rồi vào lại trong cùng một trận: giữ cấp, đồ, Đốm Sáng, số lần gục. Đang gục mà thoát thì vào lại vẫn gục (ban đêm) hoặc tính là chết hẳn (ban ngày).
+- Thắng boss thì người đang gục tự đứng dậy. Bạn rời game lúc mình đang gục ban đêm thì được dùng lượt tự dậy.
+- Vào lại cùng trận giữ cả máu và số bình. Gục ban ngày mà thoát thì bị phạt như chết hẳn ngay lúc thoát.
 
 ## Trạng thái trên server
 `f.dead = true` vẫn nghĩa là **không đứng** (gồm cả gục lẫn chết hẳn): boss, quái, sương, đồ bỏ qua người đó như cũ. Đang gục thì có thêm `d.down` (bảng của `DownLogic`) trong `fighters[p]`.

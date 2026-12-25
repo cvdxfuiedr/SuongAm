@@ -11,7 +11,7 @@ local Loot = require(script.Parent.Loot)
 local Run = { stage = "wait", seed = 0, startAt = 0, plan = nil, site = nil } -- wait | day | dusk | night | result
 local Fight, api, moc
 local stageAt, nextAt = 0, 0
-local respawn = {} -- [player] = lúc dậy
+local respawn = {} -- [player] = { at = lúc dậy, x, z = chỗ chết }
 local gate = {} -- { part, transparency, collide }
 local NIGHT = R.DAY[#R.DAY].at
 local DUSK = 0.7 -- màn hình tối đi rồi mới dời người
@@ -22,6 +22,11 @@ local function ground(x: number, z: number): CFrame
 	down.FilterDescendantsInstances = { workspace.BanDo, workspace.SanDau }
 	local hit = workspace:Raycast(Vector3.new(x, 250, z), Vector3.new(0, -400, 0), down)
 	return CFrame.new(x, hit and hit.Position.Y or 0, z)
+end
+
+local function inFog(x: number, z: number): boolean
+	local s = Fog.state(api.clock())
+	return s ~= nil and FogLogic.outside(s, x, z) > 0
 end
 
 local lastMsg = nil
@@ -101,7 +106,7 @@ function Run.startDay(seed: number?)
 	Loot.start(Run.seed, moc)
 	Mobs.clear()
 	local list = team()
-	Mobs.start(Run.seed, moc, #list)
+	Mobs.start(Run.seed, moc, Fight.count())
 	local mid = moc.TamBanDo.Position
 	Run.plan = FogLogic.plan(Run.seed, { x = mid.X, z = mid.Z }, { x = Run.site.Position.X, z = Run.site.Position.Z })
 	Fog.start(Run.plan, Run.startAt)
@@ -113,6 +118,7 @@ end
 
 function Run.toNight()
 	if Run.stage == "day" then
+		Fight.dusk()
 		setStage("dusk")
 	end
 end
@@ -143,7 +149,7 @@ function Run.step(dt: number)
 	local now = api.clock()
 	local list = team()
 	if #list == 0 then
-		if #Players:GetPlayers() > 0 and Run.stage ~= "wait" then
+		if #Players:GetPlayers() > 0 and Run.stage ~= "wait" and not Fight.idle() then
 			return -- vẫn còn người, chỉ là đang nạp lại nhân vật: đừng xóa trận
 		end
 		stageAt = now -- phòng chờ tính giờ từ lúc có người
@@ -163,11 +169,10 @@ function Run.step(dt: number)
 		Fog.step(now, dt)
 		Mobs.step(now, dt)
 		Loot.step(now, dt)
-		for p, at in respawn do
-			if now >= at then
+		for p, r in respawn do
+			if now >= r.at and Fight.hasBody(p) then -- mất nhân vật thì chờ nạp xong
 				respawn[p] = nil
-				local pos = p.Character and p.Character:GetPivot().Position or moc.TamBanDo.Position
-				Fight.revive(p, wakeCF(pos.X, pos.Z))
+				Fight.revive(p, wakeCF(r.x, r.z))
 				Fight.to(p, "run", { stage = "wake" })
 			end
 		end
@@ -193,6 +198,9 @@ function Run.init(fight)
 	Fight.onEnd = finish
 	Fight.onJoin = function(p)
 		Loot.join(p)
+		if Run.stage == "day" then
+			Mobs.setTeam(Fight.count())
+		end
 		if lastMsg and Run.stage ~= "wait" then
 			Fight.to(p, "run", lastMsg)
 		end
@@ -200,12 +208,21 @@ function Run.init(fight)
 	Fight.onLeave = function(p)
 		respawn[p] = nil
 		Loot.leave(p)
+		if Run.stage == "day" then
+			Mobs.setTeam(Fight.count())
+		end
 	end
 	Fight.onSwap = Loot.nextWeapon
+	Fight.inFog = inFog
+	Loot.onBell = Fight.clearDowns
 	Fight.onDeath = function(p, pos)
 		if Run.stage == "day" then
-			respawn[p] = Fight.clock() + R.RESPAWN
-			Loot.died(p, pos.X, pos.Y - 3, pos.Z)
+			if pos ~= pos then -- NaN
+				pos = moc.TamBanDo.Position
+			end
+			respawn[p] = { at = Fight.clock() + R.RESPAWN, x = pos.X, z = pos.Z }
+			local floor = moc.TamBanDo.Position.Y - 15
+			Loot.died(p, pos.X, pos.Y < floor and ground(pos.X, pos.Z).Position.Y or pos.Y - 3, pos.Z) -- rơi khỏi map: túi nằm lại trên mặt đất
 		end
 	end
 	Fight.onDev = function(_, what)

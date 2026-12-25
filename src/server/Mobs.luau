@@ -281,6 +281,11 @@ function Mobs.start(seed: number, moc: Folder, teamSize: number)
 	evTin:FireAllClients("ds", roster())
 end
 
+-- có người vào / rời giữa ngày. Client chỉ giữ phần trăm máu nên không phải gửi lại
+function Mobs.setTeam(n: number)
+	L.setTeam(world, math.max(1, n))
+end
+
 function Mobs.clear()
 	for _, m in world.mobs do
 		if m.strike and m.strike.cfg.shape ~= "arrow" then

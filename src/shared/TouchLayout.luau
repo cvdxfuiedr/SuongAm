@@ -29,4 +29,122 @@ function T.layout(w: number, h: number)
 	return out, j
 end
 
+-- ===== chỗ của phần đồng đội (MateView) =====
+T.MATES = { x = 12, y = 122, w = 170, row = 26, gap = 3 } -- 2 dòng, hết ở y 177
+T.ARROW = 24 -- mũi tên chỉ đồng đội đang gục
+
+function T.mapSide(h: number): number
+	return math.clamp(math.floor(h * 0.24), 64, 100) -- màn điện thoại thấp: thu nhỏ để không đè nút KHÓA
+end
+
+-- thông báo giữa màn. Màn thấp mà đang có khung đồng đội thì thu lại cho khỏi chạm khung đó
+function T.banner(w: number, h: number, mates: boolean)
+	local x, y = w * 0.15, h * 0.34 - 27
+	if mates and x < T.MATES.x + T.MATES.w and y < 178 and y + 54 > T.MATES.y then
+		return { x = x, y = 80, w = w * 0.7, h = 40 }
+	end
+	return { x = x, y = y, w = w * 0.7, h = 54 }
+end
+
+-- khung "mình đang gục": dưới banner, giữa màn, né cần di chuyển (trái) và nút đánh (phải)
+function T.fallen(w: number, h: number, touch: boolean)
+	local H = 60
+	if not touch then
+		return { x = w / 2 - 150, y = math.floor(h * 0.6), w = 300, h = H }
+	end
+	local btns, jump = T.layout(w, h)
+	btns.Nhay = jump
+	local out
+	for _, y in { math.floor(h * 0.6), math.ceil(h * 0.34) + 30 } do
+		local left, right = math.ceil(w * 0.4) + 3, w - 12
+		for _, b in btns do
+			if b.y + b.size / 2 > y - 4 and b.y - b.size / 2 < y + H + 4 then
+				right = math.min(right, math.floor(b.x - b.size / 2) - 6)
+			end
+		end
+		local wide = math.min(right - left, math.max(170, math.floor(w * 0.2)), 300)
+		out = { x = math.clamp(math.floor(w / 2 - wide / 2), left, math.max(left, right - wide)), y = y, w = wide, h = H }
+		if wide >= 160 then
+			break
+		end
+	end
+	return out
+end
+
+-- những ô đã có chủ trên màn, mũi tên phải tránh: { trái, trên, phải, dưới }
+function T.busy(w: number, h: number, touch: boolean)
+	local m, side, f = T.MATES, T.mapSide(h), T.fallen(w, h, touch)
+	local list = {
+		{ 0, 0, 12 + w * 0.24, 67 }, -- máu, thể lực, bình
+		{ 0, 67, 13 + math.clamp(w * 0.24, 214, 260), 120 }, -- cấp, nút TÚI
+		{ 0, 120, m.x + m.w + 2, 180 }, -- khung đồng đội
+		{ w * 0.29, 0, w * 0.71, 50 }, -- đồng hồ sương / máu boss
+		{ w * 0.15, h < 480 and 78 or h * 0.34 - 27, w * 0.85, h * 0.34 + 27 }, -- banner
+		{ w - side - 10, 0, w, side + 10 }, -- bản đồ nhỏ
+		{ w - 160, 0, w - 116, 50 }, -- nút DEV
+		{ w * 0.3, h * 0.86 - 17, w * 0.7, h * 0.86 + 17 }, -- "sương đang rút máu"
+		{ f.x, f.y, f.x + f.w, f.y + f.h },
+	}
+	if touch then
+		local btns, jump = T.layout(w, h)
+		btns.Nhay = jump
+		for _, b in btns do
+			table.insert(list, { b.x - b.size / 2, b.y - b.size / 2, b.x + b.size / 2, b.y + b.size / 2 })
+		end
+		table.insert(list, { 0, 180, w * 0.4, h }) -- cần di chuyển
+	else
+		table.insert(list, { 0, h - 30, w, h }) -- dòng gợi ý phím
+	end
+	return list
+end
+
+-- đi từ mép màn vào tâm theo góc a (0 = lên, dương = sang phải), trả về chỗ trống đầu tiên và cách tâm bao xa (0 = không có)
+local function ray(w: number, h: number, a: number, busy)
+	local r = T.ARROW / 2
+	local dx, dy = math.sin(a), -math.cos(a)
+	local cx, cy = w / 2, h / 2
+	local far = math.min(math.abs(dx) > 1e-4 and (cx - r - 1) / math.abs(dx) or math.huge, math.abs(dy) > 1e-4 and (cy - r - 1) / math.abs(dy) or math.huge)
+	for d = far, 1, -1 do
+		local x, y, free = cx + dx * d, cy + dy * d, true
+		for _, b in busy do
+			if x + r > b[1] and x - r < b[3] and y + r > b[2] and y - r < b[4] then
+				free = false
+				break
+			end
+		end
+		if free then
+			return { x = x, y = y, d = d }
+		end
+	end
+	return { x = cx + dx * far, y = cy + dy * far, d = 0 }
+end
+
+-- chỗ đặt mũi tên ở mép màn: trả về hàm (góc) -> x, y. Hướng đó bị giao diện chiếm hết thì lấy hướng trống gần nhất.
+-- Nhớ kết quả theo từng nấc 3 độ, mỗi nấc chỉ dò 1 lần
+function T.edges(w: number, h: number, touch: boolean)
+	local busy, rays, best = T.busy(w, h, touch), {}, {}
+	local need = math.min(w, h) * 0.3
+	local function at(i: number)
+		i %= 120
+		rays[i] = rays[i] or ray(w, h, math.rad(i * 3), busy)
+		return rays[i]
+	end
+	return function(a: number): (number, number)
+		local i = math.floor(math.deg(a) / 3 + 0.5) % 120
+		local got = best[i]
+		if not got then
+			got = at(i)
+			for k = 1, 25 do
+				if got.d >= need then
+					break
+				end
+				local p, q = at(i + k), at(i - k)
+				got = p.d >= need and p or q.d >= need and q or got
+			end
+			best[i] = got
+		end
+		return got.x, got.y
+	end
+end
+
 return T

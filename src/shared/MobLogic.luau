@@ -43,12 +43,32 @@ function L.world(team: number, nextId: number?)
 	return { mobs = {}, active = {}, team = team, nextId = nextId or 1, pickAt = -1e9, track = {} }
 end
 
+-- máu tối đa và hệ số sát thương theo bậc trại + số người trong đội
+local function might(team: number, k, elite: boolean, bac: number): (number, number)
+	return math.floor(k.hp * at(M.BAC.hp, bac) * at(M.TEAM.hp, team) + 0.5), (elite and k.dmg or 1) * at(M.BAC.dmg, bac) * at(M.TEAM.dmg, team)
+end
+
+-- số người đổi giữa ngày: mọi con còn sống đổi theo, giữ nguyên phần trăm máu
+function L.setTeam(w, team: number)
+	if team == w.team then
+		return
+	end
+	w.team = team
+	for _, m in w.mobs do
+		if m.state ~= "dead" then
+			local frac = m.hp / m.maxHp
+			m.maxHp, m.dmg = might(team, m.k, m.elite, m.bac)
+			m.hp = m.maxHp * frac
+		end
+	end
+end
+
 function L.add(w, kind: string, elite: boolean, bac: number, x: number, y: number, z: number, yaw: number, camp: number)
 	local k = L.kind(kind, elite)
-	local hp = math.floor(k.hp * at(M.BAC.hp, bac) * at(M.TEAM.hp, w.team) + 0.5)
+	local hp, dmg = might(w.team, k, elite, bac)
 	local m = {
 		id = w.nextId, kind = kind, elite = elite, bac = bac, camp = camp, k = k, radius = k.radius,
-		hp = hp, maxHp = hp, poise = k.poise, dmg = (elite and k.dmg or 1) * at(M.BAC.dmg, bac) * at(M.TEAM.dmg, w.team),
+		hp = hp, maxHp = hp, poise = k.poise, dmg = dmg,
 		x = x, y = y, z = z, yaw = yaw, hx = x, hy = y, hz = z,
 		state = "idle", untilT = 0, target = nil, slot = nil, slotUntil = 0, cool = 0, begunAt = -1e9, victim = nil,
 		atk = nil, strike = nil, seq = 0, lastHitAt = -1e9, flinchAt = -1e9, senseAt = 0, retargetAt = 0,

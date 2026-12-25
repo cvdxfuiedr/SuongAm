@@ -65,6 +65,12 @@ local _, bpo = bar(bossBox, UDim2.new(0.15, 0, 0, 38), UDim2.new(0.7, 0, 0, 5), 
 local banner = text({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.34), Size = UDim2.new(0.7, 0, 0, 54), TextScaled = true, TextTransparency = 1, TextStrokeTransparency = 1 }, root)
 new("UITextSizeConstraint", { MaxTextSize = 32, MinTextSize = 16 }, banner)
 H.bannerLabel = banner
+-- H.hasMates: MateView báo đang có khung đồng đội
+function H.placeBanner()
+	local s = root.AbsoluteSize
+	local b = Touch.banner(s.X, s.Y, H.hasMates == true)
+	banner.Position, banner.Size = UDim2.fromOffset(b.x + b.w / 2, b.y + b.h / 2), UDim2.fromOffset(b.w, b.h)
+end
 local bannerId = 0
 function H.banner(msg: string, secs: number, color)
 	bannerId += 1
@@ -101,6 +107,7 @@ local keys = say(text({ Name = "GoiYPhim", AnchorPoint = Vector2.new(0.5, 1), Po
 new("UITextSizeConstraint", { MaxTextSize = 14, MinTextSize = 8 }, keys)
 function H.layout(w: number, h: number)
 	keys.Visible = not H.touch and not H.hideKeys
+	H.placeBanner()
 	for name, r in Touch.layout(w, h) do
 		local b = H.buttons[name]
 		b.Position, b.Size, b.Visible = UDim2.fromOffset(r.x, r.y), UDim2.fromOffset(r.size, r.size), H.touch and not H.hideKeys

@@ -33,12 +33,12 @@ M.TEXT = {
 	R_guardbreak = { vi = "VỠ THẾ!", en = "GUARD BROKEN!" },
 	B_stagger = { vi = "BOSS CHOÁNG! LẠI GẦN ĐÁNH", en = "STAGGERED! MOVE IN AND STRIKE" },
 	B_roar = { vi = "TIẾNG CHUÔNG NỨT VANG LÊN...", en = "THE CRACKED BELL TOLLS..." },
-	B_dead = { vi = "GỤC NGÃ", en = "YOU HAVE FALLEN" },
+	B_dead = { vi = "HỒN LÌA KHỎI XÁC", en = "YOUR SOUL SLIPS AWAY" },
 	B_won = { vi = "ĐÃ HẠ KẺ GÁC CHUÔNG!", en = "THE BELL WARDEN FALLS!" },
 }
 
 -- chữ của từng phần nằm ở Chu/*.luau
-for _, part in script and { require(script.Parent.Chu.Suong), require(script.Parent.Chu.Quai), require(script.Parent.Chu.Do) } or { require("./Chu/Suong"), require("./Chu/Quai"), require("./Chu/Do") } do
+for _, part in script and { require(script.Parent.Chu.Suong), require(script.Parent.Chu.Quai), require(script.Parent.Chu.Do), require(script.Parent.Chu.Doi) } or { require("./Chu/Suong"), require("./Chu/Quai"), require("./Chu/Do"), require("./Chu/Doi") } do
 	for k, t in part do
 		assert(M.TEXT[k] == nil, "trùng tên chữ: " .. k)
 		M.TEXT[k] = t

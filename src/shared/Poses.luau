@@ -1,7 +1,7 @@
 -- Dáng động tác (đồ họa dạng số): góc xoay từng khớp, đơn vị ĐỘ {x, y, z}. Tay, chân: x dương = đưa ra trước / lên cao.
 -- Thân, đầu, chùy: x ÂM = ngả ra trước, dương = ngả ra sau.
 -- u: 0 = bắt đầu, 1 = ĐÚNG lúc trúng đòn, 2 = xong. Sửa góc thoải mái; mốc u = 1 phải là lúc vũ khí chạm.
--- "cao": nâng / hạ cả người (stud).
+-- "cao": nâng / hạ cả người (stud). Người chơi thì phải kèm khớp Root: Root xoay quanh HÔNG (cách đất 2 stud), không hạ là lơ lửng.
 local P = {}
 
 P.BOSS = {
@@ -82,7 +82,13 @@ P.NGUOI = {
 	},
 	guard = { { u = 0, RightWrist = { -50, 0, 60 }, RightShoulder = { 82, 0, -30 }, RightElbow = { 60, 0, 0 }, LeftShoulder = { 82, 0, 30 }, LeftElbow = { 50, 0, 0 }, Waist = { -8, 0, 0 } } },
 	stun = { { u = 0, RightShoulder = { -20, 0, 30 }, LeftShoulder = { -20, 0, -30 }, Waist = { 18, 0, 0 }, Neck = { -20, 0, 0 } } },
-	dead = { { u = 0, Root = { -88, 0, 0 }, RightShoulder = { 0, 0, 60 }, LeftShoulder = { 0, 0, -60 } } },
+	dead = { { u = 0, cao = -1.4, Root = { -88, 0, 0 }, RightWrist = { -88, 0, 0 }, RightShoulder = { 0, 0, 60 }, LeftShoulder = { 0, 0, -60 } } },
+	-- đang gục: bò bằng tay và gối, u chạy vòng 0 -> 2 theo quãng đường bò (u = 2 phải giống u = 0)
+	guc = {
+		{ u = 0, cao = -0.53, Root = { -74, 6, 0 }, Waist = { -6, 0, 0 }, Neck = { 26, 0, 0 }, RightShoulder = { 104, 0, 8 }, RightElbow = { 6, 0, 0 }, RightWrist = { -20, 0, 0 }, LeftShoulder = { 62, 0, -8 }, LeftElbow = { 14, 0, 0 }, LeftWrist = { 10, 0, 0 }, LeftHip = { 94, 0, 0 }, LeftKnee = { -106, 0, 0 }, RightHip = { 56, 0, 0 }, RightKnee = { -66, 0, 0 } },
+		{ u = 1, cao = -0.53, Root = { -74, -6, 0 }, Waist = { -6, 0, 0 }, Neck = { 26, 0, 0 }, RightShoulder = { 62, 0, 8 }, RightElbow = { 14, 0, 0 }, RightWrist = { 10, 0, 0 }, LeftShoulder = { 104, 0, -8 }, LeftElbow = { 6, 0, 0 }, LeftWrist = { -20, 0, 0 }, LeftHip = { 56, 0, 0 }, LeftKnee = { -66, 0, 0 }, RightHip = { 94, 0, 0 }, RightKnee = { -106, 0, 0 } },
+		{ u = 2, cao = -0.53, Root = { -74, 6, 0 }, Waist = { -6, 0, 0 }, Neck = { 26, 0, 0 }, RightShoulder = { 104, 0, 8 }, RightElbow = { 6, 0, 0 }, RightWrist = { -20, 0, 0 }, LeftShoulder = { 62, 0, -8 }, LeftElbow = { 14, 0, 0 }, LeftWrist = { 10, 0, 0 }, LeftHip = { 94, 0, 0 }, LeftKnee = { -106, 0, 0 }, RightHip = { 56, 0, 0 }, RightKnee = { -66, 0, 0 } },
+	},
 }
 
 -- nội suy dáng tại mốc u -> { [khớp] = {x,y,z}, cao = số }

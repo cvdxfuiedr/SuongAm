@@ -1,6 +1,6 @@
 # SƯƠNG ÂM (tên tạm): bản thiết kế
 
-Bản nháp 1, ngày 2026-12-25. Trạng thái: **đã duyệt 2026-12-25**, bước 1 và bước 2 đã code (bước 2 ở nhánh `buoc-2`), chờ đánh thử. Cùng ngày đổi bối cảnh từ dân gian Việt sang **trung cổ u tối** theo ý chủ dự án; tên trong bản này là tên tạm.
+Bản nháp 1, ngày 2026-12-25. Trạng thái: **đã duyệt 2026-12-25**, bước 1, 2, 3 đã code (bước 3 ở nhánh `buoc-3`), chờ đánh thử. Cùng ngày đổi bối cảnh từ dân gian Việt sang **trung cổ u tối** theo ý chủ dự án; tên trong bản này là tên tạm.
 
 Game Roblox gốc của mình, thể loại co-op chạy bo đánh boss theo ván. Tên, nhân vật, bộ chiêu, boss, map, hình, nhạc và số liệu đều tự thiết kế. File [co-che-nightreign.md](D:/claucode%20pro/co-che-nightreign.md) chỉ dùng để tham khảo thể loại.
 
@@ -154,7 +154,7 @@ Sát thương đã giảm so với nháp đầu: mô phỏng cho thấy né đú
 
 Còn 50% máu: chuông nứt vang lên, thêm đòn nối (quét rồi bổ), nhanh hơn 15%. Thời gian báo trước không bao giờ dưới 0,55 giây.
 
-Máu boss theo số người: 1 người ×1, 2 người ×1,8, 3 người ×2,5.
+Máu boss theo số người: 1 người ×1, 2 người ×2,2, 3 người ×4,2 (mô phỏng: né đúng 70% thì thắng khoảng 74% và 81%. Nháp đầu ×1,8 / ×2,5 thì đội nào cũng thắng gần 100%).
 
 ## 10. Ngoài trận
 
@@ -199,7 +199,9 @@ Máu boss theo số người: 1 người ×1, 2 người ×1,8, 3 người ×2,5
 
 Bước 1 chưa làm kỹ năng và chiêu cuối. Nếu đánh chưa vui thì dừng lại sửa, không làm tiếp bước 2.
 
-Bước 2 (2026-12-25) đang để ngày 290 giây thay vì 10 phút cho dễ thử, và mới có 1 ngày + 1 đêm. Chưa có: gục và cứu nhau, chống hack dịch chuyển.
+Bước 2 (2026-12-25) đang để ngày 290 giây thay vì 10 phút cho dễ thử, và mới có 1 ngày + 1 đêm. Chưa có: chống hack dịch chuyển.
+
+Bước 3 (2026-12-25): luật gục và cứu đúng mục 5, chi tiết ở `docs/hop-dong-buoc-3.md`. Rời game rồi vào lại cùng trận thì giữ cấp, đồ, máu. Mới test 2 người thật, chưa test đủ 3.
 
 ## 14. Rủi ro
 

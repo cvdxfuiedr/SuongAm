@@ -22,7 +22,7 @@ $out = "$proj\tmp\autotest$Phan.txt"; Remove-Item $out -ErrorAction SilentlyCont
 $start = Get-Date
 $id = [HbttDesk.Hidden]::Start($studio, "`"$proj\AutoTest$Phan.rbxlx`"", "suongam-autotest$Phan")
 $p = Get-Process -Id $id
-$con = @{}; $itRam = 99 # tien trinh con (server + may khach) cua dung Studio nay
+$con = @{}; $itRam = 99; $can = 0; $nhip = 0 # tien trinh con (server + may khach) cua dung Studio nay
 function Get-Con {
     $all = @(Get-CimInstance Win32_Process -Filter "Name='RobloxStudioBeta.exe'")
     foreach ($k in 1..3) { foreach ($x in $all) { if ($x.ParentProcessId -eq $id -or $con[[int]$x.ParentProcessId]) { $con[[int]$x.ProcessId] = 1 } } }
@@ -35,7 +35,10 @@ try {
             Get-Con
             $ram = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB
             if ($ram -lt $itRam) { $itRam = $ram }
-            if ($ram -lt 0.9) { Write-Host 'HET RAM, dung test'; break }
+            # Studio goc chi ngoi cho: ep nha RAM. Van can duoi 0,7 GB lien 4 nhip thi thoi, khong lam do may
+            if ($con.Count -and ($nhip++ % 4) -eq 0) { [HbttDesk.Hidden]::Trim($id) }
+            if ($ram -lt 0.7) { $can++ } else { $can = 0 }
+            if ($can -ge 4 -or $ram -lt 0.35) { Write-Host ('HET RAM, dung test: {0:N2}' -f $ram); break }
         }
         if (-not $log) { $log = Get-ChildItem 'D:\Roblox\logs' -Filter '*Studio*.log' | Where-Object CreationTime -gt $start.AddSeconds(-2) | Where-Object { (Get-Content $_.FullName -Raw -Encoding UTF8) -match "AutoTest$Phan\.rbxlx" } | Select-Object -First 1; if (-not $log -and ((Get-Date) - $start).TotalSeconds -gt 45) { break }; continue }
         $txt = Get-Content $log.FullName -Raw -Encoding UTF8
@@ -46,7 +49,7 @@ try {
     $lines = @()
     # nhieu nguoi: moi tien trinh 1 log, gom het
     $logs = if ($Nguoi -gt 0) { @(Get-ChildItem 'D:\Roblox\logs' -Filter '*Studio*.log' | Where-Object CreationTime -gt $start.AddSeconds(-2) | ForEach-Object FullName) } elseif ($log) { @($log.FullName) } else { @() }
-    if ($logs.Count) { $lines = Select-String -Path $logs -Pattern '\[AUTOTEST\]|\[DO HOA\]|Stack Begin|Error: (ServerScriptService|ReplicatedStorage|Players)|is not a valid member|attempt to' -Encoding UTF8 | Where-Object { $_.Line -notmatch 'AssetProvider|fonts/families|Redundant Flag' } | ForEach-Object { $_.Line -replace '^.*?\[FLog::\w+\]\s*', '' } }
+    if ($logs.Count) { $lines = Select-String -Path $logs -Pattern '\[AUTOTEST\]|\[DO HOA\]|Stack Begin|Error: (ServerScriptService|ReplicatedStorage|Players)|is not a valid member|attempt to' -Encoding UTF8 | Where-Object { $_.Line -notmatch $(if ($Nguoi -gt 0) { 'AssetProvider|fonts/families|Redundant Flag|Stack Begin' } else { 'AssetProvider|fonts/families|Redundant Flag' }) } | ForEach-Object { $_.Line -replace '^.*?\[FLog::\w+\]\s*', '' } }
     if (-not ($lines -match 'KẾT QUẢ:')) { $done = $false; $lines += 'FAIL: khong co dong ket qua, test chua chay' }
     $lines += ("DONE={0} sau {1:N0}s LOG={2}" -f $done, ((Get-Date) - $start).TotalSeconds, $(if ($logs.Count) { $logs -join ' ' } else { 'khong co' }))
     if ($Nguoi -gt 0) { $lines += ("RAM trong thap nhat {0:N1} GB, {1} tien trinh con" -f $itRam, $con.Count) }

@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local SoundService = game:GetService("SoundService")
 local UserInputService = game:GetService("UserInputService")
 local Logic = require(game:GetService("ReplicatedStorage").Shared.FogLogic)
+local Touch = require(game:GetService("ReplicatedStorage").Shared.TouchLayout)
 
 local V = {}
 
@@ -13,7 +14,6 @@ local COLD = { 158, 186, 204 } -- mép sương, vòng hiện tại
 local DEEP = { 34, 52, 66 } -- viền màn hình
 local GROUND = { 30, 33, 40 } -- vùng sáng trên bản đồ nhỏ
 local OUTSIDE = { 74, 92, 108 } -- vùng sương trên bản đồ nhỏ
-local MATE = { 126, 190, 140 }
 
 local WALL_H = 70 -- tường sương cao bao nhiêu
 local MAP_SIZE, MAP_GAP, MAP_BIG = 100, 8, 460
@@ -311,8 +311,7 @@ local function layoutMap()
 		local side = math.clamp(math.min(s.X, s.Y) - MAP_GAP * 2, MAP_SIZE, MAP_BIG)
 		m.AnchorPoint, m.Position, m.Size, m.ZIndex = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(side, side), 30
 	else
-		-- màn điện thoại thấp: thu nhỏ để không đè nút KHÓA
-		local side = math.clamp(math.floor(ctx.Hud.root.AbsoluteSize.Y * 0.24), 64, MAP_SIZE)
+		local side = Touch.mapSide(ctx.Hud.root.AbsoluteSize.Y)
 		m.AnchorPoint, m.Position, m.Size, m.ZIndex = Vector2.new(1, 0), UDim2.new(1, -MAP_GAP, 0, MAP_GAP), UDim2.fromOffset(side, side), 5
 	end
 	ui.legend.Visible = zoomed
@@ -425,7 +424,7 @@ local function findMarks()
 	end
 end
 
-local function stepMates()
+local function stepMates(now: number)
 	for p, f in ui.mates do
 		if not p.Parent then
 			f:Destroy()
@@ -438,11 +437,21 @@ local function stepMates()
 			local f = ui.mates[p]
 			if root then
 				if not f then
-					f = dot(MATE, 7, 5)
+					f = dot(ctx.Theme.DONG_DOI, 7, 5)
 					ui.mates[p] = f
 				end
 				put(f, root.Position.X, root.Position.Z)
-				f.BackgroundColor3 = rgb((p:GetAttribute("Mau") or 1) <= 0 and ctx.Theme.MAU or MATE)
+				-- đang gục chờ cứu: chấm to, nháy, nằm trên các chấm khác. Chết hẳn: chấm đỏ tối
+				local down = p:GetAttribute("ChoCuu") == true
+				local blink = down and now % 0.7 < 0.35
+				local color = rgb(down and (blink and ctx.Theme.CHU or ctx.Theme.GUC) or p:GetAttribute("Guc") == true and ctx.Theme.MAU or ctx.Theme.DONG_DOI)
+				local size = UDim2.fromOffset(down and (zoomed and 16 or 11) or 7, down and (zoomed and 16 or 11) or 7)
+				if f.BackgroundColor3 ~= color then
+					f.BackgroundColor3 = color
+				end
+				if f.Size ~= size then
+					f.Size, f.ZIndex = size, down and 7 or 5
+				end
 			end
 			if f then
 				f.Visible = root ~= nil
@@ -540,7 +549,7 @@ local function stepSlow(st, pos: Vector3?, cam: Camera, now: number)
 	stepClock(st)
 	fadeWall(cam.CFrame.Position)
 	moveWisp(st, pos)
-	stepMates()
+	stepMates(now)
 	if #ui.marks == 0 and now >= marksAt then
 		marksAt = now + 2 -- map tới trễ thì thử lại, thiếu mốc thì thôi
 		findMarks()
@@ -612,7 +621,8 @@ function V.step(now: number, dt: number)
 	end
 
 	local alive = (ctx.me:GetAttribute("Mau") or 1) > 0
-	local hurting = pos ~= nil and alive and now >= startAt and Logic.outside(st, pos.X, pos.Z) > 0
+	-- đang gục mà nằm trong sương thì giờ chờ cứu chạy nhanh: vẫn hiện sương quanh màn cho biết
+	local hurting = pos ~= nil and (alive or ctx.me:GetAttribute("ChoCuu") == true) and now >= startAt and Logic.outside(st, pos.X, pos.Z) > 0
 	soaked = hurting and soaked + dt or 0
 	local want = hurting and 0.55 + 0.45 * math.min(1, soaked / 25) or 0
 	if haze ~= want then
@@ -629,7 +639,7 @@ function V.step(now: number, dt: number)
 			f.BackgroundTransparency = see
 		end
 	end
-	ui.warn.Visible = hurting
+	ui.warn.Visible = hurting and alive
 	stepArrow(st, alive and pos or nil, cam, now, hurting)
 
 	if now >= slowAt then

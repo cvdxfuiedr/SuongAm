@@ -39,6 +39,70 @@ function T.start(c)
 			print(("[AUTOTEST] %s tốc độ %.0f hướng (%.0f, %.0f, %.0f) y %.1f | %s | sàn %s | act %s đỡ %s choáng %s | WalkSpeed %.0f | up %.2f"):format(bad, fast, v.X, v.Y, v.Z, r.Position.Y, hum:GetState().Name, hum.FloorMaterial.Name, f.act and f.act.kind or "-", tostring(f.guard), tostring(c.Net.now() < f.stunUntil), hum.WalkSpeed, r.CFrame.UpVector.Y))
 		end
 	end)
+	-- phần tử giao diện tên này có đang hiện không
+	function cmd.seen(name)
+		local d = c.Hud.gui:FindFirstChild(name, true)
+		while d and d:IsA("GuiObject") do
+			if not d.Visible then
+				return false
+			end
+			d = d.Parent
+		end
+		return d ~= nil
+	end
+	-- tự chơi: đuổi quái / boss mà đánh, thỉnh thoảng né, đỡ, uống bình; thấy đồng đội gục thì chạy tới đánh dậy
+	function cmd.play(secs)
+		local me = game:GetService("Players").LocalPlayer
+		local t0, saw = os.clock(), { hits = 0, rescues = 0, crawls = 0 }
+		while os.clock() - t0 < secs do
+			local r = me.Character and me.Character:FindFirstChild("HumanoidRootPart")
+			local f = c.f()
+			if not r then
+				task.wait(0.2)
+				continue
+			end
+			local goal, near, aid = nil, 6, false
+			for _, p in game:GetService("Players"):GetPlayers() do
+				local o = p ~= me and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+				if o and (p:GetAttribute("ChoCuu") or f.dead) then
+					goal, near, aid = o.Position, 5, not f.dead
+				end
+			end
+			if not goal and c.Boss.state ~= "none" and c.Boss.state ~= "dead" then
+				goal, near = c.Boss.pos, 7
+			elseif not goal then
+				local m = c.MobView.nearest(r.Position, 400)
+				goal = m and m.pos
+			end
+			if goal and (Vector3.new(goal.X, 0, goal.Z) - Vector3.new(r.Position.X, 0, r.Position.Z)).Magnitude > near then
+				cmd.runTo(goal, 0.6, near)
+			end
+			if f.dead then
+				saw.crawls += 1
+				task.wait(0.1)
+			else
+				local roll = math.random()
+				local name = aid and "Danh" or f.hp < f.hpMax * 0.4 and f.flasks > 0 and roll < 0.5 and "Binh" or roll < 0.12 and "Ne" or roll < 0.22 and "Do" or roll < 0.35 and "Nang" or roll < 0.38 and "Doi" or roll < 0.42 and "Khoa" or "Danh"
+				cmd.tap(name, name == "Do" and 0.4 or nil)
+				saw.hits += 1
+				saw.rescues += aid and 1 or 0
+				task.wait(0.15)
+			end
+		end
+		saw.fps = fps
+		saw.slides = slides
+		return saw
+	end
+	function cmd.lockBoss(on)
+		c.lock(on)
+		return true
+	end
+	function cmd.leave()
+		task.delay(0.3, function()
+			game:GetService("StudioTestService"):LeaveTest()
+		end)
+		return true
+	end
 	function cmd.slideCount()
 		return slides
 	end
@@ -161,6 +225,24 @@ function T.start(c)
 		end
 		end
 		scan("")
+		c.MateView.demo(true)
+		task.wait(0.3)
+		scan("đồng đội: ")
+		-- bảng gục, khung đồng đội không được đè nút cảm ứng
+		for _, name in { "DongDoi1", "DongDoi2", "MinhGuc", "MuiTenGuc1", "MuiTenGuc2" } do
+			local d = H.root:FindFirstChild(name, true)
+			if not d then
+				table.insert(bad, "thiếu " .. name)
+			elseif shown(d) then
+				for bn, b in H.buttons do
+					local pa, sa, pb, sb = d.AbsolutePosition, d.AbsoluteSize, b.AbsolutePosition, b.AbsoluteSize
+					if b.Visible and pa.X < pb.X + sb.X - 1 and pb.X < pa.X + sa.X - 1 and pa.Y < pb.Y + sb.Y - 1 and pb.Y < pa.Y + sa.Y - 1 then
+						table.insert(bad, name .. " đè " .. bn)
+					end
+				end
+			end
+		end
+		c.MateView.demo(false)
 		-- nút bấm không được đè lên nhau (2 nút tròn thì đo theo tâm)
 		local list = {}
 		for _, d in H.root:GetDescendants() do
@@ -408,7 +490,7 @@ function T.start(c)
 			end
 		end
 		local inset = game:GetService("GuiService"):GetGuiInset()
-		local function walk(o, alpha)
+		local function walk(o, off: Vector2)
 			local list = {}
 			for _, x in o:GetChildren() do
 				if x:IsA("GuiObject") and x.Visible then
@@ -419,7 +501,7 @@ function T.start(c)
 				return a.ZIndex < b.ZIndex
 			end)
 			for _, x in list do
-				local p, s = x.AbsolutePosition + inset, x.AbsoluteSize
+				local p, s = x.AbsolutePosition + off, x.AbsoluteSize
 				local g = { x = r(p.X, 10), y = r(p.Y, 10), w = r(s.X, 10), h = r(s.Y, 10), bg = col(x.BackgroundColor3), bt = r(x.BackgroundTransparency), rot = r(x.AbsoluteRotation) }
 				local round, line = x:FindFirstChildOfClass("UICorner"), x:FindFirstChildOfClass("UIStroke")
 				if round then
@@ -437,7 +519,7 @@ function T.start(c)
 					g.clip = 1
 				end
 				table.insert(out.gui, g)
-				walk(x)
+				walk(x, off)
 				if x.ClipsDescendants then
 					table.insert(out.gui, { stop = 1 })
 				end
@@ -452,8 +534,21 @@ function T.start(c)
 		table.sort(screens, function(a, b)
 			return a.DisplayOrder < b.DisplayOrder
 		end)
+		-- bảng treo trên đầu (BillboardGui): vẽ trước, giao diện đè lên
+		for _, s in game:GetDescendants() do
+			local ok, is = pcall(s.IsA, s, "BillboardGui")
+			local on = ok and is and s.Enabled and (s.Adornee or s.Parent)
+			if on and (on:IsA("BasePart") or on:IsA("Attachment")) then
+				local at = (on:IsA("Attachment") and on.WorldPosition or on.Position) + s.StudsOffsetWorldSpace + cam.CFrame:VectorToWorldSpace(s.StudsOffset)
+				local v, seen = cam:WorldToViewportPoint(at)
+				if seen then
+					local size = Vector2.new(s.Size.X.Offset + s.Size.X.Scale * cam.ViewportSize.Y / (2 * v.Z * math.tan(math.rad(cam.FieldOfView / 2))), s.Size.Y.Offset + s.Size.Y.Scale * cam.ViewportSize.Y / (2 * v.Z * math.tan(math.rad(cam.FieldOfView / 2))))
+					walk(s, Vector2.new(v.X, v.Y) - size / 2)
+				end
+			end
+		end
 		for _, s in screens do
-			walk(s)
+			walk(s, inset)
 		end
 		local root = c.Hud.root
 		out.root = { root.AbsolutePosition.X + inset.X, root.AbsolutePosition.Y + inset.Y, root.AbsoluteSize.X, root.AbsoluteSize.Y }

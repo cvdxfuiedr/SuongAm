@@ -30,13 +30,13 @@ function A.run(Fight, Run)
 	end
 	local rf = Instance.new("RemoteFunction")
 	rf.Name, rf.Parent = "ThuNghiem", ReplicatedStorage
-	local ready = false
-	ReplicatedStorage.Mang.HanhDong.OnServerEvent:Connect(function(_, m)
-		if m == "testReady" then ready = true end
+	local ready, readyBy = false, {}
+	ReplicatedStorage.Mang.HanhDong.OnServerEvent:Connect(function(who, m)
+		if m == "testReady" then ready, readyBy[who] = true, true end
 	end)
-	local shot = function(name)
+	local shot = function(name, who: Player?)
 		task.wait(0.4)
-		local json = ReplicatedStorage.ThuNghiem:InvokeClient(game:GetService("Players"):GetPlayers()[1], "scene")
+		local json = ReplicatedStorage.ThuNghiem:InvokeClient(who or game:GetService("Players"):GetPlayers()[1], "scene")
 		local n = math.ceil(#json / 900)
 		for i = 1, n do
 			print(("[CANH] %s %d/%d %s"):format(name, i, n, json:sub((i - 1) * 900 + 1, i * 900)))
@@ -71,7 +71,13 @@ function A.run(Fight, Run)
 			return nil
 		end
 
-		if only == "chayA1" then
+		if only:sub(1, 5) == "chayN" then
+			require(script.Parent.AutoTestNhom).run(only, { check = check, until_ = until_, Fight = Fight, Run = Run, Mobs = Mobs, Loot = Loot, rf = rf, shot = shot, readyCount = function()
+				local n = 0
+				for _ in readyBy do n += 1 end
+				return n
+			end })
+		elseif only == "chayA1" then
 			for file, names in { BanDo = ArtNames.MOC, Quai = ArtNames.QUAI, DoVat = ArtNames.DO_VAT, VuKhiMoi = ArtNames.VU_KHI_MOI } do
 				local miss = ArtNames.missing(file == "BanDo" and workspace.BanDo or ReplicatedStorage.DoHoa:FindFirstChild(file), names)
 				check("đồ họa đủ tên: " .. file, #miss == 0, table.concat(miss, ","))
@@ -234,6 +240,9 @@ function A.run(Fight, Run)
 			task.wait(0.5)
 			Fight.refill(p).hp = 1
 			Fight.force(p, "BoChuy", 8)
+			check("một mình ban đêm: gục lần đầu thì tự dậy", until_(function() return me().f.dead end, 5) and until_(function() return not me().f.dead end, 6) and Run.stage == "night", Run.stage)
+			task.wait(1.8)
+			Fight.knock(p)
 			check("cả đội gục thì tổng kết thua", until_(function() return Run.stage == "result" end, 5), Run.stage)
 		else
 			A.look(only, shot, ask, put, p, Fight, Run, Fog, Mobs, Loot, me, moc)
