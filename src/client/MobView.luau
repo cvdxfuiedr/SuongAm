@@ -415,12 +415,13 @@ function V.flinch(id: number, now: number)
 end
 
 -- lúc đòn quái gần nhất sẽ chạm mình, nil nếu không có đòn nào nhắm tới (autotest dùng)
-function V.nextHit(now: number): number?
+-- đòn sắp trúng mình sớm nhất: lúc trúng, con đang đánh
+function V.nextHit(now: number): (number?, any)
 	local root = ctx and ctx.root()
 	if not root then
 		return nil
 	end
-	local best
+	local best, who
 	for _, r in mobs do
 		local a = r.atk
 		if a and not r.dead and a.userId == ctx.me.UserId then
@@ -428,11 +429,11 @@ function V.nextHit(now: number): number?
 			local d = ((root.Position - r.pos) * Vector3.new(1, 0, 1)).Magnitude
 			local due = a.hitAt + (cfg.speed and math.max(0, d - cfg.front) / cfg.speed or 0)
 			if due > now and d <= cfg.range + 3 and (not best or due < best) then
-				best = due
+				best, who = due, r
 			end
 		end
 	end
-	return best
+	return best, who
 end
 
 -- ===== mỗi khung hình =====

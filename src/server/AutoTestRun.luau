@@ -8,6 +8,7 @@ local C = require(Shared.CombatConfig)
 local R = require(Shared.RunConfig)
 local B = require(Shared.BossConfig)
 local FogLogic = require(Shared.FogLogic)
+local MobConfig = require(Shared.MobConfig)
 local ArtNames = require(Shared.ArtNames)
 local A = {}
 
@@ -146,12 +147,20 @@ function A.run(Fight, Run)
 					put(m.x, m.z + 9, Vector3.new(m.x, 0, m.z))
 					check(kind .. ": thấy người thì vào đánh", until_(function() return Mobs.engaged(p) end, 5))
 					check(kind .. ": client dựng hình", until_(function() return ask("mobSeen", m.id) end, 4))
+					-- phải là đòn của chính loại này (trong trại còn con khác đánh chen vào)
+					local seen = {}
 					Fight.lastResult = nil
 					local hit = until_(function()
 						if me().f.hp < 120 then Fight.refill(p) end
-						return Fight.lastResult ~= nil
-					end, 12)
-					check(kind .. ": đứng yên thì ăn đòn", hit and Fight.lastResult.result == "hit", hit and Fight.lastResult.attack)
+						local x = Fight.lastResult
+						if x then
+							table.insert(seen, x.attack .. " " .. x.result)
+							Fight.lastResult = nil
+							return x.result == "hit" and MobConfig.KINDS[kind].attacks[x.attack] ~= nil
+						end
+						return false
+					end, 15)
+					check(kind .. ": đứng yên thì ăn đòn", hit, table.concat(seen, ", "))
 					local id, t0 = m.id, os.clock()
 					local dead = until_(function()
 						local x = Mobs.list()[id]

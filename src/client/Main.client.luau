@@ -481,6 +481,11 @@ local function step(dt: number)
 			end
 		end
 		local foe = focus()
+		if not foe and f.guard and not bossUp() then
+			-- không khóa ai mà giơ đỡ: tự quay về con sắp đánh mình, không thì con gần nhất
+			local _, who = MobView.nextHit(now)
+			foe = who or prey(root, hum)
+		end
 		local away = foe and flat(root, foe.pos) or Vector3.zero
 		local rolling = a and a.kind == "dodge" and now < a.freeAt
 		local swinging = a and a.move.damage and now < a.freeAt -- đang vung thì giữ hướng, không xoay theo cần
