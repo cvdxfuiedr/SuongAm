@@ -119,9 +119,9 @@ function T.start(c)
 		while c.Net.now() - t0 < 4 do
 			local a = c.Boss.attack()
 			if a and a ~= old then
-				local cfg = B.ATTACKS[a.name]
+				local cfg = (c.Boss.cfg or B).ATTACKS[a.name]
 				-- đòn lao: thân boss (mép trước) chạm người trước khi tâm tới nơi
-				local reach = cfg.shape == "lane" and dist - 4 or dist
+				local reach = cfg.shape == "lane" and dist - 4 or cfg.shape == "rays" and dist - 2 or dist
 				local due = a.hitAt + (cfg.speed and reach / cfg.speed or 0) - lead
 				while c.Net.now() < due do
 					RunService.Heartbeat:Wait()
@@ -268,7 +268,13 @@ function T.start(c)
 			task.wait(0.1)
 			scan("tổng kết: ")
 			c.RunView.demo(false)
-			for _, name in { "tui", "tru", "thuong", "thay" } do
+			for _, name in { "lobby", "camp", "dawn" } do
+				c.SanhView.demo(name)
+				task.wait(0.15)
+				scan(name .. ": ")
+			end
+			c.SanhView.demo(nil)
+			for _, name in { "tui", "tru", "thuong", "thay", "buon", "lo", "bia" } do
 				c.BagUi.demo(name)
 				task.wait(0.15)
 				scan(name .. ": ")
@@ -433,6 +439,47 @@ function T.start(c)
 		c.Hud.root.Size = UDim2.fromOffset(w, h)
 		task.wait(0.1)
 		c.Hud.layout(w, h)
+	end
+	-- sảnh, trại: đang hiện gì
+	function cmd.sanh()
+		local v = c.SanhView.debug()
+		local function up(name)
+			local g = c.Hud.root:FindFirstChild(name, true)
+			while g and g ~= c.Hud.root do
+				if not g.Visible then return false end
+				g = g.Parent
+			end
+			return g ~= nil
+		end
+		return { strip = v.strip.Visible, hint = v.hint.Text, coins = v.coins.Visible, shown = v.coins.Text, kinh = #v.kho.kinh, boss = c.Boss.state, bag = up("DoCap"), map = up("BanDoNho") }
+	end
+	function cmd.fire(ch, ...)
+		c.Net.channel(ch).send(...)
+	end
+	function cmd.promptAt(name)
+		local pr = workspace:FindFirstChild(name) and workspace[name]:FindFirstChildOfClass("ProximityPrompt")
+		if not pr then return false end
+		pr:InputHoldBegin()
+		task.wait(pr.HoldDuration + 0.25)
+		pr:InputHoldEnd()
+		return true
+	end
+	function cmd.figures()
+		return #c.Boss.targets()
+	end
+	function cmd.bossName()
+		return c.Boss.id or "KeGacChuong"
+	end
+	function cmd.openPending()
+		if not c.BagUi.isOpen() then c.BagUi.open("thuong") end
+	end
+	function cmd.resultFits()
+		local bad, g = {}, c.Hud.root:FindFirstChild("TongKet")
+		if not g.Visible then return "chưa hiện" end
+		for _, d in g:GetDescendants() do
+			if d:IsA("TextLabel") and d.Text ~= "" and not d.TextFits and d.TextTruncate == Enum.TextTruncate.None then table.insert(bad, d.Text) end
+		end
+		return table.concat(bad, "; ")
 	end
 	function cmd.result()
 		c.RunView.demo(true)

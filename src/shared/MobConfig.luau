@@ -53,6 +53,8 @@ M.ELITE = {
 M.BAC = { hp = { 1, 1.3, 1.65 }, dmg = { 1, 1.12, 1.25 } } -- theo bậc trại
 M.TEAM = { hp = { 1, 1.3, 1.6 }, dmg = { 1, 1.05, 1.1 } } -- theo số người trong đội
 
+M.DAY = { hp = { 1, 1.15 }, dmg = { 1, 1.1 } } -- ngày 2 trâu, đau thêm (ngoài việc lên 1 bậc)
+
 M.STAGGER = 2.5
 M.STAGGER_MULT = 1.5 -- choáng thì ăn thêm 50%
 M.POISE_REGEN = 4

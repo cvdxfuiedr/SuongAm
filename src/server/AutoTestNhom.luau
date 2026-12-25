@@ -155,7 +155,7 @@ function N.run(only, t)
 		check("sang đêm", until_(function() return Run.stage == "night" end, 5), Run.stage)
 		task.wait(1)
 		local _, boss = Fight.debug()
-		check("boss theo 2 người", boss and math.abs(boss.maxHp - B.HP * B.HP_MULT[2] * R.BOSS_HP) < 2, boss and boss.maxHp)
+		check("boss theo 2 người", boss and math.abs(boss.maxHp - B.HP * B.HP_MULT[2] * require(Shared.NightConfig)[1].hp) < 2, boss and boss.maxHp)
 		dist = (feet(a) - feet(b)).Magnitude
 		check("2 người đứng cạnh nhau trong sân", dist > 2 and dist < 14, ("%.1f"):format(dist))
 		Fight.hold()
@@ -196,6 +196,72 @@ function N.run(only, t)
 		check("bạn rời game", until_(function() return #Players:GetPlayers() == 1 end, 8), #Players:GetPlayers())
 		check("người còn lại không kẹt ở trạng thái gục", until_(function() return up(a) end, R.RESPAWN + 5) and Run.stage == "day", state(a))
 	end
+end
+
+-- "tranN": 2 người đi từ cổng sảnh qua 3 đêm, sẵn sàng ở trại, cùng nhận thưởng
+function N.tran(t)
+	local check, until_, Fight, Run, Loot, rf = t.check, t.until_, t.Fight, t.Run, t.Loot, t.rf
+	local Night, K, Kho = require(Shared.NightConfig), require(Shared.KinhLogic), require(script.Parent.Kho)
+	check("đủ 2 người vào", until_(function() return #Players:GetPlayers() >= 2 and t.readyCount() >= 2 end, 30), #Players:GetPlayers())
+	local a, b = Players:GetPlayers()[1], Players:GetPlayers()[2]
+	local fighters = Fight.debug()
+	local function ask(p, ...) return rf:InvokeClient(p, ...) end
+	local function boss() local _, x = Fight.debug() return x end
+	local function stage(name, secs) return until_(function() return Run.stage == name end, secs) end
+	check("cả 2 đứng ở sảnh", stage("lobby", 15) and until_(function() return fighters[a] and fighters[a].root and fighters[b] and fighters[b].root and Kho.get(a) and Kho.get(b) end, 10), Run.stage)
+	task.wait(1)
+	local gate = workspace.Sanh.Moc.CongTran.Position + Vector3.new(0, 3.2, 0)
+	a.Character:PivotTo(CFrame.new(gate + Vector3.new(3, 0, 0)))
+	until_(function() return (workspace:GetAttribute("CongLuc") or 0) > 0 end, 3)
+	local wait1 = workspace:GetAttribute("CongLuc") - Fight.clock()
+	check("1 trong 2 người vào cổng: chờ lâu", wait1 > 20 and workspace:GetAttribute("CongTrong") == 1 and workspace:GetAttribute("CongTong") == 2, wait1)
+	b.Character:PivotTo(CFrame.new(gate - Vector3.new(3, 0, 0)))
+	check("đủ 2 người: còn khoảng 5 giây", until_(function() return workspace:GetAttribute("CongTrong") == 2 and workspace:GetAttribute("CongLuc") - Fight.clock() < R.GATE.hold + 0.5 end, 3))
+	check("vào ngày 1", stage("day", R.GATE.hold + 2), Run.stage)
+	task.wait(1)
+	for n = 1, 3 do
+		if n == 3 then
+			check("tới trại nghỉ", Run.stage == "camp", Run.stage)
+			ask(a, "fire", "Sanh", "di")
+			task.wait(1)
+			check("1 người sẵn sàng thì chưa đi", Run.stage == "camp" and a:GetAttribute("SanSang") == true and b:GetAttribute("SanSang") ~= true)
+			ask(b, "fire", "Sanh", "di")
+		else
+			Run.toNight()
+		end
+		check("đêm " .. n, stage("night", 5), Run.stage)
+		task.wait(1)
+		local x = boss()
+		check(("đêm %d: đúng boss, máu theo 2 người"):format(n), x.cfg.id == Night[n].boss and math.abs(x.maxHp - x.cfg.HP * x.cfg.HP_MULT[2] * Night[n].hp) < 2, x.maxHp)
+		check(("đêm %d: cả 2 máy dựng đúng boss"):format(n), ask(a, "bossName") == Night[n].boss and ask(b, "bossName") == Night[n].boss)
+		if n == 3 then
+			Fight.setBoss({ phase = 2 })
+			Fight.force(a, "TachHinh", 14)
+			check("tách hình: cả 2 máy thấy 3 hình", until_(function() return boss().clones ~= nil end, 4) and until_(function() return ask(a, "figures") == 3 and ask(b, "figures") == 3 end, 2))
+			task.wait(1)
+		end
+		Fight.hold()
+		Fight.refill(a)
+		local at = fighters[a].root.Position - workspace.SanDau.TamSan.Position
+		Fight.setBoss({ hp = 5, x = at.X, z = at.Z - x.cfg.RADIUS - 3 })
+		task.wait(1)
+		for _ = 1, 4 do
+			ask(a, "tap", "Danh")
+			if until_(function() return Run.stage ~= "night" end, 1.5) then break end
+		end
+		if n < 3 then
+			check(("đêm %d: bình minh, cả 2 có thưởng"):format(n), stage("dawn", 3) and until_(function() return #Loot.debug()[a].pending > 0 and #Loot.debug()[b].pending > 0 end, 2), Run.stage)
+			check("sang chặng kế", until_(function() return Run.stage ~= "dawn" end, R.DAWN_SECS + 2) and Run.day == n + 1, Run.stage)
+			task.wait(1)
+		end
+	end
+	check("tổng kết", stage("result", 4), Run.stage)
+	for i, p in { a, b } do
+		local d = Kho.get(p)
+		check("người " .. i .. " nhận đủ xu và mảnh", d.xu == K.XU[3] and #d.kinh == K.GIVE[3], ("%d xu, %d mảnh"):format(d.xu, #d.kinh))
+		check("người " .. i .. " thấy bảng tổng kết", until_(function() return ask(p, "seen", "TongKet") end, 5) and ask(p, "resultFits") == "", ask(p, "resultFits"))
+	end
+	check("cùng về sảnh", stage("lobby", R.RESULT_SECS + 3) and until_(function() return fighters[a].root.Position.Z < -700 and fighters[b].root.Position.Z < -700 end, 4), Run.stage)
 end
 
 return N

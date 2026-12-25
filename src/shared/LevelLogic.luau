@@ -8,7 +8,7 @@ L.TIER_AT = { 1, 3, 6, 10 } -- cấp cần để cầm Sắt Gỉ / Thép / Bạ
 
 -- giá từ cấp n lên n + 1. nil nếu đã tối đa
 function L.cost(n: number): number?
-	return n < L.MAX and 100 + 60 * n or nil
+	return n < L.MAX and 100 + 60 * n + 90 * math.max(0, n - 6) or nil -- từ cấp 7 đắt dần: ngày 2 rơi nhiều hơn
 end
 
 function L.hpMult(n: number): number

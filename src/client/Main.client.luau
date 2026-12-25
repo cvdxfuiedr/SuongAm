@@ -37,6 +37,7 @@ local heavyFor = nil
 local canJump, jumpHum = true, nil
 local aid = nil -- đang vung để cứu ai: { root, pos, radius, act }. Còn vung thì còn quay về họ
 local wonAt = -1e9 -- chữ thắng trận đang hiện thì đừng đè chữ khác lên
+local figId = nil -- boss đang tách hình: đang nhắm hình nào (số thứ tự của BossView, không nói hình đó thật hay giả)
 local BOSS_NEAR, MOB_LOCK, MOB_LOSE = 15, 48, 62
 local AID = 9.5 -- đồng đội gục trong tầm này thì bấm Đánh là quay sang cứu
 
@@ -103,6 +104,44 @@ local function flat(root, pos: Vector3): Vector3
 end
 -- mục tiêu đang khóa: { pos, radius, boss = true? }
 local BOSS = { pos = Vector3.zero, radius = B.RADIUS, boss = true }
+-- boss, hoặc lúc tách hình là hình đang nhắm. Chưa nhắm hình nào, hình đó tan, hoặc đang bỏ khóa: lấy hình gần nhất
+local function bossFoe()
+	BOSS.pos, BOSS.radius = Boss.pos, Boss.cfg.RADIUS
+	local list, root = Boss.targets(), parts()
+	if #list < 2 or not root then
+		figId = nil
+		return BOSS
+	end
+	local best, gap = nil, math.huge
+	for _, k in list do
+		local d = flat(root, k.pos).Magnitude
+		if locked and k.id == figId then
+			best = k
+			break
+		elseif d < gap then
+			best, gap = k, d
+		end
+	end
+	figId, BOSS.pos = best.id, best.pos
+	return BOSS
+end
+-- nút KHÓA lúc tách hình: đang bỏ khóa thì khóa hình gần nhất, đang khóa thì chuyển sang hình kế theo chiều xoay quanh mình
+local function nextFigure(root)
+	local at = bossFoe().pos
+	if not locked then
+		locked = true
+		return
+	end
+	local from = math.atan2(at.X - root.Position.X, at.Z - root.Position.Z)
+	local best, turn = figId, math.huge
+	for _, k in Boss.targets() do
+		local a = (math.atan2(k.pos.X - root.Position.X, k.pos.Z - root.Position.Z) - from) % (2 * math.pi)
+		if k.id ~= figId and a < turn then
+			best, turn = k.id, a
+		end
+	end
+	figId = best
+end
 -- đang gục, chờ cứu: bò được, máy quay tự do. f.dead mà không phải thế này là chết hẳn
 local function crawling(): boolean
 	return f.dead and me:GetAttribute("ChoCuu") == true
@@ -112,8 +151,7 @@ local function focus()
 		return nil
 	end
 	if bossUp() then
-		BOSS.pos = Boss.pos
-		return locked and BOSS or nil
+		return locked and bossFoe() or nil
 	end
 	local m = mobId and MobView.get(mobId)
 	return m and not m.dead and m or nil
@@ -122,7 +160,7 @@ end
 local function prey(root, hum)
 	local t = focus()
 	if t or bossUp() then
-		return t or BOSS
+		return t or bossFoe()
 	end
 	local dir = hum.MoveDirection.Magnitude > 0.1 and hum.MoveDirection or root.CFrame.LookVector
 	local near = MobView.nearest(root.Position, 13, dir) or MobView.nearest(root.Position, 8)
@@ -142,8 +180,9 @@ local function try(kind: string): boolean
 	local foe = prey(root, hum)
 	local away = foe and flat(root, foe.pos) or Vector3.zero
 	local ally = nil
+	local thick = bossUp() and Boss.cfg.RADIUS - B.RADIUS or 0 -- tầm vũ khí đo với thân dày B.RADIUS
 	if kind == "light" or kind == "heavy" then
-		if bossUp() and Boss.state == "stagger" and not Boss.finished and away.Magnitude <= C.RANGE.finish then
+		if bossUp() and Boss.state == "stagger" and not Boss.finished and away.Magnitude <= C.RANGE.finish + thick then
 			kind = "finish"
 		else
 			-- đồng đội gục nằm gần hơn địch thì đánh về phía họ, dù đang khóa ai
@@ -177,7 +216,7 @@ local function try(kind: string): boolean
 	elseif act.move.damage and foe and foe.id and not mobId and Hud.touch then
 		mobId = foe.id -- điện thoại: bắt đầu đánh là tự khóa
 	end
-	if act.move.damage and foe and away.Magnitude < BOSS_NEAR and away.Magnitude > 0.05 then
+	if act.move.damage and foe and away.Magnitude < BOSS_NEAR + thick and away.Magnitude > 0.05 then
 		-- tự hướng về boss, nhích tới một chút nếu còn xa
 		root.CFrame = CFrame.lookAt(root.Position, root.Position + away)
 		local stop = foe.radius + 2.5
@@ -257,7 +296,12 @@ local function onDown(name: string, fake: boolean?)
 		press("heal")
 	elseif name == "Khoa" then
 		if bossUp() then
-			locked = not locked
+			local root = parts()
+			if root and #Boss.targets() > 1 then
+				nextFigure(root)
+			else
+				locked = not locked
+			end
 		elseif mobId then
 			mobId = nil
 		else
@@ -347,11 +391,18 @@ Net.onEvent(function(name, d)
 		if d.type == "stagger" then
 			Hud.banner(Lang.get("B_stagger"), 1.6, Theme.KET_LIEU)
 		elseif d.type == "roar" then
-			Hud.banner(Lang.get("B_roar"), 1.6, Theme.KET_LIEU)
+			Hud.banner(Lang.get("B_ROAR_" .. Boss.id .. (d.phase > 2 and d.phase or "")), 1.6, Theme.KET_LIEU)
+		elseif d.type == "split" then
+			Hud.banner(Lang.get("B_TACH"), 2, Theme.CHU)
+		elseif d.type == "reveal" then
+			Hud.banner(Lang.get("B_LO_HINH"), 1.6, Theme.KET_LIEU)
+		elseif d.type == "shatter" then
+			Fx.number(Boss.origin() + Vector3.new(d.x, 9, d.z), Lang.get("R_VO"), nil, true)
 		end
 	elseif name == "fight" then
 		mobId = nil
-		Boss.reset(d.maxHp)
+		figId = nil
+		Boss.reset(d.maxHp, d.boss)
 	elseif name == "bossMax" then
 		Boss.maxHp = d
 	elseif name == "roam" then
@@ -405,6 +456,9 @@ Net.onEvent(function(name, d)
 			end
 		elseif d.healed and root then
 			Fx.play("HoiMau", root.Position)
+		elseif d.drain == "lua" and root then
+			Fx.number(root.Position + Vector3.new(0, 3, 0), "-" .. d.dealt, Theme.MAU_CHU)
+			Fx.kick(0.2)
 		end
 		-- cờ down / died / wake đi kèm bất kỳ tin nào ở trên
 		if d.wake then
@@ -416,7 +470,7 @@ Net.onEvent(function(name, d)
 		local at = Boss.pos + Vector3.new(0, 6, 0)
 		Fx.number(at, tostring(d.dealt), d.kind == "finish" and Theme.KET_LIEU or nil, d.kind == "finish")
 		local toward = root and (root.Position - Boss.pos) or Vector3.zero
-		toward = toward.Magnitude > 0.1 and toward.Unit * 2.5 or Vector3.zero
+		toward = toward.Magnitude > 0.1 and toward.Unit * (Boss.cfg.RADIUS - 1) or Vector3.zero
 		Fx.play(d.kind == "finish" and "KetLieu" or "TrungDon", at + toward - Vector3.new(0, 2, 0))
 		if d.userId == me.UserId then
 			Boss.freezeUntil = Net.now() + (d.kind == "light" and 0.03 or 0.07)
@@ -451,7 +505,9 @@ Net.onEvent(function(name, d)
 		MateView.rescued(d, f.act and f.act.kind, Net.now() - wonAt < 6)
 	elseif name == "won" then
 		wonAt = Net.now()
-		Hud.banner(Lang.get("B_won"), 6, Theme.KET_LIEU)
+		Hud.banner(Lang.get("B_WON_" .. Boss.id), 6, Theme.KET_LIEU)
+	elseif name == "wiped" then
+		Boss.event({ type = "calm" })
 	end
 end)
 Net.onBeat(Boss.beat)
@@ -589,9 +645,14 @@ local function step(dt: number)
 			root.AssemblyLinearVelocity *= Vector3.new(0.3, 1, 0.3)
 		end
 		-- thân boss đẩy nhẹ ra (lúc né thì lách qua được)
-		local body = bossUp() and flat(root, Boss.pos) or nil
-		if body and not rolling and body.Magnitude < B.RADIUS + 0.6 and body.Magnitude > 0.05 then
-			root.CFrame += -body.Unit * math.min(B.RADIUS + 0.6 - body.Magnitude, 24 * dt)
+		if bossUp() and not rolling then
+			local wide = Boss.cfg.RADIUS + 0.6
+			for _, k in Boss.targets() do
+				local body = flat(root, k.pos)
+				if body.Magnitude < wide and body.Magnitude > 0.05 then
+					root.CFrame += -body.Unit * math.min(wide - body.Magnitude, 24 * dt)
+				end
+			end
 		end
 	end
 	Boss.step(now, dt)
@@ -604,7 +665,7 @@ local function step(dt: number)
 	RunView.step()
 	MateView.step(now, dt)
 	local foe = focus()
-	Hud.lock(foe and foe.pos + Vector3.new(0, foe.boss and 7 or 3.4, 0) or nil)
+	Hud.lock(foe and foe.pos + Vector3.new(0, foe.boss and Boss.cfg.DOT or 3.4, 0) or nil)
 	Hud.update(f, Boss)
 end
 RunService:BindToRenderStep("SuongAmLuat", Enum.RenderPriority.Character.Value - 1, step)
@@ -619,11 +680,12 @@ RunService:BindToRenderStep("SuongAmMay", Enum.RenderPriority.Camera.Value + 1, 
 			local dir = away.Unit
 			local side = dir:Cross(Vector3.yAxis)
 			local head = root.Position + Vector3.new(0, 2.5, 0)
-			local want = -dir * 13 + side * 2.2 + Vector3.new(0, 4.5, 0)
+			local wide = foe.boss and #Boss.targets() > 1 -- boss tách hình: lùi ra cho thấy chân cả ba
+			local want = -dir * (wide and 24 or 13) + side * 2.2 + Vector3.new(0, wide and 10.5 or 4.5, 0)
 			local hit = workspace:Raycast(head, want, ray)
 			local at = hit and head + want.Unit * math.max(3, hit.Distance - 0.8) or head + want
-			local goal = CFrame.lookAt(at, root.Position:Lerp(foe.pos + Vector3.new(0, foe.boss and 4.5 or 1.5, 0), foe.boss and 0.55 or 0.45))
-			cam.CFrame = cam.CFrame:Lerp(goal, 1 - math.exp(-10 * dt))
+			local goal = CFrame.lookAt(at, root.Position:Lerp(foe.pos + Vector3.new(0, foe.boss and Boss.cfg.LOOK or 1.5, 0), foe.boss and 0.55 or 0.45))
+			cam.CFrame = cam.CFrame:Lerp(goal, 1 - math.exp((foe.boss and Boss.hidden and -5 or -10) * dt)) -- boss biến mất: xoay từ từ sang chỗ sắp hiện
 		end
 	end
 	if Fx.shake > 0.01 then

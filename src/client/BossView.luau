@@ -1,4 +1,5 @@
--- Hình Kẻ Gác Chuông trên máy người chơi: ráp từ art/KeGacChuong.rbxm theo tên bộ phận, diễn dáng theo Poses.
+-- Hình boss trên máy người chơi: ráp từ art/<tên boss>.rbxm theo tên bộ phận, diễn dáng theo Poses, vẽ dấu báo đòn dưới đất.
+-- Boss tách hình thì có thêm vài thân giống hệt; chỉ thân số 1 (hình thật) có bóng tròn dưới chân.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local ArtNames = require(Shared.ArtNames)
@@ -7,220 +8,636 @@ local B = require(Shared.BossConfig)
 local BL = require(Shared.BossLogic)
 local Fx = require(script.Parent.Fx)
 
-local V = { state = "none", hp = 1, maxHp = 1, poise = B.POISE, finished = false, pos = Vector3.zero, yaw = 0, freezeUntil = 0, built = 0 }
-local groups, order = {}, {} -- groups[name] = { pivot = CFrame (gốc model), parts, offs }
-local target = { x = 0, z = 0, yaw = 0 }
-local cur, attack, model = {}, nil, nil
-local warned, lane, rings, ringAt = nil, nil, {}, nil
+local V = { id = B.id, cfg = B, state = "none", hp = 1, maxHp = 1, poise = B.POISE, finished = false, hidden = false, pos = Vector3.zero, yaw = 0, freezeUntil = 0, built = 0 }
+local art = ArtNames.BOSS[B.id]
+local bodies = {} -- thân 1 = hình thật, 2.. = hình giả { id, on, pos, yaw, tx, tz, tyaw, cur, model, groups, order, parts, cfs }
+local attack, warned = nil, false
+local marks = {} -- thứ đang vẽ dưới đất / trên không: { tag, parts, step(now) -> còn vẽ không }
+local shadow = nil -- bóng tròn của hình thật { bóng, viền }, rộng hơn vạt váy để nhìn xa vẫn thấy
 local walk = 0
+local since = 0 -- nhịp boss gửi trước mốc này là cũ (lúc vừa tách hình), bỏ
+local FLAT = CFrame.Angles(0, 0, math.rad(90)) -- đĩa tròn: khối trụ nằm dọc trục X, lật xuống mặt đất
+local AWAY = CFrame.new(0, -300, 0)
 
 function V.origin(): Vector3
 	return workspace:GetAttribute("TamSan") or Vector3.zero
 end
 
-function V.build()
-	if model then
-		model:Destroy()
-	end
-	table.clear(groups)
-	table.clear(order)
-	local src = ReplicatedStorage.DoHoa:FindFirstChild("KeGacChuong")
-	model = src and src:Clone() or Instance.new("Model")
+-- ===== thân =====
+local function newBody(id: number, src: Instance?)
+	local model = src and src:Clone() or Instance.new("Model")
 	model.Name = "Boss"
 	if not src then -- thiếu file: khối xám để vẫn chơi được
 		local m = Instance.new("Model")
-		m.Name = "Than"
+		m.Name = art.BO_PHAN[1]
 		local p = Instance.new("Part")
-		p.Size, p.CFrame, p.Parent, m.Parent = Vector3.new(5, 11, 3), CFrame.new(0, 5.5, 0), m, model
+		local w = V.cfg.RADIUS * 1.4
+		p.Size, p.CFrame, p.Parent, m.Parent = Vector3.new(w, 11, w * 0.6), CFrame.new(0, 5.5, 0), m, model
 	end
-	for _, name in ArtNames.BO_PHAN do
+	local b = { id = id, on = id == 1, pos = Vector3.zero, yaw = 0, tx = 0, tz = 0, tyaw = 0, cur = {}, model = model, groups = {}, order = {}, parts = {}, cfs = {} }
+	for _, name in art.BO_PHAN do
 		local m = model:FindFirstChild(name)
 		if m then
 			local khop = m:FindFirstChild(ArtNames.KHOP)
 			local pivot = khop and CFrame.new(khop.Position) or CFrame.new(m:GetPivot().Position)
-			local g = { name = name, pivot = pivot, parts = {}, offs = {} }
+			local g = { name = name, pivot = pivot, from = #b.parts, offs = {} }
 			for _, p in m:GetDescendants() do
 				if p:IsA("BasePart") then
 					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
-					table.insert(g.parts, p)
+					p.CastShadow = p.CastShadow and V.cfg.SPLIT == nil -- bóng dưới chân là dấu nhận ra hình thật: không để bóng đèn gây nhầm
+					table.insert(b.parts, p)
+					table.insert(b.cfs, AWAY)
 					table.insert(g.offs, pivot:ToObjectSpace(p.CFrame))
 				end
 			end
-			groups[name] = g
-			table.insert(order, name)
-			V.built += #g.parts
+			b.groups[name] = g
+			table.insert(b.order, name)
 		end
 	end
 	model.Parent = workspace
+	return b
+end
+
+local function park(b)
+	for i in b.cfs do
+		b.cfs[i] = AWAY
+	end
+	workspace:BulkMoveTo(b.parts, b.cfs, Enum.BulkMoveMode.FireCFrameChanged)
+end
+
+local function unbuild()
+	for _, b in bodies do
+		b.model:Destroy()
+	end
+	table.clear(bodies)
+	if shadow then
+		Fx.give(shadow[1])
+		Fx.give(shadow[2])
+		shadow = nil
+	end
+end
+
+function V.build()
+	unbuild()
+	local src = ReplicatedStorage.DoHoa:FindFirstChild(V.id)
+	for i = 1, 1 + (V.cfg.SPLIT and V.cfg.SPLIT.count or 0) do
+		bodies[i] = newBody(i, src)
+		park(bodies[i])
+	end
+	V.built += #bodies[1].parts
+	if V.cfg.SPLIT then
+		shadow = { Fx.take("BongDen"), Fx.take("VienBong") }
+	end
+end
+
+local function put(b, x: number, z: number, yaw: number) -- đặt thẳng vào chỗ mới, không trượt tới
+	b.tx, b.tz, b.tyaw = x, z, yaw
+	b.pos, b.yaw = V.origin() + Vector3.new(x, 0, z), yaw
+	if b.id == 1 then
+		V.pos, V.yaw = b.pos, yaw
+	end
+end
+
+local function puff(b)
+	Fx.play("TanBien", b.pos + Vector3.new(0, 5, 0))
+end
+
+local function dropFakes()
+	for i = 2, #bodies do
+		if bodies[i].on then
+			bodies[i].on = false
+			puff(bodies[i])
+			park(bodies[i])
+		end
+	end
+end
+
+-- các thân đang thấy được: { id, pos }. Đang biến mất thì rỗng
+local seen = {}
+function V.targets()
+	table.clear(seen)
+	if not V.hidden then
+		for _, b in bodies do
+			if b.on then
+				table.insert(seen, b)
+			end
+		end
+	end
+	return seen
 end
 
 function V.attack()
 	return attack
 end
 
-function V.beat(_t, x, z, yaw, st, hp, poise, finished)
-	if not model then
+function V.beat(t, x, z, yaw, st, hp, poise, finished, figs)
+	local b = bodies[1]
+	if not b or t < since - 0.01 then
 		return -- chưa vào trận boss, hoặc gói tới muộn sau khi đã hết trận
 	end
-	target.x, target.z, target.yaw = x, z, yaw
+	b.tx, b.tz, b.tyaw = x, z, yaw
 	if V.state == "none" then
-		V.pos, V.yaw = V.origin() + Vector3.new(x, 0, z), yaw
+		put(b, x, z, yaw)
+	end
+	for i = 2, #bodies do
+		local at = figs and (i - 2) * 3
+		if at and figs[at + 3] then
+			bodies[i].tx, bodies[i].tz, bodies[i].tyaw = figs[at + 1], figs[at + 2], figs[at + 3]
+		end
 	end
 	V.state, V.hp, V.poise, V.finished = st, hp, poise, finished
 end
 
-local function clearMarks()
-	if lane then
-		lane:Destroy()
-		lane = nil
+-- ===== dấu báo đòn =====
+-- tag: "don" báo đòn đang giơ (đòn mới hoặc mất đòn thì xóa) | "bay" thứ đã phóng ra | "lua" vệt lửa
+local function draw(tag: string, step)
+	local m = { tag = tag, parts = {}, step = step }
+	table.insert(marks, m)
+	return m
+end
+local function wipe(tag: string?)
+	for i = #marks, 1, -1 do
+		if not tag or marks[i].tag == tag then
+			for _, p in marks[i].parts do
+				Fx.give(p)
+			end
+			table.remove(marks, i)
+		end
 	end
-	for _, r in rings do
-		r:Destroy()
+end
+-- mượn n khối, tô màu dấu báo của boss
+local function some(m, name: string, n: number, paint: boolean?)
+	local out, c = {}, V.cfg.MARK
+	for i = 1, n do
+		local p = Fx.take(name)
+		if paint then
+			p.Color = Color3.fromRGB(c[1], c[2], c[3])
+		end
+		out[i] = p
+		table.insert(m.parts, p)
 	end
-	table.clear(rings)
-	ringAt = nil
+	return out
+end
+local function ground(x: number, z: number, up: number): Vector3
+	return V.origin() + Vector3.new(x, up, z)
+end
+local function disc(p: BasePart, at: Vector3, r: number)
+	p.Size, p.CFrame = Vector3.new(p.Size.X, r * 2, r * 2), CFrame.new(at) * FLAT
+end
+local function strip(p: BasePart, at: Vector3, yaw: number, from: number, to: number, wide: number)
+	p.Size = Vector3.new(wide, p.Size.Y, math.max(0.05, to - from))
+	p.CFrame = CFrame.new(at) * CFrame.Angles(0, yaw, 0) * CFrame.new(0, 0, -(from + to) / 2)
+end
+-- xếp các khối thành cung tròn bán kính r, từ yaw - half tới yaw + half
+local function arc(list, at: Vector3, yaw: number, half: number, r: number)
+	local n = #list
+	for i, p in list do
+		local a = yaw - half + (i - 0.5) / n * 2 * half
+		p.Size = Vector3.new(2 * half / n * r * 1.04, p.Size.Y, p.Size.Z)
+		p.CFrame = CFrame.new(at) * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -r)
+	end
 end
 
-function V.reset(maxHp: number)
-	V.maxHp, V.hp, V.state, attack, V.freezeUntil = maxHp, maxHp, "none", nil, 0
-	clearMarks()
+local function grow(e, now: number): number -- 0 lúc bắt đầu báo, 1 đúng lúc đòn ra
+	return math.clamp((now - e.startAt) / (e.hitAt - e.startAt), 0, 1)
+end
+
+-- sóng / vòng mảnh sắp bung ra từ một điểm: vòng tròn bán kính edge + các nan chạy dần từ from tới to
+local function tellBurst(tag: string, e, x: number, z: number, edge: number, from: number, to: number)
+	local m
+	local rim, bars
+	m = draw(tag, function(now)
+		local at = ground(x, z, 0.25)
+		arc(rim, at, 0, math.pi, edge)
+		for i, p in bars do
+			strip(p, at, i / #bars * 2 * math.pi, from, from + 0.5 + (to - from - 0.5) * grow(e, now), 0.6)
+		end
+		return now < e.hitAt + 0.1
+	end)
+	rim, bars = some(m, "VienBao", 18, true), some(m, "VienBao", 10, true)
+end
+
+-- dấu báo dưới đất lúc boss giơ đòn. Phần nhạt là cả vùng trúng, phần đậm lớn dần: đầy là trúng
+local function tell(e, b)
+	local a = V.cfg.ATTACKS[e.name]
+	if e.yaws then
+		local m, back, fill
+		m = draw("don", function(now)
+			local at, g = ground(e.x, e.z, 0.16), grow(e, now)
+			for i, yaw in e.yaws do
+				strip(back[i], at, yaw, 0, a.range, a.half * 2)
+				strip(fill[i], at + Vector3.new(0, 0.05, 0), yaw, 0, a.range * g, a.half * 2 * 0.7)
+			end
+			return now < e.hitAt + 0.15
+		end)
+		back, fill = some(m, "VachBao", #e.yaws, true), some(m, "VachDay", #e.yaws, true)
+	elseif e.spots then
+		local m, back, fill
+		m = draw("don", function(now)
+			local g = grow(e, now)
+			for i, p in e.spots do
+				disc(back[i], ground(p.x, p.z, 0.14 + i * 0.012), a.radius)
+				disc(fill[i], ground(p.x, p.z, 0.26 + i * 0.012), math.max(0.3, a.radius * g))
+			end
+			return now < e.hitAt + 0.1
+		end)
+		back, fill = some(m, "VongBao", #e.spots, true), some(m, "VongDay", #e.spots, true)
+	elseif a.shape == "ring" and a.inner then
+		tellBurst("don", e, b.tx, b.tz, a.inner, a.inner, a.inner + 9)
+	elseif a.shape == "lane" then
+		local m, back, fill
+		m = draw("don", function(now)
+			local at = b.pos + Vector3.new(0, 0.12, 0)
+			strip(back[1], at, b.yaw, 0, a.range, a.half * 2)
+			if fill then
+				strip(fill[1], at + Vector3.new(0, 0.06, 0), b.yaw, 0, a.range * grow(e, now), a.half * 1.4)
+			end
+			return now < e.hitAt
+		end)
+		back = V.cfg == B and some(m, "VachLao", 1) or some(m, "VachBao", 1, true)
+		fill = V.cfg ~= B and some(m, "VachDay", 1, true) or nil
+	elseif a.fan and a.half >= math.pi then
+		local m, back, fill
+		m = draw("don", function(now)
+			disc(back[1], b.pos + Vector3.new(0, 0.16, 0), a.range)
+			disc(fill[1], b.pos + Vector3.new(0, 0.24, 0), math.max(V.cfg.RADIUS, a.range * grow(e, now)))
+			return now < e.hitAt + 0.1
+		end)
+		back, fill = some(m, "VongBao", 1, true), some(m, "VongDay", 1, true)
+	elseif a.fan then
+		local m, edge, rim, wave
+		m = draw("don", function(now)
+			local at = b.pos + Vector3.new(0, 0.2, 0)
+			strip(edge[1], at, b.yaw - a.half, V.cfg.RADIUS, a.range, 0.6)
+			strip(edge[2], at, b.yaw + a.half, V.cfg.RADIUS, a.range, 0.6)
+			arc(rim, at, b.yaw, a.half, a.range)
+			arc(wave, at, b.yaw, a.half, V.cfg.RADIUS + (a.range - V.cfg.RADIUS) * grow(e, now))
+			return now < e.hitAt + 0.1
+		end)
+		edge, rim, wave = some(m, "VienBao", 2, true), some(m, "VienBao", 9, true), some(m, "VienBao", 9, true)
+	end
+end
+
+-- chỗ boss sắp hiện ra: vòng tròn khép dần, dấu thập ở giữa
+local function tellSpot(e, till: number)
+	local m, back, fill, cross
+	local born = till - 0.65
+	m = draw("don", function(now)
+		local g = math.clamp((now - born) / 0.65, 0, 1)
+		disc(back[1], ground(e.x, e.z, 0.14), 3.6)
+		disc(fill[1], ground(e.x, e.z, 0.24), 3.6 - 3 * g)
+		for i, p in cross do
+			strip(p, ground(e.x, e.z, 0.34), now * 2 + i * math.pi / 2, 2.6, 5, 0.5)
+		end
+		return now < till
+	end)
+	back, fill, cross = some(m, "VongBao", 1, true), some(m, "VongDay", 1, true), some(m, "VienBao", 4, true)
+end
+
+-- ===== đòn đã ra =====
+-- vòng sóng chạy ra: đất nứt, rễ hoặc mảnh gương
+local function wave(e, a)
+	local kind = V.cfg == B and "VongSong" or V.cfg.SPLIT and "ManhBay" or "SongRe"
+	local m, list
+	m = draw("bay", function(now)
+		local r = (now - e.t) * a.speed
+		if r > a.range then
+			return false
+		end
+		local at = ground(e.x, e.z, kind == "ManhBay" and 1.6 or kind == "SongRe" and 0.8 or 0.4)
+		for i, p in list do
+			local yaw = i / #list * math.pi * 2
+			if r < (a.inner or 0) then
+				p.CFrame = AWAY
+			else
+				p.CFrame = CFrame.new(at) * CFrame.Angles(0, yaw, 0) * CFrame.new(0, 0, -math.max(1, r))
+			end
+			if kind ~= "ManhBay" then
+				p.Size = Vector3.new(math.max(0.5, r * 0.2), p.Size.Y, p.Size.Z)
+			end
+		end
+		return true
+	end)
+	list = some(m, kind, kind == "ManhBay" and 18 or 28)
+end
+
+-- đòn chạy theo vạch: gương thì mảnh bay, cây thì rễ nhọn trồi lên lần lượt rồi thụt xuống
+local function shoot(e, a)
+	local m, list
+	if V.cfg.SPLIT then
+		m = draw("bay", function(now)
+			local r = (now - e.t) * a.speed
+			for i, yaw in e.yaws do
+				list[i].CFrame = CFrame.new(ground(e.x, e.z, 3)) * CFrame.Angles(0, yaw, 0) * CFrame.new(0, 0, -math.max(1, r)) * CFrame.Angles(0, 0, r * 0.4)
+			end
+			return r < a.range
+		end)
+		list = some(m, "ManhBay", #e.yaws)
+		return
+	end
+	local GAP, HOLD, first = 5.5, 0.55, V.cfg.RADIUS + 1.5
+	local each = math.floor((a.range - first) / GAP) + 1
+	m = draw("bay", function(now)
+		for i, p in list do
+			local yaw, k = e.yaws[(i - 1) // each + 1], (i - 1) % each
+			local far = first + k * GAP
+			local t = now - e.t - far / a.speed
+			local up = t < 0 and 0 or t < 0.07 and t / 0.07 or t < HOLD and 1 or math.max(0, 1 - (t - HOLD) / 0.25)
+			local h = p.Size.Y
+			p.CFrame = up <= 0 and AWAY or CFrame.new(ground(e.x, e.z, h * (up - 0.55))) * CFrame.Angles(0, yaw, 0) * CFrame.new(k % 2 == 0 and 0.5 or -0.5, 0, -far) * CFrame.Angles(math.rad(-18), 0, 0)
+		end
+		return now < e.t + a.range / a.speed + HOLD + 0.3
+	end)
+	list = some(m, "ReNhon", #e.yaws * each)
+end
+
+-- lửa nằm lại trên đất: mờ là sắp cháy, đậm là đang cháy
+local function burn(z)
+	local a, m, list = V.cfg.ATTACKS[z.name], nil, nil
+	m = draw("lua", function(now)
+		local tr = now < z.from and 0.75 or now > z.till - 0.6 and 0.75 or 0.3 + 0.1 * math.sin(now * 9)
+		for _, p in list do
+			p.Transparency = tr
+		end
+		return now < z.till
+	end)
+	if z.yaws then
+		list = some(m, "LuaVach", #z.yaws)
+		for i, yaw in z.yaws do
+			strip(list[i], ground(z.x, z.z, 0.1), yaw, 0, a.range, a.half * 2)
+		end
+	else
+		list = some(m, "LuaVong", #z.spots)
+		for i, p in z.spots do
+			disc(list[i], ground(p.x, p.z, 0.1 + i * 0.012), a.radius)
+		end
+	end
+end
+
+-- vệt chém trên không của Nữ Hoàng
+local function slash(e, a)
+	local m, list
+	m = draw("bay", function(now)
+		local g = math.clamp((now - e.t) / 0.2, 0, 1)
+		arc(list, ground(e.x, e.z, 3.4), e.yaw, a.half * (0.4 + 0.6 * g), a.range * (0.75 + 0.2 * g))
+		return now < e.t + 0.24
+	end)
+	list = some(m, "VienBao", 9, true)
+end
+
+local function strike(e)
+	local a, at = V.cfg.ATTACKS[e.name], ground(e.x, e.z, 0)
+	if a.shape == "ring" then
+		if e.name == "VoGuong" then
+			Fx.play("GuongVo", at + Vector3.new(0, 1.5, 0))
+			Fx.kick(0.4)
+		else
+			Fx.play("SongDat", at + Vector3.new(0, 0.5, 0))
+			Fx.kick(0.9)
+		end
+		wave(e, a)
+	elseif e.yaws then
+		if not V.cfg.SPLIT then
+			local fx, fz = BL.forward(e.yaw)
+			Fx.play("ReNo", at + Vector3.new(fx * 7, 1, fz * 7))
+			Fx.kick(0.8)
+		else
+			Fx.play("GuongVo", at + Vector3.new(0, 4, 0))
+		end
+		shoot(e, a)
+	elseif e.spots then
+		for _, p in e.spots do
+			Fx.play("LuaRoi", ground(p.x, p.z, 1))
+		end
+		Fx.kick(0.6)
+	elseif e.name == "BoChuy" or a.fan then
+		local fx, fz = BL.forward(e.yaw)
+		local far = a.half >= math.pi and 0 or 8
+		Fx.play("SongDat", at + Vector3.new(fx * far, 0.5, fz * far))
+		Fx.kick(0.8)
+	elseif a.glide or a.hide then
+		slash(e, a)
+		Fx.play("NeBui", at + Vector3.new(0, 0.5, 0))
+		Fx.kick(e.name == "ChemBo" and 0.6 or 0.25)
+	end
+end
+
+-- ===== sự kiện từ server =====
+function V.reset(maxHp: number, id: string?)
+	V.cfg = B.get(id)
+	V.id = V.cfg.id
+	art = ArtNames.BOSS[V.id]
+	V.maxHp, V.hp, V.poise, V.state, attack, V.freezeUntil, V.hidden, since = maxHp, maxHp, V.cfg.POISE, "none", nil, 0, false, 0
+	wipe()
 	V.build()
 end
 
 -- ban ngày: cất boss đi
 function V.clear()
-	V.state, attack = "none", nil
-	clearMarks()
-	if model then
-		model:Destroy()
-		model = nil
-	end
+	V.state, attack, V.hidden = "none", nil, false
+	wipe()
+	unbuild()
 end
 
 function V.event(e)
+	local me = bodies[1]
+	if not me then
+		return
+	end
 	if e.type == "attack" then
+		local b = bodies[(e.by or 0) + 1]
 		attack, warned = e, false
-	elseif e.type == "strike" then
-		local at = V.origin() + Vector3.new(e.x, 0, e.z)
-		if e.name == "DamChan" then
-			Fx.play("SongDat", at + Vector3.new(0, 0.5, 0))
-			Fx.kick(0.9)
-			clearMarks()
-			ringAt = { t = e.t, at = at }
-			for i = 1, 28 do
-				rings[i] = Fx.clone("VongSong")
-			end
-		elseif e.name == "BoChuy" then
-			local fx, fz = BL.forward(e.yaw)
-			Fx.play("SongDat", at + Vector3.new(fx * 8, 0.5, fz * 8))
-			Fx.kick(0.8)
+		wipe("don")
+		tell(e, b)
+		if V.cfg.ATTACKS[e.name].hide then
+			puff(me)
 		end
-	elseif e.type == "stagger" then
+	elseif e.type == "strike" then
+		strike(e)
+	elseif e.type == "fire" then
+		burn(e)
+	elseif e.type == "mark" then
+		put(me, e.x, e.z, e.yaw) -- đang vô hình: dời sẵn, máy quay hướng tới chỗ sắp hiện
+		tellSpot(e, e.showAt)
+	elseif e.type == "split" then
+		attack, since = nil, e.t
+		wipe("don")
+		puff(me)
+		put(me, e.x, e.z, e.yaw)
+		puff(me) -- cả ba hình hiện ra y như nhau
+		table.clear(me.cur)
+		for i, k in e.figs do
+			local b = bodies[i + 1]
+			if b then
+				b.on = not k.gone
+				put(b, k.x, k.z, k.yaw)
+				table.clear(b.cur)
+				if b.on then
+					puff(b)
+				end
+			end
+		end
+	elseif e.type == "shatter" then
+		local b = bodies[e.id + 1]
+		if attack and attack.by == e.id then
+			attack = nil
+			wipe("don")
+		end
+		if b and b.on then
+			b.on = false
+			park(b)
+		end
+		Fx.play("GuongVo", ground(e.x, e.z, 5))
+		Fx.kick(0.5)
+		local a = V.cfg.ATTACKS.VoGuong
+		tellBurst("bay", { startAt = e.hitAt - a.windup, hitAt = e.hitAt }, e.x, e.z, a.range, 2, a.range)
+	elseif e.type == "merge" then
+		dropFakes()
+	elseif e.type == "calm" then -- hết trận giữa chừng: dọn sạch, boss đứng lại một mình
 		attack = nil
-		clearMarks()
-		Fx.play("Choang", V.pos + Vector3.new(0, 10, 0))
+		wipe()
+		dropFakes()
+	elseif e.type == "stagger" or e.type == "reveal" then
+		attack = nil
+		wipe("don")
+		dropFakes()
+		Fx.play("Choang", V.pos + Vector3.new(0, V.cfg.DOT + 3, 0))
 		Fx.kick(0.6)
 	elseif e.type == "roar" then
 		attack = nil
+		wipe("don")
+		dropFakes()
 		Fx.play("SongDat", V.pos + Vector3.new(0, 1, 0))
 		Fx.kick(1.1)
 	elseif e.type == "bossDead" then
 		attack = nil
 		V.state = "dead"
-		clearMarks()
+		wipe()
+		dropFakes()
 		Fx.play("BossChet", V.pos + Vector3.new(0, 5, 0))
 		Fx.kick(1.2)
 	end
 end
 
-local function wantPose(now: number)
-	if attack and now <= attack.endAt then
+-- ===== mỗi khung hình =====
+local function wantPose(b, now: number)
+	local set = Poses[V.id]
+	if attack and (attack.by or 0) + 1 == b.id and now <= attack.endAt then
 		local u
 		if now < attack.hitAt then
 			u = (now - attack.startAt) / (attack.hitAt - attack.startAt)
 		else
-			u = 1 + (now - attack.hitAt) / (attack.endAt - attack.hitAt)
+			u = 1 + (now - attack.hitAt) / math.max(0.01, attack.endAt - attack.hitAt)
 		end
-		return Poses.eval(Poses.BOSS[attack.name], math.clamp(u, 0, 2)), 34
+		return Poses.eval(set[attack.name], math.clamp(u, 0, 2)), 34
 	end
-	if V.state == "stagger" then
-		return Poses.eval(Poses.BOSS.Choang, 0), 9
-	elseif V.state == "roar" or V.state == "wake" then
-		return Poses.eval(Poses.BOSS.Gam, 0), 8
-	elseif V.state == "dead" then
-		return Poses.eval(Poses.BOSS.Nga, 0), 5
+	if b.id == 1 then
+		if V.state == "stagger" then
+			return Poses.eval(set.Choang, 0), 9
+		elseif V.state == "daze" then
+			return Poses.eval(set.Loang or set.Choang, 0), 9
+		elseif V.state == "roar" or V.state == "wake" then
+			return Poses.eval(set.Gam, 0), 8
+		elseif V.state == "dead" then
+			return Poses.eval(set.Nga, 0), 5
+		end
 	end
-	local p = Poses.eval(Poses.BOSS.Dung, 0)
-	local s = math.sin(walk * 1.1)
-	p.ChanTrai, p.ChanPhai = { s * 26, 0, 0 }, { -s * 26, 0, 0 }
-	p.cao = math.abs(s) * 0.25
+	local p = Poses.eval(set.Dung, #set.Dung > 1 and (now * 0.7) % 2 or 0)
+	if b.groups.ChanTrai then
+		local s = math.sin(walk * 1.1)
+		p.ChanTrai, p.ChanPhai = { s * 26, 0, 0 }, { -s * 26, 0, 0 }
+		p.cao = math.abs(s) * 0.25
+	end
 	return p, 12
 end
 
-function V.step(now: number, dt: number)
-	if not model or V.state == "none" then
-		return
-	end
-	local goal = V.origin() + Vector3.new(target.x, 0, target.z)
-	local k = 1 - math.exp(-18 * dt)
-	local before = V.pos
-	V.pos = V.pos:Lerp(goal, k)
-	V.yaw += BL.angleDiff(V.yaw, target.yaw) * k
-	walk += (V.pos - before).Magnitude
+-- dựng một thân tại chỗ của nó, trả về khung của từng bộ phận
+local function pose(b, now: number, dt: number)
+	local cur = b.cur
 	if now >= V.freezeUntil then
-		local want, rate = wantPose(now)
+		local want, rate = wantPose(b, now)
 		local a = 1 - math.exp(-rate * dt)
-		for _, n in order do
+		for _, n in b.order do
 			local w, c = want[n] or { 0, 0, 0 }, cur[n] or { 0, 0, 0 }
-			cur[n] = { c[1] + (w[1] - c[1]) * a, c[2] + (w[2] - c[2]) * a, c[3] + (w[3] - c[3]) * a }
+			local turns = n == "Vong" and 360 * math.round((w[3] - c[3]) / 360) or 0 -- vòng gương xoay tròn: đi đường ngắn, khỏi quay ngược
+			cur[n] = { c[1] + (w[1] - c[1]) * a, c[2] + (w[2] - c[2]) * a, c[3] + turns + (w[3] - c[3] - turns) * a }
 		end
 		cur.cao = (cur.cao or 0) + ((want.cao or 0) - (cur.cao or 0)) * a
 	end
-	local base = CFrame.new(V.pos + Vector3.new(0, cur.cao or 0, 0)) * CFrame.Angles(0, V.yaw, 0)
-	local world, parts, cfs = {}, {}, {}
-	for _, n in order do
-		local g, r = groups[n], cur[n] or { 0, 0, 0 }
-		local dad = ArtNames.CHA[n]
+	local base = CFrame.new(b.pos + Vector3.new(0, cur.cao or 0, 0)) * CFrame.Angles(0, b.yaw, 0)
+	local world = {}
+	for _, n in b.order do
+		local g, r = b.groups[n], cur[n] or { 0, 0, 0 }
+		local dad = art.CHA[n]
 		local up = dad and world[dad]
-		local cf = (up and up * groups[dad].pivot:ToObjectSpace(g.pivot) or base * g.pivot) * CFrame.Angles(math.rad(r[1]), math.rad(r[2]), math.rad(r[3]))
+		local cf = (up and up * b.groups[dad].pivot:ToObjectSpace(g.pivot) or base * g.pivot) * CFrame.Angles(math.rad(r[1]), math.rad(r[2]), math.rad(r[3]))
 		world[n] = cf
-		for i, p in g.parts do
-			table.insert(parts, p)
-			table.insert(cfs, cf * g.offs[i])
+		for i, off in g.offs do
+			b.cfs[g.from + i] = cf * off
 		end
 	end
-	workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
+	workspace:BulkMoveTo(b.parts, b.cfs, Enum.BulkMoveMode.FireCFrameChanged)
+	return world, base
+end
 
-	-- báo đòn: mắt loé + tiếng, thêm vạch đất cho đòn lao
-	if attack and now < attack.hitAt then
-		local cfg = B.ATTACKS[attack.name]
-		if not warned and attack.hitAt - now < 0.45 then
-			warned = true
-			local head = world.Dau or base
-			Fx.play("BaoDon", (head * CFrame.new(0, 1.4, -1.4)).Position)
-		end
-		if cfg.shape == "lane" then
-			lane = lane or Fx.clone("VachLao")
-			if lane then
-				lane.Size = Vector3.new(cfg.half * 2, lane.Size.Y, cfg.range)
-				lane.CFrame = CFrame.new(V.pos + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, V.yaw, 0) * CFrame.new(0, 0, -cfg.range / 2)
-			end
-		end
-	elseif lane then
-		lane:Destroy()
-		lane = nil
+function V.step(now: number, dt: number)
+	local real = bodies[1]
+	if not real or V.state == "none" then
+		return
 	end
-	if ringAt then
-		local cfg = B.ATTACKS.DamChan
-		local r = (now - ringAt.t) * cfg.speed
-		if r > cfg.range then
-			clearMarks()
-		else
-			for i, p in rings do
-				local a = i / #rings * math.pi * 2
-				p.CFrame = CFrame.new(ringAt.at) * CFrame.Angles(0, a, 0) * CFrame.new(0, 0.4, -math.max(1, r))
-				p.Size = Vector3.new(math.max(0.5, r * 0.2), p.Size.Y, p.Size.Z)
+	local origin, k = V.origin(), 1 - math.exp(-18 * dt)
+	for _, b in bodies do
+		if b.on then
+			local before = b.pos
+			b.pos = before:Lerp(origin + Vector3.new(b.tx, 0, b.tz), k)
+			b.yaw += BL.angleDiff(b.yaw, b.tyaw) * k
+			if b == real then
+				walk += (b.pos - before).Magnitude
 			end
+		end
+	end
+	V.pos, V.yaw = real.pos, real.yaw
+
+	-- giờ hiện hình tính theo đồng hồ chung, không chờ gói tin
+	local gone
+	if attack then
+		gone = V.cfg.ATTACKS[attack.name].hide == true and now < attack.hitAt - V.cfg.SHOW_BEFORE
+	else
+		gone = V.state == "hidden"
+	end
+	if gone ~= V.hidden then
+		V.hidden = gone
+		if gone then
+			park(real)
+		else
+			table.clear(real.cur)
+			Fx.play("HienRa", real.pos + Vector3.new(0, 4, 0))
+		end
+	end
+	if shadow then
+		local off = gone or V.state == "dead"
+		disc(shadow[2], real.pos + Vector3.new(0, off and -300 or 0.06, 0), 5.6)
+		disc(shadow[1], real.pos + Vector3.new(0, off and -300 or 0.1, 0), 5.1)
+	end
+	local who = attack and bodies[(attack.by or 0) + 1]
+	for _, b in bodies do
+		if b.on and not (gone and b == real) then
+			local world, base = pose(b, now, dt)
+			-- sắp trúng: mắt loé + tiếng
+			if b == who and not warned and now < attack.hitAt and attack.hitAt - now < 0.45 then
+				warned = true
+				local mat = art.MAT
+				Fx.play("BaoDon", ((world[mat[1]] or base) * CFrame.new(mat[2], mat[3], mat[4])).Position)
+			end
+		end
+	end
+	for i = #marks, 1, -1 do
+		local m = marks[i]
+		if not m.step(now) then
+			for _, p in m.parts do
+				Fx.give(p)
+			end
+			table.remove(marks, i)
 		end
 	end
 end

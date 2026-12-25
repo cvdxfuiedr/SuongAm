@@ -1,17 +1,18 @@
--- Hiệu ứng: lấy mẫu theo TÊN trong art/HieuUng.rbxm. Thiếu mẫu thì bỏ qua, không lỗi.
+-- Hiệu ứng: lấy mẫu theo TÊN trong art/HieuUng.rbxm, rồi art/HieuUngMoi.rbxm. Thiếu mẫu thì bỏ qua, không lỗi.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Debris = game:GetService("Debris")
 local TweenService = game:GetService("TweenService")
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local Fx = { shake = 0 }
-local lib = ReplicatedStorage:WaitForChild("DoHoa"):FindFirstChild("HieuUng")
+local art = ReplicatedStorage:WaitForChild("DoHoa")
+local lib, more = art:FindFirstChild("HieuUng"), art:FindFirstChild("HieuUngMoi")
 
 local holder = Instance.new("Folder")
 holder.Name = "HieuUngTam"
 holder.Parent = workspace
 
 function Fx.template(name: string): Instance?
-	return lib and lib:FindFirstChild(name)
+	return lib and lib:FindFirstChild(name) or more and more:FindFirstChild(name)
 end
 
 function Fx.clone(name: string): BasePart?
@@ -23,6 +24,44 @@ function Fx.clone(name: string): BasePart?
 	c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch = true, false, false, false
 	c.Parent = holder
 	return c
+end
+
+-- khối dùng lại nhiều lần (dấu báo đòn, lửa, sóng): mượn bằng take, trả bằng give, không hủy. Thiếu mẫu thì ra khối trơn
+local pool = {}
+local AWAY = CFrame.new(0, -300, 0)
+local ROUND = { VongBao = true, VongDay = true, LuaVong = true, BongDen = true, VienBong = true }
+local BULK = { ReNhon = Vector3.new(1.3, 5, 1.6), SongRe = Vector3.new(3, 2, 1.6), VongSong = Vector3.new(3, 1, 1.6), ManhBay = Vector3.new(1.3, 0.3, 3.6) }
+local function smoke(p: BasePart, on: boolean)
+	for _, d in p:GetDescendants() do
+		if d:IsA("ParticleEmitter") then
+			d.Enabled = on
+		end
+	end
+end
+function Fx.take(name: string): BasePart
+	local free = pool[name]
+	local p = free and table.remove(free)
+	if not p then
+		p = Fx.clone(name)
+		if not p then
+			p = Instance.new("Part")
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+			p.Shape = ROUND[name] and Enum.PartType.Cylinder or Enum.PartType.Block
+			p.Size, p.Color = BULK[name] or Vector3.new(0.12, 0.12, 0.5), name == "BongDen" and Color3.new() or Color3.new(1, 1, 1)
+			p.Material, p.Transparency, p.Parent = Enum.Material.Neon, 0.4, holder
+		end
+		p:SetAttribute("Mau", name)
+		p.CFrame = AWAY
+	end
+	smoke(p, true)
+	return p
+end
+function Fx.give(p: BasePart)
+	local name = p:GetAttribute("Mau")
+	smoke(p, false)
+	p.CFrame = AWAY
+	pool[name] = pool[name] or {}
+	table.insert(pool[name], p)
 end
 
 function Fx.play(name: string, pos: Vector3)

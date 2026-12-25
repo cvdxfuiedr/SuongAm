@@ -1,6 +1,6 @@
 # SƯƠNG ÂM (tên tạm): bản thiết kế
 
-Bản nháp 1, ngày 2026-12-25. Trạng thái: **đã duyệt 2026-12-25**, bước 1, 2, 3 đã code (bước 3 ở nhánh `buoc-3`), chờ đánh thử. Cùng ngày đổi bối cảnh từ dân gian Việt sang **trung cổ u tối** theo ý chủ dự án; tên trong bản này là tên tạm.
+Bản nháp 1, ngày 2026-12-25. Trạng thái: **đã duyệt 2026-12-25**, bước 1 tới 4 đã code (bước 4 ở nhánh `buoc-4`), chờ đánh thử. Cùng ngày đổi bối cảnh từ dân gian Việt sang **trung cổ u tối** theo ý chủ dự án; tên trong bản này là tên tạm.
 
 Game Roblox gốc của mình, thể loại co-op chạy bo đánh boss theo ván. Tên, nhân vật, bộ chiêu, boss, map, hình, nhạc và số liệu đều tự thiết kế. File [co-che-nightreign.md](D:/claucode%20pro/co-che-nightreign.md) chỉ dùng để tham khảo thể loại.
 
@@ -202,6 +202,8 @@ Bước 1 chưa làm kỹ năng và chiêu cuối. Nếu đánh chưa vui thì d
 Bước 2 (2026-12-25) đang để ngày 290 giây thay vì 10 phút cho dễ thử, và mới có 1 ngày + 1 đêm. Chưa có: chống hack dịch chuyển.
 
 Bước 3 (2026-12-25): luật gục và cứu đúng mục 5, chi tiết ở `docs/hop-dong-buoc-3.md`. Rời game rồi vào lại cùng trận thì giữ cấp, đồ, máu. Mới test 2 người thật, chưa test đủ 3.
+
+Bước 4 (2026-12-25): sảnh, 2 ngày + 3 đêm, trại nghỉ có lái buôn, 2 boss mới (Cổ Thụ Tro, Nữ Hoàng Gương), Xu Cổ và Mảnh Kính lưu lại sau trận. Chi tiết ở `docs/hop-dong-buoc-4.md`. Khác bản thiết kế: một trận khoảng 20 phút vì ngày vẫn để 290 giây; sảnh nằm chung server với trận; mới có 1 trùm cuối.
 
 ## 14. Rủi ro
 

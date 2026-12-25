@@ -40,6 +40,15 @@ end
 -- thông báo giữa màn. Màn thấp mà đang có khung đồng đội thì thu lại cho khỏi chạm khung đó
 function T.banner(w: number, h: number, mates: boolean)
 	local x, y = w * 0.15, h * 0.34 - 27
+	if h < 480 then -- màn thấp: nằm lọt giữa cột cấp + TÚI bên trái và cụm nút bên phải
+		local left, right = math.max(x, 17 + math.clamp(w * 0.24, 214, 260)), w * 0.85
+		for _, b in (T.layout(w, h)) do
+			if b.y + b.size / 2 > y and b.y - b.size / 2 < y + 54 then
+				right = math.min(right, b.x - b.size / 2 - 6)
+			end
+		end
+		return { x = left, y = y, w = right - left, h = 54 }
+	end
 	if mates and x < T.MATES.x + T.MATES.w and y < 178 and y + 54 > T.MATES.y then
 		return { x = x, y = 80, w = w * 0.7, h = 40 }
 	end

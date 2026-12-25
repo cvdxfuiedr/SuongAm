@@ -1,4 +1,5 @@
--- Giao diện đồ: dòng cấp + nút TÚI, dòng báo nhỏ, 4 bảng: "tui" (túi), "tru" (trụ chuông), "thuong" (chọn thưởng), "thay" (túi đầy).
+-- Giao diện đồ: dòng cấp + nút TÚI, dòng báo nhỏ, 5 bảng: "tui" (túi), "tru" (trụ chuông), "thuong" (chọn thưởng), "thay" (túi đầy),
+-- "buon" (lái buôn). Phần khác thêm bảng của mình bằng U.add (SanhView: "lo", "bia").
 -- Bảng dựng lại mỗi lần mở và xóa hẳn khi đóng. Chỉ hiện trạng thái server gửi, bấm nút là gửi yêu cầu.
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
@@ -6,6 +7,8 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local K = require(Shared.LootLogic)
 local Level = require(Shared.LevelLogic)
+local C = require(Shared.CombatConfig)
+local RunView = require(script.Parent.RunView)
 
 local U = {}
 local ctx, Hud, Lang, Theme, channel
@@ -21,11 +24,15 @@ local closeCtx
 local TIER = { { 176, 154, 132 }, { 168, 194, 216 }, { 238, 238, 250 }, { 200, 146, 255 } } -- màu chữ 4 bậc (luôn kèm tên bậc)
 local THE = { 26, 27, 34 }
 local MO = { 150, 148, 142 }
-local SIZE = { tui = { 760, 400 }, tru = { 480, 310 }, thuong = { 740, 330 }, thay = { 760, 400 } }
+local SIZE = { tui = { 760, 400 }, tru = { 480, 310 }, thuong = { 740, 330 }, thay = { 760, 400 }, buon = { 720, 360 } }
+local TITLE = { tui = "T_TUI", tru = "T_TRU", thuong = "T_THUONG", thay = "T_THAY", buon = "T_BUON" }
+local SPOT = { tru = true, buon = true } -- bảng của đồ đặt ở 1 chỗ: đi xa thì tự đóng
+local extra = {} -- [tên] = { draw, sign } của bảng do phần khác thêm
 
 -- dữ liệu giả dài nhất cho autotest
 local FAKE = {
-	match = 0, level = 9, souls = 99999, kills = 120, equip = 1, prayed = 3, opened = {}, chapels = {},
+	match = 0, level = 9, souls = 99999, kills = 120, equip = 1, prayed = 2, opened = {}, chapels = {},
+	shop = { flask = false, charms = { { fx = "giap", val = 0.09, sold = false }, { fx = "theluc", val = 0.18, sold = true }, { fx = "nere", val = 0.13, sold = false } } },
 	weapons = {
 		{ id = "GiaoDai", tier = 4, fx = "giap", val = 0.09 }, { id = "GuomDai", tier = 4, fx = "theluc", val = 0.18 },
 		{ id = "RiuLon", tier = 3, fx = "nere", val = 0.1 }, { id = "ChuyDai", tier = 1 },
@@ -118,7 +125,7 @@ local function firstPending(kind: string?)
 	return nil
 end
 
--- ===== 4 bảng =====
+-- ===== các bảng =====
 local draw = {}
 
 function draw.tui(w: number, h: number)
@@ -271,16 +278,61 @@ function draw.thay(w: number, h: number)
 	end
 end
 
+-- 5 thẻ hàng: đá mài, bình ở trên, 3 bùa ở dưới
+function draw.buon(w: number, h: number)
+	local v = view()
+	local shop = v.shop
+	lab(panel, w - 52 - 138, 4, 130, 44, Lang.get("DO_DOM", v.souls), 16, Theme.DIEM_TRU, Enum.TextXAlignment.Right)
+	if not shop then
+		return
+	end
+	local top = 54
+	local ch = math.floor((h - top - 16) / 2)
+	local function card(name: string, x: number, y: number, cw: number, title: string, note: string, price: number?, why: string, what: string, index: number?)
+		local f = box(panel, x, y, cw, ch)
+		lab(f, 10, 4, cw - 20, 19, title, 16)
+		lab(f, 10, 24, cw - 20, ch - 76, note, 13, Theme.DIEM_TRU)
+		local ok = price ~= nil and v.souls >= price
+		local str = not price and why or ok and Lang.get("N_MUA", price) or Lang.get("N_THIEU_NGAN", (price :: number) - v.souls)
+		btn(f, name, 8, ch - 50, cw - 16, 44, str, ok and "chinh" or "tat", function()
+			send("mua", what, index)
+		end)
+	end
+	local held = v.weapons[v.equip]
+	local price, why = K.sharpenCost(v)
+	local half, third = math.floor((w - 24) / 2), math.floor((w - 32) / 3)
+	local up = math.min(#K.TIER_DMG, held.tier + 1)
+	card("MuaMai", 8, top, half, Lang.get("BUON_MAI", Lang.get("VK_" .. held.id)),
+		why == "max" and Lang.get("BUON_MAI_HET") or Lang.get("BUON_MAI_MOTA", Lang.get("BAC_" .. held.tier), Lang.get("BAC_" .. up)),
+		price, why == "max" and Lang.get("N_HET_BAC") or Lang.get("N_CAN_CAP", Level.TIER_AT[up]), "mai")
+	local flasks = K.mods(v).flasks
+	card("MuaBinh", 16 + half, top, half, Lang.get("BUON_BINH"), Lang.get("BUON_BINH_MOTA", flasks, K.MAX_FLASKS),
+		not shop.flask and C.FLASKS + v.prayed < K.MAX_FLASKS and K.PRICE.binh or nil, Lang.get(shop.flask and "N_DA_MUA" or "N_DU_BINH"), "binh")
+	for i, c in shop.charms do
+		card("MuaBua" .. i, 8 + (i - 1) * (third + 8), top + ch + 8, third, Lang.get("BUA"), fxText(c.fx, c.val), not c.sold and K.PRICE.bua or nil, Lang.get("N_DA_MUA"), "bua", i)
+	end
+end
+
 -- ===== mở, đóng, vẽ lại =====
 local function pad(): boolean
 	return UserInputService:GetLastInputType().Name:match("^Gamepad") ~= nil
 end
 
 local function signature(): string
+	local more = extra[cur.name]
+	if more then
+		return table.concat({ cur.name, Lang.code, Hud.root.AbsoluteSize.X, Hud.root.AbsoluteSize.Y, more.sign(cur.demo) }, "|")
+	end
 	local v = view()
 	local t = { cur.name, Lang.code, Hud.root.AbsoluteSize.X, Hud.root.AbsoluteSize.Y, v.level, v.equip, #v.charms, #v.pending, v.prayed }
-	if cur.name == "tru" then
+	if SPOT[cur.name] then
 		table.insert(t, v.souls)
+	end
+	if cur.name == "buon" and v.shop then
+		table.insert(t, tostring(v.shop.flask))
+		for _, c in v.shop.charms do
+			table.insert(t, tostring(c.sold))
+		end
 	end
 	if cur.pending then
 		table.insert(t, cur.pending.id)
@@ -318,17 +370,21 @@ local function render(force: boolean?)
 	Hud.new("UIScale", { Scale = k }, panel)
 	Hud.new("UICorner", { CornerRadius = UDim.new(0, 8) }, panel)
 	Hud.new("UIStroke", { Color = Hud.rgb(Theme.VIEN), Transparency = 0.3 }, panel)
-	local side = cur.name == "tru" and 64 or 200
-	lab(panel, 14, 6, w - 14 - side, 40, Lang.get(cur.name == "tui" and "T_TUI" or cur.name == "tru" and "T_TRU" or cur.name == "thuong" and "T_THUONG" or "T_THAY"), 20)
+	local side = (cur.name == "tru" or cur.name == "bia") and 64 or 200
+	lab(panel, 14, 6, w - 14 - side, 40, Lang.get(TITLE[cur.name]), 20)
 	btn(panel, "Dong", w - 48, 4, 44, 44, Lang.get("N_DONG"), "thuong", function()
 		U.close()
 	end)
-	draw[cur.name](w, h)
+	if extra[cur.name] then
+		extra[cur.name].draw(panel, w, h, cur.demo)
+	else
+		draw[cur.name](w, h)
+	end
 	panel.Parent = Hud.root
 	if keep or pad() then
 		local to = keep and panel:FindFirstChild(keep, true)
 		if not to then
-			for _, name in { "LenCap", "Chon1", "Doi1", "Cam1", "Cam2", "Dong" } do
+			for _, name in { "LenCap", "Chon1", "Doi1", "Cam1", "Cam2", "MuaMai", "Thoi", "Dong" } do
 				to = to or panel:FindFirstChild(name, true)
 			end
 		end
@@ -374,14 +430,13 @@ local function toast(text: string, color)
 	drawToasts()
 end
 
--- name: "tui" | "tru" | "thuong" | "thay". data: món đang chờ (thuong, thay), bỏ trống thì lấy món đầu tiên
+-- name: "tui" | "tru" | "thuong" | "thay" | "buon" hoặc tên đã U.add. data: món đang chờ (thuong, thay), bỏ trống thì lấy món đầu tiên
 function U.open(name: string, data: any?, demo: boolean?)
 	if not SIZE[name] or not ctx then
 		return
 	end
 	demo = demo or (cur ~= nil and cur.demo) or false
-	local v = demo and FAKE or S
-	if not v then
+	if not extra[name] and not (demo or S) then -- bảng của sảnh thì không cần đồ trong trận
 		return
 	end
 	local was = cur
@@ -421,6 +476,18 @@ function U.close()
 	end
 end
 
+-- bảng của phần khác: draw(panel, w, h, demo) vẽ bên dưới tiêu đề (y >= 54), sign(demo) đổi thì vẽ lại
+function U.add(name: string, size, title: string, painter, sign)
+	SIZE[name], TITLE[name], SPOT[name], extra[name] = size, title, true, { draw = painter, sign = sign }
+end
+
+-- dữ liệu của bảng thêm vừa đổi
+function U.refresh()
+	render()
+end
+
+U.lab, U.btn, U.box, U.fxText, U.toast = lab, btn, box, fxText, toast
+
 function U.isOpen(): boolean
 	return cur ~= nil
 end
@@ -439,8 +506,8 @@ local function toggle()
 		U.close()
 		return
 	end
-	if dead() then
-		return -- đang gục thì không lục túi
+	if dead() or RunView.stage == "lobby" then
+		return -- đang gục, hoặc ở sảnh chưa có đồ
 	end
 	local p = firstPending()
 	if p then
@@ -585,6 +652,10 @@ function U.start(c)
 				pulseTill = 0
 				soulLabel.TextColor3 = Hud.rgb(Theme.CHU)
 			end
+			local on = RunView.stage ~= "lobby"
+			if strip.Visible ~= on then
+				strip.Visible = on
+			end
 			if lang ~= Lang.code then
 				lang = Lang.code
 				refreshStrip()
@@ -592,7 +663,7 @@ function U.start(c)
 			end
 			if cur and not cur.demo then
 				local root = ctx.root()
-				if dead() or workspace:GetAttribute("CoBoss") or cur.name == "tru" and root and cur.at and (root.Position - cur.at).Magnitude > 14 then
+				if dead() or workspace:GetAttribute("CoBoss") or SPOT[cur.name] and root and cur.at and (root.Position - cur.at).Magnitude > 14 then
 					U.close()
 				end
 			elseif not cur and S and not dead() and ctx.me:GetAttribute("GiaoTranh") ~= true and not workspace:GetAttribute("CoBoss") then

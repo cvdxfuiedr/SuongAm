@@ -3,7 +3,6 @@
 local M = { code = "en" }
 
 M.TEXT = {
-	BOSS_NAME = { vi = "KẺ GÁC CHUÔNG", en = "THE BELL WARDEN" },
 	BTN_Danh = { vi = "ĐÁNH", en = "ATTACK" },
 	BTN_Ne = { vi = "NÉ", en = "DODGE" },
 	BTN_Do = { vi = "ĐỠ", en = "GUARD" },
@@ -21,20 +20,17 @@ M.TEXT = {
 	B_day = { vi = "NGÀY THỨ NHẤT", en = "THE FIRST DAY" },
 	B_night = { vi = "ĐÊM XUỐNG. CHUÔNG GỌI NGƯỜI VÀO SÂN", en = "NIGHT FALLS. THE BELL CALLS YOU IN" },
 	B_respawn = { vi = "TRỤ CHUÔNG GỌI HỒN DẬY", en = "THE BELL CALLS YOU BACK" },
-	KQ_won = { vi = "QUA ĐƯỢC ĐÊM NAY", en = "YOU OUTLIVED THE NIGHT" },
+	KQ_won = { vi = "SƯƠNG TAN, CẢ ĐỘI SỐNG SÓT", en = "THE FOG LIFTS. YOU SURVIVED" },
 	KQ_lost = { vi = "SƯƠNG NUỐT CẢ ĐỘI", en = "THE FOG TAKES YOU ALL" },
 	KQ_level = { vi = "Cấp %d", en = "Level %d" },
 	KQ_kills = { vi = "Hạ %d quái", en = "%d foes slain" },
-	KQ_time = { vi = "Trận dài %d:%02d", en = "Run time %d:%02d" },
-	KQ_next = { vi = "Trận mới sau %d giây", en = "New run in %d s" },
+	KQ_next = { vi = "Đi tiếp sau %d giây", en = "Moving on in %d s" },
 	R_dodge = { vi = "NÉ!", en = "DODGED!" },
 	R_parry = { vi = "ĐỠ CHUẨN!", en = "PARRY!" },
 	R_block = { vi = "ĐỠ", en = "BLOCKED" },
 	R_guardbreak = { vi = "VỠ THẾ!", en = "GUARD BROKEN!" },
 	B_stagger = { vi = "BOSS CHOÁNG! LẠI GẦN ĐÁNH", en = "STAGGERED! MOVE IN AND STRIKE" },
-	B_roar = { vi = "TIẾNG CHUÔNG NỨT VANG LÊN...", en = "THE CRACKED BELL TOLLS..." },
 	B_dead = { vi = "HỒN LÌA KHỎI XÁC", en = "YOUR SOUL SLIPS AWAY" },
-	B_won = { vi = "ĐÃ HẠ KẺ GÁC CHUÔNG!", en = "THE BELL WARDEN FALLS!" },
 }
 
 -- chữ của từng phần nằm ở Chu/*.luau

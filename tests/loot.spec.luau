@@ -82,8 +82,8 @@ check("rìu quét nhiều nhất, giáo dài và hẹp nhất", W.RiuLon.targets
 
 -- ===== cấp =====
 local total = 0
-for n = 1, V.MAX - 1 do check("giá cấp " .. n, V.cost(n) == 100 + 60 * n); total += V.cost(n) end
-check("tổng tới cấp 15 = 7.700", total == 7700, total)
+for n = 1, V.MAX - 1 do check("giá cấp " .. n, V.cost(n) == 100 + 60 * n + 90 * math.max(0, n - 6)); total += V.cost(n) end
+check("tổng tới cấp 15 = 10.940", total == 10940, total)
 check("cấp 15 là hết", V.cost(15) == nil and (V.afford(15, 1e6)) == 0)
 check("lên được mấy cấp", (V.afford(1, 159)) == 0 and (V.afford(1, 160)) == 1 and (V.afford(1, 1000)) == 4 and (V.afford(1, 1e9)) == 14)
 check("bậc theo cấp 1/3/6/10", V.maxTier(1) == 1 and V.maxTier(2) == 1 and V.maxTier(3) == 2 and V.maxTier(6) == 3 and V.maxTier(9) == 3 and V.maxTier(10) == 4)

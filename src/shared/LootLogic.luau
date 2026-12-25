@@ -1,5 +1,5 @@
 -- Luật đồ: rơi gì, túi 4 món, hiệu ứng phụ, chỉ số cộng dồn. Hàm thuần, server và client dùng chung.
--- món = { id, tier, fx?, val? } | bùa = { fx, val } | s (state) = xem Loot.new
+-- món = { id, tier, fx?, val? } | bùa, hiệu ứng mảnh kính = { fx, val } | s (state) = xem Loot.new
 local C = script and require(script.Parent.CombatConfig) or require("./CombatConfig")
 local Level = script and require(script.Parent.LevelLogic) or require("./LevelLogic")
 local Loot = {}
@@ -34,8 +34,15 @@ Loot.TIER_ODDS = { { 75, 25, 0, 0 }, { 25, 55, 20, 0 }, { 0, 40, 45, 15 } }
 Loot.WEAPON_ODDS = { ChuyDai = 1, GuomDai = 2, RiuLon = 2, GiaoDai = 2 }
 Loot.PICK_RANGE = 80 -- đội trưởng chết: ai ở trong khoảng này thì được chọn thưởng
 
+-- thưởng hạ boss đêm 1, 2: Đốm Sáng + chọn 1 trong 3
+Loot.NIGHT_SOULS = { 100, 2300 }
+Loot.NIGHT_ODDS = { { 0, 30, 70, 0 }, { 0, 0, 40, 60 } }
+Loot.NIGHT_CHARM = 4 -- bùa theo giá trị bậc này
+-- lái buôn ở trại nghỉ. mai: giá theo bậc SAU khi mài
+Loot.PRICE = { mai = { 0, 250, 450, 700 }, bua = 450, binh = 500 }
+
 function Loot.new()
-	return { level = 1, souls = 0, kills = 0, weapons = { { id = "ChuyDai", tier = 1 } }, equip = 1, charms = {}, prayed = 0 }
+	return { level = 1, souls = 0, kills = 0, weapons = { { id = "ChuyDai", tier = 1 } }, equip = 1, charms = {}, kinh = {}, prayed = 0 }
 end
 
 local function bacOf(b: any): number
@@ -85,11 +92,15 @@ local function rollFx(rand, tier: number): (string, number)
 	return fx, Loot.FX[fx].val[tier]
 end
 
-function Loot.rollWeapon(rand, bac: any)
+local function roll(rand, odds)
 	local id = pickOdds(rand, Loot.WEAPON_ODDS, Loot.ORDER)
-	local tier = pickOdds(rand, Loot.TIER_ODDS[bacOf(bac)], { 1, 2, 3, 4 })
+	local tier = pickOdds(rand, odds, { 1, 2, 3, 4 })
 	local fx, val = rollFx(rand, tier)
 	return { id = id, tier = tier, fx = fx, val = val }
+end
+
+function Loot.rollWeapon(rand, bac: any)
+	return roll(rand, Loot.TIER_ODDS[bacOf(bac)])
 end
 
 function Loot.chest(seed: any, name: string, userId: number, bac: any)
@@ -97,15 +108,13 @@ function Loot.chest(seed: any, name: string, userId: number, bac: any)
 	return Loot.rollWeapon(rand, bac), Loot.CHEST_SOULS[bacOf(bac)]
 end
 
--- 3 phần thưởng của đội trưởng: 1 vũ khí, 1 bùa, món thứ 3 ngẫu nhiên. Không trùng nhau
-function Loot.reward(seed: any, id: any, userId: number, bac: any)
-	local rand = Loot.rng(seed, "thuong", id, userId)
-	local tier = bacOf(bac) + 1
+-- 3 món để chọn: 1 vũ khí, 1 bùa, món thứ 3 ngẫu nhiên. Không trùng nhau
+local function offer(rand, odds, tier: number)
 	local out, usedFx, usedWeapon = {}, {}, {}
 	local function weapon()
-		local w = Loot.rollWeapon(rand, bac)
+		local w = roll(rand, odds)
 		while usedWeapon[w.id] do
-			w = Loot.rollWeapon(rand, bac)
+			w = roll(rand, odds)
 		end
 		usedWeapon[w.id] = true
 		table.insert(out, { kind = "vukhi", item = w })
@@ -128,6 +137,16 @@ function Loot.reward(seed: any, id: any, userId: number, bac: any)
 	return out
 end
 
+-- 3 phần thưởng của đội trưởng
+function Loot.reward(seed: any, id: any, userId: number, bac: any)
+	return offer(Loot.rng(seed, "thuong", id, userId), Loot.TIER_ODDS[bacOf(bac)], bacOf(bac) + 1)
+end
+
+-- 3 phần thưởng sau khi hạ boss đêm: cùng kiểu, bậc cao hơn
+function Loot.nightReward(seed: any, night: number, userId: number)
+	return offer(Loot.rng(seed, "dem", night, userId), Loot.NIGHT_ODDS[math.clamp(night, 1, #Loot.NIGHT_ODDS)], Loot.NIGHT_CHARM)
+end
+
 function Loot.mobSouls(kind: any, elite: any, bac: any): number
 	local base = elite and Loot.ELITE_SOULS or Loot.MOB_SOULS[kind] or Loot.MOB_OTHER
 	return math.floor(base * Loot.BAC_MULT[bacOf(bac)] + 0.5)
@@ -139,7 +158,7 @@ function Loot.totals(s): { [string]: number }
 	for k in Loot.FX do
 		t[k] = 0
 	end
-	for _, list in { s.weapons, s.charms } do
+	for _, list in { s.weapons, s.charms, s.kinh or {} } do
 		for _, x in list do
 			if x.fx and t[x.fx] then
 				t[x.fx] += x.val
@@ -246,6 +265,73 @@ function Loot.levelUp(s): boolean
 	s.souls -= c
 	s.level += 1
 	return true
+end
+
+-- ===== lái buôn =====
+-- hàng của riêng từng người: 3 lá bùa khác nhau, 1 bình
+function Loot.shop(seed: any, userId: number)
+	local rand = Loot.rng(seed, "buon", userId)
+	local out, used = { charms = {}, flask = false }, {}
+	while #out.charms < 3 do
+		local fx, val = rollFx(rand, #out.charms == 0 and 4 or 3)
+		if not used[fx] then
+			used[fx] = true
+			table.insert(out.charms, { fx = fx, val = val, sold = false })
+		end
+	end
+	return out
+end
+
+-- mài món đang cầm: trả về giá, hoặc nil + lý do ("max" hết bậc | "cap" chưa đủ cấp)
+function Loot.sharpenCost(s): (number?, string?)
+	local w = s.weapons[s.equip]
+	if w.tier >= #Loot.TIER_DMG then
+		return nil, "max"
+	elseif w.tier + 1 > Level.maxTier(s.level) then
+		return nil, "cap"
+	end
+	return Loot.PRICE.mai[w.tier + 1], nil
+end
+
+-- mua 1 món. what: "mai" | "bua" (kèm số thứ tự) | "binh". Trả về true, hoặc false + lý do
+function Loot.buy(s, shop, what: any, index: any): (boolean, string?)
+	local price, why
+	local charm = what == "bua" and type(index) == "number" and shop.charms[index] or nil
+	if what == "mai" then
+		price, why = Loot.sharpenCost(s)
+	elseif what == "binh" then
+		if shop.flask then
+			why = "het"
+		elseif C.FLASKS + s.prayed >= Loot.MAX_FLASKS then
+			why = "max"
+		else
+			price = Loot.PRICE.binh
+		end
+	elseif charm then
+		if charm.sold then
+			why = "het"
+		else
+			price = Loot.PRICE.bua
+		end
+	end
+	if not price then
+		return false, why or "la"
+	elseif s.souls < price then
+		return false, "thieu"
+	end
+	s.souls -= price
+	if what == "mai" then
+		local w = s.weapons[s.equip]
+		w.tier += 1
+		w.val = w.fx and Loot.FX[w.fx].val[w.tier] or w.val
+	elseif what == "binh" then
+		shop.flask = true
+		s.prayed += 1 -- tính chung với bình của nhà nguyện
+	else
+		charm.sold = true
+		table.insert(s.charms, { fx = charm.fx, val = charm.val })
+	end
+	return true, nil
 end
 
 -- chết: tụt 1 cấp, rơi hết Đốm Sáng. Trả về số rơi ra

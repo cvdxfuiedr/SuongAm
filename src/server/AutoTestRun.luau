@@ -47,6 +47,18 @@ function A.run(Fight, Run)
 		check("client sẵn sàng", until_(function() return ready end, 40))
 		local p = Players:GetPlayers()[1]
 		local function ask(...) return rf:InvokeClient(p, ...) end
+		if only:sub(1, 5) == "tranN" then
+			require(script.Parent.AutoTestNhom).tran({ check = check, until_ = until_, Fight = Fight, Run = Run, Loot = Loot, rf = rf, readyCount = function()
+				local n = 0
+				for _ in readyBy do n += 1 end
+				return n
+			end })
+			return
+		end
+		if only:sub(1, 4) == "tran" then
+			require(script.Parent.AutoTestTran).run(only, { check = check, until_ = until_, ask = ask, Fight = Fight, Run = Run, Mobs = Mobs, Loot = Loot, p = p, shot = shot })
+			return
+		end
 		check("vào ngày 1", until_(function() return Run.stage == "day" end, 12), Run.stage)
 		task.wait(1)
 		local moc = workspace.BanDo.Moc
@@ -220,7 +232,7 @@ function A.run(Fight, Run)
 			check("hết ngày thì sang đêm", until_(function() return Run.stage == "night" end, 6), Run.stage)
 			task.wait(1)
 			local _, boss = Fight.debug()
-			check("boss ra, trâu hơn bản thử", boss and boss.maxHp == B.HP * R.BOSS_HP, boss and boss.maxHp)
+			check("boss ra, trâu hơn bản thử", boss and boss.maxHp == B.HP * require(Shared.NightConfig)[1].hp, boss and boss.maxHp)
 			local d = me().root.Position - workspace.SanDau.TamSan.Position
 			check("người được đưa vào sân", math.abs(d.X) < 48 and math.abs(d.Z) < 48, d)
 			check("hết quái, hết sương", next(Mobs.list()) == nil and workspace:GetAttribute("CoBoss") == true)
@@ -229,8 +241,8 @@ function A.run(Fight, Run)
 			Fight.setBoss({ hp = 5, state = "recover", untilT = Fight.clock() + 99, x = d.X, z = d.Z - 6 })
 			task.wait(0.8)
 			ask("tap", "Danh")
-			check("hạ boss thì tổng kết", until_(function() return Run.stage == "result" end, 4), Run.stage)
-			check("trận mới tự bắt đầu", until_(function() return Run.stage == "day" end, R.RESULT_SECS + 6), Run.stage)
+			check("hạ boss đêm 1 thì bình minh", until_(function() return Run.stage == "dawn" end, 4), Run.stage)
+			Run.startMatch()
 			task.wait(1)
 			check("trận mới xóa cấp cũ", Loot.summary(p).level == 1 and me().f.hp == C.HP, Loot.summary(p).level)
 			check("về lại ban ngày ở client", ask("status").boss == "none")

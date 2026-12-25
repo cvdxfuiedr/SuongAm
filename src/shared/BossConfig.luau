@@ -1,6 +1,8 @@
--- Kẻ Gác Chuông: mọi số. Tên hiện trong game nằm ở Lang.luau. Thời gian tính bằng giây, khoảng cách bằng stud.
+-- Kẻ Gác Chuông: mọi số. Boss khác: thư mục Boss/, cùng kiểu bảng này, lấy bằng B.get(tên). Tên hiện trong game nằm ở Chu/Boss.luau.
+-- Thời gian tính bằng giây, khoảng cách bằng stud.
 local B = {}
 
+B.id = "KeGacChuong"
 B.HP = 2400
 B.HP_MULT = { 1, 2.2, 4.2 } -- theo số người đánh. Đông người thì chia đòn và cứu được nhau nên máu tăng nhanh hơn số người (tests/doi.spec.luau)
 B.POISE = 100
@@ -13,8 +15,8 @@ B.TURN = math.rad(170)
 B.LOCK_BEFORE_HIT = 0.22 -- trước lúc trúng chừng này thì thôi xoay theo người chơi
 B.WAKE = 2
 B.ROAR = 1.6
-B.PHASE2_AT = 0.5
-B.PHASE2_SPEED = 0.85
+B.PHASE_AT = { 0.5 } -- còn chừng này phần máu thì gầm rồi sang pha kế
+B.PHASE_SPEED = { 1, 0.85 } -- nhân vào giờ báo trước theo pha
 B.MIN_WINDUP = 0.55
 B.REST = { 0.55, 0.3 }
 B.COMBO_CHANCE = 0.6
@@ -33,5 +35,18 @@ B.CHOICES = {
 	{ upTo = 34, LaoVai = 1 },
 }
 B.CLOSE = 9 -- áp sát tới khoảng này
+B.LOOK, B.DOT = 4.5, 7 -- máy quay nhìn vào / chấm khóa nằm cao chừng này
+B.MARK = { 255, 96, 50 } -- màu dấu báo dưới đất
+
+local LIST = {
+	KeGacChuong = B,
+	CoThuTro = script and require(script.Parent.Boss.CoThuTro) or require("./Boss/CoThuTro"),
+	NuHoangGuong = script and require(script.Parent.Boss.NuHoangGuong) or require("./Boss/NuHoangGuong"),
+}
+B.LIST = LIST
+-- không truyền tên, hoặc tên lạ: Kẻ Gác Chuông
+function B.get(id: string?)
+	return id and LIST[id] or B
+end
 
 return B

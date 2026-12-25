@@ -1,5 +1,5 @@
--- Nhịp một trận: ban ngày farm trong sương -> đêm xuống, đánh boss -> tổng kết -> trận mới.
--- Phần đánh đấm ở Fight, sương ở Fog, quái ở Mobs, đồ ở Loot.
+-- Nhịp một trận: sảnh -> 2 ngày farm, mỗi đêm 1 boss -> trại nghỉ -> trùm cuối -> tổng kết -> sảnh. Bảng chặng ở docs/hop-dong-buoc-4.md.
+-- Phần đánh đấm ở Fight, sương ở Fog, quái ở Mobs, đồ ở Loot, sảnh ở Sanh, lưu trữ ở Kho.
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local R = require(Shared.RunConfig)
@@ -7,20 +7,30 @@ local FogLogic = require(Shared.FogLogic)
 local Fog = require(script.Parent.Fog)
 local Mobs = require(script.Parent.Mobs)
 local Loot = require(script.Parent.Loot)
+local Sanh = require(script.Parent.Sanh)
+local Kho = require(script.Parent.Kho)
+local Night = require(Shared.NightConfig)
+local K = require(Shared.KinhLogic)
 
-local Run = { stage = "wait", seed = 0, startAt = 0, plan = nil, site = nil } -- wait | day | dusk | night | result
+-- stage: wait | lobby | day | dusk | night | dawn | camp | result. day: 1..3, đêm n thuộc ngày n
+-- seed: của trận, startAt: đầu ngày, beganAt: đầu trận, sites: sân boss của từng ngày
+-- skipLobby = true: không qua sảnh, hết trận vào luôn trận mới (autotest)
+local Run = { stage = "wait", day = 1, seed = 0, startAt = 0, beganAt = 0, plan = nil, site = nil, sites = {}, skipLobby = false }
 local Fight, api, moc
 local stageAt, nextAt = 0, 0
 local respawn = {} -- [player] = { at = lúc dậy, x, z = chỗ chết }
+local nights = {} -- [UserId] = có mặt lúc hạ boss mấy đêm. Rời ra vào lại vẫn còn
+local gateAt = 0
 local gate = {} -- { part, transparency, collide }
 local NIGHT = R.DAY[#R.DAY].at
 local DUSK = 0.7 -- màn hình tối đi rồi mới dời người
+local CALM = 1.5 -- sảnh, trại: mất nhân vật thì chừng này giây sau dậy lại, không bị phạt
 
 local down = RaycastParams.new()
 down.FilterType = Enum.RaycastFilterType.Include
-local function ground(x: number, z: number): CFrame
+local function ground(x: number, z: number, from: number?): CFrame
 	down.FilterDescendantsInstances = { workspace.BanDo, workspace.SanDau }
-	local hit = workspace:Raycast(Vector3.new(x, 250, z), Vector3.new(0, -400, 0), down)
+	local hit = workspace:Raycast(Vector3.new(x, from or 250, z), Vector3.new(0, -400, 0), down)
 	return CFrame.new(x, hit and hit.Position.Y or 0, z)
 end
 
@@ -33,7 +43,7 @@ local lastMsg = nil
 local function setStage(s: string, info)
 	Run.stage, stageAt = s, api.clock()
 	local msg = info or {}
-	msg.stage = s
+	msg.stage, msg.day = s, Run.day
 	lastMsg = msg
 	Fight.toAll("run", msg)
 end
@@ -75,7 +85,7 @@ local function findGate()
 end
 
 local function startCF(i: number): CFrame
-	local rng = Random.new(Run.seed + 77)
+	local rng = Random.new(R.daySeed(Run.seed, Run.day) + 77)
 	local mark = moc:FindFirstChild("XuatPhat" .. rng:NextInteger(1, 4)) or moc.TamBanDo
 	local at = ground(mark.Position.X + (i - 1) * 5, mark.Position.Z).Position
 	local mid = moc.TamBanDo.Position
@@ -94,61 +104,169 @@ local function wakeCF(x: number, z: number): CFrame
 	return s and ground(s.x, s.z + 5) or startCF(1)
 end
 
-function Run.startDay(seed: number?)
-	Run.seed = seed or math.floor(api.rand() * 1e6)
-	local rng = Random.new(Run.seed)
-	Run.site = moc["SanBoss" .. rng:NextInteger(1, 3)]
+-- chỗ trong trại nghỉ, đo theo sân boss (R.CAMP), chân chạm mặt đất
+local function campCF(at, yaw: number): CFrame
+	local p = workspace.SanDau.TamSan.CFrame * CFrame.new(at.x, 0, at.z)
+	return ground(p.X, p.Z, p.Y + 9) * p.Rotation * CFrame.Angles(0, math.rad(yaw), 0)
+end
+
+local function campSpawn(i: number): CFrame
+	local n = R.CAMP.NGUOI
+	return campCF({ x = n.x + ((i - 1) % 3 - 1) * 4, z = n.z + (i - 1) // 3 * 4 }, 0)
+end
+
+-- dọn mọi thứ của chặng trước, mode: "lobby" | "camp" | nil (ngày thường)
+local function rest(mode: string?)
+	Fog.stop()
+	Mobs.clear()
+	table.clear(respawn)
+	Fight.mobs = mode and Sanh or Mobs
+	Sanh.setMode(mode)
+	Fight.roam()
+end
+
+function Run.toLobby()
+	Run.day = 1
+	table.clear(nights)
+	rest("lobby")
+	Loot.clear()
+	setStage("lobby")
+	for i, m in team() do
+		Fight.revive(m.player, Sanh.spawnCF(i))
+	end
+end
+
+local function startDay(n: number)
+	local seed = R.daySeed(Run.seed, n)
+	Run.day, Run.site = n, Run.sites[n]
 	moveArena(Run.site)
 	setGate(true)
-	table.clear(respawn)
 	Run.startAt = api.clock()
-	Fight.roam()
-	Loot.start(Run.seed, moc)
-	Mobs.clear()
-	local list = team()
-	Mobs.start(Run.seed, moc, Fight.count())
+	rest(nil)
+	Loot.start(seed, moc, n)
+	Mobs.start(seed, moc, Fight.count(), n)
 	local mid = moc.TamBanDo.Position
-	Run.plan = FogLogic.plan(Run.seed, { x = mid.X, z = mid.Z }, { x = Run.site.Position.X, z = Run.site.Position.Z })
+	Run.plan = FogLogic.plan(seed, { x = mid.X, z = mid.Z }, { x = Run.site.Position.X, z = Run.site.Position.Z })
 	Fog.start(Run.plan, Run.startAt)
 	setStage("day")
-	for i, m in list do
+	for i, m in team() do
 		Fight.revive(m.player, startCF(i))
 	end
 end
 
+-- trận mới, vào thẳng ngày 1
+function Run.startMatch(seed: number?)
+	Run.seed = seed or math.floor(api.rand() * 1e6)
+	Run.beganAt = api.clock()
+	table.clear(nights)
+	-- 3 ngày 3 sân khác nhau
+	local rng, left = Random.new(Run.seed), { 1, 2, 3 }
+	for d = 1, 3 do
+		Run.sites[d] = moc["SanBoss" .. table.remove(left, rng:NextInteger(1, #left))]
+	end
+	startDay(1)
+end
+
+local function toCamp()
+	Run.day, Run.site = R.CAMP_DAY, Run.sites[R.CAMP_DAY]
+	moveArena(Run.site)
+	setGate(false)
+	rest("camp")
+	Loot.camp(R.daySeed(Run.seed, Run.day), Run.day, campCF(R.CAMP.TRU, R.CAMP.TRU.yaw), campCF(R.CAMP.XE, R.CAMP.XE.yaw))
+	nextAt = api.clock() + R.CAMP_SECS
+	setStage("camp", { nextAt = nextAt })
+	for i, m in team() do
+		Fight.revive(m.player, campSpawn(i))
+	end
+end
+
 function Run.toNight()
-	if Run.stage == "day" then
+	if Run.stage == "day" or Run.stage == "camp" then
 		Fight.dusk()
 		setStage("dusk")
+	end
+end
+
+-- hết bình minh: ngày kế, hoặc trại nghỉ
+local function nextDay()
+	if Run.day + 1 == R.CAMP_DAY then
+		toCamp()
+	else
+		startDay(Run.day + 1)
 	end
 end
 
 local function night()
 	Fog.stop()
 	Mobs.clear()
-	setGate(false)
 	table.clear(respawn)
+	Fight.mobs = Mobs
+	Sanh.setMode(nil)
+	setGate(false)
 	setStage("night")
-	Fight.start(R.BOSS_HP)
+	local cfg = Night[Run.day]
+	Fight.start(cfg.hp, cfg.boss)
+end
+
+local function result(won: boolean)
+	local rows, now = {}, api.clock()
+	for _, p in Players:GetPlayers() do
+		local s = Loot.summary(p)
+		local a = K.award(Run.seed, p.UserId, nights[p.UserId] or 0)
+		a.trum = won
+		Kho.award(p, a)
+		table.insert(rows, { name = p.DisplayName, userId = p.UserId, level = s.level, kills = s.kills, xu = a.xu, kinh = a.kinh })
+	end
+	nextAt = now + R.RESULT_SECS
+	setStage("result", { won = won, night = won and Run.day or Run.day - 1, secs = math.floor(now - Run.beganAt), rows = rows, nextAt = nextAt })
 end
 
 local function finish(how: string)
 	if Run.stage ~= "night" then
 		return
 	end
-	local rows = {}
-	for _, m in team() do
-		local s = Loot.summary(m.player)
-		table.insert(rows, { name = m.player.DisplayName, level = s.level, kills = s.kills })
+	if how ~= "won" then
+		result(false)
+		return
 	end
-	nextAt = api.clock() + R.RESULT_SECS
-	setStage("result", { won = how == "won", secs = math.floor(api.clock() - Run.startAt), rows = rows, nextAt = nextAt })
+	for _, p in Players:GetPlayers() do
+		nights[p.UserId] = (nights[p.UserId] or 0) + 1
+	end
+	if Run.day >= #Night then
+		result(true)
+		return
+	end
+	workspace:SetAttribute("CoBoss", false) -- boss chết rồi: cho mở bảng chọn thưởng
+	nextAt = api.clock() + R.DAWN_SECS
+	setStage("dawn", { boss = Night[Run.day].boss, nextAt = nextAt })
+	Loot.nightWon(Run.day)
+end
+
+-- người chết ban ngày, hoặc mất nhân vật ở sảnh / trại
+local function wakeUp(now: number)
+	for p, r in respawn do
+		if now >= r.at and Fight.hasBody(p) then -- mất nhân vật thì chờ nạp xong
+			respawn[p] = nil
+			local cf = Run.stage == "lobby" and Sanh.spawnCF(1) or Run.stage == "camp" and campSpawn(1) or wakeCF(r.x, r.z)
+			Fight.revive(p, cf)
+			Fight.to(p, "run", { stage = "wake" })
+		end
+	end
+end
+
+local function again()
+	if Run.skipLobby then
+		Run.startMatch()
+	else
+		Run.toLobby()
+	end
 end
 
 function Run.step(dt: number)
 	local now = api.clock()
 	local list = team()
 	if #list == 0 then
+		-- cả đội đang nạp lại nhân vật ở chặng có giờ: chờ có người rồi mới đi tiếp
 		if #Players:GetPlayers() > 0 and Run.stage ~= "wait" and not Fight.idle() then
 			return -- vẫn còn người, chỉ là đang nạp lại nhân vật: đừng xóa trận
 		end
@@ -157,25 +275,41 @@ function Run.step(dt: number)
 			Fog.stop()
 			Mobs.clear()
 			Loot.clear()
-			Run.stage, stageAt = "wait", now
+			Sanh.setMode(nil)
+			table.clear(nights)
+			Run.stage, Run.day, stageAt = "wait", 1, now
 		end
 		return
 	end
 	if Run.stage == "wait" then
-		if now - stageAt > (Run.forceSeed and 1.5 or #list >= 3 and 1 or R.GATHER) then
-			Run.startDay(Run.forceSeed)
+		if not Run.skipLobby then
+			Run.toLobby()
+		elseif now - stageAt > (Run.forceSeed and 1.5 or #list >= 3 and 1 or R.GATHER) then
+			Run.startMatch(Run.forceSeed)
+		end
+	elseif Run.stage == "lobby" then
+		wakeUp(now)
+		if now >= gateAt then
+			gateAt = now + 0.2
+			local till = Sanh.gate(now, Fight.count())
+			if till and now >= till then
+				Run.startMatch(Run.forceSeed)
+			end
+		end
+	elseif Run.stage == "camp" then
+		wakeUp(now)
+		if now >= nextAt or Sanh.allReady() then
+			Run.toNight()
+		end
+	elseif Run.stage == "dawn" then
+		if now >= nextAt then
+			nextDay()
 		end
 	elseif Run.stage == "day" then
 		Fog.step(now, dt)
 		Mobs.step(now, dt)
 		Loot.step(now, dt)
-		for p, r in respawn do
-			if now >= r.at and Fight.hasBody(p) then -- mất nhân vật thì chờ nạp xong
-				respawn[p] = nil
-				Fight.revive(p, wakeCF(r.x, r.z))
-				Fight.to(p, "run", { stage = "wake" })
-			end
-		end
+		wakeUp(now)
 		if now - Run.startAt >= NIGHT then
 			Run.toNight()
 		end
@@ -185,7 +319,7 @@ function Run.step(dt: number)
 		end
 	elseif Run.stage == "result" then
 		if now >= nextAt then
-			Run.startDay()
+			again()
 		end
 	end
 end
@@ -198,6 +332,7 @@ function Run.init(fight)
 	Fight.onEnd = finish
 	Fight.onJoin = function(p)
 		Loot.join(p)
+		Sanh.join(p)
 		if Run.stage == "day" then
 			Mobs.setTeam(Fight.count())
 		end
@@ -208,6 +343,7 @@ function Run.init(fight)
 	Fight.onLeave = function(p)
 		respawn[p] = nil
 		Loot.leave(p)
+		Sanh.leave(p)
 		if Run.stage == "day" then
 			Mobs.setTeam(Fight.count())
 		end
@@ -223,18 +359,29 @@ function Run.init(fight)
 			respawn[p] = { at = Fight.clock() + R.RESPAWN, x = pos.X, z = pos.Z }
 			local floor = moc.TamBanDo.Position.Y - 15
 			Loot.died(p, pos.X, pos.Y < floor and ground(pos.X, pos.Z).Position.Y or pos.Y - 3, pos.Z) -- rơi khỏi map: túi nằm lại trên mặt đất
+		elseif Run.stage == "lobby" or Run.stage == "camp" then
+			respawn[p] = { at = Fight.clock() + CALM, x = 0, z = 0 }
 		end
 	end
 	Fight.onDev = function(_, what)
 		if what == "toboss" then
+			if Run.stage == "lobby" then
+				Run.startMatch()
+			elseif Run.stage == "dawn" then
+				nextDay()
+			end
 			Run.toNight()
-		elseif api.clock() - Run.startAt > 2 then
-			Run.startDay()
+		elseif Run.stage ~= "wait" and api.clock() - stageAt > 2 then
+			again()
 		end
 	end
 	Fight.spawnAt = function(p)
-		if Run.stage == "night" or Run.stage == "result" then
+		if Run.stage == "night" or Run.stage == "dawn" or Run.stage == "result" then
 			return nil
+		elseif Run.stage == "lobby" or Run.stage == "wait" and not Run.skipLobby then
+			return Sanh.spawnCF(math.max(1, #team()))
+		elseif Run.stage == "camp" then
+			return campSpawn(math.max(1, #team()))
 		elseif Run.stage == "day" then
 			local mates, mate = team(), nil
 			for _, m in mates do
@@ -257,6 +404,7 @@ function Run.init(fight)
 		Fog.init(api)
 		Mobs.init(api)
 		Loot.init(api)
+		Sanh.init(api)
 		stageAt = api.clock()
 	end
 end

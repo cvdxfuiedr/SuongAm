@@ -1,12 +1,31 @@
--- Bắt lỗi gõ nhầm trong Poses.luau: mỗi khớp đúng 3 số, tên khớp đúng, mốc u tăng dần và có u = 1.
+-- Bắt lỗi gõ nhầm trong Poses.luau: mỗi khớp đúng 3 số, tên khớp đúng, mốc u tăng dần và có u = 1, đòn nào của boss cũng có dáng.
 local P = require("../src/shared/Poses")
 local A = require("../src/shared/ArtNames")
+local B = require("../src/shared/BossConfig")
 local bad = {}
-local BODY = { cao = true, u = true }
-for _, n in A.BO_PHAN do BODY[n] = true end
 local R15 = { u = true }
 for _, n in { "Root", "Waist", "Neck", "RightShoulder", "LeftShoulder", "RightElbow", "LeftElbow", "RightWrist", "LeftWrist", "RightHip", "LeftHip", "RightKnee", "LeftKnee" } do R15[n] = true end
-for set, names in { BOSS = BODY, NGUOI = R15 } do
+local sets = { NGUOI = R15 }
+for id, art in A.BOSS do
+	local body = { cao = true, u = true }
+	for i, n in art.BO_PHAN do
+		body[n] = true
+		local dad = art.CHA[n]
+		if dad and (table.find(art.BO_PHAN, dad) or 99) > i then table.insert(bad, id .. "." .. n .. " đứng trước cha") end
+	end
+	if not body[art.MAT[1]] then table.insert(bad, id .. " MAT sai tên") end
+	sets[id] = body
+	for _, need in { "Dung", "Choang", "Gam", "Nga" } do
+		if not P[id][need] then table.insert(bad, id .. " thiếu dáng " .. need) end
+	end
+	for name in B.get(id).ATTACKS do
+		if not P[id][name] then table.insert(bad, id .. " thiếu dáng đòn " .. name) end
+	end
+end
+for id in B.LIST do
+	if not A.BOSS[id] or B.get(id).id ~= id then table.insert(bad, "ArtNames.BOSS thiếu " .. id) end
+end
+for set, names in sets do
 	for track, keys in P[set] do
 		local last, hit = -1, #keys == 1
 		for i, k in keys do

@@ -6,7 +6,6 @@ local Shared = ReplicatedStorage.Shared
 local Theme = require(Shared.Theme)
 local Touch = require(Shared.TouchLayout)
 local C = require(Shared.CombatConfig)
-local B = require(Shared.BossConfig)
 local Lang = require(Shared.Lang)
 Lang.code = Lang.pick(game:GetService("LocalizationService").RobloxLocaleId, Players.LocalPlayer.LocaleId)
 local H = { buttons = {}, touch = UserInputService.TouchEnabled }
@@ -58,7 +57,7 @@ local _, st = bar(root, UDim2.fromOffset(12, 32), UDim2.new(0.2, 0, 0, 10), Them
 local flask = text({ Position = UDim2.fromOffset(12, 46), Size = UDim2.new(0.24, 0, 0, 20), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15 }, root)
 
 local bossBox = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Size = UDim2.new(0.42, 0, 0, 44), BackgroundTransparency = 1 }, root)
-say(text({ Size = UDim2.new(1, 0, 0, 18), TextSize = 15 }, bossBox), "BOSS_NAME")
+local bossName = text({ Size = UDim2.new(1, 0, 0, 18), TextSize = 15, Text = "" }, bossBox)
 local _, bhp = bar(bossBox, UDim2.fromOffset(0, 20), UDim2.new(1, 0, 0, 14), Theme.BOSS)
 local _, bpo = bar(bossBox, UDim2.new(0.15, 0, 0, 38), UDim2.new(0.7, 0, 0, 5), Theme.DIEM_TRU)
 
@@ -169,7 +168,10 @@ function H.update(f, boss)
 	st.Size = UDim2.fromScale(math.clamp(f.stamina / C.STAMINA, 0, 1), 1)
 	flask.Text = Lang.get("FLASKS", f.flasks)
 	bhp.Size = UDim2.fromScale(math.clamp(boss.hp / boss.maxHp, 0, 1), 1)
-	bpo.Size = UDim2.fromScale(math.clamp(boss.poise / B.POISE, 0, 1), 1)
+	bpo.Size = UDim2.fromScale(math.clamp(boss.poise / boss.cfg.POISE, 0, 1), 1)
+	if labels[bossName] ~= "BOSS_" .. boss.id then
+		say(bossName, "BOSS_" .. boss.id)
+	end
 	bossBox.Visible = boss.state ~= "none"
 end
 

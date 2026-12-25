@@ -1,4 +1,4 @@
--- Đồ, Đốm Sáng, lên cấp, đồ vật trên map (rương, trụ chuông, nhà nguyện, túi rơi). Server quyết định hết,
+-- Đồ, Đốm Sáng, lên cấp, đồ vật trên map (rương, trụ chuông, nhà nguyện, túi rơi, xe lái buôn). Server quyết định hết,
 -- client chỉ gửi "muốn làm gì". Luật thuần ở shared/LootLogic + LevelLogic. API xem docs/hop-dong-buoc-2.md.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
@@ -8,6 +8,7 @@ local Loot = { onWeapon = nil, onBell = nil } -- gán từ ngoài: onWeapon(play
 
 local BELL_CD = 20 -- mỗi trụ mỗi người: chừng này giây mới hồi bình lại
 local BELL_RANGE = 18 -- đứng trong khoảng này mới lên cấp được
+local SHOP_RANGE = 18 -- như trên, với xe lái buôn
 local REACH = 16 -- server chấp nhận bấm prompt từ khoảng này
 local MAX_DROPS = 24
 local PER_SEC = 10 -- số lệnh mỗi giây mỗi người
@@ -18,6 +19,9 @@ local away = {} -- [UserId] = trạng thái của người vừa rời, vào l�
 local bells = {} -- { name, x, y, z }
 local drops, dropOrder = {}, {} -- đồ nằm dưới đất ai nhặt cũng được
 local match, seed, nextId = 0, 0, 0
+local day = 1
+local cart = nil -- chỗ xe lái buôn { x, y, z }, chỉ có ở trại nghỉ
+local shops = {} -- [UserId] = hàng của người đó. Theo UserId để rời ra vào lại không có hàng mới
 
 local function uid(): number
 	nextId += 1
@@ -35,8 +39,8 @@ local function snapshot(st)
 		table.insert(prayed, name)
 	end
 	return {
-		match = match, level = s.level, souls = s.souls, kills = s.kills, weapons = s.weapons, equip = s.equip,
-		charms = s.charms, prayed = s.prayed, opened = opened, chapels = prayed, pending = st.pending,
+		match = match, day = day, level = s.level, souls = s.souls, kills = s.kills, weapons = s.weapons, equip = s.equip,
+		charms = s.charms, kinh = s.kinh, prayed = s.prayed, shop = st.shop, opened = opened, chapels = prayed, pending = st.pending,
 	}
 end
 
@@ -155,8 +159,9 @@ end
 local warned = {}
 local FALLBACK = { -- khối xám khi thiếu hình
 	TruChuong = Vector3.new(3, 11, 3), Ruong = Vector3.new(4, 2.6, 2.8), NhaNguyen = Vector3.new(7, 8, 7),
-	TuiSang = Vector3.new(1.6, 1.6, 1.6), DoRoi = Vector3.new(1.2, 3, 1.2),
+	TuiSang = Vector3.new(1.6, 1.6, 1.6), DoRoi = Vector3.new(1.2, 3, 1.2), XeHang = Vector3.new(9, 7, 6),
 }
+local FILE = { XeHang = "DoVatMoi" } -- còn lại nằm trong DoVat
 local ray = RaycastParams.new()
 ray.FilterType = Enum.RaycastFilterType.Include
 
@@ -174,7 +179,7 @@ end
 -- mẫu có chân ở gốc toạ độ (y = 0), dời cả khối tới at
 local function build(kind: string, name: string, at: CFrame, attrs, neoAt: CFrame?)
 	local art = ReplicatedStorage:FindFirstChild("DoHoa")
-	art = art and art:FindFirstChild("DoVat")
+	art = art and art:FindFirstChild(FILE[kind] or "DoVat")
 	local src = art and art:FindFirstChild(kind)
 	local m = Instance.new("Model")
 	m.Name = name
@@ -186,7 +191,7 @@ local function build(kind: string, name: string, at: CFrame, attrs, neoAt: CFram
 	else
 		if not warned[kind] then
 			warned[kind] = true
-			warn("[DO HOA] art/DoVat.rbxm thiếu: " .. kind)
+			warn(("[DO HOA] art/%s.rbxm thiếu: %s"):format(FILE[kind] or "DoVat", kind))
 		end
 		local size = FALLBACK[kind]
 		local b = Instance.new("Part")
@@ -271,6 +276,15 @@ local function onBell(name: string, p: Player, st)
 	Loot.sync(p)
 	remote:FireClient(p, "mo", "tru")
 	toAll("fx", { kind = "chuong", name = name })
+end
+
+local function onCart(p: Player, st)
+	if not st.shop then
+		shops[p.UserId] = shops[p.UserId] or K.shop(seed, p.UserId)
+		st.shop = shops[p.UserId]
+	end
+	Loot.sync(p)
+	remote:FireClient(p, "mo", "buon")
 end
 
 local function onChest(name: string, bac: any, p: Player, st)
@@ -438,6 +452,21 @@ local COMMANDS = {
 			sayItem(p, w.item)
 		end
 	end,
+	mua = function(p, st, what, index)
+		local m = alive(p)
+		if not m or not cart or not st.shop or not near(m, cart.x, cart.y, cart.z, SHOP_RANGE) then
+			return
+		end
+		local ok, why = K.buy(st.s, st.shop, what, index)
+		if ok then
+			apply(p, st) -- bình mua thêm: Fight.setMods tự cho 1 bình đầy
+			say(p, "TB_MUA")
+			toAll("fx", { kind = "mua", x = cart.x, y = cart.y, z = cart.z })
+		elseif why == "thieu" then
+			say(p, "TB_THIEU")
+		end
+		Loot.sync(p)
+	end,
 	khong = function(p, st, id)
 		local w, i = takePending(st, id, "thay")
 		local m = alive(p)
@@ -469,10 +498,19 @@ function Loot.init(a)
 	remote.Parent = api.net
 end
 
-local function fresh(st)
-	st.s, st.opened, st.prayed, st.bell, st.pending = K.new(), {}, {}, {}, {}
-	st.weapon, st.mods = nil, K.mods(st.s)
+-- ngày mới: rương, nhà nguyện, trụ chuông dùng lại được, túi chưa nhặt thì mất
+local function newDay(st)
+	st.opened, st.prayed, st.bell, st.shop = {}, {}, {}, nil
 	removeBag(st)
+end
+
+-- trận mới: về tay trắng, chỉ còn mảnh kính đang đeo
+local function fresh(st)
+	local worn = st.s and st.s.kinh or {}
+	st.s, st.pending = K.new(), {}
+	st.s.kinh = worn
+	st.weapon, st.mods = nil, K.mods(st.s)
+	newDay(st)
 end
 
 function Loot.join(p: Player)
@@ -500,35 +538,69 @@ function Loot.leave(p: Player)
 	end
 end
 
-function Loot.clear()
-	match += 1
+-- dọn đồ trên map. fn chạy cho từng người
+local function sweep(fn)
 	table.clear(bells)
 	table.clear(drops)
 	table.clear(dropOrder)
-	table.clear(away) -- túi của họ mất theo world:ClearAllChildren bên dưới
+	table.clear(shops)
+	cart = nil
 	for _, st in states do
-		fresh(st)
+		fn(st)
 	end
 	world:ClearAllChildren()
 end
 
-function Loot.start(newSeed: number, moc: Folder)
-	Loot.clear()
+-- xóa cả trận
+function Loot.clear()
+	match += 1
+	day = 1
+	table.clear(away) -- túi của họ mất theo world:ClearAllChildren
+	sweep(fresh)
+end
+
+-- sang ngày khác của cùng trận: cấp, đồ, bùa, bình, Đốm Sáng còn nguyên, kể cả của người vừa rời
+local function turn(n: number)
+	day = n
+	for _, st in away do
+		newDay(st)
+	end
+	sweep(newDay)
+end
+
+local function refresh(gain: boolean?)
+	for p, st in states do
+		apply(p, st, gain)
+		Loot.sync(p)
+	end
+end
+
+local function bell(name: string, at: CFrame)
+	local model, neo = build("TruChuong", name, at, { Loai = "tru" })
+	table.insert(bells, { name = name, x = at.X, y = at.Y, z = at.Z })
+	prompt(neo, 0.2, 13, function(p, st)
+		onBell(name, p, st)
+	end)
+	model.Parent = world
+end
+
+-- n = ngày thứ mấy. Ngày 1 là trận mới, từ ngày 2 thì giữ mọi thứ đang có
+function Loot.start(newSeed: number, moc: Folder, n: number?)
+	if (n or 1) > 1 then
+		turn(n :: number)
+	else
+		Loot.clear()
+	end
 	seed = newSeed
 	for _, part in moc:GetChildren() do
 		local name = part.Name
 		if part:IsA("BasePart") then
 			if name:match("^TruChuong%d+$") then
-				local at = upright(part)
-				local model, neo = build("TruChuong", name, at, { Loai = "tru" })
-				table.insert(bells, { name = name, x = at.X, y = at.Y, z = at.Z })
-				prompt(neo, 0.2, 13, function(p, st)
-					onBell(name, p, st)
-				end)
-				model.Parent = world
+				bell(name, upright(part))
 			elseif name:match("^Ruong%d+$") then
 				local bac = part:GetAttribute("Bac")
-				local model, neo = build("Ruong", name, upright(part), { Loai = "ruong", Bac = type(bac) == "number" and bac or 1 })
+				bac = math.min(3, (type(bac) == "number" and bac or 1) + day - 1)
+				local model, neo = build("Ruong", name, upright(part), { Loai = "ruong", Bac = bac })
 				prompt(neo, 0.35, 9, function(p, st)
 					onChest(name, bac, p, st)
 				end)
@@ -543,9 +615,36 @@ function Loot.start(newSeed: number, moc: Folder)
 			end
 		end
 	end
+	refresh()
+end
+
+-- trại nghỉ: 1 trụ chuông + 1 xe lái buôn, không có gì khác
+function Loot.camp(newSeed: number, n: number, tru: CFrame, xe: CFrame)
+	turn(n)
+	seed = newSeed
+	bell("TruChuong1", tru)
+	cart = { x = xe.X, y = xe.Y, z = xe.Z }
+	local model, neo = build("XeHang", "XeHang", xe, { Loai = "buon" }, CFrame.new(0, 3, -4))
+	prompt(neo, 0, 12, onCart)
+	model.Parent = world
+	refresh()
+end
+
+-- hạ boss đêm n: ai có mặt cũng nhận Đốm Sáng và chọn 1 trong 3, chưa chọn thì món vẫn chờ trong túi
+function Loot.nightWon(n: number)
 	for p, st in states do
-		apply(p, st)
-		Loot.sync(p)
+		say(p, "TB_DOM", gainSouls(p, st, K.NIGHT_SOULS[n] or 0))
+		table.insert(st.pending, { id = uid(), kind = "thuong", dem = n, options = K.nightReward(seed, n, p.UserId) })
+		mark(p, st)
+	end
+end
+
+-- hiệu ứng của các mảnh kính đang đeo
+function Loot.setKinh(p: Player, list)
+	local st = states[p]
+	if st then
+		st.s.kinh = list
+		apply(p, st, true)
 	end
 end
 

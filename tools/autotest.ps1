@@ -12,6 +12,7 @@ $daChup = @{} # test in ra '[AUTOTEST] CHUP <ten>' thi chup 1 tam
 $j = Get-Content "$proj\default.project.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 $j.name = 'SuongAmAutoTest'
 $thuoc = [ordered]@{ Phan = $Phan }; if ($Nguoi -gt 0) { $thuoc.SoNguoi = $Nguoi }
+if ($Phan -cmatch 'CT$') { $thuoc.Boss = 'CoThuTro' } elseif ($Phan -cmatch 'NH$') { $thuoc.Boss = 'NuHoangGuong' } # don0CT, don150NH: tran rieng voi boss moi
 $req = [ordered]@{ '$className' = 'StringValue'; '$attributes' = $thuoc; '$properties' = [ordered]@{ Value = [string](Get-Date).Ticks } }
 $j.tree | Add-Member -NotePropertyName ServerStorage -NotePropertyValue ([ordered]@{ AutoTestRequest = $req }) -Force
 $j.tree.StarterPlayer.StarterPlayerScripts | Add-Member -NotePropertyName AutotestMute -NotePropertyValue ([ordered]@{ '$path' = 'tools/AutotestMute.client.luau' }) -Force
@@ -19,6 +20,11 @@ $j.tree.StarterPlayer.StarterPlayerScripts | Add-Member -NotePropertyName Autote
 & 'D:\tools\rojo\rojo.exe' build "$proj\autotest$Phan.project.json" -o "$proj\AutoTest$Phan.rbxlx"
 if ($LASTEXITCODE -ne 0) { throw 'rojo build loi' }
 $out = "$proj\tmp\autotest$Phan.txt"; Remove-Item $out -ErrorAction SilentlyContinue
+# Hai Studio cung dang nhap mot luc thi gianh nhau phien, cai thua xoa luon dang nhap cua may (da bi 2026-12-25).
+# Nen tung cai mot: giu khoa toi khi Studio nay dang nhap xong.
+$khoa = New-Object Threading.Mutex $false, 'SuongAmMoStudio'
+try { $giu = $khoa.WaitOne(90000) } catch [Threading.AbandonedMutexException] { $giu = $true }
+if (-not $giu) { throw 'Studio truoc chua dang nhap xong sau 90 giay, khong mo them' }
 $start = Get-Date
 $id = [HbttDesk.Hidden]::Start($studio, "`"$proj\AutoTest$Phan.rbxlx`"", "suongam-autotest$Phan")
 $p = Get-Process -Id $id
@@ -43,6 +49,8 @@ try {
         if (-not $log) { $log = Get-ChildItem 'D:\Roblox\logs' -Filter '*Studio*.log' | Where-Object CreationTime -gt $start.AddSeconds(-2) | Where-Object { (Get-Content $_.FullName -Raw -Encoding UTF8) -match "AutoTest$Phan\.rbxlx" } | Select-Object -First 1; if (-not $log -and ((Get-Date) - $start).TotalSeconds -gt 45) { break }; continue }
         $txt = Get-Content $log.FullName -Raw -Encoding UTF8
         if ($Chup) { foreach ($m in [regex]::Matches($txt, '\[AUTOTEST\] CHUP (\S+)')) { $ten = $m.Groups[1].Value; if (-not $daChup[$ten]) { $daChup[$ten] = 1; $kq = [HbttGrab.G]::Shot("suongam-autotest$Phan", $id, "$anh\$ten.jpg"); Write-Host "$ten $kq" } } }
+        if ($giu -and $txt -match 'login \[end\]\[success\]') { $khoa.ReleaseMutex(); $giu = $false }
+        if ($txt -match 'login \[end\]\[failure\]|show login dialog \[start\]') { Write-Host 'FAIL: Studio chua dang nhap Roblox. Mo Studio, dang nhap roi chay lai'; break }
         if ($txt -match '\[AUTOTEST\] Plugin: Play test k') { $done = $true; break }
         if ($p.HasExited) { break }
     }
@@ -57,4 +65,5 @@ try {
 } finally {
     if ($Nguoi -gt 0) { Get-Con; foreach ($c in @($con.Keys)) { Stop-Process -Id $c -Force -ErrorAction SilentlyContinue } }
     if (-not $p.HasExited) { Stop-Process -Id $id -Force }
+    if ($giu) { $khoa.ReleaseMutex() }
 }

@@ -1,0 +1,238 @@
+-- Sảnh: chỗ đứng, vòng cổng lên đường, người rơm, lò kính. Kèm nút sẵn sàng ở trại nghỉ. Run cầm nhịp.
+local Shared = game:GetService("ReplicatedStorage").Shared
+local ArtNames = require(Shared.ArtNames)
+local R = require(Shared.RunConfig)
+local K = require(Shared.KinhLogic)
+local MobLogic = require(Shared.MobLogic)
+local Kho = require(script.Parent.Kho)
+local Loot = require(script.Parent.Loot)
+
+-- mode: "lobby" | "camp" | nil, Run gán. Chỉ đổi mảnh kính ở lobby, chỉ bấm sẵn sàng ở camp
+local Sanh = { mode = nil }
+local FORGE_RANGE = 22
+local PER_SEC = 6
+local ORIGIN = Vector3.new(0, 0, -900)
+-- thiếu art/Sanh.rbxm thì đặt mốc tạm ở đây
+local SPARE = { TamSanh = Vector3.zero, DiemVao = Vector3.new(0, 0, 30), CongTran = Vector3.new(0, 0, -34), LoKinh = Vector3.new(-26, 0, 0), NguoiRom = Vector3.new(26, 0, 6), BiaDa = Vector3.new(14, 0, 34) }
+
+local api, remote
+local marks = {} -- [tên mốc] = CFrame
+local dummy = nil
+local gate = {} -- xem R.gate
+local tokens = {} -- [player] = { n, at }
+
+local function findMarks()
+	local model = workspace:FindFirstChild("Sanh")
+	local moc = model and model:FindFirstChild("Moc")
+	for name, at in SPARE do
+		local p = moc and moc:FindFirstChild(name)
+		marks[name] = p and p:IsA("BasePart") and p.CFrame or CFrame.new(ORIGIN + at)
+	end
+	if not moc then
+		local miss = ArtNames.missing(model, ArtNames.SANH)
+		warn("[DO HOA] art/Sanh.rbxm thiếu, dựng nền xám: " .. table.concat(miss, ", "))
+		local floor = Instance.new("Part")
+		floor.Name, floor.Anchored, floor.Size, floor.Material, floor.Color = "NenSanh", true, Vector3.new(130, 4, 130), Enum.Material.Slate, Color3.fromRGB(70, 72, 78)
+		floor.Position = ORIGIN - Vector3.new(0, 2, 0)
+		floor.Parent = workspace
+	end
+end
+
+local function flat(cf: CFrame): Vector3
+	return cf.Position * Vector3.new(1, 0, 1)
+end
+
+-- chỗ đứng của người thứ i, nhìn về cổng
+function Sanh.spawnCF(i: number): CFrame
+	local at, look = marks.DiemVao.Position, flat(marks.CongTran) - flat(marks.DiemVao)
+	local dir = look.Magnitude > 1 and look.Unit or -Vector3.zAxis
+	local side = dir:Cross(Vector3.yAxis)
+	local pos = at + side * (((i - 1) % 3 - 1) * 5) - dir * ((i - 1) // 3 * 5)
+	return CFrame.lookAt(pos, pos + dir)
+end
+
+-- đếm người trong vòng cổng, trả về mốc lên đường (nil = chưa ai vào). Client đọc 3 thuộc tính để hiện chữ
+function Sanh.gate(now: number, total: number): number?
+	local at, n = marks.CongTran.Position, 0
+	for _, m in api.players() do
+		if not m.dead and (m.x - at.X) ^ 2 + (m.z - at.Z) ^ 2 <= R.GATE.radius ^ 2 and math.abs(m.y - at.Y) < 14 then
+			n += 1
+		end
+	end
+	local till = R.gate(gate, n, total, now)
+	workspace:SetAttribute("CongTrong", n)
+	workspace:SetAttribute("CongTong", total)
+	workspace:SetAttribute("CongLuc", till or 0)
+	return till
+end
+
+function Sanh.setMode(mode: string?)
+	Sanh.mode = mode
+	table.clear(gate)
+	workspace:SetAttribute("CongTrong", 0)
+	workspace:SetAttribute("CongLuc", 0)
+	for _, p in game:GetService("Players"):GetPlayers() do
+		p:SetAttribute("SanSang", false)
+	end
+end
+
+-- ở trại: mọi người đã bấm sẵn sàng chưa
+function Sanh.allReady(): boolean
+	local n = 0
+	for _, p in game:GetService("Players"):GetPlayers() do
+		if p:GetAttribute("SanSang") ~= true then
+			return false
+		end
+		n += 1
+	end
+	return n > 0
+end
+
+-- ===== người rơm: thay chỗ Mobs khi không có quái =====
+function Sanh.hit(_player: Player, x: number, y: number, z: number, lookX: number, lookZ: number, range: number, minDot: number, damage: number, _poise: number, _now: number, _maxTargets: number)
+	if Sanh.mode ~= "lobby" or #MobLogic.inReach({ dummy }, x, y, z, lookX, lookZ, range, minDot, 1) == 0 then
+		return {}
+	end
+	return { { id = 0, dealt = damage, dead = false, weak = false, x = dummy.x, y = dummy.y, z = dummy.z } }
+end
+
+function Sanh.engaged(_player: Player): boolean
+	return false
+end
+
+-- ===== kho đồ mang về =====
+local function sync(p: Player)
+	local d, state = Kho.get(p)
+	remote:FireClient(p, "kho", { state = state, xu = d and d.xu or 0, kinh = d and d.kinh or {}, deo = d and d.deo or {}, kl = d and d.kl or { tran = 0, xa = 0, trum = 0 } })
+end
+
+local function reach(p: Player, mark: CFrame, range: number): boolean
+	for _, m in api.players() do
+		if m.player == p then
+			return not m.dead and (m.x - mark.X) ^ 2 + (m.z - mark.Z) ^ 2 <= range * range
+		end
+	end
+	return false
+end
+
+local function wear(p: Player)
+	local d = Kho.get(p)
+	if d then
+		Loot.setKinh(p, K.worn(d))
+	end
+end
+
+-- 3 lệnh của lò kính. Trả về đúng nếu dữ liệu đã đổi
+local LO = {
+	deo = function(p, d, id)
+		local ok = K.wear(d, id)
+		if ok then
+			wear(p)
+		end
+		return ok
+	end,
+	thoi = function(p, d)
+		local ok, m = K.forge(d, api.rand)
+		if ok then
+			remote:FireClient(p, "moi", m)
+		end
+		return ok
+	end,
+	nau = function(p, d, id)
+		local ok, xu = K.melt(d, id)
+		if ok then
+			remote:FireClient(p, "nau", xu)
+		end
+		return ok
+	end,
+}
+
+local function allow(p: Player): boolean
+	local now, t = api.clock(), tokens[p]
+	if not t then
+		t = { n = PER_SEC, at = now }
+		tokens[p] = t
+	end
+	t.n = math.min(PER_SEC, t.n + (now - t.at) * PER_SEC)
+	t.at = now
+	if t.n < 1 then
+		return false
+	end
+	t.n -= 1
+	return true
+end
+
+local function onRemote(p: Player, what: any, id: any)
+	if type(what) ~= "string" or not allow(p) then
+		return
+	end
+	if what == "san sang" then
+		sync(p)
+	elseif what == "di" then
+		if Sanh.mode == "camp" then
+			p:SetAttribute("SanSang", p:GetAttribute("SanSang") ~= true)
+		end
+	elseif LO[what] and Sanh.mode == "lobby" and reach(p, marks.LoKinh, FORGE_RANGE) then
+		local d = Kho.get(p)
+		if d and LO[what](p, d, id) then
+			Kho.touch(p) -- tự gửi lại cho client
+		end
+	end
+end
+
+-- lời nhắc cạnh lò kính và bia đá. Client tự đặt chữ
+local function prompt(name: string, mark: CFrame, what: string)
+	local neo = Instance.new("Part")
+	neo.Name, neo.Transparency, neo.Size, neo.Anchored = name, 1, Vector3.one, true
+	neo.CanCollide, neo.CanQuery, neo.CanTouch = false, false, false
+	neo.CFrame = mark * CFrame.new(0, 3, 0)
+	local pr = Instance.new("ProximityPrompt")
+	pr.ActionText, pr.ObjectText = "...", ""
+	pr.KeyboardKeyCode, pr.GamepadKeyCode = Enum.KeyCode.E, Enum.KeyCode.ButtonX
+	pr.MaxActivationDistance, pr.RequiresLineOfSight = 13, false
+	pr.Triggered:Connect(function(p)
+		if Sanh.mode == "lobby" and allow(p) and reach(p, mark, FORGE_RANGE) then
+			sync(p)
+			remote:FireClient(p, "mo", what)
+		end
+	end)
+	pr.Parent = neo
+	neo.Parent = workspace
+end
+
+function Sanh.join(p: Player)
+	Kho.join(p)
+	p:SetAttribute("SanSang", false)
+end
+
+function Sanh.leave(p: Player)
+	Kho.leave(p)
+	tokens[p] = nil
+end
+
+function Sanh.init(a)
+	api = a
+	findMarks()
+	local at = marks.NguoiRom.Position
+	dummy = { id = 0, x = at.X, y = at.Y, z = at.Z, radius = 1.4, state = "idle" }
+	remote = Instance.new("RemoteEvent")
+	remote.Name = "Sanh"
+	remote.OnServerEvent:Connect(onRemote)
+	remote.Parent = api.net
+	prompt("NeoLoKinh", marks.LoKinh, "lo")
+	prompt("NeoBiaDa", marks.BiaDa, "bia")
+	local given = {} -- [player] = đã gắn mảnh kính lúc đọc xong dữ liệu
+	Kho.onChange = function(p)
+		if not given[p] then
+			given[p] = true
+			wear(p) -- vào giữa trận cũng được dùng mảnh đang đeo
+		end
+		sync(p)
+	end
+	game:GetService("Players").PlayerRemoving:Connect(function(p)
+		given[p] = nil
+	end)
+	Kho.init()
+end
+
+return Sanh

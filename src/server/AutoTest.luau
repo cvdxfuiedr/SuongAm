@@ -39,7 +39,11 @@ function A.run(Fight)
 		local function boss() local _, b = Fight.debug(); return b end
 		check("trận bắt đầu", state == "fight" and boss() ~= nil, state)
 		local art = ReplicatedStorage.DoHoa
-		for file, names in { SanDau = ArtNames.SAN, KeGacChuong = ArtNames.BO_PHAN, VuKhi = ArtNames.VU_KHI, HieuUng = ArtNames.HIEU_UNG } do
+		for id, set in ArtNames.BOSS do
+			local miss = ArtNames.missing(art:FindFirstChild(id), set.BO_PHAN)
+			check("đủ bộ phận " .. id, #miss == 0, table.concat(miss, ", "))
+		end
+		for file, names in { HieuUngMoi = ArtNames.HIEU_UNG_MOI, SanDau = ArtNames.SAN, KeGacChuong = ArtNames.BO_PHAN, VuKhi = ArtNames.VU_KHI, HieuUng = ArtNames.HIEU_UNG } do
 			local miss = ArtNames.missing(file == "SanDau" and workspace:FindFirstChild(file) or art:FindFirstChild(file), names)
 			check("đồ họa đủ tên: " .. file, #miss == 0, table.concat(miss, ","))
 		end
@@ -63,6 +67,8 @@ function A.run(Fight)
 		local DIST = 8
 		local trace = ""
 		local function round(attack, button, lead)
+			local c = boss().cfg
+			local DIST = c.ATTACKS[attack].inner and 14 or c == B and DIST or c.RADIUS + 4.5 -- sóng rễ: đứng sát gốc là an toàn nên phải ra xa
 			Fight.hold()
 			Fight.refill(p)
 			task.wait(0.7)
@@ -111,10 +117,12 @@ function A.run(Fight)
 			end
 			return
 		end
-		for _, lag in only == "don0" and { 0 } or only == "don150" and { 0.15 } or { 0, 0.15 } do
+		-- "don0CT", "don150NH"...: chữ cuối chọn boss (tools/autotest.ps1 đặt thuộc tính Boss)
+		for _, lag in only:match("^don0") and { 0 } or only:match("^don150") and { 0.15 } or { 0, 0.15 } do
 			ask("lag", lag)
 			task.wait(0.3)
-			for name in B.ATTACKS do
+			for name, a in boss().cfg.ATTACKS do
+				if a.damage == 0 then continue end -- tách hình: không phải đòn
 				local tag = (" %s, trễ %d ms"):format(name, lag * 1000)
 				if lag == 0 then
 					local r = round(name)
@@ -128,7 +136,10 @@ function A.run(Fight)
 		end
 		ask("lag", 0)
 		end
-		if only:sub(1, 3) == "don" then return end
+		if only:sub(1, 3) == "don" then
+			if boss().cfg.id == "NuHoangGuong" then A.split(check, until_, ask, Fight, p, d, boss) end
+			return
+		end
 
 		-- đánh boss
 		local function near()
@@ -207,6 +218,43 @@ function A.run(Fight)
 	print(("[AUTOTEST] KẾT QUẢ: %d PASS, %d FAIL"):format(pass, fail))
 	task.wait(0.5)
 	StudioTestService:EndTest(("%d PASS, %d FAIL"):format(pass, fail))
+end
+
+-- Nữ Hoàng tách hình: chém hình giả thì vỡ, chém hình thật thì các hình tan
+function A.split(check, until_, ask, Fight, p, d, boss)
+	local function cut(k): boolean
+		-- dời hình tới trước mặt người rồi bấm Đánh
+		local q = d.root.Position - workspace.SanDau.TamSan.Position
+		local look = d.root.CFrame.LookVector
+		k.x, k.z = q.X + look.X * 6, q.Z + look.Z * 6
+		task.wait(0.35)
+		local cf = d.root.CFrame
+		local at = Vector3.new(k.x, 0, k.z) + workspace.SanDau.TamSan.Position
+		d.root.Parent:PivotTo(CFrame.lookAt(cf.Position, Vector3.new(at.X, cf.Position.Y, at.Z)))
+		ask("tap", "Danh")
+		task.wait(0.6)
+		return true
+	end
+	Fight.hold()
+	Fight.refill(p)
+	task.wait(1)
+	Fight.force(p, "TachHinh", 14)
+	check("tách ra 2 hình giả", until_(function() return boss().clones ~= nil and #boss().clones == 2 end, 4))
+	boss().untilT = Fight.clock() + 60 -- đứng yên cho dễ chém
+	task.wait(0.6)
+	check("client thấy đủ 3 hình", ask("figures") == 3, ask("figures"))
+	local hp, k = boss().hp, boss().clones[1]
+	cut(k)
+	check("chém hình giả: vỡ, boss không mất máu", k.gone == true and boss().hp == hp, boss().hp - hp)
+	task.wait(2)
+	Fight.refill(p)
+	if boss().clones then
+		boss().untilT = Fight.clock() + 60
+		cut(boss())
+		check("chém hình thật: các hình tan, boss mất máu", boss().clones == nil and boss().hp < hp, boss().hp - hp)
+	else
+		check("chém hình thật: các hình tan, boss mất máu", false, "các hình tan trước khi thử")
+	end
 end
 
 return A

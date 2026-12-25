@@ -14,6 +14,7 @@ local Fight = {
 	DEV = true, -- bật bảng thử (trễ giả, chơi lại, tới boss). Tắt trước khi mở công khai
 	paused = false,
 	auto = true, -- tự vào trận boss và tự đánh lại. Run tắt cái này để tự cầm nhịp
+	autoBoss = nil, -- trận tự động đánh boss nào (thuộc tính Boss trên ServerStorage.AutoTestRequest)
 	-- Run gán vào:
 	mobs = nil, -- server/Mobs
 	onDeath = nil, -- (player, vị trí): chết hẳn ban ngày. Gục chờ cứu thì không gọi
@@ -37,6 +38,7 @@ local fighters = {}
 local away = {} -- [UserId] = { f?, down?, downs, selfUsed } của người vừa rời. Đêm xuống hoặc sang trận mới thì xóa
 local LOADING = 15 -- chờ nhân vật nạp lại tối đa chừng này giây, quá thì coi như không còn đứng
 local TICK = 0.2 -- nhịp đếm giờ chờ cứu và gửi thanh cứu
+local BURN_TICK = 0.5 -- nhịp trừ máu khi đứng trong lửa của boss
 local strikes = {}
 local boss, state, stateAt = nil, "wait", 0 -- wait | roam (farm ban ngày) | dusk (sắp tối, ngừng mọi đòn) | fight | won | wiped
 local origin, bossMark, playerMark
@@ -276,9 +278,9 @@ local function rescale()
 	for _, d in fighters do
 		n += d.root and 1 or 0
 	end
-	local top = #B.HP_MULT
-	n = math.clamp(n, 1, top)
-	local k = B.HP_MULT[n] / B.HP_MULT[math.clamp(boss.team, 1, top)]
+	local mult = boss.cfg.HP_MULT
+	n = math.clamp(n, 1, #mult)
+	local k = mult[n] / mult[math.clamp(boss.team, 1, #mult)]
 	if k ~= 1 then
 		boss.maxHp *= k
 		boss.hp *= k
@@ -287,7 +289,8 @@ local function rescale()
 	end
 end
 
-function Fight.start(hpMult: number?)
+-- bossId: tên trong BossConfig.LIST, không truyền thì Kẻ Gác Chuông
+function Fight.start(hpMult: number?, bossId: string?)
 	local n, now = 0, clock()
 	if not Fight.auto then
 		cleanSlate()
@@ -306,17 +309,20 @@ function Fight.start(hpMult: number?)
 	n = math.max(1, n) -- cả đội đang nạp lại nhân vật: boss vẫn ra, đứng chờ
 	table.clear(strikes)
 	local m = bossMark.Position - origin
-	boss = BL.new(m.X, m.Z, math.pi, n, now)
+	boss = BL.new(m.X, m.Z, math.pi, n, now, B.get(bossId or Fight.auto and Fight.autoBoss or nil))
 	boss.team = n
 	boss.maxHp *= hpMult or 1
 	boss.hp = boss.maxHp
 	workspace:SetAttribute("CoBoss", true)
 	state, stateAt = "fight", now
-	toAll("fight", { maxHp = boss.maxHp })
+	toAll("fight", { maxHp = boss.maxHp, boss = boss.cfg.id })
 end
 
 local function setState(s: string)
 	state, stateAt = s, clock()
+	if boss then
+		BL.calm(boss) -- cả đội gục lúc boss đang biến mất hay tách hình: hiện lại một mình, tắt lửa
+	end
 	toAll(s)
 	for p, d in fighters do
 		if d.down and s == "won" and hasBody(d) then
@@ -360,7 +366,9 @@ end
 local function bossEvents(list)
 	for _, e in list do
 		if e.type == "strike" then
-			table.insert(strikes, { s = e, done = {}, prev = {} })
+			local s = table.clone(e)
+			s.cfg = boss.cfg.ATTACKS[e.name]
+			table.insert(strikes, { s = s, damage = BL.damageOf(boss, e), done = {}, prev = {} })
 		elseif e.type == "bossDead" then
 			table.clear(strikes)
 			setState("won")
@@ -369,9 +377,10 @@ local function bossEvents(list)
 	end
 end
 
-local function flatDist(d): number
-	local pos = d.root.Position
-	return math.sqrt((pos.X - origin.X - boss.x) ^ 2 + (pos.Z - origin.Z - boss.z) ^ 2)
+-- cách tâm một hình của boss (không nói thì hình thật). Tầm vũ khí đo với thân dày B.RADIUS nên boss to hơn thì trừ bớt phần dư
+local function flatDist(d, o: any?): number
+	local pos, k = d.root.Position, o or boss
+	return math.sqrt((pos.X - origin.X - k.x) ^ 2 + (pos.Z - origin.Z - k.z) ^ 2) - (boss.cfg.RADIUS - B.RADIUS)
 end
 
 local function facing(d, x: number, z: number, need: number, dir: Vector3?): boolean -- x, z thế giới
@@ -515,8 +524,8 @@ local function resolveStrikes(now: number)
 				else
 					rec.done[p] = true
 					if r == "hit" then
-						local front = facing(d, s.x + ox, s.z + oz, 0.1)
-						local res, dealt = L.takeHit(d.f, rec.damage or B.ATTACKS[s.name].damage, t, front)
+						local front = s.cfg ~= nil and s.cfg.anyDir == true or facing(d, s.x + ox, s.z + oz, 0.1)
+						local res, dealt = L.takeHit(d.f, rec.damage, t, front)
 						d.hitAt = now
 						if res == "parry" then
 							if rec.onParry then
@@ -539,6 +548,23 @@ local function resolveStrikes(now: number)
 		end
 		if not waiting or now - s.t > 3 then
 			table.remove(strikes, i)
+		end
+	end
+end
+
+-- lửa của boss: không né, không đỡ được, đi ra là hết
+local function burn(now: number)
+	for p, d in fighters do
+		if d.root and d.root.Parent and not d.f.dead and now >= d.f.invulnUntil then
+			local pos = d.root.Position
+			local frac = BL.burning(boss, pos.X - origin.X, pos.Z - origin.Z, now)
+			if frac > 0 then
+				local n = math.max(1, math.floor(d.f.hpMax * frac * BURN_TICK + 0.5))
+				if L.drain(d.f, n) then
+					die(p, d, now)
+				end
+				sync(p, d, { drain = "lua", dealt = n })
+			end
 		end
 	end
 end
@@ -573,9 +599,19 @@ local function resolveAttacks(now: number)
 			a.done = true
 			local dot = kit.dot and kit.dot[a.kind] or C.FACING_DOT
 			if boss and state == "fight" and boss.state ~= "dead" and d.root and d.root.Parent then
-				if flatDist(d) <= (kit.range[a.kind] or C.RANGE[a.kind]) + 0.5 and facing(d, boss.x + origin.X, boss.z + origin.Z, dot, a.look) then
+				-- đang tách hình: trúng hình gần nhất trong tầm vung
+				local o, gap = nil, (kit.range[a.kind] or C.RANGE[a.kind]) + 0.5
+				for _, k in BL.bodies(boss) do
+					local far = flatDist(d, k)
+					if far <= gap and facing(d, k.x + origin.X, k.z + origin.Z, dot, a.look) then
+						o, gap = k, far
+					end
+				end
+				if o == boss then
 					bossEvents(BL.hurt(boss, a.damage, a.poise, now))
 					toAll("bossHit", { userId = p.UserId, dealt = a.damage, kind = a.kind })
+				elseif o then
+					bossEvents(BL.shatter(boss, o.id, now))
 				end
 			elseif state == "roam" and Fight.mobs and d.root and d.root.Parent then
 				-- tầm của vũ khí đo tới tâm boss (thân dày 3,5), với quái thì tính từ mép thân
@@ -593,7 +629,21 @@ local function resolveAttacks(now: number)
 	end
 end
 
-local beat, slow, downBeat = 0, 0, 0
+-- hình giả gửi kèm nhịp boss: { x, z, yaw, x, z, yaw }. Hình đã vỡ vẫn gửi cho đủ chỗ, client tự bỏ
+local function figures()
+	if not boss.clones then
+		return nil
+	end
+	local out = {}
+	for _, k in boss.clones do
+		table.insert(out, k.x)
+		table.insert(out, k.z)
+		table.insert(out, k.yaw)
+	end
+	return out
+end
+
+local beat, slow, downBeat, burnBeat = 0, 0, 0, 0
 local function step(dt: number)
 	if Fight.paused then
 		return
@@ -627,6 +677,11 @@ local function step(dt: number)
 		local alive = living()
 		bossEvents(BL.step(boss, alive, now, math.min(dt, 0.1), Fight.rand))
 		resolveStrikes(now)
+		burnBeat += dt
+		if burnBeat >= BURN_TICK then
+			burnBeat = 0
+			burn(now)
+		end
 		local waiting = waitSelf(now)
 		if not waiting and not anyUp(now) then
 			setState("wiped")
@@ -653,7 +708,7 @@ local function step(dt: number)
 	beat += dt
 	if boss and beat >= 0.05 then
 		beat = 0
-		evBeat:FireAllClients(now, boss.x, boss.z, boss.yaw, boss.state, boss.hp, boss.poise, boss.finished == true)
+		evBeat:FireAllClients(now, boss.x, boss.z, boss.yaw, boss.state, boss.hp, boss.poise, boss.finished == true, figures())
 	end
 end
 
@@ -763,7 +818,15 @@ local function onCharacter(p: Player, char: Model)
 	end
 	if boss and state ~= "wait" then
 		rescale()
-		evEvent:FireClient(p, "fight", { maxHp = boss.maxHp })
+		evEvent:FireClient(p, "fight", { maxHp = boss.maxHp, boss = boss.cfg.id })
+		if state == "fight" then -- vào giữa trận: thấy luôn hình giả và lửa đang có
+			if boss.clones then
+				evEvent:FireClient(p, "boss", BL.splitEvent(boss))
+			end
+			for _, z in boss.zones do
+				evEvent:FireClient(p, "boss", z)
+			end
+		end
 	end
 end
 
@@ -920,16 +983,19 @@ function Fight.refill(p: Player)
 end
 
 function Fight.hold()
-	boss.state, boss.untilT, boss.atk = "recover", clock() + 999, nil
-	boss.poise, boss.finished = B.POISE, false
+	BL.calm(boss)
+	boss.state, boss.untilT, boss.splitAt = "recover", clock() + 999, 0
+	boss.poise, boss.finished = boss.cfg.POISE, false
 	table.clear(strikes)
+	toAll("boss", { type = "calm" })
 end
 
 function Fight.force(p: Player, name: string, dist: number)
 	local pos = fighters[p].root.Position - origin
+	BL.calm(boss)
 	boss.x, boss.z, boss.yaw = pos.X, pos.Z - dist, BL.yawTo(0, 1)
 	Fight.lastResult = nil
-	bossEvents({ BL.begin(boss, name, clock()) })
+	bossEvents({ BL.begin(boss, name, clock(), nil, living(), Fight.rand) })
 end
 
 function Fight.clearStrikes()
@@ -953,7 +1019,9 @@ function Fight.init()
 	evAction.Parent, evEvent.Parent, evBeat.Parent = net, net, net
 	evAction.OnServerEvent:Connect(onAction)
 	net:SetAttribute("Dev", Fight.DEV)
-	net:SetAttribute("AutoTest", RunService:IsStudio() and game:GetService("ServerStorage"):FindFirstChild("AutoTestRequest") ~= nil)
+	local req = RunService:IsStudio() and game:GetService("ServerStorage"):FindFirstChild("AutoTestRequest")
+	net:SetAttribute("AutoTest", req ~= nil and req ~= false)
+	Fight.autoBoss = req and req:GetAttribute("Boss") or nil
 	net:SetAttribute("ChaySuong", Fight.beforePlayers ~= nil)
 	if Fight.beforePlayers then
 		Fight.beforePlayers(net)

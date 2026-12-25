@@ -19,7 +19,7 @@ end
 
 -- báo rõ khi file đồ họa thiếu tên (game vẫn chạy, chỗ thiếu thì dùng khối xám hoặc bỏ qua)
 local art = ReplicatedStorage.DoHoa
-for file, names in { SanDau = ArtNames.SAN, KeGacChuong = ArtNames.BO_PHAN, VuKhi = ArtNames.VU_KHI, HieuUng = ArtNames.HIEU_UNG, VuKhiMoi = ArtNames.VU_KHI_MOI, Quai = ArtNames.QUAI, DoVat = ArtNames.DO_VAT, BanDo = ArtNames.MOC } do
+for file, names in { SanDau = ArtNames.SAN, KeGacChuong = ArtNames.BO_PHAN, VuKhi = ArtNames.VU_KHI, HieuUng = ArtNames.HIEU_UNG, VuKhiMoi = ArtNames.VU_KHI_MOI, Quai = ArtNames.QUAI, DoVat = ArtNames.DO_VAT, DoVatMoi = ArtNames.DO_VAT_MOI, HieuUngMoi = ArtNames.HIEU_UNG_MOI, BanDo = ArtNames.MOC } do
 	local folder = (file == "SanDau" or file == "BanDo") and workspace:FindFirstChild(file) or art:FindFirstChild(file)
 	local miss = ArtNames.missing(folder, names)
 	if #miss > 0 then
@@ -27,13 +27,29 @@ for file, names in { SanDau = ArtNames.SAN, KeGacChuong = ArtNames.BO_PHAN, VuKh
 	end
 end
 
--- autotest chọn chạy riêng trận boss (danh, don, lap) hay cả trận chạy sương (chay...)
+-- boss mới: bộ phận khai ở ArtNames.BOSS
+for _, id in { "CoThuTro", "NuHoangGuong" } do
+	local folder = art:FindFirstChild(id)
+	local miss = ArtNames.missing(folder, ArtNames.BOSS[id].BO_PHAN)
+	if not folder then
+		warn(("[DO HOA] thiếu art/%s.rbxm"):format(id))
+	elseif #miss > 0 then
+		warn(("[DO HOA] art/%s.rbxm thiếu: %s"):format(id, table.concat(miss, ", ")))
+	end
+end
+
+-- autotest chọn chạy riêng trận boss (danh, don, lap) hay cả trận: chay..., xem... vào thẳng ngày 1; sanh..., tran... đi từ sảnh
 local test = RunService:IsStudio() and ServerStorage:FindFirstChild("AutoTestRequest")
 local phan = test and test:GetAttribute("Phan") or "chay"
 local Run = nil
-if workspace:FindFirstChild("BanDo") and (phan:sub(1, 4) == "chay" or phan:sub(1, 3) == "xem") then
+local full = phan:sub(1, 4) == "sanh" or phan:sub(1, 4) == "tran"
+if workspace:FindFirstChild("BanDo") and (full or phan:sub(1, 4) == "chay" or phan:sub(1, 3) == "xem") then
 	Run = require(script.Parent.Run)
 	Run.forceSeed = test and 7 or nil
+	Run.skipLobby = test ~= nil and not full
+	if test then
+		require(script.Parent.Kho).memory = true -- test không ghi vào kho thật
+	end
 	Run.init(Fight)
 end
 Fight.init()

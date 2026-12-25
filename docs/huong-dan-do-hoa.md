@@ -13,6 +13,11 @@ Mọi hình nằm trong thư mục `art/`. Code chỉ tìm theo **tên**, nên c
 | `art/Quai.rbxm` | 3 con quái | `ReplicatedStorage > DoHoa > Quai` |
 | `art/VuKhiMoi.rbxm` | Gươm, rìu, giáo | `ReplicatedStorage > DoHoa > VuKhiMoi` |
 | `art/DoVat.rbxm` | Trụ chuông, rương, túi, đồ rơi, nhà nguyện | `ReplicatedStorage > DoHoa > DoVat` |
+| `art/Sanh.rbxm` | Sảnh chờ | `Workspace > Sanh` |
+| `art/CoThuTro.rbxm` | Boss đêm 2, Cổ Thụ Tro | `ReplicatedStorage > DoHoa > CoThuTro` |
+| `art/NuHoangGuong.rbxm` | Trùm cuối, Nữ Hoàng Gương | `ReplicatedStorage > DoHoa > NuHoangGuong` |
+| `art/DoVatMoi.rbxm` | Xe hàng của lái buôn | `ReplicatedStorage > DoHoa > DoVatMoi` |
+| `art/HieuUngMoi.rbxm` | Hạt, tiếng, vạch báo đòn của 2 boss mới | `ReplicatedStorage > DoHoa > HieuUngMoi` |
 | `src/shared/Lang.luau` | Chữ trong game (Việt + Anh) | Sửa bằng Notepad, chỉ đổi chữ trong ngoặc kép |
 | `src/shared/Theme.luau` | Màu giao diện | Sửa bằng Notepad, chỉ đổi số |
 | `src/shared/Poses.luau` | Góc động tác | Sửa bằng Notepad, chỉ đổi số |
@@ -94,3 +99,18 @@ Hai người đừng sửa cùng một file `.rbxm` một lúc: file này không
 - `node tests/ban-do.mjs`: vài giây, đọc thẳng file trong `art/`. Báo thiếu mốc, chỗ kẹt, khối lơ lửng, mặt nhấp nháy, sân boss bị lấn. Sửa map xong nên chạy.
 - `D:\tools\Blender\blender.exe -b -P tools/xem-anh-map.py`: dựng ảnh ra `tmp/map/`.
 - `tools/tao-ban-do-tho.mjs` sinh bản thô, cũng không ghi đè file đã có. Cờ `--lam-lai BanDo` thì **ghi đè, mất hết đồ sửa tay**.
+
+## Sảnh, boss mới (bước 4)
+
+**Sanh** đặt ở (0, 0, -900), xa hẳn map. Có `Moc` (khối tàng hình, game đọc) và phần hình (sửa thoải mái).
+- Mốc phải giữ tên: `TamSanh`, `DiemVao` (chỗ người chơi hiện ra), `CongTran` (tâm vòng cổng, bán kính 9), `LoKinh`, `NguoiRom`, `BiaDa`. Mốc nằm đúng mặt đất.
+- `MatBia`: mặt trước là chỗ game viết kỷ lục. `ManSuong`: màn sương ở cổng, game tự cho mờ tỏ.
+- Dời mốc hay thêm khối xong thì chạy `node tests/sanh.mjs`, nó báo chỗ nào chắn lối.
+
+**CoThuTro** (cây cháy, gần như đứng một chỗ): `Goc`, `Than`, `Tan`, `TayTrai`, `CangTrai`, `TayPhai`, `CangPhai`.
+**NuHoangGuong**: `Vay`, `Than`, `Dau`, `Vong`, `TayTrai`, `TayPhai`, `Guom`. Con này có lúc tách thành 3 hình, nên giữ ít khối.
+- Ráp y như Kẻ Gác Chuông: mỗi bộ phận 1 Model, có khối `Khop` là điểm xoay, nhìn về -Z, chân ở y = 0.
+
+**HieuUngMoi**: dấu báo đòn dưới đất (`VachBao`, `VongBao`, `VienBao`...), lửa, rễ, mảnh gương. Dấu báo phải **dễ thấy** vì người chơi nhìn vào đó để né. Tên đủ nằm ở `src/shared/ArtNames.luau`, mục `HIEU_UNG_MOI`.
+
+**DoVatMoi**: `XeHang` của lái buôn, có khối `Goc` ở đáy như các món trong `DoVat`.

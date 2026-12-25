@@ -4,7 +4,7 @@ local LootView = {}
 local ctx, world
 local items = {} -- [Model] = { kind, prompt, beam, hinh, home, at, lid, openAt }
 local near = {} -- đồ gần người, tính lại mỗi 0,25 giây
-local opened, chapels, match = {}, {}, nil
+local opened, chapels, match = {}, {}, nil -- match: trận + ngày, đổi thì rương mới
 local nextScan, lang = 0, nil
 local NEAR = 90
 
@@ -40,6 +40,8 @@ local function label(m: Model, r)
 	elseif r.kind == "nha" then
 		pr.ActionText, pr.ObjectText = L.get("P_NHA"), L.get("P_NHA_TEN")
 		pr.Enabled = not chapels[m.Name]
+	elseif r.kind == "buon" then
+		pr.ActionText, pr.ObjectText = L.get("P_BUON"), L.get("P_BUON_TEN")
 	elseif r.kind == "tui" then
 		pr.ActionText, pr.ObjectText = L.get("P_NHAT"), L.get("P_DOM_TEN", m:GetAttribute("SoDom") or 0)
 		pr.Enabled = m:GetAttribute("Chu") == ctx.me.UserId
@@ -176,8 +178,9 @@ end
 
 -- tt: gói trạng thái server gửi cho riêng mình
 local function onState(tt)
-	local fresh = match ~= tt.match
-	match = tt.match
+	local key = tt.match .. "/" .. (tt.day or 1)
+	local fresh = match ~= key
+	match = key
 	local n1, n2 = 0, 0
 	for _ in opened do n1 += 1 end
 	for _ in chapels do n1 += 1 end
@@ -231,6 +234,8 @@ local function onFx(d)
 			ring(r, ctx.now())
 			Fx.play("DoChuan", r.at + Vector3.new(0, 6, 0))
 		end
+	elseif d.kind == "mua" then
+		Fx.play("DoThuong", Vector3.new(d.x, d.y + 5, d.z))
 	elseif d.kind == "tui" then
 		Fx.play("HoiMau", Vector3.new(d.x, d.y + 2, d.z))
 	elseif d.kind == "cap" then
