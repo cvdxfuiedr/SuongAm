@@ -1,5 +1,4 @@
 -- Nút bấm qua Input Action System: phím, tay cầm và nút cảm ứng chung một hành động.
-local Players = game:GetService("Players")
 local K = Enum.KeyCode
 local M = { actions = {}, bindings = {} }
 
@@ -21,7 +20,8 @@ local MAP = {
 	ChieuCuoi = { K.Z, K.ButtonL2 },
 }
 
-function M.start(buttons, onDown, onUp)
+-- holder: ScreenGui không bị xóa khi hồi sinh (Hud.gui)
+function M.start(holder: Instance, buttons, onDown, onUp)
 	local ctx = Instance.new("InputContext")
 	ctx.Name, ctx.Priority = "ChienDau", 1000
 	for name, keys in MAP do
@@ -49,7 +49,7 @@ function M.start(buttons, onDown, onUp)
 		a.Parent = ctx
 		M.actions[name] = a
 	end
-	ctx.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	ctx.Parent = holder -- nằm thẳng trong PlayerGui thì Roblox xóa mỗi lần có nhân vật mới, mất hết phím
 	if not M.mouse then
 		local uis = game:GetService("UserInputService")
 		uis.InputBegan:Connect(function(i, gp)

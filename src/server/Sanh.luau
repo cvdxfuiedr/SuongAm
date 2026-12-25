@@ -132,7 +132,7 @@ end
 local function reach(p: Player, mark: CFrame, range: number): boolean
 	for _, m in api.players() do
 		if m.player == p then
-			return not m.dead and (m.x - mark.X) ^ 2 + (m.z - mark.Z) ^ 2 <= range * range
+			return not m.dead and (m.x - mark.X) ^ 2 + (m.z - mark.Z) ^ 2 <= range * range and math.abs(m.y - mark.Y) < 16 and api.trust(p)
 		end
 	end
 	return false
@@ -196,7 +196,7 @@ local function allow(p: Player): boolean
 end
 
 local function onRemote(p: Player, what: any, id: any)
-	if type(what) ~= "string" or not allow(p) then
+	if type(what) ~= "string" or not p.Parent or not allow(p) then
 		return
 	end
 	if what == "san sang" then

@@ -291,7 +291,7 @@ function T.start(c)
 				scan(name .. ": ")
 			end
 			c.SanhView.demo(nil)
-			for _, name in { "tui", "tru", "thuong", "thay", "buon", "lo", "bia" } do
+			for _, name in { "tui", "tru", "thuong", "thay", "buon", "lo", "bia", "am" } do
 				c.BagUi.demo(name)
 				task.wait(0.15)
 				scan(name .. ": ")
@@ -563,6 +563,265 @@ function T.start(c)
 		c.RunView.demo(true)
 	end
 
+	-- ===== âm thanh =====
+	local Am = c.AmThanh
+	-- tải và nghe thử từng id: tải được không, dài bao nhiêu, có tiếng thật không (đo độ to lúc đang phát, chưa tính âm lượng)
+	function cmd.amTai()
+		local out, list, wait_ = {}, {}, {}
+		for _, s in ReplicatedStorage.DoHoa.AmThanh:GetDescendants() do
+			if s:IsA("Sound") then
+				local k = s:Clone()
+				k.Name, k.Looped, k.PlaybackSpeed, k.Parent = "ThuTieng", false, 1, game:GetService("SoundService")
+				local up = s.Parent and s.Parent.Name or ""
+				local rec = { name = tonumber(s.Name) and up .. "." .. s.Name or s.Name, id = s.SoundId, vol = s.Volume, s = k, status = "?", loud = 0 }
+				table.insert(out, rec)
+				table.insert(list, k)
+				wait_[s.SoundId] = rec
+			end
+		end
+		game:GetService("ContentProvider"):PreloadAsync(list, function(id, status)
+			for _, r in out do
+				if r.id == id then
+					r.status = status.Name
+				end
+			end
+		end)
+		local t0 = os.clock()
+		while os.clock() - t0 < 25 do
+			local all = true
+			for _, r in out do
+				all = all and r.s.IsLoaded
+			end
+			if all then
+				break
+			end
+			task.wait(0.1)
+		end
+		for turn = 0, #out * 3 - 1, 12 do -- mỗi tiếng đo 3 lượt, lấy lượt to nhất
+			local from = turn % #out + 1
+			for i = from, math.min(#out, from + 11) do
+				local s = out[i].s
+				s.TimePosition = s.TimeLength > 30 and s.TimeLength * 0.3 or 0
+				s:Play()
+			end
+			local t1 = os.clock()
+			while os.clock() - t1 < 0.9 do
+				for i = from, math.min(#out, from + 11) do
+					out[i].loud = math.max(out[i].loud, out[i].s.PlaybackLoudness)
+				end
+				RunService.Heartbeat:Wait()
+			end
+			for i = from, math.min(#out, from + 11) do
+				out[i].s:Stop()
+			end
+		end
+		for _, r in out do
+			r.loaded, r.len = r.s.IsLoaded, r.s.TimeLength
+			r.s:Destroy()
+			r.s = nil
+		end
+		return out
+	end
+	function cmd.am()
+		return Am.debug()
+	end
+	function cmd.amLog(on)
+		local was = Am.log
+		Am.log = on and {} or nil
+		return was or {}
+	end
+	-- theo dõi từng khung: bài nào kêu, có lúc nào 2 bài cùng kêu không
+	local most, seq, soft = 0, {}, 0
+	local function track()
+		local d = Am.debug()
+		most = math.max(most, #d.nhac)
+		if d.cur ~= seq[#seq] then
+			if d.cur then
+				soft = #seq > 0 and math.max(soft, d.vol) or 0 -- âm lượng ở khung đầu của bài mới: phải gần 0
+				table.insert(seq, d.cur)
+			elseif seq[#seq] ~= "-" and #seq > 0 then
+				table.insert(seq, "-")
+			end
+		end
+	end
+	function cmd.amTheo()
+		RunService.RenderStepped:Connect(track)
+	end
+	function cmd.amSeq()
+		local s = table.concat(seq, " ")
+		return { seq = s, most = most, soft = soft }
+	end
+	function cmd.amCount()
+		local n = 0
+		for _, root in { workspace, game:GetService("SoundService") } do
+			for _, d in root:GetDescendants() do
+				n += d:IsA("Sound") and 1 or 0
+			end
+		end
+		return n
+	end
+	-- dội mọi hiệu ứng và mọi tiếng, nhiều vòng liền. Trả về số tiếng kêu cùng lúc nhiều nhất
+	function cmd.amDon(rounds)
+		local names, r = require(ReplicatedStorage.Shared.ArtNames), game:GetService("Players").LocalPlayer.Character.HumanoidRootPart
+		local top = 0
+		for _ = 1, rounds do
+			for _, set in { names.HIEU_UNG, names.HIEU_UNG_MOI, names.HIEU_UNG_BOSS, names.HIEU_UNG_NHAN_VAT, names.AM_THANH.TIENG } do
+				for i, name in set do
+					if set == names.AM_THANH.TIENG then
+						Am.play(name, i % 9 ~= 0 and r.Position + Vector3.new(i % 7, 0, i % 5) or nil)
+					elseif c.Fx.template(name) and c.Fx.template(name):IsA("BasePart") then
+						c.Fx.play(name, r.Position)
+					end
+					top = math.max(top, Am.debug().keu)
+				end
+				task.wait(0.06)
+			end
+			task.wait(0.2)
+		end
+		return top
+	end
+	-- bấm phím của một InputAction trong PlayerGui (script chỉ được bắn loại Scriptable)
+	function cmd.key(name, hold)
+		local ctx = game:GetService("Players").LocalPlayer.PlayerGui:FindFirstChild(name, true)
+		local a = ctx and ctx:FindFirstChildOfClass("InputAction")
+		if not a then
+			return "mất phím " .. name
+		end
+		local b = Instance.new("InputBinding")
+		b.Type, b.Parent = Enum.InputBindingType.Scriptable, a
+		task.wait(0.1)
+		b:Fire(true)
+		task.wait(hold or 0.1)
+		b:Fire(false)
+		task.wait(0.15)
+		b:Destroy()
+		return c.BagUi.showing()
+	end
+	-- các bộ phím còn sống không (nằm sai chỗ thì Roblox xóa lúc nạp lại nhân vật)
+	function cmd.keysLost()
+		local gui, lost = game:GetService("Players").LocalPlayer.PlayerGui, {}
+		for _, name in { "ChienDau", "MoTui", "DongBang", "SanSang", "MoAm", "MoAmTayCam" } do
+			if not gui:FindFirstChild(name, true) then
+				table.insert(lost, name)
+			end
+		end
+		return table.concat(lost, ", ")
+	end
+	-- kéo thanh tới 3 chỗ, đọc âm lượng của nhóm. AutotestMute ép nhóm thật về 0 nên mượn nhóm rời để đo
+	function cmd.amKeo()
+		local real, out = table.clone(Am.groups), {}
+		local was = table.clone(Am.to)
+		for _, which in { "Nhac", "Tieng" } do
+			local g = Instance.new("SoundGroup")
+			Am.groups[which] = g
+			local track = c.Hud.root:FindFirstChild(which .. "Thanh", true)
+			for _, k in { 0, 0.5, 1, 1.4 } do
+				Am.pull(which, track.AbsolutePosition.X + track.AbsoluteSize.X * k)
+				table.insert(out, ("%.2f"):format(g.Volume))
+			end
+			Am.groups[which] = real[which]
+			Am.set(which, was[which])
+		end
+		return table.concat(out, " ")
+	end
+	-- mọi tiếng, mọi bài (kể cả bước chân của Roblox) có đi qua đúng nhóm không
+	function cmd.amNgoai()
+		local real, bad, foot = Am.groups, 0, 0
+		local char = game:GetService("Players").LocalPlayer.Character
+		for _, root in { workspace, game:GetService("SoundService") } do
+			for _, d in root:GetDescendants() do
+				if d:IsA("Sound") and d.SoundGroup ~= real.Nhac and d.SoundGroup ~= real.Tieng then
+					bad += 1
+					print("[AUTOTEST] ngoài nhóm: " .. d:GetFullName())
+				end
+				foot += d:IsA("Sound") and char and d:IsDescendantOf(char) and 1 or 0
+			end
+		end
+		return bad, foot
+	end
+	-- bảng âm lượng ở một cỡ màn: chữ vừa, nút đủ to, trong màn, không đè nhau
+	function cmd.amPhone(w, h, code)
+		local H, bad = c.Hud, {}
+		local was, touch = cmd.lang(), H.touch
+		H.setLang(code)
+		H.touch = true
+		H.root.Size = UDim2.fromOffset(w, h)
+		task.wait(0.1)
+		H.layout(w, h)
+		c.BagUi.demo("am")
+		task.wait(0.15)
+		local p, list = H.root:FindFirstChild("Bang_am"), {}
+		for _, d in p:GetDescendants() do
+			if d:IsA("GuiObject") then
+				local at, size = d.AbsolutePosition - H.root.AbsolutePosition, d.AbsoluteSize
+				if at.X < -1 or at.Y < -1 or at.X + size.X > w + 1 or at.Y + size.Y > h + 1 then
+					table.insert(bad, d.Name .. " ra ngoài màn")
+				end
+				if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" and not d.TextFits then
+					table.insert(bad, "chữ tràn: " .. d.Text)
+				end
+				if d:IsA("GuiButton") then
+					if math.min(size.X, size.Y) < 43.5 then
+						table.insert(bad, d.Name .. " nhỏ")
+					end
+					for _, o in list do
+						local a, b = o.AbsolutePosition - H.root.AbsolutePosition, o.AbsoluteSize
+						if at.X < a.X + b.X - 1 and a.X < at.X + size.X - 1 and at.Y < a.Y + b.Y - 1 and a.Y < at.Y + size.Y - 1 then
+							table.insert(bad, d.Name .. " đè " .. o.Name)
+						end
+					end
+					table.insert(list, d)
+				end
+			end
+		end
+		c.BagUi.close()
+		-- nút mở bảng: trên thanh đầu màn, không thò xuống phần của game
+		local b = Am.button
+		if not b.TextFits then
+			table.insert(bad, "chữ tràn: " .. b.Text)
+		end
+		if math.min(b.AbsoluteSize.X, b.AbsoluteSize.Y) < 43.5 then
+			table.insert(bad, "NutMoAm nhỏ")
+		end
+		H.touch = touch
+		H.setLang(was)
+		H.root.Size = UDim2.fromScale(1, 1)
+		task.wait(0.05)
+		H.layout(H.root.AbsoluteSize.X, H.root.AbsoluteSize.Y)
+		return table.concat(bad, "; "), #list
+	end
+	function cmd.amNut()
+		local b, g = Am.button, Am.button.Parent
+		local top = c.Hud.root.AbsolutePosition.Y
+		return ("nút y %d..%d x %d..%d, thanh %dx%d ở (%d, %d), phần của game bắt đầu ở y %d"):format(b.AbsolutePosition.Y, b.AbsolutePosition.Y + b.AbsoluteSize.Y, b.AbsolutePosition.X, b.AbsolutePosition.X + b.AbsoluteSize.X, g.AbsoluteSize.X, g.AbsoluteSize.Y, g.AbsolutePosition.X, g.AbsolutePosition.Y, top),
+			b.AbsolutePosition.Y + b.AbsoluteSize.Y <= top + 1 and b.AbsolutePosition.X >= g.AbsolutePosition.X - 1,
+			table.find(g.Parent:GetGuiObjectsAtPosition(b.AbsolutePosition.X + b.AbsoluteSize.X / 2, b.AbsolutePosition.Y + b.AbsoluteSize.Y / 2), b) ~= nil
+	end
+	-- coi như art/AmThanh.rbxm không có: phát đủ thứ, mở bảng, đợi vài khung
+	function cmd.amMat()
+		Am.load(nil)
+		local ok, err = pcall(function()
+			cmd.amDon(1)
+			c.BagUi.demo("am")
+			cmd.amKeo()
+			c.BagUi.close()
+			task.wait(0.5)
+		end)
+		local d = Am.debug()
+		Am.load(ReplicatedStorage.DoHoa.AmThanh)
+		return ok and "" or tostring(err), d.loa, #d.nhac
+	end
+	-- như người vừa vào giữa trận: quên hết, dựng lại từ trạng thái server gửi
+	function cmd.amVao()
+		local B = c.Boss
+		if B.state ~= "none" then
+			B.reset(B.maxHp, B.id)
+		end
+		Am.load(ReplicatedStorage.DoHoa.AmThanh)
+	end
+	function cmd.amSo(name)
+		return Am.cur == name and game:GetService("SoundService").AmThanh[name].TimePosition or -1
+	end
 	function cmd.where()
 		local r = game:GetService("Players").LocalPlayer.Character.HumanoidRootPart
 		return r.Position

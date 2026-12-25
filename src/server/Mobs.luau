@@ -224,6 +224,7 @@ function Mobs.init(theApi)
 	evNhip = Instance.new("UnreliableRemoteEvent")
 	evNhip.Name = M.NHIP
 	evTin.Parent, evNhip.Parent = api.net, api.net
+	evNhip.OnServerEvent:Connect(function() end) -- không ai được gửi lên đây, nghe rồi bỏ cho khỏi dồn trong bộ nhớ
 	evTin.OnServerEvent:Connect(function(player, what)
 		local now = os.clock()
 		if what ~= "san sang" or now - (askedAt[player] or -10) < 1 then

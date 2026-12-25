@@ -350,7 +350,7 @@ function V.start(c)
 		end
 	end)
 	a.Parent = action
-	action.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	action.Parent = Hud.gui -- nằm thẳng trong PlayerGui thì Roblox xóa mỗi lần có nhân vật mới, mất hết phím
 	channel = c.Net.channel("Sanh")
 	channel.on(function(what, d)
 		if what == "kho" then

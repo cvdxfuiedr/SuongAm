@@ -86,7 +86,7 @@ function V.event(d)
 		end
 		return
 	end
-	V.stage, V.day, V.nextAt = d.stage, d.day or 1, d.nextAt
+	V.stage, V.day, V.nextAt, V.won = d.stage, d.day or 1, d.nextAt, d.won
 	panel.Visible = false
 	Hud.showKeys(d.stage ~= "result")
 	local key = BANNER[d.stage] and BANNER[d.stage][V.day]

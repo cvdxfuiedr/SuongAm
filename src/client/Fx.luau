@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Debris = game:GetService("Debris")
 local TweenService = game:GetService("TweenService")
 local Theme = require(ReplicatedStorage.Shared.Theme)
+local AmThanh = require(script.Parent.AmThanh)
 local Fx = { shake = 0 }
 local art = ReplicatedStorage:WaitForChild("DoHoa")
 local libs = {}
@@ -73,20 +74,40 @@ function Fx.give(p: BasePart)
 	table.insert(pool[name], p)
 end
 
-function Fx.play(name: string, pos: Vector3)
-	local c = Fx.clone(name)
+-- phun hạt + kêu một phát. Tiếng lấy trong art/AmThanh theo tên hiệu ứng, chưa có thì dùng Sound để sẵn trong mẫu.
+-- tieng: kêu tên khác thay cho tên hiệu ứng. false = để im, chỗ gọi tự lo tiếng
+local shots = {} -- [tên] = mẫu đã xong, dùng lại cho lần sau
+function Fx.play(name: string, pos: Vector3, tieng: (string | boolean)?)
+	local quiet = tieng == false and AmThanh.has or tieng ~= false and AmThanh.play((tieng or name) :: string, pos)
+	local free = shots[name]
+	local c = free and table.remove(free)
 	if not c then
-		return
-	end
-	c.CFrame = CFrame.new(pos)
-	for _, d in c:GetDescendants() do
-		if d:IsA("ParticleEmitter") then
-			d:Emit(d:GetAttribute("SoHat") or 10)
-		elseif d:IsA("Sound") then
-			d:Play()
+		local p = Fx.clone(name)
+		if not p then
+			return
+		end
+		c = { p = p, hat = {}, keu = {} }
+		for _, d in p:GetDescendants() do
+			if d:IsA("ParticleEmitter") then
+				table.insert(c.hat, d)
+			elseif d:IsA("Sound") then
+				AmThanh.adopt(d)
+				table.insert(c.keu, d)
+			end
 		end
 	end
-	Debris:AddItem(c, 4)
+	c.p.CFrame = CFrame.new(pos)
+	for _, d in c.hat do
+		d:Emit(d:GetAttribute("SoHat") or 10)
+	end
+	for _, d in quiet and {} or c.keu do
+		d:Play()
+	end
+	task.delay(4, function()
+		c.p.CFrame = AWAY
+		shots[name] = shots[name] or {}
+		table.insert(shots[name], c)
+	end)
 end
 
 function Fx.kick(amount: number)

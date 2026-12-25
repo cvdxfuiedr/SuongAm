@@ -23,6 +23,7 @@ Mọi hình nằm trong thư mục `art/`. Code chỉ tìm theo **tên**, nên c
 | `art/HieuUngBoss.rbxm` | Xích, nước, bùn của 2 boss trên | `ReplicatedStorage > DoHoa > HieuUngBoss` |
 | `art/NhanVat.rbxm` | Bộ đồ 4 nhân vật (**chưa có, đang chờ vẽ**) | `ReplicatedStorage > DoHoa > NhanVat` |
 | `art/HieuUngNhanVat.rbxm` | Khiên, tên, dấu ấn, hạt và tiếng của kỹ năng | `ReplicatedStorage > DoHoa > HieuUngNhanVat` |
+| `art/AmThanh.rbxm` | Nhạc nền và mọi tiếng | `ReplicatedStorage > DoHoa > AmThanh` |
 | `src/shared/Lang.luau` | Chữ trong game (Việt + Anh) | Sửa bằng Notepad, chỉ đổi chữ trong ngoặc kép |
 | `src/shared/Theme.luau` | Màu giao diện | Sửa bằng Notepad, chỉ đổi số |
 | `src/shared/Poses.luau` | Góc động tác | Sửa bằng Notepad, chỉ đổi số |
@@ -160,3 +161,18 @@ Cả 4 bộ đồ nằm trong **một** file: `art/NhanVat.rbxm`. File này chư
 Bóng múa trong chiêu cuối của Kịch Sĩ dùng luôn đồ `KichSi`, nên vẽ xong là bóng cũng đẹp theo.
 
 **HieuUngNhanVat**: tên giữ nguyên (`KhienSat`, `MuiTen`, `DauAn`...), đủ danh sách ở `src/shared/ArtNames.luau`, mục `HIEU_UNG_NHAN_VAT`. Mũi tên vẽ dài theo -Z, `SoiDay` dài theo X, `DauAn` là trụ nằm. Game tự đổi cỡ `SoiDay` và `DauAn`.
+
+## Đổi nhạc và tiếng (bước 6)
+
+Nhạc và tiếng nằm trong `art/AmThanh.rbxm`, 2 thư mục: `Nhac` (8 bài) và `Tieng` (56 tiếng). Tên từng cái, đang dùng gì, lấy ở đâu: `docs/am-thanh.md`.
+
+1. Mở place, vào `ReplicatedStorage > DoHoa > AmThanh`, bấm đúng `Sound` muốn đổi.
+2. Dán id mới vào `SoundId`. Bấm nút phát trong Properties để nghe thử.
+3. Chỉnh `Volume` (to nhỏ), `PlaybackSpeed` (nhanh, cao giọng), `RollOffMaxDistance` (đứng xa bao nhiêu stud thì hết nghe).
+4. Chuột phải vào thư mục `AmThanh`, **Save to File...**, lưu đè `art/AmThanh.rbxm`.
+
+- **Giữ đúng tên** `Sound`. Thiếu tên nào thì chỗ đó im, game không lỗi, Output có dòng `[DO HOA]`.
+- Muốn một tiếng đỡ lặp: thay `Sound` bằng `Folder` cùng tên, để nhiều `Sound` bên trong, mỗi lần game bốc một (xem `TrungDon`).
+- `Gio_<boss>` và `BaoDon` là tiếng để người chơi né. Phải **ngắn, kêu ngay từ đầu**, đừng chọn tiếng to dần.
+- Chỉ dùng tiếng miễn phí công khai trong Creator Store, hoặc tiếng mình tự làm và tải lên bằng tài khoản sở hữu game. Ghi id và nguồn vào `docs/am-thanh.md`.
+- `node tools/tao-am-thanh.mjs` không đụng file đã có. Cờ `--lam-lai` thì **ghi đè, mất hết đồ sửa tay**.

@@ -16,6 +16,7 @@ if ($Phan -cmatch 'CT$') { $thuoc.Boss = 'CoThuTro' } elseif ($Phan -cmatch 'NH$
 $req = [ordered]@{ '$className' = 'StringValue'; '$attributes' = $thuoc; '$properties' = [ordered]@{ Value = [string](Get-Date).Ticks } }
 $j.tree | Add-Member -NotePropertyName ServerStorage -NotePropertyValue ([ordered]@{ AutoTestRequest = $req }) -Force
 $j.tree.StarterPlayer.StarterPlayerScripts | Add-Member -NotePropertyName AutotestMute -NotePropertyValue ([ordered]@{ '$path' = 'tools/AutotestMute.client.luau' }) -Force
+if (Test-Path "$proj\tools\Autotest_$Phan.client.luau") { $j.tree.StarterPlayer.StarterPlayerScripts | Add-Member -NotePropertyName AutotestRieng -NotePropertyValue ([ordered]@{ '$path' = "tools/Autotest_$Phan.client.luau" }) -Force } # tay chan phia client cua rieng phan nay, chi co trong place test
 [IO.File]::WriteAllText("$proj\autotest$Phan.project.json", ($j | ConvertTo-Json -Depth 20), (New-Object Text.UTF8Encoding $false))
 & 'D:\tools\rojo\rojo.exe' build "$proj\autotest$Phan.project.json" -o "$proj\AutoTest$Phan.rbxlx"
 if ($LASTEXITCODE -ne 0) { throw 'rojo build loi' }

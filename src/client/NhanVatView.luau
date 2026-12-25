@@ -225,7 +225,7 @@ function V.event(e, now: number)
 		V.casts += 1
 		local fx, fz = -math.sin(e.yaw), -math.cos(e.yaw)
 		local front = e.id == "TienPhong" and e.what == "skill" and 5 or 0
-		Fx.play(CAST[e.id .. "_" .. e.what] or "TungChieu", Vector3.new(e.x + fx * front, e.y + 1.5, e.z + fz * front))
+		Fx.play(CAST[e.id .. "_" .. e.what] or "TungChieu", Vector3.new(e.x + fx * front, e.y + 1.5, e.z + fz * front), (e.what == "ult" and "CC_" or "KN_") .. e.id)
 		if e.what == "ult" or front > 0 then
 			Fx.kick(0.5)
 		end

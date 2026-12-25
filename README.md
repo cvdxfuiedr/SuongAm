@@ -13,6 +13,7 @@ Một trận (khoảng 20 phút): đứng vào vòng cổng ở sảnh → ngày
 - Cách các phần nối với nhau: [docs/hop-dong-buoc-2.md](docs/hop-dong-buoc-2.md), gục và cứu: [docs/hop-dong-buoc-3.md](docs/hop-dong-buoc-3.md), sảnh + 3 đêm + phần thưởng: [docs/hop-dong-buoc-4.md](docs/hop-dong-buoc-4.md), nhân vật + boss bước 5: [docs/hop-dong-buoc-5.md](docs/hop-dong-buoc-5.md).
 - Số người mỗi server chỉnh trên trang Creator Dashboard (để 3), không nằm trong file game.
 - `Fight.DEV` trong `src/server/Fight.luau` bật nút DEV (trễ giả, trận mới, tới boss luôn). **Tắt trước khi mở công khai.**
+- Server dời người chơi thì gọi `ChongHack.place(player, cframe)`, đừng gán CFrame từ client: client tự dời sẽ bị kéo về.
 
 | Muốn chỉnh | File trong `src/shared/` |
 |---|---|
@@ -23,6 +24,7 @@ Một trận (khoảng 20 phút): đứng vào vòng cổng ở sảnh → ngày
 | 4 nhân vật: máu, kỹ năng, chiêu cuối, giờ hồi | `NhanVat.luau` (chữ ở `Chu/NhanVat.luau`) |
 | Boss, máu boss theo số người | `BossConfig.luau` (Kẻ Gác Chuông), `Boss/` (bốn con còn lại) |
 | Gục và cứu | `DownLogic.luau` |
+| Chống hack di chuyển (nhanh, nhảy cóc, bay, xuyên tường) | `DiChuyenLogic.luau` (server: `ChongHack.luau`) |
 | Quái | `MobConfig.luau` |
 | Vũ khí, đồ rơi, cấp | `Weapons.luau`, `LootLogic.luau`, `LevelLogic.luau` |
 
@@ -36,6 +38,8 @@ Một trận (khoảng 20 phút): đứng vào vòng cổng ở sảnh → ngày
 | `chayB` | Quái, rương, cấp, túi |
 | `chayC` | Giao diện điện thoại, đêm, tổng kết |
 | `chayD` | Chạy bộ khắp map |
+| `chayHack` | Giả làm máy khách bị hack; chơi thường thì không bị kéo oan |
+| `chayNang` | Đo tải: thời gian mỗi khung, số tin, khối tạo ra, rò bộ nhớ qua 9 trận |
 | `danh`, `don0`, `don150`, `lapA/B/C` | Trận boss, né và đỡ khi mạng trễ |
 | đuôi `CT`, `NH`, `CX`, `DL` sau `don0`, `don150` | Y như trên với Cổ Thụ Tro, Nữ Hoàng Gương, Cặp Chó Xích, Mẹ Đầm Lầy |
 | `tranH` | Bảng chọn nhân vật, kỹ năng và chiêu cuối của cả 4, nút trên điện thoại |

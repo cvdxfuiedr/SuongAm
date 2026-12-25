@@ -232,7 +232,7 @@ local function prompt(neo: BasePart, hold: number, range: number, fn: (Player, a
 			return
 		end
 		local m = alive(p)
-		if m and near(m, at.X, at.Y - 3, at.Z, REACH) then
+		if m and near(m, at.X, at.Y - 3, at.Z, REACH) and api.trust(p) then -- vừa nhảy cóc tới thì không tính
 			fn(p, st, m)
 		end
 	end)
@@ -416,7 +416,7 @@ local COMMANDS = {
 		for _, b in bells do
 			ok = ok or near(m, b.x, b.y, b.z, BELL_RANGE)
 		end
-		if ok and K.levelUp(st.s) then
+		if ok and api.trust(p) and K.levelUp(st.s) then
 			apply(p, st, true)
 			Loot.sync(p)
 			say(p, "TB_CAP", st.s.level)
@@ -455,7 +455,7 @@ local COMMANDS = {
 	end,
 	mua = function(p, st, what, index)
 		local m = alive(p)
-		if not m or not cart or not st.shop or not near(m, cart.x, cart.y, cart.z, SHOP_RANGE) then
+		if not m or not cart or not st.shop or not near(m, cart.x, cart.y, cart.z, SHOP_RANGE) or not api.trust(p) then
 			return
 		end
 		local ok, why = K.buy(st.s, st.shop, what, index)

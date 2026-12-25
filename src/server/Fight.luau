@@ -10,6 +10,7 @@ local BL = require(Shared.BossLogic)
 local D = require(Shared.DownLogic)
 local ArtNames = require(Shared.ArtNames)
 local Phep = require(script.Parent.PhepNhanVat)
+local ChongHack = require(script.Parent.ChongHack)
 local TrangPhuc = require(script.Parent.TrangPhuc)
 
 local Fight = {
@@ -98,7 +99,7 @@ end
 -- hồi sinh / vào trận: người mới tinh theo chỉ số đang có
 local function renew(p: Player, d)
 	d.f = L.new(clock(), d.mods, d.f)
-	d.deadAt, d.dodgeX, d.down, d.selfAt, d.note = nil, nil, nil, nil, nil
+	d.deadAt, d.dodgeX, d.down, d.selfAt, d.note, d.wantRun = nil, nil, nil, nil, nil, false
 	sync(p, d, { reset = true, mods = d.mods })
 end
 
@@ -173,7 +174,7 @@ end
 
 -- by = 0: tự dậy
 local function wakeUp(p: Player, d, now: number, by: number)
-	d.down, d.deadAt, d.selfAt, d.dodgeX, d.note = nil, nil, nil, nil, nil
+	d.down, d.deadAt, d.selfAt, d.dodgeX, d.note, d.wantRun = nil, nil, nil, nil, nil, false
 	L.wake(d.f, now, D.WAKE_HP, D.WAKE_INVULN)
 	sync(p, d, { wake = true })
 	toAll("rescue", { userId = p.UserId, by = by, done = true })
@@ -259,9 +260,9 @@ function Fight.idle(): boolean
 	return state == "wait"
 end
 
-local function place(d, i: number)
+local function place(p: Player, d, i: number)
 	if d.root and d.root.Parent then
-		d.root.Parent:PivotTo(playerMark * CFrame.new((i - 1) * 5, 3.2, 0))
+		ChongHack.place(p, playerMark * CFrame.new((i - 1) * 5, 3.2, 0))
 	end
 end
 
@@ -308,7 +309,7 @@ function Fight.start(hpMult: number?, bossId: string?)
 		if d.root and d.root.Parent then
 			n += 1
 			renew(p, d)
-			place(d, n)
+			place(p, d, n)
 		end
 	end
 	if n == 0 and (Fight.auto or not next(fighters)) then
@@ -370,7 +371,7 @@ function Fight.revive(p: Player, cf: CFrame?)
 	if d and d.root and d.root.Parent then
 		renew(p, d)
 		if cf then
-			d.root.Parent:PivotTo(cf * CFrame.new(0, 3.2, 0))
+			ChongHack.place(p, cf * CFrame.new(0, 3.2, 0))
 		end
 	end
 end
@@ -527,6 +528,7 @@ function Fight.act(p: Player, kind: string, t: number, yaw: any)
 	if type(yaw) == "number" and yaw == yaw and math.abs(yaw) < 10 then
 		act.look = Vector3.new(-math.sin(yaw), 0, -math.cos(yaw))
 	end
+	d.wantRun = false -- máy người chơi cũng thôi chạy khi ra đòn, muốn chạy tiếp thì gửi lại
 	act.kit, act.hero = L.kit(d.f), d.f.mods.hero -- đổi vũ khí, đổi nhân vật giữa lúc vung thì đòn này vẫn theo cái cũ
 	p:SetAttribute("Do", false)
 	if kind == "dodge" then
@@ -578,6 +580,7 @@ local function onAction(p: Player, name: any, a: any, t: any, yaw: any)
 	elseif name == "guard" and type(a) == "boolean" then
 		Fight.guard(p, a, L.clampTime(t, now))
 	elseif name == "sprint" and type(a) == "boolean" then
+		d.wantRun = a
 		L.setSprint(d.f, a, L.clampTime(t, now))
 	elseif name == "swap" then
 		if Fight.onSwap and not d.f.dead and not L.block(d.f, "guard", now) then
@@ -784,6 +787,7 @@ local function step(dt: number)
 		return
 	end
 	local now = clock()
+	ChongHack.step()
 	slow += dt
 	if slow >= 0.25 then
 		slow = 0
@@ -793,9 +797,9 @@ local function step(dt: number)
 				local cf = Fight.spawnAt and Fight.spawnAt(p)
 				if cf then
 					d.root.AssemblyLinearVelocity = Vector3.zero
-					d.root.Parent:PivotTo(cf * CFrame.new(0, 3.2, 0))
+					ChongHack.place(p, cf * CFrame.new(0, 3.2, 0))
 				else
-					place(d, 1)
+					place(p, d, 1)
 				end
 			end
 		end
@@ -826,7 +830,7 @@ local function step(dt: number)
 			for p, d in fighters do
 				if d.f.dead and d.deadAt and now - d.deadAt > C.RESPAWN + 5 then
 					renew(p, d)
-					place(d, 1)
+					place(p, d, 1)
 				end
 			end
 		end
@@ -941,11 +945,12 @@ local function onCharacter(p: Player, char: Model)
 		return
 	end
 	d.restY = hum.HipHeight + root.Size.Y / 2
+	ChongHack.watch(p, d)
 	local cf = Fight.spawnAt and Fight.spawnAt(p)
 	if cf then
-		char:PivotTo(cf * CFrame.new(0, 3.2, 0))
+		ChongHack.place(p, cf * CFrame.new(0, 3.2, 0))
 	else
-		place(d, 1)
+		place(p, d, 1)
 	end
 	d.ready = true
 	if keep or d.f.dead then
@@ -988,6 +993,7 @@ local function forget(p: Player)
 		away[p.UserId] = { f = keep and d.f or nil, down = d.down, downs = d.downs, selfUsed = d.selfUsed }
 	end
 	fighters[p] = nil
+	ChongHack.leave(p)
 	if Fight.onLeave then
 		Fight.onLeave(p)
 	end
@@ -1035,7 +1041,7 @@ end
 
 -- các hàm cho Fog, Mobs, Loot dùng (xem docs/hop-dong-buoc-2.md)
 function Fight.api(net: Folder)
-	local api = { net = net, clock = clock, rand = Fight.rand, addStrike = Fight.addStrike, inCombat = Fight.inCombat, decoys = Phep.decoys }
+	local api = { net = net, trust = ChongHack.trust, clock = clock, rand = Fight.rand, addStrike = Fight.addStrike, inCombat = Fight.inCombat, decoys = Phep.decoys }
 	function api.players()
 		local out = {}
 		for p, d in fighters do
@@ -1170,6 +1176,9 @@ function Fight.init()
 	evAction.Name, evEvent.Name, evBeat.Name = "HanhDong", "SuKien", "NhipBoss"
 	evAction.Parent, evEvent.Parent, evBeat.Parent = net, net, net
 	evAction.OnServerEvent:Connect(onAction)
+	-- kênh chỉ để server gửi xuống: vẫn phải có người nghe, không thì tin hacker gửi lên nằm chờ trong bộ nhớ
+	evEvent.OnServerEvent:Connect(function() end)
+	evBeat.OnServerEvent:Connect(function() end)
 	net:SetAttribute("Dev", Fight.DEV)
 	local req = RunService:IsStudio() and game:GetService("ServerStorage"):FindFirstChild("AutoTestRequest")
 	net:SetAttribute("AutoTest", req ~= nil and req ~= false)
@@ -1178,10 +1187,14 @@ function Fight.init()
 	if Fight.beforePlayers then
 		Fight.beforePlayers(net)
 	end
+	ChongHack.init(Fight) -- sau khi các phần khác dựng xong đồ vật của mình
 	net.Parent = ReplicatedStorage
 	Players.PlayerAdded:Connect(onPlayer)
 	Players.PlayerRemoving:Connect(forget)
-	RunService.Heartbeat:Connect(step)
+	Fight.step = step -- bài đo tải bọc lại để tính giờ
+	RunService.Heartbeat:Connect(function(dt)
+		Fight.step(dt)
+	end)
 	for _, p in Players:GetPlayers() do
 		onPlayer(p)
 	end

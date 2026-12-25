@@ -1,0 +1,294 @@
+-- Autotest chống hack: client giả làm hacker (tools/Autotest_chayHack.client.luau), xem server có bắt, và chơi thường thì có bị kéo oan không.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LogService = game:GetService("LogService")
+local C = require(ReplicatedStorage.Shared.CombatConfig)
+
+return function(t)
+	local check, until_, ask, Fight, Run, Mobs, Loot, p = t.check, t.until_, t.ask, t.Fight, t.Run, t.Mobs, t.Loot, t.p
+	local ChongHack = require(script.Parent.ChongHack)
+	local rf = Instance.new("RemoteFunction")
+	rf.Name, rf.Parent = "ThuHack", ReplicatedStorage
+	local function hack(...) return rf:InvokeClient(p, ...) end
+	local errors = {}
+	LogService.MessageOut:Connect(function(msg, kind)
+		if kind == Enum.MessageType.MessageError then table.insert(errors, msg) end
+	end)
+	check("vào ngày 1", until_(function() return Run.stage == "day" end, 12), Run.stage)
+	task.wait(1.5)
+	local moc = workspace.BanDo.Moc
+	local function me() return (Fight.debug())[p] end
+	local function at() return me().root.Position end
+	local function flat(a, b) return ((a - b) * Vector3.new(1, 0, 1)).Magnitude end
+	local pulls, why = 0, {}
+	ChongHack.onPull = function(_, w)
+		pulls += 1
+		why[w] = (why[w] or 0) + 1
+	end
+	local function said()
+		local out = {}
+		for k, v in why do table.insert(out, k .. " x" .. v) end
+		return table.concat(out, ", ")
+	end
+	local function reset()
+		task.wait(1.6) -- qua hết lúc vừa bị kéo
+		pulls = 0
+		table.clear(why)
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { workspace.BanDo, workspace.SanDau }
+	params.RespectCanCollide = true
+	-- PivotTo thẳng, cố ý không báo ChongHack: như các bài test cũ
+	-- top: dò đất từ độ cao này xuống. Trong sân boss thì dò từ thấp, kẻo đứng nhầm lên nóc tường
+	local function put(x, z, top)
+		local hit = workspace:Raycast(Vector3.new(x, top or 200, z), Vector3.new(0, -400, 0), params)
+		p.Character:PivotTo(CFrame.new(x, (hit and hit.Position.Y or 0) + 3.2, z))
+		task.wait(0.4)
+	end
+	local fired = 0
+	local function listen()
+		return me().root:GetPropertyChangedSignal("CFrame"):Connect(function() fired += 1 end)
+	end
+	Mobs.clear()
+	Fight.refill(p)
+	print(("[AUTOTEST] độ trễ đo được %.3f giây"):format(p:GetNetworkPing()))
+
+	-- ===== chơi thường: không được kéo lần nào =====
+	local mid = moc.TamBanDo.Position
+	local site = Run.site.Position
+	local con = listen()
+	put(mid.X, mid.Z)
+	check("server tự PivotTo thì có tín hiệu", fired >= 1, fired)
+	reset()
+	fired = 0
+	local r = ask("walk", moc.Ruong3.Position, 14)
+	check("chạy bộ xuyên map: không bị kéo", pulls == 0, ("%s còn %.0f"):format(said(), r.left))
+	for _ = 1, 8 do ask("tap", "Ne") task.wait(0.55) end
+	check("né liên tục: không bị kéo", pulls == 0, said())
+	for i = 1, 3 do
+		local m = moc["Trai" .. i].Position
+		put(m.X, m.Z)
+		ask("runTo", m + Vector3.new(30, 0, 20), 2.5)
+	end
+	check("server dời đi nhiều nơi bằng PivotTo rồi chạy tiếp: không bị kéo", pulls == 0, said())
+	for i = 1, 4 do
+		put(site.X + i * 3, site.Z, site.Y + 25)
+		p.Character:PivotTo(p.Character:GetPivot() + Vector3.new(i % 2 == 0 and 30 or -30, 0, 0))
+		task.wait(0.05)
+		p.Character:PivotTo(p.Character:GetPivot() + Vector3.new(0, 0, 25))
+	end
+	task.wait(1.5)
+	check("server dời dồn dập: không bị kéo", pulls == 0, said())
+	-- nhảy liên tục lúc chạy
+	put(site.X, site.Z, site.Y + 25)
+	for i = 1, 4 do
+		task.spawn(ask, "runTo", site + Vector3.new(i % 2 == 0 and 30 or -30, 0, 0), 1.2)
+		for _ = 1, 6 do hack("jump") task.wait(0.2) end
+	end
+	check("vừa chạy vừa nhảy: không bị kéo", pulls == 0, said())
+	-- thả từ trên cao
+	p.Character:PivotTo(CFrame.new(site.X, site.Y + 90, site.Z))
+	task.wait(3)
+	check("rơi từ trên cao: không bị kéo", pulls == 0 and at().Y < site.Y + 12, ("%s y %.0f"):format(said(), at().Y))
+	-- trễ giả + đánh quái thật
+	ask("lag", 0.2)
+	Run.startMatch(7)
+	task.wait(1.2)
+	local n, t0 = 0, os.clock()
+	while os.clock() - t0 < 16 do
+		Fight.refill(p)
+		ask("play", 3)
+		n += 1
+	end
+	ask("lag", 0)
+	check("tự chơi với quái, trễ giả 200 ms: không bị kéo", pulls == 0, said())
+	local seen = fired
+	check("máy người chơi tự đi, né, đánh thì server không nhận nhầm là mình dời", seen < 40, seen) -- chỉ gồm các lần PivotTo ở trên
+	con:Disconnect()
+	Mobs.clear()
+	Fight.refill(p)
+	-- gục, dậy
+	reset()
+	task.spawn(ask, "runTo", mid, 1.5)
+	task.wait(0.6)
+	Fight.knock(p)
+	until_(function() return not me().f.dead end, 8)
+	task.wait(1)
+	check("chết lúc đang chạy rồi dậy ở chỗ khác: không bị kéo", pulls == 0 and not me().f.dead, said())
+
+	-- ===== hack =====
+	con = listen()
+	local function base()
+		put(site.X, site.Z, site.Y + 25)
+		reset()
+		fired = 0
+		return at()
+	end
+	local home = base()
+	hack("blink", Vector3.new(0, 0, 45))
+	-- gói đang bay giữa đường có thể được nhận trong quỹ (~26 stud), nên về được chỗ cách nhà dưới 30 là đúng
+	check("nhảy cóc 45 stud: bị kéo về", until_(function() return pulls > 0 end, 1.5) and until_(function() return flat(at(), home) < 30 end, 2), ("%s, cách %.0f"):format(said(), flat(at(), home)))
+	task.wait(0.8)
+	check("máy người chơi và server cùng một chỗ", flat(hack("where"), at()) < 3, flat(hack("where"), at()))
+	check("client tự gán CFrame thì server không nhận nhầm", fired <= pulls, ("%d tín hiệu, %d lần kéo"):format(fired, pulls))
+	home = base()
+	hack("pace", 56, 12, 4)
+	check("chạy nhanh gấp đôi: bị kéo", (why.nhanh or 0) > 0, said())
+	home = base()
+	hack("hover", 6, 3.2)
+	check("treo lơ lửng: bị kéo xuống", (why.bay or 0) > 0, said())
+	home = base()
+	hack("climb", 30, 1.5)
+	check("bay lên: bị kéo xuống", (why.bay or 0) > 0, said())
+	-- tường sân boss
+	local inside, dir, wall = workspace.SanDau.TamSan.Position + Vector3.new(0, 4, 0), nil, nil
+	for _, d in { Vector3.xAxis, -Vector3.xAxis, -Vector3.zAxis } do
+		local go = workspace.SanDau.TamSan.CFrame:VectorToWorldSpace(d)
+		local from = inside + go * 20
+		for _ = 1, 8 do -- bỏ qua lò lửa, tượng đứng trước tường
+			local hit = workspace:Raycast(from, go * 70, params)
+			if not hit then break end
+			if hit.Instance.Name:find("^RaoVoHinh") then dir, wall = go, hit.Position break end
+			from = hit.Position + go * 0.5
+		end
+		if wall then break end
+	end
+	check("tìm được tường sân boss", wall ~= nil, wall)
+	if wall then
+		local near = wall - dir * 12
+		put(near.X, near.Z, site.Y + 25)
+		reset()
+		hack("noclip", dir * 16, 1.6)
+		check("đi xuyên tường: bị kéo về", until_(function() return (why.tuong or 0) > 0 and (at() - wall):Dot(dir) < 0 end, 3), ("%s, lệch %.0f"):format(said(), (at() - wall):Dot(dir)))
+	end
+	home = base()
+	hack("bad", "xa")
+	check("toạ độ 1 tỉ: về chỗ cũ, trận vẫn chạy", until_(function() return flat(at(), home) < 12 end, 6) and (why.so or 0) > 0 and Run.stage == "day", ("%s %s"):format(said(), tostring(at())))
+	until_(function() return not ChongHack.debug()[p].lockTill end, 14)
+	local log = {} -- mỗi nửa giây ai cầm nhân vật: c = client, k = đang khóa, s = server
+	for _ = 1, 16 do
+		task.wait(0.5)
+		table.insert(log, me().root:GetNetworkOwner() == p and "c" or ChongHack.debug()[p].lockTill and "k" or "s")
+	end
+	local r1 = ask("walk", home + Vector3.new(20, 0, 0), 4)
+	check("sau đó máy người chơi lại đi được", me().root:GetNetworkOwner() == p and r1.left < 8, ("%s còn %.0f, %s"):format(table.concat(log), r1.left, said()))
+	home = base()
+	local away = home + Vector3.new(50, 0, 0)
+	task.spawn(hack, "stubborn", away, 12)
+	local bad, all, first = 0, 0, nil
+	local s0 = os.clock()
+	while os.clock() - s0 < 12 do
+		all += 1
+		if flat(at(), home) > 30 then bad += 1 end
+		first = first or ChongHack.debug()[p].lockTill and os.clock() - s0
+		task.wait(0.05)
+	end
+	check("lì, kéo mấy lần cũng cãi: server giữ luôn nhân vật", first ~= nil and bad / all < 0.35, ("%s, khóa lần đầu lúc %.1f giây, %.0f%% thời gian đứng ở chỗ hack"):format(said(), first or -1, bad / all * 100))
+	until_(function() return not ChongHack.debug()[p].lockTill end, 14)
+	task.wait(1)
+	check("hết hack thì được trả lại quyền điều khiển", me().root:GetNetworkOwner() == p and flat(hack("where"), at()) < 3)
+	-- gục mà chạy
+	home = base()
+	local d = me()
+	d.f.dead, d.down = true, require(ReplicatedStorage.Shared.DownLogic).new(1, Fight.clock(), false)
+	Fight.sync(p)
+	task.wait(0.8)
+	hack("pace", 18, 12, 3)
+	check("đang gục mà chạy như thường: bị kéo", (why.nhanh or 0) > 0, said())
+	d.f.dead, d.down = false, nil
+	Fight.refill(p)
+	con:Disconnect()
+
+	-- ===== lệnh từ client =====
+	Run.startMatch(7)
+	task.wait(1.2)
+	Mobs.clear()
+	reset()
+	local world = workspace.DoTranDau
+	local function guns() return #Loot.summary(p).weapons end
+	local g0 = guns()
+	hack("prompt", world.Ruong2)
+	task.wait(0.6)
+	check("bấm rương từ xa: không mở", guns() == g0, guns())
+	local neo = world.Ruong2.Neo.Position
+	hack("snatch", neo + Vector3.new(0, 0, 4), world.Ruong2, 3)
+	task.wait(0.8)
+	check("nhảy cóc tới rương, bấm rồi về trong nháy mắt: không mở", guns() == g0, ("%d món, %s"):format(guns(), said()))
+	task.wait(1.5)
+	Loot.give(p, 9999)
+	local lv = Loot.summary(p).level
+	hack("fire", "DoCap", "len")
+	hack("fire", "DoCap", "mua", "bua", 1)
+	hack("fire", "Sanh", "thoi")
+	hack("fire", "Sanh", "nv", "KichSi")
+	task.wait(0.5)
+	check("lên cấp, mua, thổi kính, đổi người từ xa: không được", Loot.summary(p).level == lv and me().f.mods.hero ~= "KichSi" and Loot.summary(p).souls >= 9999)
+	hack("fire", "DoCap", "cam", 3)
+	hack("fire", "HanhDong", "act", "shot", Fight.clock())
+	hack("fire", "HanhDong", "act", "ult", Fight.clock())
+	task.wait(0.4)
+	check("dùng món không có, chiêu của người khác, chiêu chưa đầy: không được", me().f.act == nil or (me().f.act.kind ~= "shot" and me().f.act.kind ~= "ult"))
+	-- đang chết mà gửi lệnh
+	Fight.refill(p)
+	d = me()
+	d.f.dead, d.down = true, require(ReplicatedStorage.Shared.DownLogic).new(1, Fight.clock(), false)
+	d.f.hp = 0
+	for _, k in { "light", "heavy", "dodge", "heal", "skill", "finish" } do hack("fire", "HanhDong", "act", k, Fight.clock()) end
+	hack("fire", "HanhDong", "guard", true, Fight.clock())
+	hack("fire", "HanhDong", "sprint", true, Fight.clock())
+	task.wait(0.4)
+	check("đang gục mà gửi lệnh đánh, né, uống, đỡ, chạy: bỏ hết", d.f.act == nil and not d.f.guard and not d.f.sprint and d.f.hp == 0)
+	d.f.dead, d.down = false, nil
+	Fight.refill(p)
+	-- rác
+	table.clear(errors)
+	local souls = Loot.summary(p).souls
+	local sent = hack("garbage")
+	task.wait(1.5)
+	check(("%d tin rác: server không lỗi, trận vẫn chạy"):format(sent), #errors == 0 and Run.stage == "day" and Loot.summary(p).level == lv and me().f.hp == me().f.hp and me().f.hp > 0, errors[1])
+	check("đồ, Đốm Sáng không đổi vì tin rác", Loot.summary(p).souls == souls, Loot.summary(p).souls)
+	task.wait(1)
+	local acts, old = 0, Fight.act
+	Fight.act = function(...) acts += 1 return old(...) end
+	hack("flood", "HanhDong", 600, "act", "light", Fight.clock())
+	task.wait(1)
+	Fight.act = old
+	check("600 tin dồn dập: chỉ nhận chừng 25 mỗi giây", acts <= C.ACTIONS_PER_SEC * 2, acts)
+
+	-- ===== lệnh thử khi đã tắt DEV =====
+	ask("lag", 0) -- đống rác ở trên có thể đã đặt trễ giả (DEV đang bật thì được phép)
+	task.wait(1)
+	local dev, began, devs = Fight.DEV, Run.beganAt, 0
+	Fight.DEV = false
+	local onDev = Fight.onDev
+	Fight.onDev = function(...) devs += 1 return onDev(...) end
+	task.wait(1)
+	hack("fire", "HanhDong", "toboss")
+	hack("fire", "HanhDong", "again")
+	hack("fire", "HanhDong", "lag", 0.4)
+	task.wait(1)
+	check("DEV tắt: tới boss, trận mới, trễ giả đều bị từ chối", devs == 0 and Run.stage == "day" and Run.beganAt == began and me().lag == 0, ("%d %s lag %s"):format(devs, Run.stage, tostring(me().lag)))
+	Fight.DEV, Fight.onDev = dev, onDev
+	check("DEV vẫn đang bật trong code", dev == true)
+
+	-- ===== ban đêm: boss đẩy, né quanh boss =====
+	reset()
+	Run.toNight()
+	until_(function() return Run.stage == "night" end, 5)
+	t0 = os.clock()
+	while os.clock() - t0 < 14 do
+		Fight.refill(p)
+		local _, boss = Fight.debug()
+		if boss then boss.hp = boss.maxHp end
+		ask("play", 3)
+	end
+	check("đánh boss 14 giây: không bị kéo", pulls == 0, said())
+	-- để cuối cùng: gửi NaN xong thì nhân vật trên chính máy hacker hỏng luôn (engine cắt quyền), server phải không sao
+	local before = at()
+	task.spawn(hack, "bad", "nan")
+	task.wait(3)
+	local q = at()
+	check("vị trí NaN: server không dính, trận vẫn chạy", q == q and flat(q, before) < 60 and me().f.hp == me().f.hp and Run.stage == "night", tostring(q))
+	check("cả bài: server không có lỗi nào", #errors == 0, errors[1])
+	ChongHack.onPull = nil
+end

@@ -87,6 +87,11 @@
           "$path": {
             "optional": "art/DoVatMoi.rbxm"
           }
+        },
+        "AmThanh": {
+          "$path": {
+            "optional": "art/AmThanh.rbxm"
+          }
         }
       }
     },

@@ -1,14 +1,14 @@
 -- Giao diện đồ: dòng cấp + nút TÚI, dòng báo nhỏ, 5 bảng: "tui" (túi), "tru" (trụ chuông), "thuong" (chọn thưởng), "thay" (túi đầy),
--- "buon" (lái buôn). Phần khác thêm bảng của mình bằng U.add (SanhView: "lo", "bia").
+-- "buon" (lái buôn). Phần khác thêm bảng của mình bằng U.add (SanhView: "lo", "bia", AmThanh: "am").
 -- Bảng dựng lại mỗi lần mở và xóa hẳn khi đóng. Chỉ hiện trạng thái server gửi, bấm nút là gửi yêu cầu.
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
-local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local K = require(Shared.LootLogic)
 local Level = require(Shared.LevelLogic)
 local C = require(Shared.CombatConfig)
 local RunView = require(script.Parent.RunView)
+local AmThanh = require(script.Parent.AmThanh)
 
 local U = {}
 local ctx, Hud, Lang, Theme, channel
@@ -28,6 +28,7 @@ local SIZE = { tui = { 760, 400 }, tru = { 480, 310 }, thuong = { 740, 330 }, th
 local TITLE = { tui = "T_TUI", tru = "T_TRU", thuong = "T_THUONG", thay = "T_THAY", buon = "T_BUON" }
 local SPOT = { tru = true, buon = true } -- bảng của đồ đặt ở 1 chỗ: đi xa thì tự đóng
 local extra = {} -- [tên] = { draw, sign } của bảng do phần khác thêm
+local loose = {} -- bảng mở lúc nào cũng được, kể cả đang gục hay đang đánh boss
 
 -- dữ liệu giả dài nhất cho autotest
 local FAKE = {
@@ -74,6 +75,7 @@ local function btn(parent, name: string, x: number, y: number, w: number, h: num
 	Hud.new("UIStroke", { Color = Hud.rgb(Theme.VIEN), Transparency = off and 0.75 or 0.35, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 	if fn and not off then
 		b.Activated:Connect(function()
+			AmThanh.play("NutBam")
 			fn(b)
 		end)
 	end
@@ -370,7 +372,7 @@ local function render(force: boolean?)
 	Hud.new("UIScale", { Scale = k }, panel)
 	Hud.new("UICorner", { CornerRadius = UDim.new(0, 8) }, panel)
 	Hud.new("UIStroke", { Color = Hud.rgb(Theme.VIEN), Transparency = 0.3 }, panel)
-	local side = (cur.name == "tru" or cur.name == "bia") and 64 or 200
+	local side = (cur.name == "tru" or cur.name == "bia" or cur.name == "am") and 64 or 200
 	lab(panel, 14, 6, w - 14 - side, 40, Lang.get(TITLE[cur.name]), 20)
 	btn(panel, "Dong", w - 48, 4, 44, 44, Lang.get("N_DONG"), "thuong", function()
 		U.close()
@@ -384,7 +386,7 @@ local function render(force: boolean?)
 	if keep or pad() then
 		local to = keep and panel:FindFirstChild(keep, true)
 		if not to then
-			for _, name in { "LenCap", "Chon1", "Doi1", "Cam1", "Cam2", "MuaMai", "Thoi", "Dong" } do
+			for _, name in { "LenCap", "Chon1", "Doi1", "Cam1", "Cam2", "MuaMai", "Thoi", "NhacGiam", "Dong" } do
 				to = to or panel:FindFirstChild(name, true)
 			end
 		end
@@ -454,6 +456,9 @@ function U.open(name: string, data: any?, demo: boolean?)
 	if closeCtx then
 		closeCtx.Enabled = true
 	end
+	if not was and not demo then
+		AmThanh.play("MoBang")
+	end
 	render(true)
 	refreshStrip()
 end
@@ -477,8 +482,9 @@ function U.close()
 end
 
 -- bảng của phần khác: draw(panel, w, h, demo) vẽ bên dưới tiêu đề (y >= 54), sign(demo) đổi thì vẽ lại
-function U.add(name: string, size, title: string, painter, sign)
-	SIZE[name], TITLE[name], SPOT[name], extra[name] = size, title, true, { draw = painter, sign = sign }
+-- free: không gắn với chỗ đứng, đang gục hay đang đánh boss vẫn mở được
+function U.add(name: string, size, title: string, painter, sign, free: boolean?)
+	SIZE[name], TITLE[name], SPOT[name], extra[name], loose[name] = size, title, not free, { draw = painter, sign = sign }, free
 end
 
 -- dữ liệu của bảng thêm vừa đổi
@@ -490,6 +496,9 @@ U.lab, U.btn, U.box, U.fxText, U.toast = lab, btn, box, fxText, toast
 
 function U.isOpen(): boolean
 	return cur ~= nil
+end
+function U.showing(): string?
+	return cur and cur.name
 end
 
 function U.demo(name: string)
@@ -566,7 +575,10 @@ local function buildStrip()
 	local bw = Hud.touch and 62 or 92
 	bagBtn = btn(strip, "Tui", 0, 3, bw, 44, "", "thuong", nil)
 	bagBtn.Selectable = false
-	bagBtn.Activated:Connect(toggle)
+	bagBtn.Activated:Connect(function()
+		AmThanh.play("NutBam")
+		toggle()
+	end)
 	capLabel = lab(strip, 0, 4, 10, 22, "", 16)
 	soulLabel = lab(strip, 0, 26, 10, 20, "", 13)
 	for _, t in { capLabel, soulLabel } do
@@ -585,34 +597,39 @@ local function buildStrip()
 	end
 end
 
-local function buildInput()
-	local gui = Players.LocalPlayer:WaitForChild("PlayerGui")
-	local function action(name: string, priority: number, keys, fn): InputContext
-		local c = Instance.new("InputContext")
-		c.Name, c.Priority = name, priority
-		local a = Instance.new("InputAction")
-		a.Name, a.Type = name, Enum.InputActionType.Bool
-		for _, key in keys do
-			local b = Instance.new("InputBinding")
-			b.KeyCode, b.Parent = key, a
-		end
-		a.Pressed:Connect(fn)
-		a.Parent = c
-		return c
+-- phím / nút tay cầm cho một việc. up: lúc nhả ra
+local function action(name: string, priority: number, keys, fn, up): InputContext
+	local c = Instance.new("InputContext")
+	c.Name, c.Priority = name, priority
+	local a = Instance.new("InputAction")
+	a.Name, a.Type = name, Enum.InputActionType.Bool
+	for _, key in keys do
+		local b = Instance.new("InputBinding")
+		b.KeyCode, b.Parent = key, a
 	end
+	a.Pressed:Connect(fn)
+	if up then
+		a.Released:Connect(up)
+	end
+	a.Parent = c
+	c.Parent = Hud.gui -- nằm thẳng trong PlayerGui thì Roblox xóa mỗi lần có nhân vật mới, mất hết phím
+	return c
+end
+U.action = action
+
+local function buildInput()
 	-- Tab vướng bảng người chơi của Roblox nên dùng B
 	action("MoTui", 900, { Enum.KeyCode.B, Enum.KeyCode.DPadDown }, function()
 		if UserInputService:GetFocusedTextBox() == nil and not (cur and pad()) then -- tay cầm đang mở bảng thì DPad để chọn nút, đóng bằng B
 			toggle()
 		end
-	end).Parent = gui
+	end)
 	closeCtx = action("DongBang", 2000, { Enum.KeyCode.ButtonB }, function()
 		if cur then
 			U.close()
 		end
 	end)
 	closeCtx.Sink, closeCtx.Enabled = true, false -- đang mở bảng thì nút B của tay cầm là đóng, không phải né
-	closeCtx.Parent = gui
 end
 
 function U.start(c)
@@ -661,7 +678,7 @@ function U.start(c)
 				refreshStrip()
 				render()
 			end
-			if cur and not cur.demo then
+			if cur and not cur.demo and not loose[cur.name] then
 				local root = ctx.root()
 				if dead() or workspace:GetAttribute("CoBoss") or SPOT[cur.name] and root and cur.at and (root.Position - cur.at).Magnitude > 14 then
 					U.close()

@@ -9,7 +9,7 @@ local Poses = require(Shared.Poses)
 local BL = require(Shared.BossLogic)
 local ArtNames = require(Shared.ArtNames)
 
-local V = {}
+local V = { unseen = 30, moved = 0 } -- unseen: ngoài khung nhìn mà xa hơn chừng này thì diễn thưa. moved: số khối vừa dời khung này (bài đo tải đọc)
 local SHOW, HIDE = 170, 185 -- xa hơn thì cất hình đi
 local WARN = 0.45 -- loé báo đòn trước lúc trúng chừng này
 local CHEST = 3.4
@@ -644,12 +644,17 @@ function V.step(now: number, dt: number)
 	end
 	frame += 1
 	local cam = workspace.CurrentCamera
-	local eye = cam and cam.CFrame.Position or Vector3.zero
+	local eye, look = cam and cam.CFrame.Position or Vector3.zero, cam and cam.CFrame.LookVector or Vector3.zAxis
 	local count, built = 0, 0
 	for id, r in mobs do
-		local dist = (r.pos - eye).Magnitude
+		local to = r.pos - eye
+		local dist = to.Magnitude
 		r.lag += dt
 		local every = dist > 130 and 4 or dist > 75 and 2 or 1 -- ở xa thì diễn thưa hơn
+		-- ngoài khung nhìn, không sát bên, không đang ra đòn: khỏi diễn kỹ. Đang ra đòn thì vẫn đủ nhịp để báo đòn đúng lúc
+		if dist > V.unseen and not r.atk and not r.dash and to:Dot(look) < dist * 0.3 then
+			every = 4
+		end
 		if every == 1 or (frame + id) % every == 0 then
 			local step = r.lag
 			r.lag = 0
@@ -675,6 +680,7 @@ function V.step(now: number, dt: number)
 		end
 	end
 	count = stepArrows(now, count)
+	V.moved = count
 	for i = #moveParts, count + 1, -1 do
 		moveParts[i], moveCFs[i] = nil, nil
 	end

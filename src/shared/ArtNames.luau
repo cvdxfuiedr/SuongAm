@@ -87,6 +87,18 @@ A.HIEU_UNG_MOI = {
 -- không bắt buộc: có thì dùng, chưa có thì code tự dựng tạm
 A.HIEU_UNG_THEM = { "TuongSuong", "ChuongBao" }
 
+-- art/AmThanh.rbxm: 2 thư mục Nhac và Tieng, mỗi tên là 1 Sound (hoặc 1 Folder nhiều Sound, mỗi lần phát bốc một). Thiếu tên nào thì im chỗ đó
+A.AM_THANH = {
+	NHAC = { "NhacSanh", "NhacNgay", "NhacSuong", "NhacBoss", "NhacBoss2", "NhacTrai", "NhacThang", "NhacThua" },
+	TIENG = {
+		"VungNhe", "VungNang", "TrungDon", "KetLieu", "DoThuong", "DoChuan", "VoThe", "TrungMinh", "NgaXuong", "Ne", "UongBinh", "HoiMau", "CuuDay",
+		"ChieuDay", "BanCung", "KN_TienPhong", "CC_TienPhong", "KN_ThoSan", "CC_ThoSan", "KN_ThoKhacAn", "CC_ThoKhacAn", "KN_KichSi", "CC_KichSi", "NoAn",
+		"BaoDon", "Gio_KeGacChuong", "Gio_CoThuTro", "Gio_NuHoangGuong", "Gio_CapChoXich", "Gio_MeDamLay", "Gam_KeGacChuong", "Gam_CoThuTro",
+		"Gam_NuHoangGuong", "Gam_CapChoXich", "Gam_MeDamLay", "SongDat", "TuXich", "BunNo", "GuongVo", "LuaRoi", "ReNo", "BossChem", "HienRa", "TanBien",
+		"Choang", "BossChet", "QuaiGio", "QuaiChet", "MoRuong", "CauNguyen", "ThapChuong", "MuaDo", "NhatDo", "LenCap", "NutBam", "MoBang",
+	},
+}
+
 -- trả về danh sách tên bị thiếu
 function A.missing(folder: Instance?, names: { string }): { string }
 	local out = {}

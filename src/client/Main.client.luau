@@ -23,6 +23,7 @@ local MateView = require(script.Parent.MateView)
 local SanhView = require(script.Parent.SanhView)
 local NhanVatView = require(script.Parent.NhanVatView)
 local Controls = require(script.Parent.Controls)
+local AmThanh = require(script.Parent.AmThanh)
 
 L.WEAPONS = require(Shared.Weapons)
 L.HEROES = require(Shared.NhanVat).TABLE
@@ -252,6 +253,7 @@ local function try(kind: string): boolean
 	aid = ally
 	View.hold(me, nil)
 	View.play(me, act)
+	AmThanh.act(me, act)
 	if kind == "dodge" then
 		local dir = hum.MoveDirection
 		if dir.Magnitude < 0.1 then
@@ -259,7 +261,7 @@ local function try(kind: string): boolean
 		end
 		dir = Vector3.new(dir.X, 0, dir.Z).Unit
 		dash = { dir = dir, startAt = now, till = now + 0.45, speed = C.DODGE.distance / 0.45 }
-		Fx.play("NeBui", root.Position - Vector3.new(0, 2.5, 0))
+		Fx.play("NeBui", root.Position - Vector3.new(0, 2.5, 0), false)
 	elseif act.move.damage and foe and foe.id and not mobId and Hud.touch then
 		mobId = foe.id -- điện thoại: bắt đầu đánh là tự khóa
 	end
@@ -376,7 +378,7 @@ local function onUp(name: string)
 		guard(false)
 	end
 end
-Controls.start(Hud.buttons, onDown, onUp)
+Controls.start(Hud.gui, Hud.buttons, onDown, onUp)
 -- chuyển cửa sổ hoặc gõ chat lúc đang giữ nút thì coi như đã nhả
 local function releaseAll()
 	for name in table.clone(held) do
@@ -400,12 +402,26 @@ local ctx = {
 	end,
 }
 RunView.start(ctx)
-MateView.start(ctx)
+local mateCtx = table.clone(ctx)
+mateCtx.Fx = AmThanh.fx(Fx, { DoChuan = "CuuDay" })
+MateView.start(mateCtx)
 roaming = ReplicatedStorage:WaitForChild("Mang"):GetAttribute("ChaySuong") == true
 if roaming then
+	-- vài hiệu ứng dùng chung hình nhưng phải kêu khác: quái giơ đòn khác boss, đồ nhặt được khác đỡ chuẩn
+	local own = {
+		[MobView] = { BaoDon = "QuaiGio", BossChet = "QuaiChet", TanTro = "QuaiChet", NeBui = "QuaiChet" },
+		[LootView] = { other = false }, -- AmThanh tự nghe kênh DoCap
+	}
 	for _, v in { FogView, MobView, LootView, BagUi, SanhView } do
-		v.start(ctx)
+		local c = table.clone(ctx)
+		c.Fx = own[v] and AmThanh.fx(Fx, own[v]) or Fx
+		v.start(c)
 	end
+end
+do
+	local c = table.clone(ctx)
+	c.Boss, c.RunView, c.FogView, c.BagUi, c.roaming = Boss, RunView, FogView, BagUi, roaming
+	AmThanh.start(c)
 end
 
 -- vừa hết máu: gục (chờ cứu) hay chết hẳn thì cũng bỏ mọi thứ đang làm dở
@@ -418,6 +434,10 @@ local function fall(d)
 	View.stop(me)
 	if BagUi.isOpen() then
 		BagUi.close()
+	end
+	local root = parts()
+	if root then
+		AmThanh.play("NgaXuong", root.Position)
 	end
 	if d.died or not (d.down or crawling()) then
 		Hud.banner(Lang.get("B_dead"), 2.5, Theme.MAU_CHU)
@@ -455,6 +475,7 @@ local function takeHero(nv, force: boolean?)
 	if fresh ~= "ult" then
 		if nv.ult >= 100 and f.ult < 100 and RunView.stage ~= "lobby" and root then
 			Fx.number(root.Position + Vector3.new(0, 5, 0), Lang.get("TB_CC_DAY"), Theme.KET_LIEU)
+			AmThanh.play("ChieuDay", root.Position)
 		end
 		f.ult = nv.ult
 	end
@@ -534,6 +555,8 @@ Net.onEvent(function(name, d)
 				local hitFx = d.result == "parry" and "DoChuan" or d.result == "block" and "DoThuong" or nil
 				if hitFx then
 					Fx.play(hitFx, root.Position + root.CFrame.LookVector * 2)
+				elseif d.result ~= "dodge" then
+					AmThanh.play(d.result == "guardbreak" and "VoThe" or "TrungMinh", root.Position)
 				end
 			end
 			if d.result == "parry" then
@@ -605,11 +628,15 @@ Net.onEvent(function(name, d)
 		local p = Players:GetPlayerByUserId(d.userId)
 		if p then
 			View.play(p, { kind = d.kind, step = d.step, startAt = d.startAt, hitAt = d.hitAt, freeAt = d.freeAt })
+			if p ~= me then
+				AmThanh.act(p, d)
+			end
 		end
 	elseif name == "hurt" then
 		local p = Players:GetPlayerByUserId(d.userId)
 		if p and p ~= me and (d.result == "hit" or d.result == "guardbreak" or d.result == "dead") then
 			View.stop(p)
+			AmThanh.hush(p)
 		end
 	elseif name == "rescue" then
 		MateView.rescued(d, f.act and f.act.kind, Net.now() - wonAt < 6)
@@ -777,6 +804,7 @@ local function step(dt: number)
 	end
 	RunView.step()
 	MateView.step(now, dt)
+	AmThanh.step(now, dt, f.act)
 	local foe = focus()
 	Hud.lock(foe and foe.pos + Vector3.new(0, foe.boss and Boss.cfg.DOT or 3.4, 0) or nil)
 	Hud.threat(threat(root, now), now)
@@ -829,7 +857,7 @@ if ReplicatedStorage:WaitForChild("Mang"):GetAttribute("AutoTest") then
 			onDown(name, true)
 		end, release = onUp, Net = Net, Boss = Boss, Hud = Hud, Controls = Controls, View = View, Fx = Fx,
 		f = function() return f end,
-		RunView = RunView, FogView = FogView, MobView = MobView, LootView = LootView, BagUi = BagUi, MateView = MateView, SanhView = SanhView, NhanVatView = NhanVatView, roaming = roaming,
+		RunView = RunView, FogView = FogView, MobView = MobView, LootView = LootView, BagUi = BagUi, MateView = MateView, SanhView = SanhView, NhanVatView = NhanVatView, AmThanh = AmThanh, roaming = roaming,
 		mob = function() return mobId end,
 		lock = function(v) locked = v end,
 	})

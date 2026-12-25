@@ -7,6 +7,7 @@ local Poses = require(Shared.Poses)
 local B = require(Shared.BossConfig)
 local BL = require(Shared.BossLogic)
 local Fx = require(script.Parent.Fx)
+local AmThanh = require(script.Parent.AmThanh)
 
 local V = { id = B.id, cfg = B, state = "none", hp = 1, maxHp = 1, poise = B.POISE, finished = false, hidden = false, pos = Vector3.zero, yaw = 0, freezeUntil = 0, built = 0 }
 local art = ArtNames.BOSS[B.id]
@@ -156,6 +157,15 @@ function V.attack()
 	return attack
 end
 
+-- đã sang pha sau chưa (nhạc dồn hơn). Suy từ máu, vào giữa trận cũng đúng. Cặp chó: một con ngã
+function V.late(): boolean
+	if V.cfg.PAIR then
+		return #bodies > 1 and (bodies[1].fallen or bodies[2].fallen) == true
+	end
+	local at = V.cfg.PHASE_AT[1]
+	return at ~= nil and V.hp / V.maxHp <= at
+end
+
 function V.beat(t, x, z, yaw, st, hp, poise, finished, figs)
 	local b = bodies[1]
 	if not b or t < since - 0.01 then
@@ -165,6 +175,9 @@ function V.beat(t, x, z, yaw, st, hp, poise, finished, figs)
 	local first = V.state == "none"
 	if first then
 		put(b, x, z, yaw)
+		if st == "wake" then
+			AmThanh.play("Gam_" .. V.id, b.pos)
+		end
 	end
 	for i = 2, #bodies do
 		local at = figs and (i - 2) * 3
@@ -461,8 +474,10 @@ local function strike(e)
 		Fx.kick(0.8)
 	elseif a.glide or a.hide then
 		slash(e, a)
-		Fx.play("NeBui", at + Vector3.new(0, 0.5, 0))
+		Fx.play("NeBui", at + Vector3.new(0, 0.5, 0), "BossChem")
 		Fx.kick(e.name == "ChemBo" and 0.6 or 0.25)
+	else
+		AmThanh.play("BossChem", at)
 	end
 end
 
@@ -493,6 +508,7 @@ function V.event(e)
 		attack, warned = e, false
 		wipe("don")
 		tell(e, b)
+		AmThanh.play("Gio_" .. V.id, b.pos + Vector3.new(0, V.cfg.DOT, 0)) -- nghe là biết có đòn, dù đang quay lưng
 		if V.cfg.ATTACKS[e.name].hide then
 			puff(me)
 		end
@@ -568,7 +584,7 @@ function V.event(e)
 		attack = nil
 		wipe("don")
 		dropFakes()
-		Fx.play("SongDat", V.pos + Vector3.new(0, 1, 0))
+		Fx.play("SongDat", V.pos + Vector3.new(0, 1, 0), "Gam_" .. V.id)
 		Fx.kick(1.1)
 	elseif e.type == "bossDead" then
 		attack = nil

@@ -195,7 +195,11 @@ Máu boss theo số người: 1 người ×1, 2 người ×2,2, 3 người ×4,2
 | **3. Co-op** | 3 người, gục và cứu, chỉnh máu theo số người | 3 người chơi hết 1 ngày không lỗi |
 | **4. Một trận đủ** | 2 đêm, trùm cuối, thưởng, sảnh | Đi hết trận trong 30-35 phút |
 | **5. Nội dung** | 4 nhân vật, 5 boss, Mảnh Kính Màu | Mỗi nhân vật chơi khác hẳn nhau |
-| **6. Đồ họa, âm thanh** | Blender, nhạc riêng, hiệu ứng | Duyệt ảnh từng khu |
+| **6. Âm thanh, chống hack** | Nhạc, tiếng, chống dịch chuyển, chạy nhẹ. Hình do bạn của chủ dự án làm | Mọi tiếng tải được, không kéo oan người mạng trễ |
+| **7. Chạy bo đáng hơn** | Hầm mộ (chìa khóa, boss nhỏ, chọn 1 trong 3), lò rèn + đá mài, 3 sự kiện ngẫu nhiên | Mỗi trận có lý do để đổi đường đi |
+| **8. Sẵn sàng cho người lạ** | Hướng dẫn lần đầu, độ khó thêm, bảng cài đặt lưu lại, rớt mạng vào lại, công tắc tắt bảng thử | Người chưa biết gì tự chơi hết ngày 1 |
+
+Bước 7 và 8 do Claude chia ngày 2026-12-26 từ phần còn thiếu của mục 6, 8, 10, 14, theo lời chủ dự án "làm bước 6 7 8". Chưa duyệt chi tiết. Không gồm: bán đồ, đăng game, 4 nhân vật đợt sau, map 1.200 stud.
 
 Bước 1 chưa làm kỹ năng và chiêu cuối. Nếu đánh chưa vui thì dừng lại sửa, không làm tiếp bước 2.
 
