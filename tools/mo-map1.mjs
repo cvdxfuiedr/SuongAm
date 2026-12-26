@@ -4,7 +4,8 @@ import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } 
 const root = path.resolve(import.meta.dirname, '..'), rgb = (...c) => c.map(v => v / 255);
 export const SANG = { // chốt trong Studio 2026-12-27: chiều tà nặng mây, đá lạnh, lửa ấm; sếp duyệt rồi dặn u ám thêm chút
   $properties: { Technology: 'Future', LightingStyle: 'Realistic', PrioritizeLightingQuality: true, ClockTime: 16.7, GeographicLatitude: 58, Brightness: 3.6, Ambient: rgb(118, 124, 136), OutdoorAmbient: rgb(142, 152, 170), ColorShift_Top: rgb(255, 170, 116), EnvironmentDiffuseScale: 0.3, EnvironmentSpecularScale: 0.3, ExposureCompensation: 0.4, GlobalShadows: true, ShadowSoftness: 0.25 },
-  KhongKhi: { $className: 'Atmosphere', $properties: { Density: 0.42, Offset: 0, Color: rgb(92, 104, 112), Decay: rgb(60, 68, 76), Glare: 0.2, Haze: 2.2 } },
+  Troi: { $className: 'Sky', $properties: { ...Object.fromEntries(['Bk', 'Dn', 'Ft', 'Lf', 'Rt', 'Up'].map(k => ['Skybox' + k, ''])), CelestialBodiesShown: false, StarCount: 0 } }, // trời trống, chỉ còn mây và sương: hết dải xanh ở chân trời
+  KhongKhi: { $className: 'Atmosphere', $properties: { Density: 0.22, Offset: 0.25, Color: rgb(255, 214, 184), Decay: rgb(255, 200, 160), Glare: 0, Haze: 2.5 } },
   Quang: { $className: 'BloomEffect', $properties: { Intensity: 0.45, Size: 26, Threshold: 1.6 } },
   ChinhMau: { $className: 'ColorCorrectionEffect', $properties: { Contrast: 0.08, Saturation: -0.14, Brightness: -0.01, TintColor: rgb(240, 247, 244) } },
 };
