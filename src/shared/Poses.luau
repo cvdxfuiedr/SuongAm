@@ -363,6 +363,11 @@ P.NGUOI = {
 		{ u = 1, LeftShoulder = { 112, 0, 30 }, LeftElbow = { 112, 0, 0 }, Neck = { 28, 0, 0 } },
 		{ u = 2, LeftShoulder = { 10, 0, 0 } },
 	},
+	-- lộn né: u = 1 là lộn xong một vòng
+	dodge = {
+		{ u = 0, Root = { 0, 0, 0 }, Waist = { -40, 0, 0 }, Neck = { -20, 0, 0 }, RightShoulder = { 70, 0, 0 }, LeftShoulder = { 70, 0, 0 } },
+		{ u = 1, Root = { -360, 0, 0 }, Waist = { -40, 0, 0 }, Neck = { -20, 0, 0 }, RightShoulder = { 70, 0, 0 }, LeftShoulder = { 70, 0, 0 } },
+	},
 	-- nhân vật: shot giương cung (cung ở tay trái), skill_<tên>, ult_<tên>
 	shot = {
 		{ u = 0, LeftShoulder = { 60, 0, 10 }, RightShoulder = { 70, 0, -20 }, RightElbow = { 60, 0, 0 }, Waist = { 0, -30, 0 } },

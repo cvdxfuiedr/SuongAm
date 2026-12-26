@@ -6,6 +6,7 @@ local M = require(Shared.MobConfig)
 local ML = require(Shared.MobLogic)
 local MP = require(Shared.MobPoses)
 local Poses = require(Shared.Poses)
+local DT = require(Shared.DongTacLogic) -- động tác trong art/DongTac.rbxm, có thì thắng MobPoses
 local BL = require(Shared.BossLogic)
 local ArtNames = require(Shared.ArtNames)
 
@@ -14,7 +15,7 @@ local SHOW, HIDE = 170, 185 -- xa hơn thì cất hình đi
 local WARN = 0.45 -- loé báo đòn trước lúc trúng chừng này
 local CHEST = 3.4
 local FALL, FADE = 0.5, 1.1 -- ngã rồi tan
-local AIM_COLOR, BAR_BACK = Color3.fromRGB(255, 96, 50), Color3.fromRGB(16, 17, 22)
+local AIM_COLOR = Color3.fromRGB(255, 96, 50)
 local ZERO = { 0, 0, 0 }
 
 local ctx = nil
@@ -152,8 +153,9 @@ local function makeBody(kind: string, elite: boolean)
 		end
 		body.parts[i] = list
 	end
-	local Hud, Theme = ctx.Hud, ctx.Theme
+	local Hud = ctx.Hud
 	local gui = Instance.new("BillboardGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name, gui.AlwaysOnTop, gui.LightInfluence, gui.MaxDistance, gui.Enabled = "Mau", true, 0, 110, false
 	local k = ML.kind(kind, elite)
 	local title = k.ten or elite and "Q_DoiTruong"
@@ -163,9 +165,10 @@ local function makeBody(kind: string, elite: boolean)
 	gui.Adornee, gui.Parent = anchor, model
 	local back = Instance.new("Frame")
 	back.AnchorPoint, back.Position, back.Size = Vector2.new(0, 1), UDim2.fromScale(0, 1), UDim2.new(1, 0, 0, 6)
-	back.BackgroundColor3, back.BackgroundTransparency, back.BorderSizePixel, back.Parent = BAR_BACK, 0.25, 0, gui
+	back.Parent = gui
 	local fill = Instance.new("Frame")
-	fill.Size, fill.BackgroundColor3, fill.BorderSizePixel, fill.Parent = UDim2.fromScale(1, 1), Hud.rgb(Theme.MAU), 0, back
+	fill.Size, fill.Parent = UDim2.fromScale(1, 1), back
+	Hud.G.da(back, "ThanhQuai", { day = fill })
 	if title then
 		Hud.say(Hud.text({ Size = UDim2.new(1, 0, 0, 18), TextSize = 15 }, gui), title)
 	end
@@ -558,16 +561,24 @@ function V.nextHit(now: number): (number?, any)
 end
 
 -- ===== mỗi khung hình =====
+-- dáng giữ: động tác mới thì chạy từ lúc vào dáng rồi đứng ở mốc cuối
+local function held(r, name: string, now: number)
+	local clip = DT.lay(r.kind, name)
+	if r.heldName ~= name then
+		r.heldName, r.heldAt = name, now
+	end
+	return clip and DT.theoGiay(clip, now - r.heldAt) or Poses.eval(MP[r.set][name], 0)
+end
 local function wantPose(r, now: number)
 	local set = MP[r.set]
 	if r.gone then
-		return Poses.eval(set.Dung, 0), 9
+		return held(r, "Dung", now), 9
 	elseif r.dead then
-		return Poses.eval(set.Chet, 0), 9
+		return held(r, "Chet", now), 9
 	elseif now < r.stunTill then
-		return Poses.eval(set.Choang, 0), 10
+		return held(r, "Choang", now), 10
 	elseif now < r.flinchTill then
-		return Poses.eval(set.Khung, 0), 38
+		return held(r, "Khung", now), 38
 	end
 	local a = r.atk
 	if a then
@@ -578,12 +589,27 @@ local function wantPose(r, now: number)
 			else
 				u = 1 + (now - a.hitAt) / math.max(0.01, a.endAt - a.hitAt)
 			end
-			return Poses.eval(set[a.name], math.clamp(u, 0, 2)), 36
+			r.heldName = nil
+			local clip = DT.lay(r.kind, a.name)
+			return clip and DT.theoU(clip, math.clamp(u, 0, 2)) or Poses.eval(set[a.name], math.clamp(u, 0, 2)), 36
 		end
 		r.atk = nil
 	end
 	if now < r.guardTill and set.Do then
-		return Poses.eval(set.Do, 0), 30
+		return held(r, "Do", now), 30
+	end
+	r.heldName = nil
+	if DT.co(r.kind) then
+		local di, dung = DT.lay(r.kind, "Di"), DT.lay(r.kind, "Dung")
+		if di and r.speed > 1 then
+			return DT.theoVong(di, r.phase / (2 * math.pi)), 18
+		elseif dung then
+			local p = DT.theoGiay(dung, now + r.id * 0.37, true) -- cả bầy đứng thở lệch nhịp nhau
+			if r.speed > 1 and not di then -- chưa có động tác đi thì mượn nhịp chân cũ
+				DT.themGoc(p, MP.gait(r.set, {}, r.phase, math.clamp((r.speed - 3) / (r.k.run - 3), 0, 1)))
+			end
+			return p, 18
+		end
 	end
 	local p = Poses.eval(set.Dung, 0)
 	if r.speed > 1 then
@@ -633,23 +659,34 @@ local function place(r, now: number, dt: number, count: number): (number, CFrame
 		local want, rate = wantPose(r, now)
 		local a = 1 - math.exp(-rate * dt)
 		for _, g in b.proto.groups do
-			local w, c = want[g.name] or ZERO, cur[g.name]
+			local w, c = want[g.name], cur[g.name]
 			if not c then
 				c = { 0, 0, 0 }
 				cur[g.name] = c
 			end
-			c[1] += (w[1] - c[1]) * a
-			c[2] += (w[2] - c[2]) * a
-			c[3] += (w[3] - c[3]) * a
+			if want.dongTac or c.cf then
+				DT.khop(c, w, want.dongTac, a)
+			else
+				w = w or ZERO
+				c[1] += (w[1] - c[1]) * a
+				c[2] += (w[2] - c[2]) * a
+				c[3] += (w[3] - c[3]) * a
+			end
 		end
-		cur.cao = (cur.cao or 0) + ((want.cao or 0) - (cur.cao or 0)) * a
+		DT.caNguoi(cur, want, a)
 	end
-	local base = CFrame.new(r.pos + Vector3.new(0, (cur.cao or 0) * (r.elite and M.ELITE.scale or 1), 0)) * CFrame.Angles(0, r.yaw, 0)
+	local big = r.elite and M.ELITE.scale or 1
+	local base
+	if cur.CaNguoi then
+		base = CFrame.new(r.pos) * CFrame.Angles(0, r.yaw, 0) * DT.khung(cur.CaNguoi, big)
+	else
+		base = CFrame.new(r.pos + Vector3.new(0, (cur.cao or 0) * big, 0)) * CFrame.Angles(0, r.yaw, 0)
+	end
 	local world, head = b.world or {}, base
 	b.world = world
 	for i, g in b.proto.groups do
 		local c = cur[g.name] or ZERO
-		local cf = (g.dad and world[g.dad] or base) * g.link * CFrame.Angles(math.rad(c[1]), math.rad(c[2]), math.rad(c[3]))
+		local cf = (g.dad and world[g.dad] or base) * g.link * DT.khung(c, big)
 		world[i] = cf
 		if g.name == "Dau" then
 			head = cf

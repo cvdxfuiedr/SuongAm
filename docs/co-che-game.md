@@ -4,6 +4,8 @@ Viết cho người vẽ hình, làm tiếng, và cho Claude của người đó
 
 Cách mở game, cách lưu hình, tên phải giữ: [huong-dan-do-hoa.md](huong-dan-do-hoa.md). Đọc file đó trước khi vẽ.
 
+Giao diện vẽ ở `art/GiaoDien.rbxm` ([moc-giao-dien.md](moc-giao-dien.md)), động tác ở `art/DongTac.rbxm` ([moc-dong-tac.md](moc-dong-tac.md)).
+
 ## 1. Game là gì
 - Co-op 1-3 người. Mỗi trận khoảng 45 phút: ban ngày chạy khắp map farm đồ trong lúc sương khép lại, ban đêm đánh boss. Qua 3 đêm là thắng.
 - Luật bám theo thể loại Elden Ring Nightreign. Hình, tên, bố cục là của mình, không chép của game khác.

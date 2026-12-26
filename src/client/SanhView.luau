@@ -106,9 +106,9 @@ local function drawForge(panel, w: number, h: number, isDemo: boolean?)
 	end)
 	local rowH = 56
 	local scroll = Hud.new("ScrollingFrame", {
-		Name = "DanhSach", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(lw, lh), CanvasSize = UDim2.fromOffset(0, #list * rowH - 6), BackgroundTransparency = 1, BorderSizePixel = 0,
-		ScrollBarThickness = 6, ScrollBarImageColor3 = Hud.rgb(Theme.VIEN), ScrollingDirection = Enum.ScrollingDirection.Y,
+		Name = "DanhSach", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(lw, lh), CanvasSize = UDim2.fromOffset(0, #list * rowH - 6), ScrollBarThickness = 6, ScrollingDirection = Enum.ScrollingDirection.Y,
 	}, panel)
+	Hud.G.da(scroll, "KhungCuon")
 	scroll.CanvasPosition = Vector2.new(0, listY)
 	scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
 		listY = scroll.CanvasPosition.Y
@@ -118,7 +118,7 @@ local function drawForge(panel, w: number, h: number, isDemo: boolean?)
 	for n, m in list do
 		local worn, color = table.find(d.deo, m.i) ~= nil, COLOR[K.color(m)]
 		local f = box(scroll, 1, (n - 1) * rowH + 1, lw - 10, rowH - 7, worn and Theme.DIEM_TRU or nil)
-		Hud.new("Frame", { Position = UDim2.fromOffset(5, 6), Size = UDim2.fromOffset(5, rowH - 19), BackgroundColor3 = Hud.rgb(color), BorderSizePixel = 0 }, f)
+		Hud.G.da(Hud.new("Frame", { Position = UDim2.fromOffset(5, 6), Size = UDim2.fromOffset(5, rowH - 19) }, f), "VachKinh", { mau = color })
 		lab(f, 16, 2, tw, 16, Lang.get("KINH_" .. K.color(m)), 14, color)
 		lab(f, 16, 18, tw, 30, fxLine(m), 13)
 		local can = worn or #d.deo < K.WORN
@@ -281,8 +281,8 @@ end
 
 -- ===== dựng 1 lần =====
 local function buildStrip()
-	strip = Hud.new("Frame", { Name = "DongSanh", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, STRIP.y), Size = UDim2.new(0.42, 0, 0, STRIP.h), BackgroundColor3 = Hud.rgb(Theme.NEN), BackgroundTransparency = 0.3, BorderSizePixel = 0, Visible = false }, Hud.root)
-	Hud.new("UICorner", { CornerRadius = UDim.new(0, 6) }, strip)
+	strip = Hud.new("Frame", { Name = "DongSanh", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, STRIP.y), Size = UDim2.new(0.42, 0, 0, STRIP.h), Visible = false }, Hud.root)
+	Hud.G.da(strip, "KhungSanh")
 	hint = BagUi.lab(strip, 8, 2, 10, STRIP.h - 4, "", 17, Theme.KET_LIEU, Enum.TextXAlignment.Center)
 	hint.Name = "ChuSanh"
 	goBtn = BagUi.btn(strip, "DiLuon", 0, 0, 108, 44, "", "chinh", function()
@@ -483,7 +483,7 @@ local function show(text: string?, button: string?, on: boolean?)
 	set(hint, "Size", UDim2.new(1, button and -124 or -16, 0, STRIP.h - 4))
 	if button then
 		set(goBtn, "Text", button)
-		set(goBtn, "BackgroundColor3", Hud.rgb(on and Theme.NUT or Theme.NUT_CHINH))
+		Hud.G.da(goBtn, on and "Nut" or "NutChinh")
 	end
 end
 

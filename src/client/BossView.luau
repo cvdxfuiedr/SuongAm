@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local ArtNames = require(Shared.ArtNames)
 local Poses = require(Shared.Poses)
+local DT = require(Shared.DongTacLogic) -- động tác trong art/DongTac.rbxm, có thì thắng Poses
 local B = require(Shared.BossConfig)
 local BL = require(Shared.BossLogic)
 local DoKho = require(Shared.DoKhoLogic)
@@ -22,6 +23,7 @@ local walk = 0
 local since = 0 -- nhịp boss gửi trước mốc này là cũ (lúc vừa tách hình), bỏ
 local FLAT = CFrame.Angles(0, 0, math.rad(90)) -- đĩa tròn: khối trụ nằm dọc trục X, lật xuống mặt đất
 local AWAY = CFrame.new(0, -300, 0)
+local VONG_DI = { nguoi = 5.7, thu = 8.4 } -- động tác Di: đi được chừng này stud thì hết 1 vòng bước
 
 function V.origin(): Vector3
 	return workspace:GetAttribute("TamSan") or Vector3.zero
@@ -598,10 +600,18 @@ function V.event(e)
 end
 
 -- ===== mỗi khung hình =====
+-- dáng giữ: động tác mới thì chạy từ lúc vào dáng rồi đứng ở mốc cuối
+local function held(b, name: string, now: number)
+	local clip = DT.lay(V.id, name)
+	if b.heldName ~= name then
+		b.heldName, b.heldAt = name, now
+	end
+	return clip and DT.theoGiay(clip, now - b.heldAt) or Poses.eval(Poses[V.id][name], 0)
+end
 local function wantPose(b, now: number)
 	local set = Poses[V.id]
 	if b.fallen then
-		return Poses.eval(set.Nga, 0), 5
+		return held(b, "Nga", now), 5
 	end
 	if attack and ((attack.by or 0) + 1 == b.id or attack.len) and now <= attack.endAt then -- giật xích: cả hai con cùng ghì
 		local u
@@ -610,17 +620,38 @@ local function wantPose(b, now: number)
 		else
 			u = 1 + (now - attack.hitAt) / math.max(0.01, attack.endAt - attack.hitAt)
 		end
-		return Poses.eval(set[attack.name], math.clamp(u, 0, 2)), 34
+		b.heldName = nil
+		local clip = DT.lay(V.id, attack.name)
+		return clip and DT.theoU(clip, math.clamp(u, 0, 2)) or Poses.eval(set[attack.name], math.clamp(u, 0, 2)), 34
 	end
 	if b.id == 1 or V.cfg.PAIR then
 		if V.state == "stagger" then
-			return Poses.eval(set.Choang, 0), 9
+			return held(b, "Choang", now), 9
 		elseif V.state == "daze" then
-			return Poses.eval(set.Loang or set.Choang, 0), 9
+			return held(b, set.Loang and "Loang" or "Choang", now), 9
 		elseif V.state == "roar" or V.state == "wake" then
-			return Poses.eval(set.Gam, 0), 8
+			return held(b, "Gam", now), 8
 		elseif V.state == "dead" then
-			return Poses.eval(set.Nga, 0), 5
+			return held(b, "Nga", now), 5
+		end
+	end
+	b.heldName = nil
+	if DT.co(V.id) then
+		local di, dung = DT.lay(V.id, "Di"), DT.lay(V.id, "Dung")
+		if di and b.pace > 0.15 then
+			return DT.theoVong(di, b.walk / (b.groups.ChanTT and VONG_DI.thu or VONG_DI.nguoi)), 12
+		elseif dung then
+			local p = DT.theoGiay(dung, now + b.id * 0.86, true) -- hai con chó lệch nhịp nhau
+			if not di then -- chưa có động tác đi thì mượn nhịp chân cũ, đứng lại là hết
+				if b.groups.ChanTT then
+					local s = math.sin(b.walk * 0.75) * b.pace
+					DT.themGoc(p, { ChanTT = { s * 34, 0, 0 }, ChanSP = { s * 30, 0, 0 }, ChanTP = { -s * 34, 0, 0 }, ChanST = { -s * 30, 0, 0 }, cao = math.abs(s) * 0.35 })
+				elseif b.groups.ChanTrai then
+					local s = math.sin(walk * 1.1) * b.pace
+					DT.themGoc(p, { ChanTrai = { s * 26, 0, 0 }, ChanPhai = { -s * 26, 0, 0 }, cao = math.abs(s) * 0.25 })
+				end
+			end
+			return p, 12
 		end
 	end
 	local p = Poses.eval(set.Dung, #set.Dung > 1 and (now * 0.7 + b.id * 0.6) % 2 or 0)
@@ -638,6 +669,14 @@ local function wantPose(b, now: number)
 	return p, 12
 end
 
+-- khung cả người: chỗ đứng, hướng quay, nhấc lên hạ xuống (động tác mới thì nghiêng được cả người)
+local function baseOf(b): CFrame
+	if b.cur.CaNguoi then
+		return CFrame.new(b.pos) * CFrame.Angles(0, b.yaw, 0) * b.cur.CaNguoi.cf
+	end
+	return CFrame.new(b.pos + Vector3.new(0, b.cur.cao or 0, 0)) * CFrame.Angles(0, b.yaw, 0)
+end
+
 -- dựng một thân tại chỗ của nó, trả về khung của từng bộ phận
 local function pose(b, now: number, dt: number)
 	local cur = b.cur
@@ -645,20 +684,26 @@ local function pose(b, now: number, dt: number)
 		local want, rate = wantPose(b, now)
 		local a = 1 - math.exp(-rate * dt)
 		for _, n in b.order do
-			local w, c = want[n] or { 0, 0, 0 }, cur[n] or { 0, 0, 0 }
-			local turns = n == "Vong" and 360 * math.round((w[3] - c[3]) / 360) or 0 -- vòng gương xoay tròn: đi đường ngắn, khỏi quay ngược
-			cur[n] = { c[1] + (w[1] - c[1]) * a, c[2] + (w[2] - c[2]) * a, c[3] + turns + (w[3] - c[3] - turns) * a }
+			local w, c = want[n], cur[n] or { 0, 0, 0 }
+			if want.dongTac or c.cf then
+				DT.khop(c, w, want.dongTac, a) -- CFrame luôn đi đường ngắn, vòng gương cũng vậy
+				cur[n] = c
+			else
+				w = w or { 0, 0, 0 }
+				local turns = n == "Vong" and 360 * math.round((w[3] - c[3]) / 360) or 0 -- vòng gương xoay tròn: đi đường ngắn, khỏi quay ngược
+				cur[n] = { c[1] + (w[1] - c[1]) * a, c[2] + (w[2] - c[2]) * a, c[3] + turns + (w[3] - c[3] - turns) * a }
+			end
 		end
-		cur.cao = (cur.cao or 0) + ((want.cao or 0) - (cur.cao or 0)) * a
+		DT.caNguoi(cur, want, a)
 	end
-	local base = CFrame.new(b.pos + Vector3.new(0, cur.cao or 0, 0)) * CFrame.Angles(0, b.yaw, 0)
-	local foot = base - Vector3.new(0, cur.cao or 0, 0) -- gốc cây, ụ bùn bám đất: thân nhấp nhô, gốc thì không
+	local base = baseOf(b)
+	local foot = CFrame.new(b.pos) * CFrame.Angles(0, b.yaw, 0) -- gốc cây, ụ bùn bám đất: thân nhấp nhô, gốc thì không
 	local world = {}
 	for _, n in b.order do
 		local g, r = b.groups[n], cur[n] or { 0, 0, 0 }
 		local dad = art.CHA[n]
 		local up = dad and world[dad]
-		local cf = (up and up * b.groups[dad].pivot:ToObjectSpace(g.pivot) or (n == "Goc" and foot or base) * g.pivot) * CFrame.Angles(math.rad(r[1]), math.rad(r[2]), math.rad(r[3]))
+		local cf = (up and up * b.groups[dad].pivot:ToObjectSpace(g.pivot) or (n == "Goc" and foot or base) * g.pivot) * DT.khung(r)
 		world[n] = cf
 		for i, off in g.offs do
 			b.cfs[g.from + i] = cf * off
@@ -673,7 +718,7 @@ local function drawChain(now: number)
 	local n, one = #chain, lead()
 	local neck = art.CO
 	local function at(b): Vector3
-		return (CFrame.new(b.pos + Vector3.new(0, b.cur.cao or 0, 0)) * CFrame.Angles(0, b.yaw, 0) * CFrame.new(neck[1], neck[2], neck[3])).Position
+		return (baseOf(b) * CFrame.new(neck[1], neck[2], neck[3])).Position
 	end
 	local from, to, sag = at(one), nil, 0
 	local other = bodies[one.id == 1 and 2 or 1]

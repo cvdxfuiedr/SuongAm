@@ -32,6 +32,9 @@ Chưa biết game chơi thế nào thì đọc [co-che-game.md](co-che-game.md) 
 | `art/SuKien.rbxm` | 3 kẻ canh mộ, kẻ săn, xe tang, sao rơi, đốm lửa | `ReplicatedStorage > DoHoa > SuKien` |
 | `art/QuaiMoi.rbxm` | 12 quái và boss của map lớn (bước 9) | `ReplicatedStorage > DoHoa > QuaiMoi` |
 | `art/DoVat9.rbxm` | Rương mới, thùng, quặng, giá vũ khí, lái buôn, ấn, cửa tháp, đồ dùng (bước 9) | `ReplicatedStorage > DoHoa > DoVat9` |
+| `art/GiaoDien.rbxm` | **Giao diện**: nút, thanh máu, bảng, icon. Cách làm: [moc-giao-dien.md](moc-giao-dien.md) | `ReplicatedStorage > DoHoa > GiaoDien` |
+| `art/DongTac.rbxm` | **Động tác** của người, quái, boss, diễn bằng Animation Editor. Cách làm: [moc-dong-tac.md](moc-dong-tac.md) | `ReplicatedStorage > DoHoa > DongTac` |
+| `art/mau/KhungDongTac.rbxm` | Khung mẫu để diễn động tác, game không đọc | |
 | `src/shared/MobPoses.luau` | Góc động tác của quái | Sửa bằng Notepad, chỉ đổi số |
 | `src/shared/Lang.luau` | Chữ trong game (Việt + Anh) | Sửa bằng Notepad, chỉ đổi chữ trong ngoặc kép |
 | `src/shared/Theme.luau` | Màu giao diện | Sửa bằng Notepad, chỉ đổi số |

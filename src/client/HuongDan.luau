@@ -13,7 +13,7 @@ local CaiDat = require(script.Parent.CaiDat)
 local V = { device = "phim", cur = nil, log = {} } -- log: các câu đã hiện, autotest xem
 local SLOW, SAY = 0.15, 1.1 -- nhịp đo, và "Tốt lắm!" hiện bao lâu
 local CASTLE = 160 -- nửa bề ngang lâu đài ở giữa map
-local ctx, frame, label, edge
+local ctx, frame, label
 local st = L.new()
 local nextAt, praiseTill, placed, lastStage = 0, 0, "", nil
 V.force, V.boss = nil, nil -- autotest: ép hiện câu này, ép đặt chỗ như đang (true) / không (false) đánh boss
@@ -139,7 +139,7 @@ local function place()
 	local size, Hud = ctx.Hud.root.AbsoluteSize, ctx.Hud
 	-- ở sảnh thì nằm trùm kín dòng "bước vào vòng sáng" (SanhView): mỗi lúc chỉ đọc 1 câu
 	local strip = V.boss == nil and ctx.RunView.stage == "lobby" and Hud.root:FindFirstChild("DongSanh")
-	put(frame, "BackgroundTransparency", strip and 0 or 0.2)
+	put(frame, "BackgroundTransparency", strip and 0 or Hud.G.trong(frame)) -- đang trùm dòng của sảnh thì phải kín
 	if strip then
 		-- chép nguyên UDim2: đổi ra số chấm thì bị làm tròn, dòng dưới ló ra 1 chấm
 		put(frame, "AnchorPoint", strip.AnchorPoint)
@@ -165,11 +165,10 @@ end
 local function show(text: string?, good: boolean?)
 	put(frame, "Visible", text ~= nil)
 	if text then
+		ctx.Hud.G.da(frame, good and "KhungGoiYXong" or "KhungGoiY")
 		place()
-		local color = ctx.Hud.rgb(good and ctx.Theme.DONG_DOI or ctx.Theme.DIEM_TRU)
 		put(label, "Text", text)
-		put(label, "TextColor3", good and color or ctx.Hud.rgb(ctx.Theme.CHU))
-		put(edge, "Color", color)
+		put(label, "TextColor3", ctx.Hud.rgb(good and ctx.Theme.DONG_DOI or ctx.Theme.CHU))
 	end
 	ctx.Hud.tipBox = text and box or nil
 	ctx.Hud.tipEnd = text and V.below or nil -- khung nằm bên trái thì dòng báo đồ (BagUi) lùi xuống
@@ -246,14 +245,13 @@ end
 
 function V.start(c)
 	ctx = c
-	local Hud, Theme = c.Hud, c.Theme
+	local Hud = c.Hud
 	V.device = Hud.touch and "cham" or L.device(UserInputService:GetLastInputType().Name, "phim")
 	UserInputService.LastInputTypeChanged:Connect(function(kind)
 		V.device = L.device(kind.Name, V.device)
 	end)
-	frame = Hud.new("Frame", { Name = "GoiY", Active = false, Visible = false, BackgroundColor3 = Hud.rgb(Theme.NEN), BackgroundTransparency = 0.2, BorderSizePixel = 0, ZIndex = 6 }, Hud.root)
-	Hud.new("UICorner", { CornerRadius = UDim.new(0, 6) }, frame) -- bằng góc của dòng sảnh, vì có lúc phải trùm kín dòng đó
-	edge = Hud.new("UIStroke", { Color = Hud.rgb(Theme.DIEM_TRU), Transparency = 0.25, Thickness = 1.5 }, frame)
+	frame = Hud.new("Frame", { Name = "GoiY", Active = false, Visible = false, ZIndex = 6 }, Hud.root)
+	Hud.G.da(frame, "KhungGoiY") -- góc bo nên bằng KhungSanh, vì có lúc phải trùm kín dòng đó
 	label = Hud.text({ Name = "ChuGoiY", Position = UDim2.fromOffset(10, 3), Size = UDim2.new(1, -20, 1, -6), TextScaled = true, TextWrapped = true, Text = "", ZIndex = 6 }, frame)
 	Hud.new("UITextSizeConstraint", { MaxTextSize = 17, MinTextSize = 10 }, label)
 	CaiDat.start(c, reload)

@@ -987,6 +987,7 @@ local function giveWeapon(char: Model, id: string)
 	end
 	local w = src:Clone()
 	w.Name = "VuKhi"
+	w:SetAttribute("Ten", id) -- client chọn động tác theo vũ khí (DongTacLogic)
 	local cam = w:FindFirstChild(ArtNames.CAM, true) or w:FindFirstChildWhichIsA("BasePart", true)
 	if not cam then
 		return

@@ -25,7 +25,6 @@ local pulseTill = 0
 local closeCtx
 
 local TIER = { { 176, 154, 132 }, { 168, 194, 216 }, { 238, 238, 250 }, { 200, 146, 255 } } -- màu chữ 4 bậc (luôn kèm tên bậc)
-local THE = { 26, 27, 34 }
 local MO = { 150, 148, 142 }
 local SIZE = { tui = { 760, 400 }, tru = { 480, 310 }, thuong = { 740, 330 }, thay = { 760, 400 }, buon = { 720, 360 }, cho = { 760, 400 }, ren = { 700, 300 } }
 local TITLE = { tui = "T_TUI", tru = "T_TRU", thuong = "T_THUONG", thay = "T_THAY", buon = "T_BUON", cho = "T_CHO", ren = "T_REN" }
@@ -75,17 +74,15 @@ local function lab(parent, x: number, y: number, w: number, h: number, str: stri
 	return t
 end
 
+local LOOK = { thuong = "Nut", chinh = "NutChinh", tat = "NutTat", dong = "NutDong" } -- mẫu trong art/GiaoDien
 local function btn(parent, name: string, x: number, y: number, w: number, h: number, str: string, look: string, fn): TextButton
 	local off = look == "tat"
 	local b = Hud.text({
-		Name = name, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), Text = str, TextScaled = true, TextWrapped = true,
-		BackgroundColor3 = Hud.rgb(look == "chinh" and Theme.NUT_CHINH or Theme.NUT), BackgroundTransparency = off and 0.6 or 0.05,
-		TextColor3 = Hud.rgb(off and MO or Theme.CHU), AutoButtonColor = not off,
+		Name = name, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), Text = str, TextScaled = true, TextWrapped = true, AutoButtonColor = not off,
 	}, parent, "TextButton")
 	Hud.new("UITextSizeConstraint", { MaxTextSize = 15, MinTextSize = 10 }, b)
 	Hud.new("UIPadding", { PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 5), PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 3) }, b)
-	Hud.new("UICorner", { CornerRadius = UDim.new(0, 6) }, b)
-	Hud.new("UIStroke", { Color = Hud.rgb(Theme.VIEN), Transparency = off and 0.75 or 0.35, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+	Hud.G.da(b, LOOK[look])
 	if fn and not off then
 		b.Activated:Connect(function()
 			AmThanh.play("NutBam")
@@ -96,10 +93,13 @@ local function btn(parent, name: string, x: number, y: number, w: number, h: num
 end
 
 local function box(parent, x: number, y: number, w: number, h: number, edge): Frame
-	local f = Hud.new("Frame", { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), BackgroundColor3 = Hud.rgb(THE), BackgroundTransparency = 0.1, BorderSizePixel = 0 }, parent)
-	Hud.new("UICorner", { CornerRadius = UDim.new(0, 6) }, f)
-	Hud.new("UIStroke", { Color = Hud.rgb(edge or Theme.VIEN), Transparency = edge and 0.25 or 0.65 }, f)
-	return f
+	local f = Hud.new("Frame", { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h) }, parent)
+	return Hud.G.da(f, edge and "TheVien" or "The", { mau = edge })
+end
+
+-- icon ở góc phải trên của thẻ. Trả về bề rộng chữ phải chừa, chưa có ảnh thì 0
+local function hinh(f, ten: string, w: number): number
+	return Hud.G.icon(f, ten, { Position = UDim2.fromOffset(w - 42, 5), Size = UDim2.fromOffset(36, 36) }) and 36 or 0
 end
 
 local function send(...: any)
@@ -121,8 +121,9 @@ local function fxText(fx: string?, val: number?): string
 end
 
 local function weaponLines(f, w: number, item)
-	lab(f, 10, 5, w - 20, 19, Lang.get("VK_" .. item.id), 16)
-	lab(f, 10, 24, w - 20, 16, Lang.get("BAC_" .. item.tier), 13, TIER[item.tier])
+	local pad = hinh(f, "VuKhi_" .. item.id, w)
+	lab(f, 10, 5, w - 20 - pad, 19, Lang.get("VK_" .. item.id), 16)
+	lab(f, 10, 24, w - 20 - pad, 16, Lang.get("BAC_" .. item.tier), 13, TIER[item.tier])
 	lab(f, 10, 41, w - 20, 17, fxText(item.fx, item.val), 13, Theme.DIEM_TRU)
 end
 
@@ -148,10 +149,10 @@ local function cards(x: number, top: number, w: number, bh: number): (GuiObject,
 		return panel, x, top, ch
 	end
 	local s = Hud.new("ScrollingFrame", {
-		Name = "Cuon", Position = UDim2.fromOffset(x - 2, top), Size = UDim2.fromOffset(w + 10, bh), CanvasSize = UDim2.fromOffset(0, CARD * 2 + 12), BackgroundTransparency = 1, BorderSizePixel = 0,
-		ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 5, ScrollBarImageColor3 = Hud.rgb(Theme.VIEN), ElasticBehavior = Enum.ElasticBehavior.Never,
+		Name = "Cuon", Position = UDim2.fromOffset(x - 2, top), Size = UDim2.fromOffset(w + 10, bh), CanvasSize = UDim2.fromOffset(0, CARD * 2 + 12),
+		ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 5, ElasticBehavior = Enum.ElasticBehavior.Never,
 	}, panel)
-	return s, 2, 2, CARD
+	return Hud.G.da(s, "KhungCuon"), 2, 2, CARD
 end
 
 -- ===== các bảng =====
@@ -300,8 +301,9 @@ function draw.thuong(w: number, h: number)
 			lab(f, 10, 26, cw - 20, 34, Lang.get("TB_DOM", math.floor(o.n * K.mods(v).souls + 0.5)), 15, Theme.DIEM_TRU)
 			lab(f, 10, 62, cw - 20, 34, Lang.get("D9_DOM_MOTA"), 13, MO)
 		else
-			lab(f, 10, 5, cw - 20, 19, Lang.get("BUA"), 16)
-			lab(f, 10, 26, cw - 20, 34, fxText(o.fx, o.val), 15, Theme.DIEM_TRU)
+			local pad = hinh(f, "Bua_" .. o.fx, cw)
+			lab(f, 10, 5, cw - 20 - pad, 19, Lang.get("BUA"), 16)
+			lab(f, 10, 26, cw - 20 - pad, 34, fxText(o.fx, o.val), 15, Theme.DIEM_TRU)
 			lab(f, 10, 62, cw - 20, 34, Lang.get("BUA_MOTA"), 13, MO)
 		end
 		btn(f, "Chon" .. i, 8, ch - 56, cw - 16, 48, Lang.get("N_CHON"), "chinh", function()
@@ -354,10 +356,11 @@ function draw.buon(w: number, h: number)
 	end
 	local top = 54
 	local ch = math.floor((h - top - 16) / 2)
-	local function card(name: string, x: number, y: number, cw: number, title: string, note: string, price: number?, why: string, what: string, index: number?)
+	local function card(name: string, x: number, y: number, cw: number, title: string, note: string, price: number?, why: string, what: string, index: number?, icon: string?)
 		local f = box(panel, x, y, cw, ch)
-		lab(f, 10, 4, cw - 20, 19, title, 16)
-		lab(f, 10, 24, cw - 20, ch - 76, note, 13, Theme.DIEM_TRU)
+		local pad = icon and hinh(f, icon, cw) or 0
+		lab(f, 10, 4, cw - 20 - pad, 19, title, 16)
+		lab(f, 10, 24, cw - 20 - pad, ch - 76, note, 13, Theme.DIEM_TRU)
 		local ok = price ~= nil and v.souls >= price
 		local str = not price and why or ok and Lang.get("N_MUA", price) or Lang.get("N_THIEU_NGAN", (price :: number) - v.souls)
 		btn(f, name, 8, ch - 50, cw - 16, 44, str, ok and "chinh" or "tat", function()
@@ -372,9 +375,9 @@ function draw.buon(w: number, h: number)
 		why == "max" and Lang.get("BUON_MAI_HET") or Lang.get("BUON_MAI_MOTA", Lang.get("BAC_" .. held.tier), Lang.get("BAC_" .. up)),
 		price, why == "max" and Lang.get("N_HET_BAC") or Lang.get("N_CAN_CAP", Level.TIER_AT[up]), "mai")
 	card("MuaBinh", 16 + half, top, half, Lang.get("BUON_BINH"), Lang.get("BUON_BINH_MOTA", flasksOf(K.mods(v).flasks), flasksOf(K.MAX_FLASKS)),
-		not shop.flask and C.FLASKS + v.prayed < K.MAX_FLASKS and K.PRICE.binh or nil, Lang.get(shop.flask and "N_DA_MUA" or "N_DU_BINH"), "binh")
+		not shop.flask and C.FLASKS + v.prayed < K.MAX_FLASKS and K.PRICE.binh or nil, Lang.get(shop.flask and "N_DA_MUA" or "N_DU_BINH"), "binh", nil, "Do_binh")
 	for i, c in shop.charms do
-		card("MuaBua" .. i, 8 + (i - 1) * (third + 8), top + ch + 8, third, Lang.get("BUA"), fxText(c.fx, c.val), not c.sold and K.PRICE.bua or nil, Lang.get("N_DA_MUA"), "bua", i)
+		card("MuaBua" .. i, 8 + (i - 1) * (third + 8), top + ch + 8, third, Lang.get("BUA"), fxText(c.fx, c.val), not c.sold and K.PRICE.bua or nil, Lang.get("N_DA_MUA"), "bua", i, "Bua_" .. c.fx)
 	end
 end
 
@@ -402,6 +405,8 @@ function draw.cho(w: number, h: number)
 		if g.what == "do" then
 			DoDungView.icon(f, g.id, cw - 36, 4, 32)
 			pad = 32
+		else
+			pad = hinh(f, g.what == "vukhi" and "VuKhi_" .. g.item.id or g.what == "bua" and "Bua_" .. g.fx or "Do_" .. g.what, cw)
 		end
 		lab(f, 10, 4, cw - 20 - pad, 19, g.left > 1 and Lang.get("D9_CON", name, g.left) or name, 16)
 		lab(f, 10, 25, cw - 20 - pad, ch - 77, note, 13, g.item and TIER[g.item.tier] or Theme.DIEM_TRU)
@@ -496,18 +501,16 @@ local function render(force: boolean?)
 	local k = math.clamp(math.min(full.X / 900, full.Y / 520), 1, 1.6)
 	local w, h = math.floor(math.min((full.X - 16) / k, max[1])), math.floor(math.min((full.Y - 16) / k, max[2]))
 	panel = Hud.new("Frame", {
-		Name = "Bang_" .. cur.name, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(w, h),
-		BackgroundColor3 = Hud.rgb(Theme.NEN), BackgroundTransparency = 0.08, BorderSizePixel = 0, Active = true, ZIndex = 40, SelectionGroup = true,
+		Name = "Bang_" .. cur.name, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(w, h), Active = true, ZIndex = 40, SelectionGroup = true,
 	}, nil)
 	for _, side in { "Up", "Down", "Left", "Right" } do
 		panel["SelectionBehavior" .. side] = Enum.SelectionBehavior.Stop
 	end
 	Hud.new("UIScale", { Scale = k }, panel)
-	Hud.new("UICorner", { CornerRadius = UDim.new(0, 8) }, panel)
-	Hud.new("UIStroke", { Color = Hud.rgb(Theme.VIEN), Transparency = 0.3 }, panel)
+	Hud.G.da(panel, "Bang", { rieng = "Bang_" .. cur.name })
 	local side = (cur.name == "tru" or cur.name == "bia" or cur.name == "am") and 64 or 200
-	lab(panel, 14, 6, cur.name == "tui" and 114 or w - 14 - side - (cur.name == "ren" and 20 or 0), 40, Lang.get(cur.pending and cur.pending.tua or TITLE[cur.name]), 20) -- túi: chừa chỗ cho số đá, số chìa
-	btn(panel, "Dong", w - 48, 4, 44, 44, Lang.get("N_DONG"), "thuong", function()
+	Hud.G.chu(lab(panel, 14, 6, cur.name == "tui" and 114 or w - 14 - side - (cur.name == "ren" and 20 or 0), 40, Lang.get(cur.pending and cur.pending.tua or TITLE[cur.name]), 20), "ChuTieuDe") -- túi: chừa chỗ cho số đá, số chìa
+	btn(panel, "Dong", w - 48, 4, 44, 44, Lang.get("N_DONG"), "dong", function()
 		U.close()
 	end)
 	if extra[cur.name] then
@@ -538,7 +541,7 @@ local function refreshStrip()
 	soulLabel.Text = Lang.get("DO_DOM", v.souls)
 	local n = #v.pending
 	bagBtn.Text = Hud.touch and (n > 0 and Lang.get("DO_TUI_CHO", n) or Lang.get("DO_TUI")) or (n > 0 and Lang.get("DO_TUI_PHIM_CHO", n) or Lang.get("DO_TUI_PHIM"))
-	bagBtn.BackgroundColor3 = Hud.rgb(n > 0 and Theme.NUT_CHINH or Theme.NUT)
+	Hud.G.da(bagBtn, n > 0 and "NutChinh" or "Nut")
 end
 
 local function drawToasts()
@@ -707,7 +710,8 @@ local function onState(tt)
 end
 
 local function buildStrip()
-	strip = Hud.new("Frame", { Name = "DoCap", Position = UDim2.fromOffset(12, 68), Size = UDim2.new(0.24, 0, 0, 50), BackgroundTransparency = 1 }, Hud.root)
+	strip = Hud.new("Frame", { Name = "DoCap", Position = UDim2.fromOffset(12, 68), Size = UDim2.new(0.24, 0, 0, 50) }, Hud.root)
+	Hud.G.da(strip, "KhungDoCap")
 	Hud.new("UISizeConstraint", { MinSize = Vector2.new(214, 50), MaxSize = Vector2.new(260, 50) }, strip)
 	local bw = Hud.touch and 62 or 92
 	bagBtn = btn(strip, "Tui", 0, 3, bw, 44, "", "thuong", nil)
@@ -799,6 +803,9 @@ function U.start(c)
 		render()
 	end)
 	DoDungView.start(c, U)
+	Hud.G.nghe(function() -- có thêm icon: vẽ lại bảng đang mở
+		render(true)
+	end)
 	channel.send("san sang")
 	local lang = Lang.code
 	task.spawn(function()
