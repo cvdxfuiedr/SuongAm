@@ -1,6 +1,6 @@
 # Cơ chế game Sương Âm (đọc một lượt là hiểu)
 
-Viết cho người vẽ hình, làm tiếng, và cho Claude của người đó. Số liệu lấy từ code đang chạy ở nhánh `buoc-9` (2026-12-26). File khác ghi khác số thì tin file này; file này khác code thì tin code.
+Viết cho người vẽ hình, làm tiếng, và cho Claude của người đó. Số liệu lấy từ code đang chạy (từ bước 9, 2026-12-26; bước 10 tới giờ chưa đổi số nào). File khác ghi khác số thì tin file này; file này khác code thì tin code.
 
 Cách mở game, cách lưu hình, tên phải giữ: [huong-dan-do-hoa.md](huong-dan-do-hoa.md). Đọc file đó trước khi vẽ.
 
