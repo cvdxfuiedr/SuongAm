@@ -7,7 +7,7 @@ local CaiDat = require(script.Parent.CaiDat)
 local Fx = { shake = 0 }
 local art = ReplicatedStorage:WaitForChild("DoHoa")
 local libs = {}
-for _, n in { "HieuUng", "HieuUngMoi", "HieuUngNhanVat", "HieuUngBoss" } do -- mẫu trùng tên thì file đứng trước được dùng
+for _, n in { "HieuUng", "HieuUngMoi", "HieuUngNhanVat", "HieuUngBoss", "HieuUng10" } do -- mẫu trùng tên thì file đứng trước được dùng
 	table.insert(libs, art:FindFirstChild(n))
 end
 
@@ -40,7 +40,7 @@ end
 local pool = {}
 local AWAY = CFrame.new(0, -300, 0)
 local ROUND = { VongBao = true, VongDay = true, LuaVong = true, BongDen = true, VienBong = true, DauAn = true, NuocSau = true }
-local BULK = { ReNhon = Vector3.new(1.3, 5, 1.6), SongRe = Vector3.new(3, 2, 1.6), VongSong = Vector3.new(3, 1, 1.6), ManhBay = Vector3.new(1.3, 0.3, 3.6), KhienSat = Vector3.new(3.6, 5, 0.5), MuiTen = Vector3.new(0.18, 0.18, 3), MuiTenXuyen = Vector3.new(0.4, 0.4, 5), CocDay = Vector3.new(0.3, 3, 0.3), SoiDay = Vector3.new(16, 0.08, 0.08), TenRoi = Vector3.new(0.18, 3, 0.18), BongMua = Vector3.new(2, 5, 1), MatXich = Vector3.new(0.5, 0.25, 1.1), SongBun = Vector3.new(3, 2.4, 1.6), DocBay = Vector3.new(1.6, 1.6, 2.4) }
+local BULK = { ReNhon = Vector3.new(1.3, 5, 1.6), SongRe = Vector3.new(3, 2, 1.6), VongSong = Vector3.new(3, 1, 1.6), ManhBay = Vector3.new(1.3, 0.3, 3.6), KhienSat = Vector3.new(3.6, 5, 0.5), MuiTen = Vector3.new(0.18, 0.18, 3), MuiTenXuyen = Vector3.new(0.4, 0.4, 5), CocDay = Vector3.new(0.3, 3, 0.3), SoiDay = Vector3.new(16, 0.08, 0.08), TenRoi = Vector3.new(0.18, 3, 0.18), BongMua = Vector3.new(2, 5, 1), MatXich = Vector3.new(0.5, 0.25, 1.1), SongBun = Vector3.new(3, 2.4, 1.6), DocBay = Vector3.new(1.6, 1.6, 2.4), TiaSet = Vector3.new(0.8, 0.8, 7), LuoiSuong = Vector3.new(3.2, 0.3, 2.4), SongGio = Vector3.new(3, 2, 1.4) }
 local function smoke(p: BasePart, on: boolean)
 	for _, d in p:GetDescendants() do
 		if d:IsA("ParticleEmitter") then
@@ -48,6 +48,7 @@ local function smoke(p: BasePart, on: boolean)
 		end
 	end
 end
+local co = setmetatable({}, { __mode = "k" }) -- [khối] = { cỡ, màu } lúc mới sinh. Khối dùng lại mà giữ cỡ của đòn trước thì vòng báo hiện mảng sai chỗ
 function Fx.take(name: string): BasePart
 	local free = pool[name]
 	local p = free and table.remove(free)
@@ -62,6 +63,9 @@ function Fx.take(name: string): BasePart
 		end
 		p:SetAttribute("Mau", name)
 		p.CFrame = AWAY
+		co[p] = { p.Size, p.Color }
+	else
+		p.Size, p.Color = co[p][1], co[p][2]
 	end
 	smoke(p, true)
 	return p
@@ -154,7 +158,7 @@ end
 
 function Fx.number(pos: Vector3, text: string, color, big: boolean?)
 	local size = CaiDat.to.so
-	if size == 0 and text:match("^%-?%d+$") then
+	if size == 0 and text:match("^%-?%d") then
 		return -- tắt số sát thương. Chữ (ĐỠ CHUẨN, VỠ THẾ...) và "+điểm" cứu đồng đội vẫn hiện
 	end
 	local n = table.remove(spare) or newNumber()

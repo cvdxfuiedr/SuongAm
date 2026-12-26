@@ -153,9 +153,22 @@ function L.begin(b, name: string, now: number, base: number?, targets: any?, ran
 	return e
 end
 
--- sát thương gốc của một cú đánh: hình giả đánh nhẹ hơn
+-- đòn vừa đánh để lại tiếng vọng: đúng đòn đó, đúng chỗ đó, lặp lại sau một nhịp. Client nhận tin "echo" để vẽ dấu trước
+local function echo(b, e, ev)
+	local k = b.cfg.ECHO
+	if not k or not b.cfg.ATTACKS[e.name].echo then
+		return
+	end
+	for i = 1, k.times[b.phase] do
+		local at = e.t + k.delay * i
+		table.insert(b.later, { type = "strike", name = e.name, t = at, x = e.x, z = e.z, yaw = e.yaw, yaws = e.yaws, spots = e.spots, seq = e.seq, echo = true })
+		table.insert(ev, { type = "echo", name = e.name, startAt = at - k.delay, hitAt = at, x = e.x, z = e.z, yaw = e.yaw, yaws = e.yaws, spots = e.spots })
+	end
+end
+
+-- sát thương gốc của một cú đánh: hình giả và tiếng vọng đánh nhẹ hơn
 function L.damageOf(b, e): number
-	return b.cfg.ATTACKS[e.name].damage * (e.by and b.cfg.SPLIT and b.cfg.SPLIT.weak or 1) * (b.cfg.DAU or 1) -- DAU: theo bậc Sương Đặc
+	return b.cfg.ATTACKS[e.name].damage * (e.by and b.cfg.SPLIT and b.cfg.SPLIT.weak or 1) * (e.echo and b.cfg.ECHO.weak or 1) * (b.cfg.DAU or 1) -- DAU: theo bậc Sương Đặc
 end
 
 -- các hình giả tan hết
@@ -384,7 +397,7 @@ function L.step(b, targets, now: number, dt: number, rand: () -> number)
 			if t then
 				appear(b, t, rand)
 			end
-			table.insert(ev, { type = "mark", x = b.x, z = b.z, yaw = b.yaw, showAt = a.hitAt - c.SHOW_BEFORE })
+			table.insert(ev, { type = "mark", name = a.name, x = b.x, z = b.z, yaw = b.yaw, showAt = a.hitAt - c.SHOW_BEFORE })
 		end
 		if now >= a.hitAt - c.SHOW_BEFORE then
 			b.state = "windup"
@@ -407,6 +420,7 @@ function L.step(b, targets, now: number, dt: number, rand: () -> number)
 				return ev
 			end
 			table.insert(ev, { type = "strike", name = a.name, t = a.hitAt, x = a.x or o.x, z = a.z or o.z, yaw = o.yaw, seq = a.seq, by = a.by, yaws = a.yaws, spots = a.spots, len = a.len })
+			echo(b, ev[#ev], ev)
 			if cfg.burn and b.phase >= (cfg.burnPhase or 2) and #b.zones < (type(c.FIRES) == "table" and c.FIRES[b.phase] or c.FIRES) then
 				local from = a.hitAt + (cfg.speed and cfg.range / cfg.speed or 0) + 0.3
 				local z = { type = "fire", name = a.name, x = a.x, z = a.z, yaws = a.yaws, spots = c.DRY and settle(b, a.spots, cfg.radius) or a.spots, from = from, till = from + cfg.burn }
@@ -501,7 +515,8 @@ function L.scale(b, k: number)
 end
 
 -- hình thật trúng đòn (damage = 0: bị đỡ chuẩn, chỉ mất điểm trụ). who: trúng con nào (cặp chó), không nói thì con đang đứng
-function L.hurt(b, damage: number, poise: number, now: number, who: any?)
+-- quiet: độc ăn dần, không tính là vừa bị đánh
+function L.hurt(b, damage: number, poise: number, now: number, who: any?, quiet: boolean?)
 	local ev, c = {}, b.cfg
 	if b.state == "dead" then
 		return ev
@@ -530,7 +545,7 @@ function L.hurt(b, damage: number, poise: number, now: number, who: any?)
 	else
 		b.hp = math.max(0, b.hp - damage)
 	end
-	b.lastHitAt = now
+	b.lastHitAt = quiet and b.lastHitAt or now
 	if b.hp <= 0 then
 		L.calm(b)
 		b.state = "dead"
@@ -547,6 +562,9 @@ function L.hurt(b, damage: number, poise: number, now: number, who: any?)
 			unsplit(b, now)
 			b.state, b.untilT, b.atk = "stagger", now + c.STAGGER, nil
 			b.finished = false
+			if c.ECHO then
+				table.clear(b.later) -- phá thế thì tiếng vọng tắt hết
+			end
 			table.insert(ev, { type = "stagger", untilT = b.untilT })
 		elseif b.clones and c.SPLIT and damage > 0 then -- tìm đúng hình thật: cả đám tan, cô choáng ngắn
 			unsplit(b, now)

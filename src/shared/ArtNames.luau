@@ -5,6 +5,8 @@ local A = {}
 A.SAN = { "TamSan", "DiemBoss", "DiemNguoi" } -- art/SanDau.rbxm
 A.VU_KHI = { "ChuyDai" } -- art/VuKhi.rbxm, mỗi món có khối "Cam" (chỗ tay cầm)
 A.VU_KHI_MOI = { "GuomDai", "RiuLon", "GiaoDai" } -- art/VuKhiMoi.rbxm, luật như VuKhi
+A.VU_KHI_10 = { "DaoGam", "KiemBan", "BuaTa", "LuoiHai" } -- art/VuKhi10.rbxm, luật như VuKhi
+A.VU_KHI_FILE = { "VuKhi", "VuKhiMoi", "VuKhi10" } -- tìm vũ khí trong mấy file này, file trước thắng
 A.CAM = "Cam"
 
 -- art/Quai.rbxm: mỗi con 1 Model, bên trong ráp bộ phận giống boss (Khop là điểm xoay). Con nào không có bộ phận nào thì bỏ
@@ -73,6 +75,19 @@ A.BOSS = {
 		CHA = { Dau = "Than", TayTrai = "Than", CangTrai = "TayTrai", TayPhai = "Than", CangPhai = "TayPhai" },
 		MAT = { "Dau", 0, 0.6, -2 },
 	},
+	-- HINH: hiệu ứng riêng (art/HieuUng10.rbxm): tia = miếng bay theo vạch, song = mảnh của vòng sóng, no = nổ ở vòng tròn
+	QuyDaBao = {
+		BO_PHAN = { "Than", "Dau", "TayTrai", "TayPhai", "ChanTrai", "ChanPhai", "CanhTrai", "CanhPhai" },
+		CHA = { Dau = "Than", TayTrai = "Than", TayPhai = "Than", CanhTrai = "Than", CanhPhai = "Than" },
+		MAT = { "Dau", 0, 1.1, -1.8 },
+		HINH = { tia = "TiaSet", song = "SongGio", no = "SetDanh" },
+	},
+	VuaSuong = {
+		BO_PHAN = { "Than", "Dau", "Ao", "TayTrai", "TayPhai", "Kiem", "ChanTrai", "ChanPhai" },
+		CHA = { Dau = "Than", Ao = "Than", TayTrai = "Than", TayPhai = "Than", Kiem = "TayPhai" },
+		MAT = { "Dau", 0, 1.3, -1.4 },
+		HINH = { tia = "LuoiSuong", song = "SongGio", no = "TiengVong" },
+	},
 	NuHoangGuong = {
 		BO_PHAN = { "Vay", "Than", "Dau", "Vong", "TayTrai", "TayPhai", "Guom" },
 		CHA = { Dau = "Than", Vong = "Than", TayTrai = "Than", TayPhai = "Than", Guom = "TayPhai" },
@@ -89,6 +104,8 @@ A.HIEU_UNG_MOI = {
 	"VachBao", "VachDay", "VongBao", "VongDay", "VienBao", "LuaVach", "LuaVong", "ReNhon", "SongRe", "ManhBay", "BongDen", "VienBong",
 	"LuaRoi", "ReNo", "GuongVo", "TanBien", "HienRa",
 }
+-- art/HieuUng10.rbxm: trạng thái phát tác trên người địch, và hiệu ứng hai trùm bước 10
+A.HIEU_UNG_10 = { "Chat_mau", "Chat_bang", "Chat_doc", "SetDanh", "TiaSet", "LuoiSuong", "SongGio", "TiengVong" }
 -- không bắt buộc: có thì dùng, chưa có thì code tự dựng tạm
 A.HIEU_UNG_THEM = { "TuongSuong", "ChuongBao" }
 
@@ -103,7 +120,10 @@ A.AM_THANH = {
 		"Choang", "BossChet", "QuaiGio", "QuaiChet", "MoRuong", "CauNguyen", "ThapChuong", "MuaDo", "NhatDo", "LenCap", "NutBam", "MoBang",
 	},
 	-- chưa có tiếng riêng thì mượn tiếng này. Thêm Sound đúng tên vào AmThanh.rbxm hoặc SuKien.rbxm (thư mục Tieng) là thay được
-	MUON = { SK_XeTang = "ThapChuong", SK_TanLua = "KN_ThoKhacAn", SK_KeSan = "Gam_CapChoXich", GatDon = "DoThuong", VoThung = "ReNo", NemDo = "Ne", BomNo = "LuaRoi", PhaCua = "TuXich" },
+	MUON = {
+		Gio_QuyDaBao = "Gio_CapChoXich", Gam_QuyDaBao = "Gam_CoThuTro", Gio_VuaSuong = "Gio_NuHoangGuong", Gam_VuaSuong = "Gam_KeGacChuong",
+		SetDanh = "LuaRoi", TiengVong = "BossChem", Chat_mau = "TrungDon", Chat_bang = "GuongVo", Chat_doc = "BunNo",
+		SK_XeTang = "ThapChuong", SK_TanLua = "KN_ThoKhacAn", SK_KeSan = "Gam_CapChoXich", GatDon = "DoThuong", VoThung = "ReNo", NemDo = "Ne", BomNo = "LuaRoi", PhaCua = "TuXich" },
 }
 
 -- trả về danh sách tên bị thiếu

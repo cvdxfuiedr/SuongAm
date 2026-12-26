@@ -343,7 +343,7 @@ end
 
 local ROWS, STEP = { { "Nhac", "AM_NHAC" }, { "Tieng", "AM_TIENG" } }, 47 -- 4 hàng nút 44 vừa khít điện thoại thấp nhất
 local function draw(panel: Frame, w: number)
-	local U, Hud, Theme, Lang = ctx.BagUi, ctx.Hud, ctx.Theme, ctx.Lang
+	local U, Hud, Lang = ctx.BagUi, ctx.Hud, ctx.Lang
 	for i, r in ROWS do
 		local which, y = r[1], 54 + (i - 1) * STEP
 		U.lab(panel, 14, y, 84, 44, Lang.get(r[2]), 16)
@@ -356,13 +356,10 @@ local function draw(panel: Frame, w: number)
 		local num = U.lab(panel, w - 58, y, 50, 44, "", 15, nil, Enum.TextXAlignment.Center)
 		-- cả ô cao 44 đều kéo được, vạch nhìn thấy thì mảnh
 		local track = Hud.new("TextButton", { Name = which .. "Thanh", Text = "", AutoButtonColor = false, Selectable = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(168, y), Size = UDim2.fromOffset(w - 110 - 18 - 168, 44) }, panel)
-		local bar = Hud.new("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(1, 0, 0, 8), BackgroundColor3 = Hud.rgb(Theme.NUT), BorderSizePixel = 0 }, track)
-		Hud.new("UICorner", { CornerRadius = UDim.new(1, 0) }, bar)
-		Hud.new("UIStroke", { Color = Hud.rgb(Theme.VIEN), Transparency = 0.5 }, bar)
-		local fill = Hud.new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Hud.rgb(Theme.DIEM_TRU), BorderSizePixel = 0 }, bar)
-		Hud.new("UICorner", { CornerRadius = UDim.new(1, 0) }, fill)
-		local knob = Hud.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(18, 18), BackgroundColor3 = Hud.rgb(Theme.CHU), BorderSizePixel = 0 }, bar)
-		Hud.new("UICorner", { CornerRadius = UDim.new(1, 0) }, knob)
+		local bar = Hud.new("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(1, 0, 0, 8) }, track)
+		local fill = Hud.new("Frame", { Size = UDim2.fromScale(0, 1) }, bar)
+		Hud.G.da(bar, "ThanhKeo", { day = fill })
+		local knob = Hud.G.da(Hud.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(18, 18), ZIndex = 101 }, bar), "NumKeo") -- núm nằm trên cả ảnh trang trí của thanh
 		shown[which] = { fill = fill, knob = knob, num = num, track = track }
 		track.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -389,7 +386,7 @@ local function buildUi()
 	local U, Hud = ctx.BagUi, ctx.Hud
 	U.add("am", { 560, 246 }, "T_AM", draw, CaiDat.sign, true)
 	-- nút nằm trên thanh đầu màn của Roblox, chỗ còn trống bên phải: không đụng nút nào của game
-	local gui = Hud.new("ScreenGui", { Name = "NutAm", ResetOnSpawn = false, ScreenInsets = Enum.ScreenInsets.TopbarSafeInsets, DisplayOrder = 2 }, ctx.me:WaitForChild("PlayerGui"))
+	local gui = Hud.new("ScreenGui", { Name = "NutAm", ResetOnSpawn = false, ScreenInsets = Enum.ScreenInsets.TopbarSafeInsets, DisplayOrder = 2, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, ctx.me:WaitForChild("PlayerGui"))
 	local b = U.btn(gui, "NutMoAm", 0, 0, Hud.touch and 84 or 112, 44, "", "thuong", A.toggle)
 	b.AnchorPoint, b.Position, b.Selectable = Vector2.new(1, 0.5), UDim2.new(1, -8, 0.5, 0), false
 	Hud.say(b, Hud.touch and "DO_AM" or "DO_AM_PHIM")

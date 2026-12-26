@@ -73,13 +73,18 @@ function S.sim(night, seed, skill, n, o)
 	local function took(name, v) stat.took[name] = (stat.took[name] or 0) + v end
 	local function fell(m)
 		m.downs += 1; stat.downs += 1
-		m.plan, m.plan2, m.flee, m.hot = nil, nil, nil, nil
+		m.plan, m.plan2, m.flee, m.hot, m.list = nil, nil, nil, nil, nil
 		m.down = D.new(m.downs, now, false)
 	end
 	-- lúc bấm né: đúng thì ngay trước đòn, sai thì sớm quá
 	local function plan(m, at)
 		at -= rand() < skill and 0.15 or 0.7
-		if old or not m.plan then m.plan = at else m.plan2 = at end
+		if cfg.ECHO then -- tiếng vọng chen giữa các đòn: nhớ hết, tới lượt nào né lượt đó
+			m.list = m.list or {}
+			table.insert(m.list, at)
+			table.sort(m.list)
+			m.plan, m.plan2 = m.list[1], m.list[2]
+		elseif old or not m.plan then m.plan = at else m.plan2 = at end
 	end
 	local function gap(m, p) return math.sqrt((m.x - p.x) ^ 2 + (m.z - p.z) ^ 2) end
 	local function live(p) if pair then return not p.fallen end return p == b or b.clones ~= nil and b.clones[p.id] == p and not p.gone end
@@ -93,6 +98,16 @@ function S.sim(night, seed, skill, n, o)
 					return (m.x - p.x) / d, (m.z - p.z) / d
 				end
 			end
+		end
+		if a.shape == "cone" then -- tiếng vọng của nhát chém: bước ngang ra khỏi đường chém
+			local fx, fz = BL.forward(e.yaw)
+			local dx, dz = m.x - e.x, m.z - e.z
+			local d = math.sqrt(dx * dx + dz * dz)
+			if d <= a.range + 0.5 and (d <= 2 or math.abs(BL.angleDiff(e.yaw, BL.yawTo(dx, dz))) <= a.half + 0.1) then
+				local k = dx * fz - dz * fx < 0 and -1 or 1
+				return fz * k, -fx * k
+			end
+			return nil, nil
 		end
 		for _, yaw in e.yaws or {} do
 			local fx, fz = BL.forward(yaw)
@@ -230,6 +245,14 @@ function S.sim(night, seed, skill, n, o)
 						plan(m, e.showAt + cfg.SHOW_BEFORE); m.busy = e.showAt + cfg.SHOW_BEFORE
 					end
 				end
+			elseif e.type == "echo" then -- tiếng vọng: ai còn đứng trong vùng cũ thì phải né thêm lần nữa
+				for _, m in up do
+					if a.shape == "ring" then
+						plan(m, e.hitAt + math.sqrt((m.x - e.x) ^ 2 + (m.z - e.z) ^ 2) / a.speed)
+					elseif out(m, e, a) and rand() < skill then
+						m.flee = { from = now + REACT, till = e.hitAt + 0.1, e = e, a = a }
+					end
+				end
 			elseif e.type == "attack" and (a.shape == "spots" or a.shape == "rays" and not a.spread) then
 				for _, m in up do
 					m.busy = nil
@@ -255,7 +278,9 @@ function S.sim(night, seed, skill, n, o)
 			end
 		end
 		for _, m in up do
-			if m.plan and now >= m.plan and (L.start(m.f, "dodge", now) or now > m.plan + C.BUFFER) then m.plan, m.plan2 = m.plan2, nil end
+			if m.plan and now >= m.plan and (L.start(m.f, "dodge", now) or now > m.plan + C.BUFFER) then
+				if m.list then table.remove(m.list, 1); m.plan, m.plan2 = m.list[1], m.list[2] else m.plan, m.plan2 = m.plan2, nil end
+			end
 		end
 		for i = #strikes, 1, -1 do
 			local k, waiting = strikes[i], false
@@ -269,7 +294,7 @@ function S.sim(night, seed, skill, n, o)
 						k.done[m] = true
 						if r == "hit" then
 							local res, dealt = L.takeHit(m.f, BL.damageOf(b, k.e), now, true)
-							took(k.e.name, dealt)
+							took(k.e.echo and "TiengVong" or k.e.name, dealt)
 							if res == "dead" then fell(m) end
 						end
 					end
@@ -353,6 +378,7 @@ function S.sim(night, seed, skill, n, o)
 				end
 				L.tickHeal(f, now)
 				local free = not fx and (open or (b.state ~= "chase" and not m.plan and not (m.busy and now < m.busy + 0.3))) -- boss đang bận với người khác
+				if cfg.ECHO and m.plan and now > m.plan - 0.7 then free = false end -- sắp phải né thì không ham chém
 				local close = d < stop + 1.5 and (m == saver or b.state ~= "hidden") and not (m.look and now < m.look)
 				if free and f.hp * 417 < 130 * f.hpMax and f.flasks > 0 then L.start(f, "heal", now)
 				elseif m ~= saver and close and b.state == "stagger" and not b.finished then if L.start(f, "finish", now) then b.finished = true end

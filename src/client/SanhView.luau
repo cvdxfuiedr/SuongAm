@@ -106,9 +106,9 @@ local function drawForge(panel, w: number, h: number, isDemo: boolean?)
 	end)
 	local rowH = 56
 	local scroll = Hud.new("ScrollingFrame", {
-		Name = "DanhSach", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(lw, lh), CanvasSize = UDim2.fromOffset(0, #list * rowH - 6), BackgroundTransparency = 1, BorderSizePixel = 0,
-		ScrollBarThickness = 6, ScrollBarImageColor3 = Hud.rgb(Theme.VIEN), ScrollingDirection = Enum.ScrollingDirection.Y,
+		Name = "DanhSach", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(lw, lh), CanvasSize = UDim2.fromOffset(0, #list * rowH - 6), ScrollBarThickness = 6, ScrollingDirection = Enum.ScrollingDirection.Y,
 	}, panel)
+	Hud.G.da(scroll, "KhungCuon")
 	scroll.CanvasPosition = Vector2.new(0, listY)
 	scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
 		listY = scroll.CanvasPosition.Y
@@ -118,7 +118,7 @@ local function drawForge(panel, w: number, h: number, isDemo: boolean?)
 	for n, m in list do
 		local worn, color = table.find(d.deo, m.i) ~= nil, COLOR[K.color(m)]
 		local f = box(scroll, 1, (n - 1) * rowH + 1, lw - 10, rowH - 7, worn and Theme.DIEM_TRU or nil)
-		Hud.new("Frame", { Position = UDim2.fromOffset(5, 6), Size = UDim2.fromOffset(5, rowH - 19), BackgroundColor3 = Hud.rgb(color), BorderSizePixel = 0 }, f)
+		Hud.G.da(Hud.new("Frame", { Position = UDim2.fromOffset(5, 6), Size = UDim2.fromOffset(5, rowH - 19) }, f), "VachKinh", { mau = color })
 		lab(f, 16, 2, tw, 16, Lang.get("KINH_" .. K.color(m)), 14, color)
 		lab(f, 16, 18, tw, 30, fxLine(m), 13)
 		local can = worn or #d.deo < K.WORN
@@ -159,10 +159,11 @@ local function drawHero(panel, w: number, h: number, isDemo: boolean?)
 	local lab, btn, box = BagUi.lab, BagUi.btn, BagUi.box
 	local cur = kho.nv or Hero.DEFAULT
 	local id = isDemo and (viewing or "ThoSan") or viewing or cur
-	local top, lw = 54, 190
-	local bh = math.floor((h - top - 8 - 18) / 4)
+	local low = h < 300 -- điện thoại nhỏ: thu hẹp khoảng cách, chữ nhỏ hơn, nút vẫn đủ 44 để bấm
+	local top, lw, gap = low and 50 or 54, 190, low and 2 or 6
+	local bh = math.floor((h - top - 8 - gap * 3) / 4)
 	for i, name in Hero.ORDER do
-		local y = top + (i - 1) * (bh + 6)
+		local y = top + (i - 1) * (bh + gap)
 		local b = btn(panel, "Xem" .. name, 8, y, lw, bh, "", name == id and "chinh" or "thuong", function()
 			viewing = name
 			BagUi.refresh()
@@ -173,19 +174,20 @@ local function drawHero(panel, w: number, h: number, isDemo: boolean?)
 	local hero = Hero.get(id)
 	local x, rw = lw + 18, w - lw - 26
 	local f = box(panel, x, top, rw, h - top - 8, HCOLOR[id])
-	lab(f, 14, 6, rw - 28, 26, Lang.get("NV_" .. id) .. "  ·  " .. Lang.get("NV_" .. id .. "_VAI"), 19, HCOLOR[id])
+	local head, cap, foot = low and 24 or 36, low and 15 or 20, low and 50 or 64 -- cao của dòng tên, dòng đề mục, hàng nút dưới
+	lab(f, 14, low and 1 or 6, rw - 28, low and 22 or 26, Lang.get("NV_" .. id) .. "  ·  " .. Lang.get("NV_" .. id .. "_VAI"), 19, HCOLOR[id])
 	local rows = {
 		{ Lang.get("NV_NT"), Lang.get("NV_" .. id .. "_NT") },
 		{ Lang.get("NV_KN", Lang.get("NV_" .. id .. "_KN_T"), hero.cd), Lang.get("NV_" .. id .. "_KN") },
 		{ Lang.get("NV_CC", Lang.get("NV_" .. id .. "_CC_T")), Lang.get("NV_" .. id .. "_CC") },
 	}
-	local rh = math.floor((h - top - 8 - 36 - 64) / 3)
+	local rh = math.floor((h - top - 8 - head - foot) / 3)
 	for i, r in rows do
-		local y = 36 + (i - 1) * rh
-		lab(f, 14, y, rw - 28, 20, r[1], 15, Theme.DIEM_TRU)
-		lab(f, 14, y + 20, rw - 28, rh - 24, r[2], 15)
+		local y = head + (i - 1) * rh
+		lab(f, 14, y, rw - 28, cap, r[1], low and 13 or 15, Theme.DIEM_TRU)
+		lab(f, 14, y + cap, rw - 28, rh - cap - (low and 1 or 4), r[2], 15)
 	end
-	local by = h - top - 8 - 56
+	local by = h - top - 8 - (low and 50 or 56)
 	lab(f, 14, by, rw - 28 - 190, 48, Lang.get("NV_VK", Lang.get("VK_" .. hero.weapon)), 14)
 	local mine = id == cur
 	btn(f, "ChonNhanVat", rw - 190, by, 180, 48, Lang.get(kho.state == "tai" and "LO_DANG_TAI" or mine and "NV_DANG" or "NV_CHON"), (mine or kho.state == "tai") and "tat" or "chinh", function()
@@ -257,7 +259,7 @@ local function drawStele(panel, w: number, h: number, isDemo: boolean?)
 	local top, tall = 50, h - 50 - 8
 	local lw = math.floor((w - 24) * 0.46)
 	-- trái: kỷ lục và trùm cuối
-	local rh = math.min(50, math.floor((tall - 70) / 3))
+	local rh = math.min(50, math.floor((tall - 88) / 3))
 	for i, r in records(isDemo and FAKE or kho) do
 		local f = BagUi.box(panel, 8, top + (i - 1) * rh, lw, rh - 4)
 		BagUi.lab(f, 8, 0, lw * 0.6 - 8, rh - 4, r[1], 16)
@@ -276,13 +278,16 @@ local function drawStele(panel, w: number, h: number, isDemo: boolean?)
 			end
 		end)
 	end
+	local weak = BagUi.lab(panel, 8, y + 71, lw, 17, "", 13, nil, Enum.TextXAlignment.Center) -- điểm yếu của trùm đang chọn
+	weak.Name, weak.RichText = "ChuDiemYeu", true
+	weak.Text = now == "" and Lang.get("CH_NGAU") or Hud.traits(now)
 	drawTier(panel, lw + 16, top, w - lw - 24, tall, isDemo)
 end
 
 -- ===== dựng 1 lần =====
 local function buildStrip()
-	strip = Hud.new("Frame", { Name = "DongSanh", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, STRIP.y), Size = UDim2.new(0.42, 0, 0, STRIP.h), BackgroundColor3 = Hud.rgb(Theme.NEN), BackgroundTransparency = 0.3, BorderSizePixel = 0, Visible = false }, Hud.root)
-	Hud.new("UICorner", { CornerRadius = UDim.new(0, 6) }, strip)
+	strip = Hud.new("Frame", { Name = "DongSanh", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, STRIP.y), Size = UDim2.new(0.42, 0, 0, STRIP.h), Visible = false }, Hud.root)
+	Hud.G.da(strip, "KhungSanh")
 	hint = BagUi.lab(strip, 8, 2, 10, STRIP.h - 4, "", 17, Theme.KET_LIEU, Enum.TextXAlignment.Center)
 	hint.Name = "ChuSanh"
 	goBtn = BagUi.btn(strip, "DiLuon", 0, 0, 108, 44, "", "chinh", function()
@@ -483,7 +488,7 @@ local function show(text: string?, button: string?, on: boolean?)
 	set(hint, "Size", UDim2.new(1, button and -124 or -16, 0, STRIP.h - 4))
 	if button then
 		set(goBtn, "Text", button)
-		set(goBtn, "BackgroundColor3", Hud.rgb(on and Theme.NUT or Theme.NUT_CHINH))
+		Hud.G.da(goBtn, on and "Nut" or "NutChinh")
 	end
 end
 

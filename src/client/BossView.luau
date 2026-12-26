@@ -4,9 +4,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local ArtNames = require(Shared.ArtNames)
 local Poses = require(Shared.Poses)
+local DT = require(Shared.DongTacLogic) -- động tác trong art/DongTac.rbxm, có thì thắng Poses
 local B = require(Shared.BossConfig)
 local BL = require(Shared.BossLogic)
 local DoKho = require(Shared.DoKhoLogic)
+local Chat = require(Shared.ChatLogic)
 local Fx = require(script.Parent.Fx)
 local AmThanh = require(script.Parent.AmThanh)
 
@@ -15,6 +17,7 @@ local art = ArtNames.BOSS[B.id]
 local bodies = {} -- thân 1 = hình thật, 2.. = hình giả { id, on, pos, yaw, tx, tz, tyaw, cur, model, groups, order, parts, cfs }
 local attack, warned = nil, false
 local marks = {} -- thứ đang vẽ dưới đất / trên không: { tag, parts, step(now) -> còn vẽ không }
+V.marks = marks
 local chain = nil -- xích nối hai con: { các mắt xích }, tail = chỗ đầu xích kéo lê khi một con đã ngã
 local tail = Vector3.zero
 local shadow = nil -- bóng tròn của hình thật { bóng, viền }, rộng hơn vạt váy để nhìn xa vẫn thấy
@@ -22,6 +25,12 @@ local walk = 0
 local since = 0 -- nhịp boss gửi trước mốc này là cũ (lúc vừa tách hình), bỏ
 local FLAT = CFrame.Angles(0, 0, math.rad(90)) -- đĩa tròn: khối trụ nằm dọc trục X, lật xuống mặt đất
 local AWAY = CFrame.new(0, -300, 0)
+local VONG_DI = { nguoi = 5.7, thu = 8.4 } -- động tác Di: đi được chừng này stud thì hết 1 vòng bước
+
+V.chat = {} -- [trạng thái] = hết lúc nào, để hiện trên thanh máu
+function V.setChat(chat: string, now: number, _by: number?)
+	V.chat[chat] = now + (Chat.NO[chat].secs or 1.5)
+end
 
 function V.origin(): Vector3
 	return workspace:GetAttribute("TamSan") or Vector3.zero
@@ -152,6 +161,15 @@ end
 function V.bodyPos(by: number?): Vector3
 	local b = bodies[(by or 0) + 1]
 	return b and b.on and b.pos or V.pos
+end
+
+-- số dấu tiếng vọng đang nằm dưới đất (autotest đọc)
+function V.echoes(): number
+	local n = 0
+	for _, m in V.marks do
+		n += m.tag == "vong" and 1 or 0
+	end
+	return n
 end
 
 function V.attack()
@@ -322,9 +340,54 @@ local function tell(e, b)
 	end
 end
 
--- chỗ boss sắp hiện ra: vòng tròn khép dần, dấu thập ở giữa
+-- tiếng vọng: vùng của nhát vừa rồi sáng lại, viền khép dần tới lúc đánh lần nữa. Boss đi đâu thì dấu vẫn nằm chỗ cũ
+local function tellEcho(e)
+	local a = V.cfg.ATTACKS[e.name]
+	local m, line, rim, wave
+	m = draw("vong", function(now)
+		if now < e.startAt then
+			return true -- tiếng vọng thứ hai: chưa tới lượt
+		end
+		local at, g = ground(e.x, e.z, 0.3), grow(e, now)
+		if e.yaws then
+			for i, yaw in e.yaws do
+				strip(line[i], at, yaw, 0, a.range, a.half * 2)
+				strip(rim[i], at + Vector3.new(0, 0.06, 0), yaw, 0, a.range * g, a.half)
+			end
+		elseif a.shape == "ring" then
+			arc(rim, at, 0, math.pi, math.max(1, 9 * g))
+			arc(wave, at, 0, math.pi, 9)
+		else
+			strip(line[1], at, e.yaw - a.half, 1, a.range, 0.6)
+			strip(line[2], at, e.yaw + a.half, 1, a.range, 0.6)
+			arc(rim, at, e.yaw, a.half, a.range)
+			arc(wave, at, e.yaw, a.half, math.max(1, a.range * g))
+		end
+		return now < e.hitAt + 0.05
+	end)
+	if e.yaws then
+		line, rim = some(m, "VachBao", #e.yaws, true), some(m, "VachDay", #e.yaws, true)
+	else
+		line = a.shape == "ring" and {} or some(m, "VienBao", 2, true)
+		rim, wave = some(m, "VienBao", 12, true), some(m, "VienBao", 12, true)
+	end
+end
+
+-- chỗ boss sắp hiện ra: vòng tròn khép dần, dấu thập ở giữa. Đòn bổ xuống trúng cả vòng thì vẽ đúng cỡ vùng trúng, giữ tới lúc chạm đất
 local function tellSpot(e, till: number)
 	local m, back, fill, cross
+	local a = e.name and V.cfg.ATTACKS[e.name]
+	if a and a.half == math.pi then
+		local hitAt, from = e.showAt + V.cfg.SHOW_BEFORE, e.showAt + V.cfg.SHOW_BEFORE - V.cfg.MARK_BEFORE
+		m = draw("don", function(now)
+			local g = math.clamp((now - from) / (hitAt - from), 0, 1)
+			disc(back[1], ground(e.x, e.z, 0.14), a.range)
+			disc(fill[1], ground(e.x, e.z, 0.24), math.max(0.5, a.range * g))
+			return now < hitAt + 0.1
+		end)
+		back, fill = some(m, "VongBao", 1, true), some(m, "VongDay", 1, true)
+		return
+	end
 	local born = till - 0.65
 	m = draw("don", function(now)
 		local g = math.clamp((now - born) / 0.65, 0, 1)
@@ -341,14 +404,14 @@ end
 -- ===== đòn đã ra =====
 -- vòng sóng chạy ra: đất nứt, rễ hoặc mảnh gương
 local function wave(e, a)
-	local kind = V.id == B.id and "VongSong" or V.cfg.SPLIT and "ManhBay" or V.cfg.POOL and "SongBun" or "SongRe"
+	local kind = V.id == B.id and "VongSong" or art.HINH and art.HINH.song or V.cfg.SPLIT and "ManhBay" or V.cfg.POOL and "SongBun" or "SongRe"
 	local m, list
 	m = draw("bay", function(now)
 		local r = (now - e.t) * a.speed
 		if r > a.range then
 			return false
 		end
-		local at = ground(e.x, e.z, kind == "ManhBay" and 1.6 or (kind == "SongRe" or kind == "SongBun") and 0.8 or 0.4)
+		local at = ground(e.x, e.z, kind == "ManhBay" and 1.6 or (kind == "SongRe" or kind == "SongBun" or kind == "SongGio") and 0.8 or 0.4)
 		for i, p in list do
 			local yaw = i / #list * math.pi * 2
 			if r < (a.inner or 0) then
@@ -368,6 +431,17 @@ end
 -- đòn chạy theo vạch: gương thì mảnh bay, cây thì rễ nhọn trồi lên lần lượt rồi thụt xuống
 local function shoot(e, a)
 	local m, list
+	if art.HINH then
+		m = draw("bay", function(now)
+			local r = (now - e.t) * a.speed
+			for i, yaw in e.yaws do
+				list[i].CFrame = CFrame.new(ground(e.x, e.z, 2.2)) * CFrame.Angles(0, yaw, 0) * CFrame.new(0, 0, -math.max(1, r))
+			end
+			return r < a.range
+		end)
+		list = some(m, art.HINH.tia, #e.yaws)
+		return
+	end
 	if V.cfg.SPLIT or V.cfg.POOL then
 		m = draw("bay", function(now)
 			local r = (now - e.t) * a.speed
@@ -420,7 +494,20 @@ local function burn(z)
 	end
 end
 
--- vệt chém trên không của Nữ Hoàng
+-- sét đánh xuống giữa vòng: hai khúc gãy, loé rất nhanh
+local function bolt(x: number, z: number, t: number)
+	local m, list
+	m = draw("bay", function(now)
+		for i, p in list do
+			p.Size = Vector3.new(0.9, 0.9, 21)
+			p.CFrame = CFrame.new(ground(x, z, 0)) * CFrame.new(i == 1 and 0.9 or 2.4, i * 20 - 10, 0) * CFrame.Angles(math.rad(90), i == 1 and 0.1 or -0.1, 0)
+		end
+		return now < t + 0.18
+	end)
+	list = some(m, art.HINH.tia, 2)
+end
+
+-- vệt chém trên không của Nữ Hoàng, Vua Sương
 local function slash(e, a)
 	local m, list
 	m = draw("bay", function(now)
@@ -450,7 +537,12 @@ local function strike(e)
 		end
 		Fx.kick(0.7)
 	elseif e.yaws then
-		if V.cfg.POOL then
+		if art.HINH then
+			Fx.play(art.HINH.no, at + Vector3.new(0, 4, 0))
+			Fx.kick(0.4)
+			shoot(e, a)
+			return
+		elseif V.cfg.POOL then
 			Fx.play("BunNo", at + Vector3.new(0, 7, 0))
 			shoot(e, a)
 			return
@@ -465,9 +557,24 @@ local function strike(e)
 		shoot(e, a)
 	elseif e.spots then
 		for _, p in e.spots do
-			Fx.play(V.cfg.POOL and "BunNo" or "LuaRoi", ground(p.x, p.z, 1))
+			Fx.play(art.HINH and art.HINH.no or V.cfg.POOL and "BunNo" or "LuaRoi", ground(p.x, p.z, 1))
+			if art.HINH then
+				bolt(p.x, p.z, e.t)
+			end
 		end
 		Fx.kick(0.6)
+	elseif e.echo then -- tiếng vọng: chỉ có vệt chém trong sương, không có người
+		slash(e, a)
+		Fx.play(art.HINH.no, at + Vector3.new(0, 2, 0))
+		Fx.kick(0.3)
+	elseif V.cfg.ECHO or a.half == math.pi and a.hide then
+		if a.half < math.pi then
+			slash(e, a)
+			Fx.play("NeBui", at + Vector3.new(0, 0.5, 0), "BossChem")
+		else
+			Fx.play("SongDat", at + Vector3.new(0, 0.5, 0))
+		end
+		Fx.kick(a.half < 1 and 0.6 or a.half == math.pi and 0.9 or 0.3)
 	elseif e.name == "BoChuy" or a.fan then
 		local fx, fz = BL.forward(e.yaw)
 		local far = a.half >= math.pi and 0 or 8
@@ -488,6 +595,7 @@ function V.reset(maxHp: number, id: string?)
 	V.id = V.cfg.id
 	art = ArtNames.BOSS[V.id]
 	V.maxHp, V.hp, V.poise, V.state, attack, V.freezeUntil, V.hidden, since = maxHp, maxHp, V.cfg.POISE, "none", nil, 0, false, 0
+	table.clear(V.chat)
 	wipe()
 	V.build()
 end
@@ -515,6 +623,8 @@ function V.event(e)
 		end
 	elseif e.type == "strike" then
 		strike(e)
+	elseif e.type == "echo" then
+		tellEcho(e)
 	elseif e.type == "fire" then
 		burn(e)
 	elseif e.type == "mark" then
@@ -578,6 +688,7 @@ function V.event(e)
 	elseif e.type == "stagger" or e.type == "reveal" then
 		attack = nil
 		wipe("don")
+		wipe("vong")
 		dropFakes()
 		Fx.play("Choang", V.pos + Vector3.new(0, V.cfg.DOT + 3, 0))
 		Fx.kick(0.6)
@@ -598,10 +709,18 @@ function V.event(e)
 end
 
 -- ===== mỗi khung hình =====
+-- dáng giữ: động tác mới thì chạy từ lúc vào dáng rồi đứng ở mốc cuối
+local function held(b, name: string, now: number)
+	local clip = DT.lay(V.id, name)
+	if b.heldName ~= name then
+		b.heldName, b.heldAt = name, now
+	end
+	return clip and DT.theoGiay(clip, now - b.heldAt) or Poses.eval(Poses[V.id][name], 0)
+end
 local function wantPose(b, now: number)
 	local set = Poses[V.id]
 	if b.fallen then
-		return Poses.eval(set.Nga, 0), 5
+		return held(b, "Nga", now), 5
 	end
 	if attack and ((attack.by or 0) + 1 == b.id or attack.len) and now <= attack.endAt then -- giật xích: cả hai con cùng ghì
 		local u
@@ -610,17 +729,38 @@ local function wantPose(b, now: number)
 		else
 			u = 1 + (now - attack.hitAt) / math.max(0.01, attack.endAt - attack.hitAt)
 		end
-		return Poses.eval(set[attack.name], math.clamp(u, 0, 2)), 34
+		b.heldName = nil
+		local clip = DT.lay(V.id, attack.name)
+		return clip and DT.theoU(clip, math.clamp(u, 0, 2)) or Poses.eval(set[attack.name], math.clamp(u, 0, 2)), 34
 	end
 	if b.id == 1 or V.cfg.PAIR then
 		if V.state == "stagger" then
-			return Poses.eval(set.Choang, 0), 9
+			return held(b, "Choang", now), 9
 		elseif V.state == "daze" then
-			return Poses.eval(set.Loang or set.Choang, 0), 9
+			return held(b, set.Loang and "Loang" or "Choang", now), 9
 		elseif V.state == "roar" or V.state == "wake" then
-			return Poses.eval(set.Gam, 0), 8
+			return held(b, "Gam", now), 8
 		elseif V.state == "dead" then
-			return Poses.eval(set.Nga, 0), 5
+			return held(b, "Nga", now), 5
+		end
+	end
+	b.heldName = nil
+	if DT.co(V.id) then
+		local di, dung = DT.lay(V.id, "Di"), DT.lay(V.id, "Dung")
+		if di and b.pace > 0.15 then
+			return DT.theoVong(di, b.walk / (b.groups.ChanTT and VONG_DI.thu or VONG_DI.nguoi)), 12
+		elseif dung then
+			local p = DT.theoGiay(dung, now + b.id * 0.86, true) -- hai con chó lệch nhịp nhau
+			if not di then -- chưa có động tác đi thì mượn nhịp chân cũ, đứng lại là hết
+				if b.groups.ChanTT then
+					local s = math.sin(b.walk * 0.75) * b.pace
+					DT.themGoc(p, { ChanTT = { s * 34, 0, 0 }, ChanSP = { s * 30, 0, 0 }, ChanTP = { -s * 34, 0, 0 }, ChanST = { -s * 30, 0, 0 }, cao = math.abs(s) * 0.35 })
+				elseif b.groups.ChanTrai then
+					local s = math.sin(walk * 1.1) * b.pace
+					DT.themGoc(p, { ChanTrai = { s * 26, 0, 0 }, ChanPhai = { -s * 26, 0, 0 }, cao = math.abs(s) * 0.25 })
+				end
+			end
+			return p, 12
 		end
 	end
 	local p = Poses.eval(set.Dung, #set.Dung > 1 and (now * 0.7 + b.id * 0.6) % 2 or 0)
@@ -638,6 +778,14 @@ local function wantPose(b, now: number)
 	return p, 12
 end
 
+-- khung cả người: chỗ đứng, hướng quay, nhấc lên hạ xuống (động tác mới thì nghiêng được cả người)
+local function baseOf(b): CFrame
+	if b.cur.CaNguoi then
+		return CFrame.new(b.pos) * CFrame.Angles(0, b.yaw, 0) * b.cur.CaNguoi.cf
+	end
+	return CFrame.new(b.pos + Vector3.new(0, b.cur.cao or 0, 0)) * CFrame.Angles(0, b.yaw, 0)
+end
+
 -- dựng một thân tại chỗ của nó, trả về khung của từng bộ phận
 local function pose(b, now: number, dt: number)
 	local cur = b.cur
@@ -645,20 +793,26 @@ local function pose(b, now: number, dt: number)
 		local want, rate = wantPose(b, now)
 		local a = 1 - math.exp(-rate * dt)
 		for _, n in b.order do
-			local w, c = want[n] or { 0, 0, 0 }, cur[n] or { 0, 0, 0 }
-			local turns = n == "Vong" and 360 * math.round((w[3] - c[3]) / 360) or 0 -- vòng gương xoay tròn: đi đường ngắn, khỏi quay ngược
-			cur[n] = { c[1] + (w[1] - c[1]) * a, c[2] + (w[2] - c[2]) * a, c[3] + turns + (w[3] - c[3] - turns) * a }
+			local w, c = want[n], cur[n] or { 0, 0, 0 }
+			if want.dongTac or c.cf then
+				DT.khop(c, w, want.dongTac, a) -- CFrame luôn đi đường ngắn, vòng gương cũng vậy
+				cur[n] = c
+			else
+				w = w or { 0, 0, 0 }
+				local turns = n == "Vong" and 360 * math.round((w[3] - c[3]) / 360) or 0 -- vòng gương xoay tròn: đi đường ngắn, khỏi quay ngược
+				cur[n] = { c[1] + (w[1] - c[1]) * a, c[2] + (w[2] - c[2]) * a, c[3] + turns + (w[3] - c[3] - turns) * a }
+			end
 		end
-		cur.cao = (cur.cao or 0) + ((want.cao or 0) - (cur.cao or 0)) * a
+		DT.caNguoi(cur, want, a)
 	end
-	local base = CFrame.new(b.pos + Vector3.new(0, cur.cao or 0, 0)) * CFrame.Angles(0, b.yaw, 0)
-	local foot = base - Vector3.new(0, cur.cao or 0, 0) -- gốc cây, ụ bùn bám đất: thân nhấp nhô, gốc thì không
+	local base = baseOf(b)
+	local foot = CFrame.new(b.pos) * CFrame.Angles(0, b.yaw, 0) -- gốc cây, ụ bùn bám đất: thân nhấp nhô, gốc thì không
 	local world = {}
 	for _, n in b.order do
 		local g, r = b.groups[n], cur[n] or { 0, 0, 0 }
 		local dad = art.CHA[n]
 		local up = dad and world[dad]
-		local cf = (up and up * b.groups[dad].pivot:ToObjectSpace(g.pivot) or (n == "Goc" and foot or base) * g.pivot) * CFrame.Angles(math.rad(r[1]), math.rad(r[2]), math.rad(r[3]))
+		local cf = (up and up * b.groups[dad].pivot:ToObjectSpace(g.pivot) or (n == "Goc" and foot or base) * g.pivot) * DT.khung(r)
 		world[n] = cf
 		for i, off in g.offs do
 			b.cfs[g.from + i] = cf * off
@@ -673,7 +827,7 @@ local function drawChain(now: number)
 	local n, one = #chain, lead()
 	local neck = art.CO
 	local function at(b): Vector3
-		return (CFrame.new(b.pos + Vector3.new(0, b.cur.cao or 0, 0)) * CFrame.Angles(0, b.yaw, 0) * CFrame.new(neck[1], neck[2], neck[3])).Position
+		return (baseOf(b) * CFrame.new(neck[1], neck[2], neck[3])).Position
 	end
 	local from, to, sag = at(one), nil, 0
 	local other = bodies[one.id == 1 and 2 or 1]

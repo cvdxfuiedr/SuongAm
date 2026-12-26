@@ -264,23 +264,6 @@ local function toll(times: number)
 end
 
 ---------------------------------------------------------------- giao diện
--- mũi tên hình chữ V ngược bằng 2 thanh, khỏi cần ảnh
-local function chevron(parent, size: number, thick: number, color)
-	local Hud = ctx.Hud
-	local f = Hud.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1 }, parent)
-	local bars = {}
-	for i, side in { -1, 1 } do
-		local b = Hud.new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5 + side * 0.22, 0.5), Size = UDim2.fromOffset(size * 0.72, thick),
-			Rotation = side * 48, BackgroundColor3 = rgb(color), BorderSizePixel = 0,
-		}, f)
-		Hud.new("UICorner", { CornerRadius = UDim.new(1, 0) }, b)
-		Hud.new("UIStroke", { Color = rgb(ctx.Theme.NEN), Transparency = 0.35 }, b)
-		bars[i] = b
-	end
-	return f, bars
-end
-
 function V.toggleMap()
 	if ui and shown then
 		BanDoView.set(not BanDoView.zoomed)
@@ -308,13 +291,14 @@ local function buildUi()
 	end
 
 	-- đồng hồ
-	local clock = Hud.new("Frame", { Name = "DongHo", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Size = UDim2.new(0.42, 0, 0, 44), BackgroundTransparency = 1 }, ui.box)
+	local clock = Hud.new("Frame", { Name = "DongHo", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Size = UDim2.new(0.42, 0, 0, 44) }, ui.box)
+	Hud.G.da(clock, "KhungDongHo")
 	ui.stage = Hud.text({ Size = UDim2.new(1, 0, 0, 18), Text = "", TextScaled = true }, clock)
 	Hud.new("UITextSizeConstraint", { MaxTextSize = 15, MinTextSize = 9 }, ui.stage)
-	ui.time = Hud.text({ Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 26), Text = "", TextSize = 24 }, clock)
+	ui.time = Hud.G.chu(Hud.text({ Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 26), Text = "", TextSize = 24 }, clock), "ChuDongHo")
 
 	-- mũi tên quanh nhân vật
-	ui.arrow, ui.arrowBars = chevron(ui.box, 34, 8, Theme.CHU)
+	ui.arrow = Hud.nhon(ui.box, 34, "MuiTenSuong")
 	ui.arrow.Visible = false
 	ui.dist = Hud.text({ AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(70, 20), Text = "", TextSize = 16, TextStrokeTransparency = 0.3, Visible = false }, ui.box)
 
@@ -409,8 +393,9 @@ local function stepArrow(st, pos: Vector3?, cam: Camera, now: number, hurting: b
 	ui.dist.Position = UDim2.new(0.5, x * (far - 30), 0.5, y * (far - 26))
 	ui.dist.Text = ctx.Lang.get("FOG_DIST", math.ceil(d))
 	local color = rgb(hurting and COLD or ctx.Theme.KET_LIEU)
-	if ui.arrowBars[1].BackgroundColor3 ~= color then
-		ui.arrowBars[1].BackgroundColor3, ui.arrowBars[2].BackgroundColor3, ui.dist.TextColor3 = color, color, color
+	ctx.Hud.G.nhuom(ui.arrow, color)
+	if ui.dist.TextColor3 ~= color then
+		ui.dist.TextColor3 = color
 	end
 end
 

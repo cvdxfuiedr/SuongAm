@@ -32,11 +32,10 @@ function V.start(ctx)
 	-- lớp tối phủ cả thanh trên của Roblox
 	local gui = Hud.new("ScreenGui", { Name = "ManToi", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 5 }, Players.LocalPlayer:WaitForChild("PlayerGui"))
 	veil = Hud.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0 }, gui)
-	panel = Hud.new("Frame", { Name = "TongKet", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(W, H), BackgroundColor3 = Hud.rgb(Theme.NEN), BackgroundTransparency = 0.12, BorderSizePixel = 0, Visible = false, ZIndex = 20 }, Hud.root)
-	Hud.new("UICorner", { CornerRadius = UDim.new(0, 6) }, panel)
-	Hud.new("UIStroke", { Color = Hud.rgb(Theme.VIEN), Transparency = 0.3 }, panel)
+	panel = Hud.new("Frame", { Name = "TongKet", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(W, H), Visible = false, ZIndex = 20 }, Hud.root)
+	Hud.G.da(panel, "BangTongKet")
 	local mid, right = Enum.TextXAlignment.Center, Enum.TextXAlignment.Right
-	title = lab(12, 8, W - 24, 32, 24, mid)
+	title = Hud.G.chu(lab(12, 8, W - 24, 32, 24, mid), "ChuTieuDe")
 	nights = lab(16, 42, W - 32, 22, 16, mid)
 	rows = {}
 	for i = 1, 3 do -- mỗi người 1 dòng: tên, cấp + số quái, thưởng mang về

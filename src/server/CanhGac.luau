@@ -66,7 +66,7 @@ local function rewardBoss(g, info)
 			if g.what == "bo" then
 				Loot.offer(p, K.charmPick(seed, "bo", g.id, id), "D9_CHON_BO")
 			else
-				Loot.offer(p, K.prize(seed, prize, g.id, id, g.bac), "D9_CHON_BOSS")
+				Loot.offer(p, K.prize(seed, prize, g.id, id, g.bac, g.mark:GetAttribute("Chat")), "D9_CHON_BOSS")
 			end
 			if g.mark:GetAttribute("DiaDiem") == "HamMo" then
 				mines[id] = (mines[id] or 0) + 1

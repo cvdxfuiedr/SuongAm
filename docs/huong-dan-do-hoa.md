@@ -16,6 +16,7 @@ Chưa biết game chơi thế nào thì đọc [co-che-game.md](co-che-game.md) 
 | `art/BanDo.rbxm` | Map nhỏ cũ, từ bước 9 game không dùng nữa | |
 | `art/Quai.rbxm` | 3 con quái | `ReplicatedStorage > DoHoa > Quai` |
 | `art/VuKhiMoi.rbxm` | Gươm, rìu, giáo | `ReplicatedStorage > DoHoa > VuKhiMoi` |
+| `art/VuKhi10.rbxm` | Dao găm, kiếm bản, búa tạ, lưỡi hái (bước 10) | `ReplicatedStorage > DoHoa > VuKhi10` |
 | `art/DoVat.rbxm` | Trụ chuông, rương, túi, đồ rơi, nhà nguyện | `ReplicatedStorage > DoHoa > DoVat` |
 | `art/Sanh.rbxm` | Sảnh chờ | `Workspace > Sanh` |
 | `art/CoThuTro.rbxm` | Boss đêm 2, Cổ Thụ Tro | `ReplicatedStorage > DoHoa > CoThuTro` |
@@ -24,6 +25,9 @@ Chưa biết game chơi thế nào thì đọc [co-che-game.md](co-che-game.md) 
 | `art/HieuUngMoi.rbxm` | Hạt, tiếng, vạch báo đòn của 2 boss mới | `ReplicatedStorage > DoHoa > HieuUngMoi` |
 | `art/CapChoXich.rbxm` | Boss đêm 1, Cặp Chó Xích (vẽ 1 con, game nhân đôi) | `ReplicatedStorage > DoHoa > CapChoXich` |
 | `art/MeDamLay.rbxm` | Trùm cuối thứ hai, Mẹ Đầm Lầy | `ReplicatedStorage > DoHoa > MeDamLay` |
+| `art/QuyDaBao.rbxm` | Boss đêm 2 thứ hai, Quỷ Đá Gọi Bão (bước 10) | `ReplicatedStorage > DoHoa > QuyDaBao` |
+| `art/VuaSuong.rbxm` | Trùm cuối thứ ba, Vua Trong Sương (bước 10) | `ReplicatedStorage > DoHoa > VuaSuong` |
+| `art/HieuUng10.rbxm` | Sét, gió, lưỡi sương, tiếng vọng, hạt máu / băng / độc (bước 10) | `ReplicatedStorage > DoHoa > HieuUng10` |
 | `art/HieuUngBoss.rbxm` | Xích, nước, bùn của 2 boss trên | `ReplicatedStorage > DoHoa > HieuUngBoss` |
 | `art/NhanVat.rbxm` | Bộ đồ 4 nhân vật (**chưa có, đang chờ vẽ**) | `ReplicatedStorage > DoHoa > NhanVat` |
 | `art/HieuUngNhanVat.rbxm` | Khiên, tên, dấu ấn, hạt và tiếng của kỹ năng | `ReplicatedStorage > DoHoa > HieuUngNhanVat` |
@@ -32,6 +36,9 @@ Chưa biết game chơi thế nào thì đọc [co-che-game.md](co-che-game.md) 
 | `art/SuKien.rbxm` | 3 kẻ canh mộ, kẻ săn, xe tang, sao rơi, đốm lửa | `ReplicatedStorage > DoHoa > SuKien` |
 | `art/QuaiMoi.rbxm` | 12 quái và boss của map lớn (bước 9) | `ReplicatedStorage > DoHoa > QuaiMoi` |
 | `art/DoVat9.rbxm` | Rương mới, thùng, quặng, giá vũ khí, lái buôn, ấn, cửa tháp, đồ dùng (bước 9) | `ReplicatedStorage > DoHoa > DoVat9` |
+| `art/GiaoDien.rbxm` | **Giao diện**: nút, thanh máu, bảng, icon. Cách làm: [moc-giao-dien.md](moc-giao-dien.md) | `ReplicatedStorage > DoHoa > GiaoDien` |
+| `art/DongTac.rbxm` | **Động tác** của người, quái, boss, diễn bằng Animation Editor. Cách làm: [moc-dong-tac.md](moc-dong-tac.md) | `ReplicatedStorage > DoHoa > DongTac` |
+| `art/mau/KhungDongTac.rbxm`, `KhungDongTac10.rbxm` | Khung mẫu để diễn động tác, game không đọc. Bản 10 là 4 vũ khí và 2 trùm mới | |
 | `src/shared/MobPoses.luau` | Góc động tác của quái | Sửa bằng Notepad, chỉ đổi số |
 | `src/shared/Lang.luau` | Chữ trong game (Việt + Anh) | Sửa bằng Notepad, chỉ đổi chữ trong ngoặc kép |
 | `src/shared/Theme.luau` | Màu giao diện | Sửa bằng Notepad, chỉ đổi số |
@@ -41,7 +48,7 @@ Chưa biết game chơi thế nào thì đọc [co-che-game.md](co-che-game.md) 
 Trung cổ u tối: nhà thờ đổ nát, giáp sắt gỉ, đồng xỉn, đá lạnh, sương mù, lửa than là màu ấm duy nhất. Tự vẽ, đừng chép hình từ game khác.
 
 ## Lần đầu trên máy mới
-1. Lấy nhánh `buoc-9` (map lớn): `git clone -b buoc-9 https://github.com/cvdxfuiedr/SuongAm.git`. Đã có sẵn bản `buoc-8` thì chạy `git fetch` rồi `git switch buoc-9`. Không dùng git thì ở trang GitHub chọn nhánh `buoc-9` trước, rồi bấm Code > Download ZIP.
+1. Lấy nhánh `buoc-10` (mới nhất): `git clone -b buoc-10 https://github.com/cvdxfuiedr/SuongAm.git`. Đã có sẵn bản cũ thì chạy `git fetch` rồi `git switch buoc-10`. Không dùng git thì ở trang GitHub chọn nhánh `buoc-10` trước, rồi bấm Code > Download ZIP.
 2. Tải `rojo-7.7.1-windows-x86_64.zip` ở https://github.com/rojo-rbx/rojo/releases/tag/v7.7.1, lấy `rojo.exe` bỏ vào thư mục `tools/bin` (chưa có thì tạo).
 3. Bấm đúp `dung-game.cmd`: nó dựng game rồi mở Studio.
 
@@ -211,6 +218,22 @@ Hai file này do máy sinh bằng `node tools/tao-quai-moi.mjs` và `node tools/
 **DoVat9**: `RuongQuy`, `RuongLauDai`, `RuongKho` (có `Nap` với khối `Khop` ở bản lề), `ThungGo`, `BinhDat`, `QuangDa`, `GiaVuKhi`, `LaiBuon`, `BanDoKho`, `An`, `BanThuong`, `KhoBau`, `CuaThap` (6 x 9), `CuaKho` (10 x 12), `TuongGia` (8 x 10). Ba cửa phải giữ đúng cỡ để kín lỗ. Mỗi món giữ khối `Goc` ở chân. Bảy món `Du_theluc`, `Du_bom`, `Du_dao`, `Du_mo`, `Du_bui`, `Du_suong`, `Du_hoisinh` là đồ dùng: vừa là hình trong ô trên màn hình, vừa là món bay ra lúc ném.
 
 Sửa xong chạy `node tests/dia-diem.mjs`.
+
+## Vũ khí, trùm, hiệu ứng mới (bước 10)
+
+Bốn file này máy sinh bằng `node tools/tao-buoc-10.mjs`, toàn khối thô để thử luật chơi. Vẽ lại hết cũng được, cứ lưu đè. Lệnh đó không đụng file đã có.
+
+**VuKhi10**: `DaoGam`, `KiemBan`, `BuaTa`, `LuoiHai`. Luật như `VuKhiMoi`: khối `Cam` là chỗ tay nắm, thân hướng lên trên.
+
+**QuyDaBao**, **VuaSuong**: ráp như các boss khác. Giữ tên các Model bộ phận và khối `Khop` đang có trong file (danh sách ở `src/shared/ArtNames.luau`, mục `BOSS`), nhìn về -Z, chân ở y = 0.
+- Quỷ Đá có lúc bay mất rồi rơi xuống: cánh phải to, nhìn bóng là nhận ra.
+- Vua Sương đánh bằng kiếm dài: lưỡi kiếm phải nổi khỏi thân để người chơi kịp thấy lúc giơ.
+- Xem dáng không cần Studio: `node tools/xem-dang.mjs QuyDaBao`.
+
+**HieuUng10**
+- `SetDanh` tia sét đánh xuống, `TiaSet` sét chạy dưới đất, `SongGio` sóng gió tròn, `LuoiSuong` lưỡi sương bay.
+- `TiengVong` nằm lại chỗ vua vừa chém, báo sắp chém lần nữa. Phải **dễ thấy** nhưng khác màu dấu báo đòn thật.
+- `Chat_mau`, `Chat_bang`, `Chat_doc` nổ ra khi trạng thái phát tác. Ngắn, gọn, đừng che trùm.
 
 ## Đổi nhạc và tiếng (bước 6)
 

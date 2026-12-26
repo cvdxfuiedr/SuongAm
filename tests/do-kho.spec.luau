@@ -16,7 +16,7 @@ local function check(name, ok, d)
 	if ok then pass += 1 else fail += 1 end
 	print(("%s | %s%s"):format(ok and "PASS" or "FAIL", name, d ~= nil and (" | " .. tostring(d)) or ""))
 end
-local BOSS = { "KeGacChuong", "CapChoXich", "CoThuTro", "NuHoangGuong", "MeDamLay" }
+local BOSS = { "KeGacChuong", "CapChoXich", "CoThuTro", "QuyDaBao", "NuHoangGuong", "MeDamLay", "VuaSuong" }
 
 -- ===== bậc 0 so số trực tiếp với game thường =====
 do

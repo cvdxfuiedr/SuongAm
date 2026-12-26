@@ -1,8 +1,10 @@
 # Cơ chế game Sương Âm (đọc một lượt là hiểu)
 
-Viết cho người vẽ hình, làm tiếng, và cho Claude của người đó. Số liệu lấy từ code đang chạy ở nhánh `buoc-9` (2026-12-26). File khác ghi khác số thì tin file này; file này khác code thì tin code.
+Viết cho người vẽ hình, làm tiếng, và cho Claude của người đó. Số liệu lấy từ code đang chạy (từ bước 9, 2026-12-26; bước 10 tới giờ chưa đổi số nào). File khác ghi khác số thì tin file này; file này khác code thì tin code.
 
 Cách mở game, cách lưu hình, tên phải giữ: [huong-dan-do-hoa.md](huong-dan-do-hoa.md). Đọc file đó trước khi vẽ.
+
+Giao diện vẽ ở `art/GiaoDien.rbxm` ([moc-giao-dien.md](moc-giao-dien.md)), động tác ở `art/DongTac.rbxm` ([moc-dong-tac.md](moc-dong-tac.md)).
 
 ## 1. Game là gì
 - Co-op 1-3 người. Mỗi trận khoảng 45 phút: ban ngày chạy khắp map farm đồ trong lúc sương khép lại, ban đêm đánh boss. Qua 3 đêm là thắng.
@@ -74,8 +76,26 @@ Vũ khí luôn cầm **tay phải**, đừng vẽ đồ che mất. Khối của 
 | `GuomDai` | Gươm Dài | Nhanh, nhẹ, tầm ngắn | `art/VuKhiMoi.rbxm` |
 | `RiuLon` | Rìu Lớn | Chậm, nặng, quét cả đám | `art/VuKhiMoi.rbxm` |
 | `GiaoDai` | Giáo Dài | Tầm dài nhất, phải ngắm thẳng | `art/VuKhiMoi.rbxm` |
+| `DaoGam` | Dao Găm | Nhanh nhất, phải áp sát, kết liễu đau hơn | `art/VuKhi10.rbxm` |
+| `KiemBan` | Kiếm Bản | Kiếm to hai tay, tầm xa, quét rộng | `art/VuKhi10.rbxm` |
+| `BuaTa` | Búa Tạ | Chậm, phá thế mạnh nhất | `art/VuKhi10.rbxm` |
+| `LuoiHai` | Lưỡi Hái | Quét gần hết vòng, phá thế kém | `art/VuKhi10.rbxm` |
 
 4 bậc: **Sắt Gỉ** (cấp 1), **Thép** (cấp 3), **Bạc** (cấp 6), **Hắc Kim** (cấp 10). Bậc cao đánh đau hơn 15% / 32% / 50% và có hiệu ứng phụ. Cầm đồ quá cấp thì bị yếu đi.
+
+### Chất của vũ khí
+Vũ khí nhặt được có thể mang **một** chất. Chất có màu riêng, dùng cho số sát thương, chấm trên bản đồ, hiệu ứng:
+
+| Chất | Màu | Tác dụng |
+|---|---|---|
+| Lửa, Sét, Thánh | cam, vàng, trắng ngà | Trúng chỗ yếu thì đau hơn 25%, bị kháng thì giảm 20% |
+| Máu | đỏ | Đánh liên tục đầy thanh thì địch mất cả mảng máu |
+| Băng | xanh nhạt | Đầy thanh thì địch đóng băng, 8 giây chịu đau hơn 10% |
+| Độc | xanh lá | Đầy thanh thì địch mất máu dần 12 giây |
+
+- Trùm yếu gì thì ghi ở bia chọn trùm trong sảnh và dưới thanh máu trùm.
+- Trại chính, nhà thờ lớn, pháo đài, phế tích mỗi nơi mang một chất, có chấm màu trên bản đồ. Đồ ở đó hay ra đúng chất đó. Vậy nên xem trùm yếu gì rồi mới chọn đường đi.
+- Yếu, kháng của từng con: `src/shared/ChatLogic.luau`, bảng `DICH`. Vẽ boss thì nhìn bảng đó cho hợp (con yếu lửa đừng vẽ đang cháy).
 
 ## 6. Boss đêm
 Mỗi con một file trong `art/`. Máu là lúc chơi 1 người, 2 người nhân khoảng 2,2-2,65, 3 người khoảng 3,85-4,9. Sân là vòng tròn bán kính 44 stud.
@@ -89,11 +109,17 @@ Mỗi con một file trong `art/`. Máu là lúc chơi 1 người, 2 người nh
 **Cổ Thụ Tro** (`CoThuTro`, đêm 2, 7.644 máu). Cây cháy dở, gần như đứng một chỗ, giữ sân bằng rễ và lửa. Còn 50% máu thì đòn để lại lửa trên đất.
 - `CanhQuat` quạt cành | `DapGoc` đập quanh gốc | `SongRe` sóng rễ tròn | `ReTroi` rễ chạy thành vạch | `TanLua` tàn lửa rơi thành vòng
 
+**Quỷ Đá Gọi Bão** (`QuyDaBao`, đêm 2, 7.350 máu). Tượng quỷ có cánh trên nóc nhà thờ sống dậy. Bay lên biến mất rồi bổ nhào, gọi sét xuống. Yếu Lửa, kháng Sét. Còn 50% máu thì nhanh hơn, sét dày hơn.
+- `Cao`, `CaoNguoc` cào liền | `BoNhao` bay mất rồi rơi xuống | `VoCanh` vỗ cánh ra sóng gió tròn | `GoiSet` sét rơi từng chỗ | `TiaSet` tia sét chạy thẳng | `LaoCanh` lao cánh
+
 **Nữ Hoàng Gương** (`NuHoangGuong`, trùm cuối, 9.398 máu). Nhanh, lướt tới chém chuỗi, 3 pha (65% và 30% máu). Từ pha 2 tách thành 3 hình: **chỉ hình thật có bóng đen dưới chân**, đừng vẽ bóng giả vào thân.
 - `ChemNgang`, `ChemNguoc`, `ChemBo` chuỗi chém | `ManhGuong` phóng mảnh gương | `LuotGuong` lướt thẳng | `HienHinh` biến mất rồi hiện ra chém | `TachHinh` tách hình | `VoGuong` hình giả vỡ
 
 **Mẹ Đầm Lầy** (`MeDamLay`, trùm cuối, 9.652 máu). Chậm mà nặng tay, dâng nước thành vũng, càng lâu càng ít chỗ khô. 3 pha (65% và 30% máu).
 - `QuatTay`, `VaNguoc` quật tay | `DapBun` đập quanh thân | `SongBun` sóng bùn | `PhunDoc` phun độc thành vạch | `DangNuoc` dâng vũng nước
+
+**Vua Trong Sương** (`VuaSuong`, trùm cuối, 8.509 máu). Vua già khoác sương, kiếm dài. Vài nhát chém để lại **tiếng vọng**: hơn 1 giây sau, chỗ cũ tự chém thêm lần nữa, nên né xong phải bước hẳn ra. 3 pha (65% và 30% máu), pha cuối vọng hai lần. Yếu Thánh, kháng Sét, không đóng băng được.
+- `ChemXuong` bổ thẳng (có vọng) | `QuetKiem`, `QuetNguoc` quét rộng | `CamKiem` cắm kiếm ra sóng tròn (có vọng) | `XeSuong` lưỡi sương chạy thẳng (có vọng) | `DamSuong` đâm lướt | `BuocSuong` tan vào sương rồi hiện ra chém
 
 ## 7. Quái và boss ban ngày
 Máu là số gốc với 1 người. "Cao" là số code đang dùng (stud): vẽ lệch nhiều thì thanh máu và chỗ trúng đòn sẽ lệch theo.
@@ -176,4 +202,4 @@ Hình: `art/Sanh.rbxm`. Có cổng lên đường, giá áo đổi nhân vật, 
 - Nhân vật tối đa khoảng 60 khối, quái map lớn dưới 50 khối, để điện thoại chạy nổi.
 - Mỗi file `.rbxm` một lúc chỉ một người sửa.
 
-Chưa có trong game (đừng vẽ trước khi chốt): vũ khí loại mới, sát thương lửa / sét / thánh, đổi địa hình cả vùng, 4 nhân vật đợt sau, thêm trùm cuối.
+Chưa có trong game (đừng vẽ trước khi chốt): đổi địa hình cả vùng, 4 nhân vật đợt sau.

@@ -218,9 +218,12 @@ end
 -- Dựng trận, dựng ngày nặng tới cả trăm mili giây: chia ra nhiều nhịp cho khỏi khựng. Trong lúc đó Run.step đứng chờ, chặng cũ giữ nguyên.
 -- Gọi thẳng Run.startMatch (bài test, bảng thử) thì vẫn làm xong ngay trong một nhịp
 Run.loading = false
+local NHIP = 0.008 -- mỗi nhịp làm nhiều nhất chừng này giây rồi nhường
+local busy = 0
 local function breathe()
-	if Run.loading then
+	if Run.loading and os.clock() - busy > NHIP then
 		task.wait()
+		busy = os.clock()
 	end
 end
 local function load(work: () -> ())
@@ -536,6 +539,9 @@ function Run.init(fight)
 		return startCF(1)
 	end
 	Mobs.onDead = Loot.mobDead
+	Mobs.onHit = function(d)
+		Fight.toAll("mobHit", d)
+	end
 	-- remote phải có đủ trước khi client vào
 	Fight.beforePlayers = function(net)
 		api = Fight.api(net)

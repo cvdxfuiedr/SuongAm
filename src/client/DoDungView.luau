@@ -27,8 +27,12 @@ local function art(id: string): Model?
 	return m and m:IsA("Model") and m or nil
 end
 
--- hình của món trong khung vuông: chụp mẫu trong art, thiếu mẫu thì chữ cái đầu
+-- hình của món trong khung vuông: icon trong art/GiaoDien, chưa có thì chụp mẫu 3D trong art, thiếu nốt thì chữ cái đầu
 function V.icon(parent: Instance, id: string, x: number, y: number, size: number): GuiObject
+	local ve = Hud.G.icon(parent, "Du_" .. id, { Name = "Hinh", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(size, size) })
+	if ve then
+		return ve
+	end
 	local src = art(id)
 	if not src then
 		local t = Hud.text({ Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(size, size), Text = string.upper(string.sub(id, 1, 1)), TextSize = size * 0.6, TextColor3 = Hud.rgb(COLOR[id] or Theme.CHU) }, parent)
@@ -124,10 +128,8 @@ local function fill(b: GuiObject, x, size: number)
 end
 
 local function button(name: string, round: boolean): TextButton
-	local b = Hud.text({ Name = name, Text = "", BackgroundTransparency = 0.25, BackgroundColor3 = Hud.rgb(Theme.NUT), AutoButtonColor = true, TextSize = 13, Visible = false, Selectable = false }, Hud.root, "TextButton")
-	Hud.new("UICorner", { CornerRadius = round and UDim.new(1, 0) or UDim.new(0, 6) }, b)
-	Hud.new("UIStroke", { Color = Hud.rgb(Theme.VIEN), Thickness = round and 2 or 1, Transparency = 0.3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
-	return b
+	local b = Hud.text({ Name = name, Text = "", AutoButtonColor = true, TextSize = 13, Visible = false, Selectable = false }, Hud.root, "TextButton")
+	return Hud.G.da(b, round and "NutDoDung" or "ODoDung")
 end
 
 local PCS = 46
@@ -342,6 +344,9 @@ function V.start(c, bagUi)
 	Hud.root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		sign = ""
 	end)
+	Hud.G.nghe(function()
+		sign = ""
+	end)
 	local tick = 0
 	RunService.Heartbeat:Connect(function(dt)
 		fly()
@@ -350,11 +355,11 @@ function V.start(c, bagUi)
 			tick = 0
 			refresh()
 			buffs()
-			local wait = os.clock() < coolTill
+			local dim = os.clock() < coolTill and 7 / 15 or 0 -- chờ dùng lại: nền trong 0,25 thành 0,6
 			for _, b in slots do
-				b.BackgroundTransparency = wait and 0.6 or 0.25
+				Hud.G.mo(b, dim)
 			end
-			useBtn.BackgroundTransparency = wait and 0.6 or 0.25
+			Hud.G.mo(useBtn, dim)
 		end
 	end)
 end

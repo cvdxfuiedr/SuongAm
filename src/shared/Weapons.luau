@@ -1,5 +1,6 @@
 -- Số của từng vũ khí. Trường mỗi đòn giống CombatConfig.LIGHT.
 -- range: tầm đo tới TÂM boss | targets: chém trúng tối đa mấy con | dot: độ hẹp (cos góc lệch cho phép, càng lớn càng hẹp)
+-- tich: tích hiệu ứng trạng thái (độc, chảy máu, băng) nhanh hơn chừng này, không ghi là 1 | FINISH: đòn kết liễu riêng, không ghi thì dùng chung
 -- Bậc và hiệu ứng phụ nằm ở LootLogic. Đổi số xong chạy tests/loot.spec.luau: 4 món phải cân nhau trong ±12%.
 local C = script and require(script.Parent.CombatConfig) or require("./CombatConfig")
 
@@ -47,5 +48,58 @@ return {
 		range = { light = 12.5, heavy = 13.5 },
 		targets = { light = 1, heavy = 2 },
 		dot = { light = 0.8, heavy = 0.8 },
+	},
+	-- ===== bước 10 =====
+	-- Nhanh nhất, phải dí sát người. Trạng thái tích nhanh, kết liễu đau hơn
+	DaoGam = {
+		LIGHT = {
+			{ damage = 11.5, poise = 3, cost = 2.4, hit = 0.1, cancel = 0.14, free = 0.24 },
+			{ damage = 11.5, poise = 3, cost = 2.4, hit = 0.1, cancel = 0.14, free = 0.24 },
+			{ damage = 18, poise = 4.7, cost = 2.8, hit = 0.14, cancel = 0.2, free = 0.37 },
+		},
+		HEAVY = { damage = 32, poise = 8.8, cost = 7.4, hit = 0.22, cancel = 0.32, free = 0.5 },
+		FINISH = { damage = 185, poise = 0, cost = 0, hit = 0.45, cancel = 1.1, free = 1.1 },
+		range = { light = 7.5, heavy = 8.5 },
+		targets = { light = 1, heavy = 1 },
+		dot = { light = 0.35, heavy = 0.35 },
+		tich = 1.3,
+	},
+	-- Kiếm bản to: tầm xa, quét rộng, chậm vừa
+	KiemBan = {
+		LIGHT = {
+			{ damage = 27, poise = 6.8, cost = 16, hit = 0.24, cancel = 0.35, free = 0.56 },
+			{ damage = 27, poise = 6.8, cost = 16, hit = 0.24, cancel = 0.35, free = 0.56 },
+			{ damage = 41, poise = 10.5, cost = 19, hit = 0.34, cancel = 0.5, free = 0.82 },
+		},
+		HEAVY = { damage = 72, poise = 19.5, cost = 35, hit = 0.56, cancel = 0.76, free = 1.1 },
+		range = { light = 10.5, heavy = 11.5 },
+		targets = { light = 2, heavy = 4 },
+		dot = { light = 0.1, heavy = -0.1 },
+	},
+	-- Nặng nhất: đánh ít đau hơn chút nhưng phá thế nhanh nhất, chỉ trúng con trước mặt
+	BuaTa = {
+		LIGHT = {
+			{ damage = 34, poise = 9.6, cost = 25.5, hit = 0.36, cancel = 0.5, free = 0.76 },
+			{ damage = 34, poise = 9.6, cost = 25.5, hit = 0.36, cancel = 0.5, free = 0.76 },
+			{ damage = 53, poise = 14.6, cost = 31.5, hit = 0.5, cancel = 0.7, free = 1.1 },
+		},
+		HEAVY = { damage = 95, poise = 28, cost = 56, hit = 0.8, cancel = 1.04, free = 1.48 },
+		range = { light = 9, heavy = 10 },
+		targets = { light = 1, heavy = 3 },
+		dot = { light = 0.3, heavy = 0.1 },
+		tich = 0.9,
+	},
+	-- Quét vòng rất rộng, tầm dài, phá thế kém. Trạng thái tích khá nhanh
+	LuoiHai = {
+		LIGHT = {
+			{ damage = 24, poise = 5.6, cost = 13, hit = 0.22, cancel = 0.31, free = 0.5 },
+			{ damage = 24, poise = 5.6, cost = 13, hit = 0.22, cancel = 0.31, free = 0.5 },
+			{ damage = 36, poise = 8.5, cost = 14, hit = 0.3, cancel = 0.44, free = 0.72 },
+		},
+		HEAVY = { damage = 64, poise = 16, cost = 28, hit = 0.5, cancel = 0.66, free = 0.98 },
+		range = { light = 11, heavy = 12 },
+		targets = { light = 3, heavy = 5 },
+		dot = { light = -0.1, heavy = -0.5 },
+		tich = 1.15,
 	},
 }

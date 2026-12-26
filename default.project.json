@@ -28,6 +28,26 @@
             "optional": "art/AnhSang.rbxm"
           }
         },
+        "QuyDaBao": {
+          "$path": {
+            "optional": "art/QuyDaBao.rbxm"
+          }
+        },
+        "VuaSuong": {
+          "$path": {
+            "optional": "art/VuaSuong.rbxm"
+          }
+        },
+        "HieuUng10": {
+          "$path": {
+            "optional": "art/HieuUng10.rbxm"
+          }
+        },
+        "VuKhi10": {
+          "$path": {
+            "optional": "art/VuKhi10.rbxm"
+          }
+        },
         "VuKhiMoi": {
           "$path": {
             "optional": "art/VuKhiMoi.rbxm"
@@ -116,6 +136,16 @@
         "DoVat9": {
           "$path": {
             "optional": "art/DoVat9.rbxm"
+          }
+        },
+        "GiaoDien": {
+          "$path": {
+            "optional": "art/GiaoDien.rbxm"
+          }
+        },
+        "DongTac": {
+          "$path": {
+            "optional": "art/DongTac.rbxm"
           }
         }
       }

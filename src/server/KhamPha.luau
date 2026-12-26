@@ -241,7 +241,7 @@ function MAKE.GiaVuKhi(mark: BasePart)
 		if once(name, p) then
 			local _, seed = Loot.seed()
 			local bac = mark:GetAttribute("DiaDiem") == "LauDai" and 3 or 2
-			Loot.offer(p, K.rack(seed, name, p.UserId, bac), "D9_CHON_GIA")
+			Loot.offer(p, K.rack(seed, name, p.UserId, bac, mark:GetAttribute("Chat")), "D9_CHON_GIA")
 		end
 	end, true)
 end

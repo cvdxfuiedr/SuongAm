@@ -83,6 +83,9 @@ B.DAY_GIO = { -- hai đầu dây, đi được cả hai chiều
 B.LOAI_LON = { PhaoDai = true, ThiTran = true, NhaThoLon = true, PheTich = true, TraiChinh = true, HamMo = true, Thap = true } -- thấy trên bản đồ từ đầu trận
 B.KIEU = { Trai = 3, TraiChinh = 2, NhaNguyen = 2, NhaThoLon = 1, PhaoDai = 2, PheTich = 2, HamMo = 1, Thap = 2, ThiTran = 1, Choi = 3, Nguc = 2, LoRen = 1, TruChuong = 2, BossMap = 2 }
 
+B.CHAT = { TraiChinh = true, NhaThoLon = true, PhaoDai = true, PheTich = true } -- mấy loại này mang chất (ChatLogic): đồ trong đó hay ra đúng chất đó, bản đồ có chấm màu
+local CHAT = { "lua", "set", "thanh", "mau", "bang", "doc" } -- như ChatLogic.ORDER
+
 -- vùng của một chỗ: rung (rừng chết) | dam (đầm) | nui (đá) | dong (đồng tro) | thanh (quanh lâu đài)
 function B.vung(x: number, z: number): string
 	if math.max(math.abs(x), math.abs(z)) < 380 and x > -440 then
@@ -316,6 +319,18 @@ function B.plan(seed: number)
 		table.insert(out.bo, closest(s))
 		if i == 2 and rand() < 0.5 then
 			table.insert(out.bo, closest(s))
+		end
+	end
+
+	-- chất của địa điểm: xáo cả 6 rồi chia lần lượt, trận nào cũng đủ 6 chất
+	rand = B.rng(seed, 11)
+	local pool = {}
+	for _, o in out.o do
+		if B.CHAT[o.loai] then
+			if #pool == 0 then
+				pool = shuffled(rand, CHAT)
+			end
+			o.chat = table.remove(pool)
 		end
 	end
 	return out

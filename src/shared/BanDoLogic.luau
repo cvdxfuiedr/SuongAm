@@ -70,7 +70,7 @@ function M.sites(plan)
 	local out = {}
 	for _, o in plan.o do
 		if B.LOAI_LON[o.loai] or o.loai == "LauDai" or o.loai == "NhaNguyen" or o.loai == "TruChuong" or o.loai == "Nguc" or o.loai == "LoRen" or o.loai == "BossMap" then
-			table.insert(out, { id = o.id, loai = o.loai, x = o.x, z = o.z })
+			table.insert(out, { id = o.id, loai = o.loai, x = o.x, z = o.z, chat = o.chat })
 		end
 	end
 	for i, p in B.COT_GIO do

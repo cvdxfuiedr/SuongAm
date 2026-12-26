@@ -5,6 +5,9 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local M = require(Shared.BanDoLogic)
 local B = require(Shared.BoCucLogic)
+local Chat = require(Shared.ChatLogic)
+local Lang = require(Shared.Lang)
+local Theme = require(Shared.Theme)
 local Touch = require(Shared.TouchLayout)
 local SuKienView = require(script.Parent.SuKienView)
 local LootView = require(script.Parent.LootView)
@@ -50,23 +53,43 @@ local function at(x: number, z: number): UDim2
 	return UDim2.fromScale(x / (2 * M.HALF) + 0.5, z / (2 * M.HALF) + 0.5)
 end
 
--- biểu tượng: miếng nền tối + hình 7 x 7, tất cả theo tỉ lệ nên đổi cỡ chỉ cần đổi một khung
+-- biểu tượng: miếng nền tối + ảnh của người vẽ (chưa có thì hình 7 x 7), tất cả theo tỉ lệ nên đổi cỡ chỉ cần đổi một khung
 local function icon(parent, loai: string, color, z: number, plate: boolean)
-	local f = ctx.Hud.new("Frame", { Name = loai, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(18, 18), BackgroundColor3 = rgb(ctx.Theme.NEN), BackgroundTransparency = plate and 0.2 or 1, BorderSizePixel = 0, ZIndex = z }, parent)
+	local f = ctx.Hud.new("Frame", { Name = loai, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(18, 18), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = z }, parent)
 	if plate then
-		ctx.Hud.new("UICorner", { CornerRadius = UDim.new(0.2, 0) }, f)
+		ctx.Hud.G.da(f, "NenDauBanDo")
+	end
+	local anh = ctx.Hud.G.icon(f, "DiaDiem_" .. loai)
+	if anh then
+		if loai == "Dau" then
+			anh.ImageColor3 = rgb(color) -- dấu của ai màu người đó
+		end
+		return f
 	end
 	for _, r in M.rects(M.ICON[loai]) do
-		ctx.Hud.new("Frame", { Position = UDim2.fromScale((r.x + 1) / 9, (r.y + 1) / 9), Size = UDim2.fromScale(r.w / 9, r.h / 9), BackgroundColor3 = rgb(color), BorderSizePixel = 0 }, f)
+		ctx.Hud.new("Frame", { Name = "Net", Position = UDim2.fromScale((r.x + 1) / 9, (r.y + 1) / 9), Size = UDim2.fromScale(r.w / 9, r.h / 9), BackgroundColor3 = rgb(color), BorderSizePixel = 0 }, f)
 	end
 	return f
 end
 
-local function fade(f, k: number, plate: number)
-	f.BackgroundTransparency = plate
+-- chấm màu ở góc: đồ trong đó hay mang chất này. Bản đồ to thì ghi tên chất ngay dưới hình
+local function chatDot(f, chat: string)
+	local c = rgb(Chat.MAU[chat])
+	local dot = ctx.Hud.new("Frame", { Name = "ChamChat", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.95, 0.08), Size = UDim2.fromScale(0.42, 0.42), BackgroundColor3 = c, BorderSizePixel = 0 }, f)
+	ctx.Hud.new("UICorner", { CornerRadius = UDim.new(1, 0) }, dot)
+	ctx.Hud.new("UIStroke", { Color = rgb(Theme.NEN), Thickness = 1 }, dot)
+	return ctx.Hud.text({ Name = "ChuChat", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.fromOffset(46, 13), Text = Lang.get("CH_" .. chat), TextSize = 11, TextColor3 = c, Visible = false }, f)
+end
+
+-- chỗ đã xong thì mờ đi
+local function fade(f, done: boolean)
+	local k = done and 0.72 or 0
+	ctx.Hud.G.mo(f, done and 0.625 or 0) -- miếng nền: 0,2 thành 0,7
 	for _, c in f:GetChildren() do
-		if c:IsA("Frame") then
+		if c.Name == "Net" then
 			c.BackgroundTransparency = k
+		elseif c.Name == "Icon" then
+			c.ImageTransparency = k
 		end
 	end
 end
@@ -107,7 +130,7 @@ local function place()
 		view.w, view.h, view.s = side, side, side / 2 / M.NEAR
 	end
 	ui.side.Visible = V.zoomed
-	ui.map.BackgroundTransparency = V.zoomed and 0 or 0.08 -- bản đồ to che hẳn thanh máu, dòng phím ở dưới
+	ctx.Hud.G.da(ui.map, V.zoomed and "BanDoTo" or "BanDoNho") -- mẫu bản đồ to để nền kín: che hẳn thanh máu, dòng phím ở dưới
 	fresh = true
 end
 
@@ -242,13 +265,24 @@ local function listen()
 	end)
 end
 
+-- nhổ dấu của người đã rời hoặc đã gỡ dấu. all: nhổ hết để dựng lại
+local function dropFlags(all: boolean)
+	for p, r in flags do
+		if all or not p.Parent or not p:GetAttribute("Dau") then
+			for _, k in { "pin", "arrow", "bill", "part" } do
+				r[k]:Destroy()
+			end
+			flags[p] = nil
+		end
+	end
+end
+
 function V.start(c, parent)
 	ctx = c
 	net = ctx.Net.channel("DiChuyen")
-	local Hud, Theme = ctx.Hud, ctx.Theme
+	local Hud = ctx.Hud
 	ui = { rows = {}, btn = {}, lines = {}, mates = {} }
-	ui.map = Hud.new("Frame", { Name = "BanDoNho", BackgroundColor3 = rgb(Theme.NEN), BackgroundTransparency = 0.08, BorderSizePixel = 0, Active = true }, parent)
-	Hud.new("UIStroke", { Color = rgb(Theme.VIEN), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, ui.map)
+	ui.map = Hud.new("Frame", { Name = "BanDoNho", Active = true }, parent)
 	-- nút phủ cả khung nhìn: nhỏ thì chạm để mở, to thì giữ cho cú chạm không lọt xuống game
 	ui.view = Hud.new("TextButton", { Name = "KhungNhin", Text = "", AutoButtonColor = false, BackgroundColor3 = rgb(FOG), BorderSizePixel = 0, ClipsDescendants = true }, ui.map)
 	ui.base = Hud.new("Frame", { Name = "Nen", AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 1 }, ui.view)
@@ -271,21 +305,27 @@ function V.start(c, parent)
 		table.insert(ui.lines, { f = f, l = l, on = false })
 	end
 
-	ui.cart = Hud.new("Frame", { Name = "DauXeTang", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(11, 11), BackgroundColor3 = rgb(CART), BorderSizePixel = 0, Visible = false, ZIndex = 7 }, ui.top)
-	Hud.new("UIStroke", { Color = rgb(Theme.CHU), Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, ui.cart)
-	ui.prey = Hud.new("Frame", { Name = "DauBiSan", AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Visible = false, ZIndex = 6 }, ui.top)
-	Hud.new("UICorner", { CornerRadius = UDim.new(1, 0) }, ui.prey)
-	Hud.new("UIStroke", { Color = rgb(Theme.GUC), Thickness = 3 }, ui.prey)
-	ui.me = Hud.chevron(ui.view, 15, 4, Theme.CHU)
+	ui.cart = Hud.new("Frame", { Name = "DauXeTang", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(11, 11), Visible = false, ZIndex = 7 }, ui.top)
+	Hud.G.da(ui.cart, "DauXeTang")
+	ui.prey = Hud.new("Frame", { Name = "DauBiSan", AnchorPoint = Vector2.new(0.5, 0.5), Visible = false, ZIndex = 6 }, ui.top)
+	Hud.G.da(ui.prey, "VongBiSan")
+	ui.me = Hud.nhon(ui.view, 15, "DauToi")
 	ui.me.Name, ui.me.ZIndex = "Toi", 9
 
 	-- hai cột hai bên bảng to
 	ui.side = Hud.new("Frame", { Name = "BangTo", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 2 }, ui.map)
+	local function legend(r, loai: string, color)
+		local old = r:FindFirstChild(loai)
+		if old then
+			old:Destroy()
+		end
+		local f = icon(r, loai, color, 1, false)
+		f.AnchorPoint, f.Position, f.Size = Vector2.new(0, 0.5), UDim2.fromScale(0, 0.5), UDim2.fromOffset(15, 15)
+	end
 	local function row(name: string, key: string?, loai: string?, color)
 		local r = Hud.new("Frame", { Name = name, BackgroundTransparency = 1 }, ui.side)
 		if loai then
-			local f = icon(r, loai, color, 1, false)
-			f.AnchorPoint, f.Position, f.Size = Vector2.new(0, 0.5), UDim2.fromScale(0, 0.5), UDim2.fromOffset(15, 15)
+			legend(r, loai, color)
 		end
 		local t = Hud.text({ Name = "Chu", Position = UDim2.fromOffset(loai and 20 or 0, 0), Size = UDim2.new(1, loai and -20 or 0, 1, 0), Text = "", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left }, r)
 		if key then
@@ -303,8 +343,8 @@ function V.start(c, parent)
 	hint.TextColor3 = rgb(Theme.KET_LIEU)
 
 	for _, b in { { "Dong", "X" }, { "To", "+" }, { "Nho", "-" }, { "Toi" } } do
-		local f = Hud.text({ Name = "Nut" .. b[1], Size = UDim2.fromOffset(M.BTN, M.BTN), BackgroundColor3 = rgb(Theme.NUT), BackgroundTransparency = 0.1, TextSize = b[2] and 24 or 15, Text = b[2] or "" }, ui.side, "TextButton")
-		Hud.new("UICorner", { CornerRadius = UDim.new(0, 6) }, f)
+		local f = Hud.text({ Name = "Nut" .. b[1], Size = UDim2.fromOffset(M.BTN, M.BTN), TextSize = b[2] and 24 or 15, Text = b[2] or "" }, ui.side, "TextButton")
+		Hud.G.da(f, "NutBanDo")
 		if not b[2] then
 			Hud.say(f, "BD_TOI")
 		end
@@ -334,6 +374,13 @@ function V.start(c, parent)
 		end
 	end)
 	listen()
+	Hud.G.nghe(function() -- có thêm icon địa điểm: vẽ lại hết ở nhịp sau
+		seed = nil
+		for _, l in M.LEGEND do
+			legend(ui.side["CT_" .. l[1]], l[1], COLOR[l[1]])
+		end
+		dropFlags(true)
+	end)
 	Hud.root:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
 	place()
 	V.map = ui.map
@@ -379,6 +426,9 @@ local function build(newSeed: number)
 	for _, s in M.sites(bo) do
 		icons[s.id] = { f = icon(ui.top, s.loai, COLOR[s.loai], s.loai == "CotGio" and 3 or 4, s.loai ~= "CotGio"), loai = s.loai, x = s.x, z = s.z, show = true }
 		icons[s.id].f.Position = at(s.x, s.z)
+		if s.chat then
+			icons[s.id].chu = chatDot(icons[s.id].f, s.chat)
+		end
 	end
 	fresh, doneAt = true, 0
 end
@@ -411,7 +461,7 @@ local function readMarks()
 		local done = any[id] == true and not left[id]
 		if r.done ~= done then
 			r.done = done
-			fade(r.f, done and 0.72 or 0, r.loai == "CotGio" and 1 or done and 0.7 or 0.2)
+			fade(r.f, done)
 		end
 		local show = r.loai ~= "BossMap" or RunView.day >= 2
 		if r.show ~= show then
@@ -473,6 +523,9 @@ local function redraw()
 		local x, y = M.toView(view, r.x, r.z)
 		r.f.Size = UDim2.fromOffset(s, s)
 		r.f.Visible = r.show and x > -20 and y > -20 and x < view.w + 20 and y < view.h + 20
+		if r.chu then
+			r.chu.Visible = V.zoomed and not r.done
+		end
 	end
 end
 
@@ -488,7 +541,6 @@ local function rootOf(p: Player): BasePart?
 end
 
 local function stepMates(now: number)
-	local Theme = ctx.Theme
 	for p, f in ui.mates do
 		if not p.Parent then
 			f:Destroy()
@@ -501,16 +553,15 @@ local function stepMates(now: number)
 			local f = ui.mates[p]
 			if root then
 				if not f then
-					f = ctx.Hud.new("Frame", { Name = "DongDoi", AnchorPoint = Vector2.new(0.5, 0.5), BorderSizePixel = 0, ZIndex = 7 }, ui.view)
-					ctx.Hud.new("UICorner", { CornerRadius = UDim.new(1, 0) }, f)
-					ctx.Hud.new("UIStroke", { Color = rgb(Theme.NEN), Transparency = 0.2 }, f)
+					f = ctx.Hud.G.da(ctx.Hud.new("Frame", { Name = "DongDoi", AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 7 }, ui.view), "DauDongDoi")
 					ui.mates[p] = f
 				end
 				-- đang gục chờ cứu: chấm to, nháy, nằm trên các chấm khác. Chết hẳn: chấm đỏ tối
 				local down = p:GetAttribute("ChoCuu") == true
 				local color = down and (now % 0.7 < 0.35 and Theme.CHU or Theme.GUC) or p:GetAttribute("Guc") == true and Theme.MAU or Theme.DONG_DOI
 				local size = down and (V.zoomed and 16 or 11) or V.zoomed and 10 or 7
-				f.BackgroundColor3, f.Size, f.ZIndex = rgb(color), UDim2.fromOffset(size, size), down and 8 or 7
+				ctx.Hud.G.nhuom(f, color)
+				f.Size, f.ZIndex = UDim2.fromOffset(size, size), down and 8 or 7
 				put(f, root.Position, 5)
 			end
 			if f then
@@ -567,7 +618,7 @@ local function newFlag(p: Player)
 	local r = { pin = icon(ui.view, "Dau", color, 8, false), arrow = Hud.arrow("MuiTenDau", color, 4) }
 	r.pin.Name, r.pin.Size = "Dau_" .. p.UserId, UDim2.fromOffset(20, 20)
 	r.part = Hud.new("Part", { Name = "DauBanDo", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one }, workspace)
-	r.bill = Hud.new("BillboardGui", { Name = "DauBanDo", Size = UDim2.fromOffset(70, 44), StudsOffsetWorldSpace = Vector3.new(0, 9, 0), AlwaysOnTop = true, MaxDistance = 5000, Adornee = r.part }, Hud.gui)
+	r.bill = Hud.new("BillboardGui", { Name = "DauBanDo", Size = UDim2.fromOffset(70, 44), StudsOffsetWorldSpace = Vector3.new(0, 9, 0), AlwaysOnTop = true, MaxDistance = 5000, Adornee = r.part, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, Hud.gui)
 	local i = icon(r.bill, "Dau", color, 1, false)
 	i.Position, i.Size = UDim2.new(0.5, 0, 0, 11), UDim2.fromOffset(22, 22)
 	r.text = Hud.text({ Position = UDim2.fromOffset(0, 22), Size = UDim2.new(1, 0, 0, 18), TextSize = 14, TextStrokeTransparency = 0.3, TextColor3 = rgb(color), Text = "" }, r.bill)
@@ -576,14 +627,7 @@ local function newFlag(p: Player)
 end
 
 local function stepFlags(pos: Vector3?, cam: Camera, now: number)
-	for p, r in flags do
-		if not p.Parent or not p:GetAttribute("Dau") then
-			for _, k in { "pin", "arrow", "bill", "part" } do
-				r[k]:Destroy()
-			end
-			flags[p] = nil
-		end
-	end
+	dropFlags(false)
 	for _, p in Players:GetPlayers() do
 		local to = p:GetAttribute("Dau")
 		if to then

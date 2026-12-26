@@ -82,7 +82,7 @@ end
 -- ===== đá mài trên map lớn: đi vòng vòng theo tests/lib/sim-nhip, đếm đá nhặt được =====
 -- "đủ lên Hắc Kim" = 6 viên cả trận: rèn từ Sắt Gỉ lên hết (1 + 2 + 3). Đích: đội đi thường 40-50%, đội ghé 1 hầm mỏ khoảng 70%, vét hết các hầm cũng không chắc ăn
 do
-	local N = 200
+	local N = 600 -- 200 ván thì số nhảy tới 7%, bài lúc đạt lúc hỏng
 	local function run(team, mo)
 		local day1, three, six = 0, 0, 0
 		for seed = 1, N do

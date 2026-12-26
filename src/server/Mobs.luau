@@ -5,8 +5,9 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local M = require(Shared.MobConfig)
 local L = require(Shared.MobLogic)
 local DoKho = require(Shared.DoKhoLogic)
+local Chat = require(Shared.ChatLogic)
 
-local Mobs = { onDead = nil }
+local Mobs = { onDead = nil, onHit = nil } -- onHit(tin "mobHit"): Fight gán, để báo độc ăn dần
 local api = nil
 local world = L.world(1)
 local evTin: RemoteEvent, evNhip: UnreliableRemoteEvent
@@ -407,6 +408,35 @@ function Mobs.clear()
 	evTin:FireAllClients("ds", {})
 end
 
+local function sizeOf(m): string
+	return m.k.big and "lon" or m.elite and "truong" or "quai"
+end
+
+-- độc ăn dần
+local function poison(now: number)
+	local rows = {}
+	for _, m in world.mobs do
+		if m.chat and m.chat.doc then
+			local n, by = Chat.tick(m.chat, now)
+			if n > 0 then
+				table.insert(rows, { m, n, by })
+			end
+		end
+	end
+	for _, r in rows do
+		local m, by = r[1], r[3]
+		local dealt, ev = L.hurt(world, m, r[2], 0, now, by, nil, nil, env, true)
+		local dead = m.state == "dead"
+		if not dead then
+			tell(m, "mau", cm(m.hp / m.maxHp))
+		end
+		handle(ev, m, by)
+		if Mobs.onHit then
+			Mobs.onHit({ userId = by.UserId, kind = "tick", hits = { { id = m.id, dealt = dealt, dead = dead, x = m.x, y = m.y, z = m.z, chat = "doc" } } })
+		end
+	end
+end
+
 function Mobs.step(now: number, dt: number)
 	if next(world.mobs) == nil then
 		return
@@ -416,6 +446,7 @@ function Mobs.step(now: number, dt: number)
 		table.insert(people, { player = z.key, x = z.x, y = z.y, z = z.z, dead = false, decoy = true })
 	end
 	handle(L.step(world, people, now, dt, env))
+	poison(now)
 	sendAt += dt
 	if sendAt >= M.SEND_EVERY then
 		sendAt = math.min(sendAt - M.SEND_EVERY, M.SEND_EVERY)
@@ -423,22 +454,36 @@ function Mobs.step(now: number, dt: number)
 	end
 end
 
-local function wound(player: Player, m, damage: number, poise: number, now: number, x: number, z: number)
-	local weak = m.state == "stagger"
-	local dealt, ev = L.hurt(world, m, damage, poise, now, player, x, z, env)
+-- ch = { chat, diem = điểm tích, dmg = chỉ số sát thương người đánh }, xem ChatLogic
+local function wound(player: Player, m, damage: number, poise: number, now: number, x: number, z: number, ch)
+	local weak, chat = m.state == "stagger", ch and ch.chat
+	local k = Chat.mult(m.kind, chat) * Chat.extra(m.chat, now)
+	local dealt, ev = L.hurt(world, m, damage * k, poise, now, player, x, z, env)
+	local out: any = { id = m.id, weak = weak, x = m.x, y = m.y, z = m.z, yeu = Chat.sign(m.kind, chat), chat = chat }
+	if ch and ch.diem and damage > 0 and m.state ~= "dead" and Chat.NO[chat] then
+		m.chat = m.chat or Chat.new()
+		local no, n = Chat.add(m.chat, m.kind, sizeOf(m), chat, ch.diem, now, player, ch.dmg)
+		out.no, out.noDau = no, n
+		if n > 0 then -- phát tác: thêm một cú nữa
+			local _, more = L.hurt(world, m, n, 0, now, player, x, z, env, true)
+			table.move(more, 1, #more, #ev + 1, ev)
+		end
+	end
+	out.dealt = dealt
 	local dead = m.state == "dead"
 	if not dead then
 		tell(m, "mau", cm(m.hp / m.maxHp))
 	end
 	handle(ev, m, player)
-	return { id = m.id, dealt = dealt, dead = dead, weak = weak, x = m.x, y = m.y, z = m.z }
+	out.dead = dead
+	return out
 end
 
 -- người chơi chém. (x, y chân, z), range tính tới mép thân quái
-function Mobs.hit(player: Player, x: number, y: number, z: number, lookX: number, lookZ: number, range: number, minDot: number, damage: number, poise: number, now: number, maxTargets: number)
+function Mobs.hit(player: Player, x: number, y: number, z: number, lookX: number, lookZ: number, range: number, minDot: number, damage: number, poise: number, now: number, maxTargets: number, ch: any?)
 	local out = {}
 	for _, m in L.inReach(world.mobs, x, y, z, lookX, lookZ, range, minDot, maxTargets) do
-		table.insert(out, wound(player, m, damage, poise, now, x, z))
+		table.insert(out, wound(player, m, damage, poise, now, x, z, ch))
 	end
 	return out
 end
@@ -458,7 +503,7 @@ function Mobs.see(x1: number, y1: number, z1: number, x2: number, y2: number, z2
 	return env.see(x1, y1, z1, x2, y2, z2)
 end
 
--- h = { damage, poise, slow, stun }. Quái thường dính stun là choáng, tinh nhuệ và kẻ canh mộ thì chỉ mất nhiều điểm trụ
+-- h = { damage, poise, slow, stun, chat, diem, dmg }. Quái thường dính stun là choáng, tinh nhuệ và kẻ canh mộ thì chỉ mất nhiều điểm trụ
 function Mobs.strike(player: Player, m, h, now: number, x: number, z: number)
 	if world.mobs[m.id] ~= m then
 		return nil
@@ -469,7 +514,7 @@ function Mobs.strike(player: Player, m, h, now: number, x: number, z: number)
 	if h.damage <= 0 and h.poise <= 0 then
 		return nil
 	end
-	return wound(player, m, h.damage, h.stun and not m.elite and not m.k.big and 999 or h.poise, now, x, z)
+	return wound(player, m, h.damage, h.stun and not m.elite and not m.k.big and 999 or h.poise, now, x, z, h)
 end
 
 -- quái đang nhắm người này và đã tới gần. Mới bị thấy từ xa thì chưa tính, để còn chạy nhanh qua được

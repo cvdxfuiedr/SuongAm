@@ -79,39 +79,38 @@ local function fitted(parent, props, max: number, min: number): TextLabel
 end
 
 local function buildRow(i: number)
-	local Hud, Theme, M = ctx.Hud, ctx.Theme, Touch.MATES
+	local Hud, M = ctx.Hud, Touch.MATES
 	local f = Hud.new("Frame", {
 		Name = "DongDoi" .. i, Position = UDim2.fromOffset(M.x, M.y + (i - 1) * (M.row + M.gap)), Size = UDim2.fromOffset(M.w, M.row),
-		BackgroundColor3 = Hud.rgb(Theme.NEN), BackgroundTransparency = 0.4, BorderSizePixel = 0, Active = false, Visible = false,
+		Active = false, Visible = false,
 	}, Hud.root)
-	Hud.new("UICorner", { CornerRadius = UDim.new(0, 4) }, f)
-	local edge = Hud.new("UIStroke", { Color = Hud.rgb(Theme.GUC), Thickness = 1, Enabled = false }, f)
+	Hud.G.da(f, "KhungDongDoi")
 	local name = Hud.text({ Name = "Ten", Position = UDim2.fromOffset(6, 1), Size = UDim2.new(1, -72, 0, 15), Text = "", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd }, f)
 	local side = fitted(f, { Name = "Phu", Position = UDim2.new(1, -64, 0, 1), Size = UDim2.fromOffset(58, 15), Text = "", TextXAlignment = Enum.TextXAlignment.Right }, 13, 9)
-	local _, fill = Hud.bar(f, UDim2.fromOffset(6, 17), UDim2.new(1, -12, 0, 6), Theme.MAU)
-	return { box = f, edge = edge, name = name, side = side, fill = fill }
+	local bar, fill = Hud.bar(f, UDim2.fromOffset(6, 17), UDim2.new(1, -12, 0, 6), "ThanhDongDoi")
+	return { box = f, name = name, side = side, bar = bar, fill = fill }
 end
 
 -- dấu trên đầu: khung vẽ ở nửa trên, chân dấu nằm đúng điểm neo
 local function buildMark(i: number)
 	local Hud, Theme = ctx.Hud, ctx.Theme
-	local g = Hud.new("BillboardGui", { Name = "DauGuc" .. i, Size = UDim2.fromOffset(120, 124), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = math.huge, StudsOffsetWorldSpace = Vector3.new(0, MARK_UP, 0), Active = false, Enabled = false }, Hud.gui)
+	local g = Hud.new("BillboardGui", { Name = "DauGuc" .. i, Size = UDim2.fromOffset(120, 124), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = math.huge, StudsOffsetWorldSpace = Vector3.new(0, MARK_UP, 0), Active = false, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, Hud.gui)
 	local f = Hud.new("Frame", { Name = "KhungDauGuc" .. i, Size = UDim2.new(1, 0, 0.5, 0), BackgroundTransparency = 1, Visible = false }, g)
 	local name = Hud.text({ Size = UDim2.new(1, 0, 0, 14), Text = "", TextSize = 13, TextStrokeTransparency = 0.3, TextTruncate = Enum.TextTruncate.AtEnd }, f)
 	local side = fitted(f, { Position = UDim2.fromOffset(0, 14), Size = UDim2.new(1, 0, 0, 20), Text = "", TextColor3 = Hud.rgb(Theme.GUC), TextStrokeTransparency = 0.2 }, 18, 10)
-	local _, fill = Hud.bar(f, UDim2.new(0.5, -36, 0, 36), UDim2.fromOffset(72, 8), Theme.DIEM_TRU)
+	local _, fill = Hud.bar(f, UDim2.new(0.5, -36, 0, 36), UDim2.fromOffset(72, 8), "ThanhCuu")
 	local tip = Hud.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 46), Size = UDim2.fromOffset(16, 16), BackgroundTransparency = 1 }, f)
-	Hud.chevron(tip, 16, 5, Theme.GUC, 180)
+	Hud.nhon(tip, 16, "DauGuc", 180)
 	return { gui = g, box = f, name = name, side = side, fill = fill }
 end
 
 local function buildMine()
 	local Hud, Theme = ctx.Hud, ctx.Theme
-	local f = Hud.new("Frame", { Name = "MinhGuc", BackgroundColor3 = Hud.rgb(Theme.NEN), BackgroundTransparency = 0.35, BorderSizePixel = 0, Active = false, Visible = false, ZIndex = 3 }, Hud.root)
-	Hud.new("UICorner", { CornerRadius = UDim.new(0, 6) }, f)
+	local f = Hud.new("Frame", { Name = "MinhGuc", Active = false, Visible = false, ZIndex = 3 }, Hud.root)
+	Hud.G.da(f, "KhungGuc")
 	local title = fitted(f, { Name = "Chu", Position = UDim2.fromOffset(8, 3), Size = UDim2.new(1, -74, 0, 22), Text = "", TextColor3 = Hud.rgb(Theme.MAU_CHU), TextXAlignment = Enum.TextXAlignment.Left }, 17, 10)
 	local side = fitted(f, { Name = "Giay", Position = UDim2.new(1, -66, 0, 3), Size = UDim2.fromOffset(58, 22), Text = "", TextXAlignment = Enum.TextXAlignment.Right }, 18, 10)
-	local _, fill = Hud.bar(f, UDim2.fromOffset(8, 28), UDim2.new(1, -16, 0, 10), Theme.DIEM_TRU)
+	local _, fill = Hud.bar(f, UDim2.fromOffset(8, 28), UDim2.new(1, -16, 0, 10), "ThanhCuu")
 	local hint = fitted(f, { Name = "Nhac", Position = UDim2.fromOffset(6, 41), Size = UDim2.new(1, -12, 0, 16), Text = "" }, 13, 8)
 	return { box = f, title = title, side = side, fill = fill, hint = hint }
 end
@@ -126,6 +125,11 @@ local function layout()
 	local b = Touch.fallen(s.X, s.Y, touch)
 	set(ui.mine.box, "Position", UDim2.fromOffset(b.x, b.y))
 	set(ui.mine.box, "Size", UDim2.fromOffset(b.w, b.h))
+	-- khung quá hẹp (điện thoại nhỏ): chữ một dòng, số giây dòng dưới, không chia đôi nữa
+	local slim = b.w < 150
+	set(ui.mine.title, "Size", slim and UDim2.new(1, -16, 0, 13) or UDim2.new(1, -74, 0, 22))
+	set(ui.mine.side, "Position", slim and UDim2.fromOffset(8, 15) or UDim2.new(1, -66, 0, 3))
+	set(ui.mine.side, "Size", slim and UDim2.new(1, -16, 0, 13) or UDim2.fromOffset(58, 22))
 end
 
 -- ===== vẽ =====
@@ -151,9 +155,9 @@ local function drawRow(i: number, r, now: number)
 	set(w.name, "TextColor3", Hud.rgb(r.down and Theme.GUC or r.dead and Theme.VIEN or Theme.CHU))
 	set(w.side, "Text", r.down and leftText(r) or r.dead and Lang.get("DOI_CHET") or r.level and Lang.get("DO_CAP", r.level) or "")
 	set(w.side, "TextColor3", Hud.rgb(r.down and (hurry(r, now) and Theme.CHU or Theme.GUC) or r.dead and Theme.MAU_CHU or Theme.VIEN))
-	set(w.fill, "BackgroundColor3", Hud.rgb(r.down and Theme.DIEM_TRU or Theme.MAU))
+	Hud.G.da(w.bar, r.down and "ThanhCuu" or "ThanhDongDoi")
 	fillTo(w.fill, r.down and r.frac or r.dead and 0 or r.hp)
-	set(w.edge, "Enabled", r.down)
+	Hud.G.da(w.box, r.down and "KhungDongDoiGuc" or "KhungDongDoi")
 end
 
 local function drawMark(i: number, r, now: number)

@@ -8,6 +8,7 @@ local L = require(Shared.CombatLogic)
 local B = require(Shared.BossConfig)
 local D = require(Shared.DownLogic)
 local Theme = require(Shared.Theme)
+local Chat = require(Shared.ChatLogic)
 local Lang = require(Shared.Lang)
 local Net = require(script.Parent.Net)
 local Fx = require(script.Parent.Fx)
@@ -534,6 +535,22 @@ local function takeHero(nv, force: boolean?)
 	end
 end
 
+-- trúng điểm yếu: số tô màu của chất, thêm mũi tên lên. Bị kháng: số xám, mũi tên xuống
+local function hitText(n: number, yeu: number?): string
+	return n .. (yeu == 1 and " ▲" or yeu == -1 and " ▼" or "")
+end
+local function hitColor(h)
+	return h.yeu == 1 and Chat.MAU[h.chat] or h.yeu == -1 and Theme.VIEN or nil
+end
+-- trạng thái vừa phát tác: chữ to, số sát thương cùng màu, hiệu ứng Chat_<tên>
+local function burst(chat: string, dealt: number, at: Vector3)
+	Fx.number(at + Vector3.new(0, 2, 0), Lang.get("CHN_" .. chat), Chat.MAU[chat], true)
+	if dealt > 0 then
+		Fx.number(at, tostring(dealt), Chat.MAU[chat], true)
+	end
+	Fx.play("Chat_" .. chat, at - Vector3.new(0, 3, 0))
+end
+
 local RESULT = { dodge = "R_dodge", parry = "R_parry", block = "R_block", guardbreak = "R_guardbreak" }
 Net.onEvent(function(name, d)
 	local root = parts()
@@ -638,12 +655,15 @@ Net.onEvent(function(name, d)
 		NhanVatView.event(d, Net.now())
 	elseif name == "bossHit" and d.kind == "tick" then
 		if d.dealt > 0 then
-			Fx.number(Boss.bodyPos(d.by) + Vector3.new(0, 5, 0), tostring(d.dealt), Theme.VIEN)
+			Fx.number(Boss.bodyPos(d.by) + Vector3.new(0, 5, 0), tostring(d.dealt), Chat.MAU[d.chat] or Theme.VIEN)
 		end
+	elseif name == "chat" then -- trạng thái phát tác trên boss
+		Boss.setChat(d.chat, Net.now(), d.by)
+		burst(d.chat, d.dealt, Boss.bodyPos(d.by) + Vector3.new(0, 7, 0))
 	elseif name == "bossHit" then
 		local foePos = Boss.bodyPos(d.by)
 		local at = foePos + Vector3.new(0, 6, 0)
-		Fx.number(at, tostring(d.dealt), d.kind == "finish" and Theme.KET_LIEU or nil, d.kind == "finish")
+		Fx.number(at, hitText(d.dealt, d.yeu), d.kind == "finish" and Theme.KET_LIEU or hitColor(d), d.kind == "finish")
 		local toward = root and (root.Position - foePos) or Vector3.zero
 		toward = toward.Magnitude > 0.1 and toward.Unit * (Boss.cfg.RADIUS - 1) or Vector3.zero
 		Fx.play(d.kind == "finish" and "KetLieu" or "TrungDon", at + toward - Vector3.new(0, 2, 0))
@@ -656,7 +676,11 @@ Net.onEvent(function(name, d)
 		for _, h in d.hits do
 			local m = MobView.get(h.id)
 			local at = Vector3.new(h.x, h.y + 3, h.z)
-			Fx.number(at + Vector3.new(0, 2, 0), tostring(math.floor(h.dealt + 0.5)), h.dead and Theme.KET_LIEU or nil, h.dead)
+			Fx.number(at + Vector3.new(0, 2, 0), hitText(math.floor(h.dealt + 0.5), h.yeu), h.dead and Theme.KET_LIEU or d.kind == "tick" and Chat.MAU[h.chat] or hitColor(h), h.dead)
+			if h.no then
+				burst(h.no, h.noDau, at + Vector3.new(0, 1, 0))
+				MobView.setChat(h.id, h.no, Net.now())
+			end
 			if d.kind ~= "tick" then
 				Fx.play("TrungDon", at)
 			end
