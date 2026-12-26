@@ -4,13 +4,13 @@ import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } 
 const root = path.resolve(import.meta.dirname, '..'), rgb = (...c) => c.map(v => v / 255);
 // canh khi đã tải xong (đứng yên chừng 10 giây): mấy giây đầu Play chưa có đủ bóng đổ nên sáng hơn thật
 export const SANG = { // chốt trong Studio 2026-12-27: chiều tà nặng mây, đá lạnh, lửa ấm; sếp duyệt rồi dặn u ám thêm chút
-  $properties: { Technology: 'Future', LightingStyle: 'Realistic', PrioritizeLightingQuality: true, ClockTime: 16.7, GeographicLatitude: 58, Brightness: 3, Ambient: rgb(100, 104, 114), OutdoorAmbient: rgb(132, 129, 134), ColorShift_Top: rgb(255, 176, 128), EnvironmentDiffuseScale: 0.3, EnvironmentSpecularScale: 0.3, ExposureCompensation: 0.75, GlobalShadows: true, ShadowSoftness: 0.25 },
+  $properties: { Technology: 'Future', LightingStyle: 'Realistic', PrioritizeLightingQuality: true, ClockTime: 15.2, GeographicLatitude: 58, Brightness: 3, Ambient: rgb(100, 104, 114), OutdoorAmbient: rgb(132, 129, 134), ColorShift_Top: rgb(255, 176, 128), EnvironmentDiffuseScale: 0.3, EnvironmentSpecularScale: 0.1, ExposureCompensation: 0.75, GlobalShadows: true, ShadowSoftness: 0.25 },
   Troi: { $className: 'Sky', $properties: { ...Object.fromEntries(['Bk', 'Dn', 'Ft', 'Lf', 'Rt', 'Up'].map(k => ['Skybox' + k, ''])), CelestialBodiesShown: false, StarCount: 0 } }, // trời trống, chỉ còn mây và sương: hết dải xanh ở chân trời
   KhongKhi: { $className: 'Atmosphere', $properties: { Density: 0.25, Offset: 0, Color: rgb(120, 88, 74), Decay: rgb(92, 46, 30), Glare: 0, Haze: 2.2 } },
   Quang: { $className: 'BloomEffect', $properties: { Intensity: 0.45, Size: 26, Threshold: 1.6 } },
   ChinhMau: { $className: 'ColorCorrectionEffect', $properties: { Contrast: 0.12, Saturation: -0.24, Brightness: 0, TintColor: rgb(244, 244, 240) } },
 };
-const May = { $className: 'Clouds', $properties: { Cover: 0.92, Density: 0.9, Color: rgb(54, 58, 66) } };
+const May = { $className: 'Clouds', $properties: { Cover: 0.93, Density: 0.2, Color: rgb(54, 58, 66) } };
 const o = p => ({ $path: path.join(root, p).replaceAll('\\', '/') }), pj = path.join(root, 'tmp', 'map1', 'xem.project.json'), out = path.join(root, 'XemMap1.rbxlx');
 // nhân vật Tiên Phong để bấm Play chạy thử: chỉ có trong XemMap1.rbxlx
 const nv = 'art/NhanVat.rbxm', T = 'tools/map1-chay-thu/', coNv = fs.existsSync(path.join(root, nv)), NGUOI = {

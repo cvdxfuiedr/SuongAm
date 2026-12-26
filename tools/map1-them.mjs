@@ -48,7 +48,7 @@ export function kinhNha(F, f, yaw) {
       for (let i = 0; i < 6; i++) g.b([2.2, 2, 0.3], [i % 2 ? 1.13 : -1.13, 5.5 + (i >> 1) * 2.05, 0], KINH[(i * 3 + (i >> 1)) & 3], 'Neon', [], O); g.b([3.2, 3.2, 0.26], [0, 10.6, 0.02], KINH[0], 'Neon', [0, 0, 45], O); // kính đầy khung
       g.b([0.25, 8.2, 0.5], [0, 8.6, 0], THAN, 'Metal', [], O); for (const y of [6.5, 8.6, 10.6]) g.b([4.5, 0.2, 0.46], [0, y, 0], THAN, 'Metal', [], O);
       for (const e of [-1, 1]) { g.b([1.7, 6.8, 0.9], [e * 3.05, 7.6, 0], DA[2], 'Slate', [], O); g.thanh([e * 3.2, 10.6, 0], [0, 13.8, 0], 1.3, DA[2], 'Slate', O); } g.b([1.3, 1.3, 1.36], [0, 13.8, 0], DA[2], 'Slate', [0, 0, 45], O); g.b([7.2, 0.7, 1.4], [0, 4.1, 0], DA[2], 'Slate', [], O); } // má và vòm đá che khe hở của mô hình
-    const h = F(...f.at([k * 11.2, 0, -2]), yaw); h.b([2.8, 15, 3.4], [0, 7.5, 0], DA[0], 'Slate', [], O); h.b([3.3, 0.7, 3.9], [0, 15.2, 0], DA[2], 'Slate', [], O); h.b([3.4, 2.2, 4], [0, 1.1, 0], TOI, 'Slate', [], O); // trụ ốp che vệt đen
+    const h = F(...f.at([k * 11.2, 0, -2]), yaw); h.b([2.8, 15, 3.4], [0, 7.5, 0], DA[0], 'Slate', [], { deu: true, bong: false }); h.b([3.3, 0.7, 3.9], [0, 15.2, 0], DA[2], 'Slate', [], O); h.b([3.4, 2.2, 4], [0, 1.1, 0], TOI, 'Slate', [], O); // trụ ốp che vệt đen
   }
 }
 // chậu lửa quanh sân boss, đèn trong làng cháy: chỗ này trước tối quá không nhìn ra đồ
