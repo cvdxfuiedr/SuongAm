@@ -42,9 +42,19 @@ export function nenSan(F, Y) {
   for (let i = 0; i < 16; i++) { const g = F(0, 0, 0, i * 22.5 + 11.25); g.b([1.8, 0.1, 35.5], [0, y + 0.13, -81.8], T, 'Slate', [], O); g.b([5, 0.1, 5], [0, y + 0.16, -81.8], [104, 90, 72], 'Slate', [0, 45, 0], O); }
 }
 // kính màu cho nhà nguyện mô hình cỡ 1.06
-export function kinhNha(F, f, yaw) { for (const k of [-1, 1]) for (const z of [-9.7, 5.7]) { const g = F(...f.at([k * 10.35, 0, z]), yaw - k * 90); for (let i = 0; i < 6; i++) g.b([1.8, 1.9, 0.3], [i % 2 ? 0.95 : -0.95, 5.4 + (i >> 1) * 2, 0], KINH[(i * 3 + (i >> 1)) & 3], 'Neon', [], O); g.b([2.5, 2.5, 0.26], [0, 10.4, 0.02], KINH[0], 'Neon', [0, 0, 45], O); g.b([0.25, 7, 0.5], [0, 8, 0], THAN, 'Metal', [], O); g.b([4.6, 0.6, 1], [0, 4.1, 0], DA[2], 'Slate', [], O); } }
+export function kinhNha(F, f, yaw) {
+  for (const k of [-1, 1]) {
+    for (const z of [-9.7, 5.7]) { const g = F(...f.at([k * 10.35, 0, z]), yaw - k * 90);
+      for (let i = 0; i < 6; i++) g.b([2.2, 2, 0.3], [i % 2 ? 1.13 : -1.13, 5.5 + (i >> 1) * 2.05, 0], KINH[(i * 3 + (i >> 1)) & 3], 'Neon', [], O); g.b([3.2, 3.2, 0.26], [0, 10.6, 0.02], KINH[0], 'Neon', [0, 0, 45], O); // kính đầy khung
+      g.b([0.25, 8.2, 0.5], [0, 8.6, 0], THAN, 'Metal', [], O); for (const y of [6.5, 8.6, 10.6]) g.b([4.5, 0.2, 0.46], [0, y, 0], THAN, 'Metal', [], O);
+      for (const e of [-1, 1]) { g.b([1.7, 6.8, 0.9], [e * 3.05, 7.6, 0], DA[2], 'Slate', [], O); g.thanh([e * 3.2, 10.6, 0], [0, 13.8, 0], 1.3, DA[2], 'Slate', O); } g.b([1.3, 1.3, 1.36], [0, 13.8, 0], DA[2], 'Slate', [0, 0, 45], O); g.b([7.2, 0.7, 1.4], [0, 4.1, 0], DA[2], 'Slate', [], O); } // má và vòm đá che khe hở của mô hình
+    const h = F(...f.at([k * 11.2, 0, -2]), yaw); h.b([2.8, 15, 3.4], [0, 7.5, 0], DA[0], 'Slate', [], O); h.b([3.3, 0.7, 3.9], [0, 15.2, 0], DA[2], 'Slate', [], O); h.b([3.4, 2.2, 4], [0, 1.1, 0], TOI, 'Slate', [], O); // trụ ốp che vệt đen
+  }
+}
 // chậu lửa quanh sân boss, đèn trong làng cháy: chỗ này trước tối quá không nhìn ra đồ
 export function denNgoai(F, SB, lang, lights) {
-  for (const [x, z] of SB) for (let i = 0; i < 4; i++) { const a = (i * 90 + 20) * Math.PI / 180, f = F(x + Math.cos(a) * 88, 0, z + Math.sin(a) * 88); f.luoi('chaulua', [0, -0.2, 0], 0, 1.7); f.lua([0, 1, 0], 2); }
-  for (const [u, v] of [[22, 20], [-24, 16], [6, -26]]) { const f = F(lang[0] + u, 0, lang[1] + v, u * 7); f.luoi('cotden', [0, 0, 0], 0, 1.05); lights.push({ p: f.at([0, 10, -1.5]), k: 34, c: [1, 0.68, 0.36] }); }
+  for (const [x, z] of SB) for (let i = 0; i < 4; i++) { const a = (i * 90 + 20) * Math.PI / 180, f = F(x + Math.cos(a) * 88, 0, z + Math.sin(a) * 88); f.luoi('chaulua', [0, -0.2, 0], 0, 1.7); f.lua([0, 1, 0], 2); lights.at(-1).sang = 2.6; }
+  for (const [x, z] of SB) for (let i = 0; i < 4; i++) { const a = (i * 120 + 50) * Math.PI / 180, q = i < 3 ? 48 : 0; lights.push({ p: F(x, 0, z).at([Math.cos(a) * q, 20, Math.sin(a) * q]), k: 34, c: [0.95, 0.68, 0.46], sang: 1.5 }); } // sáng lòng sân để thấy đòn của boss
+  for (const [u, v] of [[22, 20], [-24, 16], [6, -26]]) { const f = F(lang[0] + u, 0, lang[1] + v, u * 7); f.luoi('cotden', [0, 0, 0], 0, 1.05); lights.push({ p: f.at([0, 10, -1.5]), k: 34, c: [1, 0.68, 0.36], sang: 1.5 }); }
+  for (let i = 0; i < 5; i++) { const a = (i * 72 + 10) * Math.PI / 180, f = F(lang[0] + Math.cos(a) * 62, 0, lang[1] + Math.sin(a) * 62); f.luoi('chaulua', [0, -0.2, 0], 0, 1.3); f.lua([0, 0.8, 0], 1.6); lights.at(-1).k = 26; lights.at(-1).sang = 1; } // vòng lửa ngoài làng: soi mặt khuất nắng
 }

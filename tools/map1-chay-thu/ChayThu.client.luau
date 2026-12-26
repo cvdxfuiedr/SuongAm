@@ -25,7 +25,12 @@ local function toi(i: number)
 	if char and char.PrimaryPart then
 		local k = KHU[i]
 		local dich = CFrame.lookAt(k[2], V(k[3].X, k[2].Y, k[3].Z))
+		char.PrimaryPart.Anchored = true -- chờ nơi đến tải xong mới thả, không thì rơi xuyên đất
+		pcall(function()
+			me:RequestStreamAroundAsync(k[2], 5)
+		end)
 		char:PivotTo(dich)
+		char.PrimaryPart.Anchored = false
 		char.PrimaryPart.AssemblyLinearVelocity = Vector3.zero
 		local cam = workspace.CurrentCamera
 		cam.CFrame = CFrame.lookAt(k[2] - dich.LookVector * 14 + V(0, 6, 0), k[2] + V(0, 2, 0))
@@ -33,16 +38,24 @@ local function toi(i: number)
 end
 
 -- vỏ mô hình tháp, nhà nguyện có cánh cửa đóng và màng sáng ManCua che nó: camera vào trong thì ẩn đi, bên trong đã có tường riêng (game thật cũng cần đoạn này)
-local vo = {}
-for _, x in workspace:WaitForChild("Map1"):GetDescendants() do
-	if x.Name:find("^ManCua%d") or x:IsA("MeshPart") and (x.Name:find("_thapchuong$") or x.Name:find("_nhanguyen$") and math.abs(x.Position.X) < 5 and math.abs(x.Position.Z) < 200) then
-		table.insert(vo, x)
+local vo: { [any]: boolean } = {}
+local map = workspace:WaitForChild("Map1")
+local function xetVo(x: Instance)
+	if x:IsA("BasePart") and (x.Name:find("^ManCua%d") or x.Name:find("_thapchuong$") or x.Name:find("_nhanguyen$") and math.abs(x.Position.X) < 5 and math.abs(x.Position.Z) < 200) then
+		vo[x] = true
 	end
+end
+map.DescendantAdded:Connect(xetVo) -- map tải theo vùng: vật tới sau vẫn phải xét
+map.DescendantRemoving:Connect(function(x)
+	vo[x] = nil
+end)
+for _, x in map:GetDescendants() do
+	xetVo(x)
 end
 local function anVo()
 	local c = workspace.CurrentCamera.CFrame.Position
 	local trong = math.abs(c.X) < 22 and c.Y > 38 and c.Y < 100 and c.Z > -156 and c.Z < 14
-	for _, x in vo do
+	for x in vo do
 		x.LocalTransparencyModifier = trong and 1 or 0
 	end
 end
