@@ -15,7 +15,7 @@ Game Roblox gốc: co-op chạy sương, đánh boss theo ván, bối cảnh tru
 Một trận (khoảng 20 phút): đứng vào vòng cổng ở sảnh → ngày 1 dọn trại, mở rương, lên cấp, sương thu về sân boss → đêm 1 Kẻ Gác Chuông hoặc Cặp Chó Xích → bình minh chọn thưởng → ngày 2, đêm 2 Cổ Thụ Tro → trại nghỉ (trụ chuông, lái buôn) → đêm 3 Nữ Hoàng Gương hoặc Mẹ Đầm Lầy (chọn ở bia đá trong sảnh) → tổng kết, nhận Xu Cổ và Mảnh Kính → về sảnh thổi, đeo, nấu mảnh ở lò kính.
 
 ## Chạy và sửa
-- Dựng game: `tools/build.ps1`, rồi mở `SuongAm.rbxlx`.
+- Dựng và mở game: bấm đúp `dung-game.cmd` (chỉ cần Rojo). Máy viết code: `tools/build.ps1`, có chạy test trước.
 - Sửa đồ họa: [docs/huong-dan-do-hoa.md](docs/huong-dan-do-hoa.md). Hình ở `art/`, không nằm trong code.
 - Chữ trong game (Việt + Anh): `src/shared/Lang.luau` và `src/shared/Chu/`.
 - Cách các phần nối với nhau: [docs/hop-dong-buoc-2.md](docs/hop-dong-buoc-2.md), gục và cứu: [docs/hop-dong-buoc-3.md](docs/hop-dong-buoc-3.md), sảnh + 3 đêm + phần thưởng: [docs/hop-dong-buoc-4.md](docs/hop-dong-buoc-4.md), nhân vật + boss bước 5: [docs/hop-dong-buoc-5.md](docs/hop-dong-buoc-5.md).

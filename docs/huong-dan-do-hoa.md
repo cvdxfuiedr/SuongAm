@@ -34,11 +34,20 @@ Mọi hình nằm trong thư mục `art/`. Code chỉ tìm theo **tên**, nên c
 ## Phong cách
 Trung cổ u tối: nhà thờ đổ nát, giáp sắt gỉ, đồng xỉn, đá lạnh, sương mù, lửa than là màu ấm duy nhất. Tự vẽ, đừng chép hình từ game khác.
 
+## Lần đầu trên máy mới
+1. Lấy nhánh `buoc-8`: `git clone -b buoc-8 https://github.com/cvdxfuiedr/SuongAm.git`. Bấm Download ZIP ở trang chính thì ra bản cũ, phải chọn nhánh `buoc-8` trước.
+2. Tải `rojo-7.7.1-windows-x86_64.zip` ở https://github.com/rojo-rbx/rojo/releases/tag/v7.7.1, lấy `rojo.exe` bỏ vào thư mục `tools/bin` (chưa có thì tạo).
+3. Bấm đúp `dung-game.cmd`: nó dựng game rồi mở Studio.
+
+Các lệnh `node tests/...`, `node tools/...` và `tools/build.ps1` ở dưới cần công cụ ở `D:\tools` trên máy viết code. Không có thì bỏ qua, đẩy file lên để bên code kiểm.
+
+Sửa xong thì đẩy lên: `git pull`, rồi `git add art docs/am-thanh.md`, `git commit -m "sửa boss ..."`, `git push`.
+
 ## Cách sửa
-1. Chạy `tools/build.ps1`, mở `SuongAm.rbxlx` bằng Roblox Studio.
+1. Bấm đúp `dung-game.cmd`, Studio tự mở `SuongAm.rbxlx`.
 2. Sửa đúng món ở cột bên phải bảng trên.
 3. Bấm chuột phải vào món đó, chọn **Save to File...**, lưu **đè** lên file cùng tên trong `art/`.
-4. Chạy lại `tools/build.ps1`, mở lại place, bấm Play xem thử.
+4. Đóng Studio, bấm đúp lại `dung-game.cmd`, bấm Play xem thử.
 
 Chỉ Ctrl+S trong Studio thì **không ăn**, vì `SuongAm.rbxlx` được dựng lại từ `art/` mỗi lần build.
 
@@ -141,7 +150,7 @@ Cả 4 bộ đồ nằm trong **một** file: `art/NhanVat.rbxm`. File này chư
 2. Sẽ thấy 4 người mẫu xám trong mờ đứng cạnh nhau, từ trái qua: `TienPhong`, `ThoSan`, `ThoKhacAn`, `KichSi`. Mặt họ nhìn về **-Z**.
 3. Mở một nhân vật trong Explorer: mỗi bộ phận là 1 Model (`Head`, `UpperTorso`, `LeftUpperArm`...). Vẽ giáp, áo, mũ quanh người mẫu, rồi **kéo khối vừa vẽ vào đúng Model của bộ phận đó**. Khối nằm trong bộ phận nào thì đi theo bộ phận đó khi nhân vật cử động.
 4. Xong thì chuột phải vào **thư mục ngoài cùng** (`KhungNhanVat`), chọn **Save to File...**, lưu thành `art/NhanVat.rbxm`. Đừng lưu đè lên file khung.
-5. Chạy `tools/build.ps1`, mở lại place, bấm Play. Ở sảnh tới **Tủ Áo** đổi nhân vật để xem.
+5. Đóng Studio, bấm đúp `dung-game.cmd`, bấm Play. Ở sảnh tới **Tủ Áo** đổi nhân vật để xem.
 
 **Giữ đúng**
 - Tên 4 nhân vật và tên các bộ phận. Đủ bộ: `Head`, `UpperTorso`, `LowerTorso`, rồi `Left` / `Right` ghép với `UpperArm`, `LowerArm`, `Hand`, `UpperLeg`, `LowerLeg`, `Foot`.

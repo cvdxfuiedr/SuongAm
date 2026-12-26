@@ -4,3 +4,5 @@
 autotest*.project.json
 tmp/
 graphify-out/
+
+/tools/bin/
