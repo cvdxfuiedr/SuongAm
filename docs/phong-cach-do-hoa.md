@@ -104,3 +104,11 @@ Chỉ xem để học. Không lấy hình, mô hình hay thiết kế của họ
 - [ ] Đúng giới hạn khối, đủ tên và khối `Khop`
 - [ ] Mở trong Studio không có dòng `[DO HOA]` báo thiếu món đó
 - [ ] Không giống nhân vật hay boss cụ thể của game khác
+
+## Mô hình 3D của Map 1 (từ 2026-12-27)
+
+- Vật thể lớn (nhà, tháp, cổng, tượng, cây, đá, đồ lặt vặt) là MeshPart, không ghép bằng khối nữa. Bảng mã nằm ở `tools/mo-hinh-map1.json`.
+- Mô hình tạo bằng công cụ AI của Roblox Studio, tải lên tài khoản **Donnie_1426**, để riêng tư.
+- **Game ở tài khoản khác thì phải cấp quyền dùng các mã này cho game đó**, không thì mô hình không hiện.
+- Mô hình không va chạm. Va chạm là khối ẩn đặt bên trong, tính cùng lúc trong `tools/tao-map1.mjs`.
+- Màu nhuộm tối nằm ở `mau` trong bảng, áp qua SurfaceAppearance.
