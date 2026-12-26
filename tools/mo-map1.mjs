@@ -1,19 +1,19 @@
 // Dựng XemMap1.rbxlx: chỉ có Map 1 và ánh sáng của nó, để xem màu trong Roblox Studio. Không đụng tới SuongAm.rbxlx.
 // Chạy: node tools/mo-map1.mjs        Bấm Play trong Studio để đi bộ. Ánh sáng chỉnh ở SANG dưới đây.
-import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
+import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { MAU_DAT } from './map1-dat.mjs';
 const root = path.resolve(import.meta.dirname, '..'), rgb = (...c) => c.map(v => v / 255);
 export const SANG = { // chốt trong Studio 2026-12-27: chiều tà nặng mây, đá lạnh, lửa ấm; sếp duyệt rồi dặn u ám thêm chút
   $properties: { Technology: 'Future', LightingStyle: 'Realistic', PrioritizeLightingQuality: true, ClockTime: 16.7, GeographicLatitude: 58, Brightness: 3.6, Ambient: rgb(118, 124, 136), OutdoorAmbient: rgb(142, 152, 170), ColorShift_Top: rgb(255, 170, 116), EnvironmentDiffuseScale: 0.3, EnvironmentSpecularScale: 0.3, ExposureCompensation: 0.4, GlobalShadows: true, ShadowSoftness: 0.25 },
   Troi: { $className: 'Sky', $properties: { ...Object.fromEntries(['Bk', 'Dn', 'Ft', 'Lf', 'Rt', 'Up'].map(k => ['Skybox' + k, ''])), CelestialBodiesShown: false, StarCount: 0 } }, // trời trống, chỉ còn mây và sương: hết dải xanh ở chân trời
-  KhongKhi: { $className: 'Atmosphere', $properties: { Density: 0.22, Offset: 0.25, Color: rgb(255, 214, 184), Decay: rgb(255, 200, 160), Glare: 0, Haze: 2.5 } },
+  KhongKhi: { $className: 'Atmosphere', $properties: { Density: 0.3, Offset: 0, Color: rgb(124, 114, 110), Decay: rgb(74, 66, 66), Glare: 0, Haze: 2.2 } },
   Quang: { $className: 'BloomEffect', $properties: { Intensity: 0.45, Size: 26, Threshold: 1.6 } },
   ChinhMau: { $className: 'ColorCorrectionEffect', $properties: { Contrast: 0.08, Saturation: -0.14, Brightness: -0.01, TintColor: rgb(240, 247, 244) } },
 };
 const May = { $className: 'Clouds', $properties: { Cover: 0.84, Density: 0.8, Color: rgb(62, 70, 80) } };
 const o = p => ({ $path: path.join(root, p).replaceAll('\\', '/') }), pj = path.join(root, 'tmp', 'map1', 'xem.project.json'), out = path.join(root, 'XemMap1.rbxlx');
 fs.mkdirSync(path.dirname(pj), { recursive: true });
-fs.writeFileSync(pj, JSON.stringify({ name: 'XemMap1', tree: { $className: 'DataModel', Lighting: SANG, StarterPlayer: { $properties: { CharacterWalkSpeed: 40 } },
-  Workspace: { $properties: { StreamingEnabled: false }, $attributes: { Rojo_Target_CurrentCamera: 'cam' }, Camera: { $id: 'cam', $className: 'Camera', $properties: { FieldOfView: 65, CFrame: { CFrame: { position: [62, 9, 690], orientation: [[0.986, -0.036, 0.165], [0, 0.976, 0.217], [-0.169, -0.214, 0.962]] } } } }, Terrain: { $className: 'Terrain', May }, Map1: o('art/Map1_BanDo.rbxm'), DiemVao: { $className: 'SpawnLocation', $properties: { Size: [12, 1, 12], CFrame: { CFrame: { position: [10, 1.2, 640], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } }, Anchored: true, Transparency: 1, CanCollide: false, Neutral: true } } } } }));
+fs.writeFileSync(pj, JSON.stringify({ name: 'XemMap1', tree: { $className: 'DataModel', ...(process.env.THU ? { ServerStorage: { DiaHinh: o('art/Map1_DiaHinh.rbxm') } } : {}), Lighting: SANG, StarterPlayer: { $properties: { CharacterWalkSpeed: 40 } },
+  Workspace: { $properties: { StreamingEnabled: false }, $attributes: { Rojo_Target_CurrentCamera: 'cam' }, Camera: { $id: 'cam', $className: 'Camera', $properties: { FieldOfView: 65, CFrame: { CFrame: { position: [62, 9, 690], orientation: [[0.986, -0.036, 0.165], [0, 0.976, 0.217], [-0.169, -0.214, 0.962]] } } } }, Terrain: { $className: 'Terrain', $properties: { SmoothGrid: { BinaryString: fs.readFileSync(path.join(root, 'tmp', 'map1', 'dat.b64'), 'utf8') }, MaterialColors: { MaterialColors: MAU_DAT } }, May }, Map1: o('art/Map1_BanDo.rbxm'), DiemVao: { $className: 'SpawnLocation', $properties: { Size: [12, 1, 12], CFrame: { CFrame: { position: [10, 1.2, 640], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } }, Anchored: true, Transparency: 1, CanCollide: false, Neutral: true } } } } }));
 const rojo = (a, b) => execFileSync('D:/tools/rojo/rojo.exe', ['build', a, '-o', b], { stdio: 'inherit' }); rojo(pj, out);
 // art/Map1_AnhSang.rbxm: cùng kiểu với art/AnhSang.rbxm (attribute + hiệu ứng), thông số Lighting còn lại nằm trong attribute
 const { $properties: P, ...hieuUng } = SANG, pa = pj.replace('xem.', 'sang.');

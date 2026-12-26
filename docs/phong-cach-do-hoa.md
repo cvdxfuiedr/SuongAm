@@ -112,3 +112,18 @@ Chỉ xem để học. Không lấy hình, mô hình hay thiết kế của họ
 - **Game ở tài khoản khác thì phải cấp quyền dùng các mã này cho game đó**, không thì mô hình không hiện.
 - Mô hình không va chạm. Va chạm là khối ẩn đặt bên trong, tính cùng lúc trong `tools/tao-map1.mjs`.
 - Màu nhuộm tối nằm ở `mau` trong bảng, áp qua SurfaceAppearance.
+
+## Mặt đất, tường của Map 1
+
+- Mặt đất, đồi, núi, đường là **Terrain**, nằm riêng ở `art/Map1_DiaHinh.rbxm` (một TerrainRegion). `Map1_BanDo.rbxm` không còn mặt đất: thiếu Terrain thì chỉ có tấm ẩn ở y = -12 đỡ người chơi.
+- Khi vào Map 1, server dán địa hình (đo trong Studio: 0,44 giây), `v` là TerrainRegion đó:
+
+```lua
+local T = workspace.Terrain
+T:PasteRegion(v, Vector3int16.new(-384, -32, -384), true)
+for ten, mau in v:GetAttributes() do T:SetMaterialColor(Enum.Material[ten], mau) end
+```
+
+- Rời map thì gọi `T:Clear()`.
+- Code: `tools/map1-dat.mjs` (đất), `tools/map1-tuong.mjs` (tường, cột sân boss). Chạy qua `tools/tao-map1.mjs`.
+- Sương: Atmosphere tối (124, 114, 110). Màu sáng làm núi xa ngả xanh ngọc.
