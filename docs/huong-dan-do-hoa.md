@@ -35,7 +35,7 @@ Mọi hình nằm trong thư mục `art/`. Code chỉ tìm theo **tên**, nên c
 Trung cổ u tối: nhà thờ đổ nát, giáp sắt gỉ, đồng xỉn, đá lạnh, sương mù, lửa than là màu ấm duy nhất. Tự vẽ, đừng chép hình từ game khác.
 
 ## Lần đầu trên máy mới
-1. Lấy nhánh `buoc-8`: `git clone -b buoc-8 https://github.com/cvdxfuiedr/SuongAm.git`. Bấm Download ZIP ở trang chính thì ra bản cũ, phải chọn nhánh `buoc-8` trước.
+1. Lấy nhánh `buoc-8`: `git clone -b buoc-8 https://github.com/cvdxfuiedr/SuongAm.git`. Không dùng git thì bấm Code > Download ZIP ở trang chính (đang để sẵn nhánh `buoc-8`).
 2. Tải `rojo-7.7.1-windows-x86_64.zip` ở https://github.com/rojo-rbx/rojo/releases/tag/v7.7.1, lấy `rojo.exe` bỏ vào thư mục `tools/bin` (chưa có thì tạo).
 3. Bấm đúp `dung-game.cmd`: nó dựng game rồi mở Studio.
 
