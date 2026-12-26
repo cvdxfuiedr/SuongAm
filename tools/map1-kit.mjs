@@ -5,7 +5,7 @@ import { KIT2 } from './map1-kit2.mjs';
 const D = Math.PI / 180, mul = (a, b) => a.map(q => [0, 1, 2].map(j => q[0] * b[0][j] + q[1] * b[1][j] + q[2] * b[2][j])), ap = (m, v) => m.map(q => q[0] * v[0] + q[1] * v[1] + q[2] * v[2]);
 const rot = (x = 0, y = 0, z = 0) => { const [a, b, c] = [x * D, y * D, z * D], [ca, sa, cb, sb, cc, sc] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b), Math.cos(c), Math.sin(c)]; return [[cb * cc, -cb * sc, sb], [ca * sc + sa * sb * cc, ca * cc - sa * sb * sc, -sa * cb], [sa * sc - ca * sb * cc, sa * cc + ca * sb * sc, ca * cb]]; };
 // màu phẳng, không vân (theo ảnh sếp gợi ý): hình khối và mép sứt làm chi tiết, đèn cam trên nền xanh làm màu
-export const MAU = { da: [106, 100, 98], daAm: [122, 106, 92], daDo: [92, 66, 58], daToi: [72, 67, 72], khe: [46, 42, 48], go: [96, 64, 44], goToi: [66, 46, 36], vua: [148, 128, 102], vuaXam: [122, 114, 108], ngoi: [52, 58, 80], ngoiDo: [98, 40, 36], than: [40, 33, 33], sat: [46, 45, 53], den: [16, 15, 21], sang: [255, 140, 48], reu: [70, 80, 54], do: [112, 24, 28], vang: [158, 116, 56], xuong: [172, 160, 136] };
+export const MAU = { da: [106, 100, 98], daAm: [122, 106, 92], daDo: [92, 66, 58], daToi: [72, 67, 72], khe: [46, 42, 48], go: [96, 64, 44], goToi: [66, 46, 36], vua: [148, 128, 102], vuaXam: [122, 114, 108], ngoi: [52, 58, 80], ngoiDo: [98, 40, 36], than: [40, 33, 33], sat: [46, 45, 53], den: [16, 15, 21], sang: [214, 88, 18], reu: [70, 80, 54], do: [112, 24, 28], vang: [158, 116, 56], xuong: [172, 160, 136] };
 
 export class Bo {
   constructor(hat) { this.h = hat | 0; this.khoi = []; this.am = []; this.R = rot(); this.g = [0, 0, 0]; this.con = 1; }

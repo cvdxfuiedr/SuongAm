@@ -11,7 +11,7 @@ Chỉ học không khí. Không chép nhân vật, boss, công trình, biểu t�
 | Phần | Học theo | Cụ thể |
 |---|---|---|
 | Hình khối | [Synty Dark Fantasy](https://assetstore.unity.com/packages/3d/environments/fantasy/polygon-dark-fantasy-low-poly-3d-art-by-synty-264560) | Khối đá to, phẳng, cạnh sắc, sứt mẻ, khe tối. Gothic, tháp nhọn, đổ nát. Không bo tròn, không vân bề mặt |
-| Không khí | [Nightreign](https://www.rpgfan.com/gallery/elden-ring-nightreign-screenshots/) | Trời lạnh, nhiều lớp sương, phế tích in bóng ở xa. Map 1: đêm xám tím u ám, đèn lửa cam vừa phải |
+| Không khí | [Nightreign](https://www.rpgfan.com/gallery/elden-ring-nightreign-screenshots/) | Trời lạnh, nhiều lớp sương, phế tích in bóng ở xa. Map 1: đêm trăng sáng, trời đen có sao và mây, đèn lửa cam điểm thêm |
 | Dễ nhìn | [Kill Knight](https://unity.com/en/blog/how-playside-studios-built-kill-knight-visual-identity) | Nền lạnh và trầm, quái có mảng sáng, đòn sáng rực |
 
 Chỉ xem để học. Không lấy hình, mô hình hay thiết kế của họ. Trời không dùng đỏ cam rực, vì cam dành cho báo đòn.
@@ -75,7 +75,7 @@ Chỉ xem để học. Không lấy hình, mô hình hay thiết kế của họ
 | Đỏ máu | 176, 44, 44 | Vải, dấu hiệu boss. Luôn đi kèm viền sáng vì đỏ dễ chìm |
 
 ## Ánh sáng
-- **Map 1 (từ 2026-12-27):** đêm xám tím u ám, ít xanh; đèn lửa cam vừa phải, không chói. Giữ Haze trên 2, thấp hơn là núi xa ngả xanh ngọc. Số nằm ở `SANG` trong `tools/mo-map1.mjs`, xuất ra `art/Map1_AnhSang.rbxm`. Hai dòng Ngày và Đêm boss dưới đây là hướng chung, Map 1 không theo dòng Ngày.
+- **Map 1 (từ 2026-12-27):** đêm trăng. Trăng và sao là loại có sẵn của Roblox, nằm phía sau bên phải tháp chuông khi nhìn từ cổng; đổi ClockTime hoặc GeographicLatitude là trăng đổi chỗ. Đèn lửa cam chỉ điểm thêm, không chói. Giữ Haze bằng 0: có sương là cảnh xa ngả xanh. Số nằm ở `SANG` trong `tools/mo-map1.mjs`, xuất ra `art/Map1_AnhSang.rbxm`. Hai dòng Ngày và Đêm boss dưới đây là hướng chung, Map 1 không theo dòng Ngày.
 - **Ngày:** cuối chiều u ám, nắng thấp, bóng dài, sương lạnh ở xa. Thấy rõ địch cách 60 stud.
 - **Đêm boss:** tối và tương phản hơn, nhưng sân boss phải có lửa hoặc trăng chiếu từ sau boss để lộ dáng.
 - **Trong bo sương:** nhạt màu, lạnh, khác hẳn vùng an toàn. Bên code đã làm.
@@ -150,4 +150,4 @@ for ten, mau in v:GetAttributes() do T:SetMaterialColor(Enum.Material[ten], mau)
 - Code: `tools/map1-dat.mjs` (đất), `tools/map1-tuong.mjs` (tường, cột sân boss). Chạy qua `tools/tao-map1.mjs`.
 - Tường và các khối dựng thẳng trong map cũng là Plaster phẳng, không vân. Riêng nền sân duyệt binh còn dùng Pavement.
 - Màu đất nằm ở `MAU_DAT` trong `map1-dat.mjs`, đã hạ tối cho hợp cảnh đêm.
-- Sương: Atmosphere xám ấm (74, 64, 64), Haze 2.6, chỉnh ở `SANG`.
+- Sương: Atmosphere gần như tắt (Haze 0), chỉnh ở `SANG`.
