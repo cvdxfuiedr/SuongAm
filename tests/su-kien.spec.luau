@@ -2,6 +2,7 @@
 local S = require("../src/shared/SuKienLogic")
 local F = require("../src/shared/FogLogic")
 local R = require("../src/shared/RunConfig")
+local B = require("../src/shared/BoCucLogic")
 local M = require("../src/shared/MobConfig")
 local L = require("../src/shared/MobLogic")
 local Q = require("./lib/sim-quai")
@@ -43,7 +44,7 @@ do
 	check("3 loại đều nhau", even, ("%d %d %d"):format(kinds.xetang, kinds.tanlua, kinds.kesan))
 	check("ngày 1 và ngày 2 đều nhau, không có ngày khác", math.abs(days[1] / n - 0.5) < 0.02 and days[1] + days[2] == n, days[1] .. "/" .. days[2])
 	check("mưa tàn lửa rơi vào cả hai lúc", lua[S.MUA.at[1]] > 500 and lua[S.MUA.at[2]] > 500)
-	check("seed 0, âm, lẻ, rất lớn không lỗi", pcall(function() for _, s in { 0, -5, 3.7, 2 ^ 40, 1e15 } do S.pick(s); S.route(s, { x = 0, z = 0, r = 165 }) end end))
+	check("seed 0, âm, lẻ, rất lớn không lỗi", pcall(function() for _, s in { 0, -5, 3.7, 2 ^ 40, 1e15 } do S.pick(s); S.route(s, { x = 0, z = 0, r = R.R1 }) end end))
 	-- mọi sự kiện kết thúc trước khi đêm xuống
 	local mua = S.MUA.at[2] + S.MUA.warn + S.MUA.secs + S.MUA.keep
 	check("mưa tàn lửa xong trước đêm", mua < NIGHT, mua)
@@ -77,27 +78,27 @@ do
 	end
 	check("xe đi đều, không nhảy", jump < 0.26, jump)
 	check("xe quay từ từ ở khúc cua", math.deg(turn) < 25, ("%.0f độ mỗi nửa stud"):format(math.deg(turn)))
-	check("xe đi hết đường trước khi sương vòng 2 khép", S.XE.at + worst / S.XE.speed < 250, ("%.0f giây, đường %.0f-%.0f stud"):format(S.XE.at + worst / S.XE.speed, short, worst))
+	check("xe đi hết đường trước khi sương vòng 1 khép", S.XE.at + worst / S.XE.speed < 450, ("%.0f giây, đường %.0f-%.0f stud"):format(S.XE.at + worst / S.XE.speed, short, worst))
 	-- xe chọn chiều theo vòng sương: tính xem được bao lâu trong vùng sáng
-	local SAN = { { -80, -131 }, { 172, 40 }, { -25, 160 } }
+	local SAN = B.SAN_BOSS
 	local lit, seenAt, low = 0, 0, 1e9
 	local N = 600
 	for seed = 1, N do
-		local site = SAN[seed % 3 + 1]
+		local site = SAN[seed % #SAN + 1]
 		local plan = F.plan(R.daySeed(seed, 1), { x = 0, z = 0 }, { x = site[1], z = site[2] })
 		local route = S.route(seed, plan.rings[2])
 		local out = nil
-		for t = S.XE.at, 245 do
+		for t = S.XE.at, 445 do
 			local st = F.at(plan, t)
 			local x, z = S.along(route, (t - S.XE.at) * S.XE.speed)
 			if F.outside(st, x, z) > S.XE.fog then out = t; break end
 		end
-		local secs = (out or 245) - S.XE.at
+		local secs = (out or 445) - S.XE.at
 		lit += secs
 		low = math.min(low, secs)
-		if secs >= 70 then seenAt += 1 end
+		if secs >= 240 then seenAt += 1 end
 	end
-	check("xe tang ở trong vùng sáng đủ lâu để tìm và đánh", low >= 65 and seenAt / N > 0.95, ("trung bình %.0f giây, ít nhất %.0f, %.0f%% trận trên 70 giây"):format(lit / N, low, seenAt / N * 100))
+	check("xe tang ở trong vùng sáng đủ lâu để tìm và đánh", low >= 180 and seenAt / N > 0.95, ("trung bình %.0f giây, ít nhất %.0f, %.0f%% trận trên 240 giây"):format(lit / N, low, seenAt / N * 100))
 end
 
 -- ===== tàn lửa, kẻ săn chọn chỗ =====

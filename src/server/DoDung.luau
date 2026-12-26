@@ -1,0 +1,109 @@
+-- Đồ dùng một lần. Client chỉ gửi "dùng ô này, tôi đang thấy món kia, tôi đang nhìn hướng này". Còn lại server tự kiểm và tự tính.
+-- Luật ở shared/DoDungLogic, túi nằm trong trạng thái của Loot (s.dung), tác dụng trên người do Fight giữ.
+local Shared = game:GetService("ReplicatedStorage").Shared
+local D = require(Shared.DoDungLogic)
+local Fight = require(script.Parent.Fight)
+local Loot = require(script.Parent.Loot)
+
+local DoDung = {}
+local HAND = 3.6 -- món ném bay ra từ độ cao này
+local nextAt = setmetatable({}, { __mode = "k" }) -- [player] = lúc dùng được món kế
+
+local function land(p: Player, id: string, x: number, y: number, z: number, mult: number)
+	local k, now, stage = D.KINDS[id], Fight.clock(), Fight.stage()
+	if not p.Parent or stage ~= "roam" and stage ~= "fight" then
+		return
+	end
+	local foes, hit = Fight.foes(), {}
+	if id == "bom" then
+		hit = D.blast(id, x, y, z, foes)
+		Loot.fx({ kind = "no", x = x, y = y, z = z, r = k.r })
+		if Fight.onSwing and stage == "roam" then
+			Fight.onSwing(p, { x = x, y = y, z = z, lx = 0, lz = 1, reach = k.r, dot = -2, kind = "bom" }, now)
+		end
+	else -- dao: con gần chỗ cắm nhất, lách ra kịp thì trượt
+		local best = math.huge
+		for _, e in foes do
+			local far = math.sqrt((e.x - x) ^ 2 + (e.z - z) ^ 2) - e.radius
+			if far < k.half and far < best and math.abs(e.y - y) < 9 then
+				best, hit[1] = far, e
+			end
+		end
+	end
+	local rows = {}
+	for _, e in hit do
+		local r = Fight.strikeFoe(p, { foe = e, damage = math.floor(k.damage * mult + 0.5), poise = k.poise, kind = "nem" }, now)
+		if type(r) == "table" then
+			table.insert(rows, r)
+		end
+	end
+	if #rows > 0 then
+		Fight.toAll("mobHit", { userId = p.UserId, kind = "nem", hits = rows })
+	end
+end
+
+local function throw(p: Player, d, id: string, yaw: number)
+	local pos = d.root.Position
+	local x, y, z = pos.X, pos.Y - d.restY, pos.Z
+	local seen = {}
+	for _, e in Fight.foes() do
+		if e.boss or Fight.see(x, y, z, e) then
+			table.insert(seen, e)
+		end
+	end
+	local tx, ty, tz, foe = D.aim(id, x, y, z, yaw, seen)
+	local far = math.sqrt((tx - x) ^ 2 + (tz - z) ^ 2)
+	local secs = math.max(0.12, far / D.KINDS[id].speed)
+	if foe and foe.ref and foe.ref.vx then -- đón đầu một chút
+		tx += foe.ref.vx * secs * 0.6
+		tz += foe.ref.vz * secs * 0.6
+	end
+	Loot.fx({ kind = "nem", id = id, userId = p.UserId, x = x, y = y + HAND, z = z, tx = tx, ty = ty + (id == "dao" and 3 or 0.4), tz = tz, secs = secs })
+	task.delay(secs, land, p, id, tx, ty, tz, d.f.mods.dmg)
+end
+
+local function use(p: Player, st, slot: any, seen: any, yaw: any)
+	local d, now, stage = Fight.fighter(p), Fight.clock(), Fight.stage()
+	if not d or not d.root or not d.root.Parent or d.f.dead or stage ~= "roam" and stage ~= "fight" or now < (nextAt[p] or 0) then
+		Loot.sync(p)
+		return
+	end
+	if now < d.f.stunUntil or d.f.act and now < d.f.act.freeAt then
+		Loot.say(p, "DU_BAN")
+		return
+	end
+	local id, why = D.check(st.s, slot, seen, { ult = d.f.ult, hero = d.f.mods.hero })
+	if not id then
+		if why ~= "doi" then
+			Loot.say(p, why == "tu" and "DU_TU" or "DU_DAY")
+		end
+		Loot.sync(p)
+		return
+	end
+	nextAt[p] = now + D.COOL
+	D.take(st.s, id)
+	if D.KINDS[id].nem then
+		local look = d.root.CFrame.LookVector
+		throw(p, d, id, type(yaw) == "number" and yaw == yaw and math.abs(yaw) < 10 and yaw or math.atan2(-look.X, -look.Z))
+	else
+		Fight.buff(p, id)
+		Loot.fx({ kind = "uong", id = id, userId = p.UserId })
+	end
+	Loot.tell(p, "da dung", id)
+	Loot.sync(p)
+end
+
+function DoDung.start()
+	Loot.command("dung", use)
+	Fight.selfCharm = function(p: Player): boolean
+		local s = Loot.state(p)
+		if not s or not D.take(s, "hoisinh") then
+			return false
+		end
+		Loot.say(p, "DU_HOISINH_NO")
+		Loot.sync(p)
+		return true
+	end
+end
+
+return DoDung

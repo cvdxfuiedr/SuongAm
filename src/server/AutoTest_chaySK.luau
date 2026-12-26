@@ -28,6 +28,7 @@ return function(t)
 		p.Character:PivotTo(CFrame.lookAt(at, look and Vector3.new(look.X, at.Y, look.Z) or at + Vector3.new(0, 0, -1)))
 		task.wait(0.3)
 	end
+	require(script.Parent.CanhGac).NEAR = 0 -- quái canh địa điểm tự mọc khi có người tới gần: tắt, bài này đếm quái của sự kiện
 	Mobs.clear()
 
 	-- ===== sự kiện: theo seed =====
@@ -221,6 +222,8 @@ return function(t)
 	end
 	check("hạ kẻ săn: 1 lần chọn thưởng + Đốm Sáng + đá", #st().pending == 1 and st().s.souls >= souls + S.SAN.souls and st().s.stones == math.min(5, stones + 1) and banner("B_SK_SAN_HA"), ("%d lần chọn, %d đốm, %d đá"):format(#st().pending, st().s.souls - souls, st().s.stones - stones))
 	table.clear(st().pending)
+	ask("bag", nil) -- bảng chọn thưởng còn mở thì nó nằm đè lên nút là đúng, đừng đo lúc đó
+	task.wait(0.5)
 
 	-- ===== máy điện thoại =====
 	for _, size in { { 667, 375 }, { 844, 390 }, { 1024, 768 } } do

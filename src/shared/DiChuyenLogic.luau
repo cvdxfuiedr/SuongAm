@@ -22,6 +22,38 @@ M.SETTLE = 1 -- vừa được server dời chỗ: chừng này giây (+ độ t
 M.SETTLE_PULL = 0.6 -- như trên, khi bị kéo về vì hack
 M.FAR = 1e5 -- toạ độ xa hơn thế này là số bậy
 
+-- ===== các kiểu đi lại của map lớn: cột gió, dây gió, trèo gờ. Client (DiChuyenMap) và server cùng đọc các số này =====
+M.GIO = {
+	r = 5.5, -- đứng vào khoảng này là bị hất lên
+	near = 16, -- server cấp phép từ khoảng này, sớm hơn client để khỏi kéo oan
+	up = 62, rise = 1.05, -- hất lên tốc độ này trong chừng này giây (khoảng 65 stud)
+	fall = 21, -- rồi rơi chậm lại
+	speed = 44, -- lượn ngang nhanh nhất
+	most = 9, -- lượn lâu nhất chừng này giây
+}
+M.DAY = { r = 4, near = 14, hold = 0.45, speed = 95, high = 88, from = 6 } -- dây gió: đứng vào chừng hold giây thì bám, đỉnh cao high để vượt mọi tháp
+M.TREO = { low = 3.2, high = 12.2, reach = 3.4, secs = 0.5, near = 9 } -- gờ cao từ low tới high (đo từ chỗ bật nhảy), bám được khi mặt tường cách chừng reach
+
+-- chỗ đang ở trên dây gió sau t giây. a, b = { x, z }. Trả về x, y (tính từ mặt đất), z, xong chưa
+function M.ride(a, b, t: number): (number, number, number, boolean)
+	local dx, dz = b.x - a.x, b.z - a.z
+	local len = math.sqrt(dx * dx + dz * dz)
+	local k = math.clamp(t * M.DAY.speed / len, 0, 1)
+	local s = math.sin(k * math.pi)
+	return a.x + dx * k, M.DAY.from + (M.DAY.high - M.DAY.from) * math.min(1, 1.6 * s), a.z + dz * k, k >= 1
+end
+
+function M.rideSecs(a, b): number
+	return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2) / M.DAY.speed
+end
+
+-- cao nhất được phép (so với chỗ bật) sau t giây kể từ lúc cột gió hất lên
+function M.windTop(t: number): number
+	local g = M.GIO
+	local peak = g.up * (g.rise + 0.1) + g.up * g.up / (2 * M.GRAVITY) + 4 -- máy giật thì đẩy lố thêm một khung, rồi còn trớn
+	return t <= g.rise and peak or peak - (t - g.rise) * g.fall * 0.8
+end
+
 -- tốc độ đi ngang tối đa theo trạng thái server đang giữ (khớp phần WalkSpeed ở Main.client).
 -- s = { f = bảng CombatLogic, crawl = đang gục chờ cứu, fighting = thuộc tính GiaoTranh client đang thấy }
 function M.cap(s, now: number): number
@@ -42,7 +74,8 @@ function M.cap(s, now: number): number
 	elseif f.guard then
 		return C.GUARD_SPEED
 	end
-	return ((s.fighting and not f.sprint) and C.WALK_SPEED or C.RUN_SPEED) * f.mods.speed
+	local v = s.fighting and (f.sprint and C.RUN_SPEED or C.WALK_SPEED) or (f.sprint and C.BURST_SPEED or C.RUN_SPEED)
+	return v * f.mods.speed
 end
 
 function M.new(now: number, x: number, y: number, z: number)
@@ -55,6 +88,7 @@ function M.new(now: number, x: number, y: number, z: number)
 		move = nil, -- vừa bị server dời: { at, pull = kéo về vì hack }
 		trail = {}, -- các chỗ cũ, chỗ mới của những lần dời gần đây { x, z, lúc }: gói tới muộn có thể nằm ở bất kỳ đoạn nào
 		falling = false, -- nhịp trước đang đi xuống
+		grant = nil, -- phép đang có của map: xem M.grant
 	}
 end
 
@@ -143,6 +177,31 @@ function M.steady(r): boolean
 	return r.credit > r.full * 0.5
 end
 
+-- server cho phép một kiểu đi lại của map. g = { kind = "gio", y = độ cao người lúc đứng ở cột } | { kind = "day", ax, az, bx, bz, y } | { kind = "treo", y = độ cao người khi đứng trên gờ }
+function M.grant(r, now: number, g)
+	g.at = now
+	r.grant = g
+end
+
+-- đang bám dây gió: chỉ cần nằm gần dây và không vượt quá chỗ dây đang tới. true = nhịp này ổn, khỏi xét tiếp
+local function riding(r, now: number, x: number, y: number, z: number, late: number): boolean
+	local g = r.grant
+	local a, b = { x = g.ax, z = g.az }, { x = g.bx, z = g.bz }
+	local t = now - g.at
+	local gone = flat(x, z, g.ax, g.az)
+	if t > M.rideSecs(a, b) + late + 1.5 or toLine(x, z, g.ax, g.az, g.bx, g.bz) > 14 or gone > (t + 0.4) * M.DAY.speed + 24 or y > g.y + M.DAY.high + 12 then
+		r.grant = nil
+		return false
+	end
+	local moved = flat(x, z, r.x, r.z)
+	if moved < 0.5 and t > late + 1 and flat(x, z, g.bx, g.bz) < 12 then
+		r.grant = nil -- tới nơi, đã xuống
+	end
+	r.x, r.y, r.z, r.cx, r.cy, r.cz, r.gx, r.gy, r.gz = x, y, z, x, y, z, x, y, z
+	r.airAt, r.stuckAt, r.credit = now, nil, r.full
+	return true
+end
+
 -- 1 nhịp. i = { cap, push (cộng thêm vì bị đẩy), late = độ trễ đi + về (giây), clear = xem M.path,
 --   ground = "dat" | "tua" (chỉ chạm mép) | "gan" (ngay trên mặt đất, trong tầm nhảy; gap = cách bao nhiêu) | nil }
 -- Trả về nil nếu ổn, không thì lý do kéo về: "so" số bậy | "dich" dịch chuyển | "nhanh" | "bay" | "tuong" | "ly" không chịu về chỗ server đặt
@@ -179,6 +238,21 @@ function M.step(r, now: number, x: number, y: number, z: number, i): string?
 		return nil
 	end
 
+	local g = r.grant
+	if g then
+		local t = now - g.at
+		if g.kind == "day" then
+			if riding(r, now, x, y, z, i.late) then
+				return nil
+			end
+			g = nil
+		elseif t > (g.kind == "gio" and M.GIO.most or M.TREO.secs) + i.late + 0.4 or g.kind == "gio" and t > 0.8 + i.late and i.ground == "dat" then
+			r.grant, g = nil, nil
+		elseif g.kind == "gio" then
+			v = math.max(v, held(r, now, M.GIO.speed, M.HOLD + i.late))
+		end
+	end
+
 	-- quãng đường
 	local dy, d = y - r.y, flat(x, z, r.x, r.z)
 	local full = M.SLACK + v * M.BURST
@@ -211,6 +285,12 @@ function M.step(r, now: number, x: number, y: number, z: number, i): string?
 		if r.airAt then
 			local t = now - r.airAt - M.FLOAT - i.late
 			top -= t > 0 and 0.5 * M.GRAVITY * t * t or 0
+		end
+		if g then
+			top = math.max(top, g.y + (g.kind == "gio" and M.windTop(now - g.at - i.late) or M.JUMP))
+			if g.kind == "gio" then
+				r.airAt = now -- hết lượn thì mới bắt đầu tính rơi
+			end
 		end
 		if y > top then
 			return "bay"

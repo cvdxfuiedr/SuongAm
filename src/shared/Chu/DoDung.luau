@@ -1,0 +1,31 @@
+-- Chữ của đồ dùng một lần. Mỗi dòng đủ vi và en. DU_<món>: tên, DUM_<món>: mô tả ngắn, theo DoDungLogic.KINDS
+return {
+	DU_theluc = { vi = "Thuốc Thể Lực", en = "Vigor Draught" },
+	DU_bom = { vi = "Bom Lửa", en = "Fire Bomb" },
+	DU_dao = { vi = "Dao Ném", en = "Throwing Knife" },
+	DU_mo = { vi = "Mỡ Lửa", en = "Ember Grease" },
+	DU_bui = { vi = "Bụi Sao", en = "Star Dust" },
+	DU_suong = { vi = "Bùa Trốn Sương", en = "Mist Ward" },
+	DU_hoisinh = { vi = "Bùa Hồi Sinh", en = "Second Breath" },
+	DUM_theluc = { vi = "Đầy thể lực, hồi nhanh 15 giây", en = "Full stamina, fast regen 15s" },
+	DUM_bom = { vi = "Ném, nổ quanh chỗ rơi", en = "Throw, bursts where it lands" },
+	DUM_dao = { vi = "Phóng thẳng vào con trước mặt", en = "Flies at the foe ahead" },
+	DUM_mo = { vi = "Đòn đánh mạnh thêm 20% trong 30 giây", en = "+20% attack damage for 30s" },
+	DUM_bui = { vi = "Nạp 45% chiêu cuối", en = "Charges 45% of your ultimate" },
+	DUM_suong = { vi = "Sương rút máu ít hẳn trong 60 giây", en = "Mist hurts far less for 60s" },
+	DUM_hoisinh = { vi = "Gục một mình thì tự đứng dậy", en = "Fall alone, rise once" },
+	-- nút
+	DU_DOI = { vi = "Đổi", en = "Swap" },
+	DU_BO = { vi = "Bỏ", en = "Drop" },
+	DU_CO = { vi = "Đồ dùng %d/%d loại", en = "Items %d/%d kinds" },
+	DU_TRONG = { vi = "Chưa có đồ dùng", en = "No items yet" },
+	-- dòng báo nhỏ
+	DU_NHAN = { vi = "+%d %s", en = "+%d %s" },
+	DU_THUA = { vi = "%s đủ rồi, đổi ra %d Đốm Sáng", en = "%s is full, got %d Glimmers" },
+	DU_TUI_DAY = { vi = "Đủ 4 loại: %s thành %d Đốm Sáng", en = "4 kinds max: %s became %d Glimmers" },
+	DU_ROI = { vi = "Quái rơi vũ khí cho bạn", en = "A foe dropped a weapon for you" },
+	DU_BAN = { vi = "Đang dở tay, chưa dùng được", en = "Busy, can't use it yet" },
+	DU_TU = { vi = "Bùa này tự dùng khi bạn gục", en = "Works by itself when you fall" },
+	DU_DAY = { vi = "Chiêu cuối đã đầy, để dành", en = "Ultimate is full, save it" },
+	DU_HOISINH_NO = { vi = "Bùa Hồi Sinh cháy, bạn sắp đứng dậy", en = "Second Breath burns, rising soon" },
+}

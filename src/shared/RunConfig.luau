@@ -1,19 +1,26 @@
--- Nhịp một trận: 2 ngày chạy sương + 1 trại nghỉ, 3 đêm boss, map 600 stud. R.DAY tính bằng giây từ đầu ngày.
+-- Nhịp một trận: 2 ngày chạy sương + 1 trại nghỉ, 3 đêm boss, map 2.400 stud, mỗi ngày 15 phút. R.DAY tính bằng giây từ đầu ngày.
 local R = {}
 
-R.HALF = 300 -- nửa cạnh map
+R.HALF = 1200 -- nửa cạnh map
+-- bài test cho ngày trôi nhanh: đặt Attribute NHANH trên workspace từ trong file place (trước khi script nào chạy). Người chơi thật luôn là 1
+R.NHANH = script and tonumber(workspace:GetAttribute("NHANH")) or 1
 R.DAY = {
 	{ at = 0, kind = "open" }, -- map mở hết
-	{ at = 60, kind = "warn", ring = 1 }, -- chuông báo, hiện vòng 1
-	{ at = 80, kind = "shrink", ring = 1, till = 140 },
-	{ at = 190, kind = "warn", ring = 2 }, -- hiện sân boss
-	{ at = 210, kind = "shrink", ring = 2, till = 270 },
-	{ at = 290, kind = "night" }, -- boss ra
+	{ at = 240, kind = "warn", ring = 1 }, -- chuông báo, hiện vòng 1
+	{ at = 270, kind = "shrink", ring = 1, till = 450 },
+	{ at = 630, kind = "warn", ring = 2 }, -- hiện sân boss
+	{ at = 660, kind = "shrink", ring = 2, till = 840 },
+	{ at = 900, kind = "night" }, -- boss ra
 }
-R.R0 = 430 -- bán kính lúc mở: trùm cả góc map
-R.R1 = 165
-R.R2 = 80 -- trùm sân boss và một dải quanh tường, tới đêm thì cả đội được đưa vào sân
-R.PAIN = { { upTo = 15, frac = 0.02 }, { upTo = 30, frac = 0.04 }, { upTo = math.huge, frac = 0.08 } } -- mất máu / giây theo số giây đứng trong sương
+for _, e in R.DAY do
+	e.at /= R.NHANH
+	e.till = e.till and e.till / R.NHANH
+end
+R.R0 = 1720 -- bán kính lúc mở: trùm cả góc map
+R.R1 = 660 -- 55% đường kính map
+R.R2 = 140 -- trùm sân boss và một dải quanh, tới đêm thì cả đội được đưa vào sân
+-- mất máu / giây theo số giây đứng trong sương. Đầy máu thì sống khoảng 70 giây, đủ chạy gần 2.000 stud. Vào lại vòng sáng thì tính lại từ đầu
+R.PAIN = { { upTo = 20, frac = 0.005 }, { upTo = 45, frac = 0.01 }, { upTo = 65, frac = 0.02 }, { upTo = math.huge, frac = 0.04 } }
 R.GATHER = 5 -- người đầu tiên vào rồi thì đợi thêm chừng này giây cho đồng đội vào cùng
 R.RESPAWN = 4
 R.RESULT_SECS = 14

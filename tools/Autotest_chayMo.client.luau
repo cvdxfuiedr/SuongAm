@@ -4,7 +4,7 @@ local me = game:GetService("Players").LocalPlayer
 local rf = ReplicatedStorage:WaitForChild("ThuMo", 60)
 local net = ReplicatedStorage:WaitForChild("Mang"):WaitForChild("DoCap")
 local client = me:WaitForChild("PlayerScripts"):WaitForChild("Client")
-local U, Hud, Fog, Am = require(client:WaitForChild("BagUi")), require(client.Hud), require(client.FogView), require(client.AmThanh)
+local U, Hud, Am = require(client:WaitForChild("BagUi")), require(client.Hud), require(client.AmThanh)
 local Lang = require(ReplicatedStorage.Shared.Lang)
 
 local tins, fxs = {}, {}
@@ -73,14 +73,6 @@ function cmd.chest(name)
 	local m = find(name)
 	return m:FindFirstChild("ChiaXoay") ~= nil, m:FindFirstChild("CotSang") ~= nil
 end
-function cmd.marks()
-	local n = { ham = 0, lo = 0 }
-	for _, f in Fog.info().map:GetChildren() do
-		local k = f.Name:match("^Dau_(.+)$")
-		if k then n[k] += 1 end
-	end
-	return n
-end
 -- mở bảng này với dữ liệu giả dài nhất ở cỡ màn w x h, trả về chỗ hỏng
 function cmd.phone(name, w, h, code)
 	local was, touch, bad, seen = Lang.code, Hud.touch, {}, 0
@@ -101,6 +93,7 @@ function cmd.phone(name, w, h, code)
 			if d.Text ~= "" and not d.TextFits then table.insert(bad, "chữ tràn: " .. d.Text) end
 			if d:IsA("TextButton") and math.min(size.X, size.Y) < 43.5 then table.insert(bad, d.Name .. " nhỏ") end
 			for _, o in boxes do
+				if o[3]:FindFirstAncestorWhichIsA("ScrollingFrame") ~= d:FindFirstAncestorWhichIsA("ScrollingFrame") then continue end -- phần cuộn được thì bị cắt ở mép khung
 				if o[3].Text ~= "" and d.Text ~= "" and at.X < o[1].X + o[2].X - 1 and o[1].X < at.X + size.X - 1 and at.Y < o[1].Y + o[2].Y - 1 and o[1].Y < at.Y + size.Y - 1 then
 					table.insert(bad, d.Text .. " đè " .. o[3].Text)
 				end
@@ -144,30 +137,6 @@ function cmd.press(name)
 	task.wait(pr.HoldDuration + 0.25)
 	pr:InputHoldEnd()
 	return true
-end
--- bản đồ mở to: chú thích có tràn không
-function cmd.legend(w, h, code)
-	local was, bad = Lang.code, {}
-	Hud.setLang(code)
-	Hud.root.Size = UDim2.fromOffset(w, h)
-	task.wait(0.1)
-	Fog.toggleMap()
-	task.wait(0.2)
-	local map = Fog.info().map
-	for _, d in map:GetDescendants() do
-		if d:IsA("TextLabel") then
-			if not d.TextFits then table.insert(bad, "tràn: " .. d.Text) end
-			local at = d.AbsolutePosition - map.AbsolutePosition
-			if at.Y < 0 or at.Y + d.AbsoluteSize.Y > map.AbsoluteSize.Y + 1 then table.insert(bad, "ra ngoài: " .. d.Text) end
-		end
-	end
-	Fog.toggleMap()
-	Hud.setLang(was)
-	Hud.root.Size = UDim2.fromScale(1, 1)
-	return table.concat(bad, "; ")
-end
-function cmd.map()
-	Fog.toggleMap()
 end
 -- tải, nghe thử từng tiếng: độ to gốc lúc âm lượng 1
 function cmd.sounds()

@@ -2,6 +2,7 @@
 -- tin bậy không lọt, rời ra vào lại không mất và không nhân đôi đồ. Chạy: tools\autotest.ps1 -Phan tranMoi -TimeoutSec 400
 local Shared = game:GetService("ReplicatedStorage").Shared
 local K = require(Shared.KinhLogic)
+local R = require(Shared.RunConfig)
 local Tips = require(Shared.HuongDanLogic)
 local Fog = require(script.Parent.Fog)
 local SuKien = require(script.Parent.SuKien)
@@ -235,7 +236,7 @@ return function(t)
 	ask("amLog", false)
 	Fight.refill(p)
 	-- sương: đứng ngoài vòng sắp tới
-	Run.startAt = Fight.clock() - 60.5
+	Run.startAt = Fight.clock() - R.DAY[2].at - 0.5
 	Fog.start(Run.plan, Run.startAt)
 	local ring = Run.plan.rings[2]
 	local far = Vector3.new(ring.x + (ring.x > 0 and -1 or 1) * (ring.r + 25), 0, ring.z)

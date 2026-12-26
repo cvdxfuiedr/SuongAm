@@ -77,6 +77,20 @@ function ChongHack.place(p: Player, cf: CFrame)
 	end
 end
 
+-- map cho người này một kiểu đi lại riêng (cột gió, dây gió, trèo gờ): xem DiChuyenLogic.grant
+function ChongHack.grant(p: Player, g)
+	local w = watched[p]
+	if w then
+		M.grant(w.r, os.clock(), g)
+	end
+end
+
+-- mặt đất lần cuối người này đứng
+function ChongHack.floor(p: Player): number?
+	local w = watched[p]
+	return w and w.r.gy - w.d.restY
+end
+
 local function unlock(p: Player, w)
 	if w.lockTill then
 		w.lockTill = nil

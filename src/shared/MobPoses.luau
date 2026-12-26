@@ -3,7 +3,10 @@
 -- Chó: đòn Can mốc u = 1 là lúc bật người lao đi.
 local P = {}
 
-P.BO = { LinhDaoNgu = "NGUOI", XaThu = "NO", ChoTro = "CHO", CanhMoBua = "BUA", CanhMoKiem = "KIEM", CanhMoDen = "DEN", KeSan = "SAN" }
+P.BO = { LinhDaoNgu = "NGUOI", XaThu = "NO", ChoTro = "CHO", CanhMoBua = "BUA", CanhMoKiem = "KIEM", CanhMoDen = "DEN", KeSan = "SAN",
+	HiepSiSat = "GIAP", KeNemVac = "VAC", VeBinhLe = "LE", KhongLoDa = "DA", SoiXam = "SOI", PhuThuyTro = "TRO", KySiGiao = "GIAO", DoTe = "TE", CaiNgucXich = "XICH", VuaGiaSat = "VUA", DaiTuTe = "TUTE", BoDeoBua = "BODEO",
+}
+P.THU = { CHO = true, SOI = true, BODEO = true } -- bộ dáng 4 chân, bộ phận theo PHAN_CHO
 P.PHAN_NGUOI = { "Than", "Dau", "TayTrai", "TayPhai", "VuKhi", "ChanTrai", "ChanPhai" } -- cha đứng trước con
 P.PHAN_CHO = { "Than", "Dau", "ChanTT", "ChanTP", "ChanST", "ChanSP", "Duoi" }
 P.CHA_NGUOI = { Dau = "Than", TayTrai = "Than", TayPhai = "Than", VuKhi = "TayPhai" }
@@ -231,6 +234,87 @@ P.SAN = {
 	Khung = P.KIEM.Khung, Choang = P.KIEM.Choang, Chet = P.KIEM.Chet,
 }
 
+-- ===== quái bước 9: phần lớn mượn dáng của các con trên, ghép lại theo kiểu đánh. Muốn vẽ dáng riêng cho đòn nào thì thay đúng dòng đó =====
+local function borrow(from, more)
+	local t = {}
+	for _, name in { "Dung", "Khung", "Choang", "Chet", "Do" } do
+		t[name] = from[name]
+	end
+	for name, track in more do
+		t[name] = track
+	end
+	return t
+end
+P.GIAP = borrow(P.NGUOI, { SatChem = P.NGUOI.ChemDon, SatHat = P.NGUOI.ChemDoi, SatTra = P.NGUOI.ChemHai, Do = P.KIEM.Do })
+P.VAC = borrow(P.BUA, { VacNem = P.DEN.DenCau, VacDap = P.BUA.BuaBo })
+P.LE = borrow(P.SAN, { LeDam = P.KIEM.KiemLao, LeQuet = P.SAN.SanChem })
+P.TRO = borrow(P.DEN, { TroChum = P.DEN.DenCau, TroMua = P.DEN.DenRoi, TroDay = P.KIEM.KiemXoay })
+P.GIAO = borrow(P.KIEM, { GiaoPhong = P.KIEM.KiemLao, GiaoQuet = P.SAN.SanChem, GiaoDam = P.KIEM.KiemDam, GiaoDam2 = P.KIEM.KiemLao })
+P.TE = borrow(P.BUA, { TeChat = P.SAN.SanChem, TeChat2 = P.NGUOI.ChemHai, TeBo = P.BUA.BuaBo, TeHuc = P.BUA.BuaHuc })
+P.XICH = borrow(P.DEN, { XichQuat = P.BUA.BuaQuet, XichVong = P.KIEM.KiemXoay, XichSong = P.BUA.BuaDat, XichPhong = P.DEN.DenCau })
+P.VUA = borrow(P.KIEM, { VuaChem = P.KIEM.KiemChem, VuaChem2 = P.KIEM.KiemTra, VuaDam = P.KIEM.KiemDam, VuaNen = P.BUA.BuaDat, VuaLao = P.KIEM.KiemLao, VuaXoay = P.KIEM.KiemXoay })
+P.TUTE = borrow(P.DEN, { LeChum = P.DEN.DenCau, LeMua = P.DEN.DenRoi, LeSong = P.BUA.BuaDat, LeGay = P.DEN.DenQuat })
+
+-- Khổng lồ đá: không cầm gì, hai tay thõng quá gối, làm gì cũng cả thân
+local THONG = { u = 0, cao = -0.2, Than = { -12, 0, 0 }, Dau = { 8, 0, 0 }, TayPhai = { 16, 0, 12 }, TayTrai = { 16, 0, -12 } }
+local veDa = rest(THONG)
+P.DA = {
+	Dung = { THONG },
+	DaNen = { -- hai tay chắp giơ cao, nện xuống đất
+		THONG,
+		{ u = 0.5, cao = 0.2, Than = { 14, 0, 0 }, Dau = { -8, 0, 0 }, TayPhai = { 150, 0, -6 }, TayTrai = { 150, 0, 6 } },
+		{ u = 0.88, cao = 0.5, Than = { 26, 0, 0 }, Dau = { -16, 0, 0 }, TayPhai = { 178, 0, -8 }, TayTrai = { 178, 0, 8 }, ChanTrai = { 12, 0, 0 } },
+		{ u = 1, cao = -1.4, Than = { -52, 0, 0 }, Dau = { 24, 0, 0 }, TayPhai = { 78, 0, -6 }, TayTrai = { 78, 0, 6 }, ChanTrai = { 34, 0, 0 }, ChanPhai = { 26, 0, 0 } },
+		{ u = 1.6, cao = -1.4, Than = { -54, 0, 0 }, Dau = { 28, 0, 0 }, TayPhai = { 76, 0, -6 }, TayTrai = { 76, 0, 6 }, ChanTrai = { 34, 0, 0 }, ChanPhai = { 26, 0, 0 } },
+		veDa(),
+	},
+	DaQuet = { -- vặn cả thân, tay phải kéo lê rồi quét ngang
+		THONG,
+		{ u = 0.8, cao = -0.6, Than = { -8, -74, 0 }, Dau = { 0, 50, 0 }, TayPhai = { 40, 0, 74 }, TayTrai = { 50, 0, 10 }, ChanPhai = { -18, 0, 0 } },
+		{ u = 1, cao = -0.6, Than = { -14, 10, 0 }, TayPhai = { 84, 0, 26 }, TayTrai = { 10, 0, -30 }, ChanTrai = { 24, 0, 0 } },
+		{ u = 1.4, cao = -0.5, Than = { -10, 76, 0 }, Dau = { 0, -46, 0 }, TayPhai = { 80, 0, -18 }, TayTrai = { 0, 0, -40 }, ChanTrai = { 24, 0, 0 } },
+		veDa(),
+	},
+	DaDam = { -- rút nắm đấm qua vai rồi giã thẳng xuống trước mặt
+		THONG,
+		{ u = 0.85, cao = 0.2, Than = { 18, -34, 0 }, Dau = { -4, 26, 0 }, TayPhai = { 172, 0, 20 }, TayTrai = { 62, 0, -6 }, ChanPhai = { -22, 0, 0 } },
+		{ u = 1, cao = -1.1, Than = { -44, 18, 0 }, Dau = { 20, -10, 0 }, TayPhai = { 82, 0, 0 }, TayTrai = { 6, 0, -30 }, ChanTrai = { 40, 0, 0 }, ChanPhai = { -26, 0, 0 } },
+		{ u = 1.5, cao = -1.1, Than = { -46, 20, 0 }, Dau = { 24, -12, 0 }, TayPhai = { 80, 0, 0 }, TayTrai = { 4, 0, -30 }, ChanTrai = { 40, 0, 0 }, ChanPhai = { -26, 0, 0 } },
+		veDa(),
+	},
+	DaNem = { -- moi đất lên rồi hất qua đầu
+		THONG,
+		{ u = 0.45, cao = -1.3, Than = { -50, 0, 0 }, Dau = { 22, 0, 0 }, TayPhai = { 66, 0, 4 }, TayTrai = { 66, 0, -4 }, ChanTrai = { 30, 0, 0 } },
+		{ u = 0.88, cao = 0.4, Than = { 24, 0, 0 }, Dau = { 6, 0, 0 }, TayPhai = { 176, 0, 14 }, TayTrai = { 176, 0, -14 }, ChanPhai = { -16, 0, 0 } },
+		{ u = 1, cao = -0.4, Than = { -20, 0, 0 }, TayPhai = { 116, 0, 4 }, TayTrai = { 116, 0, -4 }, ChanTrai = { 24, 0, 0 } },
+		{ u = 1.4, cao = -0.4, Than = { -26, 0, 0 }, TayPhai = { 70, 0, 0 }, TayTrai = { 70, 0, 0 }, ChanTrai = { 24, 0, 0 } },
+		veDa(),
+	},
+	Khung = { { u = 0, Than = { 14, 12, 0 }, Dau = { 12, 0, 0 }, TayPhai = { -6, 0, 26 }, TayTrai = { -6, 0, -26 }, ChanPhai = { -12, 0, 0 } } },
+	Choang = { { u = 0, cao = -2, Than = { -40, 0, 6 }, Dau = { -22, 0, 10 }, TayPhai = { 52, 0, 4 }, TayTrai = { 52, 0, -4 }, ChanTrai = { 60, 0, 0 }, ChanPhai = { -40, 0, 0 } } },
+	Chet = { { u = 0, cao = -3.6, Than = { -80, 0, 8 }, Dau = { -16, 0, 0 }, TayPhai = { 160, 0, 26 }, TayTrai = { 160, 0, -26 }, ChanTrai = { -76, 0, 0 }, ChanPhai = { -80, 0, 0 } } },
+}
+
+-- Sói đầu đàn: vồ như chó trại, thêm cú xoay quật cả thân và tiếng gầm
+P.SOI = borrow(P.CHO, {
+	SoiVo = P.CHO.Can, SoiVo2 = P.CHO.Can, SoiVo3 = P.CHO.Can,
+	SoiVay = { -- thu mình xoắn lại rồi quật một vòng
+		BON,
+		{ u = 0.8, cao = -0.9, Than = { -4, -70, 10 }, Dau = { 6, -40, 0 }, ChanTT = { 34, 0, 0 }, ChanTP = { 20, 0, 0 }, ChanST = { 40, 0, 0 }, ChanSP = { 30, 0, 0 }, Duoi = { -20, 60, 0 } },
+		{ u = 1, cao = -0.2, Than = { 0, 60, -8 }, Dau = { 0, 40, 0 }, ChanTT = { -20, 0, 0 }, ChanTP = { 34, 0, 0 }, ChanST = { 30, 0, 0 }, ChanSP = { -26, 0, 0 }, Duoi = { 0, -70, 0 } },
+		{ u = 1.35, cao = -0.2, Than = { 0, 170, 0 }, Dau = { 0, 30, 0 }, ChanTT = { 20, 0, 0 }, ChanTP = { -20, 0, 0 }, Duoi = { 0, -40, 0 } },
+		{ u = 2, Dau = { -4, 0, 0 }, Duoi = { 0, 0, 0 } },
+	},
+	SoiGam = { -- cúi rạp lấy hơi, ngửa cổ gầm
+		BON,
+		{ u = 0.75, cao = -0.7, Than = { -12, 0, 0 }, Dau = { -34, 0, 0 }, ChanTT = { 30, 0, 0 }, ChanTP = { 30, 0, 0 }, ChanST = { 14, 0, 0 }, ChanSP = { 14, 0, 0 }, Duoi = { -40, 0, 0 } },
+		{ u = 1, cao = 0.3, Than = { 16, 0, 0 }, Dau = { 46, 0, 0 }, ChanTT = { 14, 0, 0 }, ChanTP = { -6, 0, 0 }, Duoi = { 30, 0, 0 } },
+		{ u = 1.6, cao = 0.3, Than = { 14, 0, 0 }, Dau = { 42, 8, 0 }, ChanTT = { 14, 0, 0 }, ChanTP = { -6, 0, 0 }, Duoi = { 26, 0, 0 } },
+		{ u = 2, Dau = { -4, 0, 0 }, Duoi = { 0, 0, 0 } },
+	},
+})
+P.BODEO = borrow(P.CHO, {})
+
 -- thêm nhịp chân vào dáng. phase tăng theo quãng đường, run 0..1 = chậm..chạy hết tốc
 function P.gait(set: string, pose, phase: number, run: number)
 	local function plus(name: string, x: number)
@@ -238,7 +322,7 @@ function P.gait(set: string, pose, phase: number, run: number)
 		pose[name] = { c[1] + x, c[2], c[3] }
 	end
 	local s = math.sin(phase)
-	if set == "CHO" then
+	if P.THU[set] then
 		local a = 20 + 32 * run
 		local lag = 0.6 + run * 0.5 -- chạy nhanh thì chân trước, chân sau gom thành cặp
 		plus("ChanTT", math.sin(phase) * a)

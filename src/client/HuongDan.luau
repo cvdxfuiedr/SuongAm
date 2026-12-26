@@ -6,11 +6,13 @@ local L = require(Shared.HuongDanLogic)
 local Loot = require(Shared.LootLogic)
 local Level = require(Shared.LevelLogic)
 local Fog = require(Shared.FogLogic)
+local Dung = require(Shared.DoDungLogic)
 local Touch = require(Shared.TouchLayout)
 local CaiDat = require(script.Parent.CaiDat)
 
 local V = { device = "phim", cur = nil, log = {} } -- log: các câu đã hiện, autotest xem
 local SLOW, SAY = 0.15, 1.1 -- nhịp đo, và "Tốt lắm!" hiện bao lâu
+local CASTLE = 160 -- nửa bề ngang lâu đài ở giữa map
 local ctx, frame, label, edge
 local st = L.new()
 local nextAt, praiseTill, placed, lastStage = 0, 0, "", nil
@@ -23,6 +25,8 @@ local function nut(name: string): string
 		if V.device == "cham" then
 			return Lang.get("GY_CHAM", Lang.get("PHIM_O"))
 		end
+	elseif name == "DungDo" and V.device == "cham" then
+		return Lang.get("GY_CHAM", Lang.get("PHIM_DO"))
 	elseif V.device == "cham" then
 		local b = Hud.buttons[name]
 		local word = b and b:FindFirstChild("Chu") -- 2 nút nhân vật đổi chữ theo ấn, mặt nạ
@@ -30,7 +34,7 @@ local function nut(name: string): string
 		return Lang.get("GY_CHAM", (str:gsub("\n", " ")))
 	end
 	local pad = V.device == "tay"
-	local keys = name == "Mo" and { Enum.KeyCode.E, Enum.KeyCode.ButtonX } or ctx.Controls.MAP[name]
+	local keys = name == "Mo" and { Enum.KeyCode.E, Enum.KeyCode.ButtonX } or name == "DungDo" and { Enum.KeyCode.One, Enum.KeyCode.DPadLeft } or ctx.Controls.MAP[name]
 	local key = keys[pad and 2 or 1]
 	local ps = pad and UserInputService:GetStringForKeyCode(Enum.KeyCode.ButtonA) == "ButtonCross"
 	local str = L.key(key and key.Name or "MouseLeftButton", ps)
@@ -91,6 +95,26 @@ local function look(now: number)
 			local cost = Loot.forgeCost(bag, i)
 			s.forge = s.forge or cost ~= nil and cost <= bag.stones and ctx.FogView.spot("lo")
 		end
+	end
+	if bag and stage == "day" then
+		local mid = workspace:FindFirstChild("BanDo")
+		mid = mid and mid:GetAttribute("Tam")
+		if mid and math.abs(pos.X - mid.X) < CASTLE and math.abs(pos.Z - mid.Z) < CASTLE then
+			s.castle = bag.level < 5
+		elseif V.cur == "laudai" then
+			s.castle = false -- nghe lời, đi ra rồi
+		end
+		local world = workspace:FindFirstChild("DiaDiem")
+		world = world and world:FindFirstChild("KhamPha")
+		for _, m in world and world:GetChildren() or {} do
+			if m:GetAttribute("Loai") == "thung" and m:IsA("Model") and (m:GetPivot().Position - pos).Magnitude < 16 then
+				s.crate = true
+				break
+			end
+		end
+	end
+	for _, x in bag and bag.dung or {} do
+		s.item = s.item or not Dung.KINDS[x.id].tu
 	end
 	local fog = ctx.FogView.info()
 	if stage == "day" and fog.plan then
@@ -237,6 +261,13 @@ function V.start(c)
 		c.Net.channel("DoCap").on(function(name, d)
 			if name == "ren" then
 				V.did("lo")
+			elseif name == "da dung" then
+				V.did("dodung")
+			elseif name == "fx" and d.kind == "vo" and d.what ~= "an" then
+				local root = c.root()
+				if root and gap(root.Position, Vector3.new(d.x, d.y, d.z)) < 14 then
+					V.did("thung")
+				end
 			elseif name == "fx" and d.kind == "cap" and d.userId == c.me.UserId then
 				V.did("tru")
 			elseif name == "fx" and d.kind == "ham" then

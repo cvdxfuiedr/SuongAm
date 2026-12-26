@@ -1,5 +1,5 @@
 -- Giao diện đồ: dòng cấp + nút TÚI, dòng báo nhỏ, 6 bảng: "tui" (túi), "tru" (trụ chuông), "thuong" (chọn thưởng), "thay" (túi đầy),
--- "buon" (lái buôn), "ren" (lò rèn). Phần khác thêm bảng của mình bằng U.add (SanhView: "lo", "bia", AmThanh: "am" = cài đặt).
+-- "buon" (lái buôn ở trại nghỉ), "cho" (lái buôn ngoài map), "ren" (lò rèn). Phần khác thêm bảng của mình bằng U.add (SanhView: "lo", "bia", AmThanh: "am" = cài đặt).
 -- Bảng dựng lại mỗi lần mở và xóa hẳn khi đóng. Chỉ hiện trạng thái server gửi, bấm nút là gửi yêu cầu.
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
@@ -10,6 +10,8 @@ local C = require(Shared.CombatConfig)
 local DoKho = require(Shared.DoKhoLogic)
 local RunView = require(script.Parent.RunView)
 local AmThanh = require(script.Parent.AmThanh)
+local DoDungView = require(script.Parent.DoDungView)
+local Dung = require(Shared.DoDungLogic)
 
 local U = {}
 local ctx, Hud, Lang, Theme, channel
@@ -25,9 +27,9 @@ local closeCtx
 local TIER = { { 176, 154, 132 }, { 168, 194, 216 }, { 238, 238, 250 }, { 200, 146, 255 } } -- màu chữ 4 bậc (luôn kèm tên bậc)
 local THE = { 26, 27, 34 }
 local MO = { 150, 148, 142 }
-local SIZE = { tui = { 760, 400 }, tru = { 480, 310 }, thuong = { 740, 330 }, thay = { 760, 400 }, buon = { 720, 360 }, ren = { 700, 300 } }
-local TITLE = { tui = "T_TUI", tru = "T_TRU", thuong = "T_THUONG", thay = "T_THAY", buon = "T_BUON", ren = "T_REN" }
-local SPOT = { tru = true, buon = true, ren = true } -- bảng của đồ đặt ở 1 chỗ: đi xa thì tự đóng
+local SIZE = { tui = { 760, 400 }, tru = { 480, 310 }, thuong = { 740, 330 }, thay = { 760, 400 }, buon = { 720, 360 }, cho = { 760, 400 }, ren = { 700, 300 } }
+local TITLE = { tui = "T_TUI", tru = "T_TRU", thuong = "T_THUONG", thay = "T_THAY", buon = "T_BUON", cho = "T_CHO", ren = "T_REN" }
+local SPOT = { tru = true, buon = true, cho = true, ren = true } -- bảng của đồ đặt ở 1 chỗ: đi xa thì tự đóng
 local extra = {} -- [tên] = { draw, sign } của bảng do phần khác thêm
 local loose = {} -- bảng mở lúc nào cũng được, kể cả đang gục hay đang đánh boss
 
@@ -39,6 +41,11 @@ local FAKE = {
 		{ id = "GiaoDai", tier = 4, fx = "giap", val = 0.09 }, { id = "GuomDai", tier = 4, fx = "theluc", val = 0.18 },
 		{ id = "RiuLon", tier = 3, fx = "nere", val = 0.1 }, { id = "ChuyDai", tier = 1 },
 	},
+	dung = { { id = "theluc", n = 3 }, { id = "dao", n = 8 }, { id = "hoisinh", n = 1 }, { id = "suong", n = 2 } },
+	cho = { name = "LaiBuon1", hiem = true, list = {
+		{ what = "da", gia = 170, left = 3 }, { what = "chia", gia = 380, left = 1 }, { what = "bua", fx = "giap", val = 0.09, gia = 420, left = 0 },
+		{ what = "bua", fx = "theluc", val = 0.18, gia = 420, left = 1 }, { what = "do", id = "hoisinh", n = 1, gia = 400, left = 2 }, { what = "vukhi", item = { id = "GuomDai", tier = 4, fx = "giap", val = 0.09 }, gia = 900, left = 1 },
+	} },
 	charms = { { fx = "domsang", val = 0.24 }, { fx = "hutmau", val = 11 }, { fx = "mau", val = 0.13 } },
 	pending = {
 		{ id = 1, kind = "thay", item = { id = "GuomDai", tier = 4, fx = "giap", val = 0.09 } },
@@ -163,7 +170,34 @@ function draw.tui(w: number, h: number)
 		end)
 	end
 	local top, sw = 54, 212
-	local bh = h - top - 8
+	local dh = 52 -- hàng đồ dùng ở đáy: mỗi ô có hình, tên, số cái, nút bỏ
+	local bh = h - top - 8 - dh
+	local dw = math.floor((w - 16 - 3 * 6) / Dung.SLOTS)
+	for i = 1, Dung.SLOTS do
+		local x = v.dung and v.dung[i]
+		local f = box(panel, 8 + (i - 1) * (dw + 6), h - dh, dw, 44)
+		f.Name = "ODung" .. i
+		if not x then
+			lab(f, 6, 0, dw - 12, 44, i == 1 and #(v.dung or {}) == 0 and Lang.get("DU_TRONG") or Lang.get("O_TRONG"), 12, MO, Enum.TextXAlignment.Center)
+		else
+			DoDungView.icon(f, x.id, 3, 7, 30)
+			lab(f, 36, 2, dw - 36 - 48, 40, x.n .. " " .. Lang.get("DU_" .. x.id), 13)
+			local sure = 0
+			btn(f, "BoDung" .. i, dw - 46, 0, 46, 44, Lang.get("DU_BO"), "thuong", function(b)
+				if os.clock() < sure then
+					send("bo dung", i, x.id)
+					return
+				end
+				sure = os.clock() + 2.5
+				b.Text = Lang.get("N_CHAC")
+				task.delay(2.5, function()
+					if b.Parent and os.clock() >= sure then
+						b.Text = Lang.get("DU_BO")
+					end
+				end)
+			end)
+		end
+	end
 	local cw = math.floor((w - sw - 32) / 2)
 	local host, x0, y0, ch = cards(8, top, cw * 2 + 8, bh)
 	for i = 1, K.SLOTS do
@@ -250,7 +284,8 @@ end
 function draw.thuong(w: number, h: number)
 	local v, p = view(), cur.pending
 	bagButton(w)
-	local cw, ch = math.floor((w - 32) / 3), h - 62
+	local n = #p.options
+	local cw, ch = math.floor((w - 8 - 8 * n) / n), h - 62
 	for i, o in p.options do
 		local item = o.item
 		local f = box(panel, 8 + (i - 1) * (cw + 8), 54, cw, ch, item and TIER[item.tier] or Theme.DIEM_TRU)
@@ -260,6 +295,10 @@ function draw.thuong(w: number, h: number)
 			if not K.canHold(v, item) then
 				lab(f, 10, 98, cw - 20, 18, need(item), 13, Theme.MAU_CHU)
 			end
+		elseif o.kind == "dom" then
+			lab(f, 10, 5, cw - 20, 19, Lang.get("D9_DOM"), 16)
+			lab(f, 10, 26, cw - 20, 34, Lang.get("TB_DOM", math.floor(o.n * K.mods(v).souls + 0.5)), 15, Theme.DIEM_TRU)
+			lab(f, 10, 62, cw - 20, 34, Lang.get("D9_DOM_MOTA"), 13, MO)
 		else
 			lab(f, 10, 5, cw - 20, 19, Lang.get("BUA"), 16)
 			lab(f, 10, 26, cw - 20, 34, fxText(o.fx, o.val), 15, Theme.DIEM_TRU)
@@ -339,6 +378,41 @@ function draw.buon(w: number, h: number)
 	end
 end
 
+-- lái buôn ngoài map: 6 món, 3 cột 2 hàng
+function draw.cho(w: number, h: number)
+	local v = view()
+	lab(panel, w - 52 - 138, 4, 130, 44, Lang.get("DO_DOM", v.souls), 16, Theme.DIEM_TRU, Enum.TextXAlignment.Right)
+	local list = v.cho and v.cho.list or {}
+	local top = 54
+	local cw = math.floor((w - 38) / 3)
+	local host, x0, y0, ch = cards(8, top, cw * 3 + 16, h - top - 8) -- màn thấp thì cuộn
+	for i, g in list do
+		local f = box(host, x0 + (i - 1) % 3 * (cw + 8), y0 + (i - 1) // 3 * (ch + 8), cw, ch, g.item and TIER[g.item.tier] or nil)
+		local name, note
+		if g.what == "do" then
+			name, note = (g.n > 1 and g.n .. " " or "") .. Lang.get("DU_" .. g.id), Lang.get("DUM_" .. g.id)
+		elseif g.what == "vukhi" then
+			name, note = Lang.get("VK_" .. g.item.id), Lang.get("BAC_" .. g.item.tier) .. "\n" .. fxText(g.item.fx, g.item.val)
+		elseif g.what == "bua" then
+			name, note = Lang.get("BUA"), fxText(g.fx, g.val)
+		else
+			name, note = Lang.get(g.what == "da" and "D9_DA" or "D9_CHIA"), Lang.get(g.what == "da" and "D9_DA_MOTA" or "D9_CHIA_MOTA")
+		end
+		local pad = 0
+		if g.what == "do" then
+			DoDungView.icon(f, g.id, cw - 36, 4, 32)
+			pad = 32
+		end
+		lab(f, 10, 4, cw - 20 - pad, 19, g.left > 1 and Lang.get("D9_CON", name, g.left) or name, 16)
+		lab(f, 10, 25, cw - 20 - pad, ch - 77, note, 13, g.item and TIER[g.item.tier] or Theme.DIEM_TRU)
+		local ok = g.left > 0 and v.souls >= g.gia
+		local str = g.left <= 0 and Lang.get("N_HET_HANG") or ok and Lang.get("N_MUA", g.gia) or Lang.get("N_THIEU_NGAN", g.gia - v.souls)
+		btn(f, "MuaCho" .. i, 8, ch - 50, cw - 16, 44, str, ok and "chinh" or "tat", function()
+			send("cho", i, K.goods(g)) -- gửi kèm món đang nhìn thấy
+		end)
+	end
+end
+
 -- lò rèn: 4 ô như túi, mỗi món 1 nút rèn. Không rèn được thì nút mờ và ghi luôn lý do
 function draw.ren(w: number, h: number)
 	local v = view()
@@ -389,6 +463,12 @@ local function signature(): string
 			table.insert(t, tostring(c.sold))
 		end
 	end
+	for _, g in cur.name == "cho" and v.cho and v.cho.list or {} do
+		table.insert(t, K.goods(g) .. g.left)
+	end
+	for _, x in cur.name == "tui" and v.dung or {} do
+		table.insert(t, x.id .. x.n)
+	end
 	if cur.pending then
 		table.insert(t, cur.pending.id)
 	end
@@ -426,7 +506,7 @@ local function render(force: boolean?)
 	Hud.new("UICorner", { CornerRadius = UDim.new(0, 8) }, panel)
 	Hud.new("UIStroke", { Color = Hud.rgb(Theme.VIEN), Transparency = 0.3 }, panel)
 	local side = (cur.name == "tru" or cur.name == "bia" or cur.name == "am") and 64 or 200
-	lab(panel, 14, 6, cur.name == "tui" and 114 or w - 14 - side - (cur.name == "ren" and 20 or 0), 40, Lang.get(TITLE[cur.name]), 20) -- túi: chừa chỗ cho số đá, số chìa
+	lab(panel, 14, 6, cur.name == "tui" and 114 or w - 14 - side - (cur.name == "ren" and 20 or 0), 40, Lang.get(cur.pending and cur.pending.tua or TITLE[cur.name]), 20) -- túi: chừa chỗ cho số đá, số chìa
 	btn(panel, "Dong", w - 48, 4, 44, 44, Lang.get("N_DONG"), "thuong", function()
 		U.close()
 	end)
@@ -439,7 +519,7 @@ local function render(force: boolean?)
 	if keep or pad() then
 		local to = keep and panel:FindFirstChild(keep, true)
 		if not to then
-			for _, name in { "LenCap", "Chon1", "Doi1", "Cam1", "Cam2", "MuaMai", "Ren1", "Ren2", "Ren3", "Ren4", "Thoi", "NhacGiam", "Dong" } do
+			for _, name in { "LenCap", "Chon1", "Doi1", "Cam1", "Cam2", "MuaMai", "MuaCho1", "Ren1", "Ren2", "Ren3", "Ren4", "Thoi", "NhacGiam", "Dong" } do
 				to = to or panel:FindFirstChild(name, true)
 			end
 		end
@@ -698,7 +778,13 @@ function U.start(c)
 		if name == "tt" then
 			onState(a)
 		elseif name == "tin" then
-			toast(Lang.get(a, ...))
+			local args = table.pack(...)
+			for i = 1, args.n do
+				if type(args[i]) == "table" then -- { chu = khóa }: tên món, dịch theo thứ tiếng của máy này
+					args[i] = Lang.get(args[i].chu)
+				end
+			end
+			toast(Lang.get(a, table.unpack(args, 1, args.n)))
 		elseif name == "mon" then
 			toast(Lang.get((...) and "TB_CAM" or "TB_VUKHI", Lang.get("VK_" .. a.id), Lang.get("BAC_" .. a.tier)), TIER[a.tier])
 		elseif name == "ren" then
@@ -712,6 +798,7 @@ function U.start(c)
 	Hud.root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		render()
 	end)
+	DoDungView.start(c, U)
 	channel.send("san sang")
 	local lang = Lang.code
 	task.spawn(function()

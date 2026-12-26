@@ -1,0 +1,22 @@
+-- Chữ của bản đồ và đi lại trên map lớn. Mỗi dòng đủ vi và en. Chú thích phải ngắn: cột chỉ rộng 134 px.
+return {
+	BD_TRU = { vi = "Trụ chuông", en = "Bell pillar" },
+	BD_NGUYEN = { vi = "Nhà nguyện", en = "Chapel" },
+	BD_LAUDAI = { vi = "Lâu đài", en = "Castle" },
+	BD_PHAODAI = { vi = "Pháo đài", en = "Fort" },
+	BD_THITRAN = { vi = "Thị trấn", en = "Town" },
+	BD_NHATHO = { vi = "Nhà thờ lớn", en = "Cathedral" },
+	BD_PHETICH = { vi = "Phế tích", en = "Ruins" },
+	BD_TRAI = { vi = "Trại chính", en = "War camp" },
+	BD_HAMMO = { vi = "Hầm mỏ", en = "Mine" },
+	BD_THAP = { vi = "Tháp ấn", en = "Seal tower" },
+	BD_NGUC = { vi = "Hầm mộ khóa", en = "Locked crypt" },
+	BD_LOREN = { vi = "Lò rèn", en = "Forge" },
+	BD_GIO = { vi = "Cột gió", en = "Wind spout" },
+	BD_BOSS = { vi = "Boss ngoài map", en = "Field boss" },
+	BD_KHO = { vi = "Kho báu", en = "Treasure" },
+	BD_BO = { vi = "Bọ đeo bùa", en = "Charm beetle" },
+	BD_DAU = { vi = "Chạm: cắm dấu", en = "Tap: set marker" },
+	BD_TOI = { vi = "TÔI", en = "ME" },
+	B_VUC = { vi = "SUÝT RƠI XUỐNG VỰC", en = "THE CHASM ALMOST TOOK YOU" },
+}

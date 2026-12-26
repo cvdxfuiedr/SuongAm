@@ -82,14 +82,14 @@ check("rìu quét nhiều nhất, giáo dài và hẹp nhất", W.RiuLon.targets
 
 -- ===== cấp =====
 local total = 0
-for n = 1, V.MAX - 1 do check("giá cấp " .. n, V.cost(n) == 100 + 60 * n + 90 * math.max(0, n - 6)); total += V.cost(n) end
-check("tổng tới cấp 15 = 10.940", total == 10940, total)
+for n = 1, V.MAX - 1 do check("giá cấp " .. n, V.cost(n) == (n < 7 and 100 + 130 * n or 880 + 50 * (n - 7))); total += V.cost(n) end
+check("tổng tới cấp 15 = 11.770", total == 11770, total)
 check("cấp 15 là hết", V.cost(15) == nil and (V.afford(15, 1e6)) == 0)
-check("lên được mấy cấp", (V.afford(1, 159)) == 0 and (V.afford(1, 160)) == 1 and (V.afford(1, 1000)) == 4 and (V.afford(1, 1e9)) == 14)
+check("lên được mấy cấp", (V.afford(1, 229)) == 0 and (V.afford(1, 230)) == 1 and (V.afford(1, 1100)) == 3 and (V.afford(1, 1e9)) == 14)
 check("bậc theo cấp 1/3/6/10", V.maxTier(1) == 1 and V.maxTier(2) == 1 and V.maxTier(3) == 2 and V.maxTier(6) == 3 and V.maxTier(9) == 3 and V.maxTier(10) == 4)
 do
 	local s = K.new()
-	s.souls = 379
+	s.souls = 449
 	check("lên cấp trừ tiền đúng", K.levelUp(s) and s.level == 2 and s.souls == 219 and not K.levelUp(s) == true and s.level == 2)
 	s.souls = 500
 	check("chết: tụt 1 cấp, rơi hết", K.die(s) == 500 and s.level == 1 and s.souls == 0)
@@ -108,7 +108,7 @@ do
 	local s = K.new()
 	s.level = 6
 	m = K.mods(s)
-	check("cấp 6: +35% máu, +30% sát thương", m.hpMax == 405 and near(m.dmg, 1.3))
+	check("cấp 6: +25% máu, +30% sát thương", m.hpMax == 375 and near(m.dmg, 1.3))
 	s.weapons[1] = { id = "RiuLon", tier = 3 }
 	check("bậc Bạc x1,32", near(K.mods(s).dmg, 1.3 * 1.32) and K.mods(s).weapon == "RiuLon")
 	s.level = 5
@@ -191,58 +191,7 @@ do
 	check("Bac lạ không lỗi", K.mobSouls("Linh gi", false, nil) == 25 and K.mobSouls("ChoTro", false, 99) == 30 and K.chest(1, "x", 1, "a") ~= nil)
 end
 
--- ===== mô phỏng 1 ngày =====
-do
-	local CAMPS = { { 1 }, { 1 }, { 1 }, { 2 }, { 2, true }, { 2 }, { 3, true }, { 3, true } } -- { Bac, có đội trưởng }
-	local function day(seed, camps, chests, deaths)
-		local rand, s = K.rng("ngay", seed), K.new()
-		local pool = table.clone(CAMPS)
-		local all, elites = 0, 0
-		local function gain(n) n = math.floor(n * K.mods(s).souls + 0.5); s.souls += n; all += n end
-		local dieAt = {}
-		for _ = 1, deaths do dieAt[math.floor(rand() * camps) + 1] = true end
-		for i = 1, math.max(camps, chests) do
-			if i <= camps then
-				local c = table.remove(pool, math.floor(rand() * #pool) + 1)
-				for _ = 1, 3 do gain(K.mobSouls("LinhDaoNgu", false, c[1])) end
-				if rand() < 0.5 then for _ = 1, 2 do gain(K.mobSouls("ChoTro", false, c[1])) end
-				else for _ = 1, rand() < 0.5 and 1 or 2 do gain(K.mobSouls("XaThu", false, c[1])) end end
-				if c[2] then
-					elites += 1
-					gain(K.mobSouls("LinhDaoNgu", true, c[1]))
-					local o = K.reward(seed, i, 1, c[1])[math.floor(rand() * 3) + 1]
-					if o.kind == "bua" then table.insert(s.charms, o) else K.add(s, o.item) end
-				end
-			end
-			if i <= chests then
-				local w, n = K.chest(seed, "Ruong" .. i, 1, math.floor(rand() * 3) + 1)
-				gain(n); K.add(s, w)
-			end
-			if dieAt[i] then K.die(s) end -- xấu nhất: không nhặt lại được túi
-			if i % 2 == 0 then while K.levelUp(s) do end end -- ghé trụ mỗi 2 trại
-		end
-		while K.levelUp(s) do end
-		return s, all, elites
-	end
-	print("\n  Mô phỏng 1 ngày 290 giây (2.000 lượt mỗi dòng):")
-	local mainAvg, main56 = 0, 0
-	for _, row in { { "vừa: 5 trại, 5 rương", 5, 5, 0 }, { "vừa, chết 1 lần mất túi", 5, 5, 1 }, { "chậm: 3 trại, 3 rương", 3, 3, 0 }, { "giỏi: 7 trại, 8 rương", 7, 8, 0 } } do
-		local lv, sum, hp, dmg = {}, 0, 0, 0
-		local avg = 0
-		for i = 1, 2000 do
-			local s, all = day(i, row[2], row[3], row[4])
-			lv[s.level] = (lv[s.level] or 0) + 1
-			avg += s.level; sum += all
-			local m = K.mods(s); hp += m.hpMax; dmg += m.dmg
-		end
-		local parts = {}
-		for n = 1, 15 do if lv[n] then table.insert(parts, ("cấp %d: %.0f%%"):format(n, lv[n] / 20)) end end
-		print(("  %-26s | cấp TB %.1f | Đốm Sáng TB %4.0f | máu TB %.0f, sát thương x%.2f | %s"):format(row[1], avg / 2000, sum / 2000, hp / 2000, dmg / 2000, table.concat(parts, ", ")))
-		if row[2] == 5 and row[4] == 0 then mainAvg, main56 = avg / 2000, ((lv[5] or 0) + (lv[6] or 0)) / 2000 end
-	end
-	check("dọn 5 trại, 5 rương: thường cấp 5-6 khi tới boss", mainAvg >= 5 and mainAvg <= 6.3 and main56 >= 0.7, ("TB %.2f, %.0f%% ở cấp 5-6"):format(mainAvg, main56 * 100))
-	check("ngày vẫn là 290 giây", R.DAY[#R.DAY].at == 290)
-end
+-- (mô phỏng 1 ngày farm đã chuyển sang nhip.spec và tran.spec: đi trên bố cục map lớn)
 
 -- ===== chữ =====
 do

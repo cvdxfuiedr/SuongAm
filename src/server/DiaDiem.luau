@@ -1,19 +1,23 @@
--- Địa điểm trong ngày: 2 hầm mộ, 2 lò rèn, chỗ giấu chìa khóa. Chỗ đặt và cách chọn ở shared/DiaDiemLogic.
+-- Địa điểm trong ngày: hầm mộ khóa, lò rèn ở các mốc Nguc<n>, LoRen<n>. Kèm luôn phần quái canh (CanhGac), đồ để bấm để đập (KhamPha), đồ dùng (DoDung).
 -- Đá mài, chìa khóa, hình trên map do Loot giữ. Run gọi start SAU Loot.start và Mobs.start, với đúng seed của ngày (R.daySeed).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local D = require(Shared.DiaDiemLogic)
 local K = require(Shared.LootLogic)
 local Level = require(Shared.LevelLogic)
-local FogLogic = require(Shared.FogLogic)
 local Loot = require(script.Parent.Loot)
 local Mobs = require(script.Parent.Mobs)
+local BoCuc = require(script.Parent.BoCuc)
+local CanhGac = require(script.Parent.CanhGac)
+local KhamPha = require(script.Parent.KhamPha)
+local DoDung = require(script.Parent.DoDung)
 
 local DiaDiem = {}
 
 -- hình nằm riêng 1 thư mục có sẵn từ lúc nạp file: ChongHack.init tìm theo tên này để tính là tường
 local world = Instance.new("Folder")
 world.Name, world.Parent = "DiaDiem", workspace
+KhamPha.init(world)
 
 local FORGE_RANGE = 16 -- đứng trong khoảng này mới rèn được
 local LEASH = 46 -- kẻ canh mộ bị kéo xa sân chừng này thì quay về
@@ -23,7 +27,9 @@ local doors = {} -- [số cửa] = { model, state = "dong" | "danh" | "xong", mo
 local forges = {} -- { x, y, z }
 local turn = 0 -- tăng mỗi lần bày hay dọn: chuyện của ngày cũ thì bỏ qua
 local beganAt, hinted = nil, true
-local today, daySeed = 0, 0
+local today = 0
+local done = {} -- [số cửa] = true: hầm đã lấy, nhớ suốt trận
+local lastSeed = nil
 
 local function setDoor(door, state: string)
 	door.state = state
@@ -64,9 +70,13 @@ local function open(i: number, x: number, y: number, z: number, p: Player)
 				return
 			end
 			setDoor(door, "xong")
-			local list = winners(x, z, info and info.by)
-			Loot.reward(list, daySeed + i, D.HAM_BAC[today] or 3)
-			for _, who in list do
+			done[i] = true
+			if door.o then
+				BoCuc.setState(door.o, "xong")
+			end
+			local _, seed = Loot.seed()
+			for _, who in winners(x, z, info and info.by) do
+				Loot.offer(who, K.tomb(seed, i, who.UserId, today), "D9_CHON_MO")
 				Loot.say(who, "TB_HAM_XONG")
 			end
 		end,
@@ -125,7 +135,12 @@ end
 -- dọn sạch: hết ngày, hết trận. Gọi bao nhiêu lần cũng được
 function DiaDiem.stop()
 	turn += 1
+	CanhGac.stop()
+	KhamPha.stop()
 	for _, door in doors do
+		if door.state == "danh" then -- trời tối lúc đang đánh dở: trả chìa, mai mở lại
+			Loot.backKey()
+		end
 		door.model:Destroy()
 	end
 	table.clear(doors)
@@ -139,39 +154,49 @@ end
 
 function DiaDiem.start(seed: number, day: number, _teamSize: number?)
 	DiaDiem.stop()
-	if day > #D.HAM_BAC then
+	if day > D.DAYS then
 		return -- ngày cuối chỉ có trại nghỉ
 	end
-	today, daySeed = day, seed
-	local mid = workspace.BanDo.Moc.TamBanDo.Position
-	local san = workspace.SanDau.TamSan.Position
-	local ring = FogLogic.plan(seed, { x = 0, z = 0 }, { x = san.X - mid.X, z = san.Z - mid.Z }).rings[2]
-	local pick = D.pick(seed, ring, Loot.chestNames(2))
-	for _, i in pick.ham do
-		local h = D.HAM[i]
-		local model, neo, at = Loot.place(world, "HamMo", "HamMo" .. i, mid.X + h.x, mid.Y, mid.Z + h.z, h.yaw, { Loai = "ham", TrangThai = "dong" }, CFrame.new(0, 3, -8))
-		local x, z = D.yard(h)
-		doors[i] = { model = model, state = "dong", canh = pick.canh[i], mob = nil, press = function(p)
-			open(i, mid.X + x, at.Y, mid.Z + z, p)
-		end }
-		Loot.prompt(neo, 0.6, 12, doors[i].press, true)
+	today = day
+	CanhGac.start(seed, day)
+	KhamPha.start(day)
+	local _, match = Loot.seed()
+	if day <= 1 or match ~= lastSeed then
+		table.clear(done)
 	end
-	for _, i in pick.lo do
-		local l = D.LO[i]
-		local model, neo, at = Loot.place(world, "LoRen", "LoRen" .. i, mid.X + l.x, mid.Y, mid.Z + l.z, l.yaw, { Loai = "lo" }, CFrame.new(1.4, 3, -5))
-		table.insert(forges, { model = model, x = neo.Position.X, y = at.Y, z = neo.Position.Z })
-		Loot.prompt(neo, 0.2, 11, function(p)
-			Loot.sync(p)
-			Loot.tell(p, "mo", "ren")
-		end, true)
+	lastSeed = match
+	local moc = workspace.BanDo.Moc
+	local keepers = D.keepers(match, D.MAX)
+	for i = 1, D.MAX do
+		local tomb, forgeAt = moc:FindFirstChild("Nguc" .. i), moc:FindFirstChild("LoRen" .. i)
+		if tomb then
+			local look, p = tomb.CFrame.LookVector, tomb.Position
+			local yaw = math.deg(math.atan2(-look.X, -look.Z))
+			local model, neo, at = Loot.place(world, "HamMo", "HamMo" .. i, p.X, p.Y, p.Z, yaw, { Loai = "ham", TrangThai = done[i] and "xong" or "dong" }, CFrame.new(0, 3, -8))
+			local x, z = D.yard(p.X, p.Z, yaw)
+			doors[i] = { model = model, state = done[i] and "xong" or "dong", canh = keepers[i], mob = nil, o = tomb:GetAttribute("O"), press = function(who)
+				open(i, x, at.Y, z, who)
+			end }
+			Loot.prompt(neo, 0.6, 12, doors[i].press, true)
+		end
+		if forgeAt then
+			local look, p = forgeAt.CFrame.LookVector, forgeAt.Position
+			local model, neo, at = Loot.place(world, "LoRen", "LoRen" .. i, p.X, p.Y, p.Z, math.deg(math.atan2(-look.X, -look.Z)), { Loai = "lo" }, CFrame.new(1.4, 3, -5))
+			table.insert(forges, { model = model, x = neo.Position.X, y = at.Y, z = neo.Position.Z })
+			Loot.prompt(neo, 0.2, 11, function(who)
+				Loot.sync(who)
+				Loot.tell(who, "mo", "ren")
+			end, true)
+		end
 	end
-	Loot.hideKeys(pick.chest, true)
-	hinted = false
+	Loot.hideKeys(nil, true)
+	hinted = day > 1
 end
 
 local lookAt = 0
 function DiaDiem.step(now: number, _dt: number)
 	beganAt = beganAt or now
+	CanhGac.step(now)
 	if now >= lookAt or lookAt > now + 2 then
 		lookAt = now + 1
 		for _, door in doors do
@@ -197,5 +222,6 @@ function DiaDiem.debug()
 end
 
 Loot.command("ren", forge)
+DoDung.start()
 
 return DiaDiem

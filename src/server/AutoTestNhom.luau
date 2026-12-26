@@ -100,6 +100,13 @@ function N.run(only, t)
 		check("trận còn chạy đúng chặng", Run.stage == "night" or Run.stage == "result" or Run.stage == "day", Run.stage)
 		print(("[AUTOTEST] gục %d lần, được cứu %d, chết hẳn hoặc hết trận %d, boss còn %s"):format(downs, rescued, died, boss and ("%.0f/%.0f"):format(boss.hp, boss.maxHp) or "-"))
 	elseif only == "chayN1" then
+		-- dấu trên bản đồ: a cắm, máy b phải thấy. a nhổ thì tắt
+		local tam = workspace.BanDo.Moc.TamBanDo.Position
+		ask(a, "camDau", tam.X + 200, tam.Z + 150)
+		check("a cắm dấu, máy b thấy", until_(function() return ask(b, "dauDoi")[a.Name] == true end, 4) and ask(b, "dauDoi")[b.Name] ~= true, tostring(a:GetAttribute("Dau")))
+		task.wait(0.3)
+		ask(a, "camDau")
+		check("a nhổ dấu, máy b tắt theo", until_(function() return ask(b, "dauDoi")[a.Name] ~= true end, 4))
 		local hp2 = 0
 		for _, m in Mobs.list() do hp2 = math.max(hp2, m.maxHp or m.hpMax or m.hp) end
 		print("[AUTOTEST] máu quái trâu nhất khi 2 người: " .. math.floor(hp2))

@@ -27,6 +27,7 @@ local Controls = require(script.Parent.Controls)
 local AmThanh = require(script.Parent.AmThanh)
 local CaiDat = require(script.Parent.CaiDat)
 local HuongDan = require(script.Parent.HuongDan)
+local DiChuyenMap = require(script.Parent.DiChuyenMap)
 
 L.WEAPONS = require(Shared.Weapons)
 L.HEROES = require(Shared.NhanVat).TABLE
@@ -443,7 +444,7 @@ if roaming then
 		[LootView] = { other = false }, -- AmThanh tự nghe kênh DoCap
 		[SuKienView] = { HienRa = "SK_KeSan" },
 	}
-	for _, v in { FogView, MobView, LootView, BagUi, SanhView, SuKienView } do
+	for _, v in { FogView, MobView, LootView, BagUi, SanhView, SuKienView, DiChuyenMap } do
 		local c = table.clone(ctx)
 		c.Fx = own[v] and AmThanh.fx(Fx, own[v]) or Fx
 		v.start(c)
@@ -757,8 +758,8 @@ local function step(dt: number)
 		movingSince = moving and (movingSince > 0 and movingSince or now) or 0
 		local free = not (a and now < a.freeAt) and not f.guard and not stunned and not f.dead and moving
 		local fighting = me:GetAttribute("GiaoTranh") == true or bossUp()
-		-- đang giao tranh thì giữ nút né mới chạy (tốn thể lực), còn lại đi một lúc là tự chạy
-		local paid = fighting and free and held.Ne ~= nil and now - held.Ne > 0.35 and (f.sprint or f.stamina >= 15)
+		-- giữ nút né: đang giao tranh thì chạy nhanh, không ai đánh thì chạy bứt, đều tốn thể lực. Không giữ: ngoài giao tranh đi một lúc là tự chạy
+		local paid = free and held.Ne ~= nil and now - held.Ne > 0.35 and (f.sprint or f.stamina >= 15)
 		if paid ~= sprintSent then
 			sprintSent = paid
 			L.setSprint(f, paid, now)
@@ -767,7 +768,7 @@ local function step(dt: number)
 			sprintSent, held.Ne = false, nil -- hết hơi
 		end
 		running = free and (f.sprint or not fighting and now - movingSince > C.RUN_AFTER)
-		local speed = (running and C.RUN_SPEED or C.WALK_SPEED) * f.mods.speed
+		local speed = (running and (f.sprint and not fighting and C.BURST_SPEED or C.RUN_SPEED) or C.WALK_SPEED) * f.mods.speed
 		if crawl then
 			speed = D.CRAWL
 		elseif f.dead or stunned then
@@ -807,7 +808,8 @@ local function step(dt: number)
 		local away = foe and flat(root, foe.pos) or Vector3.zero
 		local rolling = a and a.kind == "dodge" and now < a.freeAt
 		local swinging = a and a.move.damage and now < a.freeAt -- đang vung thì giữ hướng, không xoay theo cần
-		local face = foe ~= nil and not f.dead and not rolling and not running
+		local flying = roaming and DiChuyenMap.step(now, dt, root, hum, not f.dead and not stunned and not rolling)
+		local face = foe ~= nil and not f.dead and not rolling and not running and not flying
 		hum.AutoRotate = crawl or not face and not f.dead and not stunned and not swinging
 		if face and away.Magnitude > 1 then
 			local goal = CFrame.lookAt(root.Position, root.Position + away)

@@ -18,7 +18,8 @@ local strip, hint, goBtn, dawn, coins, tier
 local xemBac = nil -- bậc đang xem ở bia đá mà chưa mở, nil = xem bậc đang chọn
 local told = false -- đã báo luật của trận này
 local signs = {} -- { chữ, key }
-local prompts = {} -- { ProximityPrompt, tên key }
+local prompts = {} -- [tên neo] = { ProximityPrompt, tên key }
+local LAU = 1e6 -- chờ tới khi nào có thì thôi (giây)
 local board -- 3 dòng trên bia đá
 local lang, slowAt, demo = nil, 0, nil
 local straw = nil -- { pos, radius } của người rơm
@@ -315,41 +316,56 @@ local function sign(at: CFrame, up: number, key: string, color)
 end
 
 local function decorate()
-	local model = workspace:WaitForChild("Sanh", 10)
-	local moc = model and model:WaitForChild("Moc", 5)
-	local function mark(name: string): CFrame?
-		local p = moc and moc:FindFirstChild(name)
-		if not p and name == "TuAo" then -- mốc này có thể chưa có trong file sảnh, server tự đặt chỗ
-			p = workspace:WaitForChild("NeoTuAo", 10)
-			return p and p.CFrame - Vector3.new(0, 3, 0) or nil
-		end
-		return p and p:IsA("BasePart") and p.CFrame or nil
+	-- map nạp dần: vào giữa trận thì sảnh chưa có ở máy mình, về tới sảnh mới có. Nên chờ, có cái nào làm cái đó
+	local model = workspace:WaitForChild("Sanh", LAU)
+	local moc = model and model:WaitForChild("Moc", LAU)
+	if not moc then
+		return
 	end
 	for _, s in { { "CongTran", 8, "S_BIEN_CONG", Theme.KET_LIEU }, { "LoKinh", 9, "S_BIEN_LO" }, { "NguoiRom", 8.5, "S_BIEN_ROM" }, { "BiaDa", 12.4, "S_BIEN_BIA" }, { "TuAo", 9, "S_BIEN_NV", Theme.KET_LIEU } } do
-		local at = mark(s[1])
-		if at then
-			sign(at, s[2], s[3], s[4])
-		end
+		task.spawn(function()
+			local at
+			if s[1] == "TuAo" then -- mốc này có thể chưa có trong file sảnh, server tự đặt chỗ
+				local neo = workspace:WaitForChild("NeoTuAo", LAU)
+				at = neo and neo.CFrame - Vector3.new(0, 3, 0)
+			else
+				local p = moc:WaitForChild(s[1], LAU)
+				at = p and p:IsA("BasePart") and p.CFrame
+			end
+			if at then
+				sign(at, s[2], s[3], s[4])
+				lang = nil -- có thêm chữ cần điền
+			end
+			if at and s[1] == "NguoiRom" then
+				straw = { pos = at.Position + Vector3.new(0, 3, 0), radius = 1.4 }
+			end
+		end)
 	end
-	local rom = mark("NguoiRom")
-	straw = rom and { pos = rom.Position + Vector3.new(0, 3, 0), radius = 1.4 } or nil
-	local face = model and model:FindFirstChild("MatBia", true)
-	if face and face:IsA("BasePart") then
+	local breathing = {}
+	local function dress(d: Instance)
+		if not d:IsA("BasePart") then
+			return
+		end
+		if d.Name:match("^ManSuong") and not breathing[d] then -- màn sương ở cổng thở nhẹ
+			breathing[d] = true
+			TweenService:Create(d, TweenInfo.new(2.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = 0.68 }):Play()
+		end
+		if d.Name ~= "MatBia" or d:FindFirstChild("ChuBia") then
+			return
+		end
+		local face = d
 		local g = Hud.new("SurfaceGui", { Name = "ChuBia", Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 40, LightInfluence = 0.2 }, face)
 		board = {}
 		for i = 1, 3 do
 			board[i] = Hud.text({ Position = UDim2.fromScale(0.06, 0.05 + (i - 1) * 0.31), Size = UDim2.fromScale(0.88, 0.28), TextScaled = true, TextWrapped = true, TextColor3 = Hud.rgb(Theme.DIEM_TRU) }, g)
 			Hud.new("UITextSizeConstraint", { MaxTextSize = 30 }, board[i])
 		end
+		lang = nil
 	end
-	local fog = model and model:FindFirstChild("ManSuong", true) or nil
-	for _, d in model and model:GetDescendants() or {} do
-		fog = fog or d.Name:match("^ManSuong_") and d:IsA("BasePart") and d or nil
+	model.DescendantAdded:Connect(dress)
+	for _, d in model:GetDescendants() do
+		dress(d)
 	end
-	if fog then -- màn sương ở cổng thở nhẹ
-		TweenService:Create(fog, TweenInfo.new(2.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = 0.68 }):Play()
-	end
-	lang = nil -- có thêm chữ cần điền
 end
 
 local function relabel()
@@ -401,15 +417,21 @@ function V.start(c)
 		end)
 	end
 	task.spawn(decorate)
-	for name, key in { NeoLoKinh = "P_LO", NeoBiaDa = "P_BIA", NeoTuAo = "P_NV" } do
-		task.spawn(function()
-			local neo = workspace:WaitForChild(name, 20)
-			local pr = neo and neo:WaitForChild("ProximityPrompt", 5)
-			if pr then
-				table.insert(prompts, { pr, key })
-				lang = nil
-			end
-		end)
+	local NEO = { NeoLoKinh = "P_LO", NeoBiaDa = "P_BIA", NeoTuAo = "P_NV" }
+	local function hook(neo: Instance) -- đi xa thì lời nhắc bị cất, về lại thì chữ phải điền lại
+		local key = NEO[neo.Name]
+		local pr = key and neo:WaitForChild("ProximityPrompt", LAU)
+		if pr then
+			prompts[neo.Name] = { pr, key }
+			lang = nil
+		end
+	end
+	workspace.ChildAdded:Connect(hook)
+	for name in NEO do
+		local neo = workspace:FindFirstChild(name)
+		if neo then
+			task.spawn(hook, neo)
+		end
 	end
 	local action = Instance.new("InputContext")
 	action.Name = "SanSang"

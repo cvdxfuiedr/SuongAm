@@ -11,12 +11,12 @@ A.CAM = "Cam"
 A.QUAI = { "LinhDaoNgu", "ChoTro", "XaThu" }
 -- art/DoVat.rbxm: đồ đặt ra map lúc chạy, chân ở y = 0
 A.DO_VAT = { "TruChuong", "Ruong", "TuiSang", "DoRoi", "NhaNguyen" }
--- art/BanDo.rbxm: Model BanDo gồm Moc (khối tàng hình đánh dấu chỗ) + Hinh (cảnh)
+-- art/BanDoLon.rbxm: Model BanDo gồm Moc (khối tàng hình đánh dấu chỗ) + Hinh (cảnh, lâu đài). Mốc trong công trình do server/BoCuc thêm vào đầu trận, xem docs/moc-buoc-9.md
 A.MOC = {
-	"TamBanDo", "SanBoss1", "SanBoss2", "SanBoss3", "XuatPhat1", "XuatPhat2", "XuatPhat3", "XuatPhat4",
-	"TruChuong1", "TruChuong2", "TruChuong3", "TruChuong4", "TruChuong5", "NhaNguyen1", "NhaNguyen2",
-	"Trai1", "Trai2", "Trai3", "Trai4", "Trai5", "Trai6", "Trai7", "Trai8",
+	"TamBanDo", "SanBoss1", "SanBoss2", "SanBoss3", "SanBoss4", "SanBoss5", "SanBoss6",
+	"XuatPhat1", "XuatPhat2", "XuatPhat3", "XuatPhat4", "XuatPhat5", "XuatPhat6", "XuatPhat7", "XuatPhat8",
 }
+-- art/CongTrinh.rbxm: mỗi địa điểm vài kiểu, tên <loại>_<kiểu> (BoCucLogic.KIEU). Trong mỗi Model có khối Goc (giữa ô, mặt đất) và thư mục Moc
 
 -- art/DoVatMoi.rbxm: luật như DoVat. art/Sanh.rbxm: Model Sanh gồm Moc + Hinh như BanDo
 A.DO_VAT_MOI = { "XeHang" }
@@ -103,7 +103,7 @@ A.AM_THANH = {
 		"Choang", "BossChet", "QuaiGio", "QuaiChet", "MoRuong", "CauNguyen", "ThapChuong", "MuaDo", "NhatDo", "LenCap", "NutBam", "MoBang",
 	},
 	-- chưa có tiếng riêng thì mượn tiếng này. Thêm Sound đúng tên vào AmThanh.rbxm hoặc SuKien.rbxm (thư mục Tieng) là thay được
-	MUON = { SK_XeTang = "ThapChuong", SK_TanLua = "KN_ThoKhacAn", SK_KeSan = "Gam_CapChoXich", GatDon = "DoThuong" },
+	MUON = { SK_XeTang = "ThapChuong", SK_TanLua = "KN_ThoKhacAn", SK_KeSan = "Gam_CapChoXich", GatDon = "DoThuong", VoThung = "ReNo", NemDo = "Ne", BomNo = "LuaRoi", PhaCua = "TuXich" },
 }
 
 -- trả về danh sách tên bị thiếu

@@ -10,7 +10,8 @@ C.WALK_SPEED = 18
 C.GUARD_SPEED = 8
 C.HEAL_SPEED = 6
 C.RUN_SPEED = 28 -- ngoài giao tranh tự chạy nhanh, miễn phí. Đang giao tranh: giữ nút né
-C.RUN_COST = 8 -- thể lực / giây khi chạy nhanh lúc giao tranh
+C.RUN_COST = 8 -- thể lực / giây khi giữ nút né: chạy nhanh lúc giao tranh, chạy bứt lúc không ai đánh
+C.BURST_SPEED = 40 -- chạy bứt ngoài giao tranh. Thả nút ra thì vẫn chạy RUN_SPEED
 C.RUN_AFTER = 0.5 -- đi liền chừng này giây thì chuyển sang chạy
 C.COMBAT_HOLD = 4 -- trúng đòn xong chừng này giây vẫn tính là đang giao tranh
 

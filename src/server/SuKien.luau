@@ -455,6 +455,11 @@ function SuKien.stop()
 end
 
 -- seed của TRẬN (không phải của ngày). fogPlan: kế hoạch sương của ngày, để xe tang chọn chiều đi. kho: bậc Sương Đặc
+-- bài test: tua giờ của sự kiện tới trước chừng này giây
+function SuKien.tua(secs: number)
+	startAt -= secs
+end
+
 function SuKien.start(seed: number, day: number, _teamSize: number?, fogPlan, kho: number?)
 	SuKien.stop()
 	plan, bacKho = fogPlan, kho or 0

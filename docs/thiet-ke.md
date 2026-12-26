@@ -215,6 +215,8 @@ Bước 7 (2026-12-26): hầm mộ khóa (chìa ở trại tinh anh, mở ra k�
 
 Bước 8 (2026-12-26): gợi ý ngắn cho người mới (làm được thì tự tắt, nhớ theo người), bảng cài đặt có lưu, độ khó Sương Đặc bậc 1-5 mở dần khi thắng, bảng DEV chỉ chủ game dùng được ngoài Studio. Chi tiết ở `docs/hop-dong-buoc-8.md`. Độ khó mới cân bằng bằng mô phỏng: Thợ Săn gặp Cổ Thụ Tro khó hơn hẳn các cặp khác.
 
+Bước 9 (2026-12-26): map lớn 2.400 stud thay map 600 stud, ngày 15 phút, lâu đài giữa map có sân, hầm, nóc, địa điểm xáo theo seed của trận, boss ngoài map, đồ dùng, lái buôn ngoài map, chạy bứt, cột gió, dây gió, bản đồ to có cắm dấu. Số liệu map ở mục 8 là bản dự tính cũ, bản đúng ở `docs/hop-dong-buoc-9.md` và `docs/moc-buoc-9.md`. Chưa làm: đổi địa hình cả vùng, thêm loại vũ khí, thuộc tính, thêm nhân vật.
+
 ## 14. Rủi ro
 
 - **Độ trễ:** né đúng mà vẫn trúng đòn là người chơi bỏ. Phải thử độ trễ giả ngay ở bước 1.

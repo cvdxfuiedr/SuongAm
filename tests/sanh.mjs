@@ -7,7 +7,7 @@ const list = l => l.slice(0, 8).join('; ') + (l.length > 8 ? ` ... (+${l.length 
 
 // ===== đọc file (cùng cách với ban-do.mjs) =====
 const names = ['Sanh', 'DoVatMoi', 'DoVat', 'BanDo', 'SanDau'], pj = path.join(tmp, 'kiem.project.json'), xmlFile = path.join(tmp, 'kiem.rbxmx');
-fs.writeFileSync(pj, JSON.stringify({ name: 'Kiem', tree: { $className: 'Folder', ...Object.fromEntries(names.map(n => [n, { $path: path.join(root, 'art', n + '.rbxm') }])) } }));
+fs.writeFileSync(pj, JSON.stringify({ name: 'Kiem', tree: { $className: 'Folder', ...Object.fromEntries(names.map(n => [n, { $path: path.join(root, 'art', (n === 'BanDo' ? 'BanDoLon' : n) + '.rbxm') }])) } }));
 execFileSync('D:\\tools\\rojo\\rojo.exe', ['build', pj, '-o', xmlFile], { stdio: 'pipe' });
 function attrs(b64) { const b = Buffer.from(b64, 'base64'), o = {}; if (b.length < 4) return o; let p = 4; for (let n = b.readUInt32LE(0); n--;) { const l = b.readUInt32LE(p), k = b.toString('utf8', p + 4, p + 4 + l); p += 4 + l; const t = b[p++]; if (t === 2) { const m = b.readUInt32LE(p); o[k] = b.toString('utf8', p + 4, p + 4 + m); p += 4 + m; } else if (t === 3) o[k] = !!b[p++]; else if (t === 5) { o[k] = b.readFloatLE(p); p += 4; } else if (t === 6) { o[k] = b.readDoubleLE(p); p += 8; } else break; } return o; }
 function parse(xml) { const top = { kids: [] }, st = [top]; for (const m of xml.matchAll(/<Item class="(\w+)" referent="([^"]*)">\s*<Properties>([\s\S]*?)<\/Properties>|<\/Item>/g)) { if (!m[1]) { st.pop(); continue; }
@@ -52,7 +52,7 @@ ok(goc && xe.primary === goc.ref && Math.abs(ex(1)[0]) < 0.12, 'XeHang có Goc l
 // ===== 3. trại nghỉ trước cổng từng sân =====
 const cfg = fs.readFileSync(path.join(root, 'src/shared/RunConfig.luau'), 'utf8'), so = (n, k) => +cfg.match(new RegExp(`\\b${n} = \\{[^}]*\\b${k} = (-?[\\d.]+)`))[1], TRU = [so('TRU', 'x'), so('TRU', 'z'), so('TRU', 'yaw')], XE = [so('XE', 'x'), so('XE', 'z'), so('XE', 'yaw')], NG = [so('NGUOI', 'x'), so('NGUOI', 'z')];
 const BD = kid(tree, 'BanDo'), Moc = kid(BD, 'Moc'), map = all(kid(BD, 'Hinh'), p => p.p).map(shape), sd = kid(tree, 'SanDau'), tam = kid(sd, 'TamSan'), giua = kid(Moc, 'TamBanDo').p;
-for (let i = 1; i <= 3; i++) {
+for (let i = 1; i <= 6; i++) {
   const s = kid(Moc, 'SanBoss' + i), yaw = Math.round(Math.atan2(giua[0] - s.p[0], giua[2] - s.p[2]) / (Math.PI / 2)) * Math.PI / 2, c = Math.cos(yaw), n = Math.sin(yaw), r = v => [c * v[0] + n * v[2], v[1], c * v[2] - n * v[0]];
   const san = all(sd, p => p.p).map(p => { const o = r(sub(p.p, tam.p)), C = [0, 1, 2].map(j => r(colm(p.R, j))); return shape({ ...p, p: s.p.map((v, k) => v + o[k]), R: [0, 1, 2].map(k => C.map(v => v[k])) }); });
   const w = (x, z) => { const v = r([x, 0, z]); return [s.p[0] + v[0], s.p[2] + v[2]]; }, moi = [...map, ...san].filter(p => p.tr < 1 || p.col), cao = (x, z) => { const [a, b] = w(x, z); let h = -1e9; for (const p of moi) { const l = p.col && line(p, a, b); if (l && l[1] < 6 && l[1] > h) h = l[1]; } return h; };

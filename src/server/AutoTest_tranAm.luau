@@ -113,10 +113,10 @@ return function(t)
 	check("không quá 18 tiếng cùng lúc", top <= 18, top)
 	-- sương thu
 	local at0 = ask("amSo", "NhacNgay")
-	Run.startAt = Fight.clock() - 60.5
+	Run.startAt = Fight.clock() - R.DAY[2].at - 0.5
 	Fog.start(Run.plan, Run.startAt)
 	music("sương báo thu", "NhacSuong")
-	Run.startAt = Fight.clock() - 141
+	Run.startAt = Fight.clock() - R.DAY[3].till - 1
 	Fog.start(Run.plan, Run.startAt)
 	music("sương thu xong", "NhacNgay")
 	check("nhạc ngày nghe tiếp chỗ cũ, không phát lại từ đầu", ask("amSo", "NhacNgay") >= at0, ("%.1f -> %.1f"):format(at0, ask("amSo", "NhacNgay")))

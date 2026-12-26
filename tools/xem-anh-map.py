@@ -78,10 +78,12 @@ def near_lamps(eye, n=9):
 GOC = dict( # tên: (đứng ở x, z), (nhìn tới x, y, z), tính từ tâm map
     xuatphat=((-262, 30), (0, 22, 0)), giua=((66, 62), (-4, 34, -14)), san=((-25, 203), (-25, 16, 100)), lua=((-262, 52), (-190, 12, 170)), rung=((-168, -96), (-215, 9, -190)), lang=((122, -169), (225, 8, -128)), dam=((198, 118), (236, 11, 146)), dam2=((82, 186), (150, 8, 170)), go=((52, -143), (0, 26, -20)), trai=((-122, 62), (-122, 5, 20)), trongtuvien=((0, 33), (0, 20, -47)))
 if canh:
-    bd = kid(root, 'BanDo'); add(parts(kid(bd, 'Hinh'))); night(True); fixed = set(bpy.data.objects)
+    lon = any(json.load(open(f, encoding='utf8')).get('lon') for f in canh) # map lớn: hình map nằm sẵn trong file .json
+    if not lon: add(parts(kid(kid(root, 'BanDo'), 'Hinh')))
+    night(True); fixed = set(bpy.data.objects)
     for f in canh:
         d = json.load(open(f, encoding='utf8')); C = lambda c: Matrix([[*c[3:6], c[0]], [*c[6:9], c[1]], [*c[9:12], c[2]], [0, 0, 0, 1]]); lamp0 = len(lamps)
-        add([dict(cls=p[0] if 'Wedge' in p[0] else 'Part', m=C(p[1]), s=p[2], c=tuple(p[3]), tr=p[4], shape=p[5], neon=p[6] == 1, lamp=0) for p in d['parts']])
+        add([dict(cls=p[0] if 'Wedge' in p[0] else 'Part', m=C(p[1]), s=p[2], c=tuple(p[3]), tr=p[4], shape=p[5], neon=p[6] == 1, lamp=p[7] if len(p) > 7 else 0) for p in d['parts']])
         eye = C(d['cam']).to_translation()
         for a, b, w0, w1, c, t in d['beams']: # dải khói: dựng thành tấm mỏng quay vào máy quay
             a, b = Vector(a), Vector(b); y = b - a; n = (eye - (a + b) / 2); x = y.cross(n)

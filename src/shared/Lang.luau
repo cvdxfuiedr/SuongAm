@@ -11,8 +11,8 @@ M.TEXT = {
 	BTN_Doi = { vi = "ĐỔI", en = "SWAP" },
 	FLASKS = { vi = "Bình máu: %d", en = "Flasks: %d" },
 	KEYS = {
-		vi = "Chuột trái: đánh (giữ: đòn nặng)  ·  Shift: né (giữ: chạy)  ·  F: đỡ  ·  C: kỹ năng  ·  Z: chiêu cuối  ·  R: bình  ·  Q: khóa  ·  X: đổi vũ khí  ·  E: mở, nhặt  ·  M: bản đồ  ·  N: cài đặt",
-		en = "Left click: attack (hold: heavy)  ·  Shift: dodge (hold: run)  ·  F: guard  ·  C: skill  ·  Z: ultimate  ·  R: flask  ·  Q: lock  ·  X: swap weapon  ·  E: use  ·  M: map  ·  N: settings",
+		vi = "Chuột trái: đánh (giữ: đòn nặng)  ·  Shift: né (giữ: chạy)  ·  F: đỡ  ·  C: kỹ năng  ·  Z: chiêu cuối  ·  R: bình  ·  Q: khóa  ·  X: đổi vũ khí  ·  1-4: đồ dùng  ·  E: mở, nhặt  ·  M: bản đồ  ·  N: cài đặt",
+		en = "Left click: attack (hold: heavy)  ·  Shift: dodge (hold: run)  ·  F: guard  ·  C: skill  ·  Z: ultimate  ·  R: flask  ·  Q: lock  ·  X: swap weapon  ·  1-4: items  ·  E: use  ·  M: map  ·  N: settings",
 	},
 	DEV_LAG = { vi = "Trễ giả: %d ms", en = "Fake lag: %d ms" },
 	DEV_AGAIN = { vi = "Đánh lại", en = "Restart" },
@@ -34,7 +34,7 @@ M.TEXT = {
 }
 
 -- chữ của từng phần nằm ở Chu/*.luau
-for _, part in script and { require(script.Parent.Chu.Suong), require(script.Parent.Chu.Quai), require(script.Parent.Chu.Do), require(script.Parent.Chu.Doi), require(script.Parent.Chu.Boss), require(script.Parent.Chu.Sanh), require(script.Parent.Chu.NhanVat), require(script.Parent.Chu.Am), require(script.Parent.Chu.DiaDiem), require(script.Parent.Chu.SuKien), require(script.Parent.Chu.HuongDan) } or { require("./Chu/Suong"), require("./Chu/Quai"), require("./Chu/Do"), require("./Chu/Doi"), require("./Chu/Boss"), require("./Chu/Sanh"), require("./Chu/NhanVat"), require("./Chu/Am"), require("./Chu/DiaDiem"), require("./Chu/SuKien"), require("./Chu/HuongDan") } do
+for _, part in script and { require(script.Parent.Chu.Suong), require(script.Parent.Chu.Quai), require(script.Parent.Chu.Do), require(script.Parent.Chu.Doi), require(script.Parent.Chu.Boss), require(script.Parent.Chu.Sanh), require(script.Parent.Chu.NhanVat), require(script.Parent.Chu.Am), require(script.Parent.Chu.DiaDiem), require(script.Parent.Chu.SuKien), require(script.Parent.Chu.HuongDan), require(script.Parent.Chu.BanDo), require(script.Parent.Chu.DoDung), require(script.Parent.Chu.DiaDiem9) } or { require("./Chu/Suong"), require("./Chu/Quai"), require("./Chu/Do"), require("./Chu/Doi"), require("./Chu/Boss"), require("./Chu/Sanh"), require("./Chu/NhanVat"), require("./Chu/Am"), require("./Chu/DiaDiem"), require("./Chu/SuKien"), require("./Chu/HuongDan"), require("./Chu/BanDo"), require("./Chu/DoDung"), require("./Chu/DiaDiem9") } do
 	for k, t in part do
 		assert(M.TEXT[k] == nil, "trùng tên chữ: " .. k)
 		M.TEXT[k] = t

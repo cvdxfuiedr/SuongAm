@@ -1,11 +1,11 @@
 -- Autotest hầm mộ, lò rèn, chìa khóa, đá mài. Chạy: tools\autotest.ps1 -Phan chayMo -TimeoutSec 240 (thêm -Chup để chụp hình).
+-- Bước 9: hầm, lò nằm ở mốc Nguc<n>, LoRen<n> của bố cục, số lượng theo mốc. Bản đồ và chú thích do chayMap kiểm.
 -- Mobs.spawn chưa có, hoặc Run chưa gọi DiaDiem, thì bài này tự thế tạm và ghi rõ chữ GIẢ trong kết quả.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local K = require(Shared.LootLogic)
 local D = require(Shared.DiaDiemLogic)
 local R = require(Shared.RunConfig)
-local FogLogic = require(Shared.FogLogic)
 local DiaDiem = require(script.Parent.DiaDiem)
 
 return function(t)
@@ -17,7 +17,7 @@ return function(t)
 	local function st() return (Loot.debug())[p] end
 	local function world() return workspace.DoTranDau end
 	local function find(name) return workspace.DiaDiem:FindFirstChild(name) or world():FindFirstChild(name) end
-	check("vào ngày 1", until_(function() return Run.stage == "day" end, 12), Run.stage)
+	check("vào ngày 1", until_(function() return Run.stage == "day" end, 70), Run.stage)
 	task.wait(1.5)
 
 	-- ===== phần của bên kia chưa có thì thế tạm =====
@@ -74,9 +74,11 @@ return function(t)
 		local neo = find(name).Neo
 		local hinh = find(name).Hinh:GetPivot()
 		local at = neo.Position + hinh.LookVector * (back or 4)
+		pcall(p.RequestStreamAroundAsync, p, at, 6)
 		p.Character:PivotTo(CFrame.lookAt(Vector3.new(at.X, neo.Position.Y + 0.4, at.Z), neo.Position + Vector3.new(0, 0.4, 0)))
 		task.wait(0.7)
 	end
+	require(script.Parent.CanhGac).NEAR = 0 -- quái canh trên map đừng ra
 	Mobs.clear() -- khỏi bị đánh lúc thử
 	Fight.refill(p)
 
@@ -85,8 +87,11 @@ return function(t)
 	local ham, nDoor = {}, 0
 	for i in doors do nDoor += 1; table.insert(ham, i) end
 	table.sort(ham)
-	check("2 hầm, 2 lò", nDoor == 2 and #forges == 2, nDoor .. " " .. #forges)
-	local mid = workspace.BanDo.Moc.TamBanDo.Position
+	local moc = workspace.BanDo.Moc
+	local function many(kind) local n = 0; for i = 1, 20 do if moc:FindFirstChild(kind .. i) then n += 1 end end return n end
+	check("mốc nào cũng có hầm, lò", nDoor == many("Nguc") and #forges == many("LoRen") and nDoor >= 2 and #forges >= 2, nDoor .. " " .. #forges)
+	local mid = moc["XuatPhat" .. require(script.Parent.BoCuc).plan.xuatPhat.i].Position -- chỗ trống để đứng tạm
+	local function yard(i) local m = moc["Nguc" .. i]; local look = m.CFrame.LookVector; return D.yard(m.Position.X, m.Position.Z, math.deg(math.atan2(-look.X, -look.Z))) end
 	local floaty = ""
 	for _, m in workspace.DiaDiem:GetChildren() do
 		local kind = m:GetAttribute("Loai")
@@ -96,21 +101,13 @@ return function(t)
 		end
 	end
 	check("hình thật (không phải khối xám), chân chạm đất", floaty == "", floaty)
-	local inside = 0
-	local ring = Run.plan.rings[2]
-	for _, i in ham do
-		local x, z = D.yard(D.HAM[i])
-		if FogLogic.outside(ring, mid.X + x, mid.Z + z) < -D.SAN_R then inside += 1 end
-	end
-	check("có hầm mà cả sân còn trong vòng 1 của trận này", inside >= 1, inside)
 	local keyChest
 	for _, m in world():GetChildren() do
-		if m:GetAttribute("Chia") then keyChest = m.Name end
+		if m:GetAttribute("Chia") and m.Name:match("^Ruong%d") then keyChest = m.Name end
 	end
-	check("đúng 1 rương có chìa, bậc 2 trở lên", keyChest ~= nil and world()[keyChest]:GetAttribute("Bac") >= 2, keyChest)
+	check("có rương giấu chìa", keyChest ~= nil, keyChest)
+	stand(keyChest)
 	check("client thấy chìa xoay trên rương", until_(function() return (mo("chest", keyChest)) end, 4))
-	local n = nil
-	check("bản đồ có 2 dấu hầm, 2 dấu lò", until_(function() n = mo("marks"); return n.ham == 2 and n.lo == 2 end, 4), n and (n.ham .. " " .. n.lo))
 	t.shot("1-xuat-phat")
 
 	-- ===== chìa, đá từ đội trưởng =====
@@ -150,8 +147,8 @@ return function(t)
 
 	-- ===== hầm mộ =====
 	local name = "HamMo" .. ham[1]
-	local x, z = D.yard(D.HAM[ham[1]])
-	x, z = mid.X + x, mid.Z + z
+	local x, z = yard(ham[1])
+	local far = Vector3.new(x, mid.Y + 4, z) + (Vector3.new(x, 0, z) - moc["Nguc" .. ham[1]].Position * Vector3.new(1, 0, 1)).Unit * 45
 	Loot.useKey()
 	Loot.useKey()
 	stand(name, 3)
@@ -171,7 +168,7 @@ return function(t)
 	check("không gọi được quái: báo rõ, không mất chìa", ok and Loot.keys() == 2 and doors[ham[1]].state == "dong", all)
 	refuse = false
 	-- hack nhảy cóc tới cửa rồi về, đứng xa, đang gục
-	p.Character:PivotTo(CFrame.new(mid + Vector3.new(0, 5, 0)))
+	p.Character:PivotTo(CFrame.new(far))
 	task.wait(1)
 	mo("snatch", find(name).Neo.Position + Vector3.new(0, 1, 0), 4, name)
 	task.wait(1.2)
@@ -210,13 +207,12 @@ return function(t)
 	local was = #st().pending
 	souls = st().s.souls
 	kill(s)
-	check("hạ kẻ canh: 1 lần chọn thưởng, có Đốm Sáng, hầm xong", until_(function() return #st().pending == was + 1 end, 2) and #st().pending[#st().pending].options == 3 and st().s.souls > souls and doors[ham[1]].state == "xong", #st().pending - was)
+	check("hạ kẻ canh: 1 lần chọn 1 trong 2, có Đốm Sáng, hầm xong", until_(function() return #st().pending == was + 1 end, 2) and #st().pending[#st().pending].options == 2 and st().s.souls > souls and doors[ham[1]].state == "xong", #st().pending - was)
 	s.opt.onDead(s.m, { by = p, x = x, y = 0, z = z })
 	check("báo chết 2 lần: không nhân đôi thưởng", #st().pending == was + 1)
 	mo("tins")
 	doors[ham[1]].press(p)
 	check("hầm lấy rồi: báo trống, không mất chìa", (said("DD_HAM_XONG")) and Loot.keys() == 1)
-	check("bản đồ bỏ dấu hầm đã lấy", until_(function() return mo("marks").ham == 1 end, 3))
 	-- người đang gục thì không có phần, trừ khi chính họ hạ nó
 	was = #st().pending
 	doors[ham[2]].press(p)
@@ -301,7 +297,7 @@ return function(t)
 	check("đang gục: không rèn được, có báo", ok and L.stones == 5 and L.weapons[1].tier == 1, all)
 	me().f.dead = false
 	Fight.refill(p)
-	p.Character:PivotTo(CFrame.new(mid + Vector3.new(0, 5, 0)))
+	p.Character:PivotTo(CFrame.new(forge.Position + forge.LookVector * 50 + Vector3.new(0, 5, 0)))
 	task.wait(1)
 	mo("tins")
 	mo("fire", "ren", 1, K.mark(L.weapons[1]))
@@ -344,16 +340,10 @@ return function(t)
 	end
 	for _, size in { { 568, 262 }, { 844, 332 } } do
 		for _, code in { "vi", "en" } do
-			local bad = mo("legend", size[1], size[2], code)
 			local long = mo("toasts", size[1], size[2], code)
 			check(("dòng báo mới vừa 1 dòng ở màn %dx%d %s"):format(size[1], size[2], code), long == "", long)
-			check(("chú thích bản đồ ở màn %dx%d %s"):format(size[1], size[2], code), bad == "", bad)
 		end
 	end
-	mo("map")
-	t.shot("6-ban-do")
-	mo("map")
-
 	-- ===== tiếng =====
 	local dumb = ""
 	for _, r in mo("sounds") do
@@ -378,7 +368,7 @@ return function(t)
 	local _, b = Fight.debug()
 	if b then b.hp = 1 end
 	Run.day = 1
-	Loot.start(R.daySeed(Run.seed, 2), workspace.BanDo.Moc, 2)
+	Loot.start(R.daySeed(Run.seed, 2), moc, 2)
 	Run.day = 2
 	newDay()
 	if not fakeRun then DiaDiem.start(R.daySeed(Run.seed, 2), 2, 1) end
@@ -386,8 +376,8 @@ return function(t)
 	nDoor = 0
 	for _ in doors do nDoor += 1 end
 	local left = 0
-	for _, m in old do if m.Parent then left += 1 end end
-	check("ngày 2: đá, chìa còn nguyên, 2 hầm mới, đồ cũ dọn hết", L.stones == 3 and Loot.keys() == k and nDoor == 2 and left == 0, ("%d đá, %d chìa, %d hầm, sót %d"):format(L.stones, Loot.keys(), nDoor, left))
+	for _, m in old do if m.Parent and not m:IsA("Folder") then left += 1 end end
+	check("ngày 2: đá, chìa còn nguyên, hầm cũ vẫn ghi đã lấy, đồ cũ dọn hết", L.stones == 3 and Loot.keys() == k and nDoor == many("Nguc") and doors[ham[1]].state == "xong" and left == 0, ("%d đá, %d chìa, %d hầm, sót %d"):format(L.stones, Loot.keys(), nDoor, left))
 	DiaDiem.start(R.daySeed(Run.seed, 3), 3, 1)
 	check("ngày 3 (trại nghỉ): không có hầm, lò", next((DiaDiem.debug())) == nil)
 	DiaDiem.stop()

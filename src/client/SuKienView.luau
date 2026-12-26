@@ -358,7 +358,7 @@ function V.start(theCtx)
 	ctx = theCtx
 	local solid = {}
 	local map = workspace:FindFirstChild("BanDo")
-	for _, x in { map and map:FindFirstChild("Hinh") or false, workspace:FindFirstChild("SanDau") or false } do
+	for _, x in { map or false, workspace:FindFirstChild("SanDau") or false } do
 		if x then
 			table.insert(solid, x)
 		end

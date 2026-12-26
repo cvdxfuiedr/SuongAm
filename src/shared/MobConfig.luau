@@ -68,11 +68,135 @@ M.KINDS = {
 		flinch = 0.3, flinchEvery = 6, armor = 30,
 		attacks = { SanChem = 4, SanVong = 2, SanLao = 3 },
 	},
+
+	-- ===== bước 9: 3 đội quân ở sân lâu đài. Đau hơn hẳn quái ngoài map: cấp 1 vào là chết nhanh. own: bản đội trưởng vẫn dùng đòn của mình =====
+	-- Hiệp sĩ sắt: chậm, biết giơ khiên gạt đòn nhẹ
+	HiepSiSat = {
+		own = true, hp = 150, dmg = 1.55, poise = 30, radius = 1.7, height = 6.8,
+		walk = 5, run = 14, strafe = 5, turn = math.rad(300),
+		sight = 50, ring = 11, close = 5.4, startAt = 8,
+		cool = { 1.4, 2.6 },
+		flinch = 0.3, flinchEvery = 2.5, armor = 14,
+		block = { chance = 0.22, secs = 0.6, every = 5, heavy = 11, near = 16, cut = 0.6 },
+		attacks = { SatChem = 3, SatHat = 2 },
+	},
+	-- Kẻ ném vạc: to xác, đứng xa quăng vạc than, áp sát thì nó đập
+	KeNemVac = {
+		own = true, hp = 230, dmg = 1.5, poise = 40, radius = 2.2, height = 8.2, ranged = true,
+		walk = 4, run = 10, strafe = 3, back = 5, turn = math.rad(200),
+		sight = 64, ring = 26, near = 9, far = 42, close = 6, startAt = 48,
+		backFor = 0.8,
+		cool = { 2.2, 3.6 },
+		flinch = 0.35, flinchEvery = 3.5, armor = 14,
+		attacks = { VacNem = 3, VacDap = 6 },
+	},
+	-- Vệ binh lễ: nhanh, giáo dài, đâm từ xa
+	VeBinhLe = {
+		own = true, hp = 120, dmg = 1.5, poise = 22, radius = 1.5, height = 7,
+		walk = 6, run = 18, strafe = 8, turn = math.rad(420),
+		sight = 56, ring = 13, close = 6.5, startAt = 13,
+		cool = { 1.5, 2.8 },
+		flinch = 0.35, flinchEvery = 1.8, armor = 9,
+		attacks = { LeDam = 3, LeQuet = 2 },
+	},
+
+	-- ===== boss ngoài map: đứng giữa đồng, đánh một mình được. Mỗi con một kiểu đòn phải đọc =====
+	-- Khổng lồ đá: rất chậm, nện đất ra sóng phải NHẢY hoặc né qua, quăng đá khi đứng xa
+	KhongLoDa = {
+		big = true, ten = "Q_KhongLoDa", hp = 2050, dmg = 1.4, poise = 110, radius = 3.4, height = 12.5, team = { 1, 1.85, 2.6 },
+		walk = 4, run = 11, strafe = 3, turn = math.rad(150),
+		sight = 52, ring = 14, close = 8, startAt = 30,
+		cool = { 0.9, 1.7 },
+		flinch = 0.3, flinchEvery = 9, armor = 99,
+		attacks = { DaNen = 3, DaQuet = 4, DaNem = 3, DaDam = 4 },
+	},
+	-- Sói đầu đàn: vồ liền 3 cú, mỗi cú có vạch báo dưới đất, hụt cú cuối thì nó thở dốc
+	SoiXam = {
+		big = true, thu = true, ten = "Q_SoiXam", hp = 1500, dmg = 1.35, poise = 76, radius = 2.6, height = 6.4, team = { 1, 2, 2.8 },
+		walk = 7, run = 26, strafe = 13, turn = math.rad(420),
+		sight = 60, ring = 15, close = 8, startAt = 22,
+		cool = { 0.8, 1.6 },
+		flinch = 0.3, flinchEvery = 7, armor = 40,
+		attacks = { SoiVo = 4, SoiVay = 3, SoiGam = 2 },
+	},
+	-- Phù thủy tro: đứng xa, bắn chùm 5 cầu lửa có khe để lách, thả mưa tro
+	PhuThuyTro = {
+		big = true, ten = "Q_PhuThuyTro", hp = 1750, dmg = 1.65, poise = 70, radius = 1.9, height = 8.4, team = { 1, 2, 2.75 }, ranged = true,
+		walk = 5, run = 13, strafe = 6, back = 10, turn = math.rad(300),
+		sight = 66, ring = 24, near = 14, far = 38, close = 5, startAt = 50,
+		backFor = 1.5,
+		cool = { 1.0, 1.8 },
+		flinch = 0.35, flinchEvery = 5, armor = 14,
+		attacks = { TroChum = 4, TroMua = 3, TroDay = 6 },
+	},
+	-- Kỵ sĩ mất ngựa: lao giáo rất xa theo đường thẳng, lại gần thì quét vòng và đâm chuỗi
+	KySiGiao = {
+		big = true, ten = "Q_KySiGiao", hp = 1550, dmg = 1.5, poise = 80, radius = 2, height = 8.6, team = { 1, 2, 2.8 },
+		walk = 6, run = 19, strafe = 7, turn = math.rad(360),
+		sight = 60, ring = 14, close = 7, startAt = 10.5,
+		cool = { 0.8, 1.6 },
+		flinch = 0.3, flinchEvery = 7, armor = 40,
+		attacks = { GiaoPhong = 4, GiaoQuet = 3, GiaoDam = 4 },
+	},
+
+	-- ===== boss vừa trong hầm lâu đài =====
+	-- Đồ tể: áp sát chém 3 nhát móc, chỗ hẹp vẫn né được
+	DoTe = {
+		big = true, ten = "Q_DoTe", hp = 1600, dmg = 1.95, poise = 88, radius = 2.4, height = 8.8, team = { 1, 1.95, 2.7 },
+		walk = 5, run = 15, strafe = 5, turn = math.rad(260),
+		sight = 56, ring = 12, close = 6.4, startAt = 9.5,
+		cool = { 0.7, 1.4 },
+		flinch = 0.3, flinchEvery = 7, armor = 60,
+		attacks = { TeChat = 4, TeBo = 2, TeHuc = 3 },
+	},
+	-- Cai ngục xích: quật xích một vòng rộng, sóng xích chạy dưới đất
+	CaiNgucXich = {
+		big = true, ten = "Q_CaiNgucXich", hp = 1750, dmg = 2.2, poise = 88, radius = 2.1, height = 8.4, team = { 1, 2, 2.75 },
+		walk = 5, run = 14, strafe = 6, turn = math.rad(280),
+		sight = 60, ring = 14, close = 8, startAt = 22,
+		cool = { 0.8, 1.5 },
+		flinch = 0.3, flinchEvery = 6, armor = 40,
+		attacks = { XichQuat = 4, XichVong = 2, XichSong = 3, XichPhong = 3 },
+	},
+
+	-- ===== boss lớn trên nóc lâu đài =====
+	VuaGiaSat = {
+		big = true, ten = "Q_VuaGiaSat", hp = 2400, dmg = 1.95, poise = 109, radius = 2.4, height = 10, team = { 1, 2, 2.85 },
+		walk = 6, run = 19, strafe = 7, turn = math.rad(380),
+		sight = 70, ring = 13, close = 6.6, startAt = 10,
+		cool = { 0.7, 1.4 },
+		flinch = 0.25, flinchEvery = 9, armor = 60,
+		block = { chance = 0.25, secs = 0.55, every = 6, heavy = 11, near = 16, cut = 0.6 },
+		attacks = { VuaChem = 4, VuaNen = 2, VuaLao = 3, VuaXoay = 2 },
+	},
+	DaiTuTe = {
+		big = true, ten = "Q_DaiTuTe", hp = 2900, dmg = 2.2, poise = 104, radius = 2.2, height = 10, team = { 1, 2.05, 2.85 }, ranged = true,
+		walk = 5, run = 14, strafe = 6, back = 10, turn = math.rad(300),
+		sight = 70, ring = 22, near = 13, far = 34, close = 5, startAt = 48,
+		backFor = 1.3,
+		cool = { 0.8, 1.5 },
+		flinch = 0.3, flinchEvery = 7, armor = 20,
+		attacks = { LeChum = 4, LeMua = 3, LeSong = 3, LeGay = 6 },
+	},
+
+	-- Bọ đeo bùa: không đánh ai, thấy người là chạy vòng quanh chỗ nó ở
+	BoDeoBua = {
+		flee = true, thu = true, ten = "Q_BoDeoBua", hp = 70, poise = 999, radius = 1.5, height = 3, team = { 1, 1.2, 1.4 },
+		walk = 5, run = 23, strafe = 5, turn = math.rad(700),
+		sight = 34, ring = 12, close = 5, startAt = 0,
+		cool = { 9, 9 },
+		flinch = 0.3, flinchEvery = 0.8, armor = 0,
+		attacks = {},
+	},
 }
-M.ORDER = { "LinhDaoNgu", "ChoTro", "XaThu", "CanhMoBua", "CanhMoKiem", "CanhMoDen", "KeSan" } -- thứ tự gửi qua mạng
+M.ORDER = {
+	"LinhDaoNgu", "ChoTro", "XaThu", "CanhMoBua", "CanhMoKiem", "CanhMoDen", "KeSan",
+	"HiepSiSat", "KeNemVac", "VeBinhLe", "KhongLoDa", "SoiXam", "PhuThuyTro", "KySiGiao", "DoTe", "CaiNgucXich", "VuaGiaSat", "DaiTuTe", "BoDeoBua",
+} -- thứ tự gửi qua mạng
 
 -- shape: cone chém quạt (half = pi là cả vòng quanh mình, có vòng báo) | dash lao cả thân | arrow bay thẳng | lua thả lửa xuống đất.
 -- windup: báo trước. step: vừa vung vừa bước tới. from, to: chỉ dùng khi người ở trong khoảng này (không ghi: 0 tới startAt). every: dùng xong thì nghỉ đòn này chừng ấy giây
+-- ring: sóng đất chạy ra từ chân nó tới range với tốc độ speed, nhảy lên hoặc né xuyên qua là thoát. fan (đòn arrow): bắn mấy viên một lượt, cách nhau spread
 -- lua: spots chỗ rơi, range bán kính, fall giây từ lúc hiện vòng tới lúc nổ, gap chỗ sau trễ hơn chỗ trước
 M.ATTACKS = {
 	ChemDon = { damage = 24, windup = 0.7, recover = 0.8, shape = "cone", range = 8.2, half = math.rad(50), step = 5 },
@@ -100,6 +224,55 @@ M.ATTACKS = {
 	SanChem = { damage = 22, windup = 0.62, recover = 0.7, shape = "cone", range = 9.4, half = math.rad(60), step = 8 },
 	SanVong = { damage = 26, windup = 0.9, recover = 1.0, shape = "cone", range = 10.5, half = math.pi },
 	SanLao = { damage = 26, windup = 0.72, recover = 0.9, shape = "dash", range = 24, half = 1.9, speed = 46, front = 3.2, tail = 1.4, from = 11, to = 28, every = 3.5 },
+
+	-- đội quân lâu đài
+	SatChem = { damage = 26, windup = 0.75, recover = 0.8, shape = "cone", range = 8.8, half = math.rad(55), step = 5 },
+	SatHat = { damage = 22, windup = 0.62, recover = 0.35, shape = "cone", range = 8, half = math.rad(40), step = 7, next = "SatTra" },
+	SatTra = { damage = 28, windup = 0.6, recover = 1.1, shape = "cone", range = 9, half = math.rad(65), step = 5 },
+	VacNem = { damage = 30, windup = 0.95, recover = 1.0, shape = "lua", range = 7, spots = 1, fall = 1.05, gap = 0, from = 12 },
+	VacDap = { damage = 32, windup = 1.0, recover = 1.2, shape = "cone", range = 10, half = math.rad(60), step = 2, to = 10 },
+	LeDam = { damage = 24, windup = 0.7, recover = 0.9, shape = "dash", range = 15, half = 1.6, speed = 46, front = 3.2, tail = 1.2 },
+	LeQuet = { damage = 22, windup = 0.72, recover = 0.8, shape = "cone", range = 10, half = math.rad(80), step = 4, to = 9 },
+
+	-- boss ngoài map
+	DaNen = { damage = 34, windup = 1.3, recover = 1.6, shape = "ring", range = 30, speed = 24, every = 5, to = 24 },
+	DaQuet = { damage = 32, windup = 1.0, recover = 1.1, shape = "cone", range = 13.5, half = math.rad(85), step = 3, to = 12 },
+	DaDam = { damage = 38, windup = 1.15, recover = 1.4, shape = "cone", range = 14, half = math.rad(26), step = 4, to = 13 },
+	DaNem = { damage = 32, windup = 1.0, recover = 0.9, shape = "lua", range = 6.5, spots = 3, fall = 1.0, gap = 0.35, from = 12, every = 3.5 },
+	SoiVo = { damage = 24, windup = 0.72, recover = 0.12, shape = "dash", range = 20, half = 2.3, speed = 46, front = 3.4, tail = 1.6, from = 5, next = "SoiVo2" },
+	SoiVo2 = { damage = 24, windup = 0.58, recover = 0.12, shape = "dash", range = 20, half = 2.3, speed = 48, front = 3.4, tail = 1.6, next = "SoiVo3" },
+	SoiVo3 = { damage = 28, windup = 0.7, recover = 2.0, shape = "dash", range = 22, half = 2.3, speed = 50, front = 3.4, tail = 1.6 },
+	SoiVay = { damage = 26, windup = 0.75, recover = 0.9, shape = "cone", range = 10.5, half = math.pi, to = 10 },
+	SoiGam = { damage = 22, windup = 1.0, recover = 1.0, shape = "ring", range = 24, speed = 26, every = 9 },
+	TroChum = { damage = 24, windup = 0.9, recover = 0.8, shape = "arrow", range = 60, half = 1.5, speed = 44, front = 1.4, tail = 1.4, fan = 5, spread = math.rad(17), from = 8 },
+	TroMua = { damage = 26, windup = 0.85, recover = 1.0, shape = "lua", range = 5.5, spots = 6, fall = 0.95, gap = 0.24, every = 5 },
+	TroDay = { damage = 24, windup = 0.8, recover = 1.0, shape = "cone", range = 11, half = math.pi, to = 10 },
+	GiaoPhong = { damage = 28, windup = 0.85, recover = 1.3, shape = "dash", range = 34, half = 2, speed = 54, front = 4, tail = 1.6, from = 12, to = 40, every = 4 },
+	GiaoQuet = { damage = 26, windup = 0.85, recover = 0.9, shape = "cone", range = 12.5, half = math.rad(110), step = 3 },
+	GiaoDam = { damage = 22, windup = 0.65, recover = 0.2, shape = "dash", range = 8, half = 1.7, speed = 44, front = 3.8, tail = 1.4, next = "GiaoDam2" },
+	GiaoDam2 = { damage = 26, windup = 0.6, recover = 1.5, shape = "dash", range = 13, half = 1.7, speed = 46, front = 3.8, tail = 1.4 },
+
+	-- boss hầm
+	TeChat = { damage = 22, windup = 0.68, recover = 0.2, shape = "cone", range = 9.6, half = math.rad(60), step = 7, next = "TeChat2" },
+	TeChat2 = { damage = 22, windup = 0.58, recover = 0.25, shape = "cone", range = 9.6, half = math.rad(60), step = 7, next = "TeBo" },
+	TeBo = { damage = 34, windup = 0.9, recover = 1.6, shape = "cone", range = 11.5, half = math.rad(32), step = 4 },
+	TeHuc = { damage = 26, windup = 0.8, recover = 1.1, shape = "dash", range = 22, half = 2.4, speed = 38, front = 3.4, tail = 1.6, from = 11, to = 26, every = 4.5 },
+	XichQuat = { damage = 24, windup = 0.8, recover = 0.8, shape = "cone", range = 14, half = math.rad(45), step = 2, to = 14 },
+	XichVong = { damage = 28, windup = 1.05, recover = 1.2, shape = "cone", range = 14, half = math.pi, to = 13 },
+	XichSong = { damage = 26, windup = 1.0, recover = 1.1, shape = "ring", range = 28, speed = 26, every = 6 },
+	XichPhong = { damage = 24, windup = 0.8, recover = 0.9, shape = "arrow", range = 40, half = 1.6, speed = 58, front = 1.6, tail = 1.6, from = 11, every = 3 },
+
+	-- boss nóc
+	VuaChem = { damage = 24, windup = 0.66, recover = 0.18, shape = "cone", range = 11, half = math.rad(60), step = 9, next = "VuaChem2" },
+	VuaChem2 = { damage = 24, windup = 0.6, recover = 0.2, shape = "cone", range = 11, half = math.rad(65), step = 9, next = "VuaDam" },
+	VuaDam = { damage = 30, windup = 0.75, recover = 1.5, shape = "dash", range = 15, half = 1.9, speed = 46, front = 4, tail = 1.6 },
+	VuaNen = { damage = 32, windup = 1.15, recover = 1.4, shape = "ring", range = 32, speed = 27, every = 7 },
+	VuaLao = { damage = 30, windup = 0.8, recover = 1.1, shape = "dash", range = 26, half = 2, speed = 52, front = 4, tail = 1.6, from = 11, to = 30, every = 4 },
+	VuaXoay = { damage = 28, windup = 0.9, recover = 1.1, shape = "cone", range = 12, half = math.pi },
+	LeChum = { damage = 24, windup = 0.85, recover = 0.7, shape = "arrow", range = 60, half = 1.5, speed = 48, front = 1.4, tail = 1.4, fan = 7, spread = math.rad(15), from = 8 },
+	LeMua = { damage = 28, windup = 0.85, recover = 0.8, shape = "lua", range = 6, spots = 7, fall = 0.95, gap = 0.22, every = 4.5 },
+	LeSong = { damage = 26, windup = 1.0, recover = 0.9, shape = "ring", range = 34, speed = 28, every = 6 },
+	LeGay = { damage = 26, windup = 0.8, recover = 0.9, shape = "cone", range = 12, half = math.rad(100), step = 2, to = 10 },
 }
 M.MIN_WINDUP = 0.5
 M.LOCK = 0.18 -- trước lúc trúng chừng này thì thôi xoay theo người
@@ -110,6 +283,7 @@ M.ELITE = {
 	scale = 1.3, reach = 1.2, hp = 3.7, poise = 3, dmg = 1.3,
 	attacks = { ChemDon = 2, ChemDoi = 2, BoManh = 3 },
 	flinch = 0.25, flinchEvery = 5, armor = 15,
+	own = { hp = 2.3, dmg = 1.1 }, -- đội trưởng của quân lâu đài: con gốc đã trâu, đau sẵn nên nhân ít hơn
 }
 
 M.BAC = { hp = { 1, 1.3, 1.65 }, dmg = { 1, 1.12, 1.25 } } -- theo bậc trại

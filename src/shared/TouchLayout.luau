@@ -31,6 +31,23 @@ function T.layout(w: number, h: number)
 	return out, j
 end
 
+-- ===== đồ dùng (DoDungView): nút dùng và nút đổi món =====
+-- nằm giữa vùng cần di chuyển (trái) và cụm nút đánh (phải), trên dòng "sương đang rút máu". Lúc gục thì ẩn nên trùng khung "mình đang gục" không sao
+function T.items(w: number, h: number)
+	local btns = T.layout(w, h)
+	local y = math.floor(h * 0.86) - 17 - 4
+	local right = w - 12
+	for _, b in btns do
+		if b.y + b.size / 2 > y - 54 and b.y - b.size / 2 < y + 4 then
+			right = math.min(right, b.x - b.size / 2 - 5)
+		end
+	end
+	local room = right - w * 0.4 -- chỗ trống tới vùng cần di chuyển
+	local big = math.clamp(math.floor(room - T.MIN - 9), T.MIN, 54)
+	local gap = math.clamp(math.floor(room - big - T.MIN), 1, 6)
+	return { use = { x = right - big / 2, y = y - big / 2, size = big }, swap = { x = right - big - gap - T.MIN / 2, y = y - T.MIN / 2, size = T.MIN } }
+end
+
 -- ===== chỗ của phần đồng đội (MateView) =====
 T.MATES = { x = 12, y = 122, w = 170, row = 26, gap = 3 } -- 2 dòng, hết ở y 177
 T.ARROW = 24 -- mũi tên chỉ đồng đội đang gục
@@ -149,11 +166,15 @@ function T.busy(w: number, h: number, touch: boolean, event: boolean?, tip)
 	if touch then
 		local btns, jump = T.layout(w, h)
 		btns.Nhay = jump
+		if h >= 300 then -- màn nhỏ nhất hết chỗ: thà mũi tên lướt qua nút đồ dùng còn hơn đè lên câu gợi ý
+			btns.DungDo, btns.DoiDo = T.items(w, h).use, T.items(w, h).swap
+		end
 		for _, b in btns do
 			table.insert(list, { b.x - b.size / 2, b.y - b.size / 2, b.x + b.size / 2, b.y + b.size / 2 })
 		end
 		table.insert(list, { 0, 180, w * 0.4, h }) -- cần di chuyển
 	else
+		table.insert(list, { w - 216, h - 190, w, h - 30 }) -- đồ dùng, kỹ năng, chiêu cuối
 		table.insert(list, { 0, h - 30, w, h }) -- dòng gợi ý phím
 	end
 	return list

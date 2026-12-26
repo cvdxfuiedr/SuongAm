@@ -50,6 +50,10 @@ function S.sim(night, seed, skill, n, o)
 	local b, now, dt = BL.new(0, 0, 0, n, 0, cfg), 0, 1 / 60
 	b.maxHp *= N[night].hp * (o.mult and o.mult / cfg.HP_MULT[n] or 1)
 	b.hp = b.maxHp
+	if pair and not team0 then -- phần máu riêng từng con cũng phải nhân (trước bước 9 quên, nên bài đo ra yếu hơn trong game)
+		b = BL.new(0, 0, 0, n, 0, cfg)
+		BL.scale(b, N[night].hp * (o.mult and o.mult / cfg.HP_MULT[n] or 1))
+	end
 	if team0 then -- giống Fight.start: cặp chó thì phần máu riêng từng con cũng phải nhân
 		b = BL.new(0, 0, 0, n, 0, cfg)
 		BL.scale(b, N[night].hp * DK.at(kho).bossMau)

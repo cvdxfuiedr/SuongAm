@@ -36,11 +36,11 @@ function S.fight(o)
 	function env.clear() return true end
 	local n = #o.heroes
 	local w = ML.world(n, 1, o.day, o.kho)
-	local m = ML.add(w, o.kind, false, math.min(3, o.day + 1), 0, 0, 0, 0, 0)
+	local m = ML.add(w, o.kind, false, o.bac or math.min(3, o.day + 1), 0, 0, 0, 0, 0, o.manh) -- bac: ép bậc, manh: gắt hơn chừng này (boss bước 9)
 	m.rieng, m.leash = true, 46
 	local hw, men, people = HL.new(), {}, {}
 	for i, id in o.heroes do
-		local mods = S.mods(id, o.day)
+		local mods = o.mods and o.mods(id) or S.mods(id, o.day)
 		mods.flasks = DK.flasks(mods.flasks, o.kho or 0)
 		local a = i / n * 2 * math.pi
 		local p = { player = i, x = math.sin(a) * 14, y = 0, z = -math.cos(a) * 14, dead = false }
@@ -134,7 +134,7 @@ function S.fight(o)
 			local danger = math.huge
 			for i = #who.plans, 1, -1 do
 				local q = who.plans[i]
-				local due = q.at + (q.a.speed and math.max(0, d - q.a.front) / q.a.speed or 0)
+				local due = q.at + (q.a.speed and math.max(0, d - (q.a.front or 0)) / q.a.speed or 0)
 				if m.state == "stagger" or m.state == "flinch" or now > due + 0.2 then table.remove(who.plans, i)
 				elseif d <= q.a.range + 3 then
 					danger = math.min(danger, due)

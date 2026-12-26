@@ -31,8 +31,8 @@ do
 		for bac = 1, 3 do for team = 1, 3 do for day = 1, 2 do for _, elite in { false, true } do
 			local w = ML.world(team, 1, day, 0)
 			local m, old = ML.add(w, kind, elite, bac, 0, 0, 0, 0, 1), ML.add(ML.world(team, 1, day), kind, elite, bac, 0, 0, 0, 0, 1)
-			local hp = math.floor(base.hp * (elite and M.ELITE.hp or 1) * at(M.BAC.hp, bac) * at(base.team or M.TEAM.hp, team) * at(M.DAY.hp, day) + 0.5)
-			local dmg = (elite and M.ELITE.dmg or base.dmg or 1) * at(M.BAC.dmg, bac) * at(M.TEAM.dmg, team) * at(M.DAY.dmg, day)
+			local hp = math.floor(base.hp * (elite and (base.own and M.ELITE.own.hp or M.ELITE.hp) or 1) * at(M.BAC.hp, bac) * at(base.team or M.TEAM.hp, team) * at(M.DAY.hp, day) + 0.5)
+			local dmg = (elite and (base.own and base.dmg * M.ELITE.own.dmg or M.ELITE.dmg) or base.dmg or 1) * at(M.BAC.dmg, bac) * at(M.TEAM.dmg, team) * at(M.DAY.dmg, day)
 			ok = ok and m.maxHp == hp and m.dmg == dmg and old.maxHp == hp and old.dmg == dmg
 			n += 1
 		end end end end
@@ -105,7 +105,7 @@ do
 		if R.DAY[i].ring then ok = ok and e.at == R.DAY[i].at - D.SUONG end
 	end
 	check("bậc 1: sương tới sớm hơn, thứ tự mốc vẫn đúng, đêm vẫn đúng giờ", ok)
-	check("sửa kế hoạch không đụng RunConfig", R.DAY[2].at == 60 and R.DAY[3].till == 140)
+	check("sửa kế hoạch không đụng RunConfig", R.DAY[2].at == 240 and R.DAY[3].till == 450)
 	local function still(at, secs)
 		for _, e in plan.day do if e.till and at < e.till and at + secs > e.at then return false end end
 		return true

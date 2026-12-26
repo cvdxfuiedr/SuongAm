@@ -1015,10 +1015,21 @@ function T.start(c)
 		c.FogView.toggleMap()
 		return out
 	end
+	-- cắm dấu (nil = nhổ), rồi xem máy này đang thấy dấu của những ai
+	function cmd.camDau(x: number?, z: number?)
+		c.Net.channel("DiChuyen").send("dau", x, z)
+	end
+	function cmd.dauDoi()
+		local out = {}
+		for p, r in require(game:GetService("Players").LocalPlayer.PlayerScripts:FindFirstChild("BanDoView", true)).debug().flags do
+			out[p.Name] = r.pin.Visible and (r.arrow.Visible or r.bill.Enabled)
+		end
+		return out
+	end
 	-- dấu của sự kiện trên bản đồ nhỏ
 	function cmd.dauSuKien()
 		local m = c.Hud.root:FindFirstChild("BanDoNho", true)
-		local cart, prey, key = m.DauXeTang, m.DauBiSan, m:FindFirstChild("ChuSuKien", true)
+		local cart, prey, key = m:FindFirstChild("DauXeTang", true), m:FindFirstChild("DauBiSan", true), m:FindFirstChild("ChuSuKien", true)
 		local at = c.SuKienView.cartAt(c.Net.now())
 		local map, got = c.FogView.info().plan.map, cart.Position
 		local want = at and UDim2.fromScale((at.X - map.x) / (2 * map.half) + 0.5, (at.Z - map.z) / (2 * map.half) + 0.5)
@@ -1185,7 +1196,8 @@ function T.start(c)
 			return l
 		end
 		local out = { cam = cf(cam.CFrame), fov = cam.FieldOfView, view = { cam.ViewportSize.X, cam.ViewportSize.Y }, parts = {}, beams = {}, gui = {} }
-		local still = workspace:FindFirstChild("BanDo")
+		local still = not workspace:GetAttribute("BoCuc") and workspace:FindFirstChild("BanDo") -- map lớn mỗi seed một kiểu: gửi luôn hình map quanh máy quay
+		out.lon = not still
 		for _, d in workspace:GetDescendants() do
 			if still and d:IsDescendantOf(still) then
 				continue
@@ -1194,7 +1206,7 @@ function T.start(c)
 				local t = 1 - (1 - d.Transparency) * (1 - d.LocalTransparencyModifier)
 				if t < 0.97 and (d.Position - cam.CFrame.Position).Magnitude < 330 then
 					local kind = d:IsA("Part") and d.Shape.Value or 1
-					table.insert(out.parts, { d.ClassName, cf(d.CFrame), { r(d.Size.X), r(d.Size.Y), r(d.Size.Z) }, col(d.Color), r(t), kind, d.Material == Enum.Material.Neon and 1 or 0 })
+					table.insert(out.parts, { d.ClassName, cf(d.CFrame), { r(d.Size.X), r(d.Size.Y), r(d.Size.Z) }, col(d.Color), r(t), kind, d.Material == Enum.Material.Neon and 1 or 0, d:FindFirstChildOfClass("PointLight") and r(d:FindFirstChildOfClass("PointLight").Range) or 0 })
 				end
 			elseif d:IsA("Beam") and d.Enabled and d.Attachment0 and d.Attachment1 then
 				local a, b = d.Attachment0.WorldPosition, d.Attachment1.WorldPosition

@@ -3,6 +3,7 @@
 local C = script and require(script.Parent.CombatConfig) or require("./CombatConfig")
 local Level = script and require(script.Parent.LevelLogic) or require("./LevelLogic")
 local Hero = script and require(script.Parent.NhanVat) or require("./NhanVat")
+local Dung = script and require(script.Parent.DoDungLogic) or require("./DoDungLogic")
 local Loot = {}
 
 Loot.ORDER = { "ChuyDai", "GuomDai", "RiuLon", "GiaoDai" }
@@ -25,7 +26,7 @@ Loot.FX = {
 Loot.FX_ORDER = { "mau", "satthuong", "phathe", "theluc", "nere", "giap", "hutmau", "domsang", "chanhanh" }
 
 -- Đốm Sáng mỗi con (mỗi người trong đội đều nhận đủ), nhân theo Bac của trại
-Loot.MOB_SOULS = { LinhDaoNgu = 30, ChoTro = 18, XaThu = 28 }
+Loot.MOB_SOULS = { LinhDaoNgu = 30, ChoTro = 18, XaThu = 28, HiepSiSat = 60, KeNemVac = 70, VeBinhLe = 55 }
 Loot.MOB_OTHER = 25
 Loot.ELITE_SOULS = 120
 Loot.CHEST_SOULS = { 40, 60, 85 }
@@ -37,6 +38,9 @@ Loot.WEAPON_ODDS = { ChuyDai = 1, GuomDai = 2, RiuLon = 2, GiaoDai = 2 }
 Loot.TOMB_SOULS = { CanhMoBua = 170, CanhMoKiem = 170, CanhMoDen = 170 }
 Loot.PICK_RANGE = 80 -- đội trưởng chết: ai ở trong khoảng này thì được chọn thưởng
 
+-- boss nhỏ, boss ngoài map, boss hầm, boss nóc, bọ đeo bùa: mỗi người nhận đủ chừng này, nhân theo BAC_MULT
+Loot.BOSS_SOULS = { nho = 170, ngoai = 330, ham = 600, noc = 1500, bo = 60 }
+
 -- thưởng hạ boss đêm 1, 2: Đốm Sáng + chọn 1 trong 3
 Loot.NIGHT_SOULS = { 100, 2300 }
 Loot.NIGHT_ODDS = { { 0, 30, 70, 0 }, { 0, 0, 40, 60 } }
@@ -47,18 +51,48 @@ Loot.PRICE = { mai = { 0, 250, 450, 700 }, bua = 450, binh = 500 }
 -- Đá mài: đồ cả trận của riêng từng người, rèn 1 bậc ở Lò Rèn. FORGE: số viên theo bậc SAU khi rèn
 Loot.MAX_STONES = 5
 Loot.FORGE = { 0, 1, 2, 3 }
-Loot.STONE_ELITE = 0.35 -- đội trưởng đầu tiên trong ngày chắc chắn cho 1 viên, từ con thứ hai thì chừng này khả năng
-Loot.STONE_CHEST = { 0, 0.08, 0.12 } -- rương theo Bac có chừng này khả năng kèm 1 viên
+Loot.STONE_ELITE = 0.16 -- đội trưởng đầu tiên trong ngày chắc chắn cho 1 viên, từ con thứ hai thì chừng này khả năng
+Loot.STONE_MINE = 0.2 -- boss hầm mỏ: hầm đầu tiên trong trận chắc chắn cho 1 viên, từ hầm thứ hai thì chừng này khả năng
+Loot.STONE_CHEST = { 0, 0.07, 0.1 } -- rương theo Bac có chừng này khả năng kèm 1 viên
 Loot.STONE_SOULS = 60 -- túi đủ đá rồi: mỗi viên thừa đổi ra chừng này Đốm Sáng
 -- Chìa khóa: tính theo cả đội
-Loot.MAX_KEYS = 2
+Loot.MAX_KEYS = 3
 Loot.KEY_SOULS = 80 -- đội đủ chìa rồi: mỗi người nhận chừng này thay cho chìa
 Loot.GIFT_ODDS = { 0, 0, 55, 45 } -- vũ khí trong phần thưởng bậc 4 (hầm mộ ngày 2)
+
+-- ===== bước 9 =====
+-- 4 kiểu rương. odds: tỉ lệ bậc món theo Bac 1..3 của rương | souls | chia: khả năng có chìa bên trong (cả đội 1 chìa) | da: khả năng kèm đá mài | dung: khả năng kèm đồ dùng
+Loot.CHEST = {
+	go = { odds = Loot.TIER_ODDS, souls = { 40, 60, 85 }, chia = 0.04, da = Loot.STONE_CHEST, dung = 0.35 },
+	quy = { odds = { { 0, 70, 30, 0 }, { 0, 45, 45, 10 }, { 0, 15, 60, 25 } }, souls = { 90, 120, 160 }, chia = 0.45, da = { 0.12, 0.17, 0.22 }, dung = 0.6 },
+	laudai = { odds = { { 0, 40, 50, 10 }, { 0, 20, 60, 20 }, { 0, 0, 60, 40 } }, souls = { 130, 170, 220 }, chia = 0.2, da = { 0.3, 0.35, 0.4 }, dung = 0.6 },
+	kho = { odds = { { 0, 50, 45, 5 }, { 0, 20, 60, 20 }, { 0, 0, 65, 35 } }, souls = { 110, 150, 200 }, chia = 0.2, da = { 0.2, 0.28, 0.33 }, dung = 0.5 },
+}
+Loot.CHOI_KEY = 0.2 -- rương gỗ ở chòi, xe hỏng: hay có chìa hơn rương gỗ trong trại
+-- quái thường rơi đồ, mỗi người bốc riêng
+Loot.DROP_WEAPON = 0.05
+Loot.DROP_ITEM = 0.14
+Loot.DROP_RANGE = 110 -- xa hơn chừng này thì không có phần
+-- thùng, bình đất: Đốm Sáng lẻ, đôi khi đồ dùng. Quặng: đá mài
+Loot.BREAK = { thung = { souls = { 4, 10 }, dung = 0.16 }, quang = { souls = { 8, 16 }, da = 0.07 } }
+-- phần thưởng lớn theo loại. odds: vũ khí theo Bac, bua: bậc của bùa theo Bac
+Loot.PRIZE = {
+	bossMap = { odds = { { 0, 45, 50, 5 }, { 0, 10, 65, 25 }, { 0, 0, 50, 50 } }, bua = { 2, 3, 4 } },
+	bossNoc = { odds = { { 0, 0, 40, 60 }, { 0, 0, 20, 80 }, { 0, 0, 0, 100 } }, bua = { 4, 4, 4 } },
+	nho = { odds = { { 25, 60, 15, 0 }, { 0, 50, 45, 5 }, { 0, 20, 60, 20 } }, bua = { 2, 3, 3 } },
+	thap = { odds = { { 0, 70, 30, 0 }, { 0, 45, 45, 10 }, { 0, 20, 55, 25 } }, bua = { 2, 3, 4 } },
+	khoBau = { odds = { { 0, 30, 60, 10 }, { 0, 10, 60, 30 }, { 0, 0, 50, 50 } }, bua = { 3, 4, 4 } },
+}
+Loot.CHARM_PICK = { khoBua = 4, bo = 3 } -- 3 lá bùa để chọn, theo giá trị bậc này
+Loot.TOMB_PURSE = { 700, 1500 } -- hầm mộ khóa: lựa chọn "nhiều Đốm Sáng" theo ngày
+-- lái buôn ngoài map. Giá theo thứ
+Loot.MARKET = { da = 170, chia = 380, bua = 420, vukhi = { 60, 180, 420, 900 } }
+Loot.MARKET_LEFT = { da = 2, chia = 1, bua = 1 } -- mỗi người mua được mấy cái ở 1 lái buôn
 
 -- hero: tên nhân vật, mỗi người cầm vũ khí khởi đầu riêng
 function Loot.new(hero: string?)
 	local h = Hero.get(hero)
-	return { hero = h and hero or nil, level = 1, souls = 0, kills = 0, weapons = { { id = h and h.weapon or "ChuyDai", tier = 1 } }, equip = 1, charms = {}, kinh = {}, prayed = 0, stones = 0 }
+	return { hero = h and hero or nil, level = 1, souls = 0, kills = 0, weapons = { { id = h and h.weapon or "ChuyDai", tier = 1 } }, equip = 1, charms = {}, kinh = {}, prayed = 0, stones = 0, dung = {} }
 end
 
 local function bacOf(b: any): number
@@ -119,9 +153,54 @@ function Loot.rollWeapon(rand, bac: any)
 	return roll(rand, Loot.TIER_ODDS[bacOf(bac)])
 end
 
-function Loot.chest(seed: any, name: string, userId: number, bac: any)
-	local rand = Loot.rng(seed, name, userId)
-	return Loot.rollWeapon(rand, bac), Loot.CHEST_SOULS[bacOf(bac)]
+-- kieu: go | quy | laudai | kho. Trả về vũ khí, Đốm Sáng
+function Loot.chest(seed: any, name: string, userId: number, bac: any, kieu: any)
+	local c = Loot.CHEST[kieu] or Loot.CHEST.go
+	return roll(Loot.rng(seed, name, userId), c.odds[bacOf(bac)]), c.souls[bacOf(bac)]
+end
+
+-- đồ dùng kèm trong rương: món, số cái, hoặc nil. alone = đội 1 người
+function Loot.chestItem(seed: any, name: string, userId: number, kieu: any, alone: boolean): (string?, number?)
+	local rand = Loot.rng(seed, "do dung", name, userId)
+	if rand() >= (Loot.CHEST[kieu] or Loot.CHEST.go).dung then
+		return nil, nil
+	end
+	return Dung.roll(rand, "ruong", alone)
+end
+
+-- rương này có giấu chìa không: tính cho cả đội, ai mở đầu tiên thì lấy
+function Loot.chestKey(seed: any, name: string, kieu: any, choi: boolean?): boolean
+	local odds = (Loot.CHEST[kieu] or Loot.CHEST.go).chia
+	if choi and odds < Loot.CHOI_KEY then
+		odds = Loot.CHOI_KEY
+	end
+	return Loot.rng(seed, "chia", name)() < odds
+end
+
+-- 1 con quái thường vừa chết: phần của người này. nil | { kind = "vukhi", item } | { kind = "do", id, n }
+function Loot.mobDrop(seed: any, id: any, userId: number, bac: any, alone: boolean): any
+	local rand = Loot.rng(seed, "roi", id, userId)
+	local x = rand()
+	if x < Loot.DROP_WEAPON then
+		return { kind = "vukhi", item = Loot.rollWeapon(rand, bac) }
+	elseif x < Loot.DROP_WEAPON + Loot.DROP_ITEM then
+		local what, n = Dung.roll(rand, "quai", alone)
+		return { kind = "do", id = what, n = n }
+	end
+	return nil
+end
+
+-- đập vỡ 1 thùng / 1 cục quặng. Trả về Đốm Sáng, món đồ dùng?, số cái?, số đá mài
+function Loot.smash(seed: any, name: string, userId: number, what: string, alone: boolean): (number, string?, number?, number)
+	local b, rand = Loot.BREAK[what], Loot.rng(seed, "vo", name, userId)
+	local souls = math.floor(b.souls[1] + rand() * (b.souls[2] - b.souls[1]) + 0.5)
+	if b.da then
+		return souls, nil, nil, rand() < b.da and 1 or 0
+	elseif rand() < b.dung then
+		local id, n = Dung.roll(rand, "thung", alone)
+		return souls, id, n, 0
+	end
+	return souls, nil, nil, 0
 end
 
 -- 3 món để chọn: 1 vũ khí, 1 bùa, món thứ 3 ngẫu nhiên. Không trùng nhau
@@ -171,9 +250,53 @@ function Loot.gift(seed: any, id: any, userId: number, bac: any)
 	return Loot.reward(seed, "qua" .. tostring(id), userId, bac)
 end
 
+-- 3 món để chọn của boss nhỏ, boss ngoài map, tháp ấn, kho báu. what: tên trong Loot.PRIZE
+function Loot.prize(seed: any, what: string, id: any, userId: number, bac: any)
+	local p = Loot.PRIZE[what]
+	return offer(Loot.rng(seed, what, id, userId), p.odds[bacOf(bac)], p.bua[bacOf(bac)])
+end
+
+-- 3 lá bùa khác nhau. what: khoBua | bo
+function Loot.charmPick(seed: any, what: string, id: any, userId: number)
+	local rand, out, used = Loot.rng(seed, what, id, userId), {}, {}
+	while #out < 3 do
+		local fx, val = rollFx(rand, Loot.CHARM_PICK[what] or 3)
+		if not used[fx] then
+			used[fx] = true
+			table.insert(out, { kind = "bua", fx = fx, val = val })
+		end
+	end
+	return out
+end
+
+-- giá vũ khí: chọn 1 trong 2 món khác loại
+function Loot.rack(seed: any, name: string, userId: number, bac: any)
+	local rand, out = Loot.rng(seed, "gia", name, userId), {}
+	local odds = Loot.PRIZE.nho.odds[bacOf(bac)]
+	local first = roll(rand, odds)
+	out[1] = { kind = "vukhi", item = first }
+	local second = roll(rand, odds)
+	while second.id == first.id do
+		second = roll(rand, odds)
+	end
+	out[2] = { kind = "vukhi", item = second }
+	return out
+end
+
+-- hầm mộ khóa: 1 vũ khí hoặc bùa bậc cao, và một túi Đốm Sáng to
+function Loot.tomb(seed: any, id: any, userId: number, day: number)
+	local list = offer(Loot.rng(seed, "mo", id, userId), day >= 2 and Loot.GIFT_ODDS or Loot.PRIZE.bossMap.odds[2], day >= 2 and 4 or 3)
+	local rand = Loot.rng(seed, "mo mon", id, userId)
+	return { list[rand() < 0.6 and 1 or 2], { kind = "dom", n = Loot.TOMB_PURSE[math.clamp(day, 1, #Loot.TOMB_PURSE)] } }
+end
+
 function Loot.mobSouls(kind: any, elite: any, bac: any): number
 	local base = Loot.TOMB_SOULS[kind] or elite and Loot.ELITE_SOULS or Loot.MOB_SOULS[kind] or Loot.MOB_OTHER
 	return math.floor(base * Loot.BAC_MULT[bacOf(bac)] + 0.5)
+end
+
+function Loot.bossSouls(what: string, bac: any): number
+	return math.floor((Loot.BOSS_SOULS[what] or 0) * Loot.BAC_MULT[bacOf(bac)] + 0.5)
 end
 
 -- cộng dồn mọi hiệu ứng phụ (đã chặn trần)
@@ -296,13 +419,18 @@ end
 
 -- ===== đá mài, lò rèn =====
 -- rương này có kèm đá không: mỗi người một kết quả, bốc riêng để không đổi món trong rương
-function Loot.chestStone(seed: any, name: string, userId: number, bac: any): boolean
-	return Loot.rng(seed, "da", name, userId)() < Loot.STONE_CHEST[bacOf(bac)]
+function Loot.chestStone(seed: any, name: string, userId: number, bac: any, kieu: any): boolean
+	return Loot.rng(seed, "da", name, userId)() < (Loot.CHEST[kieu] or Loot.CHEST.go).da[bacOf(bac)]
 end
 
 -- đội trưởng này có cho người này đá không. nth: con thứ mấy người này được tính trong ngày
 function Loot.eliteStone(seed: any, nth: number, userId: number): boolean
 	return nth <= 1 or Loot.rng(seed, "da doi truong", nth, userId)() < Loot.STONE_ELITE
+end
+
+-- boss hầm mỏ có cho đá không. nth: hầm mỏ thứ mấy người này dọn trong TRẬN. Vét hết các hầm thì vẫn hơn, mà không thành mỏ đá
+function Loot.mineStone(seed: any, nth: number, userId: number): boolean
+	return nth <= 1 or Loot.rng(seed, "da ham mo", nth, userId)() < Loot.STONE_MINE
 end
 
 -- thêm đá, trả về số viên vào túi và số viên thừa
@@ -365,6 +493,72 @@ function Loot.shop(seed: any, userId: number)
 		end
 	end
 	return out
+end
+
+-- lái buôn ngoài map: hàng riêng từng người. hiem = lái buôn ở thị trấn, bán chìa, đá mài, bùa. day: ngày sau hàng tốt hơn
+-- mỗi hàng = { what = "do" | "da" | "chia" | "bua" | "vukhi", gia, left, id? (đồ dùng), n?, fx?, val?, item? }
+function Loot.market(seed: any, name: string, userId: number, hiem: boolean, day: number, alone: boolean)
+	local rand, out, used = Loot.rng(seed, "cho", name, userId), {}, {}
+	local function item(id: string, n: number)
+		used[id] = true
+		table.insert(out, { what = "do", id = id, n = n, gia = Dung.KINDS[id].gia * n, left = 2 })
+	end
+	if hiem then
+		table.insert(out, { what = "da", gia = Loot.MARKET.da, left = Loot.MARKET_LEFT.da + 1 })
+		table.insert(out, { what = "chia", gia = Loot.MARKET.chia, left = Loot.MARKET_LEFT.chia })
+		while #out < 4 do
+			local fx, val = rollFx(rand, day >= 2 and 4 or 3)
+			if not used[fx] then
+				used[fx] = true
+				table.insert(out, { what = "bua", fx = fx, val = val, gia = Loot.MARKET.bua, left = Loot.MARKET_LEFT.bua })
+			end
+		end
+		item(alone and "hoisinh" or "bui", 1)
+	else
+		table.insert(out, { what = "da", gia = Loot.MARKET.da, left = Loot.MARKET_LEFT.da })
+		local w = Loot.rollWeapon(rand, day)
+		table.insert(out, { what = "vukhi", item = w, gia = Loot.MARKET.vukhi[w.tier], left = 1 })
+		item("theluc", 1)
+	end
+	local pool = { "bom", "dao", "mo", "bui", "suong" }
+	while #out < 6 do
+		local id = pool[math.min(#pool, math.floor(rand() * #pool) + 1)]
+		if not used[id] then
+			item(id, id == "dao" and 3 or 1)
+		end
+	end
+	return out
+end
+
+-- mua 1 món ở lái buôn ngoài map: chỉ xét giá, số còn lại và chỗ trong túi, rồi trừ tiền. Bên gọi trao món.
+-- keys: chìa cả đội đang có. seen: món người đó đang thấy (Loot.goods). Trả về món, hoặc nil + lý do
+function Loot.goods(g): string
+	return table.concat({ g.what, g.id or g.fx or g.item and Loot.mark(g.item) or "", tostring(g.gia) }, "/")
+end
+function Loot.buyGoods(s, list, index: any, seen: any, keys: number): (any, string?)
+	local g = type(index) == "number" and list and list[index] or nil
+	if not g or Loot.goods(g) ~= seen then
+		return nil, "la"
+	elseif g.left <= 0 then
+		return nil, "het"
+	elseif g.what == "da" and s.stones >= Loot.MAX_STONES or g.what == "chia" and keys >= Loot.MAX_KEYS then
+		return nil, "max"
+	elseif g.what == "vukhi" and #s.weapons >= Loot.SLOTS then
+		return nil, "tui"
+	elseif g.what == "do" then
+		local have = Dung.count(s, g.id)
+		if have == 0 and #s.dung >= Dung.SLOTS then
+			return nil, "tui"
+		elseif have + g.n > Dung.KINDS[g.id].max then
+			return nil, "max"
+		end
+	end
+	if s.souls < g.gia then
+		return nil, "thieu"
+	end
+	s.souls -= g.gia
+	g.left -= 1
+	return g, nil
 end
 
 -- mài món đang cầm: trả về giá, hoặc nil + lý do ("max" hết bậc | "cap" chưa đủ cấp)

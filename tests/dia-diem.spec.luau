@@ -1,11 +1,8 @@
--- Địa điểm (hầm mộ, lò rèn, chìa, đá mài): chọn chỗ theo ngày, luật rèn, và mô phỏng nhịp đá mài + sức mạnh tới từng đêm khi có rẽ vào hầm, lò.
+-- Hầm mộ khóa, lò rèn, chìa, đá mài: kẻ canh, luật rèn, và đá nhặt được trên map lớn có đủ rèn không. Chỗ đặt trên map thì tests/dia-diem.mjs lo.
+-- (Trước bước 9 bài này kiểm cách bốc chỗ của map cũ và mô phỏng 5 trại một ngày. Map lớn lấy chỗ từ mốc, nhịp cấp do nhip.spec lo.)
 local D = require("../src/shared/DiaDiemLogic")
 local K = require("../src/shared/LootLogic")
-local Lv = require("../src/shared/LevelLogic")
-local C = require("../src/shared/CombatConfig")
-local F = require("../src/shared/FogLogic")
-local R = require("../src/shared/RunConfig")
-local Night = require("../src/shared/NightConfig")
+local S = require("./lib/sim-nhip")
 local Chu = require("../src/shared/Chu/DiaDiem")
 local pass, fail = 0, 0
 local function check(name, ok, d)
@@ -13,59 +10,23 @@ local function check(name, ok, d)
 	print(("%s | %s%s"):format(ok and "PASS" or "FAIL", name, d ~= nil and (" | " .. tostring(d)) or ""))
 end
 
--- sân boss, đo từ TamBanDo (tests/dia-diem.mjs kiểm khớp với map)
-local SITES = { { x = -80, z = -131 }, { x = 172, z = 40 }, { x = -25, z = 160 } }
-
--- ===== chọn chỗ =====
+-- ===== kẻ canh, sân đánh =====
 do
-	local names = {}
-	for i = 1, 14 do names[i] = "Ruong" .. i end
-	local bad, hamUse, loUse, canhUse, chests, inside, loIn, both, n = "", { 0, 0, 0 }, table.create(#D.LO, 0), {}, {}, 0, 0, 0, 0
-	local kinds = {}
-	for seed = 1, 4000 do
-		for si, site in SITES do
-			local plan = F.plan(seed * 31, { x = 0, z = 0 }, site)
-			local ring = plan.rings[2]
-			local p, q = D.pick(seed * 31, ring, names), D.pick(seed * 31, ring, names)
-			n += 1
-			if #p.ham ~= D.OPEN or p.ham[1] >= p.ham[2] or #p.lo ~= 2 or p.lo[1] >= p.lo[2] then bad = "số chỗ" end
-			if p.canh[p.ham[1]] == p.canh[p.ham[2]] or not p.canh[p.ham[1]] or not p.canh[p.ham[2]] then bad = "kẻ canh" end
-			if p.ham[1] ~= q.ham[1] or p.ham[2] ~= q.ham[2] or p.lo[1] ~= q.lo[1] or p.lo[2] ~= q.lo[2] or p.chest ~= q.chest then bad = "không lặp lại được" end
-			local a, b = D.LO[p.lo[1]], D.LO[p.lo[2]]
-			if (a.x - b.x) ^ 2 + (a.z - b.z) ^ 2 < D.LO_XA ^ 2 then bad = "2 lò gần nhau" end
-			local k = 0
-			for _, i in p.ham do
-				hamUse[i] += 1
-				canhUse[p.canh[i]] = (canhUse[p.canh[i]] or 0) + 1
-				local x, z = D.yard(D.HAM[i])
-				if F.outside(ring, x, z) <= -D.SAN_R then k += 1 end
-			end
-			if k > 0 then inside += 1 end
-			if k > 1 then both += 1 end
-			if F.outside(ring, a.x, a.z) < -10 or F.outside(ring, b.x, b.z) < -10 then loIn += 1 end
-			for _, i in p.lo do loUse[i] += 1 end
-			chests[p.chest] = true
-			kinds[table.concat(p.ham, "") .. "-" .. table.concat(p.lo, "") .. "-" .. si] = true
-			for _, i in p.ham do -- lúc mở map: sương chưa có, chỗ nào cũng trong sáng
-				if F.outside(plan.rings[1], D.HAM[i].x, D.HAM[i].z) > -40 then bad = "nằm trong sương lúc mở map" end
-			end
-		end
+	local bad, use = "", {}
+	for seed = 1, 3000 do
+		local a, b = D.keepers(seed, 5), D.keepers(seed, 5)
+		if #a ~= 5 or table.concat(a) ~= table.concat(b) then bad = "không lặp lại được" end
+		if a[1] == a[2] or a[2] == a[3] or a[1] == a[3] then bad = "3 hầm đầu trùng kẻ canh" end
+		for i = 2, 5 do if a[i] == a[i - 1] then bad = "hai hầm liền nhau trùng" end end
+		use[a[1]] = (use[a[1]] or 0) + 1
 	end
-	check("mỗi ngày 2 cửa khác nhau, 2 kẻ canh khác loại, 2 lò xa nhau, cùng seed ra y hệt", bad == "", bad)
-	check("ngày nào cũng có 1 hầm với trọn sân đánh còn trong vòng 1", inside / n >= 0.97, ("%.1f%% (cả 2 hầm: %.0f%%)"):format(inside / n * 100, both / n * 100))
-	check("ngày nào cũng có 1 lò còn trong vòng 1", loIn / n >= 0.99, ("%.1f%%"):format(loIn / n * 100))
-	local lo, hi = math.huge, 0
-	for _, v in loUse do lo, hi = math.min(lo, v), math.max(hi, v) end
-	check("chỗ đặt nào cũng có lúc dùng", math.min(table.unpack(hamUse)) > n * 0.3 and lo > n * 0.1, "hầm " .. table.concat(hamUse, " ") .. ", lò " .. table.concat(loUse, " "))
-	local c, ways = 0, 0
-	for _ in chests do c += 1 end
-	for _ in kinds do ways += 1 end
-	check("chìa trong rương đổi chỗ, mỗi trận một kiểu", c == 14 and ways > 40, ways .. " kiểu bày")
+	check("kẻ canh: cùng seed ra y hệt, hết một lượt 3 loại mới lặp", bad == "", bad)
 	local e = {}
-	for _, id in D.CANH do table.insert(e, canhUse[id] or 0) end
-	check("3 kẻ canh ra đều", math.min(table.unpack(e)) > n * 0.6, table.concat(e, " "))
-	local p = D.pick(7, nil, {})
-	check("thiếu vòng sương, thiếu rương vẫn chọn được", #p.ham == 2 and #p.lo == 2 and p.chest == nil)
+	for _, id in D.CANH do table.insert(e, use[id] or 0) end
+	check("3 kẻ canh ra đều", math.min(table.unpack(e)) > 800, table.concat(e, " "))
+	local x, z = D.yard(100, 50, 0)
+	local x2, z2 = D.yard(100, 50, 90)
+	check("sân đánh nằm trước mặt nhà mồ", math.abs(x - 100) < 0.01 and math.abs(z - (50 - D.SAN)) < 0.01 and math.abs(x2 - (100 - D.SAN)) < 0.01 and math.abs(z2 - 50) < 0.01)
 end
 
 -- ===== đá mài và rèn =====
@@ -118,123 +79,33 @@ do
 	check("đá trong rương đúng tỉ lệ", hits[1] == 0 and math.abs(hits[2] / 6000 - K.STONE_CHEST[2]) < 0.02 and math.abs(hits[3] / 6000 - K.STONE_CHEST[3]) < 0.02, table.concat(hits, " "))
 end
 
--- ===== mô phỏng: người chơi giả như tests/tran.spec.luau, thêm chìa, hầm, lò =====
-local CAMPS = { { 1 }, { 1 }, { 1 }, { 2 }, { 2, true }, { 2 }, { 3, true }, { 3, true } }
-local CHESTS = { 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3 }
-local function best(s)
-	for i, w in s.weapons do
-		if K.tierNow(w, s.level) > K.tierNow(s.weapons[s.equip], s.level) then K.equip(s, i) end
-	end
-end
-local function take(s, item)
-	if K.add(s, item) then return end
-	local low
-	for i, w in s.weapons do
-		if i ~= s.equip and (not low or w.tier < s.weapons[low].tier) then low = i end
-	end
-	if s.weapons[low].tier < item.tier then K.replace(s, low, item) end
-end
-local function levels(s) while K.levelUp(s) do end end
-local function pick(s, o) if o.kind == "bua" then table.insert(s.charms, o) else take(s, o.item) end end
-local function forge(s) -- rèn món đang cầm tới khi hết đá, hết cấp
-	while K.forge(s, s.equip, K.mark(s.weapons[s.equip])) do s.made = math.max(s.made or 1, s.weapons[s.equip].tier) end
-end
-
--- plan = { camps, chests, ham = có vào hầm, lo = có ghé lò, swap1 = ngày 1 có đổi vũ khí }
-local function run(seed, plan)
-	local rand, s, out = K.rng("dia diem", seed), K.new(), {}
-	for d = 1, 2 do
-		local ds, pool = R.daySeed(seed, d), table.clone(CAMPS)
-		local function bac(b) return math.min(3, b + d - 1) end
-		local function gain(n) s.souls += math.floor(n * K.mods(s).souls + 0.5) end
-		local swap, got, elites = d > 1 or plan.swap1, 0, 0
-		local keys = 0
-		for i = 1, math.max(plan.camps, plan.chests) do
-			if i <= plan.camps then
-				local c = table.remove(pool, math.floor(rand() * #pool) + 1)
-				local b = bac(c[1])
-				for _ = 1, 3 do gain(K.mobSouls("LinhDaoNgu", false, b)) end
-				if rand() < 0.5 then for _ = 1, 2 do gain(K.mobSouls("ChoTro", false, b)) end
-				else for _ = 1, rand() < 0.5 and 1 or 2 do gain(K.mobSouls("XaThu", false, b)) end end
-				if c[2] then
-					gain(K.mobSouls("LinhDaoNgu", true, b))
-					pick(s, K.reward(ds, i, 1, b)[math.floor(rand() * 3) + 1])
-					elites += 1
-					if K.eliteStone(ds, elites, 1) then K.addStones(s, 1); got += 1 end
-					if keys == 0 then keys = 1 end
-				end
-			end
-			if i <= plan.chests then
-				local b = bac(CHESTS[math.floor(rand() * #CHESTS) + 1])
-				local w, n = K.chest(ds, "Ruong" .. i, 1, b)
-				gain(n); take(s, w)
-				if K.chestStone(ds, "Ruong" .. i .. seed, 1, b) then K.addStones(s, 1); got += 1 end
-			end
-			if i % 2 == 0 then levels(s) end
-			if swap then best(s) end
-			if plan.lo and i == 3 then forge(s) end
+-- ===== đá mài trên map lớn: đi vòng vòng theo tests/lib/sim-nhip, đếm đá nhặt được =====
+-- "đủ lên Hắc Kim" = 6 viên cả trận: rèn từ Sắt Gỉ lên hết (1 + 2 + 3). Đích: đội đi thường 40-50%, đội ghé 1 hầm mỏ khoảng 70%, vét hết các hầm cũng không chắc ăn
+do
+	local N = 200
+	local function run(team, mo)
+		local day1, three, six = 0, 0, 0
+		for seed = 1, N do
+			local m = S.match(seed, team, nil, mo)
+			if m[1].da >= 1 then day1 += 100 / N end
+			if m[1].da + m[2].da >= 3 then three += 100 / N end
+			if m[1].da + m[2].da >= 6 then six += 100 / N end
 		end
-		levels(s)
-		if swap then best(s) end
-		if plan.ham and keys > 0 then
-			gain(K.mobSouls("CanhMoBua", false, math.min(3, d + 1)))
-			pick(s, K.gift(ds, 1, 1, D.HAM_BAC[d])[math.floor(rand() * 3) + 1])
-			levels(s)
-			if swap then best(s) end
-		end
-		if plan.lo then forge(s) end
-		if s.prayed + C.FLASKS < K.MAX_FLASKS then s.prayed += 1 end
-		out[d] = { K.mods(s), s.level, K.tierNow(s.weapons[s.equip], s.level), got, s.made or 1 }
-		s.souls += math.floor(K.NIGHT_SOULS[d] * K.mods(s).souls + 0.5)
-		pick(s, K.nightReward(seed, d, 1)[math.floor(rand() * 3) + 1])
-		best(s)
+		return day1, three, six
 	end
-	local shop = K.shop(seed, 1)
-	if (K.sharpenCost(s) or 1e9) <= s.souls then K.buy(s, shop, "mai") end
-	levels(s)
-	best(s)
-	K.buy(s, shop, "mai"); K.buy(s, shop, "bua", 1)
-	out[3] = { K.mods(s), s.level, K.tierNow(s.weapons[s.equip], s.level), 0, s.made or 1 }
-	return out
-end
-
-local N = 2000
-local function rows(name, plan)
-	local sum, made, sure = {}, { {}, {} }, { 0, 0, 0 }
-	for i = 1, 3 do sum[i] = { lv = 0, hp = 0, dmg = 0, tier = 0, da = 0 } end
-	for seed = 1, N do
-		local all = run(seed, plan)
-		if all[1][4] >= 1 then sure[1] += 100 / N end -- đủ 1 viên lên Thép
-		if all[1][4] + all[2][4] >= 3 then sure[2] += 100 / N end -- thêm 2 viên lên Bạc
-		if all[1][4] + all[2][4] >= 6 then sure[3] += 100 / N end -- thêm 3 viên lên Hắc Kim
-		for i, r in all do
-			local t = sum[i]
-			t.lv += r[2] / N; t.hp += r[1].hpMax / N; t.dmg += r[1].dmg / N; t.tier += r[3] / N; t.da += r[4] / N
-			if made[i] then for k = 2, 4 do if r[5] >= k then made[i][k] = (made[i][k] or 0) + 100 / N end end end
-		end
+	for team = 1, 3 do
+		local day1, three, six = run(team, false)
+		local _, _, mine = run(team, true)
+		check(("đội %d: đủ đá lên Thép trong ngày 1, lên Bạc trong ngày 2"):format(team), day1 >= 85 and three >= 85, ("%.0f%% / %.0f%%"):format(day1, three))
+		check(("đội %d đi thường: đủ đá lên Hắc Kim khoảng 40-50%%"):format(team), six >= 36 and six <= 54, ("%.0f%%"):format(six))
+		check(("đội %d ghé 1 hầm mỏ: khoảng 70%%"):format(team), mine >= 62 and mine <= 78, ("%.0f%%"):format(mine))
 	end
-	print(("\n  %s"):format(name))
-	print("  đêm | cấp  | máu (đích) | sát thương (đích) | bậc cầm | đá nhặt | đã rèn lên Thép / Bạc / Hắc Kim")
-	for i, t in sum do
-		local w = Night[i].who
-		print(("  %d   | %4.1f | %3.0f (%d)  | x%.2f (x%.2f)     | %.1f     | %.1f     | %s"):format(i, t.lv, t.hp, w.hpMax, t.dmg, w.dmg, t.tier, t.da, made[i] and ("%.0f%% / %.0f%% / %.0f%%"):format(made[i][2] or 0, made[i][3] or 0, made[i][4] or 0) or ""))
-	end
-	print(("  đủ đá: Thép trong ngày 1 %.0f%%, Bạc trong ngày 2 %.0f%%, Hắc Kim %.0f%%"):format(sure[1], sure[2], sure[3]))
-	return sum, sure
+	local _, _, all = run(3, nil)
+	check("vét hết các hầm mỏ: vẫn không chắc ăn", all <= 90, ("%.0f%%"):format(all))
+	local more = 0
+	for i = 1, 4000 do if K.mineStone(i, 2, i) then more += 1 / 4000 end end
+	check("boss hầm mỏ: hầm đầu chắc chắn 1 viên, hầm sau theo tỉ lệ", K.mineStone(3, 1, 9) and math.abs(more - K.STONE_MINE) < 0.03, ("%.2f"):format(more))
 end
-rows("không rẽ (5 trại + 5 rương), như tran.spec", { camps = 5, chests = 5 })
-local base = rows("không rẽ, ngày 1 đã đổi vũ khí", { camps = 5, chests = 5, swap1 = true })
-local keep = rows("thường: 5 trại + 4 rương, 1 hầm, ghé lò. Ngày 1 giữ chùy đầu", { camps = 5, chests = 4, ham = true, lo = true })
-local mid, sure = rows("thường, ngày 1 đã đổi vũ khí", { camps = 5, chests = 4, ham = true, lo = true, swap1 = true })
-rows("bận: 4 trại + 4 rương, 1 hầm, ghé lò", { camps = 4, chests = 4, ham = true, lo = true, swap1 = true })
-local _, sure2 = rows("cố: 7 trại + 8 rương, 1 hầm, ghé lò", { camps = 7, chests = 8, ham = true, lo = true, swap1 = true })
-check("người thường đủ đá lên Thép trong ngày 1", sure[1] >= 85, ("%.0f%%"):format(sure[1]))
-check("người thường đủ đá lên Bạc trong ngày 2 (chưa kể sự kiện)", sure[2] >= 55, ("%.0f%%"):format(sure[2]))
-check("Hắc Kim phải cố", sure[3] <= 10 and sure2[3] > sure[3] * 2, ("thường %.0f%%, cố %.0f%%"):format(sure[3], sure2[3]))
-for i = 1, 3 do
-	check(("đêm %d: rẽ vào hầm, lò có lời mà không vượt quá 10%%"):format(i), mid[i].dmg >= base[i].dmg and mid[i].dmg <= base[i].dmg * 1.1 and mid[i].hp <= base[i].hp * 1.05, ("sát thương x%.2f so với x%.2f"):format(mid[i].dmg, base[i].dmg))
-end
-print(("  giữ chùy đầu + lò, đêm 1: x%.2f so với đích x%.2f"):format(keep[1].dmg, Night[1].who.dmg))
 
 -- ===== chữ =====
 do

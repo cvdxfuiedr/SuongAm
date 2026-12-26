@@ -362,8 +362,77 @@ do
 	check("chạy hết tốc độ, khựng nửa giây rồi dồn gói: bấm được ngay", all and M.trusted(r, 98, 0))
 	local f = L.new(0)
 	check("tốc độ: chạy, đi lúc đánh, bò, choáng, né", M.cap({ f = f }, 1) == 28 and M.cap({ f = f, fighting = true }, 1) == 18)
+	f.sprint = true
+	check("giữ nút né: trong giao tranh 28, ngoài giao tranh chạy bứt 40", M.cap({ f = f, fighting = true }, 1) == 28 and M.cap({ f = f }, 1) == 40)
+	f.sprint = false
 	f.dead = true
 	check("gục: bò được, chết hẳn thì không", M.cap({ f = f, crawl = true }, 1) == 4 and M.cap({ f = f }, 1) == 2)
+end
+-- ===== map lớn: cột gió, dây gió, trèo gờ =====
+do
+	local open = function() return true end
+	local run = { cap = 28, late = 0.1, ground = "dat", clear = open }
+	local air = { cap = 28, late = 0.1, ground = nil, clear = open }
+	-- bay đúng đường client bay (client/DiChuyenMap): lên up trong rise giây, rồi rơi chậm và lượn ngang. lag = gói tới muộn
+	local function wind(grant: boolean, speed: number, lag: number, high: number?): (string?, number)
+		local r = M.new(0, 0, 3, 0)
+		for k = 1, 5 do M.step(r, k * 0.1, 0, 3, 0, run) end
+		local x, last = 0, 0.5
+		for k = 6, 60 do
+			local t = k * 0.1
+			if grant and k == 6 then M.grant(r, t, { kind = "gio", y = 3 }) end
+			local s = math.max(0, t - 0.5 - lag)
+			local y = s <= M.GIO.rise and 3 + M.GIO.up * s or 3 + M.GIO.up * M.GIO.rise - (s - M.GIO.rise) * M.GIO.fall
+			y = high and math.max(y, math.min(high, 3 + M.GIO.up * s)) or y
+			if s > 0 then x += speed * (t - last) end
+			last = t
+			local why = M.step(r, t, x, math.max(3, y), 0, y <= 3 and run or air)
+			if why then return why, t end
+			if y <= 3 then break end
+		end
+		return nil, x
+	end
+	for _, lag in { 0, 0.1, 0.3 } do
+		local why, x = wind(true, M.GIO.speed, lag)
+		check("cột gió, gói muộn " .. lag, why == nil, why or ("lượn %.0f stud"):format(x))
+	end
+	check("bay lên mà không có cột gió: bị kéo", (wind(false, 0, 0)) == "bay")
+	check("có gió mà lượn nhanh gấp đôi: bị kéo", (wind(true, M.GIO.speed * 2.2, 0)) ~= nil)
+	check("có gió rồi treo mãi trên cao: bị kéo", (wind(true, 20, 0, 60)) == "bay")
+
+	local a, b = { x = 0, z = 0 }, { x = 600, z = 300 }
+	local function ride(grant: boolean, fast: number, lag: number, side: number): string?
+		local r = M.new(0, 0, 3, 0)
+		M.step(r, 0.1, 0, 3, 0, run)
+		if grant then M.grant(r, 0.2, { kind = "day", ax = a.x, az = a.z, bx = b.x, bz = b.z, y = 3 }) end
+		for k = 2, 140 do
+			local t = k * 0.1
+			local x, y, z, done = M.ride(a, b, math.max(0, t - 0.2 - lag) * fast)
+			local why = M.step(r, t, x, done and 3 or y + 3, z + side * math.min(1, k / 10), done and run or air)
+			if why then return why end
+		end
+		return nil
+	end
+	for _, lag in { 0, 0.15, 0.3 } do check("dây gió, gói muộn " .. lag, ride(true, 1, lag, 0) == nil, ride(true, 1, lag, 0)) end
+	check("đi theo dây mà không bám dây: bị kéo", ride(false, 1, 0, 0) ~= nil)
+	check("bám dây mà vọt nhanh gấp 3: bị kéo", ride(true, 3, 0, 0) ~= nil)
+	check("bám dây mà bay lệch 60 stud: bị kéo", ride(true, 1, 0, 60) ~= nil)
+
+	local function climb(grant: boolean, high: number): string?
+		local r = M.new(0, 0, 3, 0)
+		for k = 1, 3 do M.step(r, k * 0.1, 0, 3, 0, run) end
+		local gap = { cap = 28, late = 0.1, ground = "gan", gap = 0, clear = open }
+		for k = 4, 12 do
+			local t = (k - 3) / 6
+			if grant and k == 5 then M.grant(r, k * 0.1, { kind = "treo", y = high + 3 }) end
+			local y = 3 + high * math.min(1, t)
+			local why = M.step(r, k * 0.1, 0.4 * k, y, 0, t >= 1 and run or { cap = 28, late = 0.1, ground = "gan", gap = y - 3, clear = open })
+			if why then return why end
+		end
+		return nil
+	end
+	check("trèo gờ 12 stud: không bị kéo", climb(true, 12) == nil, climb(true, 12))
+	check("leo 20 stud: bị kéo dù có xin trèo gờ 12", climb(false, 20) == "bay", climb(false, 20))
 end
 print(("KẾT QUẢ: %d PASS, %d FAIL"):format(pass, fail))
 if fail > 0 then error("có bài hỏng") end

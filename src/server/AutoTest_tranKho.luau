@@ -117,13 +117,17 @@ return function(t)
 	check("trong trận thấy đang ở bậc mấy", until_(function() s = kho("nhan") return s.visible and s.text:find("5", 1, true) ~= nil end, 2), s.text)
 	check("máy khách đã báo luật mới", kho("daBao", "KHO_LUAT_dienSom"))
 	t.shot("tran-bac5")
-	local n, camps, heads, wrong = 0, {}, 0, ""
-	for _, m in Mobs.list() do
-		n += 1
-		if m.camp then camps[m.camp] = (camps[m.camp] or 0) + (m.elite and 1 or 0) end
-		heads += m.elite and 1 or 0
+	-- map lớn: quái chỉ hiện khi có người tới gần, nên đếm theo danh sách canh gác của cả map (lâu đài có quân riêng, không tính)
+	local n, heads, wrong = 0, 0, ""
+	for _ in Mobs.list() do n += 1 end
+	for _, g in require(script.Parent.CanhGac).debug() do
+		if g.what == "trai" and not g.khu then
+			local c = 0
+			for _, one in g.men do c += one.elite and 1 or 0 end
+			heads += c
+			if c < 1 then wrong ..= " " .. g.id end
+		end
 	end
-	for camp, c in camps do if c < 1 then wrong ..= " " .. tostring(camp) end end
 	check("bậc 2: trại nào cũng có đội trưởng", heads >= 8 and wrong == "", ("%d đội trưởng%s"):format(heads, wrong))
 	check("số quái dưới trần", n <= M.MAX_TOTAL, ("%d/%d"):format(n, M.MAX_TOTAL))
 	local early = true

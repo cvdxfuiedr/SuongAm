@@ -1,7 +1,8 @@
 -- Gợi ý cho người mới: lúc nào hiện câu nào, làm được thì thôi. Hàm thuần, client/HuongDan vẽ, KinhLogic lưu những câu đã học.
 -- s (tình hình lúc này, HuongDan đo) = { stage, busy = đang có thứ khác che, dead, foe = khoảng cách địch gần nhất, boss = boss còn sống,
 --   threat = có đòn đang nhắm vào mình, hp = phần máu còn, flasks, stagger = boss đang choáng, fogOut = đang ở ngoài vòng sắp tới (nil = chưa có vòng),
---   mate = có đồng đội đang gục, skill, ult = dùng được ngay, level = đủ Đốm Sáng lên cấp, forge = đủ đá rèn, key = có chìa mà còn hầm }
+--   mate = có đồng đội đang gục, skill, ult = dùng được ngay, level = đủ Đốm Sáng lên cấp, forge = đủ đá rèn, key = có chìa mà còn hầm,
+--   item = có món đồ dùng bấm được, crate = có thùng gần mình, castle = đang trong lâu đài mà cấp còn thấp (nil = không ở đó) }
 -- st (trí nhớ) = xem H.new
 local H = {}
 
@@ -27,12 +28,15 @@ H.TIPS = {
 	{ id = "binh", nut = { "Binh" }, gap = true, stage = FIGHT, when = function(s) return s.hp < 0.45 and s.flasks > 0 end },
 	{ id = "ketlieu", nut = { "Danh" }, gap = true, stage = FIGHT, when = function(s) return s.stagger end },
 	{ id = "suong", nut = {}, gap = true, auto = true, stage = FARM, when = function(s) return s.fogOut end },
+	{ id = "laudai", nut = {}, gap = true, auto = true, stage = FARM, when = function(s) return s.castle end },
 	{ id = "ne", nut = { "Ne" }, gap = true, stage = FIGHT, when = function(s) return s.threat end },
 	{ id = "do", nut = { "Do" }, after = "ne", stage = FIGHT, when = function(s) return s.threat end },
 	{ id = "chieucuoi", nut = { "ChieuCuoi" }, after = "danh", stage = TRY, when = function(s) return s.ult and close(s) end },
 	{ id = "kynang", nut = { "KyNang" }, after = "danh", stage = TRY, when = function(s) return s.skill and close(s) end },
 	{ id = "danh", nut = { "Danh" }, stage = TRY, when = close },
 	{ id = "phathe", nut = {}, after = "ne", stage = { night = true }, when = function(s) return s.boss and not s.stagger end },
+	{ id = "dodung", nut = { "DungDo" }, after = "ne", stage = FIGHT, when = function(s) return s.item and close(s) end },
+	{ id = "thung", nut = { "Danh" }, stage = FARM, when = function(s) return s.crate and not close(s) end },
 	{ id = "tru", nut = { "Mo" }, stage = REST, when = function(s) return s.level and not close(s) end },
 	{ id = "lo", nut = { "Mo" }, stage = FARM, when = function(s) return s.forge and not close(s) end },
 	{ id = "ham", nut = { "Mo" }, stage = FARM, when = function(s) return s.key and not close(s) end },
@@ -146,7 +150,7 @@ H.PAD = {
 	ButtonL1 = { "LB", "L1" }, ButtonR1 = { "RB", "R1" }, ButtonL2 = { "LT", "L2" }, ButtonR2 = { "RT", "R2" }, ButtonL3 = { "LS", "L3" }, ButtonR3 = { "RS", "R3" },
 	DPadUp = { "PHIM_LEN", "PHIM_LEN" }, DPadDown = { "PHIM_XUONG", "PHIM_XUONG" }, DPadLeft = { "PHIM_TRAI", "PHIM_TRAI" }, DPadRight = { "PHIM_PHAI", "PHIM_PHAI" },
 }
-local KEY = { LeftShift = "Shift", MouseLeftButton = "PHIM_CHUOT" }
+local KEY = { LeftShift = "Shift", MouseLeftButton = "PHIM_CHUOT", One = "1" }
 -- tên phím để ghi trong câu. Bắt đầu bằng PHIM_ thì là tên chữ trong Lang
 function H.key(code: string, ps: boolean): string
 	local p = H.PAD[code]

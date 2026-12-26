@@ -135,8 +135,8 @@ local function fight(seed, camp, skill, bac, mods, day, kho)
 	end
 	return "hết giờ", 120, lost, blows
 end
-local function average(camp, skill, bac, mods, day, kho)
-	local win, secs, lost, n = 0, 0, 0, 150
+local function average(camp, skill, bac, mods, day, kho, runs)
+	local win, secs, lost, n = 0, 0, 0, runs or 150
 	for i = 1, n do
 		local r, t, l = fight(i, table.clone(camp), skill, bac, mods, day, kho)
 		if r == "thắng" then win += 1 end

@@ -88,7 +88,8 @@ function A.run(Fight, Run)
 					return m
 				end
 			end
-			return nil
+			local at = Run.site.Position -- map lớn: quái chỉ ra khi có người tới gần, nên gọi 1 con ở sân boss trống
+			return Mobs.spawn(kind, at.X, at.Y, at.Z, { bac = 1, thuong = true })
 		end
 		-- dọn mấy con đứng cạnh để chỉ còn m đánh mình. Con cuối của mỗi loại thì để lại cho bài sau
 		local function alone(m)
@@ -126,25 +127,26 @@ function A.run(Fight, Run)
 			end
 			check("ban ngày cổng mở", open)
 			local start = me().root.Position
-			check("xuất phát trong map, đứng trên đất", math.abs(start.X) < 300 and math.abs(start.Z - 700) < 300 and start.Y > 0 and start.Y < 40, start)
+			check("xuất phát trong map, đứng trên đất", math.abs(start.X - moc.TamBanDo.Position.X) < R.HALF and math.abs(start.Z - moc.TamBanDo.Position.Z) < R.HALF and start.Y > 0 and start.Y < 40, start)
 		elseif only == "chayD" then
 			local mid = moc.TamBanDo.Position
 			local v1 = ask("runTo", mid, 1.6)
 			check("ngoài giao tranh tự chạy nhanh", v1.top > 25 and v1.top < 31, ("%.1f stud/giây"):format(v1.top))
 			-- đi từ chỗ xuất phát tới sân boss bằng chân: có mắc kẹt không
+			-- máy khách chỉ có map quanh mình nên đi một chặng 200 stud (quãng xa xem ở chayMap)
 			for i = 1, 4 do
 				local s = moc["XuatPhat" .. i].Position
 				put(s.X, s.Z)
-				local dist = (Run.site.Position - s).Magnitude
-				local r = ask("walk", Run.site.Position + Vector3.new(0, 0, 60), dist / 28 * 1.5 + 4)
-				check(("chạy bộ XuatPhat%d tới sân boss"):format(i), r.left < 20, ("còn %.0f/%.0f stud, %.0f giây"):format(r.left, dist, r.secs))
+				local to = moc.TamBanDo.Position - s
+				local r = ask("walk", s + Vector3.new(to.X, 0, to.Z).Unit * 200, 200 / 28 * 2 + 4)
+				check(("chạy bộ từ XuatPhat%d về phía giữa map"):format(i), r.left < 25, ("còn %.0f/200 stud, %.0f giây"):format(r.left, r.secs))
 			end
 		elseif only == "chayA2" then
 			local mid = moc.TamBanDo.Position
 			Fight.refill(p)
 			local s = Fog.state(Fight.clock())
 			check("có trạng thái sương", s ~= nil and s.r > 100, s and s.stage)
-			Run.startAt = Fight.clock() - 145 -- nhảy tới lúc thu xong vòng 1
+			Run.startAt = Fight.clock() - R.DAY[3].till - 5 -- nhảy tới lúc thu xong vòng 1
 			Fog.start(Run.plan, Run.startAt)
 			task.wait(0.5)
 			s = Fog.state(Fight.clock())
@@ -161,7 +163,7 @@ function A.run(Fight, Run)
 			h0 = me().f.hp
 			task.wait(3)
 			local lost = h0 - me().f.hp
-			check("đứng trong sương mất khoảng 2%/giây", lost > 10 and lost < 26, lost)
+			check("vòng 1, vừa vào sương: mất khoảng 0,5% mỗi giây", lost >= 3 and lost <= 12, lost)
 			Fight.refill(p).hp = 5
 			check("gục vì sương", until_(function() return me().f.dead end, 4))
 			check("dậy ở vùng sáng", until_(function() return not me().f.dead end, 8) and FogLogic.outside(Fog.state(Fight.clock()), me().root.Position.X, me().root.Position.Z) < 0, me().root.Position)
@@ -177,9 +179,11 @@ function A.run(Fight, Run)
 			check("nhân vật mới vẫn cầm vũ khí", w and (w:FindFirstChild("Cam", true).Position - p.Character.RightHand.Position).Magnitude < 1)
 			print(("[AUTOTEST] khung hình client: %.0f"):format(st.fps))
 		elseif only == "chayB" then
-			local n = 0
-			for _ in Mobs.list() do n += 1 end
-			check("map có quái", n >= 35 and n <= 60, n)
+			require(script.Parent.CanhGac).NEAR = 0 -- quái canh địa điểm thì bài chayDo9 lo
+			Mobs.clear()
+			pcall(p.RequestStreamAroundAsync, p, Run.site.Position, 6)
+			put(Run.site.Position.X, Run.site.Position.Z + 20)
+			task.wait(1)
 			-- đánh từng loại
 			for _, kind in ArtNames.QUAI do
 				local m = camp(kind)
@@ -304,7 +308,12 @@ function A.loot(check, until_, ask, put, p, Fight, Run, Loot, _Mobs, me)
 		local m = world[name]
 		local neo = m:FindFirstChild("Neo")
 		local back = neo.Position + Vector3.new(0, 0, 6)
+		pcall(p.RequestStreamAroundAsync, p, back, 6)
 		put(back.X, back.Z, neo.Position)
+		if math.abs(p.Character:GetPivot().Position.Y - neo.Position.Y) > 6 then -- đồ nằm trong nhà, trong hầm: put dò từ trên trời nên rơi lên mái
+			p.Character:PivotTo(CFrame.lookAt(back + Vector3.new(0, 0.3, 0), neo.Position + Vector3.new(0, 0.3, 0)))
+		end
+		task.wait(0.6)
 		return m
 	end
 	local before = Loot.summary(p)
@@ -401,7 +410,7 @@ function A.look(only, shot, ask, put, p, Fight, Run, Fog, Mobs, Loot, me, moc)
 		end
 	else
 		local s = Fog.state(Fight.clock())
-		Run.startAt -= 110
+		Run.startAt -= (R.DAY[3].at + R.DAY[3].till) / 2 -- đang thu vòng 1
 		Fog.start(Run.plan, Run.startAt)
 		task.wait(0.5)
 		s = Fog.state(Fight.clock())

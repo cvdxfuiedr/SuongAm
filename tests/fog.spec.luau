@@ -1,5 +1,6 @@
 local R = require("../src/shared/RunConfig")
 local F = require("../src/shared/FogLogic")
+local B = require("../src/shared/BoCucLogic")
 local pass, fail = 0, 0
 local function check(name, ok, d)
 	if ok then pass += 1 else fail += 1 end
@@ -8,10 +9,11 @@ end
 local function dist(a, b) return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2) end
 
 local RUN = 28 -- tốc độ chạy, stud / giây
-local C = { x = 0, z = 700 }
--- 3 sân đúng chỗ trong tools/tao-ban-do-tho.mjs
-local SITES = { { x = -80, z = 569 }, { x = 172, z = 740 }, { x = -25, z = 860 } }
-local SEEDS = 300
+local C = { x = 0, z = 2000 }
+-- 6 sân của map lớn (bước 9), đo từ tâm map
+local SITES = {}
+for i, p in B.SAN_BOSS do SITES[i] = { x = C.x + p[1], z = C.z + p[2] } end
+local SEEDS = 100
 local LAST = R.DAY[#R.DAY].at
 
 -- vòng lồng nhau, nằm trong map, mép không chạy nhanh hơn người
@@ -51,7 +53,7 @@ do
 		ok = ok and r.x == r.x and r.z == r.z and dist(r, SITES[1]) <= R.R1 - R.R2 + 1e-6
 	end
 	check("seed lạ không hỏng", ok)
-	local far = { x = 290, z = 990 }
+	local far = { x = C.x + 1180, z = C.z + 1180 }
 	local r1 = F.plan(3, C, far).rings[2]
 	check("sân sát góc map vẫn nằm trong vòng 1", dist(r1, far) + R.R2 <= R.R1 + 1e-6)
 end
@@ -89,17 +91,31 @@ do
 	check("outside đúng dấu", F.outside({ x = 0, z = 0, r = 10 }, 13, 0) == 3 and F.outside({ x = 0, z = 0, r = 10 }, 4, 0) == -6)
 end
 
--- mất máu: đứng lì khoảng 32 giây là gục, máu nhiều hay ít cũng vậy
+-- mất máu: map to gấp 4 mỗi chiều nên đứng lì 60-90 giây mới gục (hợp đồng bước 9, trước là 32 giây), máu nhiều hay ít cũng vậy
 do
 	for _, hpMax in { 300, 321, 613 } do
 		local rec, hp, secs = { secs = 0, rest = 0 }, hpMax, 0
-		while hp > 0 and secs < 100 do
+		while hp > 0 and secs < 200 do
 			hp -= F.soak(rec, hpMax, 0.5)
 			secs += 0.5
 		end
-		check(("đứng lì trong sương, %d máu"):format(hpMax), secs >= 31 and secs <= 33, secs .. " giây")
+		check(("đứng lì trong sương, %d máu"):format(hpMax), secs >= 60 and secs <= 90, secs .. " giây")
 	end
-	check("mức đau theo giây", F.pain(0) == 0.02 and F.pain(15) == 0.04 and F.pain(30) == 0.08 and F.pain(999) == 0.08)
+	check("mức đau theo giây", F.pain(0) == 0.005 and F.pain(20) == 0.01 and F.pain(45) == 0.02 and F.pain(65) == 0.04 and F.pain(999) == 0.04)
+end
+
+-- nhịp 15 phút của hợp đồng bước 9
+do
+	local d = R.DAY
+	check("nhịp ngày: chuông 4:00, thu 4:30-7:30, báo sân 10:30, thu 11:00-14:00, đêm 15:00", d[2].at == 240 and d[3].at == 270 and d[3].till == 450 and d[4].at == 630 and d[5].at == 660 and d[5].till == 840 and d[6].at == 900)
+	check("vòng 1 khoảng 55% đường kính map", math.abs(R.R1 / R.HALF - 0.55) < 0.01, R.R1 / R.HALF)
+	local worst = 0
+	for i, s in SITES do for seed = 1, SEEDS do
+		local p = F.plan(seed * 31 + i, C, s)
+		-- người ở góc xa nhất, chạy từ lúc chuông báo: phải vào kịp vòng 1 trước khi thu xong
+		for _, sx in { -1, 1 } do for _, sz in { -1, 1 } do worst = math.max(worst, F.outside(p.rings[2], C.x + sx * 1100, C.z + sz * 1100) / RUN) end end
+	end end
+	check("nghe chuông mới chạy từ góc map vẫn vào kịp vòng 1", worst < d[3].till - d[2].at, ("%.0f giây / %d"):format(worst, d[3].till - d[2].at))
 end
 
 print(("SƯƠNG: %d qua, %d lỗi"):format(pass, fail))

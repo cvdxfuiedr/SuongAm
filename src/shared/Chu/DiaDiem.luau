@@ -22,7 +22,7 @@ return {
 	TB_REN = { vi = "Đã rèn %s lên %s", en = "%s is now %s" },
 	TB_HAM_MO = { vi = "Hầm mở, kẻ canh mộ tỉnh dậy", en = "The Tomb opens, its keeper wakes" },
 	TB_HAM_XONG = { vi = "Kẻ canh mộ ngã, chọn phần thưởng", en = "Keeper down, choose a reward" },
-	DD_GOI_Y = { vi = "Bản đồ có 2 Hầm Mộ, 2 Lò Rèn", en = "2 Tombs and 2 Forges on the map" },
+	DD_GOI_Y = { vi = "Bản đồ có 5 Hầm Mộ, 3 Lò Rèn", en = "5 Tombs and 3 Forges on the map" },
 	DD_GOI_Y2 = { vi = "Chìa: đội trưởng quái, rương có chìa", en = "Keys: a captain, the marked chest" },
 	-- bấm mà không ăn thì nói rõ vì sao
 	DD_CHET = { vi = "Đang gục, không dùng được", en = "You are down, can't use this" },

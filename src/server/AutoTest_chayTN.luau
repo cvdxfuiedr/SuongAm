@@ -1,6 +1,7 @@
 -- Autotest sự kiện TỰ nổ: không ép, chỉ bắt đầu trận với seed có sự kiện ở ngày 1 rồi đứng đợi. Chạy: tools\autotest.ps1 -Phan chayTN -TimeoutSec 420
 local S = require(game:GetService("ReplicatedStorage").Shared.SuKienLogic)
 local SuKien = require(script.Parent.SuKien)
+local Fog = require(script.Parent.Fog)
 
 return function(t)
 	local check, until_, ask, Fight, Run, Mobs, p = t.check, t.until_, t.ask, t.Fight, t.Run, t.Mobs, t.p
@@ -15,12 +16,18 @@ return function(t)
 		end
 		return nil
 	end
-	for _, w in { { "xetang", 60 }, { "tanlua", 60 }, { "kesan", 200 } } do
+	for _, w in { { "xetang", 60 }, { "tanlua", 120 }, { "kesan", 500 } } do
 		local seed, e = find(w[1], w[2])
 		check("có seed cho " .. w[1], seed ~= nil, seed)
 		if seed then
 			Run.startMatch(seed)
 			until_(function() return Run.stage == "day" end, 5)
+			if e.at > 40 then -- ngày 15 phút: tua tới trước giờ hẹn 12 giây, khỏi ngồi đợi
+				local skip = e.at - 12
+				Run.startAt -= skip
+				Fog.start(Run.plan, Run.startAt)
+				SuKien.tua(skip)
+			end
 			local from = Run.startAt
 			local early = false
 			local on = until_(function()

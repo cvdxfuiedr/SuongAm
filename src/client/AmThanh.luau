@@ -427,13 +427,13 @@ end
 -- ===== nghe các phần khác =====
 local LOOT = {
 	ruong = "MoRuong", nguyen = "CauNguyen", chuong = "ThapChuong", mua = "MuaDo", tui = "NhatDo", cap = "LenCap",
-	ham = "MoHam", ren = "LoRen", chia = "NhatChia", da = "NhatDa",
+	ham = "MoHam", ren = "LoRen", chia = "NhatChia", da = "NhatDa", dodung = "NhatDo", nem = "NemDo",
 }
 local EVENT = { B_SK_XE_DI = "SK_XeTang", B_SK_LUA_SAP = "SK_TanLua" } -- câu báo của sự kiện. Kẻ săn thì kêu theo hiệu ứng HienRa (đổi tên ở Main)
 local function onLoot(d)
 	local at = d.x and Vector3.new(d.x, d.y + 2, d.z)
-	if d.kind == "cap" or d.kind == "da" then -- đá mài: server gửi riêng cho người nhận
-		local p = d.kind == "da" and ctx.me or Players:GetPlayerByUserId(d.userId)
+	if d.kind == "cap" or d.kind == "da" or d.kind == "dodung" then -- đá mài, đồ dùng: server gửi riêng cho người nhận
+		local p = d.kind ~= "cap" and ctx.me or Players:GetPlayerByUserId(d.userId)
 		local root = p and rootOf(p)
 		at = root and root.Position
 	elseif not at and d.name then

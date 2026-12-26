@@ -9,7 +9,9 @@ Mọi hình nằm trong thư mục `art/`. Code chỉ tìm theo **tên**, nên c
 | `art/VuKhi.rbxm` | Vũ khí | `ReplicatedStorage > DoHoa > VuKhi` |
 | `art/HieuUng.rbxm` | Hạt, tiếng động, vạch báo đòn | `ReplicatedStorage > DoHoa > HieuUng` |
 | `art/AnhSang.rbxm` | Ánh sáng, sương, màu | `ReplicatedStorage > DoHoa > AnhSang` |
-| `art/BanDo.rbxm` | Map chạy sương: mốc + cảnh | `Workspace > BanDo` |
+| `art/BanDoLon.rbxm` | Map lớn: mốc cố định, địa hình, lâu đài | `Workspace > BanDo` |
+| `art/CongTrinh.rbxm` | Các công trình bốc ngẫu nhiên mỗi trận (trại, pháo đài, phế tích...), mỗi kiểu 1 Model | `ReplicatedStorage > DoHoa > CongTrinh` |
+| `art/BanDo.rbxm` | Map nhỏ cũ, từ bước 9 game không dùng nữa | |
 | `art/Quai.rbxm` | 3 con quái | `ReplicatedStorage > DoHoa > Quai` |
 | `art/VuKhiMoi.rbxm` | Gươm, rìu, giáo | `ReplicatedStorage > DoHoa > VuKhiMoi` |
 | `art/DoVat.rbxm` | Trụ chuông, rương, túi, đồ rơi, nhà nguyện | `ReplicatedStorage > DoHoa > DoVat` |
@@ -26,6 +28,8 @@ Mọi hình nằm trong thư mục `art/`. Code chỉ tìm theo **tên**, nên c
 | `art/AmThanh.rbxm` | Nhạc nền và mọi tiếng | `ReplicatedStorage > DoHoa > AmThanh` |
 | `art/DiaDiem.rbxm` | Hầm mộ, lò rèn, chìa khóa, đá mài | `ReplicatedStorage > DoHoa > DiaDiem` |
 | `art/SuKien.rbxm` | 3 kẻ canh mộ, kẻ săn, xe tang, sao rơi, đốm lửa | `ReplicatedStorage > DoHoa > SuKien` |
+| `art/QuaiMoi.rbxm` | 12 quái và boss của map lớn (bước 9) | `ReplicatedStorage > DoHoa > QuaiMoi` |
+| `art/DoVat9.rbxm` | Rương mới, thùng, quặng, giá vũ khí, lái buôn, ấn, cửa tháp, đồ dùng (bước 9) | `ReplicatedStorage > DoHoa > DoVat9` |
 | `src/shared/MobPoses.luau` | Góc động tác của quái | Sửa bằng Notepad, chỉ đổi số |
 | `src/shared/Lang.luau` | Chữ trong game (Việt + Anh) | Sửa bằng Notepad, chỉ đổi chữ trong ngoặc kép |
 | `src/shared/Theme.luau` | Màu giao diện | Sửa bằng Notepad, chỉ đổi số |
@@ -89,6 +93,8 @@ Hai người đừng sửa cùng một file `.rbxm` một lúc: file này không
 `tools/tao-do-hoa-tho.mjs` chỉ tạo file còn thiếu, không ghi đè file đã có.
 
 ## Map và đồ của phần chạy sương
+
+**Map lớn (bước 9):** mốc, Attribute và số lượng ghi ở `docs/moc-buoc-9.md`. Mỗi Model trong `CongTrinh` có khối `Goc` ở (0, 0, 0) và thư mục `Moc`; mặt trước nhìn về -Z, nằm gọn trong 120 x 120 stud. Sửa xong chạy `node tests/map-lon.mjs`. Phần dưới đây là của map cũ.
 
 **BanDo** gồm 2 thư mục: `Moc` (khối tàng hình, game đọc) và `Hinh` (cảnh, sửa thoải mái).
 - `Hinh` chia theo khu: `DatNen`, `NenSanBoss`, `RiaMap`, `GoCao`, `TuVien`, `TraiQuai`, `DongLua`, `RungThong`, `LangHoang`, `DamLay`, `XuatPhat`. Xóa cả khu rồi vẽ lại cũng được.
@@ -184,7 +190,7 @@ Bóng múa trong chiêu cuối của Kịch Sĩ dùng luôn đồ `KichSi`, nên
 - `ChiaKhoa` xoay trên nắp rương có chìa, `DaMai` bay lên khi nhặt.
 - `Tieng`: `MoHam`, `LoRen` (Folder nhiều tiếng), `NhatChia`, `NhatDa`. Đổi như phần nhạc và tiếng ở dưới.
 
-Hai món lớn không đặt sẵn trong map: mỗi ngày game chọn 2 trong 3 chỗ hầm và 2 trong 7 chỗ lò. Toạ độ ở `src/shared/DiaDiemLogic.luau`. Sửa hình, dời chỗ hay sửa map quanh đó xong thì chạy `node tests/dia-diem.mjs`: nó báo chỗ nào đè cảnh, chắn lối, sân đánh bị chật.
+Hai món lớn không đặt sẵn trong map: từ bước 9 game đặt vào các mốc `Nguc<n>`, `LoRen<n>` của map lớn. Sửa hình hay sửa map quanh đó xong thì chạy `node tests/dia-diem.mjs`: bài này kiểm mọi món có đâm vào cảnh không và có đi bộ tới bấm được không.
 
 `node tools/tao-dia-diem.mjs` không đụng file đã có. Cờ `--lam-lai` thì **ghi đè, mất hết đồ sửa tay**.
 
@@ -193,6 +199,16 @@ Hai món lớn không đặt sẵn trong map: mỗi ngày game chọn 2 trong 3 
 **SuKien**: `CanhMoBua`, `CanhMoKiem`, `CanhMoDen` (canh hầm mộ), `KeSan` (kẻ săn người), `XeTang`, `SaoRoi`, `DomLua`, `DomDa`.
 - 4 con quái ráp như trong `Quai`: giữ tên các Model bộ phận và khối `Khop` đang có, nhìn về -Z, chân ở y = 0. Bên trong thay gì cũng được.
 - Xem dáng không cần Studio: `node tools/xem-quai.mjs CanhMoBua`.
+
+## Quái và đồ của map lớn (bước 9)
+
+Hai file này do máy sinh bằng `node tools/tao-quai-moi.mjs` và `node tools/tao-do-vat-9.mjs`, hình khối thô. Vẽ lại thì cứ lưu đè, đừng chạy lại hai lệnh đó.
+
+**QuaiMoi** (12 Model, giữ tên): `HiepSiSat`, `KeNemVac`, `VeBinhLe` (ba đội quân lâu đài), `KhongLoDa`, `SoiXam`, `PhuThuyTro`, `KySiGiao` (boss ngoài map), `DoTe`, `CaiNgucXich` (boss hầm), `VuaGiaSat`, `DaiTuTe` (boss nóc), `BoDeoBua` (con bọ chạy trốn). Mỗi con có các bộ phận như quái cũ: `Than`, `Dau`, `TayTrai`, `TayPhai`, `ChanTrai`, `ChanPhai`, `VuKhi`; con bốn chân thì `ChanTT`, `ChanTP`, `ChanST`, `ChanSP`. Mỗi bộ phận giữ khối `Khop` (điểm xoay). Chân ở y = 0, mặt quay về -Z. Dưới 50 khối một con. Xem dáng đánh: `node tools/xem-quai.mjs`.
+
+**DoVat9**: `RuongQuy`, `RuongLauDai`, `RuongKho` (có `Nap` với khối `Khop` ở bản lề), `ThungGo`, `BinhDat`, `QuangDa`, `GiaVuKhi`, `LaiBuon`, `BanDoKho`, `An`, `BanThuong`, `KhoBau`, `CuaThap` (6 x 9), `CuaKho` (10 x 12), `TuongGia` (8 x 10). Ba cửa phải giữ đúng cỡ để kín lỗ. Mỗi món giữ khối `Goc` ở chân. Bảy món `Du_theluc`, `Du_bom`, `Du_dao`, `Du_mo`, `Du_bui`, `Du_suong`, `Du_hoisinh` là đồ dùng: vừa là hình trong ô trên màn hình, vừa là món bay ra lúc ném.
+
+Sửa xong chạy `node tests/dia-diem.mjs`.
 
 ## Đổi nhạc và tiếng (bước 6)
 

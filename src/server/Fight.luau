@@ -9,6 +9,7 @@ local B = require(Shared.BossConfig)
 local BL = require(Shared.BossLogic)
 local D = require(Shared.DownLogic)
 local DoKho = require(Shared.DoKhoLogic)
+local Dung = require(Shared.DoDungLogic)
 local ArtNames = require(Shared.ArtNames)
 local Phep = require(script.Parent.PhepNhanVat)
 local ChongHack = require(script.Parent.ChongHack)
@@ -27,6 +28,8 @@ local Fight = {
 	onEnd = nil, -- ("won" | "wiped")
 	onDev = nil, -- (player, lệnh)
 	onSwap = nil, -- (player)
+	onSwing = nil, -- ban ngày vừa vung hay bắn: (player, { x, y, z, lx, lz, reach, dot, kind }, now). server/KhamPha dùng để đập thùng, quặng, ấn, tường giả
+	selfCharm = nil, -- (player) -> bool: còn bùa tự hồi sinh thì xài luôn 1 cái (server/DoDung)
 	onJoin = nil, onLeave = nil, -- (player)
 	spawnAt = nil, -- (player) -> CFrame?
 	beforePlayers = nil, -- tạo remote của các phần khác, trước khi nhận người chơi
@@ -124,10 +127,19 @@ local function sync(p: Player, d, extra)
 	end
 end
 
+-- đồ dùng đang có tác dụng: thuộc tính Dung_<món> = lúc hết, máy ai cũng thấy (hào quang, đồng hồ)
+local BUFFS = { "theluc", "mo", "suong" }
+local function showBuffs(p: Player, d)
+	for _, id in BUFFS do
+		p:SetAttribute("Dung_" .. id, d.dung and d.dung[id] or nil)
+	end
+end
+
 -- hồi sinh / vào trận: người mới tinh theo chỉ số đang có
 local function renew(p: Player, d)
 	d.f = L.new(clock(), d.mods, d.f)
-	d.deadAt, d.dodgeX, d.down, d.selfAt, d.note, d.wantRun = nil, nil, nil, nil, nil, false
+	d.deadAt, d.dodgeX, d.down, d.selfAt, d.note, d.wantRun, d.dung = nil, nil, nil, nil, nil, false, nil
+	showBuffs(p, d)
 	sync(p, d, { reset = true, mods = d.mods })
 end
 
@@ -174,7 +186,7 @@ local function sweep(now: number)
 		return
 	end
 	for p, d in fighters do
-		if d.down then
+		if d.down and not d.selfAt then -- đang chờ bùa tự hồi sinh thì khoan
 			kill(p, d)
 			sync(p, d)
 		end
@@ -189,12 +201,13 @@ local function die(p: Player, d, now: number, gone: boolean?)
 		return
 	end
 	local day = state == "roam"
-	if day and (gone or not anyUp(now)) then
+	if day and (gone or not anyUp(now)) and not (not gone and next(fighters, (next(fighters))) == nil and Fight.selfCharm and Fight.selfCharm(p)) then
 		kill(p, d)
 	else
 		d.downs += 1
 		d.down = D.new(d.downs, now, day)
 		d.note = "down"
+		d.selfAt = day and not anyUp(now) and now + D.SELF_WAKE or nil -- một mình mà còn nằm chờ được là nhờ bùa tự hồi sinh
 		showDown(p, d, now, day and fogAt(d))
 	end
 	sweep(now)
@@ -225,7 +238,7 @@ local function waitSelf(now: number): boolean
 		end
 	end
 	local p, d = next(fighters)
-	if not d or next(fighters, p) or d.selfUsed or not d.down then
+	if not d or next(fighters, p) or not d.down or d.selfUsed and not (Fight.selfCharm and Fight.selfCharm(p :: Player)) then
 		return false
 	end
 	d.selfUsed, d.selfAt = true, now + D.SELF_WAKE
@@ -238,7 +251,13 @@ local function tickDowns(now: number)
 		if d.root and d.root.Parent then
 			d.seen = now
 		end
-		if d.down and (state == "roam" or state == "fight") then
+		if d.down and d.selfAt and state == "roam" then -- bùa tự hồi sinh. Ban đêm thì waitSelf lo
+			if now >= d.selfAt and hasBody(d) then
+				wakeUp(p, d, now, 0)
+			elseif now > d.selfAt + LOADING then
+				d.selfAt = nil
+			end
+		elseif d.down and (state == "roam" or state == "fight") then
 			local fog = state == "roam" and fogAt(d)
 			if D.step(d.down, now, fog) then
 				kill(p, d)
@@ -282,6 +301,10 @@ end
 
 function Fight.hasBody(p: Player): boolean
 	return fighters[p] ~= nil and hasBody(fighters[p])
+end
+
+function Fight.stage(): string -- wait | roam | dusk | fight | won | wiped
+	return state
 end
 
 function Fight.idle(): boolean
@@ -706,6 +729,54 @@ local function resolveStrikes(now: number)
 	end
 end
 
+-- ===== đồ dùng (server/DoDung) =====
+local tonic = 0
+-- bật tác dụng của món vừa dùng. Món ném (bom, dao) thì DoDung tự lo
+function Fight.buff(p: Player, id: string)
+	local d, now, k = fighters[p], clock(), Dung.KINDS[id]
+	if not d or not k then
+		return
+	end
+	d.dung = d.dung or {}
+	if k.secs then
+		d.dung[id] = now + k.secs
+	end
+	if id == "theluc" then
+		L.settle(d.f, now)
+		d.f.stamina, d.f.restUntil = C.STAMINA, now
+	elseif id == "bui" then
+		d.f.ult = math.min(100, d.f.ult + k.ult)
+	end
+	showBuffs(p, d)
+	sync(p, d)
+end
+
+-- thuốc thể lực: rót thêm từ từ
+local function tonics(now: number)
+	for p, d in fighters do
+		local till = d.dung and d.dung.theluc
+		if till and now < till and not d.f.dead then
+			L.settle(d.f, now)
+			if d.f.stamina < C.STAMINA then
+				d.f.stamina = math.min(C.STAMINA, d.f.stamina + Dung.KINDS.theluc.regen * 0.5)
+				sync(p, d)
+			end
+		end
+	end
+end
+
+-- đang có mỡ bôi vũ khí thì đòn đánh thường mạnh thêm
+local function greased(d, now: number): number
+	return Dung.grease(d.dung and d.dung.mo, now)
+end
+
+local function swung(p: Player, d, a, reach: number, dot: number, now: number)
+	if Fight.onSwing and state == "roam" and d.root and d.root.Parent then
+		local pos, look = d.root.Position, a.look or d.root.CFrame.LookVector
+		Fight.onSwing(p, { x = pos.X, y = pos.Y - d.restY, z = pos.Z, lx = look.X, lz = look.Z, reach = reach, dot = dot, kind = a.kind }, now)
+	end
+end
+
 -- lửa của boss: không né, không đỡ được, đi ra là hết
 local function burn(now: number)
 	for p, d in fighters do
@@ -753,6 +824,12 @@ local function resolveAttacks(now: number)
 		elseif a and (a.kind == "skill" or a.kind == "ult" or a.kind == "shot") then
 			if not a.done and now >= a.hitAt and d.root and d.root.Parent then
 				a.done = true
+				if a.kind == "shot" then
+					a.damage *= greased(d, now)
+				end
+				if a.kind ~= "ult" then
+					swung(p, d, a, a.kind == "shot" and 60 or 11, a.kind == "shot" and 0.995 or 0.2, now)
+				end
 				if state == "roam" or state == "fight" then
 					Phep[a.kind == "shot" and "shoot" or "cast"](p, d, a, now)
 				end
@@ -770,7 +847,7 @@ local function resolveAttacks(now: number)
 					end
 				end
 				if o and (o == boss or boss.cfg.PAIR) then
-					local dealt = math.floor(a.damage * L.power(d.f, now) + 0.5)
+					local dealt = math.floor(a.damage * L.power(d.f, now) * greased(d, now) + 0.5)
 					L.charge(d.f, a.kind)
 					bossEvents(BL.hurt(boss, dealt, a.poise, now, o))
 					toAll("bossHit", { userId = p.UserId, dealt = dealt, kind = a.kind, by = o.id })
@@ -782,8 +859,9 @@ local function resolveAttacks(now: number)
 				-- tầm của vũ khí đo tới tâm boss (thân dày 3,5), với quái thì tính từ mép thân
 				local pos, look = d.root.Position, a.look or d.root.CFrame.LookVector
 				local reach = (kit.range[a.kind] or C.RANGE.light) - B.RADIUS
+				swung(p, d, a, reach + 0.5, dot, now)
 				local was = d.f.ambush
-				local dealt = math.floor(a.damage * L.power(d.f, now) + 0.5)
+				local dealt = math.floor(a.damage * L.power(d.f, now) * greased(d, now) + 0.5)
 				local hits = Fight.mobs.hit(p, pos.X, pos.Y - d.restY, pos.Z, look.X, look.Z, reach + 0.5, dot, dealt, a.poise, now, kit.targets[a.kind] or 1)
 				if #hits == 0 then
 					d.f.ambush = was -- vung hụt thì đòn mạnh vẫn còn
@@ -873,6 +951,11 @@ local function step(dt: number)
 		Fight.start()
 	end
 	resolveAttacks(now)
+	tonic += dt
+	if tonic >= 0.5 then
+		tonic = 0
+		tonics(now)
+	end
 	-- sau khi chấm đòn: cú đánh cứu trúng ngay lúc hết giờ thì vẫn kịp
 	downBeat += dt
 	if downBeat >= TICK then
@@ -1092,6 +1175,9 @@ function Fight.api(net: Folder)
 	function api.hurt(p, amount: number, why: string?)
 		local d = fighters[p]
 		if d and not d.f.dead then
+			if why == "fog" then -- bùa trốn sương
+				amount = math.ceil(amount * Dung.fogCut(d.dung and d.dung.suong, clock()))
+			end
 			if L.drain(d.f, amount) then
 				die(p, d, clock())
 			end

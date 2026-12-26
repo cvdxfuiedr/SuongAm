@@ -102,6 +102,21 @@
           "$path": {
             "optional": "art/SuKien.rbxm"
           }
+        },
+        "CongTrinh": {
+          "$path": {
+            "optional": "art/CongTrinh.rbxm"
+          }
+        },
+        "QuaiMoi": {
+          "$path": {
+            "optional": "art/QuaiMoi.rbxm"
+          }
+        },
+        "DoVat9": {
+          "$path": {
+            "optional": "art/DoVat9.rbxm"
+          }
         }
       }
     },
@@ -128,7 +143,11 @@
     },
     "Workspace": {
       "$properties": {
-        "StreamingEnabled": false
+        "StreamingEnabled": true,
+        "ModelStreamingBehavior": "Legacy",
+        "StreamingMinRadius": 192,
+        "StreamingTargetRadius": 400,
+        "StreamOutBehavior": "Opportunistic"
       },
       "SanDau": {
         "$path": {
@@ -137,7 +156,7 @@
       },
       "BanDo": {
         "$path": {
-          "optional": "art/BanDo.rbxm"
+          "optional": "art/BanDoLon.rbxm"
         }
       },
       "Sanh": {

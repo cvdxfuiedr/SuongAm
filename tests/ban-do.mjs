@@ -1,4 +1,5 @@
 // Kiểm map và đồ bước 2 từ chính file trong art/ (kể cả sau khi sửa tay trong Studio). Không cần mở Studio.
+// Map cũ (art/BanDo.rbxm) từ bước 9 không còn dùng trong game: map mới kiểm ở map-lon.mjs.
 // Chạy: node tests/ban-do.mjs          Thêm --chi-tiet để in hết danh sách
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 const root = path.resolve(import.meta.dirname, '..'), tmp = path.join(root, 'tmp', 'map'), full = process.argv.includes('--chi-tiet'); fs.mkdirSync(tmp, { recursive: true });
@@ -33,7 +34,7 @@ const touch = (a, b, e) => { const t = sub(b.p, a.p); for (let i = 0; i < 3; i++
   const w = (p, n) => Math.abs(dot(p.ax[0], n)) * p.h[0] + Math.abs(dot(p.ax[1], n)) * p.h[1] + Math.abs(dot(p.ax[2], n)) * p.h[2]; return C.every(n => Math.abs(dot(t, n)) <= w(a, n) + w(b, n) + e); };
 
 // ===== 1. mốc =====
-const art = fs.readFileSync(path.join(root, 'src/shared/ArtNames.luau'), 'utf8'), MOC = [...art.match(/A\.MOC = \{([\s\S]*?)\n\}/)[1].matchAll(/"(\w+)"/g)].map(m => m[1]).concat(Array.from({ length: 14 }, (_, i) => `Ruong${i + 1}`));
+const art = fs.readFileSync(path.join(root, 'src/shared/ArtNames.luau'), 'utf8'), MOC = ['TamBanDo', ...[['SanBoss', 3], ['XuatPhat', 4], ['TruChuong', 5], ['NhaNguyen', 2], ['Trai', 8], ['Ruong', 14]].flatMap(([k, n]) => Array.from({ length: n }, (_, i) => k + (i + 1)))];
 const mk = Object.fromEntries((Moc?.kids || []).map(k => [k.name, k])), G = re => Object.values(mk).filter(k => re.test(k.name)), miss = MOC.filter(n => !mk[n]);
 ok(BD && Hinh && !miss.length && Moc.kids.length === new Set(Moc.kids.map(k => k.name)).size, 'đủ mốc, tên không trùng', `${Moc?.kids.length} mốc ${list(miss)}`); if (miss.length) process.exit(1);
 const c0 = mk.TamBanDo.p, [cx, , cz] = c0; ok(cx === 0 && cz === 700, 'TamBanDo ở (0, 0, 700)');

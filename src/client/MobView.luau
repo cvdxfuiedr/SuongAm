@@ -21,6 +21,8 @@ local ctx = nil
 local mobs = {} -- [id] = bản ghi
 local protos, pool = {}, {} -- theo khóa "loại" hoặc "loại+" (tinh nhuệ)
 local arrows, arrowPool, ballPool, stripPool = {}, {}, {}, {}
+local waves = {} -- sóng đất đang loang: { t, at, range, speed, parts }
+local WAVE = 26 -- số mảnh của một vòng sóng
 local fires = {} -- vòng lửa đang chờ nổ: { at, r, from, t, ring }
 local frame = 0
 local moveParts, moveCFs = {}, {}
@@ -47,7 +49,7 @@ local function greybox(kind: string): Model
 		k.Name, k.Size, k.Position, k.Transparency = ArtNames.KHOP, Vector3.one * 0.2, pivot, 1
 		p.Parent, k.Parent, m.Parent = m, m, model
 	end
-	if kind == "ChoTro" then
+	if MP.THU[MP.BO[kind]] then
 		piece("Than", Vector3.new(1.6, 1.5, 4), Vector3.new(0, 2, 0.4), Vector3.new(0, 2, 0))
 		piece("Dau", Vector3.new(1.1, 1.1, 1.8), Vector3.new(0, 2.5, -2.4), Vector3.new(0, 2.4, -1.6))
 	else
@@ -64,20 +66,21 @@ local function protoOf(kind: string, elite: boolean)
 		return protos[key]
 	end
 	local src = nil
-	for _, name in { "Quai", "SuKien" } do -- kẻ canh mộ, kẻ săn nằm ở art/SuKien.rbxm
+	for _, name in { "Quai", "SuKien", "QuaiMoi" } do -- kẻ canh mộ, kẻ săn nằm ở art/SuKien.rbxm. Đội quân lâu đài, boss ngoài map: art/QuaiMoi.rbxm
 		local kit = ReplicatedStorage.DoHoa:FindFirstChild(name)
 		src = src or kit and kit:FindFirstChild(kind)
 	end
 	local set = MP.BO[kind]
-	local names = set == "CHO" and MP.PHAN_CHO or MP.PHAN_NGUOI
-	local dads = set == "CHO" and MP.CHA_CHO or MP.CHA_NGUOI
+	local beast = MP.THU[set] == true
+	local names = beast and MP.PHAN_CHO or MP.PHAN_NGUOI
+	local dads = beast and MP.CHA_CHO or MP.CHA_NGUOI
 	local model: Model
 	if src and src:IsA("Model") and src:FindFirstChild("Than") then
 		model = src:Clone()
 	else
 		if not warned[kind] then
 			warned[kind] = true
-			warn("[DO HOA] Quai, SuKien thiếu mẫu " .. kind .. ", dùng khối xám")
+			warn("[DO HOA] Quai, SuKien, QuaiMoi thiếu mẫu " .. kind .. ", dùng khối xám")
 		end
 		model = greybox(kind)
 	end
@@ -209,11 +212,11 @@ local function takeStrip(): BasePart
 	return s
 end
 local function giveStrip(r)
-	if r.strip then
-		r.strip.Parent = nil
-		table.insert(stripPool, r.strip)
-		r.strip = nil
+	for _, s in r.strips or {} do
+		s.Parent = nil
+		table.insert(stripPool, s)
 	end
+	r.strips = nil
 end
 
 local function takeArrow(): BasePart
@@ -287,7 +290,7 @@ local function add(row)
 	local k = ML.kind(kind, elite)
 	local pos = Vector3.new(x, y, z)
 	mobs[id] = {
-		id = id, kind = kind, elite = elite, key = elite and kind .. "+" or kind, k = k, set = MP.BO[kind],
+		id = id, kind = kind, elite = elite, key = elite and kind .. "+" or kind, k = k, set = MP.BO[kind], thu = MP.THU[MP.BO[kind]] == true,
 		pos = pos, goal = pos, vel = Vector3.zero, yaw = yaw, goalYaw = yaw, seenT = 0, state = "idle", hp = hp,
 		phase = id * 1.7, speed = 0, cur = {}, lag = 0, flinchTill = 0, stunTill = 0, freezeTill = 0, guardTill = 0,
 		out = { id = id, pos = pos, radius = k.radius, height = k.height, elite = elite, dead = false },
@@ -321,6 +324,12 @@ function on.ds(rows)
 			end
 		end
 		table.clear(fires)
+		for _, w in waves do
+			for _, p in w.parts do
+				ctx.Fx.give(p)
+			end
+		end
+		table.clear(waves)
 	end
 end
 
@@ -380,6 +389,26 @@ function on.don(id, name, startAt, hitAt, endAt, userId)
 		calm(r)
 		r.flinchTill = 0
 		r.atk = { name = name, startAt = startAt, hitAt = hitAt, endAt = endAt, userId = userId, warned = false }
+	end
+end
+
+-- nện đất: vòng sóng loang ra, nhảy hoặc lăn qua
+function on.song(id, t, d)
+	local r = mobs[id]
+	local at = Vector3.new(d[1], d[2], d[3])
+	local eye = workspace.CurrentCamera
+	if not r or eye and (eye.CFrame.Position - at).Magnitude > SHOW then
+		return
+	end
+	local parts = {}
+	for i = 1, WAVE do
+		parts[i] = ctx.Fx.take("VongSong")
+	end
+	table.insert(waves, { t = t, at = at + Vector3.new(0, 0.4, 0), range = d[4], speed = d[5], parts = parts })
+	ctx.Fx.play("SongDat", at + Vector3.new(0, 0.5, 0))
+	local root = ctx.root()
+	if root and (root.Position - at).Magnitude < 40 then
+		ctx.Fx.kick(0.25)
 	end
 end
 
@@ -512,7 +541,7 @@ function V.nextHit(now: number): (number?, any)
 		if a and not r.dead and a.userId == ctx.me.UserId then
 			local cfg = M.ATTACKS[a.name]
 			local d = ((root.Position - r.pos) * Vector3.new(1, 0, 1)).Magnitude
-			local due = a.hitAt + (cfg.speed and math.max(0, d - cfg.front) / cfg.speed or 0)
+			local due = a.hitAt + (cfg.speed and math.max(0, d - (cfg.front or 0)) / cfg.speed or 0)
 			local reach = cfg.shape == "lua" and -1 or cfg.range * (r.elite and M.ELITE.reach or 1) + 3 -- đòn thả lửa thì xem vòng dưới đất
 			if due > now and d <= reach and (not best or due < best) then
 				best, who = due, r
@@ -591,7 +620,7 @@ local function moveRecord(r, now: number, dt: number)
 	if run < 6 and dt > 0 then
 		r.speed += (run / dt - r.speed) * (1 - math.exp(-12 * dt))
 		local fx, fz = BL.forward(r.yaw)
-		r.phase += run * (r.set == "CHO" and 0.72 or 1.0) / (r.elite and M.ELITE.scale or 1) * (dx * fx + dz * fz < 0 and -1 or 1)
+		r.phase += run * (r.thu and 0.72 or 1.0) / (r.elite and M.ELITE.scale or 1) * (dx * fx + dz * fz < 0 and -1 or 1)
 	end
 	r.out.pos = r.pos
 end
@@ -657,17 +686,22 @@ local function warnAttack(r, now: number, head: CFrame)
 	local cfg = M.ATTACKS[a.name]
 	if not a.warned and a.hitAt - now < WARN then
 		a.warned = true
-		ctx.Fx.play("BaoDon", (head * CFrame.new(0, r.set == "CHO" and 0.6 or 1, -1)).Position)
+		ctx.Fx.play("BaoDon", (head * CFrame.new(0, r.thu and 0.6 or 1, -1)).Position)
 	end
-	if cfg.shape == "cone" and cfg.half >= math.pi then -- đòn quanh mình: vòng dưới đất, ruột đầy là lúc trúng
+	if cfg.shape == "ring" or cfg.shape == "cone" and cfg.half >= math.pi then -- đòn quanh mình, nện đất: vòng dưới đất, ruột đầy là lúc trúng (sóng: lúc bắt đầu loang)
 		r.ring = r.ring or ctx.Fx.ring(r.pos, cfg.range)
 		ctx.Fx.ringAt(r.ring, r.pos, cfg.range, (now - a.startAt) / (a.hitAt - a.startAt))
 	end
-	if cfg.shape == "cone" or cfg.shape == "lua" then
+	if cfg.shape == "cone" or cfg.shape == "lua" or cfg.shape == "ring" then
 		return
 	end
-	local s = r.strip or takeStrip()
-	r.strip = s
+	if not r.strips then
+		r.strips = {}
+		for i = 1, cfg.fan or 1 do
+			r.strips[i] = takeStrip()
+		end
+	end
+	local s = r.strips[1]
 	local u = math.clamp((now - a.startAt) / (a.hitAt - a.startAt), 0, 1)
 	if cfg.shape == "dash" then
 		-- vạch dưới đất: chó sẽ lao dọc theo đây
@@ -691,9 +725,12 @@ local function warnAttack(r, now: number, head: CFrame)
 			a.slope, a.len = slope, math.max(2, hit and hit.Distance or dir.Magnitude)
 		end
 		local w = 0.12 + 0.2 * u
-		s.Size = Vector3.new(w, w, a.len)
-		s.CFrame = CFrame.new(r.pos + Vector3.new(0, CHEST, 0)) * CFrame.Angles(0, r.yaw, 0) * CFrame.Angles(math.atan(a.slope), 0, 0) * CFrame.new(0, 0, -a.len / 2)
-		s.Transparency = a.hitAt - now < M.LOCK and 0.1 or 0.75 - 0.4 * u -- khóa hướng rồi thì sáng hẳn
+		for i, one in r.strips do -- bắn chùm: mỗi viên một tia, đứng giữa hai tia là né được
+			local len = cfg.fan and math.min(a.len, 34) or a.len
+			one.Size = Vector3.new(w, w, len)
+			one.CFrame = CFrame.new(r.pos + Vector3.new(0, CHEST, 0)) * CFrame.Angles(0, r.yaw + (cfg.fan and (i - (cfg.fan + 1) / 2) * cfg.spread or 0), 0) * CFrame.Angles(math.atan(a.slope), 0, 0) * CFrame.new(0, 0, -len / 2)
+			one.Transparency = a.hitAt - now < M.LOCK and 0.1 or 0.75 - 0.4 * u -- khóa hướng rồi thì sáng hẳn
+		end
 	end
 end
 
@@ -742,6 +779,28 @@ local function stepFires(now: number)
 			ctx.Fx.ringAt(o.ring, o.at, o.r, (now - o.from) / (o.t - o.from))
 		end
 	end
+end
+
+local function stepWaves(now: number, count: number): number
+	for i = #waves, 1, -1 do
+		local w = waves[i]
+		local gone = (now - w.t) * w.speed
+		if gone > w.range then
+			for _, p in w.parts do
+				ctx.Fx.give(p)
+			end
+			table.remove(waves, i)
+		else
+			gone = math.max(1, gone)
+			for j, p in w.parts do
+				p.Size = Vector3.new(math.max(0.5, gone * 0.22), p.Size.Y, p.Size.Z)
+				count += 1
+				moveParts[count] = p
+				moveCFs[count] = CFrame.new(w.at) * CFrame.Angles(0, j / WAVE * math.pi * 2, 0) * CFrame.new(0, 0, -gone)
+			end
+		end
+	end
+	return count
 end
 
 local function dissolve(r, now: number): boolean -- true = tan hết
@@ -804,6 +863,7 @@ function V.step(now: number, dt: number)
 		end
 	end
 	count = stepArrows(now, count)
+	count = stepWaves(now, count)
 	stepFires(now)
 	V.moved = count
 	for i = #moveParts, count + 1, -1 do
@@ -820,11 +880,8 @@ function V.start(theCtx)
 	end
 	ctx = theCtx
 	local solid = {}
-	local map, arena = workspace:FindFirstChild("BanDo"), workspace:FindFirstChild("SanDau")
-	for _, x in { map and map:FindFirstChild("Hinh") or false, arena or false } do
-		if x then
-			table.insert(solid, x)
-		end
+	for _, name in { "BanDo", "SanDau", "DiaDiem" } do -- lấy cả thư mục cha: công trình bên trong dựng lại mỗi trận, vào lại theo khoảng cách
+		table.insert(solid, workspace:FindFirstChild(name))
 	end
 	shotRay.FilterDescendantsInstances = solid
 	for _, kind in M.ORDER do -- dựng sẵn mẫu để lúc gặp quái không khựng

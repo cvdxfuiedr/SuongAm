@@ -61,12 +61,16 @@ return function(t)
 	check("server tự PivotTo thì có tín hiệu", fired >= 1, fired)
 	reset()
 	fired = 0
-	local r = ask("walk", moc.Ruong3.Position, 14)
+	local r = ask("walk", mid + ((site - mid) * Vector3.new(1, 0, 1)).Unit * 300, 20)
 	check("chạy bộ xuyên map: không bị kéo", pulls == 0, ("%s còn %.0f"):format(said(), r.left))
 	for _ = 1, 8 do ask("tap", "Ne") task.wait(0.55) end
 	check("né liên tục: không bị kéo", pulls == 0, said())
+	local camps = {}
+	for _, m in moc:GetChildren() do
+		if m.Name:match("^Trai%d+$") and m:GetAttribute("DiaDiem") == "Trai" then table.insert(camps, m) end
+	end
 	for i = 1, 3 do
-		local m = moc["Trai" .. i].Position
+		local m = camps[i].Position
 		put(m.X, m.Z)
 		ask("runTo", m + Vector3.new(30, 0, 20), 2.5)
 	end
@@ -207,11 +211,15 @@ return function(t)
 	local world = workspace.DoTranDau
 	local function guns() return #Loot.summary(p).weapons end
 	local g0 = guns()
-	hack("prompt", world.Ruong2)
+	local box -- một rương ngoài trời
+	for _, m in moc:GetChildren() do
+		if not box and m.Name:match("^Ruong%d+$") and m:GetAttribute("DiaDiem") == "Trai" then box = world:FindFirstChild(m.Name) end
+	end
+	hack("prompt", box)
 	task.wait(0.6)
 	check("bấm rương từ xa: không mở", guns() == g0, guns())
-	local neo = world.Ruong2.Neo.Position
-	hack("snatch", neo + Vector3.new(0, 0, 4), world.Ruong2, 3)
+	local neo = box.Neo.Position
+	hack("snatch", neo + Vector3.new(0, 0, 4), box, 3)
 	task.wait(0.8)
 	check("nhảy cóc tới rương, bấm rồi về trong nháy mắt: không mở", guns() == g0, ("%d món, %s"):format(guns(), said()))
 	task.wait(1.5)

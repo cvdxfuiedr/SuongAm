@@ -82,13 +82,19 @@ local function readMap(moc: Instance)
 	if shape then
 		table.insert(list, shape)
 	end
+	local built = map and map:FindFirstChild("CongTrinh") -- công trình của trận (server/BoCuc)
+	if built then
+		table.insert(list, built)
+	end
 	local arena = workspace:FindFirstChild("SanDau")
 	if arena then
 		table.insert(list, arena)
 	end
-	local tombs = workspace:FindFirstChild("DiaDiem") -- hầm mộ, lò rèn dựng sau trong thư mục này vẫn tính là tường
-	if tombs then
-		table.insert(list, tombs)
+	for _, name in { "DiaDiem", "KhamPha" } do -- hầm mộ, lò rèn, cửa khóa dựng sau trong mấy thư mục này vẫn tính là tường
+		local made = workspace:FindFirstChild(name)
+		if made then
+			table.insert(list, made)
+		end
 	end
 	solid.FilterDescendantsInstances = list
 	overlap.FilterDescendantsInstances = list
@@ -173,6 +179,8 @@ local function strike(e, m)
 	local arrow = s.cfg.shape == "arrow"
 	if arrow then
 		tell(m, "ban", s.seq, s.t, { cm(s.x), cm(s.fromY), cm(s.z), s.yaw, s.dy, s.cfg.range, s.name })
+	elseif s.cfg.shape == "ring" then -- sóng đất: client vẽ vòng loang ra từ giờ s.t
+		tell(m, "song", s.t, { cm(s.x), cm(m.y), cm(s.z), s.cfg.range, s.cfg.speed, s.cfg.front or 0 })
 	elseif s.cfg.shape == "dash" then
 		tell(m, "lao", s.t, { cm(s.x), cm(s.z), s.yaw, s.cfg.range, s.cfg.speed })
 	end
@@ -194,7 +202,7 @@ local function strike(e, m)
 			return r, t
 		end,
 		onParry = function(player, now)
-			if not arrow then
+			if not arrow and s.cfg.shape ~= "ring" then
 				local root = player.Character and player.Character.PrimaryPart
 				local at = root and root.Position or Vector3.new(s.x, 0, s.z)
 				parried(m, player, now, at.X, at.Z)
@@ -231,7 +239,7 @@ function handle(list, m, by: Player?)
 				tell(who, "khung", e.untilT)
 			elseif e.type == "dead" then
 				evTin:FireAllClients("chet", who.id)
-				local info = { id = who.id, kind = who.kind, elite = who.elite, bac = who.bac, x = who.x, y = who.y, z = who.z, by = by, rieng = who.rieng }
+				local info = { id = who.id, kind = who.kind, elite = who.elite, bac = who.bac, x = who.x, y = who.y, z = who.z, by = by, rieng = who.rieng, khoa = who.khoa, dom = who.dom }
 				if Mobs.onDead then
 					Mobs.onDead(info)
 				end
@@ -271,7 +279,7 @@ local function camps(moc: Instance, day: number, kho: number)
 	local list = {}
 	for i = 1, 40 do
 		local p = moc:FindFirstChild("Trai" .. i)
-		if p and p:IsA("BasePart") then
+		if p and p:IsA("BasePart") and p:GetAttribute("O") == nil then -- mốc của map lớn thì server/CanhGac thả dần khi có người tới
 			local function num(name: string): number?
 				local v = p:GetAttribute(name)
 				return type(v) == "number" and math.clamp(math.floor(v), 0, 12) or nil
@@ -296,7 +304,7 @@ function Mobs.start(seed: number, moc: Folder, teamSize: number, day: number?, k
 	readMap(moc)
 	local rng = Random.new(seed + 4242)
 	local list = camps(moc, day or 1, kho or 0)
-	if #list == 0 and not warned then
+	if #list == 0 and not warned and not moc:FindFirstChild("Trai1") then
 		warned = true
 		warn("[QUAI] BanDo.Moc không có mốc Trai nào")
 	end
@@ -312,6 +320,7 @@ end
 
 -- Gọi 1 con riêng ở (x, y, z), kẹt thì dời ra chỗ trống gần nhất. nil = không có chỗ, hoặc map đã đủ M.MAX_TOTAL con mà không bớt được.
 -- opt = { bac, elite, leash = xa chỗ này quá thì quay về, target = nhắm ai trước, onDead(m, info) khi bị hạ,
+--         thuong = true: như quái trại (chết có rơi đồ, đông quá thì được ngủ, có thể bị bỏ bớt, lúc đó gọi onGone(m)), khoa = tên cố định để bốc đồ, dom = Đốm Sáng mỗi người được (không ghi thì theo loại), manh = gắt hơn mấy lần, giu = chỉ dời chỗ trong khoảng này,
 --         only = chỉ bám đúng người này, march = đi theo chỗ Mobs.lead đặt và chỉ đánh khi bị đánh, camp = cùng số thì gọi nhau, quiet = khỏi diễn lúc hiện }
 -- Hết ngày thì Mobs.clear dọn luôn, không gọi onDead.
 function Mobs.spawn(kind: string, x: number, y: number, z: number, opt)
@@ -321,7 +330,7 @@ function Mobs.spawn(kind: string, x: number, y: number, z: number, opt)
 	end
 	local elite = opt.elite == true and not M.KINDS[kind].big
 	local k = L.kind(kind, elite)
-	local px, py, pz = L.spot(x, y, z, k.radius, env)
+	local px, py, pz = L.spot(x, y, z, k.radius, env, opt.giu)
 	if not px then
 		return nil
 	end
@@ -329,6 +338,9 @@ function Mobs.spawn(kind: string, x: number, y: number, z: number, opt)
 	local room, gone = L.makeRoom(world, people)
 	if gone then
 		evTin:FireAllClients("tan", gone.id)
+		if gone.onGone then
+			gone.onGone(gone)
+		end
 	end
 	if not room then
 		return nil
@@ -340,8 +352,9 @@ function Mobs.spawn(kind: string, x: number, y: number, z: number, opt)
 		end
 	end
 	local yaw = aim and math.atan2(px - aim.x, pz - aim.z) or opt.yaw or 0
-	local m = L.add(world, kind, elite, math.clamp(math.floor(opt.bac or 1), 1, 3), px, py, pz, yaw, opt.camp or -world.nextId)
-	m.rieng, m.leash, m.onDead, m.only, m.march, m.hyaw = true, opt.leash, opt.onDead, opt.only, opt.march, yaw
+	local m = L.add(world, kind, elite, math.clamp(math.floor(opt.bac or 1), 1, 3), px, py, pz, yaw, opt.camp or -world.nextId, opt.manh)
+	m.khoa, m.onGone, m.dom = opt.khoa, opt.onGone, opt.dom
+	m.rieng, m.leash, m.onDead, m.only, m.march, m.hyaw = opt.thuong ~= true, opt.leash, opt.onDead, opt.only, opt.march, yaw
 	world.pickAt = 0
 	evTin:FireAllClients("them", rowOf(m), opt.quiet ~= true)
 	if aim then
@@ -478,6 +491,11 @@ Mobs.env = env -- dò đất, dò chỗ trống: SuKien dùng chung
 
 function Mobs.list()
 	return world.mobs
+end
+
+-- bậc Sương Đặc, số người mà quái đang được tính theo
+function Mobs.kho(): (number, number)
+	return world.kho or 0, world.team or 1
 end
 
 -- số con đang được tính ở nhịp vừa rồi (không quá M.MAX_AWAKE)

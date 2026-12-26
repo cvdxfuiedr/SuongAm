@@ -25,7 +25,7 @@ do
 		{ "cong", { stage = "lobby" } }, { "danh", { foe = 12 } }, { "ne", { foe = 8, threat = true } }, { "do", { foe = 8, threat = true }, { "ne" } }, { "binh", { hp = 0.3, foe = 5 } },
 		{ "phathe", { stage = "night", foe = 9, boss = true }, { "ne", "danh" } }, { "ketlieu", { stage = "night", boss = true, stagger = true, threat = true } }, { "suong", { fogOut = true } },
 		{ "cuu", { mate = true, hp = 0.2 } }, { "kynang", { foe = 9, skill = true }, { "danh" } }, { "chieucuoi", { foe = 9, skill = true, ult = true }, { "danh" } },
-		{ "tru", { level = true } }, { "lo", { forge = true } }, { "ham", { key = true } }, { "kynang", { stage = "lobby", foe = 9, skill = true }, { "danh" } },
+		{ "tru", { level = true } }, { "lo", { forge = true } }, { "ham", { key = true } }, { "dodung", { item = true, foe = 9 }, { "ne", "danh" } }, { "thung", { crate = true } }, { "laudai", { castle = true } }, { "kynang", { stage = "lobby", foe = 9, skill = true }, { "danh" } },
 	}
 	local had = {}
 	for _, c in cases do

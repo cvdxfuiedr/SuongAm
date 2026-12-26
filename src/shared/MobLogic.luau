@@ -26,10 +26,15 @@ local kinds = {} -- số liệu đã gộp phần tinh nhuệ
 for name, k in M.KINDS do
 	local e = table.clone(k)
 	for key, v in M.ELITE do
-		e[key] = v
+		if key ~= "own" and (key ~= "attacks" or not k.own) then
+			e[key] = v
+		end
 	end
 	e.hp, e.poise, e.radius, e.height = k.hp * M.ELITE.hp, k.poise * M.ELITE.poise, k.radius * M.ELITE.scale, k.height * M.ELITE.scale
 	e.close, e.startAt = (k.close or 0) * M.ELITE.reach, k.startAt * M.ELITE.reach
+	if k.own then
+		e.hp, e.dmg = k.hp * M.ELITE.own.hp, k.dmg * M.ELITE.own.dmg
+	end
 	kinds[name] = { [false] = k, [true] = e }
 end
 function L.kind(name: string, elite: boolean?)
@@ -45,10 +50,11 @@ function L.world(team: number, nextId: number?, day: number?, kho: number?)
 	return { mobs = {}, active = {}, team = team, day = day or 1, kho = DoKho.clamp(kho), nextId = nextId or 1, pickAt = -1e9, track = {} }
 end
 
--- máu tối đa và hệ số sát thương theo bậc trại, số người trong đội, ngày thứ mấy, bậc Sương Đặc
-local function might(w, k, elite: boolean, bac: number): (number, number)
+-- máu tối đa và hệ số sát thương theo bậc trại, số người trong đội, ngày thứ mấy, bậc Sương Đặc.
+-- manh: chỗ này gắt hơn thường mấy lần (quân lâu đài), sát thương ăn đủ, máu ăn một nửa phần dư
+local function might(w, k, elite: boolean, bac: number, manh: number): (number, number)
 	local kho = DoKho.at(w.kho)
-	return math.floor(k.hp * at(M.BAC.hp, bac) * at(k.team or M.TEAM.hp, w.team) * at(M.DAY.hp, w.day) * kho.quaiMau + 0.5), (k.dmg or 1) * at(M.BAC.dmg, bac) * at(M.TEAM.dmg, w.team) * at(M.DAY.dmg, w.day) * kho.quaiDau
+	return math.floor(k.hp * at(M.BAC.hp, bac) * at(k.team or M.TEAM.hp, w.team) * at(M.DAY.hp, w.day) * kho.quaiMau * (1 + (manh - 1) / 2) + 0.5), (k.dmg or 1) * at(M.BAC.dmg, bac) * at(M.TEAM.dmg, w.team) * at(M.DAY.dmg, w.day) * kho.quaiDau * manh
 end
 
 -- số người đổi giữa ngày: mọi con còn sống đổi theo, giữ nguyên phần trăm máu
@@ -60,17 +66,17 @@ function L.setTeam(w, team: number)
 	for _, m in w.mobs do
 		if m.state ~= "dead" then
 			local frac = m.hp / m.maxHp
-			m.maxHp, m.dmg = might(w, m.k, m.elite, m.bac)
+			m.maxHp, m.dmg = might(w, m.k, m.elite, m.bac, m.manh)
 			m.hp = m.maxHp * frac
 		end
 	end
 end
 
-function L.add(w, kind: string, elite: boolean, bac: number, x: number, y: number, z: number, yaw: number, camp: number)
+function L.add(w, kind: string, elite: boolean, bac: number, x: number, y: number, z: number, yaw: number, camp: number, manh: number?)
 	local k = L.kind(kind, elite)
-	local hp, dmg = might(w, k, elite, bac)
+	local hp, dmg = might(w, k, elite, bac, manh or 1)
 	local m = {
-		id = w.nextId, kind = kind, elite = elite, bac = bac, camp = camp, k = k, radius = k.radius,
+		id = w.nextId, kind = kind, elite = elite, bac = bac, manh = manh or 1, camp = camp, k = k, radius = k.radius,
 		hp = hp, maxHp = hp, poise = k.poise, dmg = dmg,
 		x = x, y = y, z = z, yaw = yaw, hx = x, hy = y, hz = z,
 		state = "idle", untilT = 0, target = nil, slot = nil, slotUntil = 0, cool = 0, begunAt = -1e9, victim = nil,
@@ -137,51 +143,58 @@ function L.spot(x: number, y: number, z: number, r: number, env, reach: number?)
 	return nil
 end
 
--- rải quái quanh từng trại. camps: { { x, y, z, bac, linh, cho, xa, captain, them = mấy đội trưởng thêm } }
-function L.fill(w, camps, env)
-	local total = 0
-	for i, c in camps do
-		local list = {}
-		if c.captain then
-			table.insert(list, { "LinhDaoNgu", true, 0, 5 })
-		end
-		for _ = 1, c.them or 0 do
-			table.insert(list, { "LinhDaoNgu", true, 0, 7 })
-		end
-		for _, row in { { "LinhDaoNgu", c.linh, 4, 12 }, { "ChoTro", c.cho, 5, 14 }, { "XaThu", c.xa, 9, 16 } } do
-			for _ = 1, row[2] do
-				table.insert(list, { row[1], false, row[3], row[4] })
-			end
-		end
-		local spots = {}
-		for _, one in list do
-			if total >= M.MAX_TOTAL then
-				return total
-			end
-			local px, py, pz
-			for try = 1, 30 do
-				local a, r = env.rand() * math.pi * 2, one[3] + env.rand() * (one[4] - one[3])
-				local x, z = c.x + math.cos(a) * r, c.z + math.sin(a) * r
-				local y = env.ground(x, z, c.y)
-				if y and math.abs(y - c.y) < 7 and (try > 20 or env.clear(x, y, z, 1.6)) then
-					local ok = true
-					for _, s in spots do
-						if (s[1] - x) ^ 2 + (s[2] - z) ^ 2 < (try > 20 and 9 or 22) then
-							ok = false
-							break
-						end
-					end
-					if ok then
-						px, py, pz = x, y, z
+-- chỗ đứng cho cả nhóm quanh (c.x, c.y, c.z). list: { { loại, tinh nhuệ, gần nhất, xa nhất } }. Trả về { { x, y, z } } theo đúng thứ tự
+function L.scatter(c, list, env)
+	local spots = {}
+	for _, one in list do
+		local px, py, pz
+		for try = 1, 30 do
+			local a, r = env.rand() * math.pi * 2, one[3] + env.rand() * (one[4] - one[3])
+			local x, z = c.x + math.cos(a) * r, c.z + math.sin(a) * r
+			local y = env.ground(x, z, c.y)
+			if y and math.abs(y - c.y) < 7 and (try > 20 or env.clear(x, y, z, 1.6)) then
+				local ok = true
+				for _, s in spots do
+					if (s[1] - x) ^ 2 + (s[3] - z) ^ 2 < (try > 20 and 9 or 22) then
+						ok = false
 						break
 					end
 				end
+				if ok then
+					px, py, pz = x, y, z
+					break
+				end
 			end
-			if not px then
-				px, py, pz = c.x + #spots * 0.7, c.y, c.z
+		end
+		if not px then
+			px, py, pz = c.x + #spots * 0.7, c.y, c.z
+		end
+		table.insert(spots, { px, py, pz })
+	end
+	return spots
+end
+
+-- rải quái quanh từng trại. camps: { { x, y, z, bac, manh, list = như L.scatter, hoặc linh, cho, xa, captain, them = mấy đội trưởng thêm } }
+function L.fill(w, camps, env)
+	local total = 0
+	for i, c in camps do
+		local list = c.list
+		if not list then
+			list = {}
+			for k = 1, (c.captain and 1 or 0) + (c.them or 0) do
+				table.insert(list, { "LinhDaoNgu", true, 0, k == 1 and c.captain and 5 or 7 })
 			end
-			table.insert(spots, { px, pz })
-			L.add(w, one[1], one[2], c.bac, px, py, pz, env.rand() * math.pi * 2 - math.pi, i)
+			for _, row in { { "LinhDaoNgu", c.linh, 4, 12 }, { "ChoTro", c.cho, 5, 14 }, { "XaThu", c.xa, 9, 16 } } do
+				for _ = 1, row[2] do
+					table.insert(list, { row[1], false, row[3], row[4] })
+				end
+			end
+		end
+		for k, at in L.scatter(c, list, env) do
+			if total >= M.MAX_TOTAL then
+				return total
+			end
+			L.add(w, list[k][1], list[k][2], c.bac, at[1], at[2], at[3], env.rand() * math.pi * 2 - math.pi, i, c.manh)
 			total += 1
 		end
 	end
@@ -424,7 +437,45 @@ end
 
 local think = {}
 
+-- bọ đeo bùa: thấy người thì chạy ra xa, chạy tới rìa chỗ ở thì vòng lại, không bao giờ đi hẳn
+local function flee(m, players, now: number, dt: number, env)
+	local best, bd
+	for _, p in players do
+		local d = math.sqrt((p.x - m.x) ^ 2 + (p.z - m.z) ^ 2)
+		if not p.dead and not p.decoy and d < (bd or m.k.sight) and math.abs(p.y - m.y) <= M.EYE_UP then
+			best, bd = p, d
+		end
+	end
+	if not best then
+		return false
+	end
+	local dx, dz = (m.x - best.x) / math.max(0.1, bd), (m.z - best.z) / math.max(0.1, bd)
+	local hx, hz = m.hx - m.x, m.hz - m.z
+	local h = math.sqrt(hx * hx + hz * hz)
+	local pull = math.clamp((h - 16) / 14, 0, 1.6)
+	if h > 0.1 then
+		dx, dz = dx + hx / h * pull, dz + hz / h * pull
+	end
+	-- lạng sang một bên cho khó đuổi, đổi bên bất chợt
+	if now >= m.sideAt then
+		m.sideAt = now + 0.7 + env.rand() * 1.1
+		m.side = env.rand() < 0.5 and -m.side or m.side
+	end
+	dx, dz = dx - dz * 0.55 * m.side, dz + dx * 0.55 * m.side
+	local l = math.max(0.05, math.sqrt(dx * dx + dz * dz))
+	go(m, dx / l, dz / l, bd > 20 and m.k.run * 0.55 or m.k.run)
+	turn(m, yawTo(dx, dz), dt)
+	m.goX, m.untilT = nil, now + 1
+	return true
+end
+
 function think.idle(w, m, players, by, now, dt, env, ev)
+	if m.k.flee then
+		m.wakeAt = nil
+		if flee(m, players, now, dt, env) then
+			return
+		end
+	end
 	if m.only then
 		local t = chooseTarget(m, players, now)
 		if t then
@@ -449,7 +500,7 @@ function think.idle(w, m, players, by, now, dt, env, ev)
 		turn(m, m.hyaw or m.yaw, dt * 0.6)
 		return
 	end
-	if now >= m.senseAt then
+	if now >= m.senseAt and not m.k.flee then
 		m.senseAt = now + M.SENSE_EVERY * (0.8 + env.rand() * 0.4)
 		for _, p in players do
 			local dx, dz = p.x - m.x, p.z - m.z
@@ -480,6 +531,11 @@ end
 
 function think.chase(w, m, players, by, now, dt, env, ev)
 	local k = m.k
+	if k.flee then
+		m.target = nil
+		set(m, "idle", now)
+		return
+	end
 	local t = by[m.target]
 	if not t or t.dead or now >= m.retargetAt or w.lure and not t.decoy and now >= (m.lureAt or 0) then
 		m.lureAt = now + 0.3
@@ -593,7 +649,7 @@ local function dropFire(w, m, t, now: number, env, ev)
 end
 
 local function cutStrike(m)
-	if m.strike and m.strike.cfg.shape ~= "arrow" then
+	if m.strike and m.strike.cfg.shape ~= "arrow" and m.strike.cfg.shape ~= "ring" then -- tên đã bắn, sóng đã nện thì vẫn chạy
 		m.strike.gone = true
 	end
 	m.strike = nil
@@ -613,8 +669,23 @@ local function release(w, m, t, now: number, env, ev)
 	}
 	local s = { name = name, id = m.id, seq = m.atk.seq, t = m.atk.hitAt, x = m.x, z = m.z, y = m.y, yaw = m.yaw, cfg = cfg }
 	local fx, fz = forward(m.yaw)
-	if a.shape == "cone" then
+	if a.shape == "cone" or a.shape == "ring" then
 		set(m, "recover", m.atk.hitAt + a.recover)
+	elseif a.shape == "arrow" and a.fan then -- bắn cả chùm: mỗi viên một đòn riêng, viên giữa nhắm thẳng
+		local slope = 0
+		if t then
+			slope = math.clamp((t.y - m.y) / math.max(6, math.sqrt((t.x - m.x) ^ 2 + (t.z - m.z) ^ 2)), -0.6, 0.6)
+		end
+		for i = 1, a.fan do
+			local yaw = m.yaw + (i - (a.fan + 1) / 2) * a.spread
+			local ax, az = forward(yaw)
+			local c = table.clone(cfg)
+			c.range = math.max(1, env.shot(m.x, m.y, m.z, ax, slope, az, a.range))
+			local one = { name = name, id = m.id, seq = m.atk.seq * 16 + i, t = m.atk.hitAt, x = m.x, z = m.z, y = t and t.y or m.y, yaw = yaw, cfg = c, fromY = m.y, dy = slope }
+			table.insert(ev, { type = "strike", id = m.id, s = one, damage = math.floor(a.damage * m.dmg + 0.5), melee = false })
+		end
+		set(m, "recover", m.atk.hitAt + a.recover)
+		return
 	elseif a.shape == "dash" then
 		local hit = env.wall(m.x, m.y, m.z, fx, fz, a.range + m.radius)
 		if hit then
@@ -910,7 +981,7 @@ function L.hurt(w, m, damage: number, poise: number, now: number, key: any, from
 	end
 	if key ~= nil then
 		local near = (m.x - m.hx) ^ 2 + (m.z - m.hz) ^ 2 < ((m.leash or M.LEASH) * 0.7) ^ 2
-		if m.state == "idle" or (m.state == "home" and near) then
+		if not k.flee and (m.state == "idle" or (m.state == "home" and near)) then
 			engage(w, m, key, now, env, ev)
 		end
 	end
@@ -1028,10 +1099,11 @@ function L.inReach(mobs, x: number, y: number, z: number, lookX: number, lookZ: 
 	return list
 end
 
--- ===== gói mạng: 8 byte giờ + 12 byte mỗi con =====
+-- ===== gói mạng: 8 byte giờ + 8 byte gốc toạ độ + 12 byte mỗi con =====
+-- map to và nằm xa gốc thế giới (tới hơn 3.000 stud) nên số 16 bit không chứa nổi toạ độ thật: gửi kèm gốc, mỗi con chỉ ghi phần lệch
 local SCALE = 24
-local ROW = 12
-L.MAX_ROWS = 74 -- 8 + 74 * 12 = 896 byte
+local ROW, HEAD = 12, 16
+L.MAX_ROWS = 73 -- 16 + 73 * 12 = 892 byte
 
 local function put(b: buffer, o: number, v: number)
 	buffer.writei16(b, o, math.clamp(math.round(v * SCALE), -32768, 32767))
@@ -1039,14 +1111,17 @@ end
 
 function L.pack(list, now: number): buffer
 	local n = math.min(#list, L.MAX_ROWS)
-	local b = buffer.create(8 + n * ROW)
+	local b = buffer.create(HEAD + n * ROW)
+	local ox, oz = n > 0 and math.round(list[1].x) or 0, n > 0 and math.round(list[1].z) or 0
 	buffer.writef64(b, 0, now)
+	buffer.writef32(b, 8, ox)
+	buffer.writef32(b, 12, oz)
 	for i = 1, n do
-		local m, o = list[i], 8 + (i - 1) * ROW
+		local m, o = list[i], HEAD + (i - 1) * ROW
 		buffer.writeu16(b, o, m.id % 65536)
-		put(b, o + 2, m.x)
+		put(b, o + 2, m.x - ox)
 		put(b, o + 4, m.y)
-		put(b, o + 6, m.z)
+		put(b, o + 6, m.z - oz)
 		buffer.writeu16(b, o + 8, math.round((m.yaw % (2 * math.pi)) / (2 * math.pi) * 65535))
 		buffer.writeu8(b, o + 10, CODE[m.state] or 1)
 		buffer.writeu8(b, o + 11, math.clamp(math.ceil(m.hp / m.maxHp * 255), 0, 255))
@@ -1056,10 +1131,10 @@ end
 
 -- each(id, x, y, z, yaw, state, hp 0..1)
 function L.unpack(b: buffer, each): number
-	local now = buffer.readf64(b, 0)
-	for o = 8, buffer.len(b) - ROW, ROW do
+	local now, ox, oz = buffer.readf64(b, 0), buffer.readf32(b, 8), buffer.readf32(b, 12)
+	for o = HEAD, buffer.len(b) - ROW, ROW do
 		each(
-			buffer.readu16(b, o), buffer.readi16(b, o + 2) / SCALE, buffer.readi16(b, o + 4) / SCALE, buffer.readi16(b, o + 6) / SCALE,
+			buffer.readu16(b, o), ox + buffer.readi16(b, o + 2) / SCALE, buffer.readi16(b, o + 4) / SCALE, oz + buffer.readi16(b, o + 6) / SCALE,
 			buffer.readu16(b, o + 8) / 65535 * 2 * math.pi, L.STATES[buffer.readu8(b, o + 10)] or "idle", buffer.readu8(b, o + 11) / 255
 		)
 	end

@@ -1,23 +1,17 @@
--- Sương phía client: tường sương, viền màn hình, mũi tên, đồng hồ, bản đồ nhỏ, chuông báo.
+-- Sương phía client: tường sương, viền màn hình, mũi tên, đồng hồ, chuông báo. Bản đồ ở BanDoView.
 -- Server chỉ gửi kế hoạch + giờ bắt đầu, mọi thứ ở đây tự tính theo giờ chung.
 local Lighting = game:GetService("Lighting")
-local Players = game:GetService("Players")
 local SoundService = game:GetService("SoundService")
-local UserInputService = game:GetService("UserInputService")
 local Logic = require(game:GetService("ReplicatedStorage").Shared.FogLogic)
-local Touch = require(game:GetService("ReplicatedStorage").Shared.TouchLayout)
-local SuKienView = require(script.Parent.SuKienView)
+local BanDoView = require(script.Parent.BanDoView)
 
 local V = {}
 
 -- màu riêng của phần sương (RGB)
 local COLD = { 158, 186, 204 } -- mép sương, vòng hiện tại
 local DEEP = { 34, 52, 66 } -- viền màn hình
-local GROUND = { 30, 33, 40 } -- vùng sáng trên bản đồ nhỏ
-local OUTSIDE = { 74, 92, 108 } -- vùng sương trên bản đồ nhỏ
 
 local WALL_H = 70 -- tường sương cao bao nhiêu
-local MAP_SIZE, MAP_GAP, MAP_BIG = 100, 8, 460
 local SLOW = 1 / 15 -- việc không cần chạy mỗi khung
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 
@@ -26,8 +20,7 @@ local plan, startAt = nil, 0
 local shown = false
 local lastKey: string? = nil
 local soaked, haze = 0, 0 -- số giây đứng trong sương, độ đậm hiệu ứng 0..1
-local slowAt, marksAt = 0, 0
-local zoomed = false
+local slowAt = 0
 local ringKey = nil
 
 local function rgb(t): Color3
@@ -288,50 +281,16 @@ local function chevron(parent, size: number, thick: number, color)
 	return f, bars
 end
 
-local function circle(parent, z: number, color, stroke: number)
-	local Hud = ctx.Hud
-	local f = Hud.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = rgb(GROUND), BorderSizePixel = 0, ZIndex = z }, parent)
-	Hud.new("UICorner", { CornerRadius = UDim.new(1, 0) }, f)
-	Hud.new("UIStroke", { Color = rgb(color), Thickness = stroke }, f)
-	return f
-end
-
-local function dot(color, size: number, z: number, square: boolean?)
-	local Hud = ctx.Hud
-	local f = Hud.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(size, size), BackgroundColor3 = rgb(color), BorderSizePixel = 0, ZIndex = z }, ui.map)
-	if not square then
-		Hud.new("UICorner", { CornerRadius = UDim.new(1, 0) }, f)
-	end
-	return f
-end
-
-local function layoutMap()
-	local m = ui.map
-	if zoomed then
-		local s = ctx.Hud.root.AbsoluteSize
-		local side = math.clamp(math.min(s.X, s.Y) - MAP_GAP * 2, MAP_SIZE, MAP_BIG)
-		m.AnchorPoint, m.Position, m.Size, m.ZIndex = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(side, side), 30
-	else
-		local side = Touch.mapSide(ctx.Hud.root.AbsoluteSize.Y)
-		m.AnchorPoint, m.Position, m.Size, m.ZIndex = Vector2.new(1, 0), UDim2.new(1, -MAP_GAP, 0, MAP_GAP), UDim2.fromOffset(side, side), 5
-	end
-	ui.legend.Visible = zoomed
-end
-
 function V.toggleMap()
 	if ui and shown then
-		zoomed = not zoomed
-		layoutMap()
+		BanDoView.set(not BanDoView.zoomed)
 	end
 end
-
-local CART = { 190, 140, 255 }
-local SPOT = { ham = { 134, 224, 186 }, lo = { 255, 142, 74 } } -- hầm mộ, lò rèn: ô vuông xoay chéo
 
 local function buildUi()
 	local Hud, Theme = ctx.Hud, ctx.Theme
 	local root = Hud.root
-	ui = { mates = {}, marks = {}, spots = {} }
+	ui = {}
 	ui.box = Hud.new("Frame", { Name = "Suong", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false }, root)
 
 	-- viền màn hình, tràn ra ngoài 60 px để phủ cả thanh trên
@@ -362,191 +321,29 @@ local function buildUi()
 	ui.warn = Hud.say(Hud.text({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.86), Size = UDim2.new(0.4, 0, 0, 34), TextScaled = true, TextColor3 = rgb(COLD), TextStrokeTransparency = 0.3, Visible = false }, ui.box), "FOG_HURT")
 	Hud.new("UITextSizeConstraint", { MaxTextSize = 18, MinTextSize = 10 }, ui.warn)
 
-	-- bản đồ nhỏ: nền là sương, hình tròn đặc là vùng sáng
-	ui.map = Hud.new("TextButton", { Name = "BanDoNho", Text = "", AutoButtonColor = false, BackgroundColor3 = rgb(OUTSIDE), BackgroundTransparency = 0.15, BorderSizePixel = 0, ClipsDescendants = true }, ui.box)
-	Hud.new("UIStroke", { Color = rgb(Theme.VIEN), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, ui.map)
-	ui.now = circle(ui.map, 1, COLD, 2)
-	ui.now.BackgroundTransparency = 0.1
-	ui.nextRing = circle(ui.map, 2, Theme.KET_LIEU, 2)
-	ui.nextRing.BackgroundTransparency = 1
-	ui.me = chevron(ui.map, 13, 4, Theme.CHU)
-	ui.me.ZIndex = 6
-
-	ui.legend = Hud.new("Frame", { Position = UDim2.new(1, -104, 0, 6), Size = UDim2.fromOffset(98, 78), BackgroundColor3 = rgb(Theme.NEN), BackgroundTransparency = 0.35, BorderSizePixel = 0, Visible = false, ZIndex = 8 }, ui.map)
-	for i, row in { { "FOG_MAP_BELL", Theme.DIEM_TRU }, { "FOG_MAP_CHAPEL", Theme.CHU }, { "DD_BD_HAM", SPOT.ham }, { "DD_BD_LO", SPOT.lo }, { "FOG_MAP_CLOSE" } } do
-		local y = (i - 1) * 15 + 1
-		if row[2] then
-			Hud.new("Frame", { Position = UDim2.fromOffset(6, y + 4), Size = UDim2.fromOffset(8, 8), Rotation = row[1]:match("^DD_") and 45 or 0, BackgroundColor3 = rgb(row[2]), BorderSizePixel = 0 }, ui.legend)
-		end
-		Hud.say(Hud.text({ Position = UDim2.fromOffset(row[2] and 19 or 6, y), Size = UDim2.fromOffset(row[2] and 78 or 90, 15), TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left }, ui.legend), row[1])
-	end
-	-- sự kiện trong ngày: ô tím là xe tang, vòng đỏ quanh chấm của người đang bị săn. Dòng chú thích thứ 6 chỉ hiện lúc đang có
-	ui.cart = dot(CART, 10, 5, true)
-	ui.cart.Name = "DauXeTang"
-	Hud.new("UIStroke", { Color = rgb(Theme.CHU), Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, ui.cart)
-	ui.prey = dot(Theme.GUC, 17, 4)
-	ui.prey.Name, ui.prey.BackgroundTransparency = "DauBiSan", 1
-	Hud.new("UIStroke", { Color = rgb(Theme.GUC), Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, ui.prey)
-	ui.eventKey = Hud.new("Frame", { Position = UDim2.fromOffset(6, 80), Size = UDim2.fromOffset(8, 8), BorderSizePixel = 0 }, ui.legend)
-	ui.eventText = Hud.text({ Name = "ChuSuKien", Position = UDim2.fromOffset(19, 76), Size = UDim2.fromOffset(78, 15), TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left }, ui.legend)
-	ui.cart.Visible, ui.prey.Visible, ui.eventKey.Visible, ui.eventText.Visible = false, false, false, false
-	layoutMap()
-	ui.map.Activated:Connect(V.toggleMap)
-	UserInputService.InputBegan:Connect(function(i, typing)
-		if not typing and i.KeyCode == Enum.KeyCode.M then
-			V.toggleMap()
-		end
-	end)
-	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutMap)
-end
-
-local function onMap(x: number, z: number): (number, number)
-	local m = plan.map
-	return (x - m.x) / (2 * m.half) + 0.5, (z - m.z) / (2 * m.half) + 0.5
-end
-
-local function putRing(f, ring)
-	local u, v = onMap(ring.x, ring.z)
-	local s = ring.r / plan.map.half
-	f.Position, f.Size = UDim2.fromScale(u, v), UDim2.fromScale(s, s)
-end
-
-local function put(f, x: number, z: number)
-	local u, v = onMap(x, z)
-	f.Position = UDim2.fromScale(math.clamp(u, 0.03, 0.97), math.clamp(v, 0.03, 0.97))
-end
-
-local function clearMarks()
-	for _, m in ui.marks do
-		m:Destroy()
-	end
-	table.clear(ui.marks)
-end
-
-local function findMarks()
-	local map = workspace:FindFirstChild("BanDo")
-	local moc = map and map:FindFirstChild("Moc")
-	for _, p in moc and moc:GetChildren() or {} do
-		if p:IsA("BasePart") then
-			local bell, chapel = string.match(p.Name, "^TruChuong%d+$"), string.match(p.Name, "^NhaNguyen%d+$")
-			if bell or chapel then
-				local f = dot(bell and ctx.Theme.DIEM_TRU or ctx.Theme.CHU, 6, 3, true)
-				put(f, p.Position.X, p.Position.Z)
-				table.insert(ui.marks, f)
-			end
-		end
-	end
-end
-
--- hầm mộ, lò rèn đổi chỗ mỗi ngày nên dò lại mãi. Hầm đã lấy xong thì bỏ khỏi bản đồ
-local spotKey, spotsAt = "", 0
-local function findSpots()
-	local world, list, key = workspace:FindFirstChild("DiaDiem"), {}, ""
-	for _, m in world and world:GetChildren() or {} do
-		local kind = m:GetAttribute("Loai")
-		local neo = SPOT[kind] and m:GetAttribute("TrangThai") ~= "xong" and m:FindFirstChild("Neo")
-		if neo then
-			table.insert(list, { kind, neo.Position })
-			key ..= ("%s%d,%d "):format(kind, neo.Position.X, neo.Position.Z)
-		end
-	end
-	if key == spotKey then
-		return
-	end
-	spotKey = key
-	for _, f in ui.spots do
-		f:Destroy()
-	end
-	table.clear(ui.spots)
-	for _, s in list do
-		local f = dot(SPOT[s[1]], 8, 4, true)
-		f.Name, f.Rotation = "Dau_" .. s[1], 45
-		ctx.Hud.new("UIStroke", { Color = rgb(ctx.Theme.NEN), Transparency = 0.2 }, f)
-		put(f, s[2].X, s[2].Z)
-		table.insert(ui.spots, f)
-	end
+	BanDoView.start(ctx, ui.box)
 end
 
 -- trên bản đồ có hầm mộ ("ham") hay lò rèn ("lo") còn dùng được không
 function V.spot(kind: string): boolean
-	return spotKey:find(kind, 1, true) ~= nil
-end
-
-local function stepMates(now: number)
-	for p, f in ui.mates do
-		if not p.Parent then
-			f:Destroy()
-			ui.mates[p] = nil
-		end
-	end
-	for _, p in Players:GetPlayers() do
-		if p ~= ctx.me then
-			local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
-			local f = ui.mates[p]
-			if root then
-				if not f then
-					f = dot(ctx.Theme.DONG_DOI, 7, 5)
-					ui.mates[p] = f
-				end
-				put(f, root.Position.X, root.Position.Z)
-				-- đang gục chờ cứu: chấm to, nháy, nằm trên các chấm khác. Chết hẳn: chấm đỏ tối
-				local down = p:GetAttribute("ChoCuu") == true
-				local blink = down and now % 0.7 < 0.35
-				local color = rgb(down and (blink and ctx.Theme.CHU or ctx.Theme.GUC) or p:GetAttribute("Guc") == true and ctx.Theme.MAU or ctx.Theme.DONG_DOI)
-				local size = UDim2.fromOffset(down and (zoomed and 16 or 11) or 7, down and (zoomed and 16 or 11) or 7)
-				if f.BackgroundColor3 ~= color then
-					f.BackgroundColor3 = color
-				end
-				if f.Size ~= size then
-					f.Size, f.ZIndex = size, down and 7 or 5
-				end
-			end
-			if f then
-				f.Visible = root ~= nil
-			end
-		end
-	end
-end
-
-local function stepEvent(now: number)
-	local s = SuKienView.state
-	local at = SuKienView.cartAt(now)
-	local p = s and s.kind == "kesan" and Players:GetPlayerByUserId(s.userId)
-	local root = p and p.Character and p.Character:FindFirstChild("HumanoidRootPart") or nil -- p có thể là false, mà false ~= nil
-	ui.cart.Visible, ui.prey.Visible = at ~= nil, root ~= nil
-	if at then
-		put(ui.cart, at.X, at.Z)
-	end
-	if root then
-		put(ui.prey, root.Position.X, root.Position.Z)
-		local size = (zoomed and 24 or 15) + (now % 0.8 < 0.4 and 3 or 0) -- nháy to nhỏ
-		ui.prey.Size = UDim2.fromOffset(size, size)
-	end
-	local key = at and "FOG_MAP_CART" or root and "FOG_MAP_PREY" or nil
-	ui.eventKey.Visible, ui.eventText.Visible = key ~= nil, key ~= nil
-	ui.legend.Size = UDim2.fromOffset(98, key and 93 or 78)
-	if key then
-		ui.eventText.Text = ctx.Lang.get(key)
-		ui.eventKey.BackgroundColor3 = rgb(at and CART or ctx.Theme.GUC)
-	end
+	return BanDoView.spot(kind)
 end
 
 ---------------------------------------------------------------- bật / tắt
 local function show()
 	shown = true
-	ringKey, slowAt, marksAt, lastKey, soaked = nil, 0, 0, nil, 0
+	ringKey, slowAt, lastKey, soaked = nil, 0, nil, 0
 	if not wall then
 		buildWall()
 		buildWisp()
 	end
 	wall.folder.Parent = workspace
-	clearMarks()
-	spotKey, spotsAt = "", 0
+	BanDoView.show(plan)
 	ui.box.Visible = true
 end
 
 local function hide()
-	shown, zoomed, haze, soaked = false, false, 0, 0
+	shown, haze, soaked = false, 0, 0
 	bellTurn += 1
 	restoreAir()
 	if wall then
@@ -554,7 +351,7 @@ local function hide()
 		wall.folder.Parent = nil
 	end
 	ui.box.Visible, ui.edge.Visible, ui.arrow.Visible, ui.dist.Visible, ui.warn.Visible = false, false, false, false, false
-	layoutMap()
+	BanDoView.hide()
 end
 
 local function announce(st, pos: Vector3?)
@@ -621,22 +418,7 @@ local function stepSlow(st, pos: Vector3?, cam: Camera, now: number)
 	stepClock(st)
 	fadeWall(cam.CFrame.Position)
 	moveWisp(st, pos)
-	stepMates(now)
-	stepEvent(now)
-	if #ui.marks == 0 and now >= marksAt then
-		marksAt = now + 2 -- map tới trễ thì thử lại, thiếu mốc thì thôi
-		findMarks()
-	end
-	if now >= spotsAt then
-		spotsAt = now + 0.5
-		findSpots()
-	end
-	ui.me.Visible = pos ~= nil
-	if pos then
-		put(ui.me, pos.X, pos.Z)
-		local ahead = Vector3.yAxis:Cross(cam.CFrame.RightVector)
-		ui.me.Rotation = math.deg(math.atan2(ahead.X, -ahead.Z))
-	end
+	BanDoView.step(pos, cam, now)
 end
 
 function V.start(c)
@@ -685,16 +467,12 @@ function V.step(now: number, dt: number)
 		if st.since < 1.5 then
 			announce(st, pos)
 		end
-		ui.nextRing.Visible = st.next ~= nil
-		if st.next then
-			putRing(ui.nextRing, st.next)
-		end
 		ringKey = nil
 	end
 	if st.stage == "shrink" or ringKey ~= key then
 		ringKey = key
 		setWall(st)
-		putRing(ui.now, st)
+		BanDoView.rings(st)
 	end
 
 	local alive = (ctx.me:GetAttribute("Mau") or 1) > 0
@@ -727,7 +505,7 @@ end
 
 -- cho autotest và các phần khác xem
 function V.info()
-	return { shown = shown, zoomed = zoomed, haze = haze, plan = plan, startAt = startAt, map = ui and ui.map, clock = ui and ui.time, arrow = ui and ui.arrow }
+	return { shown = shown, zoomed = BanDoView.zoomed, haze = haze, plan = plan, startAt = startAt, map = BanDoView.map, clock = ui and ui.time, arrow = ui and ui.arrow }
 end
 
 return V

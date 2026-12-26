@@ -3,7 +3,9 @@
 -- Toạ độ trong bảng tính từ mốc TamBanDo. Server chạy ở server/SuKien, hình ở client/SuKienView, chữ ở Chu/SuKien.
 local FogLogic = script and require(script.Parent.FogLogic) or require("./FogLogic")
 local DoKho = script and require(script.Parent.DoKhoLogic) or require("./DoKhoLogic")
+local R = script and require(script.Parent.RunConfig) or require("./RunConfig")
 local S = {}
+local N = R.NHANH -- bài test cho ngày trôi nhanh thì giờ của sự kiện cũng phải theo
 
 S.TIN = "SuKienTin" -- tên remote trong ReplicatedStorage.Mang
 S.CHANCE = 0.7
@@ -12,7 +14,7 @@ S.ORDER = { "xetang", "tanlua", "kesan" }
 
 -- Đoàn xe tang: đi từ đầu ngày, trước khi vòng 1 khép xong. Đang bị đánh thì xe đứng lại
 S.XE = {
-	at = 12, speed = 4.6,
+	at = 20 / N, speed = 6 * N,
 	fog = 6, -- xe tan đi khi đã lún vào sương chừng này stud mà không ai đánh
 	rest = 25, -- tới cuối đường thì đợi thêm chừng này giây rồi tan
 	bac = 3, stones = 1, -- hạ hết lính: rương bậc này, mỗi người trong tầm chừng này viên đá mài
@@ -25,16 +27,17 @@ S.LINH = {
 	{ { "LinhDaoNgu", -5.5, 3 }, { "LinhDaoNgu", 5.5, 3 }, { "XaThu", 0, -9 }, { "LinhDaoNgu", 0, 11 } },
 	{ { "LinhDaoNgu", -5.5, 3 }, { "LinhDaoNgu", 5.5, 3 }, { "XaThu", -4, -9 }, { "XaThu", 4, -9 }, { "LinhDaoNgu", 0, 11 } },
 }
--- Đường xe đi: theo đường mòn có sẵn của map, băng từ rìa này sang rìa kia. tests/su-kien.mjs kiểm đường trống
+-- Đường xe đi: theo đường mòn của map lớn (BoCucLogic.DUONG), từ rìa vào rồi vòng quanh lâu đài. tests/su-kien.mjs kiểm đường trống
 S.DUONG = {
-	{ { 252, -84 }, { 206, -82 }, { 150, -82 }, { 126, -56 }, { 86, -48 }, { 62, -26 }, { 50, -44 }, { 20, -88 }, { 17, -150 }, { 36, -210 }, { 56, -240 } },
-	{ { 68, 250 }, { 64, 188 }, { 66, 108 }, { 62, 66 }, { 54, 40 }, { 52, 0 }, { 62, -26 }, { 86, -48 }, { 126, -56 }, { 150, -82 }, { 206, -82 }, { 252, -84 } },
-	{ { -250, 30 }, { -205, 22 }, { -172, 10 }, { -154, 14 }, { -160, 60 }, { -145, 105 }, { -150, 165 }, { -120, 238 }, { -60, 250 }, { 68, 250 } },
+	{ { -1080, -600 }, { -660, -180 }, { -400, -180 }, { -220, 0 }, { -220, 180 }, { -180, 220 }, { 180, 220 }, { 220, 180 }, { 220, 0 } },
+	{ { 700, 1040 }, { 700, 900 }, { 180, 380 }, { 180, 340 }, { 60, 220 }, { -180, 220 }, { -220, 180 }, { -220, 0 }, { -400, -180 } },
+	{ { -380, -1040 }, { -380, -500 }, { -100, -220 }, { 180, -220 }, { 220, -180 }, { 220, -60 }, { 500, -340 }, { 700, -340 } },
+	{ { 880, -500 }, { 880, 0 }, { 220, 0 }, { 220, 180 }, { 180, 220 }, { -180, 220 } },
 }
 
 -- Mưa tàn lửa: chọn 1 trong 2 lúc, đều là lúc sương đang đứng yên
 S.MUA = {
-	at = { 22, 142 }, secs = 45, warn = 4, -- báo trước chừng này giây rồi mới rơi
+	at = { 100 / N, 470 / N }, secs = 45, warn = 4, -- báo trước chừng này giây rồi mới rơi
 	every = 1.15, faster = { 1, 0.7, 0.55 }, -- giãn cách giữa 2 tàn lửa, nhân theo số người
 	tell = 1.6, r = 6, damage = 34, -- vòng báo hiện chừng này giây rồi mới nổ
 	near = 24, -- rơi quanh người chơi trong khoảng này
@@ -46,7 +49,7 @@ S.MUA = {
 
 -- Kẻ săn: lúc sương đứng yên giữa ngày
 S.SAN = {
-	at = 141, warn = 5, secs = 60,
+	at = 470 / N, warn = 5, secs = 60,
 	tries = 8, -- tới giờ mà không có chỗ nào cho nó đứng thì thử lại chừng này giây
 	from = { 24, 34 }, -- hiện ra cách con mồi chừng này
 	lost = 62, -- xa con mồi hơn chừng này thì nhảy tới gần

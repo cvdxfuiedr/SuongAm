@@ -1,0 +1,175 @@
+-- Đồ dùng một lần: mỗi người mang tối đa 4 LOẠI, mỗi loại chồng được vài cái. Hàm thuần, server và client dùng chung.
+-- s.dung = { { id, n }, ... } nằm trong trạng thái của LootLogic. Server quyết định hết, client chỉ gửi "dùng ô này, mình đang thấy món kia".
+local D = {}
+
+D.SLOTS = 4
+D.COOL = 0.7 -- giây giữa 2 lần dùng
+D.SOULS = 20 -- món thừa (chồng đủ rồi) đổi ra chừng này Đốm Sáng
+
+-- max: chồng mấy cái | gia: giá ở lái buôn | nem: ném đi, phải có hướng | tu: tự dùng khi cần, bấm không được | motMinh: chỉ có tác dụng khi chơi một mình
+D.KINDS = {
+	theluc = { max = 3, gia = 70, secs = 15, regen = 22 }, -- đầy thể lực ngay, rồi hồi thêm regen mỗi giây trong secs
+	bom = { max = 4, gia = 90, nem = true, far = 30, r = 9, damage = 85, poise = 16, speed = 42 }, -- nổ quanh r stud
+	dao = { max = 8, gia = 30, nem = true, far = 52, half = 1.7, damage = 34, poise = 5, speed = 110 }, -- bay thẳng, trúng con đầu tiên
+	mo = { max = 3, gia = 110, secs = 30, dmg = 0.2 },
+	bui = { max = 2, gia = 130, ult = 45 },
+	suong = { max = 2, gia = 100, secs = 60, cut = 0.65 },
+	hoisinh = { max = 1, gia = 400, tu = true, motMinh = true },
+}
+D.ORDER = { "theluc", "bom", "dao", "mo", "bui", "suong", "hoisinh" }
+
+-- tỉ lệ từng món theo chỗ rơi: { món, phần, số cái mỗi lần }
+D.ODDS = {
+	quai = { { "theluc", 3, 1 }, { "dao", 4, 2 }, { "bom", 2, 1 }, { "mo", 1, 1 } },
+	thung = { { "theluc", 3, 1 }, { "dao", 4, 2 }, { "bom", 3, 1 }, { "mo", 2, 1 }, { "suong", 1, 1 } },
+	ruong = { { "bom", 3, 2 }, { "mo", 3, 1 }, { "bui", 3, 1 }, { "suong", 2, 1 }, { "hoisinh", 1, 1 } },
+}
+
+local function whole(v: any): number?
+	return type(v) == "number" and v == v and v % 1 == 0 and v or nil
+end
+
+local function find(s, id: string): (any, number?)
+	for i, x in s.dung do
+		if x.id == id then
+			return x, i
+		end
+	end
+	return nil, nil
+end
+
+function D.count(s, id: string): number
+	local x = find(s, id)
+	return x and x.n or 0
+end
+
+-- thêm n cái. Trả về số vào túi, số thừa, và lý do ("day" = đủ 4 loại rồi | "chong" = loại này đủ rồi | nil)
+function D.add(s, id: string, n: number): (number, number, string?)
+	local k = D.KINDS[id]
+	n = math.max(0, math.floor(n))
+	if not k or n == 0 then
+		return 0, n, nil
+	end
+	local x = find(s, id)
+	if not x then
+		if #s.dung >= D.SLOTS then
+			return 0, n, "day"
+		end
+		x = { id = id, n = 0 }
+		table.insert(s.dung, x)
+	end
+	local got = math.min(n, k.max - x.n)
+	x.n += got
+	return got, n - got, got < n and "chong" or nil
+end
+
+-- bớt 1 cái, hết thì ô đó trống ra
+function D.take(s, id: string): boolean
+	local x, i = find(s, id)
+	if not x then
+		return false
+	end
+	x.n -= 1
+	if x.n <= 0 then
+		table.remove(s.dung, i)
+	end
+	return true
+end
+
+-- bỏ cả ô. seen: món người chơi đang thấy ở ô đó, túi vừa đổi thì thôi
+function D.drop(s, slot: any, seen: any): any
+	local i = whole(slot)
+	local x = i and s.dung[i]
+	if not x or x.id ~= seen then
+		return nil
+	end
+	return table.remove(s.dung, i)
+end
+
+-- dùng món ở ô này được không. f = { stamina, staminaMax, ult, hero } tình trạng lúc bấm. Trả về món, hoặc nil + lý do
+-- "doi" túi vừa đổi | "tu" món tự dùng | "day" đang đầy rồi, dùng phí
+function D.check(s, slot: any, seen: any, f): (string?, string?)
+	local i = whole(slot)
+	local x = i and s.dung[i]
+	if not x or x.id ~= seen then
+		return nil, "doi"
+	end
+	local k = D.KINDS[x.id]
+	if k.tu then
+		return nil, "tu"
+	elseif x.id == "bui" and (not f.hero or f.ult >= 100) then
+		return nil, "day"
+	end
+	return x.id, nil
+end
+
+local function pick(rand, rows): (string, number)
+	local sum = 0
+	for _, r in rows do
+		sum += r[2]
+	end
+	local x = rand() * sum
+	for _, r in rows do
+		x -= r[2]
+		if x < 0 then
+			return r[1], r[3]
+		end
+	end
+	return rows[1][1], rows[1][3]
+end
+
+-- bốc 1 món theo chỗ rơi. alone = đội chỉ có 1 người: không thì đừng cho bùa tự hồi sinh
+function D.roll(rand, from: string, alone: boolean): (string, number)
+	local id, n = pick(rand, D.ODDS[from])
+	if D.KINDS[id].motMinh and not alone then
+		return "bui", 1
+	end
+	return id, n
+end
+
+-- hệ số sát thương sương khi đang có bùa trốn sương
+function D.fogCut(till: number?, now: number): number
+	return till and now < till and 1 - D.KINDS.suong.cut or 1
+end
+
+function D.grease(till: number?, now: number): number
+	return till and now < till and 1 + D.KINDS.mo.dmg or 1
+end
+
+-- chỗ rơi của món ném: nhắm con địch gần hướng nhìn nhất trong tầm, không có thì ném ra trước mặt. foes = { { x, y, z, radius } }
+function D.aim(id: string, x: number, y: number, z: number, yaw: number, foes): (number, number, number, any)
+	local k = D.KINDS[id]
+	local fx, fz = -math.sin(yaw), -math.cos(yaw)
+	local best, score
+	for _, e in foes do
+		local dx, dz = e.x - x, e.z - z
+		local d = math.sqrt(dx * dx + dz * dz)
+		if d > 0.1 and d - e.radius <= k.far and math.abs(e.y - y) < 18 then
+			local dot = (dx * fx + dz * fz) / d
+			if dot > 0.6 then
+				local s = d * (2.2 - dot)
+				if not score or s < score then
+					best, score = e, s
+				end
+			end
+		end
+	end
+	if best then
+		return best.x, best.y, best.z, best
+	end
+	local far = id == "dao" and k.far or 18
+	return x + fx * far, y, z + fz * far, nil
+end
+
+-- những con dính bom nổ ở (x, y, z)
+function D.blast(id: string, x: number, y: number, z: number, foes)
+	local k, out = D.KINDS[id], {}
+	for _, e in foes do
+		if (e.x - x) ^ 2 + (e.z - z) ^ 2 <= (k.r + e.radius) ^ 2 and math.abs(e.y - y) < 9 then
+			table.insert(out, e)
+		end
+	end
+	return out
+end
+
+return D

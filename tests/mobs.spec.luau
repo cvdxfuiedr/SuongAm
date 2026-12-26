@@ -337,13 +337,19 @@ do
 		if id ~= m.id or not near(x, m.x, 0.03) or not near(y, m.y, 0.03) or not near(z, m.z, 0.03) or not near(math.cos(yaw), math.cos(m.yaw), 0.001) or not near(math.sin(yaw), math.sin(m.yaw), 0.001) or state ~= "idle" or hp <= 0 then ok = false end
 	end)
 	check("gói vị trí < 900 byte, mở ra đúng", ok and n == L.MAX_ROWS and buffer.len(b) < 900 and t == 1234567.891, buffer.len(b) .. " byte")
-	check("gói 25 con", buffer.len(L.pack(w.active, 0)) == 8 and 8 + 25 * 12 == 308)
+	-- bước 9: đầu gói dài 16 byte (giờ + gốc toạ độ) vì map mới nằm tới z hơn 3.000, số 16 bit không chứa nổi
+	check("gói 25 con", buffer.len(L.pack(w.active, 0)) == 16 and 16 + 25 * 12 == 316)
+	local far, seen = L.add(w, "ChoTro", false, 1, -1190.5, 80, 3188.25, 1, 1), false
+	L.unpack(L.pack({ far }, 1), function(_, x, y, z) seen = near(x, -1190.5, 0.03) and near(y, 80, 0.03) and near(z, 3188.25, 0.03) end)
+	check("gói vị trí ở rìa map lớn vẫn đúng chỗ", seen)
 end
 
 -- ===== dáng =====
 do
 	local bad = {}
-	for set, names in { NGUOI = P.PHAN_NGUOI, NO = P.PHAN_NGUOI, CHO = P.PHAN_CHO, BUA = P.PHAN_NGUOI, KIEM = P.PHAN_NGUOI, DEN = P.PHAN_NGUOI, SAN = P.PHAN_NGUOI } do
+	local sets = {}
+	for _, set in P.BO do sets[set] = P.THU[set] and P.PHAN_CHO or P.PHAN_NGUOI end
+	for set, names in sets do
 		local okName = { u = true, cao = true }
 		for _, n in names do okName[n] = true end
 		for track, keys in P[set] do

@@ -2,13 +2,14 @@
 local L = {}
 
 L.MAX = 15
-L.HP = 0.07 -- mỗi cấp thêm chừng này máu tối đa (so với cấp 1)
+L.HP = 0.05 -- mỗi cấp thêm chừng này máu tối đa (so với cấp 1). Map lớn lên nhiều cấp hơn nên mỗi cấp cho ít hơn bản cũ (0,07), máu vào từng đêm vẫn như cũ
 L.DMG = 0.06
 L.TIER_AT = { 1, 3, 6, 10 } -- cấp cần để cầm Sắt Gỉ / Thép / Bạc / Hắc Kim
 
 -- giá từ cấp n lên n + 1. nil nếu đã tối đa
 function L.cost(n: number): number?
-	return n < L.MAX and 100 + 60 * n + 90 * math.max(0, n - 6) or nil -- từ cấp 7 đắt dần: ngày 2 rơi nhiều hơn
+	-- map lớn: ngày 15 phút, ghé chừng 15 chỗ. Hết ngày 1 tới cấp 7, từ đó mỗi cấp chỉ đắt thêm chút ít để ngày 2 tới 12-13 (tests/nhip.spec.luau)
+	return n < L.MAX and (n < 7 and 100 + 130 * n or 880 + 50 * (n - 7)) or nil
 end
 
 function L.hpMult(n: number): number
