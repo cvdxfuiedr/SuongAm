@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local M = require(Shared.MobConfig)
+local Chat = require(Shared.ChatLogic)
 local ML = require(Shared.MobLogic)
 local MP = require(Shared.MobPoses)
 local Poses = require(Shared.Poses)
@@ -521,6 +522,14 @@ function V.nearest(pos: Vector3, range: number, look: Vector3?)
 end
 
 -- vừa chém trúng: khựng hình một nhịp cho đã tay
+-- đang trúng độc / đóng băng thì thanh máu đổi màu cho tới lúc hết
+function V.setChat(id: number, chat: string, now: number)
+	local r, secs = mobs[id], Chat.NO[chat].secs
+	if r and secs then
+		r.chat, r.chatTill = chat, now + secs
+	end
+end
+
 function V.flinch(id: number, now: number)
 	local r = mobs[id]
 	if r and not r.dead then
@@ -703,6 +712,11 @@ end
 
 local function showBar(r)
 	local b = r.body
+	local chat = r.chat and ctx.now() < r.chatTill and r.chat or nil
+	if b.chat ~= chat then
+		b.chat, b.mau = chat, b.mau or b.fill.BackgroundColor3
+		b.fill.BackgroundColor3 = chat and Color3.fromRGB(table.unpack(Chat.MAU[chat])) or b.mau
+	end
 	local show = r.hp < 0.999 and not r.dead
 	if b.gui.Enabled ~= show then
 		b.gui.Enabled = show

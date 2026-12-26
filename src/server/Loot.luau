@@ -379,12 +379,12 @@ local function gainKey(x: number, y: number, z: number)
 end
 
 -- thap = id ô của tháp ấn: rương ở đó cho chọn 1 trong 3
-local function onChest(name: string, bac: any, p: Player, st, kieu: string?, thap: string?)
+local function onChest(name: string, bac: any, p: Player, st, kieu: string?, thap: string?, noi: string?)
 	if st.opened[name] then
 		return
 	end
 	st.opened[name] = true
-	local item, n = K.chest(seed, name, p.UserId, bac, kieu)
+	local item, n = K.chest(seed, name, p.UserId, bac, kieu, noi)
 	say(p, "TB_DOM", gainSouls(p, st, n))
 	remote:FireClient(p, "fx", { kind = "ruong", name = name, tier = item.tier })
 	if thap then
@@ -446,7 +446,7 @@ local function dropItem(m, item)
 	local id = uid()
 	local a = id * 2.4
 	local x, z = m.x + math.cos(a) * 3, m.z + math.sin(a) * 3
-	local model, neo = build("DoRoi", "DoRoi" .. id, CFrame.new(x, groundY(x, z, m.y), z), { Loai = "do", VuKhi = item.id, Bac = item.tier })
+	local model, neo = build("DoRoi", "DoRoi" .. id, CFrame.new(x, groundY(x, z, m.y), z), { Loai = "do", VuKhi = item.id, Bac = item.tier, Chat = item.chat })
 	drops[id] = { model = model, item = item }
 	table.insert(dropOrder, id)
 	prompt(neo, 0, 9, function(p, st)
@@ -469,7 +469,7 @@ local function dropMine(p: Player, st, item, x: number, y: number, z: number)
 	local id = uid()
 	local a = id * 2.4
 	x, z = x + math.cos(a) * 2, z + math.sin(a) * 2
-	local model, neo = build("DoRoi", "DoRoi" .. id, CFrame.new(x, groundY(x, z, y), z), { Loai = "do", VuKhi = item.id, Bac = item.tier, Chu = p.UserId })
+	local model, neo = build("DoRoi", "DoRoi" .. id, CFrame.new(x, groundY(x, z, y), z), { Loai = "do", VuKhi = item.id, Bac = item.tier, Chat = item.chat, Chu = p.UserId })
 	table.insert(mine, model)
 	local function gone()
 		local i = table.find(mine, model)
@@ -772,12 +772,12 @@ local function bell(name: string, at: CFrame)
 end
 
 -- rương ở chỗ đứng at. private = tên riêng, không lấy từ mốc trên map
-local function chest(name: string, at: CFrame, bac: number, kieu: string?, key: boolean?, thap: string?): Model
+local function chest(name: string, at: CFrame, bac: number, kieu: string?, key: boolean?, thap: string?, noi: string?): Model
 	local look = kieu and RUONG[kieu]
 	local model, neo = build(look and artOf(look) and look or "Ruong", name, at, { Loai = "ruong", Bac = bac, Kieu = kieu, Chia = key or nil })
 	keyChests[name] = key or nil
 	prompt(neo, 0.35, 9, function(p, st)
-		onChest(name, bac, p, st, kieu, thap)
+		onChest(name, bac, p, st, kieu, thap, noi)
 	end)
 	model.Parent = world
 	return model
@@ -803,7 +803,7 @@ function Loot.start(newSeed: number, moc: Folder, n: number?)
 				local kieu, dd = part:GetAttribute("Kieu"), part:GetAttribute("DiaDiem")
 				kieu = K.CHEST[kieu] and kieu or "go"
 				local key = dd ~= nil and not keyGone[name] and K.chestKey(matchSeed, name, kieu, dd == "Choi")
-				chest(name, upright(part), bac, kieu, key, dd == "Thap" and part:GetAttribute("O") or nil)
+				chest(name, upright(part), bac, kieu, key, dd == "Thap" and part:GetAttribute("O") or nil, part:GetAttribute("Chat"))
 			elseif name:match("^NhaNguyen%d+$") then
 				-- lời nhắc nằm trước bàn thờ: phải đi vào trong mới cầu nguyện được
 				local model, neo = build("NhaNguyen", name, upright(part), { Loai = "nha" }, CFrame.new(0, 3, 4))

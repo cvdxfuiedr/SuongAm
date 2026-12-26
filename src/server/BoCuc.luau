@@ -43,6 +43,7 @@ local function addMark(moc: Instance, src: BasePart, cf: CFrame, name: string, o
 	m:SetAttribute("O", o.id)
 	m:SetAttribute("DiaDiem", o.loai)
 	m:SetAttribute("Vung", o.vung)
+	m:SetAttribute("Chat", o.chat)
 	m.Parent = moc
 	if name ~= "LaiBuon" then -- lái buôn không có chuyện dọn xong
 		note(m)

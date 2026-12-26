@@ -7,6 +7,8 @@ local Theme = require(Shared.Theme)
 local Touch = require(Shared.TouchLayout)
 local C = require(Shared.CombatConfig)
 local Lang = require(Shared.Lang)
+local Chat = require(Shared.ChatLogic)
+local Net = require(script.Parent.Net)
 local G = require(script.Parent.GiaoDien)
 Lang.code = Lang.pick(game:GetService("LocalizationService").RobloxLocaleId, Players.LocalPlayer.LocaleId)
 local H = { buttons = {}, touch = UserInputService.TouchEnabled }
@@ -61,6 +63,10 @@ G.da(bossBox, "KhungBoss")
 local bossName = G.chu(text({ Size = UDim2.new(1, 0, 0, 18), TextSize = 15, Text = "" }, bossBox), "ChuTenBoss")
 local _, bhp = bar(bossBox, UDim2.fromOffset(0, 20), UDim2.new(1, 0, 0, 14), "ThanhBoss")
 local _, bpo = bar(bossBox, UDim2.new(0.15, 0, 0, 38), UDim2.new(0.7, 0, 0, 5), "ThanhTru")
+
+-- điểm yếu, chỗ kháng và trạng thái đang dính
+local bossChat = text({ Name = "ChuDiemYeu", Position = UDim2.fromOffset(0, 44), Size = UDim2.new(1, 0, 0, 14), TextSize = 12, Text = "", RichText = true }, bossBox)
+local chatKey = ""
 
 local banner = text({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.34), Size = UDim2.new(0.7, 0, 0, 54), TextScaled = true, TextTransparency = 1, TextStrokeTransparency = 1 }, root)
 new("UITextSizeConstraint", { MaxTextSize = 32, MinTextSize = 16 }, banner)
@@ -299,6 +305,46 @@ function H.setLang(code: string)
 	end
 end
 
+local function names(list): string
+	local out = {}
+	for i, c in list do
+		local m = Chat.MAU[c]
+		out[i] = ('<font color="rgb(%d,%d,%d)">%s</font>'):format(m[1], m[2], m[3], Lang.get("CH_" .. c))
+	end
+	return table.concat(out, ", ")
+end
+-- "Yếu: Lửa, Máu   Kháng: Sét", có màu theo chất. Trống nếu không có gì
+function H.traits(id: string): string
+	local weak, strong = Chat.traits(id)
+	local out = {}
+	if #weak > 0 then
+		table.insert(out, Lang.get("CH_YEU", names(weak)))
+	end
+	if #strong > 0 then
+		table.insert(out, Lang.get("CH_KHANG", names(strong)))
+	end
+	return table.concat(out, "   ")
+end
+
+local function showTraits(boss)
+	local now, on = Net.now(), {}
+	for _, c in Chat.ORDER do
+		if (boss.chat[c] or 0) > now then
+			table.insert(on, c)
+		end
+	end
+	local key = boss.id .. Lang.code .. table.concat(on)
+	if key ~= chatKey then
+		chatKey = key
+		local word = {}
+		for i, c in on do
+			local m = Chat.MAU[c]
+			word[i] = ('<font color="rgb(%d,%d,%d)">%s</font>'):format(m[1], m[2], m[3], Lang.get("CHN_" .. c))
+		end
+		bossChat.Text = #on > 0 and table.concat(word, "  ") or H.traits(boss.id)
+	end
+end
+
 function H.update(f, boss)
 	hp.Size = UDim2.fromScale(math.clamp(f.hp / f.hpMax, 0, 1), 1)
 	st.Size = UDim2.fromScale(math.clamp(f.stamina / C.STAMINA, 0, 1), 1)
@@ -309,6 +355,9 @@ function H.update(f, boss)
 		say(bossName, "BOSS_" .. boss.id)
 	end
 	bossBox.Visible = boss.state ~= "none"
+	if bossBox.Visible then
+		showTraits(boss)
+	end
 end
 
 return H

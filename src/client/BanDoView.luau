@@ -5,6 +5,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local M = require(Shared.BanDoLogic)
 local B = require(Shared.BoCucLogic)
+local Chat = require(Shared.ChatLogic)
 local Touch = require(Shared.TouchLayout)
 local SuKienView = require(script.Parent.SuKienView)
 local LootView = require(script.Parent.LootView)
@@ -67,6 +68,15 @@ local function icon(parent, loai: string, color, z: number, plate: boolean)
 		ctx.Hud.new("Frame", { Name = "Net", Position = UDim2.fromScale((r.x + 1) / 9, (r.y + 1) / 9), Size = UDim2.fromScale(r.w / 9, r.h / 9), BackgroundColor3 = rgb(color), BorderSizePixel = 0 }, f)
 	end
 	return f
+end
+
+-- chấm màu ở góc: đồ trong đó hay mang chất này. Bản đồ to thì ghi tên chất ngay dưới hình
+local function chatDot(f, chat: string)
+	local c = rgb(Chat.MAU[chat])
+	local dot = ctx.Hud.new("Frame", { Name = "ChamChat", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.95, 0.08), Size = UDim2.fromScale(0.42, 0.42), BackgroundColor3 = c, BorderSizePixel = 0 }, f)
+	ctx.Hud.new("UICorner", { CornerRadius = UDim.new(1, 0) }, dot)
+	ctx.Hud.new("UIStroke", { Color = rgb(Theme.NEN), Thickness = 1 }, dot)
+	return ctx.Hud.text({ Name = "ChuChat", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.fromOffset(46, 13), Text = Lang.get("CH_" .. chat), TextSize = 11, TextColor3 = c, Visible = false }, f)
 end
 
 -- chỗ đã xong thì mờ đi
@@ -414,6 +424,9 @@ local function build(newSeed: number)
 	for _, s in M.sites(bo) do
 		icons[s.id] = { f = icon(ui.top, s.loai, COLOR[s.loai], s.loai == "CotGio" and 3 or 4, s.loai ~= "CotGio"), loai = s.loai, x = s.x, z = s.z, show = true }
 		icons[s.id].f.Position = at(s.x, s.z)
+		if s.chat then
+			icons[s.id].chu = chatDot(icons[s.id].f, s.chat)
+		end
 	end
 	fresh, doneAt = true, 0
 end
@@ -508,6 +521,9 @@ local function redraw()
 		local x, y = M.toView(view, r.x, r.z)
 		r.f.Size = UDim2.fromOffset(s, s)
 		r.f.Visible = r.show and x > -20 and y > -20 and x < view.w + 20 and y < view.h + 20
+		if r.chu then
+			r.chu.Visible = V.zoomed and not r.done
+		end
 	end
 end
 

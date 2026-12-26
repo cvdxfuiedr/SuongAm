@@ -257,7 +257,7 @@ local function drawStele(panel, w: number, h: number, isDemo: boolean?)
 	local top, tall = 50, h - 50 - 8
 	local lw = math.floor((w - 24) * 0.46)
 	-- trái: kỷ lục và trùm cuối
-	local rh = math.min(50, math.floor((tall - 70) / 3))
+	local rh = math.min(50, math.floor((tall - 88) / 3))
 	for i, r in records(isDemo and FAKE or kho) do
 		local f = BagUi.box(panel, 8, top + (i - 1) * rh, lw, rh - 4)
 		BagUi.lab(f, 8, 0, lw * 0.6 - 8, rh - 4, r[1], 16)
@@ -276,6 +276,9 @@ local function drawStele(panel, w: number, h: number, isDemo: boolean?)
 			end
 		end)
 	end
+	local weak = BagUi.lab(panel, 8, y + 71, lw, 17, "", 13, nil, Enum.TextXAlignment.Center) -- điểm yếu của trùm đang chọn
+	weak.Name, weak.RichText = "ChuDiemYeu", true
+	weak.Text = now == "" and Lang.get("CH_NGAU") or Hud.traits(now)
 	drawTier(panel, lw + 16, top, w - lw - 24, tall, isDemo)
 end
 

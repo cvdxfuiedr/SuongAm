@@ -12,6 +12,7 @@ local RunView = require(script.Parent.RunView)
 local AmThanh = require(script.Parent.AmThanh)
 local DoDungView = require(script.Parent.DoDungView)
 local Dung = require(Shared.DoDungLogic)
+local Chat = require(Shared.ChatLogic)
 
 local U = {}
 local ctx, Hud, Lang, Theme, channel
@@ -37,19 +38,19 @@ local FAKE = {
 	match = 0, level = 9, souls = 99999, kills = 120, equip = 1, prayed = 2, opened = {}, chapels = {}, stones = 1, keys = 2,
 	shop = { flask = false, charms = { { fx = "giap", val = 0.09, sold = false }, { fx = "theluc", val = 0.18, sold = true }, { fx = "nere", val = 0.13, sold = false } } },
 	weapons = {
-		{ id = "GiaoDai", tier = 4, fx = "giap", val = 0.09 }, { id = "GuomDai", tier = 4, fx = "theluc", val = 0.18 },
-		{ id = "RiuLon", tier = 3, fx = "nere", val = 0.1 }, { id = "ChuyDai", tier = 1 },
+		{ id = "KiemBan", tier = 4, fx = "giap", val = 0.09, chat = "thanh" }, { id = "GuomDai", tier = 4, fx = "theluc", val = 0.18, chat = "doc" },
+		{ id = "LuoiHai", chat = "bang", tier = 3, fx = "nere", val = 0.1 }, { id = "ChuyDai", tier = 1 },
 	},
 	dung = { { id = "theluc", n = 3 }, { id = "dao", n = 8 }, { id = "hoisinh", n = 1 }, { id = "suong", n = 2 } },
 	cho = { name = "LaiBuon1", hiem = true, list = {
 		{ what = "da", gia = 170, left = 3 }, { what = "chia", gia = 380, left = 1 }, { what = "bua", fx = "giap", val = 0.09, gia = 420, left = 0 },
-		{ what = "bua", fx = "theluc", val = 0.18, gia = 420, left = 1 }, { what = "do", id = "hoisinh", n = 1, gia = 400, left = 2 }, { what = "vukhi", item = { id = "GuomDai", tier = 4, fx = "giap", val = 0.09 }, gia = 900, left = 1 },
+		{ what = "bua", fx = "theluc", val = 0.18, gia = 420, left = 1 }, { what = "do", id = "hoisinh", n = 1, gia = 400, left = 2 }, { what = "vukhi", item = { id = "KiemBan", tier = 4, fx = "giap", val = 0.09, chat = "doc" }, gia = 900, left = 1 },
 	} },
 	charms = { { fx = "domsang", val = 0.24 }, { fx = "hutmau", val = 11 }, { fx = "mau", val = 0.13 } },
 	pending = {
-		{ id = 1, kind = "thay", item = { id = "GuomDai", tier = 4, fx = "giap", val = 0.09 } },
+		{ id = 1, kind = "thay", item = { id = "KiemBan", tier = 4, fx = "giap", val = 0.09, chat = "bang" } },
 		{ id = 2, kind = "thuong", options = {
-			{ kind = "vukhi", item = { id = "GuomDai", tier = 4, fx = "giap", val = 0.09 } }, { kind = "bua", fx = "giap", val = 0.09 }, { kind = "bua", fx = "theluc", val = 0.18 },
+			{ kind = "vukhi", item = { id = "KiemBan", tier = 4, fx = "giap", val = 0.09, chat = "doc" } }, { kind = "bua", fx = "giap", val = 0.09 }, { kind = "bua", fx = "theluc", val = 0.18 },
 		} },
 	},
 }
@@ -122,9 +123,14 @@ end
 
 local function weaponLines(f, w: number, item)
 	local pad = hinh(f, "VuKhi_" .. item.id, w)
-	lab(f, 10, 5, w - 20 - pad, 19, Lang.get("VK_" .. item.id), 16)
+	lab(f, 10, 5, w - 20 - pad, 19, Lang.mon(item), 16, item.chat and Chat.MAU[item.chat])
 	lab(f, 10, 24, w - 20 - pad, 16, Lang.get("BAC_" .. item.tier), 13, TIER[item.tier])
 	lab(f, 10, 41, w - 20, 17, fxText(item.fx, item.val), 13, Theme.DIEM_TRU)
+end
+
+-- món có chất thì nói chất đó làm gì, không thì nói cách đánh của loại vũ khí
+local function moTa(item): string
+	return Lang.get(item.chat and "CHM_" .. item.chat or "VKM_" .. item.id)
 end
 
 local function need(item): string
@@ -292,7 +298,7 @@ function draw.thuong(w: number, h: number)
 		local f = box(panel, 8 + (i - 1) * (cw + 8), 54, cw, ch, item and TIER[item.tier] or Theme.DIEM_TRU)
 		if item then
 			weaponLines(f, cw, item)
-			lab(f, 10, 62, cw - 20, 34, Lang.get("VKM_" .. item.id), 13, MO)
+			lab(f, 10, 62, cw - 20, 34, moTa(item), 13, MO)
 			if not K.canHold(v, item) then
 				lab(f, 10, 98, cw - 20, 18, need(item), 13, Theme.MAU_CHU)
 			end
@@ -323,7 +329,7 @@ function draw.thay(w: number, h: number)
 	local inner = Hud.new("Frame", { Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 62), BackgroundTransparency = 1 }, f)
 	weaponLines(inner, nw, new)
 	if bh > 192 or K.canHold(v, new) then
-		lab(f, 10, 80, nw - 20, math.min(34, bh - 140), Lang.get("VKM_" .. new.id), 13, MO)
+		lab(f, 10, 80, nw - 20, math.min(34, bh - 140), moTa(new), 13, MO)
 	end
 	if not K.canHold(v, new) then
 		lab(f, 10, math.min(116, bh - 76), nw - 20, 18, need(new), 13, Theme.MAU_CHU) -- màn thấp thì ngồi vào chỗ dòng mô tả
@@ -371,7 +377,7 @@ function draw.buon(w: number, h: number)
 	local price, why = K.sharpenCost(v)
 	local half, third = math.floor((w - 24) / 2), math.floor((w - 32) / 3)
 	local up = math.min(#K.TIER_DMG, held.tier + 1)
-	card("MuaMai", 8, top, half, Lang.get("BUON_MAI", Lang.get("VK_" .. held.id)),
+	card("MuaMai", 8, top, half, Lang.get("BUON_MAI", Lang.mon(held)),
 		why == "max" and Lang.get("BUON_MAI_HET") or Lang.get("BUON_MAI_MOTA", Lang.get("BAC_" .. held.tier), Lang.get("BAC_" .. up)),
 		price, why == "max" and Lang.get("N_HET_BAC") or Lang.get("N_CAN_CAP", Level.TIER_AT[up]), "mai")
 	card("MuaBinh", 16 + half, top, half, Lang.get("BUON_BINH"), Lang.get("BUON_BINH_MOTA", flasksOf(K.mods(v).flasks), flasksOf(K.MAX_FLASKS)),
@@ -395,7 +401,7 @@ function draw.cho(w: number, h: number)
 		if g.what == "do" then
 			name, note = (g.n > 1 and g.n .. " " or "") .. Lang.get("DU_" .. g.id), Lang.get("DUM_" .. g.id)
 		elseif g.what == "vukhi" then
-			name, note = Lang.get("VK_" .. g.item.id), Lang.get("BAC_" .. g.item.tier) .. "\n" .. fxText(g.item.fx, g.item.val)
+			name, note = Lang.mon(g.item), Lang.get("BAC_" .. g.item.tier) .. "\n" .. fxText(g.item.fx, g.item.val)
 		elseif g.what == "bua" then
 			name, note = Lang.get("BUA"), fxText(g.fx, g.val)
 		else
@@ -478,7 +484,7 @@ local function signature(): string
 		table.insert(t, cur.pending.id)
 	end
 	for _, w in v.weapons do
-		table.insert(t, w.id .. w.tier .. tostring(w.fx))
+		table.insert(t, K.mark(w))
 	end
 	return table.concat(t, "|")
 end
@@ -790,9 +796,9 @@ function U.start(c)
 			end
 			toast(Lang.get(a, table.unpack(args, 1, args.n)))
 		elseif name == "mon" then
-			toast(Lang.get((...) and "TB_CAM" or "TB_VUKHI", Lang.get("VK_" .. a.id), Lang.get("BAC_" .. a.tier)), TIER[a.tier])
+			toast(Lang.get((...) and "TB_CAM" or "TB_VUKHI", Lang.mon(a), Lang.get("BAC_" .. a.tier)), TIER[a.tier])
 		elseif name == "ren" then
-			toast(Lang.get("TB_REN", Lang.get("VK_" .. a.id), Lang.get("BAC_" .. a.tier)), TIER[a.tier])
+			toast(Lang.get("TB_REN", Lang.mon(a), Lang.get("BAC_" .. a.tier)), TIER[a.tier])
 		elseif name == "bua" then
 			toast(Lang.get("TB_BUA", fxText(a, (...))), Theme.DIEM_TRU)
 		elseif name == "mo" and not (cur and cur.demo) and not dead() then

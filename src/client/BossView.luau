@@ -8,6 +8,7 @@ local DT = require(Shared.DongTacLogic) -- động tác trong art/DongTac.rbxm, 
 local B = require(Shared.BossConfig)
 local BL = require(Shared.BossLogic)
 local DoKho = require(Shared.DoKhoLogic)
+local Chat = require(Shared.ChatLogic)
 local Fx = require(script.Parent.Fx)
 local AmThanh = require(script.Parent.AmThanh)
 
@@ -24,6 +25,11 @@ local since = 0 -- nhịp boss gửi trước mốc này là cũ (lúc vừa tá
 local FLAT = CFrame.Angles(0, 0, math.rad(90)) -- đĩa tròn: khối trụ nằm dọc trục X, lật xuống mặt đất
 local AWAY = CFrame.new(0, -300, 0)
 local VONG_DI = { nguoi = 5.7, thu = 8.4 } -- động tác Di: đi được chừng này stud thì hết 1 vòng bước
+
+V.chat = {} -- [trạng thái] = hết lúc nào, để hiện trên thanh máu
+function V.setChat(chat: string, now: number, _by: number?)
+	V.chat[chat] = now + (Chat.NO[chat].secs or 1.5)
+end
 
 function V.origin(): Vector3
 	return workspace:GetAttribute("TamSan") or Vector3.zero
@@ -324,9 +330,54 @@ local function tell(e, b)
 	end
 end
 
--- chỗ boss sắp hiện ra: vòng tròn khép dần, dấu thập ở giữa
+-- tiếng vọng: vùng của nhát vừa rồi sáng lại, viền khép dần tới lúc đánh lần nữa. Boss đi đâu thì dấu vẫn nằm chỗ cũ
+local function tellEcho(e)
+	local a = V.cfg.ATTACKS[e.name]
+	local m, line, rim, wave
+	m = draw("vong", function(now)
+		if now < e.startAt then
+			return true -- tiếng vọng thứ hai: chưa tới lượt
+		end
+		local at, g = ground(e.x, e.z, 0.3), grow(e, now)
+		if e.yaws then
+			for i, yaw in e.yaws do
+				strip(line[i], at, yaw, 0, a.range, a.half * 2)
+				strip(rim[i], at + Vector3.new(0, 0.06, 0), yaw, 0, a.range * g, a.half)
+			end
+		elseif a.shape == "ring" then
+			arc(rim, at, 0, math.pi, math.max(1, 9 * g))
+			arc(wave, at, 0, math.pi, 9)
+		else
+			strip(line[1], at, e.yaw - a.half, 1, a.range, 0.6)
+			strip(line[2], at, e.yaw + a.half, 1, a.range, 0.6)
+			arc(rim, at, e.yaw, a.half, a.range)
+			arc(wave, at, e.yaw, a.half, math.max(1, a.range * g))
+		end
+		return now < e.hitAt + 0.05
+	end)
+	if e.yaws then
+		line, rim = some(m, "VachBao", #e.yaws, true), some(m, "VachDay", #e.yaws, true)
+	else
+		line = a.shape == "ring" and {} or some(m, "VienBao", 2, true)
+		rim, wave = some(m, "VienBao", 12, true), some(m, "VienBao", 12, true)
+	end
+end
+
+-- chỗ boss sắp hiện ra: vòng tròn khép dần, dấu thập ở giữa. Đòn bổ xuống trúng cả vòng thì vẽ đúng cỡ vùng trúng, giữ tới lúc chạm đất
 local function tellSpot(e, till: number)
 	local m, back, fill, cross
+	local a = e.name and V.cfg.ATTACKS[e.name]
+	if a and a.half == math.pi then
+		local hitAt, from = e.showAt + V.cfg.SHOW_BEFORE, e.showAt + V.cfg.SHOW_BEFORE - V.cfg.MARK_BEFORE
+		m = draw("don", function(now)
+			local g = math.clamp((now - from) / (hitAt - from), 0, 1)
+			disc(back[1], ground(e.x, e.z, 0.14), a.range)
+			disc(fill[1], ground(e.x, e.z, 0.24), math.max(0.5, a.range * g))
+			return now < hitAt + 0.1
+		end)
+		back, fill = some(m, "VongBao", 1, true), some(m, "VongDay", 1, true)
+		return
+	end
 	local born = till - 0.65
 	m = draw("don", function(now)
 		local g = math.clamp((now - born) / 0.65, 0, 1)
@@ -343,14 +394,14 @@ end
 -- ===== đòn đã ra =====
 -- vòng sóng chạy ra: đất nứt, rễ hoặc mảnh gương
 local function wave(e, a)
-	local kind = V.id == B.id and "VongSong" or V.cfg.SPLIT and "ManhBay" or V.cfg.POOL and "SongBun" or "SongRe"
+	local kind = V.id == B.id and "VongSong" or art.HINH and art.HINH.song or V.cfg.SPLIT and "ManhBay" or V.cfg.POOL and "SongBun" or "SongRe"
 	local m, list
 	m = draw("bay", function(now)
 		local r = (now - e.t) * a.speed
 		if r > a.range then
 			return false
 		end
-		local at = ground(e.x, e.z, kind == "ManhBay" and 1.6 or (kind == "SongRe" or kind == "SongBun") and 0.8 or 0.4)
+		local at = ground(e.x, e.z, kind == "ManhBay" and 1.6 or (kind == "SongRe" or kind == "SongBun" or kind == "SongGio") and 0.8 or 0.4)
 		for i, p in list do
 			local yaw = i / #list * math.pi * 2
 			if r < (a.inner or 0) then
@@ -370,6 +421,17 @@ end
 -- đòn chạy theo vạch: gương thì mảnh bay, cây thì rễ nhọn trồi lên lần lượt rồi thụt xuống
 local function shoot(e, a)
 	local m, list
+	if art.HINH then
+		m = draw("bay", function(now)
+			local r = (now - e.t) * a.speed
+			for i, yaw in e.yaws do
+				list[i].CFrame = CFrame.new(ground(e.x, e.z, 2.2)) * CFrame.Angles(0, yaw, 0) * CFrame.new(0, 0, -math.max(1, r))
+			end
+			return r < a.range
+		end)
+		list = some(m, art.HINH.tia, #e.yaws)
+		return
+	end
 	if V.cfg.SPLIT or V.cfg.POOL then
 		m = draw("bay", function(now)
 			local r = (now - e.t) * a.speed
@@ -422,7 +484,20 @@ local function burn(z)
 	end
 end
 
--- vệt chém trên không của Nữ Hoàng
+-- sét đánh xuống giữa vòng: hai khúc gãy, loé rất nhanh
+local function bolt(x: number, z: number, t: number)
+	local m, list
+	m = draw("bay", function(now)
+		for i, p in list do
+			p.Size = Vector3.new(0.9, 0.9, 21)
+			p.CFrame = CFrame.new(ground(x, z, 0)) * CFrame.new(i == 1 and 0.9 or 2.4, i * 20 - 10, 0) * CFrame.Angles(math.rad(90), i == 1 and 0.1 or -0.1, 0)
+		end
+		return now < t + 0.18
+	end)
+	list = some(m, art.HINH.tia, 2)
+end
+
+-- vệt chém trên không của Nữ Hoàng, Vua Sương
 local function slash(e, a)
 	local m, list
 	m = draw("bay", function(now)
@@ -452,7 +527,12 @@ local function strike(e)
 		end
 		Fx.kick(0.7)
 	elseif e.yaws then
-		if V.cfg.POOL then
+		if art.HINH then
+			Fx.play(art.HINH.no, at + Vector3.new(0, 4, 0))
+			Fx.kick(0.4)
+			shoot(e, a)
+			return
+		elseif V.cfg.POOL then
 			Fx.play("BunNo", at + Vector3.new(0, 7, 0))
 			shoot(e, a)
 			return
@@ -467,9 +547,24 @@ local function strike(e)
 		shoot(e, a)
 	elseif e.spots then
 		for _, p in e.spots do
-			Fx.play(V.cfg.POOL and "BunNo" or "LuaRoi", ground(p.x, p.z, 1))
+			Fx.play(art.HINH and art.HINH.no or V.cfg.POOL and "BunNo" or "LuaRoi", ground(p.x, p.z, 1))
+			if art.HINH then
+				bolt(p.x, p.z, e.t)
+			end
 		end
 		Fx.kick(0.6)
+	elseif e.echo then -- tiếng vọng: chỉ có vệt chém trong sương, không có người
+		slash(e, a)
+		Fx.play(art.HINH.no, at + Vector3.new(0, 2, 0))
+		Fx.kick(0.3)
+	elseif V.cfg.ECHO or a.half == math.pi and a.hide then
+		if a.half < math.pi then
+			slash(e, a)
+			Fx.play("NeBui", at + Vector3.new(0, 0.5, 0), "BossChem")
+		else
+			Fx.play("SongDat", at + Vector3.new(0, 0.5, 0))
+		end
+		Fx.kick(a.half < 1 and 0.6 or a.half == math.pi and 0.9 or 0.3)
 	elseif e.name == "BoChuy" or a.fan then
 		local fx, fz = BL.forward(e.yaw)
 		local far = a.half >= math.pi and 0 or 8
@@ -490,6 +585,7 @@ function V.reset(maxHp: number, id: string?)
 	V.id = V.cfg.id
 	art = ArtNames.BOSS[V.id]
 	V.maxHp, V.hp, V.poise, V.state, attack, V.freezeUntil, V.hidden, since = maxHp, maxHp, V.cfg.POISE, "none", nil, 0, false, 0
+	table.clear(V.chat)
 	wipe()
 	V.build()
 end
@@ -517,6 +613,8 @@ function V.event(e)
 		end
 	elseif e.type == "strike" then
 		strike(e)
+	elseif e.type == "echo" then
+		tellEcho(e)
 	elseif e.type == "fire" then
 		burn(e)
 	elseif e.type == "mark" then
@@ -580,6 +678,7 @@ function V.event(e)
 	elseif e.type == "stagger" or e.type == "reveal" then
 		attack = nil
 		wipe("don")
+		wipe("vong")
 		dropFakes()
 		Fx.play("Choang", V.pos + Vector3.new(0, V.cfg.DOT + 3, 0))
 		Fx.kick(0.6)

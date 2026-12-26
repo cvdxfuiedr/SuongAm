@@ -104,6 +104,7 @@ T.ICON = {
 	{ "KyNang_KichSi_do", "Kịch Sĩ: đang đeo mặt đỏ" }, { "KyNang_KichSi_trang", "Kịch Sĩ: đang đeo mặt trắng" },
 	{ "ChieuCuoi_TienPhong", "chiêu cuối Tiên Phong" }, { "ChieuCuoi_ThoSan", "chiêu cuối Thợ Săn" }, { "ChieuCuoi_ThoKhacAn", "chiêu cuối Thợ Khắc Ấn" }, { "ChieuCuoi_KichSi", "chiêu cuối Kịch Sĩ" },
 	{ "VuKhi_ChuyDai", "chùy dài" }, { "VuKhi_GuomDai", "gươm dài" }, { "VuKhi_RiuLon", "rìu lớn" }, { "VuKhi_GiaoDai", "giáo dài" },
+	{ "VuKhi_DaoGam", "dao găm" }, { "VuKhi_KiemBan", "kiếm bản" }, { "VuKhi_BuaTa", "búa tạ" }, { "VuKhi_LuoiHai", "lưỡi hái" },
 	{ "Du_theluc", "Thuốc Thể Lực" }, { "Du_bom", "Bom Lửa" }, { "Du_dao", "Dao Ném" }, { "Du_mo", "Mỡ Lửa" }, { "Du_bui", "Bụi Sao" }, { "Du_suong", "Bùa Trốn Sương" }, { "Du_hoisinh", "Bùa Hồi Sinh" },
 	{ "Bua_mau", "bùa máu tối đa" }, { "Bua_satthuong", "bùa sát thương" }, { "Bua_phathe", "bùa phá thế" }, { "Bua_theluc", "bùa thể lực" }, { "Bua_nere", "bùa né" },
 	{ "Bua_giap", "bùa giáp" }, { "Bua_hutmau", "bùa hút máu" }, { "Bua_domsang", "bùa Đốm Sáng" }, { "Bua_chanhanh", "bùa chân nhanh" },

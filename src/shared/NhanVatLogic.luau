@@ -276,7 +276,7 @@ function tick.an(w, z, now, foes, hits)
 		local k = a[z.kind]
 		for _, foe in foes do
 			if (k.damage or k.slow) and gap(foe, z.x, z.z) <= z.r then
-				table.insert(hits, { foe = foe, damage = k.damage or 0, poise = 0, slow = k.slow, kind = "tick" })
+				table.insert(hits, { foe = foe, damage = k.damage or 0, poise = 0, slow = k.slow, kind = "tick", chat = z.kind == "lua" and "lua" or nil })
 			end
 		end
 	end

@@ -300,6 +300,7 @@ local function settleHome(m, now: number)
 	drop(m)
 	m.x, m.y, m.z, m.ty, m.free = m.hx, m.hy, m.hz, m.hy, 0
 	m.hp, m.poise, m.target, m.wakeAt, m.goX = m.maxHp, m.k.poise, nil, nil, nil
+	m.chat = nil -- hết độc, hết điểm tích (ChatLogic)
 	m.kx, m.kz, m.cx, m.cz = 0, 0, 0, 0
 	set(m, "idle", now + 1)
 end
@@ -795,7 +796,7 @@ function think.home(w, m, players, by, now, dt)
 	local d = math.sqrt(dx * dx + dz * dz)
 	m.hp = math.min(m.maxHp, m.hp + m.maxHp * M.HOME_REGEN * dt)
 	if d < 2.5 then
-		m.hp, m.poise = m.maxHp, m.k.poise
+		m.hp, m.poise, m.chat = m.maxHp, m.k.poise, nil
 		set(m, "idle", now + 1)
 	elseif now >= m.untilT then
 		settleHome(m, now)
@@ -960,23 +961,29 @@ local function blocks(m, poise: number, now: number, fromX: number?, fromZ: numb
 end
 
 -- người chơi (key) đánh trúng, đứng ở (fromX, fromZ). Trả về sát thương thật, sự kiện: dead | stagger | flinch | guard | alert
-function L.hurt(w, m, damage: number, poise: number, now: number, key: any, fromX: number?, fromZ: number?, env)
+-- quiet: độc ăn dần, chỉ mất máu chứ không giật mình, không lộ chỗ người đánh
+function L.hurt(w, m, damage: number, poise: number, now: number, key: any, fromX: number?, fromZ: number?, env, quiet: boolean?)
 	local ev = {}
 	if m.state == "dead" then
 		return 0, ev
 	end
 	local k = m.k
-	local block = damage > 0 and blocks(m, poise, now, fromX, fromZ, env)
+	local block = damage > 0 and not quiet and blocks(m, poise, now, fromX, fromZ, env)
 	local mult = m.state == "stagger" and M.STAGGER_MULT or block and 1 - k.block.cut or 1
 	local dealt = damage > 0 and math.max(1, math.floor(damage * mult + 0.5)) or 0
 	m.hp = math.max(0, m.hp - dealt)
-	m.lastHitAt, m.grudge = now, key
+	if not quiet then
+		m.lastHitAt, m.grudge = now, key
+	end
 	if m.hp <= 0 then
 		cutStrike(m)
 		drop(m)
 		m.state, m.target = "dead", nil
 		w.mobs[m.id] = nil
 		table.insert(ev, { type = "dead", id = m.id })
+		return dealt, ev
+	end
+	if quiet then
 		return dealt, ev
 	end
 	if key ~= nil then

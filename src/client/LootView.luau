@@ -71,7 +71,7 @@ local function label(m: Model, r)
 	elseif r.kind == "do" then
 		pr.Enabled = (m:GetAttribute("Chu") or ctx.me.UserId) == ctx.me.UserId
 		pr.ActionText = L.get("P_NHAT")
-		pr.ObjectText = L.get("VK_" .. tostring(m:GetAttribute("VuKhi"))) .. ", " .. L.get("BAC_" .. tostring(m:GetAttribute("Bac")))
+		pr.ObjectText = L.mon({ id = tostring(m:GetAttribute("VuKhi")), chat = m:GetAttribute("Chat") }) .. ", " .. L.get("BAC_" .. tostring(m:GetAttribute("Bac")))
 	end
 end
 
@@ -83,7 +83,7 @@ end
 -- vũ khí nằm trên bệ: lấy đúng mẫu vũ khí, dựng đứng, xoay chậm
 local function showWeapon(m: Model, r, id: string)
 	local art, src = game:GetService("ReplicatedStorage"):FindFirstChild("DoHoa"), nil
-	for _, file in { "VuKhi", "VuKhiMoi" } do
+	for _, file in require(game:GetService("ReplicatedStorage").Shared.ArtNames).VU_KHI_FILE do
 		local kit = art and art:FindFirstChild(file)
 		src = src or kit and kit:FindFirstChild(id)
 	end

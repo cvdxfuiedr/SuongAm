@@ -2,7 +2,7 @@
 -- Mỗi dòng: người né đúng 70% và 90%, từng đêm. Chỉ số người theo NightConfig.who (farm vừa phải), không tính mảnh kính. Một mình thì được tự dậy 1 lần.
 local S = require("./sim-boss")
 local D = require("../../src/shared/DoKhoLogic")
-local NIGHTS = { { 1 }, { 2 }, { 3 }, { 1, "CapChoXich" }, { 3, "MeDamLay" } }
+local NIGHTS = { { 1 }, { 2 }, { 3 }, { 1, "CapChoXich" }, { 3, "MeDamLay" }, { 2, "QuyDaBao" }, { 3, "VuaSuong" } }
 
 return function(team: { string }, runs: number)
 	local fail = 0
@@ -11,7 +11,7 @@ return function(team: { string }, runs: number)
 		print(("%s | %s | %s"):format(ok and "PASS" or "FAIL", name, d))
 	end
 	local who = table.concat(team, " + ")
-	print(("\n%s, mỗi ô %d trận: thắng / giây\n  bậc | né   | Gác Chuông | Cổ Thụ Tro | Nữ Hoàng   | Cặp Chó    | Mẹ Đầm Lầy"):format(who, runs))
+	print(("\n%s, mỗi ô %d trận: thắng / giây\n  bậc | né   | Gác Chuông | Cổ Thụ Tro | Nữ Hoàng   | Cặp Chó    | Mẹ Đầm Lầy | Quỷ Đá Bão | Vua Sương"):format(who, runs))
 	local sum = {}
 	for kho = 0, D.MAX do
 		sum[kho] = {}
@@ -19,7 +19,7 @@ return function(team: { string }, runs: number)
 			if skill == 0.9 and kho > 0 and kho < D.MAX - 1 then continue end -- bậc 1-3 né tốt thì gần như luôn thắng, bỏ cho nhanh
 			local cells, total, low = {}, 0, 1
 			for i, x in NIGHTS do
-				if i > 3 and kho > 0 and kho < D.MAX then -- hai con thay phiên chỉ đo ở bậc đầu và bậc cuối
+				if i > 3 and kho > 0 and kho < D.MAX then -- các con thay phiên chỉ đo ở bậc đầu và bậc cuối
 					table.insert(cells, "     -    ")
 					continue
 				end

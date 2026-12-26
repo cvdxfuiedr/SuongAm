@@ -1,8 +1,9 @@
 // Sinh khung diễn động tác cho người làm đồ họa: art/mau/KhungDongTac.rbxm (người R15 cầm từng vũ khí, 5 boss, mọi quái, kèm động tác đang có) và art/DongTac.rbxm (thư mục rỗng đúng tên).
+// Đồ của bước 10b (2 trùm, 4 vũ khí mới) nằm ở file riêng art/mau/KhungDongTac10.rbxm: thêm --10.
 // Chạy: node tools/tao-khung-dong-tac.mjs      File đã có thì BỎ QUA. --lam-lai: vẽ lại KhungDongTac theo hình mới nhất trong art/ (không bao giờ ghi đè DongTac.rbxm). Cách dùng: docs/moc-dong-tac.md
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
-const root = path.resolve(import.meta.dirname, '..'), tmp = path.join(root, 'tmp', 'khung-dt'), ROJO = 'D:/tools/rojo/rojo.exe', lamLai = process.argv.includes('--lam-lai');
-const ra = path.join(root, 'art', 'DongTac.rbxm'), khung = path.join(root, 'art', 'mau', 'KhungDongTac.rbxm');
+const root = path.resolve(import.meta.dirname, '..'), tmp = path.join(root, 'tmp', 'khung-dt'), ROJO = 'D:/tools/rojo/rojo.exe', lamLai = process.argv.includes('--lam-lai'), b10 = process.argv.includes('--10'), MOI10 = ['QuyDaBao', 'VuaSuong', 'DaoGam', 'KiemBan', 'BuaTa', 'LuoiHai'], thuoc = n => MOI10.includes(n) === b10;
+const ra = path.join(root, 'art', 'DongTac.rbxm'), khung = path.join(root, 'art', 'mau', b10 ? 'KhungDongTac10.rbxm' : 'KhungDongTac.rbxm');
 fs.mkdirSync(tmp, { recursive: true }); fs.mkdirSync(path.dirname(khung), { recursive: true });
 const rojo = (pj, out) => { const f = path.join(tmp, path.basename(out) + '.project.json'); fs.writeFileSync(f, JSON.stringify(pj)); execFileSync(ROJO, ['build', f, '-o', out], { stdio: ['ignore', 'ignore', 'inherit'] }); };
 
@@ -48,6 +49,7 @@ table.sort(out.bo, function(a, b) return a.ten < b.ten end)
 print(json(out))
 `);
 const code = JSON.parse(execFileSync('D:/tools/luau/luau.exe', [path.join(tmp, 'xuat.luau')], { encoding: 'utf8', maxBuffer: 1 << 28 }));
+code.bo = code.bo.filter(b => b.ten === 'NGUOI' || thuoc(b.ten)); code.vk = code.vk.filter(thuoc);
 
 // ===== 2. thư mục rỗng =====
 if (fs.existsSync(ra)) console.log('BỎ QUA (đã có):', ra);
@@ -96,7 +98,7 @@ function xuat(bo, name, d, tenRa = name, gio = d.gio) {
 }
 
 // ===== 5. đọc hình trong art/ =====
-const xml = path.join(tmp, 'hinh.rbxmx'), FILE = ['Quai', 'SuKien', 'QuaiMoi', 'VuKhi', 'VuKhiMoi', ...code.bo.map(b => b.ten).filter(n => fs.existsSync(path.join(root, 'art', n + '.rbxm')))];
+const xml = path.join(tmp, 'hinh.rbxmx'), FILE = ['Quai', 'SuKien', 'QuaiMoi', 'VuKhi', 'VuKhiMoi', 'VuKhi10', ...code.bo.map(b => b.ten).filter(n => fs.existsSync(path.join(root, 'art', n + '.rbxm')))];
 rojo({ name: 'Hinh', tree: { $className: 'Folder', ...Object.fromEntries(FILE.map(n => [n, { $path: path.join(root, 'art', n + '.rbxm') }])) } }, xml);
 const text = fs.readFileSync(xml, 'utf8'), chung = text.match(/<SharedStrings>[\s\S]*?<\/SharedStrings>/)?.[0] || '', top = { kids: [] }, st = [top];
 for (const m of text.matchAll(/<Item class="(\w+)" referent="([^"]*)">\s*<Properties>([\s\S]*?)<\/Properties>|<\/Item>/g)) {
@@ -150,13 +152,13 @@ function nguoi(bo, vk, x0, z0) {
   const rigRef = 'RIG' + ++lan, c0 = at(x0, 3, z0), goc = khoiMoi('HumanoidRootPart', [2, 2, 1], c0, { neo: true, mo: 1 }), cho = { HumanoidRootPart: [goc.ref, c0] }; let ra = goc.xml(bang(vk, 4)), seqs = '';
   for (const [n, cha, j, s, a, b] of R15) { const tai = cfMul(cho[cha][1], at(...a)), cf = cfMul(tai, at(...b.map(v => -v))), p = khoiMoi(n, s, cf, { mau: /Lower|Hand/.test(n) ? 0x85858c : 0x9a9aa0 }); cho[n] = [p.ref, cf]; ra += p.xml(noi('Motor6D', j, cho[cha][0], p.ref, cho[cha][1], cf, tai)); }
   // vũ khí: cầm đúng như server/Fight.giveWeapon
-  const list = khoi(kid(hinh('VuKhi'), vk) || kid(hinh('VuKhiMoi'), vk)), cam = list.find(p => p.name === 'Cam'), tay = cho.RightHand, camCf = cfMul(cfMul(tay[1], at(0, -0.15, 0)), { R: [[1, 0, 0], [0, 0, 1], [0, -1, 0]], p: [0, 0, 0] });
+  const list = khoi(kid(hinh('VuKhi'), vk) || kid(hinh('VuKhiMoi'), vk) || kid(hinh('VuKhi10'), vk)), cam = list.find(p => p.name === 'Cam'), tay = cho.RightHand, camCf = cfMul(cfMul(tay[1], at(0, -0.15, 0)), { R: [[1, 0, 0], [0, 0, 1], [0, -1, 0]], p: [0, 0, 0] });
   for (const p of list) { const c = cfMul(camCf, cfMul(inv(cam.cf), p.cf)), k = chepKhoi(p, 'VuKhi', c); ra += k.xml(noi('Weld', 'Han', tay[0], k.ref, tay[1], c, c)); }
   const goc0 = vk === 'ChuyDai'; for (const [n, d] of Object.entries(bo.dang).sort()) if (goc0) seqs += xuat(bo, n, d); else if (/^(light\d|heavy)$/.test(n)) seqs += xuat(bo, n, d, `${n}_${vk}`, bo.gioVk[vk][n]);
   xong(goc0 ? 'NguoiChoi' : 'NguoiChoi_' + vk, goc0 ? 'NGUOI' : 'NGUOI_' + vk, rigRef, ra, item('Humanoid', 'Humanoid', '<token name="RigType">1</token><float name="HipHeight">2</float><token name="DisplayDistanceType">2</token>', item('Animator', 'Animator')), goc.ref, seqs);
 }
 const boN = code.bo.find(b => b.ten === 'NGUOI'), con = code.bo.filter(b => b !== boN), boss = con.filter(b => hinh(b.ten)), quai = con.filter(b => !hinh(b.ten));
-['ChuyDai', ...code.vk.filter(v => v !== 'ChuyDai')].forEach((v, i) => nguoi(boN, v, (i - 1.5) * 12, 0));
+[...code.vk].sort((a, b) => (b === 'ChuyDai') - (a === 'ChuyDai')).forEach((v, i) => nguoi(boN, v, (i - 1.5) * 12, 0));
 boss.forEach((b, i) => conVat(b, (i - (boss.length - 1) / 2) * 30, 40)); quai.forEach((b, i) => conVat(b, (i % 10 - 4.5) * 14, 75 + Math.floor(i / 10) * 20));
 fs.writeFileSync(path.join(tmp, 'KhungDongTac.rbxmx'), `<roblox version="4">${item('Folder', 'KhungDongTac', '', item('Folder', 'DongTac', '', khos.join('')) + rigs.join(''))}${chung}</roblox>`);
 rojo({ name: 'KhungDongTac', tree: { $path: path.join(tmp, 'KhungDongTac.rbxmx') } }, khung);

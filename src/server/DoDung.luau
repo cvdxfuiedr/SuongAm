@@ -32,7 +32,7 @@ local function land(p: Player, id: string, x: number, y: number, z: number, mult
 	end
 	local rows = {}
 	for _, e in hit do
-		local r = Fight.strikeFoe(p, { foe = e, damage = math.floor(k.damage * mult + 0.5), poise = k.poise, kind = "nem" }, now)
+		local r = Fight.strikeFoe(p, { foe = e, damage = math.floor(k.damage * mult + 0.5), poise = k.poise, kind = "nem", chat = id == "bom" and "lua" or nil }, now)
 		if type(r) == "table" then
 			table.insert(rows, r)
 		end

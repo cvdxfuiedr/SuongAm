@@ -84,9 +84,9 @@ function Phep.shoot(p: Player, d, a, now: number)
 	end)
 	local best, pierce = shot.hits[1], shot.pierce
 	local k = pierce and b.pierce or 1
-	local list = {}
+	local list, ch = {}, Fight.chatOf(d, a, now)
 	for _, foe in shot.hits do
-		table.insert(list, { foe = foe, damage = math.floor(a.damage * k + 0.5), poise = a.poise * k, by = p, kind = pierce and "xuyen" or "shot" })
+		table.insert(list, { foe = foe, damage = math.floor(a.damage * k + 0.5), poise = a.poise * k, by = p, kind = pierce and "xuyen" or "shot", chat = ch.chat, diem = ch.diem, dmg = ch.dmg })
 	end
 	local fx, fz = -math.sin(who.yaw), -math.cos(who.yaw)
 	local to = best and { best.x, best.y + 3.2, best.z } or { who.x + fx * b.range, who.y + 3, who.z + fz * b.range }

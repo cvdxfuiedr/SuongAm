@@ -1,12 +1,13 @@
 -- Luật đồ: rơi gì, túi 4 món, hiệu ứng phụ, chỉ số cộng dồn. Hàm thuần, server và client dùng chung.
--- món = { id, tier, fx?, val? } | bùa, hiệu ứng mảnh kính = { fx, val } | s (state) = xem Loot.new
+-- món = { id, tier, fx?, val?, chat? (ChatLogic) } | bùa, hiệu ứng mảnh kính = { fx, val } | s (state) = xem Loot.new
 local C = script and require(script.Parent.CombatConfig) or require("./CombatConfig")
 local Level = script and require(script.Parent.LevelLogic) or require("./LevelLogic")
 local Hero = script and require(script.Parent.NhanVat) or require("./NhanVat")
 local Dung = script and require(script.Parent.DoDungLogic) or require("./DoDungLogic")
+local Chat = script and require(script.Parent.ChatLogic) or require("./ChatLogic")
 local Loot = {}
 
-Loot.ORDER = { "ChuyDai", "GuomDai", "RiuLon", "GiaoDai" }
+Loot.ORDER = { "ChuyDai", "GuomDai", "RiuLon", "GiaoDai", "DaoGam", "KiemBan", "BuaTa", "LuoiHai" }
 Loot.SLOTS = 4
 Loot.TIER_DMG = { 1, 1.15, 1.32, 1.5 }
 Loot.MAX_FLASKS = 6
@@ -33,7 +34,10 @@ Loot.CHEST_SOULS = { 40, 60, 85 }
 Loot.BAC_MULT = { 1, 1.3, 1.65 }
 -- tỉ lệ ra từng bậc đồ theo Bac của rương / trại
 Loot.TIER_ODDS = { { 75, 25, 0, 0 }, { 25, 55, 20, 0 }, { 0, 40, 45, 15 } }
-Loot.WEAPON_ODDS = { ChuyDai = 1, GuomDai = 2, RiuLon = 2, GiaoDai = 2 }
+Loot.WEAPON_ODDS = { ChuyDai = 1, GuomDai = 2, RiuLon = 2, GiaoDai = 2, DaoGam = 2, KiemBan = 2, BuaTa = 2, LuoiHai = 2 }
+-- vũ khí có chất (lửa, sét, độc...): khả năng theo bậc món. Địa điểm mang chất thì hay ra đúng chất đó hơn
+Loot.CHAT_ODDS = { 0.2, 0.4, 0.6, 0.75 }
+Loot.CHAT_NOI = { them = 0.3, dung = 0.75 } -- thêm chừng này khả năng có chất, trong đó chừng này phần là chất của địa điểm
 -- kẻ canh mộ: gọi ra bằng chìa nên cho nhiều hơn đội trưởng
 Loot.TOMB_SOULS = { CanhMoBua = 170, CanhMoKiem = 170, CanhMoDen = 170 }
 Loot.PICK_RANGE = 80 -- đội trưởng chết: ai ở trong khoảng này thì được chọn thưởng
@@ -142,21 +146,32 @@ local function rollFx(rand, tier: number): (string, number)
 	return fx, Loot.FX[fx].val[tier]
 end
 
-local function roll(rand, odds)
+-- noi: chất của địa điểm (nil = không có)
+local function rollChat(rand, tier: number, noi: string?): string?
+	local a, b, c = rand(), rand(), rand() -- luôn bốc đủ 3 số để có hay không cũng không xáo món sau
+	if a >= Loot.CHAT_ODDS[tier] + (noi and Loot.CHAT_NOI.them or 0) then
+		return nil
+	elseif noi and b < Loot.CHAT_NOI.dung then
+		return noi
+	end
+	return Chat.ORDER[math.min(#Chat.ORDER, math.floor(c * #Chat.ORDER) + 1)]
+end
+
+local function roll(rand, odds, noi: string?)
 	local id = pickOdds(rand, Loot.WEAPON_ODDS, Loot.ORDER)
 	local tier = pickOdds(rand, odds, { 1, 2, 3, 4 })
 	local fx, val = rollFx(rand, tier)
-	return { id = id, tier = tier, fx = fx, val = val }
+	return { id = id, tier = tier, fx = fx, val = val, chat = rollChat(rand, tier, noi) }
 end
 
 function Loot.rollWeapon(rand, bac: any)
 	return roll(rand, Loot.TIER_ODDS[bacOf(bac)])
 end
 
--- kieu: go | quy | laudai | kho. Trả về vũ khí, Đốm Sáng
-function Loot.chest(seed: any, name: string, userId: number, bac: any, kieu: any)
+-- kieu: go | quy | laudai | kho. noi: chất của địa điểm. Trả về vũ khí, Đốm Sáng
+function Loot.chest(seed: any, name: string, userId: number, bac: any, kieu: any, noi: string?)
 	local c = Loot.CHEST[kieu] or Loot.CHEST.go
-	return roll(Loot.rng(seed, name, userId), c.odds[bacOf(bac)]), c.souls[bacOf(bac)]
+	return roll(Loot.rng(seed, name, userId), c.odds[bacOf(bac)], noi), c.souls[bacOf(bac)]
 end
 
 -- đồ dùng kèm trong rương: món, số cái, hoặc nil. alone = đội 1 người
@@ -204,12 +219,12 @@ function Loot.smash(seed: any, name: string, userId: number, what: string, alone
 end
 
 -- 3 món để chọn: 1 vũ khí, 1 bùa, món thứ 3 ngẫu nhiên. Không trùng nhau
-local function offer(rand, odds, tier: number)
+local function offer(rand, odds, tier: number, noi: string?)
 	local out, usedFx, usedWeapon = {}, {}, {}
 	local function weapon()
-		local w = roll(rand, odds)
+		local w = roll(rand, odds, noi)
 		while usedWeapon[w.id] do
-			w = roll(rand, odds)
+			w = roll(rand, odds, noi)
 		end
 		usedWeapon[w.id] = true
 		table.insert(out, { kind = "vukhi", item = w })
@@ -251,9 +266,9 @@ function Loot.gift(seed: any, id: any, userId: number, bac: any)
 end
 
 -- 3 món để chọn của boss nhỏ, boss ngoài map, tháp ấn, kho báu. what: tên trong Loot.PRIZE
-function Loot.prize(seed: any, what: string, id: any, userId: number, bac: any)
+function Loot.prize(seed: any, what: string, id: any, userId: number, bac: any, noi: string?)
 	local p = Loot.PRIZE[what]
-	return offer(Loot.rng(seed, what, id, userId), p.odds[bacOf(bac)], p.bua[bacOf(bac)])
+	return offer(Loot.rng(seed, what, id, userId), p.odds[bacOf(bac)], p.bua[bacOf(bac)], noi)
 end
 
 -- 3 lá bùa khác nhau. what: khoBua | bo
@@ -270,14 +285,14 @@ function Loot.charmPick(seed: any, what: string, id: any, userId: number)
 end
 
 -- giá vũ khí: chọn 1 trong 2 món khác loại
-function Loot.rack(seed: any, name: string, userId: number, bac: any)
+function Loot.rack(seed: any, name: string, userId: number, bac: any, noi: string?)
 	local rand, out = Loot.rng(seed, "gia", name, userId), {}
 	local odds = Loot.PRIZE.nho.odds[bacOf(bac)]
-	local first = roll(rand, odds)
+	local first = roll(rand, odds, noi)
 	out[1] = { kind = "vukhi", item = first }
-	local second = roll(rand, odds)
+	local second = roll(rand, odds, noi)
 	while second.id == first.id do
-		second = roll(rand, odds)
+		second = roll(rand, odds, noi)
 	end
 	out[2] = { kind = "vukhi", item = second }
 	return out
@@ -340,6 +355,7 @@ function Loot.mods(s)
 		souls = 1 + t.domsang,
 		flasks = math.min(Loot.MAX_FLASKS, C.FLASKS + s.prayed),
 		weapon = w.id,
+		chat = w.chat, -- nil = không có chất
 	}
 end
 
@@ -455,7 +471,7 @@ end
 
 -- dấu của món đang nhìn thấy trên bảng rèn. Bấm rèn thì gửi kèm: túi vừa đổi (bỏ, đổi, vừa rèn xong) là không khớp nữa, không rèn nhầm món
 function Loot.mark(w): string
-	return ("%s/%d/%s"):format(w.id, w.tier, tostring(w.fx))
+	return ("%s/%d/%s/%s"):format(w.id, w.tier, tostring(w.fx), tostring(w.chat))
 end
 
 local function raise(w)

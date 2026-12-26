@@ -28,7 +28,7 @@ for file, names in { SanDau = ArtNames.SAN, KeGacChuong = ArtNames.BO_PHAN, VuKh
 end
 
 -- boss mới: bộ phận khai ở ArtNames.BOSS
-for _, id in { "CapChoXich", "CoThuTro", "NuHoangGuong", "MeDamLay" } do
+for _, id in { "CapChoXich", "CoThuTro", "QuyDaBao", "NuHoangGuong", "MeDamLay", "VuaSuong" } do
 	local folder = art:FindFirstChild(id)
 	local miss = ArtNames.missing(folder, ArtNames.BOSS[id].BO_PHAN)
 	if not folder then

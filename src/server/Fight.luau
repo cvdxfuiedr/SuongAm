@@ -10,6 +10,7 @@ local BL = require(Shared.BossLogic)
 local D = require(Shared.DownLogic)
 local DoKho = require(Shared.DoKhoLogic)
 local Dung = require(Shared.DoDungLogic)
+local Chat = require(Shared.ChatLogic)
 local ArtNames = require(Shared.ArtNames)
 local Phep = require(script.Parent.PhepNhanVat)
 local ChongHack = require(script.Parent.ChongHack)
@@ -515,7 +516,48 @@ function Fight.see(x: number, y: number, z: number, foe): boolean
 	return foe.boss == true or Fight.mobs.see(x, y, z, foe.x, foe.y, foe.z)
 end
 
--- h = { foe, damage, poise, kind, slow, stun }. Trả về true (boss), bảng trúng (quái), nil (trượt)
+-- trừ máu một thân của boss: tính điểm yếu, tích trạng thái, báo cho cả đội. ch = { chat, diem, dmg }
+local function hitBoss(p: Player, o, damage: number, poise: number, kind: string, now: number, ch)
+	local id, chat = boss.cfg.id, ch.chat
+	local b = boss
+	local dealt = math.floor(damage * Chat.mult(id, chat) * Chat.extra(o.chat, now) + 0.5)
+	bossEvents(BL.hurt(b, dealt, poise, now, o))
+	toAll("bossHit", { userId = p.UserId, dealt = dealt, kind = kind, by = o.id, yeu = Chat.sign(id, chat), chat = chat })
+	if ch.diem and dealt > 0 and Chat.NO[chat] and boss == b and state == "fight" and b.state ~= "dead" and not o.fallen then
+		o.chat = o.chat or Chat.new()
+		local no, n = Chat.add(o.chat, id, "boss", chat, ch.diem, now, p, ch.dmg)
+		if no then
+			toAll("chat", { chat = no, dealt = n, by = o.id })
+			if n > 0 then
+				bossEvents(BL.hurt(b, n, 0, now, o))
+			end
+		end
+	end
+end
+
+-- độc trên người boss. Đang biến mất hay tách hình thì hoãn, không thì số bay ra chỉ đúng hình thật
+local function poison(now: number)
+	if boss.state == "dead" or boss.state == "hidden" or boss.clones and boss.cfg.SPLIT then
+		return
+	end
+	for _, o in BL.bodies(boss) do
+		if o.chat and o.chat.doc and state == "fight" then
+			local n, by = Chat.tick(o.chat, now)
+			if n > 0 then
+				bossEvents(BL.hurt(boss, n, 0, now, o, true))
+				toAll("bossHit", { userId = by.UserId, dealt = n, kind = "tick", by = o.id, chat = "doc" })
+			end
+		end
+	end
+end
+
+-- chất của đòn: theo món đang cầm, món trơn mà đang bôi mỡ thì là lửa. Điểm tích theo đòn dài hay ngắn
+function Fight.chatOf(d, a, now: number)
+	local chat = a.chat or Dung.grease(d.dung and d.dung.mo, now) > 1 and "lua" or nil
+	return { chat = chat, diem = Chat.points(a.freeAt - a.startAt, a.kit and a.kit.tich, Fight.count()), dmg = d.f.mods.dmg }
+end
+
+-- h = { foe, damage, poise, kind, slow, stun, chat, diem, dmg }. Trả về true (boss), bảng trúng (quái), nil (trượt)
 function Fight.strikeFoe(p: Player, h, now: number): any
 	local foe = h.foe
 	if foe.boss then
@@ -533,8 +575,7 @@ function Fight.strikeFoe(p: Player, h, now: number): any
 			return true
 		end
 		if h.damage > 0 or h.poise > 0 then
-			bossEvents(BL.hurt(boss, h.damage, h.poise, now, foe.ref))
-			toAll("bossHit", { userId = p.UserId, dealt = h.damage, kind = h.kind, by = foe.ref.id })
+			hitBoss(p, foe.ref, h.damage, h.poise, h.kind, now, h)
 		end
 		return true
 	end
@@ -581,7 +622,7 @@ function Fight.act(p: Player, kind: string, t: number, yaw: any)
 		act.look = Vector3.new(-math.sin(yaw), 0, -math.cos(yaw))
 	end
 	d.wantRun = false -- máy người chơi cũng thôi chạy khi ra đòn, muốn chạy tiếp thì gửi lại
-	act.kit, act.hero = L.kit(d.f), d.f.mods.hero -- đổi vũ khí, đổi nhân vật giữa lúc vung thì đòn này vẫn theo cái cũ
+	act.kit, act.hero, act.chat = L.kit(d.f), d.f.mods.hero, d.f.mods.chat -- đổi vũ khí, đổi nhân vật giữa lúc vung thì đòn này vẫn theo cái cũ
 	p:SetAttribute("Do", false)
 	if kind == "dodge" then
 		d.dodgeX, d.dodgeZ = d.root.Position.X, d.root.Position.Z
@@ -849,8 +890,7 @@ local function resolveAttacks(now: number)
 				if o and (o == boss or boss.cfg.PAIR) then
 					local dealt = math.floor(a.damage * L.power(d.f, now) * greased(d, now) + 0.5)
 					L.charge(d.f, a.kind)
-					bossEvents(BL.hurt(boss, dealt, a.poise, now, o))
-					toAll("bossHit", { userId = p.UserId, dealt = dealt, kind = a.kind, by = o.id })
+					hitBoss(p, o, dealt, a.poise, a.kind, now, Fight.chatOf(d, a, now))
 					sync(p, d)
 				elseif o then
 					bossEvents(BL.shatter(boss, o.id, now))
@@ -862,7 +902,7 @@ local function resolveAttacks(now: number)
 				swung(p, d, a, reach + 0.5, dot, now)
 				local was = d.f.ambush
 				local dealt = math.floor(a.damage * L.power(d.f, now) * greased(d, now) + 0.5)
-				local hits = Fight.mobs.hit(p, pos.X, pos.Y - d.restY, pos.Z, look.X, look.Z, reach + 0.5, dot, dealt, a.poise, now, kit.targets[a.kind] or 1)
+				local hits = Fight.mobs.hit(p, pos.X, pos.Y - d.restY, pos.Z, look.X, look.Z, reach + 0.5, dot, dealt, a.poise, now, kit.targets[a.kind] or 1, Fight.chatOf(d, a, now))
 				if #hits == 0 then
 					d.f.ambush = was -- vung hụt thì đòn mạnh vẫn còn
 				else
@@ -933,6 +973,7 @@ local function step(dt: number)
 			burnBeat = 0
 			burn(now)
 		end
+		poison(now)
 		Phep.step(now)
 		local waiting = waitSelf(now)
 		if not waiting and not anyUp(now) then
@@ -972,7 +1013,7 @@ end
 local function giveWeapon(char: Model, id: string)
 	local art, src = ReplicatedStorage.DoHoa, nil
 	for _, name in { id, ArtNames.VU_KHI[1] } do
-		for _, file in { "VuKhi", "VuKhiMoi" } do
+		for _, file in ArtNames.VU_KHI_FILE do
 			local kit = art:FindFirstChild(file)
 			src = src or (kit and kit:FindFirstChild(name))
 		end

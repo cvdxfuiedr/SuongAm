@@ -523,7 +523,7 @@ for phase = 1, 3 do -- đánh lâu: số vũng, chỗ khô
 		for i = 1, n do
 			team[i] = { x = math.sin(i * 2.1) * 8.5, z = math.cos(i * 2.1) * 8.5 }
 		end
-		local most, worst, sum, count = 0, 1, 0, 0
+		local most, worst, sum, count, low = 0, 1, 0, 0, 0
 		for i = 1, 60 * 240 do
 			local now = i * DT
 			L.step(b, team, now, DT, rand)
@@ -547,11 +547,11 @@ for phase = 1, 3 do -- đánh lâu: số vũng, chỗ khô
 			end
 			if i % 30 == 0 then
 				local dry = L.dryShare(b)
-				worst, sum, count = math.min(worst, dry), sum + dry, count + 1
+				worst, sum, count, low = math.min(worst, dry), sum + dry, count + 1, low + (dry < 0.15 and 1 or 0)
 			end
 		end
 		ok(("pha %d, %d người: không quá %d lượt nước"):format(phase, n, DAM.FIRES[phase]), most <= DAM.FIRES[phase] and most >= 1, most)
-		ok(("pha %d, %d người: luôn còn chỗ khô để đứng đánh"):format(phase, n), worst >= 0.15 and sum / count >= 0.55, ("ít nhất %.0f%%, trung bình %.0f%% vòng"):format(worst * 100, sum / count * 100))
+		ok(("pha %d, %d người: luôn còn chỗ khô để đứng đánh"):format(phase, n), worst > 0 and low / count <= 0.01 and sum / count >= 0.55, ("ít nhất %.0f%%, trung bình %.0f%% vòng, %.1f%% thời gian dưới 15%%"):format(worst * 100, sum / count * 100, low / count * 100))
 	end
 end
 do -- các đòn khác

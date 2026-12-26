@@ -34,7 +34,7 @@ M.TEXT = {
 }
 
 -- chữ của từng phần nằm ở Chu/*.luau
-for _, part in script and { require(script.Parent.Chu.Suong), require(script.Parent.Chu.Quai), require(script.Parent.Chu.Do), require(script.Parent.Chu.Doi), require(script.Parent.Chu.Boss), require(script.Parent.Chu.Sanh), require(script.Parent.Chu.NhanVat), require(script.Parent.Chu.Am), require(script.Parent.Chu.DiaDiem), require(script.Parent.Chu.SuKien), require(script.Parent.Chu.HuongDan), require(script.Parent.Chu.BanDo), require(script.Parent.Chu.DoDung), require(script.Parent.Chu.DiaDiem9) } or { require("./Chu/Suong"), require("./Chu/Quai"), require("./Chu/Do"), require("./Chu/Doi"), require("./Chu/Boss"), require("./Chu/Sanh"), require("./Chu/NhanVat"), require("./Chu/Am"), require("./Chu/DiaDiem"), require("./Chu/SuKien"), require("./Chu/HuongDan"), require("./Chu/BanDo"), require("./Chu/DoDung"), require("./Chu/DiaDiem9") } do
+for _, part in script and { require(script.Parent.Chu.Suong), require(script.Parent.Chu.Quai), require(script.Parent.Chu.Do), require(script.Parent.Chu.Doi), require(script.Parent.Chu.Boss), require(script.Parent.Chu.Sanh), require(script.Parent.Chu.NhanVat), require(script.Parent.Chu.Am), require(script.Parent.Chu.DiaDiem), require(script.Parent.Chu.SuKien), require(script.Parent.Chu.HuongDan), require(script.Parent.Chu.BanDo), require(script.Parent.Chu.DoDung), require(script.Parent.Chu.DiaDiem9), require(script.Parent.Chu.Chat) } or { require("./Chu/Suong"), require("./Chu/Quai"), require("./Chu/Do"), require("./Chu/Doi"), require("./Chu/Boss"), require("./Chu/Sanh"), require("./Chu/NhanVat"), require("./Chu/Am"), require("./Chu/DiaDiem"), require("./Chu/SuKien"), require("./Chu/HuongDan"), require("./Chu/BanDo"), require("./Chu/DoDung"), require("./Chu/DiaDiem9"), require("./Chu/Chat") } do
 	for k, t in part do
 		assert(M.TEXT[k] == nil, "trùng tên chữ: " .. k)
 		M.TEXT[k] = t
@@ -54,6 +54,16 @@ function M.get(key: string, ...): string
 	local t = M.TEXT[key]
 	local s = t and (t[M.code] or t.en) or key
 	return select("#", ...) > 0 and string.format(s, ...) or s
+end
+
+-- tên món vũ khí kèm chất: "Rìu Lớn Lửa", "Fire Greataxe"
+function M.mon(item): string
+	local name = M.get("VK_" .. item.id)
+	if not item.chat then
+		return name
+	end
+	local chat = M.get("CH_" .. item.chat)
+	return M.code == "vi" and name .. " " .. chat or chat .. " " .. name
 end
 
 return M

@@ -76,7 +76,7 @@ function L.moveOf(f, kind: string, now: number)
 	elseif kind == "heavy" then
 		return kit.HEAVY, 0
 	elseif kind == "finish" then
-		return C.FINISH, 0
+		return kit.FINISH or C.FINISH, 0
 	elseif kind == "dodge" then
 		return C.DODGE, 0
 	elseif kind == "heal" then

@@ -1,11 +1,11 @@
-// Vòng kín động tác: đọc ngược art/mau/KhungDongTac.rbxm thật, cho đi qua DongTacLogic y như game, so với dáng cũ ở 81 điểm u của MỌI động tác. Kèm soi khung: đủ khớp, tên đúng, Motor6D ráp khít.
+// Vòng kín động tác: đọc ngược art/mau/KhungDongTac.rbxm và KhungDongTac10.rbxm thật, cho đi qua DongTacLogic y như game, so với dáng cũ ở 81 điểm u của MỌI động tác. Kèm soi khung: đủ khớp, tên đúng, Motor6D ráp khít.
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 const root = path.resolve(import.meta.dirname, '..'), tmp = path.join(root, 'tmp', 'khung-dt'); fs.mkdirSync(tmp, { recursive: true });
 const ok = (n, v, x = '') => console.log(`${v ? 'PASS' : 'FAIL'} | ${n} | ${x}`);
-function doc(file) {
+function doc(file, dau = '') { // dau: đầu mã riêng của mỗi file, để ghép hai file không trùng mã
   const pj = path.join(tmp, 'doc.project.json'), xml = path.join(tmp, 'doc.rbxmx'); fs.writeFileSync(pj, JSON.stringify({ name: 'Doc', tree: { $path: file } })); execFileSync('D:/tools/rojo/rojo.exe', ['build', pj, '-o', xml], { stdio: 'pipe' });
   const top = { kids: [] }, st = [top], so = (s, k) => +(s.match(new RegExp(`<${k}>([^<]*)<`))?.[1] ?? 0);
-  for (const m of fs.readFileSync(xml, 'utf8').matchAll(/<Item class="(\w+)" referent="([^"]*)">\s*<Properties>([\s\S]*?)<\/Properties>|<\/Item>/g)) {
+  for (const m of fs.readFileSync(xml, 'utf8').replace(/referent="/g, 'referent="' + dau).replace(/(<Ref name="\w+">)(?!null)([^<]+)/g, '$1' + dau + '$2').matchAll(/<Item class="(\w+)" referent="([^"]*)">\s*<Properties>([\s\S]*?)<\/Properties>|<\/Item>/g)) {
     if (!m[1]) { st.pop(); continue; } const it = { cls: m[1], ref: m[2], kids: [], up: st.at(-1), cf: {}, p: {} };
     for (const c of m[3].matchAll(/<CoordinateFrame name="(\w+)">([\s\S]*?)<\/CoordinateFrame>/g)) it.cf[c[1]] = ['X', 'Y', 'Z', 'R00', 'R01', 'R02', 'R10', 'R11', 'R12', 'R20', 'R21', 'R22'].map(k => so(c[2], k));
     for (const c of m[3].matchAll(/<(\w+) name="(\w+)">([^<]*)<\/\1>/g)) it.p[c[2]] = c[3]; it.name = it.p.Name ?? ''; it.up.kids.push(it); st.push(it);
@@ -13,7 +13,7 @@ function doc(file) {
   return top.kids[0];
 }
 const all = (it, f, out = []) => { for (const k of it.kids) { if (f(k)) out.push(k); all(k, f, out); } return out; }, kid = (it, n) => it.kids.find(k => k.name === n);
-const goc = doc(path.join(root, 'art', 'mau', 'KhungDongTac.rbxm')), kho = kid(goc, 'DongTac'), rigs = goc.kids.filter(k => k.cls === 'Model');
+const goc = doc(path.join(root, 'art', 'mau', 'KhungDongTac.rbxm'), 'A'), goc10 = doc(path.join(root, 'art', 'mau', 'KhungDongTac10.rbxm'), 'B'), kho = { kids: [...kid(goc, 'DongTac').kids, ...kid(goc10, 'DongTac').kids] }, rigs = [...goc.kids, ...goc10.kids].filter(k => k.cls === 'Model');
 
 // ===== khung =====
 const mul = (a, b) => { const r = [0, 0, 0]; for (let i = 0; i < 3; i++) r[i] = a[i] + a[3 + i * 3] * b[0] + a[4 + i * 3] * b[1] + a[5 + i * 3] * b[2]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) r.push(a[3 + i * 3] * b[3 + j] + a[4 + i * 3] * b[6 + j] + a[5 + i * 3] * b[9 + j]); return r; };
@@ -46,7 +46,7 @@ print((#loi == 0 and "PASS" or "FAIL") .. " | game đọc hết, không kêu ch�
 local te, teO, xa, thieu, n, nhay = 0, "", 0, {}, 0, 0
 for id, bo in D.BO do
 	for name, track in bo.dang do
-		for _, vk in { "", "_GuomDai", "_RiuLon", "_GiaoDai" } do
+		for _, vk in { "", "_GuomDai", "_RiuLon", "_GiaoDai", "_DaoGam", "_KiemBan", "_BuaTa", "_LuoiHai" } do
 			local clip = D.lay(id, name .. vk)
 			if not clip then
 				if vk == "" or id == "NGUOI" and (name:match("^light%d$") or name == "heavy") then table.insert(thieu, id .. "/" .. name .. vk) end
@@ -81,5 +81,5 @@ print((#thieu == 0 and "PASS" or "FAIL") .. " | động tác nào cũng có mặ
 print((te < 0.75 and xa < 0.01 and "PASS" or "FAIL") .. (" | xuất ra đọc lại: lệch nhất %.3f độ (%s), %.5f stud"):format(te, teO, xa))
 `);
 console.log(execFileSync('D:/tools/luau/luau.exe', [path.join(tmp, 'vong-kin.luau')], { encoding: 'utf8', maxBuffer: 1 << 26 }).trim());
-const trong = doc(path.join(root, 'art', 'DongTac.rbxm')), tenDung = [...new Set(kho.kids.map(k => k.name.replace(/^NGUOI_.*/, 'NGUOI')))].sort();
+const trong = doc(path.join(root, 'art', 'DongTac.rbxm')), tenDung = [...new Set(kid(goc, 'DongTac').kids.map(k => k.name.replace(/^NGUOI_.*/, 'NGUOI')))].sort();
 ok('art/DongTac.rbxm có đủ thư mục', trong.name === 'DongTac' || trong.kids.length > 0 ? tenDung.every(n => kid(trong, n)?.cls === 'Folder') : false, trong.kids.length);

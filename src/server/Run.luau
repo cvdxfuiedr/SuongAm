@@ -536,6 +536,9 @@ function Run.init(fight)
 		return startCF(1)
 	end
 	Mobs.onDead = Loot.mobDead
+	Mobs.onHit = function(d)
+		Fight.toAll("mobHit", d)
+	end
 	-- remote phải có đủ trước khi client vào
 	Fight.beforePlayers = function(net)
 		api = Fight.api(net)
