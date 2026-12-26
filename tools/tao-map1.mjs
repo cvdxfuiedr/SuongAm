@@ -136,8 +136,8 @@ const nThap = parts.length;
   // nhà thờ nối phía sau
   const N = F(0, Y, -72); N.b([36, 34, 62], [0, 17, 0], da(), 'Slate'); N.mai(42, 32, 62, [0, 34, 0], NGOI, 'RoofShingles'); N.b([40, 5, 66], [0, 2.5, 0], DA_TOI, 'Slate'); for (let i = -2; i <= 2; i++) for (const k of [-1, 1]) { N.b([5, 30, 4], [k * 21, 15, i * 13], da(), 'Slate'); N.chop(5, 9, 5, [k * 21, 30, i * 13], DA_TOI, 'Slate'); N.thanh([k * 21, 26, i * 13], [k * 17, 40, i * 13], 1.8, DA_TOI, 'Slate', { va: false }); if (i === 0) { N.b([1.6, 1.8, 66], [0, 66, 0], DA_TOI, 'Slate', [], { va: false }); for (let j = -2; j <= 2; j++) if (k > 0) N.chop(1.6, 5, 1.6, [0, 66.6, j * 14], THAN, 'Metal', { va: false }); } if (i < 2) F(k * 18.2, Y, -72 + i * 13 + 6.5, k > 0 ? -90 : 90).cua(4, 14, [0, 10, -0.1], i % 2 ? AM : DEN, { sang: i % 2 ? 0.5 : 0 }); } }
 cat(nThap, p => { const x = p.p[0] / K, z = p.p[2] / K, y = p.p[1] / K - Y; if (p.m === 'Neon' || p.m === 'WoodPlanks' || (p.m === 'Metal' && p.shape === 'Cylinder' && y > 104) || z > 40) return 'hien'; if (p.m === 'Wood' && x < -40 && z > -60) return 'hien'; return p.cls === 'Part' && theTich(p) > 150000 && y > 52 && y < 104 ? 'an' : 0; });
-noiThat({ F, AN, r, pick, phong, lights, y0: Y + 0.7 }); // sảnh và gian thờ đi vào được
-{ const T = F(0, Y, -18); T.luoi('thapchuong', [0, -0.5, 0], 180, [52, 160, 52]); { const N = [38, 40, 48], o = { va: false }; for (const [x, z, h] of [[-15, 15, 34], [15, 15, 44], [15, -15, 38], [-15, -15, 16]]) { T.b([9, 10, 9], [x, 162, z], DA_TOI, 'Slate', [], o); T.chop(11, h, 11, [x, 167, z], N, 'Slate', o); if (h > 30) T.b([0.7, 9, 0.7], [x, 169 + h, z], THAN, 'Metal', [], o); }
+noiThat({ F, AN, r, pick, phong, lights, y0: Y + 0.7 }); seed = -839778150; /* cố định: sửa nội thất không làm xáo nhà cửa bên ngoài */ // sảnh và gian thờ đi vào được
+{ const T = F(0, Y, -18); T.luoi('thapchuong', [0, -0.5, 0], 180, [52, 160, 52]); { const N = [58, 48, 44], o = { va: false }; for (const [x, z, h] of [[-15, 15, 34], [15, 15, 44], [15, -15, 38], [-15, -15, 16]]) { T.b([9, 10, 9], [x, 162, z], DA_TOI, 'Slate', [], o); T.chop(11, h, 11, [x, 167, z], N, 'Slate', o); if (h > 30) T.b([0.7, 9, 0.7], [x, 169 + h, z], THAN, 'Metal', [], o); }
     T.b([27, 12, 27], [0, 160, 0], DA_TOI, 'Slate', [], o); T.chop(30, 74, 30, [0, 166, 0], N, 'Slate', o); T.b([1, 18, 1], [0, 246, 0], THAN, 'Metal', [], o); T.b([3, 3, 1], [0, 249, 0], THAN, 'Metal', [0, 0, 45], o); for (let i = 0; i < 4; i++) { const g = F(0, Y, -18, i * 90); g.b([7, 13, 5], [0, 172, -11], DA_TOI, 'Slate', [], o); g.chop(9, 12, 7, [0, 178.5, -11], N, 'Slate', o); g.cua(3, 7, [0, 168, -13.7], AM, { sang: 0.5 }); } }
   co(F(0, Y, -18), [9.5, 59, 27.5], 11, 25); co(F(0, Y, -18), [-9.5, 59, 27.5], 11, 25); for (const kx of [-1, 1]) for (const kz of [-1, 1]) T.b([8, 30, 8], [kx * 19, 119, kz * 19], DA_TOI, 'Slate', [], AN); for (const k of [-1, 1]) T.luoi('chaulua', [k * 13, 0, 37], 0, 1.2, { va: [0.7, 0.8, 0.7] }); F(0, Y, -74.5).luoi('nhanguyen', [0, -0.5, 0], 180, [46, 66, 77]); }
 // nửa trên tháp đổ sang tây: nằm vắt từ nền cao qua phố, trèo lên được
@@ -255,6 +255,9 @@ K = KT; tru(-46, Y + 0.7, 78); K = 1; for (const [x, z] of TRU) tru(x, 0, z); K 
 for (const [x, y, z, b, k] of [[40, Y + 0.7, 70, 3, 'laudai'], [-14, Y + 104 + 1.7, -30, 3, 'laudai'], [60, Y + 0.7, -70, 2, 'laudai'], [-250, 0, 24, 2, 'quy'], [150, 0, -226, 2, 'quy'], [-140, 0, -190, 2, 'go'], [246, 0, 60, 1, 'go'], [-262, 0, 134, 1, 'go'], [60, 0, -250, 1, 'go'], [374, 0, 50, 2, 'go'], [-120, 0, 250, 1, 'go']]) G.moc('Ruong', [x, y, z], { Bac: b, Kieu: k });
 for (const [x, y, z, b] of [[0, 0, 240, 1], [-140, 0, 196, 1], [150, 0, 180, 1], [-222, 0, 60, 2], [-60, Y + 0.7, 40, 3], [64, Y + 0.7, 20, 3]]) G.moc('Trai', [x, y, z], { Bac: b });
 G.moc('TamBanDo', [0, 0, 0]);
+
+// phố chính để thoáng nhìn thẳng lên tháp: bỏ xe kéo lọt vào lòng đường
+for (let i = luoi.length - 1; i >= 0; i--) if (luoi[i].ten === 'xekeo' && luoi[i].nhom === 'PhoDuoi' && Math.abs(luoi[i].p[0]) < 24 && Math.abs(luoi[i].p[2]) < 640) luoi.splice(i, 1);
 
 // ===== ghi file =====
 export const soNhaDung = soNha;
