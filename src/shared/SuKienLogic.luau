@@ -1,7 +1,8 @@
 -- Sự kiện trong ngày, hàm thuần: trận này có sự kiện gì, ngày mấy, giờ nào, xe tang đi đường nào, tàn lửa rơi đâu, kẻ săn nhắm ai.
--- Mỗi trận tối đa 1 sự kiện, tính theo seed của TRẬN (Run.seed), nên cùng seed thì lúc nào cũng ra y như nhau.
+-- Mỗi trận tối đa 1 sự kiện (Sương Đặc bậc 3 trở lên: mỗi ngày 1), tính theo seed của TRẬN (Run.seed), nên cùng seed thì lúc nào cũng ra y như nhau.
 -- Toạ độ trong bảng tính từ mốc TamBanDo. Server chạy ở server/SuKien, hình ở client/SuKienView, chữ ở Chu/SuKien.
 local FogLogic = script and require(script.Parent.FogLogic) or require("./FogLogic")
+local DoKho = script and require(script.Parent.DoKhoLogic) or require("./DoKhoLogic")
 local S = {}
 
 S.TIN = "SuKienTin" -- tên remote trong ReplicatedStorage.Mang
@@ -79,6 +80,25 @@ function S.pick(seed: number)
 	local kind = pickOf(rand, S.ORDER)
 	local day = math.min(S.DAYS, math.floor(rand() * S.DAYS) + 1)
 	return { kind = kind, day = day, at = S.timeOf(kind, rand()) }
+end
+
+-- mọi sự kiện của trận. Thường thì nhiều nhất 1, Sương Đặc từ bậc 3: ngày 1 và ngày 2 mỗi ngày một loại khác nhau
+function S.list(seed: number, kho: number?): { any }
+	local first = S.pick(seed)
+	if not DoKho.has(kho or 0, "sukien") then
+		return first and { first } or {}
+	end
+	local rand, left = S.rng(seed * 31 + 17, 6), table.clone(S.ORDER) -- trộn lại seed: hai dãy chỉ khác salt thì ra số đi đôi với nhau
+	local function take(kind: string, day: number)
+		table.remove(left, table.find(left, kind))
+		return { kind = kind, day = day, at = S.timeOf(kind, rand()) }
+	end
+	first = first or take(pickOf(rand, left), 1)
+	if #left == #S.ORDER then
+		table.remove(left, table.find(left, first.kind))
+	end
+	local second = take(pickOf(rand, left), S.DAYS + 1 - first.day)
+	return first.day == 1 and { first, second } or { second, first }
 end
 
 function S.timeOf(kind: string, roll: number): number

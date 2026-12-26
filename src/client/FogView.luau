@@ -6,6 +6,7 @@ local SoundService = game:GetService("SoundService")
 local UserInputService = game:GetService("UserInputService")
 local Logic = require(game:GetService("ReplicatedStorage").Shared.FogLogic)
 local Touch = require(game:GetService("ReplicatedStorage").Shared.TouchLayout)
+local SuKienView = require(script.Parent.SuKienView)
 
 local V = {}
 
@@ -324,6 +325,7 @@ function V.toggleMap()
 	end
 end
 
+local CART = { 190, 140, 255 }
 local SPOT = { ham = { 134, 224, 186 }, lo = { 255, 142, 74 } } -- hầm mộ, lò rèn: ô vuông xoay chéo
 
 local function buildUi()
@@ -378,6 +380,16 @@ local function buildUi()
 		end
 		Hud.say(Hud.text({ Position = UDim2.fromOffset(row[2] and 19 or 6, y), Size = UDim2.fromOffset(row[2] and 78 or 90, 15), TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left }, ui.legend), row[1])
 	end
+	-- sự kiện trong ngày: ô tím là xe tang, vòng đỏ quanh chấm của người đang bị săn. Dòng chú thích thứ 6 chỉ hiện lúc đang có
+	ui.cart = dot(CART, 10, 5, true)
+	ui.cart.Name = "DauXeTang"
+	Hud.new("UIStroke", { Color = rgb(Theme.CHU), Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, ui.cart)
+	ui.prey = dot(Theme.GUC, 17, 4)
+	ui.prey.Name, ui.prey.BackgroundTransparency = "DauBiSan", 1
+	Hud.new("UIStroke", { Color = rgb(Theme.GUC), Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, ui.prey)
+	ui.eventKey = Hud.new("Frame", { Position = UDim2.fromOffset(6, 80), Size = UDim2.fromOffset(8, 8), BorderSizePixel = 0 }, ui.legend)
+	ui.eventText = Hud.text({ Name = "ChuSuKien", Position = UDim2.fromOffset(19, 76), Size = UDim2.fromOffset(78, 15), TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left }, ui.legend)
+	ui.cart.Visible, ui.prey.Visible, ui.eventKey.Visible, ui.eventText.Visible = false, false, false, false
 	layoutMap()
 	ui.map.Activated:Connect(V.toggleMap)
 	UserInputService.InputBegan:Connect(function(i, typing)
@@ -455,6 +467,11 @@ local function findSpots()
 	end
 end
 
+-- trên bản đồ có hầm mộ ("ham") hay lò rèn ("lo") còn dùng được không
+function V.spot(kind: string): boolean
+	return spotKey:find(kind, 1, true) ~= nil
+end
+
 local function stepMates(now: number)
 	for p, f in ui.mates do
 		if not p.Parent then
@@ -488,6 +505,29 @@ local function stepMates(now: number)
 				f.Visible = root ~= nil
 			end
 		end
+	end
+end
+
+local function stepEvent(now: number)
+	local s = SuKienView.state
+	local at = SuKienView.cartAt(now)
+	local p = s and s.kind == "kesan" and Players:GetPlayerByUserId(s.userId)
+	local root = p and p.Character and p.Character:FindFirstChild("HumanoidRootPart") or nil -- p có thể là false, mà false ~= nil
+	ui.cart.Visible, ui.prey.Visible = at ~= nil, root ~= nil
+	if at then
+		put(ui.cart, at.X, at.Z)
+	end
+	if root then
+		put(ui.prey, root.Position.X, root.Position.Z)
+		local size = (zoomed and 24 or 15) + (now % 0.8 < 0.4 and 3 or 0) -- nháy to nhỏ
+		ui.prey.Size = UDim2.fromOffset(size, size)
+	end
+	local key = at and "FOG_MAP_CART" or root and "FOG_MAP_PREY" or nil
+	ui.eventKey.Visible, ui.eventText.Visible = key ~= nil, key ~= nil
+	ui.legend.Size = UDim2.fromOffset(98, key and 93 or 78)
+	if key then
+		ui.eventText.Text = ctx.Lang.get(key)
+		ui.eventKey.BackgroundColor3 = rgb(at and CART or ctx.Theme.GUC)
 	end
 end
 
@@ -582,6 +622,7 @@ local function stepSlow(st, pos: Vector3?, cam: Camera, now: number)
 	fadeWall(cam.CFrame.Position)
 	moveWisp(st, pos)
 	stepMates(now)
+	stepEvent(now)
 	if #ui.marks == 0 and now >= marksAt then
 		marksAt = now + 2 -- map tới trễ thì thử lại, thiếu mốc thì thôi
 		findMarks()

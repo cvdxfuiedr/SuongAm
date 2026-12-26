@@ -6,7 +6,8 @@ local RunService = game:GetService("RunService")
 local K = require(game:GetService("ReplicatedStorage").Shared.KinhLogic)
 
 -- memory = true: không đụng DataStore (autotest). onChange(player): dữ liệu vừa đọc xong hoặc vừa đổi
-local Kho = { memory = false, onChange = nil }
+-- onReady(player): vừa đọc xong, gọi đúng 1 lần mỗi lần vào (CaiDatKho)
+local Kho = { memory = false, onChange = nil, onReady = nil }
 
 local STORE = "SuongAm_Kho"
 local EVERY = 60 -- tự lưu, cũng là nhịp báo "server này còn sống" cho khóa phiên
@@ -127,6 +128,9 @@ local function load(rec)
 	if rec.gone then
 		close(rec)
 	else
+		if recs[rec.p] == rec and Kho.onReady then
+			Kho.onReady(rec.p)
+		end
 		changed(rec)
 	end
 end
@@ -157,7 +161,8 @@ function Kho.get(p: Player): (any, string)
 	return rec and rec.d, rec and rec.state or "tai"
 end
 
--- vừa sửa dữ liệu lấy từ Kho.get
+-- vừa sửa dữ liệu lấy từ Kho.get: ghi sớm và báo cho client.
+-- Thứ không đáng ghi ngay (cài đặt, gợi ý đã học) thì đừng gọi: nhịp tự lưu EVERY giây và lần ghi lúc rời game mang theo luôn
 function Kho.touch(p: Player)
 	local rec = recs[p]
 	if rec and rec.d then

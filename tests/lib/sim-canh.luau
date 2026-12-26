@@ -8,6 +8,7 @@ local H = require("../../src/shared/NhanVat")
 local HL = require("../../src/shared/NhanVatLogic")
 local K = require("../../src/shared/LootLogic")
 L.HEROES, L.WEAPONS = H.TABLE, require("../../src/shared/Weapons")
+local DK = require("../../src/shared/DoKhoLogic")
 local S = {}
 local DT = 1 / 60
 
@@ -34,12 +35,13 @@ function S.fight(o)
 	function env.shot(_, _, _, _, _, _, dist) return dist end
 	function env.clear() return true end
 	local n = #o.heroes
-	local w = ML.world(n, 1, o.day)
+	local w = ML.world(n, 1, o.day, o.kho)
 	local m = ML.add(w, o.kind, false, math.min(3, o.day + 1), 0, 0, 0, 0, 0)
 	m.rieng, m.leash = true, 46
 	local hw, men, people = HL.new(), {}, {}
 	for i, id in o.heroes do
 		local mods = S.mods(id, o.day)
+		mods.flasks = DK.flasks(mods.flasks, o.kho or 0)
 		local a = i / n * 2 * math.pi
 		local p = { player = i, x = math.sin(a) * 14, y = 0, z = -math.cos(a) * 14, dead = false }
 		men[i] = { key = i, id = id, f = L.new(0, mods), dmg = mods.dmg, p = p, x = 0, y = 0, z = 0, yaw = 0, n = 0, lost = 0, far = id == "ThoSan", plans = {}, flee = {}, roll = nil, dir = rand() < 0.5 and 1 or -1 }
@@ -207,11 +209,11 @@ function S.fight(o)
 end
 
 -- trung bình nhiều lượt: tỉ lệ thắng, giây, phần máu mất mỗi người (đã tính cả phần hồi bằng bình), số liệu đòn
-function S.average(kind: string, day: number, heroes: { string }, skill: number, runs: number?)
+function S.average(kind: string, day: number, heroes: { string }, skill: number, runs: number?, kho: number?)
 	local count = runs or 40
 	local win, secs, lost, used, more = 0, 0, 0, {}, { stagger = 0, guard = 0 }
 	for i = 1, count do
-		local r, t, men, info = S.fight({ kind = kind, day = day, heroes = heroes, skill = skill, seed = i })
+		local r, t, men, info = S.fight({ kind = kind, day = day, heroes = heroes, skill = skill, seed = i, kho = kho })
 		if r == "thắng" then win += 1 end
 		secs += t / count
 		for _, who in men do lost += who.lost / who.f.hpMax / #men / count end

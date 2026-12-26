@@ -9,6 +9,7 @@
 -- }
 -- players: { { player = khóa bất kỳ, x, y = chân, z, dead } }. Hướng: yaw = 0 nhìn về -Z như BossLogic.
 local M = script and require(script.Parent.MobConfig) or require("./MobConfig")
+local DoKho = script and require(script.Parent.DoKhoLogic) or require("./DoKhoLogic")
 local BL = script and require(script.Parent.BossLogic) or require("./BossLogic")
 local L = {}
 
@@ -39,13 +40,15 @@ local function at(t, i: number)
 	return t[math.clamp(i, 1, #t)]
 end
 
-function L.world(team: number, nextId: number?, day: number?)
-	return { mobs = {}, active = {}, team = team, day = day or 1, nextId = nextId or 1, pickAt = -1e9, track = {} }
+-- kho: bậc Sương Đặc của trận
+function L.world(team: number, nextId: number?, day: number?, kho: number?)
+	return { mobs = {}, active = {}, team = team, day = day or 1, kho = DoKho.clamp(kho), nextId = nextId or 1, pickAt = -1e9, track = {} }
 end
 
--- máu tối đa và hệ số sát thương theo bậc trại, số người trong đội, ngày thứ mấy
+-- máu tối đa và hệ số sát thương theo bậc trại, số người trong đội, ngày thứ mấy, bậc Sương Đặc
 local function might(w, k, elite: boolean, bac: number): (number, number)
-	return math.floor(k.hp * at(M.BAC.hp, bac) * at(k.team or M.TEAM.hp, w.team) * at(M.DAY.hp, w.day) + 0.5), (k.dmg or 1) * at(M.BAC.dmg, bac) * at(M.TEAM.dmg, w.team) * at(M.DAY.dmg, w.day)
+	local kho = DoKho.at(w.kho)
+	return math.floor(k.hp * at(M.BAC.hp, bac) * at(k.team or M.TEAM.hp, w.team) * at(M.DAY.hp, w.day) * kho.quaiMau + 0.5), (k.dmg or 1) * at(M.BAC.dmg, bac) * at(M.TEAM.dmg, w.team) * at(M.DAY.dmg, w.day) * kho.quaiDau
 end
 
 -- số người đổi giữa ngày: mọi con còn sống đổi theo, giữ nguyên phần trăm máu
@@ -134,13 +137,16 @@ function L.spot(x: number, y: number, z: number, r: number, env, reach: number?)
 	return nil
 end
 
--- rải quái quanh từng trại. camps: { { x, y, z, bac, linh, cho, xa, captain } }
+-- rải quái quanh từng trại. camps: { { x, y, z, bac, linh, cho, xa, captain, them = mấy đội trưởng thêm } }
 function L.fill(w, camps, env)
 	local total = 0
 	for i, c in camps do
 		local list = {}
 		if c.captain then
 			table.insert(list, { "LinhDaoNgu", true, 0, 5 })
+		end
+		for _ = 1, c.them or 0 do
+			table.insert(list, { "LinhDaoNgu", true, 0, 7 })
 		end
 		for _, row in { { "LinhDaoNgu", c.linh, 4, 12 }, { "ChoTro", c.cho, 5, 14 }, { "XaThu", c.xa, 9, 16 } } do
 			for _ = 1, row[2] do

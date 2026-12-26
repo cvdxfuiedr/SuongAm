@@ -283,12 +283,35 @@ return function(t)
 		ask("play", 3)
 	end
 	check("đánh boss 14 giây: không bị kéo", pulls == 0, said())
-	-- để cuối cùng: gửi NaN xong thì nhân vật trên chính máy hacker hỏng luôn (engine cắt quyền), server phải không sao
-	local before = at()
-	task.spawn(hack, "bad", "nan")
-	task.wait(3)
-	local q = at()
-	check("vị trí NaN: server không dính, trận vẫn chạy", q == q and flat(q, before) < 60 and me().f.hp == me().f.hp and Run.stage == "night", tostring(q))
+	-- để cuối cùng: gửi NaN xong thì nhân vật trên chính máy hacker hỏng luôn, có lần engine xóa hẳn thân: server phải tự nạp lại
+	-- pcall: máy hacker mất thân thì lệnh bên đó lỗi, lỗi ấy dội về đây chứ không phải lỗi của server
+	local before, body = at(), p.Character
+	local lost = false
+	task.spawn(function()
+		local ok, why = pcall(hack, "bad", "nan")
+		if not ok then print("[AUTOTEST] máy hacker tự lỗi sau khi gửi NaN: " .. tostring(why)) end
+	end)
+	local function whole(): boolean -- có thân nằm trong map, chỗ đứng hợp lệ
+		local r = me().root
+		local ok = r ~= nil and r.Parent ~= nil and r:IsDescendantOf(workspace)
+		lost = lost or not ok
+		return ok and r.Position == r.Position and flat(r.Position, before) < 200 and math.abs(r.Position.Y - before.Y) < 60
+	end
+	local t1 = os.clock()
+	while os.clock() - t1 < 3 do whole() task.wait() end -- xem 3 giây coi thân có bị xóa không
+	-- lần nào engine không tự xóa thì đẩy xuống đúng chỗ nó từng đưa nhân vật tới (y = -1000000), để nhánh "mất thân" lần nào cũng được thử
+	local self = not lost
+	if self then
+		p.Character:PivotTo(CFrame.new(0, -1e6, 0))
+		until_(function() whole() return lost end, 5)
+	end
+	check("vị trí NaN: thử được cảnh engine xóa thân", lost, self and "bài tự đẩy xuống vực" or "engine tự xóa")
+	t1 = os.clock()
+	local back = until_(function() return whole() and not me().f.dead end, 14)
+	print(("[AUTOTEST] NaN: thân %s, nhân vật %s, đứng lại sau %.1f giây"):format(lost and "bị xóa" or "còn nguyên", p.Character == body and "cũ" or "nạp mới", os.clock() - t1))
+	check("vị trí NaN: người đó lại có chỗ đứng hợp lệ", back, tostring(at()))
+	local _, foe = Fight.debug()
+	check("vị trí NaN: trận vẫn chạy, máu là số thật", Run.stage == "night" and foe ~= nil and me().f.hp == me().f.hp and me().f.hp >= 0, ("%s máu %s"):format(Run.stage, tostring(me().f.hp)))
 	check("cả bài: server không có lỗi nào", #errors == 0, errors[1])
 	ChongHack.onPull = nil
 end

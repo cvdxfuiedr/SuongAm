@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local AmThanh = require(script.Parent.AmThanh)
+local CaiDat = require(script.Parent.CaiDat)
 local Fx = { shake = 0 }
 local art = ReplicatedStorage:WaitForChild("DoHoa")
 local libs = {}
@@ -129,11 +130,14 @@ function Fx.play(name: string, pos: Vector3, tieng: (string | boolean)?)
 end
 
 function Fx.kick(amount: number)
-	Fx.shake = math.max(Fx.shake, amount)
+	if CaiDat.to.rung then
+		Fx.shake = math.max(Fx.shake, amount)
+	end
 end
 
 -- số sát thương bay lên: dùng lại khối cũ, không tạo mới mỗi nhát chém
 local RISE, HIGH = 0.7, 3
+local SCALE = { 0.75, 1, 1.4 } -- cỡ số trong cài đặt: nhỏ, vừa, to
 local numbers, spare = {}, {} -- đang bay | đang rảnh
 local function newNumber()
 	local p = Instance.new("Part")
@@ -149,10 +153,14 @@ local function newNumber()
 end
 
 function Fx.number(pos: Vector3, text: string, color, big: boolean?)
+	local size = CaiDat.to.so
+	if size == 0 and text:match("^%-?%d+$") then
+		return -- tắt số sát thương. Chữ (ĐỠ CHUẨN, VỠ THẾ...) và "+điểm" cứu đồng đội vẫn hiện
+	end
 	local n = table.remove(spare) or newNumber()
 	n.at, n.from = pos + Vector3.new(math.random() * 3 - 1.5, 0, math.random() * 3 - 1.5), os.clock()
 	n.p.CFrame = CFrame.new(n.at)
-	n.t.Text, n.t.TextSize, n.t.TextColor3 = text, big and 34 or 22, Color3.fromRGB(table.unpack(color or Theme.SAT_THUONG))
+	n.t.Text, n.t.TextSize, n.t.TextColor3 = text, math.floor((big and 34 or 22) * (SCALE[size] or 1) + 0.5), Color3.fromRGB(table.unpack(color or Theme.SAT_THUONG))
 	n.t.TextTransparency, n.t.TextStrokeTransparency = 0, 0.4
 	n.g.Enabled = true
 	table.insert(numbers, n)

@@ -427,16 +427,33 @@ function T.start(c)
 		task.wait(0.25)
 	end
 	-- chờ quái báo đòn rồi bấm nút
-	function cmd.mobReact(name)
+	-- back: quay lưng lại con sắp đánh rồi mới bấm. Trả thêm góc lệch (độ) lúc bấm và 0,15 giây sau
+	function cmd.mobReact(name, back)
+		local r = game:GetService("Players").LocalPlayer.Character.HumanoidRootPart
+		local function off(who)
+			local to = who and (who.out and who.out.pos or who.pos)
+			if not to then return -1 end
+			to = (to - r.Position) * Vector3.new(1, 0, 1)
+			local look = r.CFrame.LookVector * Vector3.new(1, 0, 1)
+			return math.deg(math.acos(math.clamp(to.Unit:Dot(look.Unit), -1, 1)))
+		end
 		local t0 = c.Net.now()
 		while c.Net.now() - t0 < 6 do
-			local due = c.MobView.nextHit and c.MobView.nextHit(c.Net.now())
+			local due, who
+			if c.MobView.nextHit then due, who = c.MobView.nextHit(c.Net.now()) end
 			if due and due - c.Net.now() < 0.2 then
 				local early = due - c.Net.now()
+				if back and who then
+					local p = who.out and who.out.pos or who.pos
+					r.CFrame = CFrame.lookAt(r.Position, r.Position - (p - r.Position) * Vector3.new(1, 0, 1))
+				end
+				local a0 = off(who)
 				c.press(name)
-				task.wait(0.35)
+				task.wait(0.15)
+				local a1 = off(who)
+				task.wait(0.2)
 				c.release(name)
-				return ("%.2f"):format(early)
+				return ("%.2f, máy mình lệch %.0f độ rồi %.0f"):format(early, a0, a1)
 			end
 			RunService.Heartbeat:Wait()
 		end
@@ -834,6 +851,233 @@ function T.start(c)
 	end
 	function cmd.amSo(name)
 		return Am.cur == name and game:GetService("SoundService").AmThanh[name].TimePosition or -1
+	end
+	-- ===== gợi ý, cài đặt =====
+	function cmd.goiY()
+		local i = c.HuongDan.info()
+		local learned = {}
+		for id in i.st.learned do
+			learned[id] = true
+		end
+		return { cur = i.cur, visible = i.visible, text = i.label.Text, device = i.device, learned = learned, log = table.clone(c.HuongDan.log) }
+	end
+	function cmd.goiYQuen()
+		table.clear(c.HuongDan.log)
+		c.CaiDat.set("goiY", true)
+		c.CaiDat.forget()
+	end
+	function cmd.goiYHoc(list)
+		for _, id in list do
+			c.HuongDan.did(id)
+		end
+	end
+	function cmd.tinhHinh()
+		return c.HuongDan.look()
+	end
+	-- trả màn về cỡ thường, kiểu PC (sau cmd.small)
+	function cmd.manThuong()
+		local H = c.Hud
+		H.touch = false
+		H.root.Size = UDim2.fromScale(1, 1)
+		task.wait(0.05)
+		H.layout(H.root.AbsoluteSize.X, H.root.AbsoluteSize.Y)
+	end
+	function cmd.tieng(code)
+		c.Hud.setLang(code)
+	end
+	function cmd.thietBi(name)
+		c.HuongDan.device = name
+	end
+	-- mọi câu, mọi thiết bị ở một cỡ màn: chữ vừa khung, khung trong màn, không đè thứ gì đang hiện
+	function cmd.goiYPhone(w, h, code, touch)
+		local H, V, bad = c.Hud, c.HuongDan, {}
+		local wasLang, wasTouch, wasDev = cmd.lang(), H.touch, V.device
+		H.setLang(code)
+		H.touch = touch
+		H.root.Size = UDim2.fromOffset(w, h)
+		H.banner("", 0)
+		task.wait(0.1)
+		H.layout(w, h)
+		for _, where in { "sanh", "thuong", "boss" } do -- ở sảnh khung nằm trùm dòng của sảnh nên hẹp hơn, chỉ có mấy câu ở sảnh
+			if where == "sanh" and c.RunView.stage ~= "lobby" then
+				continue
+			end
+			V.boss = where == "boss"
+			if where == "sanh" then
+				V.boss = nil
+			end
+			c.SuKienView.demo(where == "thuong")
+			for _, dev in touch and { "cham" } or { "phim", "tay" } do
+				V.device = dev
+				for _, t in require(ReplicatedStorage.Shared.HuongDanLogic).TIPS do
+					if where == "sanh" and not t.stage.lobby then
+						continue
+					end
+					V.force = t.id
+					task.wait(0.2)
+					local i = V.info()
+					if not i.visible or not i.label.TextFits then
+						table.insert(bad, ("%s %s %s: %s"):format(where, dev, t.id, i.label.Text))
+					end
+				end
+			end
+			local f = V.info().frame
+			local a, s = f.AbsolutePosition - H.root.AbsolutePosition, f.AbsoluteSize
+			if a.X < 0 or a.Y < 0 or a.X + s.X > w or a.Y + s.Y > h then
+				table.insert(bad, "khung ra ngoài màn")
+			end
+			for _, d in H.root:GetChildren() do
+				local e = where == "thuong" and H.root.SuKien
+				if e and d ~= e and d:IsA("GuiButton") and d.Visible then
+					local p, q, b, o = e.AbsolutePosition, e.AbsoluteSize, d.AbsolutePosition, d.AbsoluteSize
+					if p.X < b.X + o.X and b.X < p.X + q.X and p.Y < b.Y + o.Y and b.Y < p.Y + q.Y then
+						table.insert(bad, d.Name .. " che dòng sự kiện")
+					end
+				end
+				if e and d == e and not e.TextFits then
+					table.insert(bad, "dòng sự kiện tràn chữ")
+				end
+				if d ~= f and d:IsA("GuiObject") and d.Visible and (d:IsA("GuiButton") or d.Name == "DoCap" or d.Name == "BanDoNho" or d.Name == "SuKien") then
+					local b, o = d.AbsolutePosition - H.root.AbsolutePosition, d.AbsoluteSize
+					if a.X < b.X + o.X and b.X < a.X + s.X and a.Y < b.Y + o.Y and b.Y < a.Y + s.Y then
+						table.insert(bad, "đè " .. d.Name)
+					end
+				end
+			end
+		end
+		c.SuKienView.demo(false)
+		V.force, V.boss, V.device = nil, nil, wasDev
+		H.touch = wasTouch
+		H.setLang(wasLang)
+		H.root.Size = UDim2.fromScale(1, 1)
+		task.wait(0.05)
+		H.layout(H.root.AbsoluteSize.X, H.root.AbsoluteSize.Y)
+		return table.concat(bad, "; ")
+	end
+	function cmd.goiYEp(id)
+		c.HuongDan.force = id
+	end
+	-- ở sảnh: dòng "bước vào vòng sáng" có đang ló ra ngoài khung gợi ý không
+	function cmd.sanhMotCau()
+		local strip, i = c.Hud.root:FindFirstChild("DongSanh"), c.HuongDan.info()
+		local a, s, b, o = i.frame.AbsolutePosition, i.frame.AbsoluteSize, strip.AbsolutePosition, strip.AbsoluteSize
+		local over = a.X <= b.X + 1 and a.Y <= b.Y + 1 and a.X + s.X >= b.X + o.X - 1 and a.Y + s.Y >= b.Y + o.Y - 1
+		return { tip = i.visible, strip = strip.Visible, over = over and i.frame.BackgroundTransparency == 0 and i.frame.ZIndex > strip.ZIndex, why = ("%s %s / %s %s, trong %s z %d %d"):format(tostring(a), tostring(s), tostring(b), tostring(o), tostring(i.frame.BackgroundTransparency), i.frame.ZIndex, strip.ZIndex) }
+	end
+	-- mũi tên mép màn thật, mọi hướng, lúc có cả dòng sự kiện lẫn khung gợi ý. Trả về những thứ bị đè
+	function cmd.muiTenPhone(w, h, code, touch)
+		local H, V, bad = c.Hud, c.HuongDan, {}
+		local wasLang, wasTouch = cmd.lang(), H.touch
+		H.setLang(code)
+		H.touch = touch
+		H.root.Size = UDim2.fromOffset(w, h)
+		task.wait(0.1)
+		H.layout(w, h)
+		c.SuKienView.demo(true)
+		V.force = "danh"
+		local a = H.root:FindFirstChild("MuiTenThu") or H.arrow("MuiTenThu", require(ReplicatedStorage.Shared.Theme).DIEM_TRU, 4)
+		for _, boss in { false, true } do
+			V.boss = boss
+			task.wait(0.25)
+			for deg = 0, 350, 10 do
+				H.point(a, math.rad(deg), 0)
+				local at = a.Position
+				local x, y, r = at.X.Offset, at.Y.Offset, a.Size.X.Offset / 2 -- không đọc AbsolutePosition: nó đang xoay
+				for _, d in { H.root.SuKien, V.info().frame } do
+					local b, o = d.AbsolutePosition - H.root.AbsolutePosition, d.AbsoluteSize
+					if d.Visible and x + r > b.X and x - r < b.X + o.X and y + r > b.Y and y - r < b.Y + o.Y then
+						table.insert(bad, ("%d độ đè %s"):format(deg, d.Name))
+					end
+				end
+			end
+		end
+		H.point(a, nil, 0)
+		c.SuKienView.demo(false)
+		V.force, V.boss = nil, nil
+		H.touch = wasTouch
+		H.setLang(wasLang)
+		H.root.Size = UDim2.fromScale(1, 1)
+		task.wait(0.05)
+		H.layout(H.root.AbsoluteSize.X, H.root.AbsoluteSize.Y)
+		return table.concat(bad, "; ")
+	end
+	-- mở bản đồ to, đổi tiếng: chữ chú thích vừa ô không
+	function cmd.chuThichSuKien()
+		local was, out = cmd.lang(), {}
+		c.FogView.toggleMap()
+		for _, code in { "vi", "en" } do
+			c.Hud.setLang(code)
+			task.wait(0.25)
+			local key = c.FogView.info().map:FindFirstChild("ChuSuKien", true)
+			table.insert(out, { text = key.Text, fits = key.TextFits and key.Text ~= "" })
+		end
+		c.Hud.setLang(was)
+		c.FogView.toggleMap()
+		return out
+	end
+	-- dấu của sự kiện trên bản đồ nhỏ
+	function cmd.dauSuKien()
+		local m = c.Hud.root:FindFirstChild("BanDoNho", true)
+		local cart, prey, key = m.DauXeTang, m.DauBiSan, m:FindFirstChild("ChuSuKien", true)
+		local at = c.SuKienView.cartAt(c.Net.now())
+		local map, got = c.FogView.info().plan.map, cart.Position
+		local want = at and UDim2.fromScale((at.X - map.x) / (2 * map.half) + 0.5, (at.Z - map.z) / (2 * map.half) + 0.5)
+		return {
+			cart = cart.Visible, prey = prey.Visible, key = key.Visible and key.Text or "", fits = key.TextFits,
+			off = want and Vector2.new(got.X.Scale - want.X.Scale, got.Y.Scale - want.Y.Scale).Magnitude,
+			inside = got.X.Scale > 0 and got.X.Scale < 1 and got.Y.Scale > 0 and got.Y.Scale < 1,
+		}
+	end
+	function cmd.caiDat(key, v)
+		if key then
+			c.CaiDat.set(key, v)
+		end
+		return table.clone(c.CaiDat.to), c.CaiDat.sent
+	end
+	function cmd.bamCaiDat(name)
+		c.BagUi.open("am")
+		local b = c.Hud.root:FindFirstChild("Bang_am"):FindFirstChild(name)
+		return b and b.Text
+	end
+	-- kéo thanh Nhạc qua lại n nhịp trong một giây rưỡi
+	function cmd.keoNhanh(n)
+		c.BagUi.open("am")
+		local track = c.Hud.root:FindFirstChild("NhacThanh", true)
+		local was = c.CaiDat.sent
+		for i = 1, n do
+			Am.pull("Nhac", track.AbsolutePosition.X + track.AbsoluteSize.X * (i % 11) / 10)
+			task.wait(1.5 / n)
+		end
+		Am.pull("Nhac", track.AbsolutePosition.X + track.AbsoluteSize.X * 0.3)
+		task.wait(1)
+		c.BagUi.close()
+		return c.CaiDat.sent - was, c.CaiDat.to.nhac
+	end
+	-- số sát thương và rung: đếm số đang bay, độ rung sau một cú
+	function cmd.soVaRung()
+		local n = 0
+		c.Fx.shake = 0
+		c.Fx.kick(0.9)
+		local shake = c.Fx.shake
+		c.Fx.shake = 0
+		local size = {}
+		for _, t in { "123", "-45", "ĐỠ CHUẨN" } do
+			c.Fx.number(Vector3.new(0, 50, 0), t)
+		end
+		for _, p in workspace.HieuUngTam:GetChildren() do
+			local g = p.Name == "So" and p:FindFirstChildOfClass("BillboardGui")
+			if g and g.Enabled then
+				n += 1
+				size[g.TextLabel.Text] = g.TextLabel.TextSize
+			end
+		end
+		return shake, size
+	end
+	function cmd.dangKhoa()
+		return c.locked()
+	end
+	function cmd.dev()
+		return c.Hud.dev ~= nil
 	end
 	function cmd.where()
 		local r = game:GetService("Players").LocalPlayer.Character.HumanoidRootPart

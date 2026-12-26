@@ -155,7 +155,7 @@ end
 
 -- sát thương gốc của một cú đánh: hình giả đánh nhẹ hơn
 function L.damageOf(b, e): number
-	return b.cfg.ATTACKS[e.name].damage * (e.by and b.cfg.SPLIT and b.cfg.SPLIT.weak or 1)
+	return b.cfg.ATTACKS[e.name].damage * (e.by and b.cfg.SPLIT and b.cfg.SPLIT.weak or 1) * (b.cfg.DAU or 1) -- DAU: theo bậc Sương Đặc
 end
 
 -- các hình giả tan hết
@@ -512,6 +512,11 @@ function L.hurt(b, damage: number, poise: number, now: number, who: any?)
 			return ev
 		end
 		k.own = math.max(0, k.own - damage)
+		local other = k == b and mate or b
+		if c.PAIR.fallAt and not other.fallen and k.own > 0 and k.own <= c.PAIR.fallAt * b.maxHp then -- Sương Đặc bậc cao: con đầu ngã sớm, máu còn lại dồn cho con kia
+			other.own += k.own
+			k.own = 0
+		end
 		b.hp = b.own + mate.own
 		if k.own <= 0 and b.hp > 0 then -- một con ngã: con kia nổi điên
 			k.fallen, b.roarDue = true, true

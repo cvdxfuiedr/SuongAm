@@ -25,6 +25,8 @@ Mọi hình nằm trong thư mục `art/`. Code chỉ tìm theo **tên**, nên c
 | `art/HieuUngNhanVat.rbxm` | Khiên, tên, dấu ấn, hạt và tiếng của kỹ năng | `ReplicatedStorage > DoHoa > HieuUngNhanVat` |
 | `art/AmThanh.rbxm` | Nhạc nền và mọi tiếng | `ReplicatedStorage > DoHoa > AmThanh` |
 | `art/DiaDiem.rbxm` | Hầm mộ, lò rèn, chìa khóa, đá mài | `ReplicatedStorage > DoHoa > DiaDiem` |
+| `art/SuKien.rbxm` | 3 kẻ canh mộ, kẻ săn, xe tang, sao rơi, đốm lửa | `ReplicatedStorage > DoHoa > SuKien` |
+| `src/shared/MobPoses.luau` | Góc động tác của quái | Sửa bằng Notepad, chỉ đổi số |
 | `src/shared/Lang.luau` | Chữ trong game (Việt + Anh) | Sửa bằng Notepad, chỉ đổi chữ trong ngoặc kép |
 | `src/shared/Theme.luau` | Màu giao diện | Sửa bằng Notepad, chỉ đổi số |
 | `src/shared/Poses.luau` | Góc động tác | Sửa bằng Notepad, chỉ đổi số |
@@ -177,6 +179,12 @@ Hai món lớn không đặt sẵn trong map: mỗi ngày game chọn 2 trong 3 
 
 `node tools/tao-dia-diem.mjs` không đụng file đã có. Cờ `--lam-lai` thì **ghi đè, mất hết đồ sửa tay**.
 
+## Kẻ canh mộ, sự kiện (bước 7)
+
+**SuKien**: `CanhMoBua`, `CanhMoKiem`, `CanhMoDen` (canh hầm mộ), `KeSan` (kẻ săn người), `XeTang`, `SaoRoi`, `DomLua`, `DomDa`.
+- 4 con quái ráp như trong `Quai`: giữ tên các Model bộ phận và khối `Khop` đang có, nhìn về -Z, chân ở y = 0. Bên trong thay gì cũng được.
+- Xem dáng không cần Studio: `node tools/xem-quai.mjs CanhMoBua`.
+
 ## Đổi nhạc và tiếng (bước 6)
 
 Nhạc và tiếng nằm trong `art/AmThanh.rbxm`, 2 thư mục: `Nhac` (8 bài) và `Tieng` (56 tiếng). Tên từng cái, đang dùng gì, lấy ở đâu: `docs/am-thanh.md`.
@@ -187,6 +195,7 @@ Nhạc và tiếng nằm trong `art/AmThanh.rbxm`, 2 thư mục: `Nhac` (8 bài)
 4. Chuột phải vào thư mục `AmThanh`, **Save to File...**, lưu đè `art/AmThanh.rbxm`.
 
 - **Giữ đúng tên** `Sound`. Thiếu tên nào thì chỗ đó im, game không lỗi, Output có dòng `[DO HOA]`.
+- 4 tên `SK_XeTang`, `SK_TanLua`, `SK_KeSan`, `GatDon` chưa có `Sound` riêng, đang mượn tiếng khác. Thêm `Sound` đúng tên vào là game dùng ngay.
 - Muốn một tiếng đỡ lặp: thay `Sound` bằng `Folder` cùng tên, để nhiều `Sound` bên trong, mỗi lần game bốc một (xem `TrungDon`).
 - `Gio_<boss>` và `BaoDon` là tiếng để người chơi né. Phải **ngắn, kêu ngay từ đầu**, đừng chọn tiếng to dần.
 - Chỉ dùng tiếng miễn phí công khai trong Creator Store, hoặc tiếng mình tự làm và tải lên bằng tài khoản sở hữu game. Ghi id và nguồn vào `docs/am-thanh.md`.

@@ -106,6 +106,16 @@ Nằm trong `art/DiaDiem.rbxm`, thư mục `Tieng`, sinh bằng `tools/tao-dia-d
 
 `AmThanh` tự nạp mọi tên trong thư mục `Tieng` của `art/DiaDiem.rbxm` và `art/SuKien.rbxm`, không cần khai trong `ArtNames`. Trùng tên với `art/AmThanh.rbxm` thì bản trong `AmThanh.rbxm` được dùng.
 
+## Tiếng của sự kiện, gạt đòn (đang mượn)
+Chưa có tiếng riêng, tạm mượn theo `ArtNames.AM_THANH.MUON`. Muốn thay: bỏ `Sound` (hoặc `Folder` nhiều `Sound`) đúng tên vào thư mục `Tieng` của `art/AmThanh.rbxm` hoặc `art/SuKien.rbxm`, không cần sửa code.
+
+| Tên trong game | Lúc kêu | Đang mượn |
+|---|---|---|
+| `SK_XeTang` | xe tang bắt đầu đi | `ThapChuong` |
+| `SK_TanLua` | báo sắp mưa tàn lửa | `KN_ThoKhacAn` |
+| `SK_KeSan` | báo có người bị săn | `Gam_CapChoXich` |
+| `GatDon` | lính giơ kiếm gạt đòn của mình | `DoThuong` |
+
 ## Luật phát
 - Hai nhóm `SoundService.Nhac` và `SoundService.Tieng`, người chơi chỉnh riêng (phím N, giữ cần trái tay cầm, nút ÂM THANH trên đầu màn). Mức chỉnh chỉ nhớ tới khi thoát game.
 - Nhạc: `AmThanh.pick` quyết định bài theo chặng. Bài cũ nhỏ dần tới tắt hẳn rồi bài mới mới lên. `NhacBoss` và `NhacBoss2` là một bản (không / có dàn hợp xướng) nên nối đúng chỗ đang nghe.

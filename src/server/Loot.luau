@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local K = require(Shared.LootLogic)
+local C = require(Shared.CombatConfig)
 local Hero = require(Shared.NhanVat)
 
 local Loot = { onWeapon = nil, onBell = nil } -- gán từ ngoài: onWeapon(player, weaponId), onBell(player) = vừa dùng trụ chuông
@@ -369,7 +370,7 @@ local function onChapel(name: string, p: Player, st)
 	if st.prayed[name] then
 		return
 	end
-	if st.mods.flasks >= K.MAX_FLASKS then
+	if C.FLASKS + st.s.prayed >= K.MAX_FLASKS then -- không đọc st.mods.flasks: bậc khó đã trừ bớt ở đó
 		say(p, "TB_NHA_DU")
 		return
 	end
@@ -563,6 +564,7 @@ function Loot.init(a)
 	remote.Name = "DoCap"
 	remote.OnServerEvent:Connect(onRemote)
 	remote.Parent = api.net
+	require(script.Parent.CaiDatKho).init(api.net) -- cài đặt, gợi ý đã học: đi nhờ ở đây vì phải có trước khi nhận người chơi
 end
 
 -- ngày mới: rương, nhà nguyện, trụ chuông dùng lại được, túi chưa nhặt thì mất

@@ -51,7 +51,7 @@ function M.new(now: number, x: number, y: number, z: number)
 		sx = x, sy = y, sz = z, safeAt = now, -- chỗ sẽ kéo về
 		cx = x, cy = y, cz = z, stuckAt = nil, -- chỗ cuối còn nhìn thông được, lúc bắt đầu kẹt sau tường
 		gx = x, gy = y, gz = z, airAt = nil, -- chỗ đứng trên đất gần nhất, lúc rời đất
-		credit = M.SLACK + C.RUN_SPEED * M.BURST, caps = {},
+		credit = M.SLACK + C.RUN_SPEED * M.BURST, full = M.SLACK + C.RUN_SPEED * M.BURST, caps = {}, -- quỹ còn lại, quỹ lúc đầy
 		move = nil, -- vừa bị server dời: { at, pull = kéo về vì hack }
 		trail = {}, -- các chỗ cũ, chỗ mới của những lần dời gần đây { x, z, lúc }: gói tới muộn có thể nằm ở bất kỳ đoạn nào
 		falling = false, -- nhịp trước đang đi xuống
@@ -139,6 +139,10 @@ local function onTrail(r, x: number, z: number, reach: number): boolean
 	return false
 end
 
+function M.steady(r): boolean
+	return r.credit > r.full * 0.5
+end
+
 -- 1 nhịp. i = { cap, push (cộng thêm vì bị đẩy), late = độ trễ đi + về (giây), clear = xem M.path,
 --   ground = "dat" | "tua" (chỉ chạm mép) | "gan" (ngay trên mặt đất, trong tầm nhảy; gap = cách bao nhiêu) | nil }
 -- Trả về nil nếu ổn, không thì lý do kéo về: "so" số bậy | "dich" dịch chuyển | "nhanh" | "bay" | "tuong" | "ly" không chịu về chỗ server đặt
@@ -171,6 +175,7 @@ function M.step(r, now: number, x: number, y: number, z: number, i): string?
 		r.move = nil
 		r.x, r.y, r.z, r.cx, r.cy, r.cz = x, y, z, x, y, z
 		r.credit = M.SLACK + v * M.BURST
+		r.full = r.credit
 		return nil
 	end
 
@@ -182,7 +187,7 @@ function M.step(r, now: number, x: number, y: number, z: number, i): string?
 	if cost > credit then
 		return d > full and "dich" or "nhanh"
 	end
-	r.credit = math.min(full, credit - cost)
+	r.credit, r.full = math.min(full, credit - cost), full
 	r.x, r.y, r.z = x, y, z
 
 	-- bay
@@ -226,15 +231,16 @@ function M.step(r, now: number, x: number, y: number, z: number, i): string?
 		end
 	end
 
-	if i.ground == "dat" and not r.stuckAt and r.credit > full * 0.5 then
+	if i.ground == "dat" and not r.stuckAt and M.steady(r) then
 		r.sx, r.sy, r.sz, r.safeAt = x, y, z, now
 	end
 	return nil
 end
 
--- chỗ đang đứng có đáng tin không (dùng trước khi nhận lệnh cần đứng gần)
+-- chỗ đang đứng có đáng tin không (dùng trước khi nhận lệnh cần đứng gần).
+-- Quỹ vừa cạn quá nửa = vừa đi một khúc dài trong nháy mắt: chưa đủ để kéo về, nhưng cũng chưa đủ để tin. Đứng yên nửa giây là đầy lại
 function M.trusted(r, x: number, z: number): boolean
-	if r.stuckAt then
+	if r.stuckAt or not r.move and not M.steady(r) then
 		return false
 	end
 	return r.move == nil or flat(x, z, r.x, r.z) <= M.SLACK + C.RUN_SPEED * (r.at - r.move.at)

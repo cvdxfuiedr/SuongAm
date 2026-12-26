@@ -7,13 +7,16 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local K = require(Shared.KinhLogic)
 local Hero = require(Shared.NhanVat)
 local Night = require(Shared.NightConfig)
+local DoKho = require(Shared.DoKhoLogic)
 local BagUi = require(script.Parent.BagUi)
 local RunView = require(script.Parent.RunView)
 
 local V = {}
 local ctx, Hud, Lang, Theme, channel
 local kho = { state = "tai", xu = 0, kinh = {}, deo = {}, kl = { tran = 0, xa = 0, trum = 0 } } -- gói "kho" mới nhất
-local strip, hint, goBtn, dawn, coins
+local strip, hint, goBtn, dawn, coins, tier
+local xemBac = nil -- bậc đang xem ở bia đá mà chưa mở, nil = xem bậc đang chọn
+local told = false -- đã báo luật của trận này
 local signs = {} -- { chữ, key }
 local prompts = {} -- { ProximityPrompt, tên key }
 local board -- 3 dòng trên bia đá
@@ -200,24 +203,79 @@ local function records(d)
 	}
 end
 
-local function drawStele(panel, w: number, _h: number, isDemo: boolean?)
-	for i, r in records(isDemo and FAKE or kho) do
-		local f = BagUi.box(panel, 12, 54 + (i - 1) * 50, w - 24, 44)
-		BagUi.lab(f, 12, 0, w * 0.55, 44, r[1], 16)
-		BagUi.lab(f, w * 0.55 + 16, 0, w * 0.45 - 52, 44, r[2], 18, Theme.DIEM_TRU, Enum.TextXAlignment.Right)
+local function bacNow(): number
+	return DoKho.clamp(workspace:GetAttribute("BacKho"))
+end
+
+-- số trong game: 1.25 -> "1,25" nếu đang tiếng Việt
+local function num(v: number): string
+	local s = ("%g"):format(v)
+	return Lang.code == "vi" and (s:gsub("%.", ",")) or s
+end
+
+-- bảng độ khó, nửa phải của bia đá: 6 nút bậc, dưới là số và luật của bậc đang xem
+local function drawTier(panel, x: number, top: number, w: number, h: number, isDemo: boolean?)
+	local cur, open = isDemo and DoKho.MAX or bacNow(), isDemo and DoKho.MAX - 1 or DoKho.clamp(workspace:GetAttribute("BacKhoMo"))
+	local bac = xemBac or cur
+	local locked = bac > open
+	BagUi.lab(panel, x, top, w, 18, locked and Lang.get("KHO_KHOA", bac - 1, bac) or Lang.get("KHO_CHON", cur), 14, locked and Theme.MAU_CHU or Theme.KET_LIEU)
+	local bw = (w - 12) / 3
+	for i = 0, DoKho.MAX do
+		local free = i <= open
+		local b = BagUi.btn(panel, "Bac" .. i, x + i % 3 * (bw + 6), top + 20 + i // 3 * 50, bw, 45, Lang.get(free and "KHO_NUT" or "KHO_NUT_KHOA", i), i == bac and "chinh" or "thuong", function()
+			xemBac = not free and i or nil
+			if free and not isDemo then
+				channel.send("bac", i)
+			end
+			BagUi.refresh()
+		end)
+		b.TextTransparency = free and 0 or 0.4 -- bậc khóa vẫn bấm được để xem luật
 	end
-	BagUi.lab(panel, 14, 206, w - 28, 22, Lang.get("TRUM_CHON"), 14, Theme.KET_LIEU)
+	local f = BagUi.box(panel, x, top + 120, w, h - 120)
+	if bac == 0 then
+		BagUi.lab(f, 8, 2, w - 16, h - 124, Lang.get("KHO_0"), 15)
+		return
+	end
+	local k, gift = DoKho.at(bac), K.KHO[bac]
+	local function pct(v: number): number
+		return math.floor((v - 1) * 100 + 0.5)
+	end
+	local rule = Lang.get("KHO_LUAT_" .. DoKho.LUAT[bac])
+	local rows = {
+		{ Lang.get("KHO_SO", pct(k.quaiMau), pct(k.quaiDau), pct(k.bossMau), pct(k.bossDau)), Theme.CHU },
+		{ bac > 1 and Lang.get("KHO_THEM", rule) or rule, Theme.KET_LIEU },
+		{ gift.them > 0 and Lang.get("KHO_THUONG_MANH", num(gift.xu), gift.them) or Lang.get("KHO_THUONG", num(gift.xu)), Theme.DIEM_TRU },
+	}
+	local rh = math.floor((h - 124) / 5) -- hai dòng đầu dài gấp đôi dòng thưởng
+	for i, r in rows do
+		BagUi.lab(f, 8, 2 + (i - 1) * rh * 2, w - 16, i == 3 and rh or rh * 2, r[1], 15, r[2])
+	end
+end
+
+local function drawStele(panel, w: number, h: number, isDemo: boolean?)
+	local top, tall = 50, h - 50 - 8
+	local lw = math.floor((w - 24) * 0.46)
+	-- trái: kỷ lục và trùm cuối
+	local rh = math.min(50, math.floor((tall - 70) / 3))
+	for i, r in records(isDemo and FAKE or kho) do
+		local f = BagUi.box(panel, 8, top + (i - 1) * rh, lw, rh - 4)
+		BagUi.lab(f, 8, 0, lw * 0.6 - 8, rh - 4, r[1], 16)
+		BagUi.lab(f, lw * 0.6 + 4, 0, lw * 0.4 - 12, rh - 4, r[2], 18, Theme.DIEM_TRU, Enum.TextXAlignment.Right)
+	end
+	local y = top + rh * 3
+	BagUi.lab(panel, 8, y, lw, 20, Lang.get("TRUM_CHON"), 14, Theme.KET_LIEU)
 	local list = { "" }
 	table.move(Night[3].list, 1, #Night[3].list, 2, list)
-	local bw = (w - 24 - (#list - 1) * 8) / #list
+	local bw = (lw - (#list - 1) * 6) / #list
 	local now = workspace:GetAttribute("TrumCuoi") or ""
 	for i, id in list do
-		BagUi.btn(panel, "Trum" .. i, 12 + (i - 1) * (bw + 8), 232, bw, 52, Lang.get(id == "" and "TRUM_NGAU" or "BOSS_" .. id), id == now and "chinh" or "thuong", function()
+		BagUi.btn(panel, "Trum" .. i, 8 + (i - 1) * (bw + 6), y + 22, bw, 48, Lang.get(id == "" and "TRUM_NGAU" or "BOSS_" .. id), id == now and "chinh" or "thuong", function()
 			if not isDemo then
 				channel.send("trum", id)
 			end
 		end)
 	end
+	drawTier(panel, lw + 16, top, w - lw - 24, tall, isDemo)
 end
 
 -- ===== dựng 1 lần =====
@@ -241,6 +299,11 @@ local function buildStrip()
 	coins = BagUi.lab(Hud.root, 12, 74, 200, 24, "", 16, Theme.DIEM_TRU) -- ở sảnh dòng cấp + TÚI đang ẩn
 	coins.Name = "XuSanh"
 	coins.Visible = false
+	-- đang ở bậc mấy: cuối dòng "Bình máu", suốt trận và cả ở sảnh. Bậc 0 thì không hiện gì
+	tier = BagUi.lab(Hud.root, 0, 47, 10, 18, "", 14, Theme.MAU_CHU, Enum.TextXAlignment.Right)
+	tier.Name = "BacKho"
+	tier.AnchorPoint, tier.Position = Vector2.new(1, 0), UDim2.new(0.24, 12, 0, 47)
+	tier.Visible = false
 end
 
 local function sign(at: CFrame, up: number, key: string, color)
@@ -314,17 +377,29 @@ function V.start(c)
 	ctx, Hud, Lang, Theme = c, c.Hud, c.Lang, c.Theme
 	buildStrip()
 	BagUi.add("lo", { 760, 420 }, "T_LO", drawForge, forgeSign)
-	BagUi.add("bia", { 480, 296 }, "T_BIA", drawStele, function(isDemo)
-		return table.concat({ isDemo and "demo" or "", kho.kl.tran, kho.kl.xa, kho.kl.trum, workspace:GetAttribute("TrumCuoi") or "" }, "|")
+	BagUi.add("bia", { 700, 330 }, "T_BIA", drawStele, function(isDemo)
+		return table.concat({ isDemo and "demo" or "", kho.kl.tran, kho.kl.xa, kho.kl.trum, workspace:GetAttribute("TrumCuoi") or "", bacNow(), workspace:GetAttribute("BacKhoMo") or 0, xemBac or "" }, "|")
 	end)
 	BagUi.add("nhanvat", { 760, 420 }, "T_NV", drawHero, function(isDemo)
 		return table.concat({ isDemo and "demo" or "", kho.state, kho.nv or "", viewing or "" }, "|")
 	end)
-	workspace:GetAttributeChangedSignal("TrumCuoi"):Connect(function()
-		if BagUi.isOpen() then
-			BagUi.refresh()
-		end
-	end)
+	local opened = DoKho.clamp(workspace:GetAttribute("BacKhoMo"))
+	for _, name in { "TrumCuoi", "BacKho", "BacKhoMo" } do
+		workspace:GetAttributeChangedSignal(name):Connect(function()
+			if name == "BacKhoMo" then
+				local top = DoKho.clamp(workspace:GetAttribute(name))
+				if top > opened then
+					BagUi.toast(Lang.get("TB_KHO_MO", top), Theme.DIEM_TRU)
+				end
+				opened = top
+			elseif name == "BacKho" and RunView.stage == "lobby" then -- đồng đội đứng chỗ khác cũng biết
+				BagUi.toast(bacNow() > 0 and Lang.get("TB_KHO_CHON", bacNow()) or Lang.get("TB_KHO_0"), Theme.KET_LIEU)
+			end
+			if BagUi.isOpen() then
+				BagUi.refresh()
+			end
+		end)
+	end
 	task.spawn(decorate)
 	for name, key in { NeoLoKinh = "P_LO", NeoBiaDa = "P_BIA", NeoTuAo = "P_NV" } do
 		task.spawn(function()
@@ -368,7 +443,7 @@ function V.start(c)
 			BagUi.toast(Lang.get("TB_NAU", d), Theme.DIEM_TRU)
 		elseif what == "mo" and ctx.me:GetAttribute("Guc") ~= true then
 			listY = 0
-			viewing = nil
+			viewing, xemBac = nil, nil
 			BagUi.open(d)
 		end
 	end)
@@ -394,6 +469,29 @@ local function goText(on: boolean): string
 	return Lang.get(on and "S_THOI" or Hud.touch and "S_DI" or "S_DI_PHIM")
 end
 
+-- nhãn bậc + dòng báo luật mới đầu trận
+local function showTier(bac: number)
+	set(tier, "Visible", bac > 0)
+	if bac > 0 then
+		local wide = Hud.root.AbsoluteSize.X * 0.24
+		set(tier, "Size", UDim2.fromOffset(math.max(50, wide - 92), 18)) -- chừa chỗ cho chữ "Bình máu: 6"
+		set(tier, "Text", Lang.get(wide > 190 and "KHO_TEN" or "KHO_GON", bac))
+	end
+end
+
+local function tellRules(stage: string?)
+	if stage == "lobby" or stage == nil then
+		told = false
+	elseif not told and stage == "day" then
+		told = true
+		local bac = bacNow()
+		if bac > 0 then
+			BagUi.toast(Lang.get("TB_KHO", bac), Theme.KET_LIEU)
+			BagUi.toast(Lang.get("KHO_LUAT_" .. DoKho.LUAT[bac]), Theme.KET_LIEU)
+		end
+	end
+end
+
 function V.step(now: number, _dt: number)
 	if not channel or now < slowAt then
 		return
@@ -402,6 +500,8 @@ function V.step(now: number, _dt: number)
 	if lang ~= Lang.code then
 		relabel()
 	end
+	showTier(demo and DoKho.MAX or bacNow())
+	tellRules(RunView.stage)
 	local stage = demo or RunView.stage
 	local left = math.max(0, math.ceil((RunView.nextAt or now) - now))
 	set(dawn, "Visible", stage == "dawn")
@@ -443,6 +543,12 @@ function V.view(id: string?)
 	BagUi.refresh()
 end
 
+-- autotest: xem luật của một bậc ở bia đá
+function V.viewKho(bac: number?)
+	xemBac = bac
+	BagUi.refresh()
+end
+
 -- autotest: name = "lobby" | "camp" | "dawn" với chữ dài nhất, nil = thôi. Bảng thì gọi BagUi.demo("lo" | "bia" | "buon")
 function V.demo(name: string?)
 	demo = name
@@ -462,7 +568,7 @@ end
 
 -- cho autotest đọc
 function V.debug()
-	return { kho = kho, strip = strip, hint = hint, go = goBtn, dawn = dawn, coins = coins }
+	return { kho = kho, strip = strip, hint = hint, go = goBtn, dawn = dawn, coins = coins, tier = tier }
 end
 
 return V

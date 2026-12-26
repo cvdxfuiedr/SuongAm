@@ -102,6 +102,8 @@ A.AM_THANH = {
 		"Gam_NuHoangGuong", "Gam_CapChoXich", "Gam_MeDamLay", "SongDat", "TuXich", "BunNo", "GuongVo", "LuaRoi", "ReNo", "BossChem", "HienRa", "TanBien",
 		"Choang", "BossChet", "QuaiGio", "QuaiChet", "MoRuong", "CauNguyen", "ThapChuong", "MuaDo", "NhatDo", "LenCap", "NutBam", "MoBang",
 	},
+	-- chưa có tiếng riêng thì mượn tiếng này. Thêm Sound đúng tên vào AmThanh.rbxm hoặc SuKien.rbxm (thư mục Tieng) là thay được
+	MUON = { SK_XeTang = "ThapChuong", SK_TanLua = "KN_ThoKhacAn", SK_KeSan = "Gam_CapChoXich", GatDon = "DoThuong" },
 }
 
 -- trả về danh sách tên bị thiếu

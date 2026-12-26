@@ -44,12 +44,14 @@ function T.banner(w: number, h: number, mates: boolean)
 	local x, y = w * 0.15, h * 0.34 - 27
 	if h < 480 then -- màn thấp: nằm lọt giữa cột cấp + TÚI bên trái và cụm nút bên phải
 		local left, right = math.max(x, 17 + math.clamp(w * 0.24, 214, 260)), w * 0.85
+		local top = math.max(y, 76) -- chừa dòng sự kiện ở trên, mép dưới giữ nguyên
+		local H = y + 54 - top
 		for _, b in (T.layout(w, h)) do
-			if b.y + b.size / 2 > y and b.y - b.size / 2 < y + 54 then
+			if b.y + b.size / 2 > top and b.y - b.size / 2 < top + H then
 				right = math.min(right, b.x - b.size / 2 - 6)
 			end
 		end
-		return { x = left, y = y, w = right - left, h = 54 }
+		return { x = left, y = top, w = right - left, h = H }
 	end
 	if mates and x < T.MATES.x + T.MATES.w and y < 178 and y + 54 > T.MATES.y then
 		return { x = x, y = 80, w = w * 0.7, h = 40 }
@@ -82,9 +84,51 @@ function T.fallen(w: number, h: number, touch: boolean)
 	return out
 end
 
+-- khung gợi ý cho người mới. Không bao giờ hiện cùng lúc với banner, bảng đang mở, khung "mình đang gục".
+-- Thường: dưới đồng hồ sương. Đang đánh boss: PC nằm sát dòng gợi ý phím, điện thoại nằm bên trái (dòng báo nhỏ tự lùi xuống), chừa giữa màn cho boss
+T.TIP = 44 -- cao
+function T.tip(w: number, h: number, touch: boolean, boss: boolean, mates: boolean)
+	local H = T.TIP
+	if boss and not touch then
+		local wide = math.floor(math.min(460, w * 0.5))
+		return { x = math.floor((w - wide) / 2), y = h - 36 - H, w = wide, h = H }
+	end
+	local side = { x = T.MATES.x, y = mates and 180 or T.MATES.y, w = math.floor(math.min(340, w / 2 - h * 0.24 - T.MATES.x)), h = H }
+	if boss then
+		return side
+	end
+	local y = 78
+	local left, right = math.floor(w / 2 - 210), math.ceil(w / 2 + 210)
+	left = math.max(left, math.ceil(14 + math.clamp(w * 0.24, 214, 260)))
+	right = math.min(right, w - T.mapSide(h) - 14)
+	for _, b in touch and (T.layout(w, h)) or {} do
+		if b.y + b.size / 2 > y - 4 and b.y - b.size / 2 < y + H + 4 then
+			right = math.min(right, math.floor(b.x - b.size / 2) - 6)
+		end
+	end
+	if right - left < 180 then
+		return side -- màn nhỏ nhất: giữa cột cấp và bản đồ không đủ chỗ cho một câu
+	end
+	return { x = left, y = y, w = right - left, h = H }
+end
+
+-- dòng sự kiện (SuKienView), ngay dưới đồng hồ. Màn thấp thì nút chiêu cuối lên tới đây: thu mép phải lại, lấn sang trái cho đủ chữ
+function T.event(w: number, h: number, touch: boolean)
+	local y, H = 52, 22
+	local left, right = w * 0.29, w * 0.71
+	for _, b in touch and (T.layout(w, h)) or {} do
+		if b.y + b.size / 2 > y - 2 and b.y - b.size / 2 < y + H + 2 and b.x - b.size / 2 - 4 < right then
+			left, right = math.min(left, 16 + w * 0.24), b.x - b.size / 2 - 4
+		end
+	end
+	return { x = left, y = y, w = right - left, h = H }
+end
+
 -- những ô đã có chủ trên màn, mũi tên phải tránh: { trái, trên, phải, dưới }
-function T.busy(w: number, h: number, touch: boolean)
+-- event: dòng sự kiện đang hiện, tip: khung gợi ý đang hiện (kết quả T.tip). Không hiện thì khỏi chừa, chừa sẵn làm mũi tên trên điện thoại lệch hướng nhiều
+function T.busy(w: number, h: number, touch: boolean, event: boolean?, tip)
 	local m, side, f = T.MATES, T.mapSide(h), T.fallen(w, h, touch)
+	local e = event and T.event(w, h, touch)
 	local list = {
 		{ 0, 0, 12 + w * 0.24, 67 }, -- máu, thể lực, bình
 		{ 0, 67, 13 + math.clamp(w * 0.24, 214, 260), 120 }, -- cấp, nút TÚI
@@ -96,6 +140,12 @@ function T.busy(w: number, h: number, touch: boolean)
 		{ w * 0.3, h * 0.86 - 17, w * 0.7, h * 0.86 + 17 }, -- "sương đang rút máu"
 		{ f.x, f.y, f.x + f.w, f.y + f.h },
 	}
+	if e then
+		table.insert(list, { e.x, 50, e.x + e.w, e.y + e.h + 1 })
+	end
+	if tip then
+		table.insert(list, { tip.x, tip.y, tip.x + tip.w, tip.y + tip.h })
+	end
 	if touch then
 		local btns, jump = T.layout(w, h)
 		btns.Nhay = jump
@@ -132,8 +182,8 @@ end
 
 -- chỗ đặt mũi tên ở mép màn: trả về hàm (góc) -> x, y. Hướng đó bị giao diện chiếm hết thì lấy hướng trống gần nhất.
 -- Nhớ kết quả theo từng nấc 3 độ, mỗi nấc chỉ dò 1 lần
-function T.edges(w: number, h: number, touch: boolean)
-	local busy, rays, best = T.busy(w, h, touch), {}, {}
+function T.edges(w: number, h: number, touch: boolean, event: boolean?, tip)
+	local busy, rays, best = T.busy(w, h, touch, event, tip), {}, {}
 	local need = math.min(w, h) * 0.3
 	local function at(i: number)
 		i %= 120
@@ -145,12 +195,20 @@ function T.edges(w: number, h: number, touch: boolean)
 		local got = best[i]
 		if not got then
 			got = at(i)
+			local room = nil
 			for k = 1, 25 do
 				if got.d >= need then
 					break
 				end
 				local p, q = at(i + k), at(i - k)
 				got = p.d >= need and p or q.d >= need and q or got
+				if got.d < need then -- chưa có chỗ xa tâm: tạm giữ chỗ trống xa nhất, còn hơn đè lên thứ khác
+					room = (not room or p.d > room.d) and p or room
+					room = q.d > room.d and q or room
+				end
+			end
+			if got.d == 0 and room then
+				got = room
 			end
 			best[i] = got
 		end

@@ -2,15 +2,26 @@
 -- mảnh = { i = số thứ tự trong kho, f = { { hiệu ứng, số nấc }, ... } } | d (dữ liệu 1 người) = xem K.new
 local Loot = script and require(script.Parent.LootLogic) or require("./LootLogic")
 local Hero = script and require(script.Parent.NhanVat) or require("./NhanVat")
+local Tips = script and require(script.Parent.HuongDanLogic) or require("./HuongDanLogic")
 local K = {}
 
-K.VERSION = 1
+-- bản 2: thêm caiDat, daHoc, kho. Tăng số để server còn chạy code cũ không đọc rồi ghi lại, làm rơi mất 3 phần đó
+K.VERSION = 2
 K.MAX = 40 -- kho chứa tối đa
 K.WORN = 3 -- đeo tối đa
 K.FORGE = 60 -- giá thổi 1 mảnh
 K.MELT = { 15, 22, 32 } -- nấu lại được bao nhiêu xu, theo số hiệu ứng
 K.XU = { [0] = 10, 30, 70, 150 } -- theo số đêm đã qua
 K.GIVE = { [0] = 0, 1, 1, 2 } -- số mảnh thưởng theo số đêm đã qua
+
+-- độ khó "Sương Đặc" bậc 1..5: nhân xu, thêm mảnh khi qua đủ 3 đêm, dời chừng này % từ mảnh 1 hiệu ứng sang mảnh 3 hiệu ứng.
+-- Bậc 0 y như cũ. Chưa qua đêm nào thì không nhân: khỏi vào bậc cao chết ngay để lấy xu
+K.KHO_MAX = 5
+K.KHO = { [0] = { xu = 1, them = 0, doi = 0 }, { xu = 1.25, them = 0, doi = 5 }, { xu = 1.5, them = 1, doi = 10 }, { xu = 1.8, them = 1, doi = 15 }, { xu = 2.1, them = 2, doi = 20 }, { xu = 2.5, them = 2, doi = 25 } }
+
+-- cài đặt của từng người. so: cỡ số sát thương, 0 = tắt, 1..3 = nhỏ, vừa, to
+K.CAI_DAT = { nhac = 0.6, tieng = 0.8, rung = true, tuKhoa = true, so = 2, goiY = true }
+K.SO = 3
 
 -- mỗi nấc được bao nhiêu (cùng loại hiệu ứng với đồ trong LootLogic.FX, cộng chung và chịu chung trần)
 K.STEP = { mau = 0.01, satthuong = 0.01, giap = 0.01, phathe = 0.02, theluc = 0.02, nere = 0.02, hutmau = 1, domsang = 0.02, chanhanh = 0.01 }
@@ -28,12 +39,31 @@ function K.new()
 		v = K.VERSION, xu = 0, nv = Hero.DEFAULT, so = 1, -- nv: nhân vật đang chọn | so: số thứ tự cấp cho mảnh kế tiếp
 		kinh = {}, deo = {}, -- deo: số thứ tự các mảnh đang đeo
 		kl = { tran = 0, xa = 0, trum = 0 }, -- kỷ lục: số trận, qua nhiều nhất mấy đêm, số lần hạ trùm cuối
+		kho = -1, -- bậc Sương Đặc cao nhất đã thắng, -1 = chưa thắng trận nào
+		caiDat = table.clone(K.CAI_DAT), daHoc = {}, -- daHoc: [mã gợi ý] = true, mã ở HuongDanLogic.TIPS
 	}
 end
 
 -- ===== đọc dữ liệu cũ =====
 local function whole(v: any, hi: number): number
 	return type(v) == "number" and v == v and math.clamp(math.floor(v), 0, hi) or 0
+end
+
+local function bac(v: any): number?
+	return type(v) == "number" and v == v and v >= -1 and v <= K.KHO_MAX and math.floor(v) or nil
+end
+
+-- 1 giá trị cài đặt: trả về bản đúng, nil nếu tên lạ hoặc sai kiểu. Client gửi lên cũng đi qua đây
+function K.setting(key: any, v: any): any
+	local std = type(key) == "string" and K.CAI_DAT[key]
+	if std == nil or type(v) ~= type(std) or v ~= v then
+		return nil
+	elseif key == "so" then
+		return math.clamp(math.floor(v), 0, K.SO)
+	elseif type(v) == "number" then
+		return math.floor(math.clamp(v, 0, 1) * 20 + 0.5) / 20
+	end
+	return v
 end
 
 local function cleanFx(list: any): any
@@ -79,6 +109,20 @@ function K.clean(raw: any): any
 	end
 	local kl = type(raw.kl) == "table" and raw.kl or {}
 	d.kl = { tran = whole(kl.tran, 1e9), xa = whole(kl.xa, 3), trum = whole(kl.trum, 1e9) }
+	d.kho = bac(raw.kho) or -1
+	if d.kho < 0 and d.kl.trum > 0 then
+		d.kho = 0 -- bản cũ chưa có số này, mà đã từng hạ trùm cuối: tính là thắng bậc 0
+	end
+	local set = type(raw.caiDat) == "table" and raw.caiDat or {}
+	for key in K.CAI_DAT do
+		local v = K.setting(key, set[key])
+		if v ~= nil then -- false là "đang tắt", chỉ nil mới là hỏng
+			d.caiDat[key] = v
+		end
+	end
+	for id in Tips.BY do
+		d.daHoc[id] = type(raw.daHoc) == "table" and raw.daHoc[id] == true or nil
+	end
 	return d
 end
 
@@ -95,7 +139,7 @@ local function pack(d, ma: string?, now: number)
 		end
 		table.insert(kinh, { i = m.i, f = f })
 	end
-	return { v = K.VERSION, xu = d.xu, nv = d.nv, so = d.so, kinh = kinh, deo = table.clone(d.deo), kl = table.clone(d.kl), khoa = ma and { ma = ma, luc = now } or nil }
+	return { v = K.VERSION, xu = d.xu, nv = d.nv, so = d.so, kinh = kinh, deo = table.clone(d.deo), kl = table.clone(d.kl), kho = d.kho, caiDat = table.clone(d.caiDat), daHoc = table.clone(d.daHoc), khoa = ma and { ma = ma, luc = now } or nil }
 end
 
 -- mở: trả về bảng ghi, dữ liệu, hoặc lý do "hong" (đừng đụng vào) | "ban" (server khác chưa nhả)
@@ -232,15 +276,46 @@ function K.wear(d, id: any): (boolean, string?)
 	return true, nil
 end
 
--- ===== thưởng cuối trận =====
--- nights: số đêm đã qua lúc có mặt
-function K.award(seed: any, userId: number, nights: number)
-	local n = math.clamp(nights, 0, 3)
-	local rand, list = Loot.rng(seed, "kinh", userId), {}
-	for _ = 1, K.GIVE[n] do
-		table.insert(list, K.roll(rand, K.ODDS[n]))
+-- ===== cài đặt, gợi ý đã học. Trả về đúng nếu có đổi =====
+function K.set(d, key: any, v: any): boolean
+	v = K.setting(key, v)
+	if v == nil or d.caiDat[key] == v then
+		return false
 	end
-	return { xu = K.XU[n], kinh = list, dem = n }
+	d.caiDat[key] = v
+	return true
+end
+
+function K.learn(d, id: any): boolean
+	if type(id) ~= "string" or not Tips.BY[id] or d.daHoc[id] then
+		return false
+	end
+	d.daHoc[id] = true
+	return true
+end
+
+-- ===== thưởng cuối trận =====
+-- tỉ lệ ra 1 / 2 / 3 hiệu ứng sau n đêm ở độ khó này: lấy bớt của mảnh 1 hiệu ứng, hết thì của mảnh 2 hiệu ứng, dồn cho mảnh 3
+function K.odds(n: number, bac: number)
+	local o = table.clone(K.ODDS[n])
+	local left = K.KHO[bac].doi
+	for i = 1, 2 do
+		local take = math.min(o[i], left)
+		o[i] -= take
+		o[3] += take
+		left -= take
+	end
+	return o
+end
+
+-- nights: số đêm đã qua lúc có mặt | kho: bậc Sương Đặc của trận (bỏ trống = 0)
+function K.award(seed: any, userId: number, nights: number, kho: number?)
+	local n, k = math.clamp(nights, 0, 3), math.max(0, bac(kho) or 0)
+	local rand, list = Loot.rng(seed, "kinh", userId), {}
+	for _ = 1, K.GIVE[n] + (n == 3 and K.KHO[k].them or 0) do
+		table.insert(list, K.roll(rand, K.odds(n, k)))
+	end
+	return { xu = n > 0 and math.floor(K.XU[n] * K.KHO[k].xu + 0.5) or K.XU[n], kinh = list, dem = n, bac = k }
 end
 
 -- a: gói từ K.award, thêm trum = có hạ trùm cuối. Trả về số xu nấu ra từ mảnh thừa
@@ -253,6 +328,9 @@ function K.receive(d, a): number
 	d.kl.tran += 1
 	d.kl.xa = math.max(d.kl.xa, a.dem)
 	d.kl.trum += a.trum and 1 or 0
+	if a.trum then
+		d.kho = math.max(d.kho, bac(a.bac) or 0)
+	end
 	return extra
 end
 

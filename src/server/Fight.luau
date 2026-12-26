@@ -8,13 +8,15 @@ local L = require(Shared.CombatLogic)
 local B = require(Shared.BossConfig)
 local BL = require(Shared.BossLogic)
 local D = require(Shared.DownLogic)
+local DoKho = require(Shared.DoKhoLogic)
 local ArtNames = require(Shared.ArtNames)
 local Phep = require(script.Parent.PhepNhanVat)
 local ChongHack = require(script.Parent.ChongHack)
 local TrangPhuc = require(script.Parent.TrangPhuc)
 
 local Fight = {
-	DEV = true, -- bật bảng thử (trễ giả, chơi lại, tới boss). Tắt trước khi mở công khai
+	DEV = true, -- có bảng thử (trễ giả, chơi lại, tới boss). Ai dùng được thì xem Fight.canDev: Studio ai cũng được, ngoài Studio chỉ chủ game
+	bac = 0, -- bậc Sương Đặc của trận đang chạy, Run gán. Ở sảnh = 0
 	paused = false,
 	auto = true, -- tự vào trận boss và tự đánh lại. Run tắt cái này để tự cầm nhịp
 	autoBoss = nil, -- trận tự động đánh boss nào (thuộc tính Boss trên ServerStorage.AutoTestRequest)
@@ -57,6 +59,32 @@ local function clock(): number
 	return workspace:GetServerTimeNow()
 end
 Fight.clock = clock
+
+-- ===== bảng thử: server hỏi từng người, thuộc tính Dev chỉ để máy họ hiện nút =====
+local devs = {} -- [player] = true
+local function findDev(p: Player)
+	local rank, byGroup = nil, game.CreatorType == Enum.CreatorType.Group
+	if byGroup and game.CreatorId > 0 and not RunService:IsStudio() then
+		for _ = 1, 3 do -- hỏi web, có lúc hỏng
+			local ok, r = pcall(function()
+				return p:GetRankInGroup(game.CreatorId)
+			end)
+			if ok then
+				rank = r
+				break
+			end
+			task.wait(3)
+		end
+	end
+	if p.Parent and DoKho.dev(RunService:IsStudio(), byGroup, game.CreatorId, p.UserId, rank) then
+		devs[p] = true
+		p:SetAttribute("Dev", true)
+	end
+end
+
+function Fight.canDev(p: Player): boolean
+	return Fight.DEV and devs[p] == true
+end
 
 local function mark(name: string, fallback: Vector3): CFrame
 	local san = workspace:FindFirstChild("SanDau")
@@ -320,9 +348,9 @@ function Fight.start(hpMult: number?, bossId: string?)
 	n = math.max(1, n) -- cả đội đang nạp lại nhân vật: boss vẫn ra, đứng chờ
 	table.clear(strikes)
 	local m = bossMark.Position - origin
-	boss = BL.new(m.X, m.Z, math.pi, n, now, B.get(bossId or Fight.auto and Fight.autoBoss or nil))
+	boss = BL.new(m.X, m.Z, math.pi, n, now, DoKho.boss(B.get(bossId or Fight.auto and Fight.autoBoss or nil), Fight.bac))
 	boss.team = n
-	BL.scale(boss, hpMult or 1)
+	BL.scale(boss, (hpMult or 1) * DoKho.at(Fight.bac).bossMau)
 	workspace:SetAttribute("CoBoss", true)
 	state, stateAt = "fight", now
 	toAll("fight", { maxHp = boss.maxHp, boss = boss.cfg.id })
@@ -396,6 +424,7 @@ local function flatDist(d, o: any?): number
 	return math.sqrt((pos.X - origin.X - k.x) ^ 2 + (pos.Z - origin.Z - k.z) ^ 2) - (boss.cfg.RADIUS - B.RADIUS)
 end
 
+local GUARD_TURN = 0.4 -- vừa giơ đỡ chừng này giây thì tính cả hướng máy người chơi đang xoay tới
 local function facing(d, x: number, z: number, need: number, dir: Vector3?): boolean -- x, z thế giới
 	local pos, look = d.root.Position, dir or d.root.CFrame.LookVector
 	local dx, dz = x - pos.X, z - pos.Z
@@ -545,7 +574,7 @@ function Fight.act(p: Player, kind: string, t: number, yaw: any)
 	end
 end
 
-function Fight.guard(p: Player, down: boolean, t: number)
+function Fight.guard(p: Player, down: boolean, t: number, yaw: any)
 	local d = fighters[p]
 	if not d then
 		return
@@ -556,6 +585,9 @@ function Fight.guard(p: Player, down: boolean, t: number)
 			sync(p, d, { rejected = "guard", why = why })
 			return
 		end
+		-- máy người chơi đang xoay về đâu: chờ nhân vật xoay tới server thì trễ mất, đỡ đúng nhịp mà vẫn ăn đòn vào lưng
+		local fine = type(yaw) == "number" and yaw == yaw and math.abs(yaw) < 10
+		d.guardLook = fine and Vector3.new(-math.sin(yaw), 0, -math.cos(yaw)) or nil
 	else
 		L.guardUp(d.f, t)
 	end
@@ -578,7 +610,7 @@ local function onAction(p: Player, name: any, a: any, t: any, yaw: any)
 	if name == "act" and type(a) == "string" and KINDS[a] then
 		Fight.act(p, a, L.clampTime(t, now), yaw)
 	elseif name == "guard" and type(a) == "boolean" then
-		Fight.guard(p, a, L.clampTime(t, now))
+		Fight.guard(p, a, L.clampTime(t, now), yaw)
 	elseif name == "sprint" and type(a) == "boolean" then
 		d.wantRun = a
 		L.setSprint(d.f, a, L.clampTime(t, now))
@@ -586,13 +618,13 @@ local function onAction(p: Player, name: any, a: any, t: any, yaw: any)
 		if Fight.onSwap and not d.f.dead and not L.block(d.f, "guard", now) then
 			Fight.onSwap(p)
 		end
-	elseif (name == "toboss" or name == "again") and Fight.onDev and Fight.DEV then
+	elseif (name == "toboss" or name == "again") and Fight.onDev and Fight.canDev(p) then
 		Fight.onDev(p, name)
-	elseif name == "again" and Fight.auto and (state ~= "fight" or Fight.DEV) then
+	elseif name == "again" and Fight.auto and (state ~= "fight" or Fight.canDev(p)) then
 		if now - stateAt > 1 then
 			Fight.start()
 		end
-	elseif name == "lag" and Fight.DEV and type(a) == "number" and a == a then
+	elseif name == "lag" and Fight.canDev(p) and type(a) == "number" and a == a then
 		d.lag = math.clamp(a, 0, 0.4)
 	end
 end
@@ -645,6 +677,7 @@ local function resolveStrikes(now: number)
 					rec.done[p] = true
 					if r == "hit" then
 						local front = s.cfg ~= nil and s.cfg.anyDir == true or facing(d, s.x + ox, s.z + oz, 0.1)
+							or d.guardLook ~= nil and t - d.f.guardAt <= GUARD_TURN and facing(d, s.x + ox, s.z + oz, 0.1, d.guardLook)
 						local res, dealt = L.takeHit(d.f, rec.damage, t, front)
 						d.hitAt = now
 						if res == "parry" then
@@ -662,7 +695,7 @@ local function resolveStrikes(now: number)
 						end
 						sync(p, d, { result = res, dealt = dealt })
 						toAll("hurt", { userId = p.UserId, result = res, dealt = dealt })
-						Fight.lastResult = { player = p, result = res, attack = s.name, dealt = dealt, lateRaw = d.lateRaw, facing = front, guardAgo = t - d.f.guardAt, waited = now - t, hitch = evalT - t }
+						Fight.lastResult = { sx = s.x + ox, sz = s.z + oz, look = d.root.CFrame.LookVector, at = d.root.Position, player = p, result = res, attack = s.name, dealt = dealt, lateRaw = d.lateRaw, facing = front, guardAgo = t - d.f.guardAt, waited = now - t, hitch = evalT - t }
 					end
 				end
 			end
@@ -992,7 +1025,7 @@ local function forget(p: Player)
 		d.f.act, d.f.guard, d.f.sprint = nil, false, false
 		away[p.UserId] = { f = keep and d.f or nil, down = d.down, downs = d.downs, selfUsed = d.selfUsed }
 	end
-	fighters[p] = nil
+	fighters[p], devs[p] = nil, nil
 	ChongHack.leave(p)
 	if Fight.onLeave then
 		Fight.onLeave(p)
@@ -1020,6 +1053,7 @@ local function onPlayer(p: Player)
 		sync(p, fighters[p])
 	end
 	stateAt = state == "wait" and clock() or stateAt
+	task.spawn(findDev, p)
 	p.CharacterAdded:Connect(function(c)
 		onCharacter(p, c)
 	end)
@@ -1082,6 +1116,7 @@ function Fight.api(net: Folder)
 		local d = fighters[p]
 		if d then
 			local was, hero = d.mods.weapon, d.mods.hero
+			mods.flasks = DoKho.flasks(mods.flasks, Fight.bac) -- sửa thẳng vào bảng của Loot, để Trụ Chuông cũng hiểu là chừng này đã đầy
 			d.mods = mods
 			if p:GetAttribute("NhanVat") ~= mods.hero then -- vào lại giữa trận: người vẫn thế nhưng Player là bản mới
 				p:SetAttribute("NhanVat", mods.hero)
@@ -1179,7 +1214,6 @@ function Fight.init()
 	-- kênh chỉ để server gửi xuống: vẫn phải có người nghe, không thì tin hacker gửi lên nằm chờ trong bộ nhớ
 	evEvent.OnServerEvent:Connect(function() end)
 	evBeat.OnServerEvent:Connect(function() end)
-	net:SetAttribute("Dev", Fight.DEV)
 	local req = RunService:IsStudio() and game:GetService("ServerStorage"):FindFirstChild("AutoTestRequest")
 	net:SetAttribute("AutoTest", req ~= nil and req ~= false)
 	Fight.autoBoss = req and req:GetAttribute("Boss") or nil

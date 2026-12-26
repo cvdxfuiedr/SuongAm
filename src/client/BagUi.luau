@@ -1,5 +1,5 @@
 -- Giao diện đồ: dòng cấp + nút TÚI, dòng báo nhỏ, 6 bảng: "tui" (túi), "tru" (trụ chuông), "thuong" (chọn thưởng), "thay" (túi đầy),
--- "buon" (lái buôn), "ren" (lò rèn). Phần khác thêm bảng của mình bằng U.add (SanhView: "lo", "bia", AmThanh: "am").
+-- "buon" (lái buôn), "ren" (lò rèn). Phần khác thêm bảng của mình bằng U.add (SanhView: "lo", "bia", AmThanh: "am" = cài đặt).
 -- Bảng dựng lại mỗi lần mở và xóa hẳn khi đóng. Chỉ hiện trạng thái server gửi, bấm nút là gửi yêu cầu.
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
@@ -7,6 +7,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local K = require(Shared.LootLogic)
 local Level = require(Shared.LevelLogic)
 local C = require(Shared.CombatConfig)
+local DoKho = require(Shared.DoKhoLogic)
 local RunView = require(script.Parent.RunView)
 local AmThanh = require(script.Parent.AmThanh)
 
@@ -46,6 +47,11 @@ local FAKE = {
 		} },
 	},
 }
+
+-- số bình thật ở độ khó này (Sương Đặc bậc cao bớt bình, xem DoKhoLogic)
+local function flasksOf(n: number): number
+	return DoKho.flasks(n, workspace:GetAttribute("BacKho") or 0)
+end
 
 local function view()
 	return cur and cur.demo and FAKE or S
@@ -197,7 +203,7 @@ function draw.tui(w: number, h: number)
 	local rows = {
 		{ "CS_CAP", v.level }, { "CS_MAU", m.hpMax }, { "CS_DANH", pct(m.dmg) }, { "CS_PHATHE", pct(m.poise) }, { "CS_THELUC", pct(m.stamina) },
 		{ "CS_NE", pct(m.dodge) }, { "CS_GIAP", pct(m.cut) }, { "CS_HUTMAU", m.heal }, { "CS_CHAN", pct(m.speed) }, { "CS_DOM", pct(m.souls) },
-		{ "CS_BINH", m.flasks }, { "CS_BUA", #v.charms },
+		{ "CS_BINH", flasksOf(m.flasks) }, { "CS_BUA", #v.charms },
 	}
 	local f = box(panel, w - sw - 8, top, sw, bh)
 	local rh = math.min(26, (bh - 4) / #rows)
@@ -326,8 +332,7 @@ function draw.buon(w: number, h: number)
 	card("MuaMai", 8, top, half, Lang.get("BUON_MAI", Lang.get("VK_" .. held.id)),
 		why == "max" and Lang.get("BUON_MAI_HET") or Lang.get("BUON_MAI_MOTA", Lang.get("BAC_" .. held.tier), Lang.get("BAC_" .. up)),
 		price, why == "max" and Lang.get("N_HET_BAC") or Lang.get("N_CAN_CAP", Level.TIER_AT[up]), "mai")
-	local flasks = K.mods(v).flasks
-	card("MuaBinh", 16 + half, top, half, Lang.get("BUON_BINH"), Lang.get("BUON_BINH_MOTA", flasks, K.MAX_FLASKS),
+	card("MuaBinh", 16 + half, top, half, Lang.get("BUON_BINH"), Lang.get("BUON_BINH_MOTA", flasksOf(K.mods(v).flasks), flasksOf(K.MAX_FLASKS)),
 		not shop.flask and C.FLASKS + v.prayed < K.MAX_FLASKS and K.PRICE.binh or nil, Lang.get(shop.flask and "N_DA_MUA" or "N_DU_BINH"), "binh")
 	for i, c in shop.charms do
 		card("MuaBua" .. i, 8 + (i - 1) * (third + 8), top + ch + 8, third, Lang.get("BUA"), fxText(c.fx, c.val), not c.sold and K.PRICE.bua or nil, Lang.get("N_DA_MUA"), "bua", i)
@@ -545,6 +550,10 @@ U.lab, U.btn, U.box, U.fxText, U.toast = lab, btn, box, fxText, toast
 function U.isOpen(): boolean
 	return cur ~= nil
 end
+-- gói trạng thái đồ mới nhất từ server, nil nếu chưa có
+function U.state()
+	return S
+end
 function U.showing(): string?
 	return cur and cur.name
 end
@@ -711,7 +720,7 @@ function U.start(c)
 			if #toasts > 0 then
 				drawToasts()
 			end
-			local y = Hud.toastY or 122 -- có khung đồng đội (MateView) thì lùi xuống dưới
+			local y = math.max(Hud.toastY or 122, Hud.tipEnd or 0) -- có khung đồng đội (MateView), khung gợi ý (HuongDan) thì lùi xuống dưới
 			if toastBox.Position.Y.Offset ~= y then
 				toastBox.Position = UDim2.fromOffset(12, y)
 			end

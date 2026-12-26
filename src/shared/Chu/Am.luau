@@ -1,8 +1,20 @@
--- Chữ của bảng âm thanh. Mỗi dòng đủ vi và en.
+-- Chữ của bảng cài đặt (âm lượng, máy quay, gợi ý...). Mỗi dòng đủ vi và en.
 return {
-	T_AM = { vi = "ÂM THANH", en = "SOUND" },
+	T_AM = { vi = "CÀI ĐẶT", en = "SETTINGS" },
 	AM_NHAC = { vi = "Nhạc", en = "Music" },
 	AM_TIENG = { vi = "Tiếng", en = "Effects" },
-	DO_AM = { vi = "ÂM THANH", en = "SOUND" },
-	DO_AM_PHIM = { vi = "ÂM THANH [N]", en = "SOUND [N]" },
+	DO_AM = { vi = "CÀI ĐẶT", en = "SETTINGS" },
+	DO_AM_PHIM = { vi = "CÀI ĐẶT [N]", en = "SETTINGS [N]" },
+	CD_rung = { vi = "Rung máy quay: %s", en = "Camera shake: %s" },
+	CD_tuKhoa = { vi = "Tự khóa mục tiêu: %s", en = "Auto lock-on: %s" },
+	CD_so = { vi = "Số sát thương: %s", en = "Damage numbers: %s" },
+	CD_goiY = { vi = "Gợi ý: %s", en = "Tips: %s" },
+	CD_BAT = { vi = "BẬT", en = "ON" },
+	CD_TAT = { vi = "TẮT", en = "OFF" },
+	CD_SO_0 = { vi = "TẮT", en = "OFF" },
+	CD_SO_1 = { vi = "NHỎ", en = "SMALL" },
+	CD_SO_2 = { vi = "VỪA", en = "MEDIUM" },
+	CD_SO_3 = { vi = "TO", en = "LARGE" },
+	CD_LAI = { vi = "Xem lại mọi gợi ý", en = "Show all tips again" },
+	TB_CD_LAI = { vi = "Gợi ý sẽ hiện lại từ đầu", en = "Tips will start over" },
 }

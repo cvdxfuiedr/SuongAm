@@ -11,6 +11,7 @@ local Sanh = require(script.Parent.Sanh)
 local Kho = require(script.Parent.Kho)
 local Night = require(Shared.NightConfig)
 local K = require(Shared.KinhLogic)
+local DoKho = require(Shared.DoKhoLogic)
 -- hầm mộ, lò rèn (DiaDiem) và sự kiện trong ngày (SuKien): file nào chưa có thì ngày vẫn chạy, chỉ thiếu phần đó
 local EXTRA = {}
 for _, name in { "DiaDiem", "SuKien" } do
@@ -29,8 +30,9 @@ end
 
 -- stage: wait | lobby | day | dusk | night | dawn | camp | result. day: 1..3, đêm n thuộc ngày n
 -- seed: của trận, startAt: đầu ngày, beganAt: đầu trận, sites: sân boss của từng ngày
+-- bac: bậc Sương Đặc, chốt lúc rời sảnh. forceKho: bài test ép bậc
 -- skipLobby = true: không qua sảnh, hết trận vào luôn trận mới (autotest)
-local Run = { stage = "wait", day = 1, seed = 0, startAt = 0, beganAt = 0, plan = nil, site = nil, sites = {}, skipLobby = false }
+local Run = { stage = "wait", bac = 0, forceKho = nil, day = 1, seed = 0, startAt = 0, beganAt = 0, plan = nil, site = nil, sites = {}, skipLobby = false }
 local Fight, api, moc
 local stageAt, nextAt = 0, 0
 local respawn = {} -- [player] = { at = lúc dậy, x, z = chỗ chết }
@@ -147,10 +149,11 @@ local function rest(mode: string?)
 end
 
 function Run.toLobby()
-	Run.day = 1
+	Run.day, Run.bac, Fight.bac = 1, 0, 0
 	table.clear(nights)
 	rest("lobby")
 	Loot.clear()
+	Sanh.undress()
 	Fight.setCharge(100) -- ở sảnh cho thử chiêu cuối với người rơm, dùng xong lại đầy (Fight.topUp)
 	setStage("lobby")
 	for i, m in team() do
@@ -166,15 +169,15 @@ local function startDay(n: number)
 	Run.startAt = api.clock()
 	rest(nil)
 	Loot.start(seed, moc, n)
-	Mobs.start(seed, moc, Fight.count(), n)
+	Mobs.start(seed, moc, Fight.count(), n, Run.bac)
 	local mid = moc.TamBanDo.Position
-	Run.plan = FogLogic.plan(seed, { x = mid.X, z = mid.Z }, { x = Run.site.Position.X, z = Run.site.Position.Z })
+	Run.plan = DoKho.fog(FogLogic.plan(seed, { x = mid.X, z = mid.Z }, { x = Run.site.Position.X, z = Run.site.Position.Z }), Run.bac)
 	Fog.start(Run.plan, Run.startAt)
 	if EXTRA.DiaDiem then
 		EXTRA.DiaDiem.start(seed, n, Fight.count())
 	end
 	if EXTRA.SuKien and (not Run.forceSeed or EXTRA.SuKien.force) then -- place test: bài nào cần sự kiện thì tự ép, bài khác khỏi bị chen ngang
-		EXTRA.SuKien.start(Run.seed, n, Fight.count(), Run.plan) -- seed của TRẬN: cả trận chỉ có một sự kiện
+		EXTRA.SuKien.start(Run.seed, n, Fight.count(), Run.plan, Run.bac) -- seed của TRẬN: cả trận chỉ có một sự kiện, Sương Đặc bậc cao thì mỗi ngày một
 	end
 	setStage("day")
 	for i, m in team() do
@@ -186,6 +189,8 @@ end
 function Run.startMatch(seed: number?)
 	Run.seed = seed or math.floor(api.rand() * 1e6)
 	Run.beganAt = api.clock()
+	Run.bac = Sanh.lock(Run.forceKho)
+	Fight.bac = Run.bac
 	Fight.setCharge(0)
 	table.clear(nights)
 	-- 3 ngày 3 sân khác nhau
@@ -240,7 +245,7 @@ local function result(won: boolean)
 	local rows, now = {}, api.clock()
 	for _, p in Players:GetPlayers() do
 		local s = Loot.summary(p)
-		local a = K.award(Run.seed, p.UserId, nights[p.UserId] or 0)
+		local a = K.award(Run.seed, p.UserId, nights[p.UserId] or 0, Run.bac)
 		a.trum = won
 		Kho.award(p, a)
 		table.insert(rows, { name = p.DisplayName, userId = p.UserId, level = s.level, kills = s.kills, xu = a.xu, kinh = a.kinh })

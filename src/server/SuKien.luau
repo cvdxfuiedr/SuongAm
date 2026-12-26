@@ -5,6 +5,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local S = require(Shared.SuKienLogic)
 local R = require(Shared.RunConfig)
 local FogLogic = require(Shared.FogLogic)
+local DoKho = require(Shared.DoKhoLogic)
 local Fog = require(script.Parent.Fog)
 local Mobs = require(script.Parent.Mobs)
 local Loot = require(script.Parent.Loot)
@@ -13,6 +14,7 @@ local SuKien = { force = nil } -- force: bài test ép { kind, day, at }
 local api, remote: RemoteEvent
 local cur = nil -- sự kiện của ngày đang chạy: { kind, at, seed, day, stage = "cho" | ..., rand, ... }
 local startAt, plan = 0, nil
+local bacKho = 0 -- bậc Sương Đặc của trận
 local askedAt = {} -- [player] = lần xin trạng thái gần nhất
 local CAMP = 900 -- số trại chung của lính đi theo xe: đánh 1 con là cả đoàn quay lại
 local NIGHT = R.DAY[#R.DAY].at
@@ -235,7 +237,7 @@ function run.tanlua(e, now: number)
 			o.row = { o.id, cm(x), cm(y), cm(z), now, o.t, o.stone }
 			o.s = { name = "TanLua", t = o.t, x = x, z = z, y = y, yaw = 0, cfg = { shape = "cone", range = M.r, half = math.pi, anyDir = true } }
 			api.addStrike({
-				s = o.s, damage = M.damage, world = true,
+				s = o.s, damage = M.damage * DoKho.at(bacKho).quaiDau, world = true,
 				test = function(s, evalT, px, pz) -- sự kiện dọn rồi thì thôi
 					if o.gone then
 						return "miss", s.t
@@ -452,14 +454,15 @@ function SuKien.stop()
 	tell("tt", nil)
 end
 
--- seed của TRẬN (không phải của ngày). fogPlan: kế hoạch sương của ngày, để xe tang chọn chiều đi
-function SuKien.start(seed: number, day: number, _teamSize: number?, fogPlan)
+-- seed của TRẬN (không phải của ngày). fogPlan: kế hoạch sương của ngày, để xe tang chọn chiều đi. kho: bậc Sương Đặc
+function SuKien.start(seed: number, day: number, _teamSize: number?, fogPlan, kho: number?)
 	SuKien.stop()
-	plan = fogPlan
+	plan, bacKho = fogPlan, kho or 0
 	startAt = api.clock()
-	local e = SuKien.force or S.pick(seed)
-	if e and e.day == day then
-		cur = { kind = e.kind, at = e.at, day = day, seed = seed, stage = "cho" }
+	for _, e in SuKien.force and { SuKien.force } or S.list(seed, bacKho) do
+		if e.day == day then
+			cur = { kind = e.kind, at = e.at, day = day, seed = seed, stage = "cho" }
+		end
 	end
 end
 

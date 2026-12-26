@@ -56,5 +56,4 @@ function Net.channel(name: string)
 	}
 end
 
-Net.dev = folder:GetAttribute("Dev") == true
 return Net

@@ -145,6 +145,97 @@ do
 	check("lưu rồi đọc lại y nguyên", same)
 end
 
+-- ===== bản 1 lên bản 2: thêm cài đặt, gợi ý đã học, bậc Sương Đặc =====
+do
+	local function std(c) for k, v in K.CAI_DAT do if c[k] ~= v then return false end end return true end
+	local function old() return { v = 1, xu = 777, nv = "x", so = 9, kinh = { { i = 3, f = { { "mau", 2 } } }, { i = 8, f = { { "giap", 1 }, { "mau", 3 } } } }, deo = { 8 }, kl = { tran = 12, xa = 3, trum = 2 } } end
+	local raw = old()
+	raw.kl.trum = 0
+	local d = K.clean(raw)
+	check("bản 1: xu, mảnh, kỷ lục còn nguyên", d.xu == 777 and #d.kinh == 2 and d.kinh[2].i == 8 and #d.kinh[2].f == 2 and d.deo[1] == 8 and d.kl.tran == 12 and d.so == 9)
+	check("bản 1: cài đặt lấy mặc định (rung, tự khóa, gợi ý vẫn BẬT)", std(d.caiDat) and next(d.daHoc) == nil)
+	check("bản 1: chưa hạ trùm cuối thì chưa mở bậc nào, hạ rồi thì tính bậc 0", d.kho == -1 and K.clean(old()).kho == 0)
+	local new, opened = K.open(old(), "A", 5)
+	check("mở kho bản 1: ghi lại thành bản mới, không mất gì", new.v == K.VERSION and new.xu == 777 and #new.kinh == 2 and new.kho == 0 and std(new.caiDat) and opened.xu == 777)
+	-- hỏng từng phần: phần kia không bị vạ lây
+	local good = K.new()
+	good.xu, good.kho, good.daHoc = 500, 3, { ne = true, danh = true }
+	good.caiDat = { nhac = 0.25, tieng = 0, rung = false, tuKhoa = false, so = 0, goiY = false }
+	K.add(good, { f = { { "mau", 3 } } })
+	local y = K.clean(good)
+	check("lưu rồi đọc lại đủ 3 phần mới, kể cả số 0 và TẮT", y.kho == 3 and y.daHoc.ne and y.daHoc.danh and y.caiDat.nhac == 0.25 and y.caiDat.tieng == 0 and y.caiDat.so == 0 and y.caiDat.rung == false and y.caiDat.tuKhoa == false and y.caiDat.goiY == false)
+	local lost = {}
+	for _, bad in { "x", 5, true, {}, { nhac = "to", tieng = 0 / 0, rung = 1, tuKhoa = "co", so = {}, goiY = 0, la = 9 } } do
+		for _, part in { "caiDat", "daHoc", "kho", "kl", "deo", "nv" } do
+			local r = table.clone(good)
+			r[part] = bad
+			local ok, c = pcall(K.clean, r)
+			if not ok or not c or c.xu ~= 500 or #c.kinh ~= 1 or c.kho < -1 or c.kho > 5 or c.kho % 1 ~= 0 or part ~= "kho" and c.kho ~= 3 or part ~= "caiDat" and c.caiDat.nhac ~= 0.25 or part == "caiDat" and not std(c.caiDat) or c.caiDat.la ~= nil then
+				table.insert(lost, part .. "=" .. tostring(bad))
+			end
+		end
+	end
+	check("hỏng phần nào chỉ mất phần đó, không bao giờ mất xu, mảnh", #lost == 0, table.concat(lost, " "))
+	local r = table.clone(good)
+	r.caiDat, r.daHoc = { nhac = 9, so = -4, rung = false }, { ne = true, danh = "co", la = true, [1] = true }
+	local c = K.clean(r)
+	check("cài đặt sai một món thì món khác vẫn giữ", c.caiDat.nhac == 1 and c.caiDat.so == 0 and c.caiDat.rung == false and c.caiDat.tieng == 0.8)
+	check("gợi ý: chỉ giữ mã có thật với giá trị true", c.daHoc.ne and not c.daHoc.danh and not c.daHoc.la and c.daHoc[1] == nil)
+	for _, v in { 6, -2, 1 / 0, 0 / 0, "3" } do r.kho = v; c = c and K.clean(r).kho == -1 and c end
+	check("bậc ngoài khoảng, vô cực, NaN: coi như chưa có", c ~= false)
+	-- đổi từ client
+	local s = K.new()
+	check("đặt cài đặt: đúng thì đổi, giống cũ thì thôi", K.set(s, "nhac", 0.33) and s.caiDat.nhac == 0.35 and not K.set(s, "nhac", 0.35) and K.set(s, "rung", false) and K.set(s, "so", 99) and s.caiDat.so == 3)
+	local bad = false
+	for _, x in { { "nhac", "1" }, { "nhac", 0 / 0 }, { "nhac", true }, { "rung", 1 }, { "rung", nil }, { "xu", 999 }, { 5, 5 }, { nil, 1 }, { {}, {} }, { "so", {} } } do bad = K.set(s, x[1], x[2]) or bad end
+	check("đặt bậy: không đổi gì, không thêm được món lạ", not bad and s.xu == 0 and s.caiDat.xu == nil and s.caiDat.nhac == 0.35)
+	check("vô cực kéo về mức cuối", K.setting("nhac", math.huge) == 1 and K.setting("so", -math.huge) == 0)
+	check("học gợi ý: mã thật mới nhận, một lần", K.learn(s, "ne") and not K.learn(s, "ne") and not K.learn(s, "la") and not K.learn(s, 5) and not K.learn(s, nil))
+	local kho = nil
+	kho = K.save((K.open(nil, "E", 1)), "E", s, 2)
+	s.caiDat.nhac, s.daHoc.ne = 0, nil
+	check("bản ghi tách hẳn khỏi cài đặt đang chỉnh", kho.caiDat.nhac == 0.35 and kho.daHoc.ne == true)
+	check("server chạy code cũ gặp bản 2 thì không đụng vào", K.VERSION > 1)
+end
+
+-- ===== thưởng theo bậc Sương Đặc =====
+do
+	local function key(a) local t = { a.xu, a.dem } for _, m in a.kinh do for _, f in m.f do table.insert(t, f[1] .. f[2]) end table.insert(t, "|") end return table.concat(t, " ") end
+	local same = true
+	for n = 0, 3 do for seed = 1, 200 do
+		-- cách tính cũ, chép nguyên từ bước 5
+		local rand, list = L.rng(seed, "kinh", 7), {}
+		for _ = 1, K.GIVE[n] do table.insert(list, K.roll(rand, K.ODDS[n])) end
+		local was = key({ xu = K.XU[n], kinh = list, dem = n })
+		same = same and key(K.award(seed, 7, n)) == was and key(K.award(seed, 7, n, 0)) == was
+	end end
+	check("bậc 0 (hoặc không truyền) y hệt trước đây", same)
+	local up, sum = true, true
+	for n = 1, 3 do for b = 1, 5 do
+		local lo, hi = K.award(1, 1, n, b - 1), K.award(1, 1, n, b)
+		up = up and hi.xu > lo.xu and #hi.kinh >= #lo.kinh and K.odds(n, b)[3] > K.odds(n, b - 1)[3]
+		local o = K.odds(n, b)
+		sum = sum and math.abs(o[1] + o[2] + o[3] - 100) < 1e-9 and math.min(o[1], o[2], o[3]) >= 0
+	end end
+	check("bậc cao hơn: xu nhiều hơn, mảnh không ít đi, dễ ra mảnh xịn hơn", up)
+	check("tỉ lệ luôn đủ 100, không âm", sum)
+	check("vào bậc cao chết ngay: không hơn gì bậc 0", K.award(1, 1, 0, 5).xu == K.XU[0] and #K.award(1, 1, 0, 5).kinh == 0)
+	check("thêm mảnh chỉ khi qua đủ 3 đêm", #K.award(1, 1, 2, 5).kinh == K.GIVE[2] and #K.award(1, 1, 3, 5).kinh == K.GIVE[3] + 2)
+	local odd = true
+	for _, b in { -1, 9, "5", 0 / 0, {}, true } do odd = odd and K.award(1, 1, 3, b).bac == 0 end
+	check("bậc truyền sai thì tính như bậc 0", odd)
+	local d = K.new()
+	local function win(b, trum) local a = K.award(1, 1, 3, b); a.trum = trum; K.receive(d, a) end
+	win(0, false); local a0 = d.kho
+	win(0, true); local a1 = d.kho
+	win(3, true); local a2 = d.kho
+	win(1, true); local a3 = d.kho
+	win(5, false)
+	check("bậc đã thắng: chỉ lên khi hạ trùm cuối, không bao giờ tụt", a0 == -1 and a1 == 0 and a2 == 3 and a3 == 3 and d.kho == 3)
+	print("  bậc | xu 3 đêm | mảnh | ra 1/2/3 hiệu ứng")
+	for b = 0, 5 do local a, o = K.award(1, 1, 3, b), K.odds(3, b) print(("  %d   | %3d      | %d    | %d/%d/%d"):format(b, a.xu, #a.kinh, o[1], o[2], o[3])) end
+end
+
 -- ===== 2 server tranh nhau 1 người =====
 do
 	local kho = nil -- kho giả: ghi nguyên bảng, nil thì bỏ

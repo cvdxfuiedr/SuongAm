@@ -114,15 +114,18 @@ function H.arrow(name: string, color, z: number)
 end
 -- a: hướng trên màn, 0 = lên (phía trước máy quay), dương = sang phải. nil = cất đi
 local edges, edgeKey = nil, ""
+H.tipBox = nil -- khung gợi ý đang chiếm ô nào (HuongDan đặt), mũi tên tránh ra
 function H.point(f, a: number?, now: number)
 	local s = root.AbsoluteSize
 	f.Visible = a ~= nil and s.X >= 1 and s.Y >= 1
 	if not a or not f.Visible then
 		return
 	end
-	local key = ("%d|%d|%s"):format(s.X, s.Y, tostring(H.touch))
+	local line, tip = root:FindFirstChild("SuKien"), H.tipBox
+	local event = line ~= nil and line.Visible
+	local key = ("%d|%d|%s|%s|%s"):format(s.X, s.Y, tostring(H.touch), tostring(event), tip and tip.x .. "," .. tip.y or "")
 	if key ~= edgeKey then
-		edgeKey, edges = key, Touch.edges(s.X, s.Y, H.touch)
+		edgeKey, edges = key, Touch.edges(s.X, s.Y, H.touch, event, tip)
 	end
 	local x, y = edges(a)
 	f.Position = UDim2.fromOffset(math.floor(x + 0.5), math.floor(y + 0.5))
@@ -162,6 +165,11 @@ new("UITextSizeConstraint", { MaxTextSize = 14, MinTextSize = 8 }, keys)
 function H.layout(w: number, h: number)
 	keys.Visible = not H.touch and not H.hideKeys
 	H.placeBanner()
+	local line = root:FindFirstChild("SuKien") -- dòng sự kiện, SuKienView dựng và viết chữ
+	if line then
+		local e = Touch.event(w, h, H.touch)
+		line.Position, line.Size = UDim2.fromOffset(math.floor(e.x + e.w / 2), e.y), UDim2.fromOffset(math.floor(e.w), e.h)
+	end
 	for name, r in Touch.layout(w, h) do
 		local b = H.buttons[name]
 		b.Position, b.Size, b.Visible = UDim2.fromOffset(r.x, r.y), UDim2.fromOffset(r.size, r.size), H.touch and not H.hideKeys
@@ -181,6 +189,11 @@ local function relayout()
 	H.layout(root.AbsoluteSize.X, root.AbsoluteSize.Y)
 end
 root:GetPropertyChangedSignal("AbsoluteSize"):Connect(relayout)
+root.ChildAdded:Connect(function(x)
+	if x.Name == "SuKien" then
+		relayout()
+	end
+end)
 relayout()
 -- bảng tổng kết hiện thì cất nút đánh đi
 function H.showKeys(on: boolean)

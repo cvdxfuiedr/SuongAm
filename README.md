@@ -2,7 +2,15 @@
 
 Game Roblox gốc: co-op chạy sương, đánh boss theo ván, bối cảnh trung cổ u tối. Thiết kế: [docs/thiet-ke.md](docs/thiet-ke.md).
 
-**Đang ở bước 5 (nhánh `buoc-5`):** 4 nhân vật chọn ở sảnh, mỗi người 1 kỹ năng (phím C) và 1 chiêu cuối (phím Z), 5 boss. Bước 4 (sảnh, trận đủ 3 đêm, phần thưởng) ở nhánh `buoc-4`, bước 3 ở nhánh `buoc-3`, bước 2 ở `buoc-2`, bước 1 ở `master`.
+**Đang ở bước 8 (nhánh `buoc-8`).** Mỗi bước một nhánh, nhánh sau có đủ mọi thứ của nhánh trước:
+
+| Nhánh | Thêm gì |
+|---|---|
+| `master`, `buoc-2`, `buoc-3`, `buoc-4` | Đánh boss; ngày chạy sương; gục và cứu; sảnh, trận đủ 3 đêm, phần thưởng |
+| `buoc-5` | 4 nhân vật, mỗi người 1 kỹ năng (phím C) và 1 chiêu cuối (phím Z), 5 boss |
+| `buoc-6` | Âm thanh, chống hack dịch chuyển, chạy nhẹ |
+| `buoc-7` | Hầm mộ và chìa khóa, lò rèn và đá mài, 3 sự kiện trong ngày |
+| `buoc-8` | Gợi ý cho người mới, cài đặt (phím N), độ khó Sương Đặc bậc 1-5 |
 
 Một trận (khoảng 20 phút): đứng vào vòng cổng ở sảnh → ngày 1 dọn trại, mở rương, lên cấp, sương thu về sân boss → đêm 1 Kẻ Gác Chuông hoặc Cặp Chó Xích → bình minh chọn thưởng → ngày 2, đêm 2 Cổ Thụ Tro → trại nghỉ (trụ chuông, lái buôn) → đêm 3 Nữ Hoàng Gương hoặc Mẹ Đầm Lầy (chọn ở bia đá trong sảnh) → tổng kết, nhận Xu Cổ và Mảnh Kính → về sảnh thổi, đeo, nấu mảnh ở lò kính.
 
@@ -12,7 +20,8 @@ Một trận (khoảng 20 phút): đứng vào vòng cổng ở sảnh → ngày
 - Chữ trong game (Việt + Anh): `src/shared/Lang.luau` và `src/shared/Chu/`.
 - Cách các phần nối với nhau: [docs/hop-dong-buoc-2.md](docs/hop-dong-buoc-2.md), gục và cứu: [docs/hop-dong-buoc-3.md](docs/hop-dong-buoc-3.md), sảnh + 3 đêm + phần thưởng: [docs/hop-dong-buoc-4.md](docs/hop-dong-buoc-4.md), nhân vật + boss bước 5: [docs/hop-dong-buoc-5.md](docs/hop-dong-buoc-5.md).
 - Số người mỗi server chỉnh trên trang Creator Dashboard (để 3), không nằm trong file game.
-- `Fight.DEV` trong `src/server/Fight.luau` bật nút DEV (trễ giả, trận mới, tới boss luôn). **Tắt trước khi mở công khai.**
+- Nút DEV (trễ giả, trận mới, tới boss luôn): trong Studio ai cũng thấy, ngoài Studio chỉ chủ game thấy, server kiểm từng người (`Fight.canDev`). Muốn tắt hẳn thì đặt `Fight.DEV = false` trong `src/server/Fight.luau`.
+- Dữ liệu người chơi (`KinhLogic`, `Kho`): thêm trường mới thì tăng `K.VERSION`, đọc ở `K.clean` (dữ liệu cũ thiếu thì lấy mặc định), ghi ở `pack`, và thêm test vào `tests/kinh.spec.luau`. Quên `pack` là mất dữ liệu mỗi lần lưu.
 - Server dời người chơi thì gọi `ChongHack.place(player, cframe)`, đừng gán CFrame từ client: client tự dời sẽ bị kéo về.
 
 | Muốn chỉnh | File trong `src/shared/` |
@@ -20,6 +29,11 @@ Một trận (khoảng 20 phút): đứng vào vòng cổng ở sảnh → ngày
 | Độ dài ngày, vòng sương, bình minh, trại nghỉ, cổng | `RunConfig.luau` |
 | Đêm nào boss nào, máu nhân mấy | `NightConfig.luau` |
 | Xu, mảnh kính, giá thổi và nấu | `KinhLogic.luau` |
+| Gợi ý cho người mới: lúc nào hiện, thứ tự ưu tiên, nhắc mấy lần | `HuongDanLogic.luau` (chữ ở `Chu/HuongDan.luau`, chỗ đặt ở `TouchLayout.tip`) |
+| Độ khó Sương Đặc: máu, sát thương, luật từng bậc | `DoKhoLogic.luau` (chữ ở `Chu/DoKho.luau`) |
+| Hầm mộ, lò rèn, đá mài | `DiaDiemLogic.luau` |
+| Sự kiện trong ngày | `SuKienLogic.luau` |
+| Cài đặt mặc định; thưởng theo bậc Sương Đặc | `KinhLogic.luau` (`K.CAI_DAT`, `K.KHO`) |
 | Người chơi: đòn, né, đỡ, tốc độ | `CombatConfig.luau` |
 | 4 nhân vật: máu, kỹ năng, chiêu cuối, giờ hồi | `NhanVat.luau` (chữ ở `Chu/NhanVat.luau`) |
 | Boss, máu boss theo số người | `BossConfig.luau` (Kẻ Gác Chuông), `Boss/` (bốn con còn lại) |
@@ -45,6 +59,13 @@ Một trận (khoảng 20 phút): đứng vào vòng cổng ở sảnh → ngày
 | `tranH` | Bảng chọn nhân vật, kỹ năng và chiêu cuối của cả 4, nút trên điện thoại |
 | `tranNB`, `tranNP` (thêm `-Nguoi 2`) | 2 người: trận với boss mới; kỹ năng giúp đồng đội |
 | `tranA` | Sảnh: người rơm, lò kính, cổng |
+| `tranMoi` | Người mới: gợi ý, bảng cài đặt (phím N), cất và đọc lại, rời ra vào lại không mất đồ |
+| `tranAm` | Âm thanh, nhạc từng chặng, thanh âm lượng |
+| `chayMo`, `chayCanh` | Hầm mộ, lò rèn, chìa khóa, đá mài; 3 kẻ canh mộ |
+| `chayDoA`, `chayDoB` | Đỡ đòn kẻ săn 22 lần; như vậy mà quay lưng rồi mới bấm |
+| `chaySK`, `chayTN` | 3 sự kiện trong ngày; sự kiện tự nổ đúng giờ theo seed |
+| `chayN5` (thêm `-Nguoi 2`) | Sự kiện với 2 người: người bị săn gục, thoát game, chia thưởng |
+| `tranKho`, `tranN8` (bài sau thêm `-Nguoi 2`) | Độ khó Sương Đặc: chọn, mở bậc, từng luật; 2 người |
 | `tranB` | Đi hết trận 3 đêm và thắng |
 | `tranC` | Thua giữa chừng, Reset ở từng chặng, nút DEV |
 | `tranN` (chạy với `-Nguoi 2`) | 2 người thật đi cả trận, cùng nhận thưởng |

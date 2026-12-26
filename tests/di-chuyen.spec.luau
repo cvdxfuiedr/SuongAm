@@ -124,6 +124,7 @@ local function play(s, net, secs)
 		end
 		return false
 	end
+	local still, asked, doubt, wronged, lastX, lastZ = 0, 0, 0, 0, nil, nil
 	while now < secs do
 		now += STEP
 		if rand() < net.stall * STEP then holdTill = math.max(holdTill, now + net.gap * among(0.4, 1)) end
@@ -174,6 +175,15 @@ local function play(s, net, secs)
 				if S.x > w[1] - 0.5 and S.x < w[3] + 0.5 and S.z > w[2] - 0.5 and S.z < w[4] + 0.5 and math.abs(S.y - 3 - w[5]) < 1.4 then ground = "dat" end
 			end
 			local why = M.step(r, now, S.x, S.y, S.z, { cap = M.cap(S, now), push = S.push or 0, late = net.rtt, ground = ground, gap = gap, clear = clear })
+			if not why and not r.move then -- lúc này mà bấm rương, rèn, mua thì server có nhận không
+				still = lastX and math.abs(S.x - lastX) + math.abs(S.z - lastZ) < 0.05 and still + M.EVERY or 0
+				asked += 1
+				if not M.trusted(r, S.x, S.z) then
+					doubt += 1
+					if still >= 0.6 then wronged += 1 end
+				end
+			end
+			lastX, lastZ = S.x, S.z
 			if why then
 				pulls += 1
 				whys[why] = (whys[why] or 0) + 1
@@ -184,7 +194,7 @@ local function play(s, net, secs)
 			end
 		end
 	end
-	return { pulls = pulls, whys = whys, first = first, x = S.x, y = S.y, z = S.z, r = r, moved = moved }
+	return { asked = asked, doubt = doubt, wronged = wronged, pulls = pulls, whys = whys, first = first, x = S.x, y = S.y, z = S.z, r = r, moved = moved }
 end
 
 local function show(whys)
@@ -271,16 +281,19 @@ local NORMAL = {
 local SECS = 240
 for _, net in NETS do
 	local total, bad = 0, {}
+	local asked, doubt, wronged = 0, 0, 0
 	for _, s in NORMAL do
 		for _, smooth in { false, true } do
 			s.smooth = smooth
 			local secs = s.once and 1.9 or SECS -- vực: chỉ xét một lần rơi
 			local out = play(s, net, secs)
 			total += out.pulls
+			asked, doubt, wronged = asked + out.asked, doubt + out.doubt, wronged + out.wronged
 			if out.pulls > 0 then table.insert(bad, ("%s%s: %s"):format(s.name, smooth and " (trượt)" or "", show(out.whys))) end
 		end
 	end
 	check(("%s: %d kịch bản bình thường x %d phút, không kéo oan lần nào"):format(net.name, #NORMAL * 2, SECS / 60), total == 0, total == 0 and nil or total .. " lần: " .. table.concat(bad, "; "))
+	check(net.name .. ": đứng yên 0,6 giây là lệnh cần đứng gần luôn được nhận", wronged == 0, ("%d lần oan. Tính cả lúc đang chạy: %.2f%% số lúc bị từ chối"):format(wronged, doubt / asked * 100))
 end
 
 -- ===== kịch bản hack =====
@@ -336,6 +349,17 @@ do
 	check("vừa dời: đứng chỗ cũ chưa đáng tin, chỗ mới thì tin", not M.trusted(r, 84, 0) and M.trusted(r, 500, 0))
 	check("vừa dời: gói cũ tới muộn không bị tính là hack", M.step(r, 4.1, 86, 3, 0, i) == nil and M.step(r, 4.2, 501, 3, 0, i) == nil)
 	check("vừa dời mà nhảy sang chỗ thứ ba thì tính", M.step(r, 4.3, 300, 3, 200, i) == nil and M.step(r, 4.4, 300, 3, 200, i) == "dich")
+	-- đúng vết đo trong Studio: nhảy cóc tới lò cách 43 stud, engine trượt dần 43 -> 36 -> 16, lệnh rèn tới lúc còn 16
+	r = M.new(0, 43, 3, 0)
+	for k = 1, 10 do M.step(r, k * 0.1, 43, 3, 0, i) end
+	check("đang trượt dở tới chỗ hack: chưa bị kéo nhưng không tin lệnh", M.step(r, 1.1, 36, 3, 0, i) == nil and M.trusted(r, 36, 0) and M.step(r, 1.2, 16, 3, 0, i) == nil and not M.trusted(r, 16, 0))
+	for k = 1, 6 do M.step(r, 1.2 + k * 0.1, 16, 3, 0, i) end
+	check("đứng yên 0,6 giây thì tin lại", M.trusted(r, 16, 0))
+	r = M.new(0, 0, 3, 0)
+	local all = true
+	for k = 1, 30 do M.step(r, k * 0.1, 2.8 * k, 3, 0, i) all = all and M.trusted(r, 2.8 * k, 0) end
+	M.step(r, 3.5, 2.8 * 35, 3, 0, i)
+	check("chạy hết tốc độ, khựng nửa giây rồi dồn gói: bấm được ngay", all and M.trusted(r, 98, 0))
 	local f = L.new(0)
 	check("tốc độ: chạy, đi lúc đánh, bò, choáng, né", M.cap({ f = f }, 1) == 28 and M.cap({ f = f, fighting = true }, 1) == 18)
 	f.dead = true

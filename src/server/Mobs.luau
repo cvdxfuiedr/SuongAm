@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local M = require(Shared.MobConfig)
 local L = require(Shared.MobLogic)
+local DoKho = require(Shared.DoKhoLogic)
 
 local Mobs = { onDead = nil }
 local api = nil
@@ -266,7 +267,7 @@ function Mobs.init(theApi)
 	end)
 end
 
-local function camps(moc: Instance, day: number)
+local function camps(moc: Instance, day: number, kho: number)
 	local list = {}
 	for i = 1, 40 do
 		local p = moc:FindFirstChild("Trai" .. i)
@@ -283,22 +284,23 @@ local function camps(moc: Instance, day: number)
 			table.insert(list, {
 				x = pos.X, y = env.ground(pos.X, pos.Z, pos.Y) or pos.Y, z = pos.Z,
 				bac = math.clamp((num("Bac") or 1) + day - 1, 1, 3), linh = linh or 0, cho = cho or 0, xa = xa or 0,
-				captain = p:GetAttribute("TinhNhue") == true,
+				captain = p:GetAttribute("TinhNhue") == true, them = DoKho.captains(kho),
 			})
 		end
 	end
 	return list
 end
 
-function Mobs.start(seed: number, moc: Folder, teamSize: number, day: number?)
+-- kho: bậc Sương Đặc của trận
+function Mobs.start(seed: number, moc: Folder, teamSize: number, day: number?, kho: number?)
 	readMap(moc)
 	local rng = Random.new(seed + 4242)
-	local list = camps(moc, day or 1)
+	local list = camps(moc, day or 1, kho or 0)
 	if #list == 0 and not warned then
 		warned = true
 		warn("[QUAI] BanDo.Moc không có mốc Trai nào")
 	end
-	world = L.world(math.max(1, teamSize), world.nextId < 60000 and world.nextId or 1, day) -- id không dùng lại, gói tin cũ tới muộn thì client bỏ qua
+	world = L.world(math.max(1, teamSize), world.nextId < 60000 and world.nextId or 1, day, kho) -- id không dùng lại, gói tin cũ tới muộn thì client bỏ qua
 	local seeded = table.clone(env)
 	seeded.rand = function()
 		return rng:NextNumber()

@@ -10,6 +10,8 @@ return {
 	FOG_HURT = { vi = "SƯƠNG ĐANG RÚT MÁU! THEO MŨI TÊN", en = "THE FOG DRAINS YOU! FOLLOW THE ARROW" },
 	FOG_MAP_BELL = { vi = "Trụ chuông", en = "Bell pillar" },
 	FOG_MAP_CHAPEL = { vi = "Nhà nguyện", en = "Chapel" },
+	FOG_MAP_CART = { vi = "Xe tang", en = "Wagon" },
+	FOG_MAP_PREY = { vi = "Bị săn", en = "Hunted" },
 	FOG_MAP_CLOSE = { vi = "Chạm để đóng", en = "Tap to close" },
 	B_FOG_WARN = { vi = "CHUÔNG NGÂN! SƯƠNG SẮP TRÀN TỚI", en = "THE BELL TOLLS! FOG IS COMING" },
 	B_FOG_WARN_LAST = { vi = "CHUÔNG NGÂN! SÂN ĐẤU ĐÊM ĐÃ LỘ", en = "THE BELL TOLLS! THE NIGHT ARENA AWAITS" },

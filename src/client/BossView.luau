@@ -6,6 +6,7 @@ local ArtNames = require(Shared.ArtNames)
 local Poses = require(Shared.Poses)
 local B = require(Shared.BossConfig)
 local BL = require(Shared.BossLogic)
+local DoKho = require(Shared.DoKhoLogic)
 local Fx = require(script.Parent.Fx)
 local AmThanh = require(script.Parent.AmThanh)
 
@@ -297,8 +298,8 @@ local function tell(e, b)
 			end
 			return now < e.hitAt
 		end)
-		back = V.cfg == B and some(m, "VachLao", 1) or some(m, "VachBao", 1, true)
-		fill = V.cfg ~= B and some(m, "VachDay", 1, true) or nil
+		back = V.id == B.id and some(m, "VachLao", 1) or some(m, "VachBao", 1, true)
+		fill = V.id ~= B.id and some(m, "VachDay", 1, true) or nil
 	elseif a.fan and a.half >= math.pi then
 		local m, back, fill
 		m = draw("don", function(now)
@@ -340,7 +341,7 @@ end
 -- ===== đòn đã ra =====
 -- vòng sóng chạy ra: đất nứt, rễ hoặc mảnh gương
 local function wave(e, a)
-	local kind = V.cfg == B and "VongSong" or V.cfg.SPLIT and "ManhBay" or V.cfg.POOL and "SongBun" or "SongRe"
+	local kind = V.id == B.id and "VongSong" or V.cfg.SPLIT and "ManhBay" or V.cfg.POOL and "SongBun" or "SongRe"
 	local m, list
 	m = draw("bay", function(now)
 		local r = (now - e.t) * a.speed
@@ -483,7 +484,7 @@ end
 
 -- ===== sự kiện từ server =====
 function V.reset(maxHp: number, id: string?)
-	V.cfg = B.get(id)
+	V.cfg = DoKho.boss(B.get(id), workspace:GetAttribute("BacKho")) -- cùng bảng số với server, kể cả mốc đổi pha
 	V.id = V.cfg.id
 	art = ArtNames.BOSS[V.id]
 	V.maxHp, V.hp, V.poise, V.state, attack, V.freezeUntil, V.hidden, since = maxHp, maxHp, V.cfg.POISE, "none", nil, 0, false, 0

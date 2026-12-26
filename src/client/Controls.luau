@@ -20,6 +20,8 @@ local MAP = {
 	ChieuCuoi = { K.Z, K.ButtonL2 },
 }
 
+M.MAP = MAP -- gợi ý (HuongDan) đọc để nói đúng tên nút
+
 -- holder: ScreenGui không bị xóa khi hồi sinh (Hud.gui)
 function M.start(holder: Instance, buttons, onDown, onUp)
 	local ctx = Instance.new("InputContext")

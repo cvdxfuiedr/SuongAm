@@ -6,6 +6,7 @@ local K = require(Shared.KinhLogic)
 local MobLogic = require(Shared.MobLogic)
 local Hero = require(Shared.NhanVat)
 local Night = require(Shared.NightConfig)
+local DoKho = require(Shared.DoKhoLogic)
 local Kho = require(script.Parent.Kho)
 local Loot = require(script.Parent.Loot)
 
@@ -77,8 +78,38 @@ function Sanh.gate(now: number, total: number): number?
 	return till
 end
 
+-- ===== độ khó Sương Đặc =====
+-- bậc cao nhất chọn được = bậc cao nhất có người đang ở đây đã thắng, cộng 1. Ai chưa đọc xong dữ liệu thì chưa tính
+local function khoTop(): number
+	local won = {}
+	for _, p in game:GetService("Players"):GetPlayers() do
+		local d = Kho.get(p)
+		if d then
+			table.insert(won, d.kho)
+		end
+	end
+	return DoKho.open(won)
+end
+
+-- ở sảnh: người mở bậc vừa vào hay vừa rời thì tính lại. Client đọc BacKho (đang chọn) và BacKhoMo (cao nhất chọn được)
+local function refreshKho()
+	if Sanh.mode == "lobby" then
+		local top = khoTop()
+		workspace:SetAttribute("BacKhoMo", top)
+		workspace:SetAttribute("BacKho", math.min(DoKho.clamp(workspace:GetAttribute("BacKho")), top))
+	end
+end
+
+-- Run gọi lúc rời sảnh: chốt bậc của trận. Từ đây tới lúc về sảnh BacKho không đổi nữa
+function Sanh.lock(force: number?): number
+	local bac = force or math.min(DoKho.clamp(workspace:GetAttribute("BacKho")), khoTop())
+	workspace:SetAttribute("BacKho", bac)
+	return bac
+end
+
 function Sanh.setMode(mode: string?)
 	Sanh.mode = mode
+	refreshKho()
 	table.clear(gate)
 	workspace:SetAttribute("CongTrong", 0)
 	workspace:SetAttribute("CongLuc", 0)
@@ -142,6 +173,13 @@ local function wear(p: Player)
 	local d = Kho.get(p)
 	if d then
 		Loot.setKinh(p, K.worn(d))
+	end
+end
+
+-- vừa về sảnh: Loot.clear mới chỉ xóa sổ, phải tính lại chỉ số thì máu, bình, vũ khí của trận trước mới hết
+function Sanh.undress()
+	for _, p in game:GetService("Players"):GetPlayers() do
+		wear(p)
 	end
 end
 
@@ -210,6 +248,11 @@ local function onRemote(p: Player, what: any, id: any)
 	elseif what == "trum" and Sanh.mode == "lobby" and reach(p, marks.BiaDa, FORGE_RANGE) then
 		if id == "" or table.find(Night[3].list, id) then
 			workspace:SetAttribute("TrumCuoi", id)
+		end
+	elseif what == "bac" and Sanh.mode == "lobby" and reach(p, marks.BiaDa, FORGE_RANGE) then
+		local bac = DoKho.pick(id, khoTop())
+		if bac then
+			workspace:SetAttribute("BacKho", bac)
 		end
 	elseif LO[what] and Sanh.mode == "lobby" and reach(p, marks.LoKinh, FORGE_RANGE) then
 		local d = Kho.get(p)
@@ -280,6 +323,7 @@ end
 function Sanh.leave(p: Player)
 	Kho.leave(p)
 	tokens[p] = nil
+	refreshKho()
 end
 
 function Sanh.init(a)
@@ -295,6 +339,8 @@ function Sanh.init(a)
 	prompt("NeoBiaDa", marks.BiaDa, "bia")
 	prompt("NeoTuAo", marks.TuAo, "nhanvat")
 	workspace:SetAttribute("TrumCuoi", "")
+	workspace:SetAttribute("BacKho", 0)
+	workspace:SetAttribute("BacKhoMo", 0)
 	stands()
 	local given = {} -- [player] = đã gắn mảnh kính lúc đọc xong dữ liệu
 	Kho.onChange = function(p)
@@ -303,6 +349,7 @@ function Sanh.init(a)
 			wear(p) -- vào giữa trận cũng được dùng mảnh đang đeo
 			Loot.setHero(p, (Kho.get(p)).nv)
 		end
+		refreshKho()
 		sync(p)
 	end
 	game:GetService("Players").PlayerRemoving:Connect(function(p)

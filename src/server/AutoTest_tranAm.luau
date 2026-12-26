@@ -77,7 +77,7 @@ return function(t)
 	for _, s in { { 568, 262 }, { 667, 317 }, { 780, 332 }, { 844, 332 }, { 1024, 710 } } do
 		for _, code in { "vi", "en" } do
 			local miss, n = ask("amPhone", s[1], s[2], code)
-			check(("bảng âm thanh ở màn %dx%d %s"):format(s[1], s[2], code), miss == "" and n == 7, miss)
+			check(("bảng âm thanh ở màn %dx%d %s"):format(s[1], s[2], code), miss == "" and n == 12, miss .. " " .. n)
 		end
 	end
 	ask("small", 667, 317)

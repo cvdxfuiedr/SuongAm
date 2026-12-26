@@ -192,9 +192,12 @@ function A.run(Fight)
 
 		-- né đi được bao xa
 		Fight.refill(p); Fight.hold(); boss().x, boss().z = 30, -30; task.wait(0.8)
+		local mid = workspace.SanDau.TamSan.Position
+		local was = ask("where") - mid -- các bài trước né lùi mãi, có khi đang dựa lưng vào tường
+		p.Character:PivotTo(CFrame.new(mid + Vector3.new(0, 3.2, 0))); task.wait(0.8)
 		local p0 = ask("where"); ask("tap", "Ne"); task.wait(0.9)
 		local gone = (ask("where") - p0).Magnitude
-		check("né đi khoảng 14 stud", gone > 10 and gone < 18, gone)
+		check("né đi khoảng 14 stud", gone > 10 and gone < 18, ("%.1f, trước đó đứng cách giữa sân %.0f"):format(gone, Vector3.new(was.X, 0, was.Z).Magnitude))
 
 		-- lăn 4 lần vào tường: không ngã, không văng, vẫn ở sát tường
 		local s0 = ask("slideCount")

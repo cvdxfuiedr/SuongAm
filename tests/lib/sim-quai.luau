@@ -62,9 +62,9 @@ local function man(x, z, y) return { player = "A", x = x, y = y or 0, z = z, dea
 
 -- ===== mô phỏng: 1 người cấp 1 dọn trại. skill = tỉ lệ kịp né mỗi đòn nhắm vào mình =====
 -- mods: chỉ số khi đã lên cấp (có thì được uống bình)
-local function fight(seed, camp, skill, bac, mods, day)
+local function fight(seed, camp, skill, bac, mods, day, kho)
 	local env = world(seed * 7919 + 13)
-	local w = L.world(1, 1, day)
+	local w = L.world(1, 1, day, kho)
 	camp.x, camp.y, camp.z, camp.bac = 0, 0, 0, bac or 1
 	L.fill(w, { camp }, env)
 	local p = man(0, 34)
@@ -135,10 +135,10 @@ local function fight(seed, camp, skill, bac, mods, day)
 	end
 	return "hết giờ", 120, lost, blows
 end
-local function average(camp, skill, bac, mods, day)
+local function average(camp, skill, bac, mods, day, kho)
 	local win, secs, lost, n = 0, 0, 0, 150
 	for i = 1, n do
-		local r, t, l = fight(i, table.clone(camp), skill, bac, mods, day)
+		local r, t, l = fight(i, table.clone(camp), skill, bac, mods, day, kho)
 		if r == "thắng" then win += 1 end
 		secs += t; lost += l
 	end

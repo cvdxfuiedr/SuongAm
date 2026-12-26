@@ -7,8 +7,9 @@ local SoundService = game:GetService("SoundService")
 local UserInputService = game:GetService("UserInputService")
 local ArtNames = require(ReplicatedStorage.Shared.ArtNames)
 local FogLogic = require(ReplicatedStorage.Shared.FogLogic)
+local CaiDat = require(script.Parent.CaiDat)
 
-local A = { to = { Nhac = 0.6, Tieng = 0.8 }, groups = {}, played = 0, last = nil, skipped = 0 } -- to: âm lượng người chơi chọn, 0..1
+local A = { to = { Nhac = CaiDat.to.nhac, Tieng = CaiDat.to.tieng }, groups = {}, played = 0, last = nil, skipped = 0 } -- to: âm lượng người chơi chọn, 0..1
 A.LIVE = 18 -- tối đa chừng này tiếng kêu cùng lúc
 A.EACH = 3 -- tối đa chừng này loa cho 1 Sound mẫu
 local GAP = 0.05 -- một đòn trúng 3 con thì chỉ nghe 1 tiếng
@@ -84,6 +85,9 @@ function A.load(folder: Instance?, more: { Instance }?)
 				addKit(src.Name, src)
 			end
 		end
+	end
+	for name, from in ArtNames.AM_THANH.MUON do
+		kits[name] = kits[name] or kits[from]
 	end
 	for part, names in { Nhac = ArtNames.AM_THANH.NHAC, Tieng = ArtNames.AM_THANH.TIENG } do
 		local miss = ArtNames.missing(folder and folder:FindFirstChild(part), names)
@@ -198,10 +202,13 @@ end
 -- Fx đưa cho phần khác: đổi tên hiệu ứng sang tên tiếng riêng của phần đó. false = để im, chỗ khác phát rồi
 function A.fx(Fx, rename)
 	return setmetatable({
-		play = function(name: string, pos: Vector3)
+		play = function(name: string, pos: Vector3, say)
 			local to = rename[name]
 			if to == nil then
 				to = rename.other
+			end
+			if to == nil then
+				to = say
 			end
 			Fx.play(name, pos, to)
 		end,
@@ -302,7 +309,7 @@ function A.step(now: number, dt: number, act)
 	music(dt)
 end
 
--- ===== chỉnh âm lượng =====
+-- ===== bảng cài đặt: 2 thanh âm lượng ở đây, các nút còn lại ở CaiDat =====
 local shown = {} -- [Nhac / Tieng] = { fill, knob, num, track } của bảng đang mở
 local drag = nil -- { which, input }
 local function paint(which: string)
@@ -312,10 +319,19 @@ local function paint(which: string)
 		u.num.Text = ("%d%%"):format(math.floor(v * 100 + 0.5))
 	end
 end
-function A.set(which: string, v: number)
-	A.to[which] = math.clamp(math.floor(v * 20 + 0.5) / 20, 0, 1)
-	A.groups[which].Volume = A.to[which]
+local function apply(which: string, v: number)
+	A.to[which] = v
+	A.groups[which].Volume = v
 	paint(which)
+end
+CaiDat.listen(function(key, v) -- mình kéo, hoặc server gửi về cài đặt lần trước
+	if key == "nhac" or key == "tieng" then
+		apply(key == "nhac" and "Nhac" or "Tieng", v)
+	end
+end)
+function A.set(which: string, v: number)
+	CaiDat.set(which:lower(), v) -- làm tròn 0,05 ở KinhLogic
+	apply(which, CaiDat.to[which:lower()])
 end
 -- ngón tay / chuột đang ở x (trên màn)
 function A.pull(which: string, x: number)
@@ -325,11 +341,11 @@ function A.pull(which: string, x: number)
 	end
 end
 
-local ROWS = { { "Nhac", "AM_NHAC" }, { "Tieng", "AM_TIENG" } }
+local ROWS, STEP = { { "Nhac", "AM_NHAC" }, { "Tieng", "AM_TIENG" } }, 47 -- 4 hàng nút 44 vừa khít điện thoại thấp nhất
 local function draw(panel: Frame, w: number)
 	local U, Hud, Theme, Lang = ctx.BagUi, ctx.Hud, ctx.Theme, ctx.Lang
 	for i, r in ROWS do
-		local which, y = r[1], 56 + (i - 1) * 56
+		local which, y = r[1], 54 + (i - 1) * STEP
 		U.lab(panel, 14, y, 84, 44, Lang.get(r[2]), 16)
 		U.btn(panel, which .. "Giam", 102, y, 48, 44, "-", "thuong", function()
 			A.set(which, A.to[which] - 0.1)
@@ -356,6 +372,7 @@ local function draw(panel: Frame, w: number)
 		end)
 		paint(which)
 	end
+	CaiDat.rows(U, panel, w, 54 + #ROWS * STEP, STEP)
 end
 
 function A.toggle()
@@ -370,9 +387,7 @@ end
 
 local function buildUi()
 	local U, Hud = ctx.BagUi, ctx.Hud
-	U.add("am", { 480, 172 }, "T_AM", draw, function()
-		return ""
-	end, true)
+	U.add("am", { 560, 246 }, "T_AM", draw, CaiDat.sign, true)
 	-- nút nằm trên thanh đầu màn của Roblox, chỗ còn trống bên phải: không đụng nút nào của game
 	local gui = Hud.new("ScreenGui", { Name = "NutAm", ResetOnSpawn = false, ScreenInsets = Enum.ScreenInsets.TopbarSafeInsets, DisplayOrder = 2 }, ctx.me:WaitForChild("PlayerGui"))
 	local b = U.btn(gui, "NutMoAm", 0, 0, Hud.touch and 84 or 112, 44, "", "thuong", A.toggle)
@@ -414,6 +429,7 @@ local LOOT = {
 	ruong = "MoRuong", nguyen = "CauNguyen", chuong = "ThapChuong", mua = "MuaDo", tui = "NhatDo", cap = "LenCap",
 	ham = "MoHam", ren = "LoRen", chia = "NhatChia", da = "NhatDa",
 }
+local EVENT = { B_SK_XE_DI = "SK_XeTang", B_SK_LUA_SAP = "SK_TanLua" } -- câu báo của sự kiện. Kẻ săn thì kêu theo hiệu ứng HienRa (đổi tên ở Main)
 local function onLoot(d)
 	local at = d.x and Vector3.new(d.x, d.y + 2, d.z)
 	if d.kind == "cap" or d.kind == "da" then -- đá mài: server gửi riêng cho người nhận
@@ -464,6 +480,17 @@ function A.start(c)
 				onLoot(d)
 			end
 		end)
+		c.Net.channel(require(ReplicatedStorage.Shared.SuKienLogic).TIN).on(function(name, key)
+			if name == "bao" and EVENT[key] then
+				A.play(EVENT[key])
+			end
+		end)
+		c.Net.channel(require(ReplicatedStorage.Shared.MobConfig).TIN).on(function(name, id)
+			local m = name == "gat" and c.MobView.get(id)
+			if m then
+				A.play("GatDon", m.pos)
+			end
+		end)
 	end
 	task.spawn(function() -- tải sẵn: tiếng báo đòn mà đợi tải thì kêu muộn
 		local list = {}
@@ -484,8 +511,8 @@ end
 -- autotest
 function A.debug()
 	local n, full, on = 0, 0, {}
-	for _, kit in kits do
-		for _, m in ipairs(kit) do
+	for name, kit in kits do
+		for _, m in ipairs(ArtNames.AM_THANH.MUON[name] and {} or kit) do -- tên đi mượn thì chung loa, đừng đếm 2 lần
 			n += #m.loa
 			full += kit.most
 		end

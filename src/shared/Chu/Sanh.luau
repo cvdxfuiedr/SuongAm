@@ -1,5 +1,5 @@
 -- Chữ của sảnh, trại nghỉ, lái buôn, mảnh kính, phần thưởng cuối trận.
-return {
+local TEXT = {
 	-- thông báo to giữa màn (B_...), B_day và B_night nằm ở Lang.luau
 	B_day2 = { vi = "NGÀY THỨ HAI. QUÁI DỮ HƠN, ĐỒ TỐT HƠN", en = "THE SECOND DAY. FIERCER FOES, FINER LOOT" },
 	B_night2 = { vi = "ĐÊM THỨ HAI. CÓ KẺ KHÁC ĐANG CHỜ", en = "THE SECOND NIGHT. ANOTHER ONE AWAITS" },
@@ -49,7 +49,7 @@ return {
 	TB_KINH = { vi = "Thổi được %s: %s", en = "Blew %s: %s" },
 	TB_NAU = { vi = "Nấu mảnh kính, +%d Xu Cổ", en = "Shard melted, +%d Old Coins" },
 	-- bia đá
-	T_BIA = { vi = "KỶ LỤC CỦA BẠN", en = "YOUR RECORDS" },
+	T_BIA = { vi = "KỶ LỤC VÀ ĐỘ KHÓ", en = "RECORDS AND DIFFICULTY" },
 	KL_TRAN = { vi = "Số trận đã đi", en = "Runs finished" },
 	KL_XA = { vi = "Qua nhiều nhất", en = "Most nights survived" },
 	KL_XA_SO = { vi = "%d/3 đêm", en = "%d/3 nights" },
@@ -76,3 +76,11 @@ return {
 	KQ_nhan = { vi = "Bạn nhận: %s", en = "You found: %s" },
 	KQ_khong = { vi = "Qua được 1 đêm là có mảnh kính mang về", en = "Survive 1 night to bring home a glass shard" },
 }
+
+-- chữ của độ khó chọn ở bia đá: file riêng, đi nhờ qua đây
+for k, t in script and require(script.Parent.DoKho) or require("./DoKho") do
+	assert(TEXT[k] == nil, "trùng tên chữ: " .. k)
+	TEXT[k] = t
+end
+
+return TEXT

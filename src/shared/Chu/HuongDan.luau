@@ -1,0 +1,32 @@
+-- Chữ của gợi ý cho người mới. GY_<mã ở HuongDanLogic.TIPS>, %s = tên nút theo thiết bị. Câu phải ngắn: điện thoại nhỏ chỉ có 2-3 dòng.
+return {
+	-- câu này trùm lên dòng "bước vào vòng sáng" của sảnh nên phải nói cả chỗ vào cổng
+	GY_cong = { vi = "Mới chơi? Đánh thử người rơm, rồi vào cổng sáng", en = "New here? Try the training dummy, then take the gate" },
+	GY_danh = { vi = "Địch ở gần! %s để đánh", en = "Foe nearby! %s to attack" },
+	GY_ne = { vi = "Địch giơ đòn thì %s để né", en = "When a foe winds up, %s to dodge" },
+	GY_do = { vi = "%s ngay trước lúc trúng để đỡ", en = "%s just before the hit to guard" },
+	GY_binh = { vi = "Máu thấp! %s để uống bình", en = "Low health! %s to drink a flask" },
+	GY_phathe = { vi = "Đánh cạn vạch vàng dưới máu boss để nó choáng", en = "Empty the boss's yellow bar to stagger it" },
+	GY_ketlieu = { vi = "Boss choáng! Lại sát, %s để kết liễu", en = "Staggered! Get close, %s to finish it" },
+	GY_suong = { vi = "Sương sắp thu! Chạy theo mũi tên vào vòng", en = "Fog closes in! Follow the arrow to safety" },
+	GY_cuu = { vi = "Đồng đội gục! Tới gần, %s vào họ để gọi dậy", en = "Ally down! Go near, %s at them to wake them" },
+	GY_kynang = { vi = "Kỹ năng sẵn sàng: %s", en = "Skill ready: %s" },
+	GY_chieucuoi = { vi = "Chiêu cuối đã đầy: %s", en = "Ultimate ready: %s" },
+	GY_tru = { vi = "Đủ Đốm Sáng! Tới Trụ Chuông, %s để lên cấp", en = "Enough Glimmers! At a Bell Pillar, %s to level up" },
+	GY_lo = { vi = "Có đá mài! Tới Lò Rèn (ô cam trên bản đồ), %s", en = "Got a whetstone! At a Forge (orange on map), %s" },
+	GY_ham = { vi = "Có chìa! Tới Hầm Mộ (ô xanh trên bản đồ), %s", en = "Got a key! At a Tomb (green on map), %s" },
+	-- "bấm phím F", "chạm nút ĐỠ". %s = tên nút
+	GY_BAM = { vi = "bấm %s", en = "press %s" },
+	GY_CHAM = { vi = "chạm %s", en = "tap %s" },
+	GY_XONG = { vi = "Tốt lắm!", en = "Well done!" },
+	PHIM_CHUOT = { vi = "chuột trái", en = "left mouse" },
+	PHIM_O = { vi = "ô chữ hiện ra", en = "the prompt" },
+	PHIM_CHEO = { vi = "nút Chéo", en = "Cross" },
+	PHIM_TRON = { vi = "nút Tròn", en = "Circle" },
+	PHIM_VUONG = { vi = "nút Vuông", en = "Square" },
+	PHIM_TAMGIAC = { vi = "nút Tam Giác", en = "Triangle" },
+	PHIM_LEN = { vi = "D-pad lên", en = "D-pad up" },
+	PHIM_XUONG = { vi = "D-pad xuống", en = "D-pad down" },
+	PHIM_TRAI = { vi = "D-pad trái", en = "D-pad left" },
+	PHIM_PHAI = { vi = "D-pad phải", en = "D-pad right" },
+}

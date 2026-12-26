@@ -213,6 +213,8 @@ Bước 5 (2026-12-26): 4 nhân vật, Cặp Chó Xích (đêm 1), Mẹ Đầm L
 
 Bước 7 (2026-12-26): hầm mộ khóa (chìa ở trại tinh anh, mở ra kẻ canh mộ), lò rèn và đá mài (nâng bậc vũ khí), 3 kẻ canh, 3 sự kiện trong ngày (đoàn xe tang, mưa tàn lửa, kẻ săn), mỗi trận nhiều nhất 1 sự kiện. Chi tiết ở `docs/hop-dong-buoc-7.md`. Người đang gục mà nằm trong tầm vẫn được chia thưởng. Rèn làm đêm 1 dễ hơn dự tính một chút, chờ chơi thật rồi mới chỉnh.
 
+Bước 8 (2026-12-26): gợi ý ngắn cho người mới (làm được thì tự tắt, nhớ theo người), bảng cài đặt có lưu, độ khó Sương Đặc bậc 1-5 mở dần khi thắng, bảng DEV chỉ chủ game dùng được ngoài Studio. Chi tiết ở `docs/hop-dong-buoc-8.md`. Độ khó mới cân bằng bằng mô phỏng: Thợ Săn gặp Cổ Thụ Tro khó hơn hẳn các cặp khác.
+
 ## 14. Rủi ro
 
 - **Độ trễ:** né đúng mà vẫn trúng đòn là người chơi bỏ. Phải thử độ trễ giả ngay ở bước 1.

@@ -3,12 +3,17 @@
 -- gần nhất chạy tới đánh dậy. Boss mới: đi khỏi vạch / vòng báo, ra khỏi lửa, đoán đúng hình thật với xác suất GUESS.
 -- o.stand: "chum" cả đội dồn một phía (đòn nào cũng dính cả), còn lại mỗi người vào từ một hướng ngẫu nhiên. Người thật nằm giữa hai kiểu này.
 -- o.selfWake: chơi một mình được tự dậy 1 lần. o.revive = false: gục là nằm luôn.
+-- o.kho: bậc Sương Đặc. o.heroes = { tên... }: đánh bằng nhân vật thật (vũ khí riêng, kỹ năng, chiêu cuối), chỉ số vẫn theo NightConfig.who.
 local C = require("../../src/shared/CombatConfig")
 local L = require("../../src/shared/CombatLogic")
 local B = require("../../src/shared/BossConfig")
 local BL = require("../../src/shared/BossLogic")
 local D = require("../../src/shared/DownLogic")
 local N = require("../../src/shared/NightConfig")
+local DK = require("../../src/shared/DoKhoLogic")
+local H = require("../../src/shared/NhanVat")
+local HL = require("../../src/shared/NhanVatLogic")
+local K = require("../../src/shared/LootLogic")
 local S = {}
 
 local GUESS = 0.6 -- đoán đúng hình thật
@@ -21,20 +26,45 @@ function S.with(t)
 	return m
 end
 
+-- đánh thường xen đòn nặng. Thợ Săn bắn từ xa
+local PLAN = { TienPhong = { "light", "light", "light", "heavy" }, ThoSan = { "shot" }, ThoKhacAn = { "light", "light", "light", "heavy" }, KichSi = { "light", "light", "light", "heavy" } }
+local function heroMods(id, who)
+	local m = K.mods(K.new(id))
+	m.hpMax, m.dmg, m.flasks = math.floor(m.hpMax * who.hpMax / C.HP + 0.5), m.dmg * who.dmg, who.flasks
+	return m
+end
+
 function S.sim(night, seed, skill, n, o)
 	local s = seed
 	local function rand() s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648 end
-	local cfg, mods = B.get(o.boss or N[night].boss), S.with(o.mods or N[night].who)
+	local kho, team0 = o.kho or 0, o.heroes
+	local base = B.get(o.boss or N[night].boss)
+	local cfg, mods = DK.boss(base, kho), S.with(o.mods or N[night].who)
+	mods.flasks = DK.flasks(mods.flasks, kho)
+	if team0 then
+		L.HEROES, L.WEAPONS = H.TABLE, require("../../src/shared/Weapons")
+	end
+	local hw = team0 and HL.new()
 	local pair = cfg.PAIR ~= nil
-	local old = cfg == B -- Kẻ Gác Chuông: giữ nguyên cách tính từ bước 3 để so được với số cũ
+	local old = base == B and not team0 -- Kẻ Gác Chuông: giữ nguyên cách tính từ bước 3 để so được với số cũ
 	local b, now, dt = BL.new(0, 0, 0, n, 0, cfg), 0, 1 / 60
 	b.maxHp *= N[night].hp * (o.mult and o.mult / cfg.HP_MULT[n] or 1)
 	b.hp = b.maxHp
+	if team0 then -- giống Fight.start: cặp chó thì phần máu riêng từng con cũng phải nhân
+		b = BL.new(0, 0, 0, n, 0, cfg)
+		BL.scale(b, N[night].hp * DK.at(kho).bossMau)
+	end
 	local team, strikes, stat = {}, {}, { downs = 0, saves = 0, took = {}, splits = 0, found = 0 }
 	for i = 1, n do
 		local a = (i - 1) / n * 2 * math.pi
 		if n > 1 then a = o.stand == "chum" and i * 0.4 or rand() * 2 * math.pi end
-		team[i] = { f = L.new(0, mods), x = math.sin(a) * 12, z = math.cos(a) * 12, downs = 0 }
+		local id = team0 and team0[(i - 1) % #team0 + 1]
+		local own = mods
+		if id then
+			own = heroMods(id, N[night].who)
+			own.flasks = DK.flasks(own.flasks, kho)
+		end
+		team[i] = { f = L.new(0, own), x = math.sin(a) * 12, z = math.cos(a) * 12, downs = 0, id = id, key = i, dmg = own.dmg, y = 0, yaw = 0, n = 0, far = id == "ThoSan", dir = i % 2 * 2 - 1 }
 	end
 	local function took(name, v) stat.took[name] = (stat.took[name] or 0) + v end
 	local function fell(m)
@@ -132,11 +162,57 @@ function S.sim(night, seed, skill, n, o)
 		end
 		return 0, 0
 	end
+	local up = {}
+	-- chém trúng một thân của boss. Trả về true nếu boss chết
+	local function strike(foe, damage, poise)
+		local evs
+		if pair then
+			evs = BL.hurt(b, damage, poise, now, foe)
+		elseif foe ~= b then
+			evs = BL.shatter(b, foe.id, now)
+			for _, e in evs do
+				for _, q in up do
+					local g = gap(q, e)
+					if not q.f.dead and g < cfg.ATTACKS.VoGuong.range + 1 then plan(q, e.hitAt + g / cfg.ATTACKS.VoGuong.speed) end
+				end
+			end
+		else
+			evs = BL.hurt(b, damage, poise, now)
+		end
+		for _, e in evs do
+			if e.type == "bossDead" then return true end
+			if e.type == "reveal" then stat.found += 1 end
+		end
+		return false
+	end
+	-- kỹ năng, chiêu cuối của nhân vật trúng boss (như Fight.strikeFoe)
+	local function land(hits)
+		local fed = {}
+		for _, h in hits do
+			local ref, who = h.foe.ref, team[h.by]
+			if b.state == "dead" or b.state == "hidden" or not live(ref) or ref ~= b and not pair and h.kind == "tick" then continue end
+			if h.slow then b.slowTill = math.max(b.slowTill or 0, now + h.slow) end
+			if h.kind == "skill" and not fed[h.by] then fed[h.by] = true; L.charge(who.f, "skill") end
+			if (h.damage > 0 or h.poise > 0 or ref ~= b) and strike(ref, h.damage, h.poise) then return true end
+		end
+		return false
+	end
 	while now < 900 do
 		now += dt
-		local up = {}
+		up = {}
 		for _, m in team do if not m.f.dead then table.insert(up, m) end end
-		for _, e in BL.step(b, up, now, dt, rand) do
+		local targets, foes, lure = up, nil, false
+		if hw then
+			foes = {}
+			for _, k in BL.bodies(b) do table.insert(foes, { x = k.x, y = 0, z = k.z, radius = cfg.RADIUS, ref = k, boss = true }) end
+			local fake = HL.decoys(hw, now)
+			if #fake > 0 then
+				lure, targets = true, table.clone(up)
+				for _, p in fake do table.insert(targets, { x = p.x, z = p.z, decoy = true }) end
+			end
+			if land((HL.step(hw, now, foes, up))) then return "thắng", now, stat, 0 end
+		end
+		for _, e in BL.step(b, targets, now, dt, rand) do
 			local a = cfg.ATTACKS[e.name or ""]
 			if e.type == "strike" then
 				if not old then e.cfg = a end
@@ -158,9 +234,9 @@ function S.sim(night, seed, skill, n, o)
 			elseif e.type == "attack" and not a.hide and a.shape ~= "split" then
 				local w = e.by and b.clones[e.by] or b
 				local aim, best = w.yaw, nil
-				for _, m in up do
+				for _, m in targets do
 					local d = gap(m, w)
-					if not best or d < best then best, aim = d, BL.yawTo(m.x - w.x, m.z - w.z) end
+					if (not lure or m.decoy) and (not best or d < best) then best, aim = d, BL.yawTo(m.x - w.x, m.z - w.z) end
 				end
 				for _, m in up do
 					local dx, dz = m.x - w.x, m.z - w.z
@@ -232,7 +308,7 @@ function S.sim(night, seed, skill, n, o)
 				if not b.clones then m.pick = nil end
 				local foe = m.pick or b
 				local goal, stop = foe, cfg.RADIUS + 4
-				if m == saver then goal, stop = fallen, D.reach(C.RANGE.light) - 1 end
+				if m == saver then goal, stop = fallen, D.reach(C.RANGE.light) - 1 elseif m.far then stop = 30 end
 				local dx, dz = goal.x - m.x, goal.z - m.z
 				local d = math.sqrt(dx * dx + dz * dz)
 				local fx, fz
@@ -244,7 +320,16 @@ function S.sim(night, seed, skill, n, o)
 				elseif m.hot and now > m.hot + HOT then
 					for _, z in b.zones do if not fx then fx, fz = out(m, z, cfg.ATTACKS[z.name]) end end
 				end
-				local walk = C.WALK_SPEED * dt
+				local speed = C.WALK_SPEED * (m.id and f.mods.speed or 1)
+				local walk = speed * dt
+				m.yaw = BL.yawTo(foe.x - m.x, foe.z - m.z)
+				if m.far and m ~= saver and not fx and d < 16 and not (f.act and now < f.act.freeAt) then -- Thợ Săn lùi vòng quanh sân, không để bị áp sát
+					local home, vx, vz = math.sqrt(m.x * m.x + m.z * m.z), -dx / d + dz / d * m.dir, -dz / d - dx / d * m.dir
+					if home > 34 then vx, vz = -m.x / home - m.z / home * m.dir, -m.z / home + m.x / home * m.dir end
+					local v = math.sqrt(vx * vx + vz * vz)
+					local x, z = m.x + vx / v * walk, m.z + vz / v * walk
+					if BL.burning(b, x, z, now) == 0 and not (m.flee and out({ x = x, z = z }, m.flee.e, m.flee.a)) then m.x, m.z = x, z else m.dir = -m.dir end
+				end
 				if fx then
 					if not (f.act and now < f.act.freeAt) then m.x += fx * walk; m.z += fz * walk end
 				elseif cfg.POOL and not m.hot and not (m == saver and wet(goal.x, goal.z, 0)) then
@@ -256,7 +341,7 @@ function S.sim(night, seed, skill, n, o)
 						if not (m.flee and out({ x = x, z = z }, m.flee.e, m.flee.a)) then m.x, m.z = x, z end
 					end
 				elseif d > stop and not (m.look and now < m.look) then
-					local nx, nz = m.x + dx / d * C.WALK_SPEED * dt, m.z + dz / d * C.WALK_SPEED * dt
+					local nx, nz = m.x + dx / d * speed * dt, m.z + dz / d * speed * dt
 					-- đang chạy lại gần thì không bước vào chỗ sắp nổ hay đang cháy
 					local block = m.flee and out({ x = nx, z = nz }, m.flee.e, m.flee.a)
 					if not old and not block and not m.hot then block = BL.burning(b, nx, nz, now) > 0 and rand() < 0.97 end
@@ -267,37 +352,43 @@ function S.sim(night, seed, skill, n, o)
 				local close = d < stop + 1.5 and (m == saver or b.state ~= "hidden") and not (m.look and now < m.look)
 				if free and f.hp * 417 < 130 * f.hpMax and f.flasks > 0 then L.start(f, "heal", now)
 				elseif m ~= saver and close and b.state == "stagger" and not b.finished then if L.start(f, "finish", now) then b.finished = true end
+				elseif m.id and m ~= saver then
+					if not fx and not (m.look and now < m.look) and b.state ~= "hidden" and not (f.act and now < f.act.freeAt) then
+						local list = PLAN[m.id]
+						local kind = list[m.n % #list + 1]
+						if kind == "heavy" and not open then kind = "light" end
+						if f.ult >= 100 and (m.id ~= "ThoKhacAn" or #HL.seals(hw, m.key) >= 2) and (m.far or d < 13) then kind = "ult"
+						elseif now >= f.skillAt and (d < 14 or m.id == "KichSi") then kind = "skill" end
+						local go = m.far and (free or b.state == "chase") and rand() < 0.14 or close and (free and (open or rand() < 0.05) or b.state == "chase" and rand() < 0.05)
+						if go and f.stamina > (m.far and 28 or 35) and L.start(f, kind, now) and kind ~= "skill" and kind ~= "ult" then m.n += 1 end
+					end
 				elseif close and f.stamina > 35 and not fx and (free and (open or rand() < 0.05) or (b.state == "chase" and rand() < 0.05)) then
 					local a = L.start(f, "light", now)
 					if a then a.save = m == saver and fallen or nil end
 				end
 				local a = f.act
-				if a and a.move.damage and not a.done and now >= a.hitAt then
+				if a and m.id and not a.done and now >= a.hitAt and (a.kind == "skill" or a.kind == "ult" or a.kind == "shot") then
+					a.done = true
+					if a.kind == "shot" then
+						local shot = HL.shoot(m, f, foes, function() return true end)
+						local k, list = shot.pierce and H.LIST.ThoSan.Ban.pierce or 1, {}
+						for _, x in shot.hits do table.insert(list, { foe = x, damage = math.floor(a.damage * k + 0.5), poise = a.poise * k, by = m.key, kind = "shot" }) end
+						if #list > 0 then L.charge(f, "shot") end
+						if land(list) then return "thắng", now, stat, 0 end
+					elseif land((HL.cast(hw, m.id, a.kind, m, foes, up, now))) then
+						return "thắng", now, stat, 0
+					end
+				elseif a and a.move.damage and not a.done and now >= a.hitAt then
 					a.done = true
 					if a.save then
 						if a.save.f.dead and D.hit(a.save.down, a.kind, now) then
 							stat.saves += 1
 							L.wake(a.save.f, now, D.WAKE_HP, D.WAKE_INVULN)
 						end
-					elseif old or b.state ~= "hidden" and gap(m, foe) <= C.RANGE[a.kind] + cfg.RADIUS - B.RADIUS + 0.5 then
-						local evs
-						if pair then
-							evs = BL.hurt(b, a.damage, a.poise, now, foe)
-						elseif foe ~= b then
-							evs = BL.shatter(b, foe.id, now)
-							for _, e in evs do
-								for _, q in up do
-									local g = gap(q, e)
-									if not q.f.dead and g < cfg.ATTACKS.VoGuong.range + 1 then plan(q, e.hitAt + g / cfg.ATTACKS.VoGuong.speed) end
-								end
-							end
-						else
-							evs = BL.hurt(b, a.damage, a.poise, now)
-						end
-						for _, e in evs do
-							if e.type == "bossDead" then return "thắng", now, stat, 0 end
-							if e.type == "reveal" then stat.found += 1 end
-						end
+					elseif old or b.state ~= "hidden" and gap(m, foe) <= (m.id and L.kit(f).range[a.kind] or C.RANGE[a.kind]) + cfg.RADIUS - B.RADIUS + 0.5 then
+						local damage = a.damage
+						if m.id then damage = math.floor(damage * L.power(f, now) + 0.5); L.charge(f, a.kind) end
+						if strike(foe, damage, a.poise) then return "thắng", now, stat, 0 end
 					end
 				end
 			end
