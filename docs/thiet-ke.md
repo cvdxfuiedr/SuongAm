@@ -4,6 +4,8 @@ Bản nháp 1, ngày 2026-12-25. Trạng thái: **đã duyệt 2026-12-25**, bư
 
 Game Roblox gốc của mình, thể loại co-op chạy bo đánh boss theo ván. Tên, nhân vật, bộ chiêu, boss, map, hình, nhạc và số liệu đều tự thiết kế. File [co-che-nightreign.md](D:/claucode%20pro/co-che-nightreign.md) chỉ dùng để tham khảo thể loại.
 
+> **Đây là bản thiết kế gốc, có chỗ đã đổi khi làm.** Game đang chạy thế nào thì đọc [co-che-game.md](co-che-game.md).
+
 ## 1. Tóm tắt
 
 - **Một câu:** 3 người lao vào vùng đất chìm trong sương, vừa farm vừa chạy sương, qua 2 đêm boss rồi hạ trùm cuối.
@@ -11,16 +13,16 @@ Game Roblox gốc của mình, thể loại co-op chạy bo đánh boss theo vá
 - **Dấu ấn riêng:** tiếng chuông. Chuông báo sương sắp thu, chuông là chỗ lên cấp, boss đầu cầm búa chuông.
 - **Ngôn ngữ:** chữ trong game tự đổi Việt / Anh theo máy người chơi.
 - **Người chơi:** 1-3 người mỗi trận, chơi được trên điện thoại và PC.
-- **Độ dài:** khoảng 33 phút nếu đi hết trận.
+- **Độ dài:** khoảng 45 phút nếu đi hết trận (từ bước 9).
 - **Vui ở đâu:** né đúng lúc, tranh thủ từng phút trước khi sương tới, mỗi ván ra một bộ đồ khác.
 
 ## 2. Một trận
 
 | Chặng | Thời gian | Việc chính |
 |---|---|---|
-| Ngày 1 | 10 phút | Farm, lên cấp, nhặt đồ, sương thu 2 lần |
+| Ngày 1 | 15 phút | Farm, lên cấp, nhặt đồ, sương thu 2 lần |
 | Đêm 1 | ~3 phút | Boss đêm |
-| Ngày 2 | 10 phút | Quái mạnh hơn, đồ xịn hơn |
+| Ngày 2 | 15 phút | Quái mạnh hơn, đồ xịn hơn |
 | Đêm 2 | ~3 phút | Boss đêm khó hơn |
 | Ngày 3 | ~2 phút | Mua đồ, chuẩn bị |
 | Trùm cuối | ~5 phút | Trùm đã chọn từ sảnh |
@@ -32,11 +34,11 @@ Thắng hay thua đều có thưởng, đi càng xa càng nhiều.
 | Phút trong ngày | Diễn biến |
 |---|---|
 | 0:00 | Map mở hết |
-| 2:30 | Chuông báo, hiện vòng 1 |
-| 3:00 - 5:00 | Thu về vòng 1 (khoảng 55% đường kính) |
-| 7:00 | Chuông báo, hiện sân boss |
-| 7:30 - 9:30 | Thu về sân boss |
-| 10:00 | Boss đêm xuất hiện |
+| 4:00 | Chuông báo, hiện vòng 1 |
+| 4:30 - 7:30 | Thu về vòng 1 (khoảng 55% đường kính) |
+| 10:30 | Chuông báo, hiện sân boss |
+| 11:00 - 14:00 | Thu về sân boss |
+| 15:00 | Boss đêm xuất hiện |
 
 - Mất máu mỗi giây: 2% trong 15 giây đầu, 4% tới giây 30, sau đó 8%. Đứng lì khoảng 32 giây là gục.
 - Vào lại vòng sáng thì tính lại từ đầu.
@@ -108,6 +110,8 @@ Mỗi người có 1 nội tại, 1 kỹ năng, 1 chiêu cuối. Chiêu cuối n
 **Đợt sau (4 người):** Thợ Rèn (nung nóng vũ khí đồng đội), Thầy Thuốc (ném lọ thuốc), Người Đưa Đò (mái chèo tạo sóng đẩy), Dũng Sĩ Đầu Bò (húc và nhảy bổ).
 
 ## 8. Map: Lũng Sương
+
+*(Bản dự tính cũ. Map đang chạy: 2.400 × 2.400 stud, địa điểm và số lượng ở [co-che-game.md](co-che-game.md) mục 8.)*
 
 Một thung lũng khoảng 1.200 × 1.200 stud, chia 5 vùng: đồng lúa hoang, rừng thông chết, làng bỏ hoang, đầm lầy, vách đá.
 
@@ -220,12 +224,12 @@ Bước 9 (2026-12-26): map lớn 2.400 stud thay map 600 stud, ngày 15 phút, 
 ## 14. Rủi ro
 
 - **Độ trễ:** né đúng mà vẫn trúng đòn là người chơi bỏ. Phải thử độ trễ giả ngay ở bước 1.
-- **Trận dài:** 33 phút là dài với Roblox. Cần cho vào lại trận khi rớt mạng, và chia thưởng theo từng đêm.
+- **Trận dài:** 45 phút là dài với Roblox. Cần cho vào lại trận khi rớt mạng, và chia thưởng theo từng đêm.
 - **Khối lượng hoạt ảnh:** mỗi boss cần 6-10 động tác. Làm xong 1 con mới tính tiếp.
 - **Thiếu người ghép đội** lúc mới ra: phải chơi đơn được từ đầu.
 
 ## 15. Cần chốt
 
 1. **Tên:** "Sương Âm" vẫn là tên tạm. Cần thêm tên tiếng Anh khi mở công khai.
-2. **Độ dài ngày:** đang để 10 phút cho hợp Roblox, thay vì 15 phút.
+2. **Độ dài ngày:** từ bước 9 là 15 phút (trước đó định 10 phút).
 3. **Số vũ khí mang theo:** đang để 4 cho vừa màn điện thoại, thay vì 6.

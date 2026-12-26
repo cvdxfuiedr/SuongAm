@@ -2,6 +2,8 @@
 
 Mọi hình nằm trong thư mục `art/`. Code chỉ tìm theo **tên**, nên cứ giữ đúng tên là sửa thoải mái.
 
+Chưa biết game chơi thế nào thì đọc [co-che-game.md](co-che-game.md) trước.
+
 | File | Là gì | Trong Studio nằm ở |
 |---|---|---|
 | `art/SanDau.rbxm` | Sân nhà thờ đổ | `Workspace > SanDau` |
