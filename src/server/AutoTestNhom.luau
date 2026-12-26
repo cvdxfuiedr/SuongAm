@@ -317,19 +317,20 @@ function N.tran(t)
 	check("1 trong 2 người vào cổng: chờ lâu", wait1 > 20 and workspace:GetAttribute("CongTrong") == 1 and workspace:GetAttribute("CongTong") == 2, wait1)
 	b.Character:PivotTo(CFrame.new(gate - Vector3.new(3, 0, 0)))
 	check("đủ 2 người: còn khoảng 5 giây", until_(function() return workspace:GetAttribute("CongTrong") == 2 and workspace:GetAttribute("CongLuc") - Fight.clock() < R.GATE.hold + 0.5 end, 3))
-	local who = t.moi and { "CapChoXich", "CoThuTro", "MeDamLay" } or { "KeGacChuong", "CoThuTro", "NuHoangGuong" }
+	local who = t.moi and { "CapChoXich", "QuyDaBao", "VuaSuong" } or { "KeGacChuong", "CoThuTro", "NuHoangGuong" }
 	workspace:SetAttribute("TrumCuoi", who[3])
 	check("vào ngày 1", stage("day", R.GATE.hold + 2), Run.stage)
 	task.wait(1)
 	for n = 1, 3 do
 		if n == 3 then
+			Run.forceBoss = nil -- đêm cuối theo trùm cả đội chọn ở bia
 			check("tới trại nghỉ", Run.stage == "camp", Run.stage)
 			ask(a, "fire", "Sanh", "di")
 			task.wait(1)
 			check("1 người sẵn sàng thì chưa đi", Run.stage == "camp" and a:GetAttribute("SanSang") == true and b:GetAttribute("SanSang") ~= true)
 			ask(b, "fire", "Sanh", "di")
 		else
-			Run.forceBoss = n == 1 and who[1] or nil
+			Run.forceBoss = who[n]
 			Run.toNight() -- boss bốc lúc đêm bắt đầu, không phải ngay ở dòng này
 		end
 		check("đêm " .. n, stage("night", 5), Run.stage)
@@ -337,7 +338,7 @@ function N.tran(t)
 		local x = boss()
 		check(("đêm %d: đúng boss, máu theo 2 người"):format(n), x.cfg.id == who[n] and math.abs(x.maxHp - x.cfg.HP * x.cfg.HP_MULT[2] * Night[n].hp) < 2, x.maxHp)
 		check(("đêm %d: cả 2 máy dựng đúng boss"):format(n), ask(a, "bossName") == who[n] and ask(b, "bossName") == who[n])
-		if t.moi and n ~= 2 then -- hai máy tự đánh thật, boss đánh trả
+		if t.moi then -- hai máy tự đánh thật, boss đánh trả
 			local from, done, got = x.hp, 0, {}
 			if x.cfg.PAIR then check("cả 2 máy thấy 2 con chó", until_(function() return ask(a, "figures") == 2 and ask(b, "figures") == 2 end, 3)) end
 			for i, p in { a, b } do

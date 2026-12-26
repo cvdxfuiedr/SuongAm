@@ -45,7 +45,7 @@ return function(t)
 		dummyNow = nil
 		Mobs.clear()
 		Fight.refill(p)
-		put(4)
+		put(2.4) -- dao găm với tới khoảng 5,7 stud, đứng cách 4,4 cho món nào cũng tới
 		local m = Mobs.spawn(kind, site.X, site.Y, site.Z - 2, { bac = 1, leash = 62 })
 		dummyNow = m
 		m.k = table.clone(m.k)
@@ -82,9 +82,9 @@ return function(t)
 		check("cầm GuomDai chất " .. chat, arm("GuomDai", chat))
 		local m = dummy(kind)
 		look("seen")
-		local burst = false
+		local hp0 = m.hp
 		for _ = 1, 22 do
-			if Chat.NO[chat] == nil and _ > 2 then break end
+			if Chat.NO[chat] == nil and _ > 6 then break end
 			if m.chat and (chat == "bang" and m.chat.bangTill or chat == "doc" and m.chat.doc) then break end
 			me().f.stamina = 100
 			ask("tap", "Danh")
@@ -101,7 +101,7 @@ return function(t)
 		local list = {}
 		for _, x in texts do table.insert(list, x[1]) end
 		if Chat.sign(kind, chat) == 1 then
-			check(chat .. " đánh " .. kind .. " (yếu): số tô màu chất", colored > 0, table.concat(list, " "):sub(1, 160))
+			check(chat .. " đánh " .. kind .. " (yếu): số tô màu chất", colored > 0, ("mất %.0f máu, %s, bia cách %.1f | %s"):format(hp0 - m.hp, m.state, (Vector3.new(m.x, 0, m.z) - me().root.Position * Vector3.new(1, 0, 1)).Magnitude, table.concat(list, " "):sub(1, 160)))
 		end
 		if want then check(chat .. ": đánh liên tục thì phát tác, có chữ trên đầu", word, table.concat(list, " "):sub(1, 160)) end
 	end
