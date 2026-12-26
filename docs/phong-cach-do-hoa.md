@@ -10,8 +10,8 @@ Chỉ học không khí. Không chép nhân vật, boss, công trình, biểu t�
 ## Hướng đã chốt: kết hợp 3 nguồn
 | Phần | Học theo | Cụ thể |
 |---|---|---|
-| Hình khối | [Synty Dark Fantasy](https://assetstore.unity.com/packages/3d/environments/fantasy/polygon-dark-fantasy-low-poly-3d-art-by-synty-264560) | Khối gọn, góc cạnh, gothic, tháp nhọn |
-| Không khí | [Nightreign](https://www.rpgfan.com/gallery/elden-ring-nightreign-screenshots/) | Hoàng hôn lạnh, nhiều lớp sương, phế tích in bóng ở xa |
+| Hình khối | [Synty Dark Fantasy](https://assetstore.unity.com/packages/3d/environments/fantasy/polygon-dark-fantasy-low-poly-3d-art-by-synty-264560) | Khối đá to, phẳng, cạnh sắc, sứt mẻ, khe tối. Gothic, tháp nhọn, đổ nát. Không bo tròn, không vân bề mặt |
+| Không khí | [Nightreign](https://www.rpgfan.com/gallery/elden-ring-nightreign-screenshots/) | Trời lạnh, nhiều lớp sương, phế tích in bóng ở xa. Map 1: đêm xanh đậm, đèn lửa cam ấm |
 | Dễ nhìn | [Kill Knight](https://unity.com/en/blog/how-playside-studios-built-kill-knight-visual-identity) | Nền lạnh và trầm, quái có mảng sáng, đòn sáng rực |
 
 Chỉ xem để học. Không lấy hình, mô hình hay thiết kế của họ. Trời không dùng đỏ cam rực, vì cam dành cho báo đòn.
@@ -75,6 +75,7 @@ Chỉ xem để học. Không lấy hình, mô hình hay thiết kế của họ
 | Đỏ máu | 176, 44, 44 | Vải, dấu hiệu boss. Luôn đi kèm viền sáng vì đỏ dễ chìm |
 
 ## Ánh sáng
+- **Map 1 (từ 2026-12-27):** đêm xanh đậm, đèn lửa cam là nguồn sáng chính. Số nằm ở `SANG` trong `tools/mo-map1.mjs`, xuất ra `art/Map1_AnhSang.rbxm`. Hai dòng Ngày và Đêm boss dưới đây là hướng chung, Map 1 không theo dòng Ngày.
 - **Ngày:** cuối chiều u ám, nắng thấp, bóng dài, sương lạnh ở xa. Thấy rõ địch cách 60 stud.
 - **Đêm boss:** tối và tương phản hơn, nhưng sân boss phải có lửa hoặc trăng chiếu từ sau boss để lộ dáng.
 - **Trong bo sương:** nhạt màu, lạnh, khác hẳn vùng an toàn. Bên code đã làm.
@@ -107,11 +108,32 @@ Chỉ xem để học. Không lấy hình, mô hình hay thiết kế của họ
 
 ## Mô hình 3D của Map 1 (từ 2026-12-27)
 
-- Vật thể lớn (nhà, tháp, cổng, tượng, cây, đá, đồ lặt vặt) là MeshPart, không ghép bằng khối nữa. Bảng mã nằm ở `tools/mo-hinh-map1.json`.
-- Mô hình tạo bằng công cụ AI của Roblox Studio, tải lên tài khoản **Donnie_1426**, để riêng tư.
-- **Game ở tài khoản khác thì phải cấp quyền dùng các mã này cho game đó**, không thì mô hình không hiện.
-- Mô hình không va chạm. Va chạm là khối ẩn đặt bên trong, tính cùng lúc trong `tools/tao-map1.mjs`.
-- Màu nhuộm tối nằm ở `mau` trong bảng, áp qua SurfaceAppearance.
+- Bản mô hình AI bo tròn đã bỏ vì nhìn như nhựa, màu nhạt. Giờ mỗi món ghép từ khối hộp, khối vát cạnh sắc, gọt sứt góc, rồi gộp lại thành vài UnionOperation.
+- Hình từng món: `tools/map1-kit.mjs` (nhà) và `tools/map1-kit2.mjs` (thành, tượng, đồ vật, cây, đá).
+- Món đã gộp nằm ở `tools/kit-map1/*.rbxm`, danh sách ở `muc-luc.json` cùng thư mục. `tools/tao-map1.mjs` đặt chúng ra map.
+- **Không tải gì lên tài khoản, không cần cấp quyền.** Không món nào còn dùng mô hình của Donnie_1426.
+- Vẫn phải giữ `tools/mo-hinh-map1.json`: `tao-map1.mjs` còn đọc cỡ món từ đó.
+- Vật liệu là Plaster, màu phẳng, phần lớn lấy từ `MAU` trong `map1-kit.mjs`. Neon chỉ dùng cho kính sáng đèn và than hồng.
+- Đồ nhỏ mà đặc (thùng, xe kéo, hàng rào, bia mộ, sạp, giá vũ khí, cột đèn, chậu lửa) tự chặn người. Món lớn dùng khối ẩn đặt bên trong. Cỏ, đá lát, đống củi đi xuyên qua được.
+- Quanh một người, trong 400 stud, vẫn tối đa 3.500 vật thể. Tool chỉ tự báo lỗi khi cả map quá 14.000, nên phải tự đếm phần này.
+
+### Thêm hoặc sửa một món
+
+1. Sửa món trong `KIT` (`map1-kit.mjs`) hoặc `KIT2` (`map1-kit2.mjs`). Gốc ở giữa đáy, mặt trước là -z, `co` là cỡ cả món.
+2. Món mới thì thêm lệnh đặt `.luoi('ten', ...)` trong `tao-map1.mjs`.
+3. Mở Roblox Studio, lấy id Studio bằng lệnh MCP `list_roblox_studios`.
+4. Chạy lần lượt:
+
+```
+node tools/nau-kit-map1.mjs <id Studio> <tên món>
+node tools/tao-map1.mjs --lam-lai
+node tools/kiem-map1.mjs
+node tools/mo-map1.mjs
+```
+
+Không ghi tên món thì gộp lại hết. `kiem-map1` kiểm đường đi. `mo-map1` dựng `XemMap1.rbxlx` để xem trong Studio và ghi lại file ánh sáng. Chỉ đổi `SANG` thì chạy mỗi `mo-map1`.
+
+**Cẩn thận:** `--lam-lai` ghi đè `art/Map1_BanDo.rbxm`, mất hết đồ sửa tay trong Studio. `art/Map1_DiaHinh.rbxm` cũng bị ghi đè.
 
 ## Mặt đất, tường của Map 1
 
@@ -126,4 +148,6 @@ for ten, mau in v:GetAttributes() do T:SetMaterialColor(Enum.Material[ten], mau)
 
 - Rời map thì gọi `T:Clear()`.
 - Code: `tools/map1-dat.mjs` (đất), `tools/map1-tuong.mjs` (tường, cột sân boss). Chạy qua `tools/tao-map1.mjs`.
-- Sương: Atmosphere tối (124, 114, 110). Màu sáng làm núi xa ngả xanh ngọc.
+- Tường và các khối dựng thẳng trong map cũng là Plaster phẳng, không vân. Riêng nền sân duyệt binh còn dùng Pavement.
+- Màu đất nằm ở `MAU_DAT` trong `map1-dat.mjs`, đã hạ tối cho hợp cảnh đêm.
+- Sương: Atmosphere xanh tối (38, 42, 62), chỉnh ở `SANG`.

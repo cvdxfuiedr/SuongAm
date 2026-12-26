@@ -6,7 +6,7 @@ const chop8 = (f, w, h, y, c, m = 'Slate') => { f.chop(w, h, w, [0, y, 0], c, m,
 // mái nhọn tám cạnh: diềm xoè, các vành ngói, cửa sổ mái có đèn, cột thu lôi
 export function maiThap(F, x, z, d, c, h) {
   const f = F(x, 0, z); f.__45 = F(x, 0, z, 45); const w = d - 1;
-  f.cy(d - 5, 11, [0, c + 8.5, 0], DA[1], 'Slate', { deu: true }); f.cy(d + 2, 1.2, [0, c + 13.4, 0], GO_TOI, 'Wood', OB);
+  f.cy(d - 5, 14, [0, c + 7, 0], DA[1], 'Slate', { deu: true }); f.cy(d + 2, 1.2, [0, c + 13.4, 0], GO_TOI, 'Wood', OB);
   chop8(f, w + 5, h * 0.42, c + 13.8, NGOI2); chop8(f, w - 3, h, c + 14.2, NGOI);
   for (const t of [0.22, 0.4, 0.58, 0.76]) f.cy((w - 3) * (1 - t) * 1.05, 0.9, [0, c + 14.2 + h * t, 0], NGOI2, 'Slate', O);
   for (let i = 0; i < 4; i++) { const g = F(x, 0, z, i * 90), q = w * 0.36, y = c + 15 + h * 0.12; g.b([4.4, 6.4, 6], [0, y + 3.2, -q], DA[0], 'Slate', [], OB); g.mai(6.4, 4.4, 7.6, [0, y + 6.4, -q], NGOI2, 'Slate', OB); g.cua(1.8, 3.4, [0, y + 1.2, -q - 3], i % 2 ? AM : DEN, { sang: i % 2 ? 0.55 : 0 }); }

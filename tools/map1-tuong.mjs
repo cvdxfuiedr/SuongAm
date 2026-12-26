@@ -22,6 +22,7 @@ export function taoTuong(ctx) {
       const n = Math.max(1, Math.round((x0 - x) / (phong([1])[0] < 1 ? 62 : 40))), dai = x0 - x; // đồn canh vẽ thu nhỏ nên chia đoạn thưa hơn
       for (let i = 0; i < n && dai > 1; i++, dot++) { const w = dai / n, d0 = x + w * i, cx = d0 + w / 2, le = dot % 2 * 0.06, c0 = i ? 0 : 1, c1 = i < n - 1 ? 0 : 1; // c0, c1: đầu mút tường, thụt thân vào một chút cho mặt cắt không trùng nhau
         f.b([w - (c0 + c1) * 0.1, cao - 0.4, day - le], [cx + (c0 - c1) * 0.05, cao / 2 - 0.2, 0], mau(THAN_T), MT, [], DAC); // thân
+        { const nm = Math.max(1, Math.round(w / 25)); for (const k of [-1, 1]) for (let j = 0; j < nm; j++) f.luoi('mangda', [d0 + w * (j + 0.5) / nm, 9.6, k * (N - le / 2)], k > 0 ? 180 : 0, [w / nm, cao - 14.4, 0.55], { bong: false }); } // lớp đá sứt mẻ
         f.b([w, 2.8, day + 3.2 - le], [cx, 1.4, 0], mau(TOI), MD, [], DAC); // bệ chân
         const hv = r(6.4, 7.4), chan = mau(GO_DA); for (const k of [-1, 1]) nem(w, hv, 1.3, cx, 2.8 + hv / 2, N, k, chan, { deu: true, bong: false }); // chân tường choãi
         f.b([w, 1.6, day + 2.4 - le], [cx, cao, 0], mau(GO_DA), MD, [], DAC); // mặt đi trên tường: cao và rộng như cũ
@@ -31,7 +32,7 @@ export function taoTuong(ctx) {
         tru(i ? d0 : x ? d0 + 2.8 : d0);
         if (w > 20) {
           const u = cx + r(-0.16, 0.16) * w, cs = cao * r(0.5, 0.6), lo = dot % 3 !== 1; // khe bắn có khung
-          if (lo) { xuyen(1.7, 7, u, cs, 0.12, DEN, 'SmoothPlastic'); const c = mau(SANG); for (const k of [-1, 1]) xuyen(0.9, 7.2, u + k * 1.2, cs, 0.5, c, MD); xuyen(4.2, 1, u, cs - 4, 0.8, mau(GO_DA), MD); xuyen(4, 1.5, u, cs + 4.2, 0.62, mau(GO_DA), MD); }
+          if (lo) { xuyen(1.7, 7, u, cs, 0.42, DEN, 'SmoothPlastic'); const c = mau(SANG); for (const k of [-1, 1]) xuyen(0.9, 7.2, u + k * 1.2, cs, 0.7, c, MD); xuyen(4.2, 1, u, cs - 4, 0.8, mau(GO_DA), MD); xuyen(4, 1.5, u, cs + 4.2, 0.62, mau(GO_DA), MD); }
           // đá lồi: cụm thấp và cụm cao, xếp so le sát nhau, tông gần tông thân
           const vo = dot % 4 === 2; // đoạn bị bong mặt: lõi đá vụn lộ ra
           for (let g = 0; g < (vo ? 1 : 2); g++) { let v = cx + (g === dot % 2 ? -1 : 1) * r(0.12, 0.36) * w, y = (g ? r(0.44, 0.66) : r(0.3, 0.38)) * cao; const m = g ? 2 : 3; for (let j = 0; j < m; j++) { const wo = r(3, 7), ho2 = pick([1.8, 2.3, 2.8]), rv = w / 2 - wo / 2 - 0.4; v = Math.max(cx - rv, Math.min(cx + rv, v)); if (!(lo && Math.abs(v - u) < wo / 2 + 2.6 && Math.abs(y - cs) < 6.8)) xuyen(wo, ho2, v, y, 0.14 + (g * 3 + j) * 0.05 + q() * 0.03, mau(pick([GO_DA, THAN_T, TOI, SANG, REU])), MD, r(-1.5, 1.5)); y += ho2 / 2 + 1.2; v += pick([-1, 1]) * wo * r(0.3, 0.6); } }

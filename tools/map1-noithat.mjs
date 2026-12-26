@@ -1,9 +1,9 @@
 // Nội thất thánh đường Map 1: sảnh dưới tháp chuông + gian thờ phía sau. Gọi từ tools/tao-map1.mjs khi K = 1.5.
 // Mọi số theo khung nhỏ (chưa nhân K), gốc ở mặt sân tháp. Đồ trang trí đều đi xuyên qua được để không kẹt lúc đánh nhau.
-const DA = [[104, 98, 90], [97, 91, 84], [110, 104, 95]], GO_DA = [72, 68, 66], TOI = [50, 47, 47], VANG = [150, 116, 58], SAT = [40, 38, 38], GO = [66, 46, 34], DO = [112, 26, 30], NEN = [206, 190, 156], LUA = [226, 104, 26];
+const DA = [[86, 80, 78], [78, 73, 72], [94, 87, 82]], GO_DA = [72, 68, 66], TOI = [50, 47, 47], VANG = [150, 116, 58], SAT = [40, 38, 38], GO = [66, 46, 34], DO = [112, 26, 30], NEN = [206, 190, 156], LUA = [226, 104, 26];
 const KINH = [[26, 40, 78], [84, 50, 16], [76, 18, 20], [24, 54, 56]], O = { va: false, bong: false, deu: true }, OB = { va: false, deu: true };
 export function noiThat({ F, AN, r, pick, phong, lights, y0 }) {
-  const f = F(0, y0, 0), den = (p, k, c, lua) => lights.push({ p: phong(f.at(p)), k, c, sang: 0.62, ...(lua ? { lua } : {}) }), AM = [1, 0.74, 0.48], LANH = [0.55, 0.7, 1];
+  const f = F(0, y0, 0), den = (p, k, c, lua) => lights.push({ p: phong(f.at(p)), k, c, sang: 0.3, ...(lua ? { lua } : {}) }), AM = [1, 0.74, 0.48], LANH = [0.55, 0.7, 1];
   const vom = (R, y, h, n) => { const c = (h * h - R * R) / (2 * R), B = R + c, m = Math.acos(c / B); return Array.from({ length: n + 1 }, (_, i) => { const a = m * i / n; return [B * Math.cos(a) - c, y + B * Math.sin(a)]; }); }; // nửa cung nhọn từ chân (R, y) tới đỉnh (0, y + h)
   const cot = (x, z, h, w = 1.7) => { f.b([w * 2.1, 1.2, w * 2.1], [x, 0.6, z], TOI, 'Slate', [], OB); f.b([w * 1.7, 1, w * 1.7], [x, 1.7, z], GO_DA, 'Slate', [0, 45, 0], O); for (const a of [0, 45]) f.b([w, h - 2, w], [x, 1 + h / 2, z], DA[0], 'Slate', [0, a, 0], OB); f.b([w * 1.5, 0.6, w * 1.5], [x, h * 0.55, z], GO_DA, 'Slate', [0, 45, 0], O); f.b([w * 1.6, 1, w * 1.6], [x, h - 0.6, z], GO_DA, 'Slate', [0, 45, 0], O); f.b([w * 2.1, 0.9, w * 2.1], [x, h + 0.3, z], DA[2], 'Slate', [], O); };
   const nen = (p, h = 1, xa) => { f.cy(0.36, h, [p[0], p[1] + h / 2, p[2]], NEN, 'SmoothPlastic', O); if (!xa) f.ball(0.24, [p[0], p[1] + h + 0.17, p[2]], LUA, 'Neon', O); f.b([0.1, 0.32, 0.1], [p[0], p[1] + h + 0.32, p[2]], LUA, 'Neon', [4, 45, 4], O); };
@@ -28,6 +28,9 @@ export function noiThat({ F, AN, r, pick, phong, lights, y0 }) {
   // màn sương vàng nhạt ở cửa: che cánh cửa của mô hình, đi xuyên qua
   for (const [z, t] of [[6.9, 0.35], [7.5, 0.6]]) { f.b([11.6, 23, 0.2], [0, 11.6, z], [34, 25, 17], 'Neon', [], { ...O, tr: t, ten: 'ManCua' }); } for (const z of [T1 - 0.2, T2 + 0.5, N1 - 2.9]) { f.b([11.8, 21.6, 0.3], [0, 10.9, z], [34, 25, 17], 'Neon', [], { ...O, tr: 0.3, ten: 'ManCua' }); } den([0, 10, 10], 14, [1, 0.84, 0.55]); den([0, 9, T2 + 4], 10, [1, 0.84, 0.55]); den([0, 9, N1 - 4], 10, [1, 0.84, 0.55]);
 
+  for (const k of [-1, 1]) for (const [z, w] of [[-54, 11], [-66, 11], [-78, 11], [-90, 11]]) { f.luoi('mangda', [k * (G - 0.02), 0.3, z], k * 90, [w, 4.4, 0.5], { bong: false }); f.luoi('mangda', [k * (G - 0.02), 18.4, z], k * 90, [w, 3.6, 0.5], { bong: false }); }
+  for (const k of [-1, 1]) for (const z of [-11.5, -24.5]) f.luoi('mangda', [k * (W - 0.02), 0.3, z], k * 90, [12.6, 12, 0.6], { bong: false });
+
   // ===== nền: gạch ô cờ, thảm =====
   f.b([W * 2, 0.3, 26], [0, 0.15, -18], TOI, 'Marble', [], O); f.b([G * 2, 0.3, 60], [0, 0.15, -72], TOI, 'Marble', [], O); f.b([C * 2, 0.3, 11.2], [0, 0.13, -36.6], TOI, 'Marble', [], O); f.b([C * 2, 0.3, 13], [0, 0.13, 1.5], TOI, 'Marble', [], O);
   for (let i = 0; i < 6; i++) for (let j = 0; j < 13; j++) if ((i + j) % 2 && (i + j * 7) % 11) f.b([4.3, 0.2, 4.3], [(i - 2.5) * 4.5, 0.26, -44.4 - j * 4.6], pick([[92, 86, 78], [84, 78, 72], [98, 91, 82]]), 'Marble', [0, r(-0.8, 0.8), 0], O);
@@ -41,7 +44,6 @@ export function noiThat({ F, AN, r, pick, phong, lights, y0 }) {
     for (const k of [-1, 1]) { kinh(k * (G - 0.1), (z0 + z1) / 2, k * 90, 4.6, 11); if ((b + (k > 0 ? 1 : 0)) % 2) den([k * 10, 12, (z0 + z1) / 2], 15, LANH); f.b([0.6, 0.8, 9], [k * (G - 0.3), 3.2, (z0 + z1) / 2], GO_DA, 'Slate', [], O); } }
   for (const k of [-1, 1]) for (let i = 0; i < 4; i++) { const a = [k * VT[i][0], VT[i][1], N1], c = [k * VT[i + 1][0], VT[i + 1][1], N1], L = Math.hypot(c[0] - a[0], c[1] - a[1]); f.b([L + 0.5, 1, 62], [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, -73], DA[i % 3], 'Slate', [0, 0, Math.atan2(c[1] - a[1], c[0] - a[0]) * 180 / Math.PI], OB); }
   chum(-56, 17, 4.2, 35); chum(-78, 17, 4.2, 35);
-  for (const k of [-1, 1]) for (const z of [-57.7, -91.2]) kinh(k * 18.4, z, -k * 90, 8.2, 9.6, 7.2);
   // ghế dài: hàng còn nguyên, hàng đổ
   for (let i = 0; i < 6; i++) for (const k of [-1, 1]) { const do_ = (i * 3 + (k > 0 ? 1 : 0)) % 5 === 0, x = k * (do_ ? 8 : 7.2), z = -50 - i * 5.4, g = F(...f.at([x, do_ ? 0.6 : 0, z]), do_ ? r(-35, 35) : r(-3, 3)), t = do_ ? [0, 0, k * 14] : []; g.b([6.4, 0.45, 1.9], [0, 2, 0], GO, 'WoodPlanks', t, O); g.b([6.4, 2.6, 0.35], [0, 3.4, 1], GO, 'WoodPlanks', [t[0] || 6, 0, t[2] || 0], { ...O, va: true }); for (const e of [-1, 1]) { g.b([0.45, 4.8, 2.4], [e * 3.2, 2.4 + (do_ ? e * k * 0.8 : 0), 0.2], [50, 34, 26], 'Wood', t, { ...O, va: true }); g.b([0.7, 0.7, 0.7], [e * 3.2, 5 + (do_ ? e * k * 0.8 : 0), 0.2], [50, 34, 26], 'Wood', [45, 0, 45], O); } }
   for (const [x, z, s] of [[-9.6, -54, 1], [9.6, -66, 1], [-9.6, -78, 0], [9.6, -90, 0], [-4.6, -86, 1], [4.6, -86, 1]]) gia(x, z, s);
@@ -67,7 +69,7 @@ export function noiThat({ F, AN, r, pick, phong, lights, y0 }) {
   for (const k of [-1, 1]) { kinh(k * (W - 0.1), -18, k * 90, 5.6, 9, 15); co(k * (W - 0.5), 27, -11.4, 3.8, 13, k * 90); co(k * (W - 0.5), 27, -24.6, 3.8, 13, k * 90);
     f.b([4.6, 1, 10], [k * 9.4, 0.5, -18], TOI, 'Slate', [], OB); f.b([3.8, 2.6, 9], [k * 9.4, 2.3, -18], DA[1], 'Marble', [], OB); f.b([4.5, 0.6, 9.8], [k * 9.4, 3.9, -18], GO_DA, 'Marble', [], O); for (let i = -1; i <= 1; i++) f.b([0.3, 1.8, 2.2], [k * 9.4 - k * 1.95, 2.2, -18 + i * 2.9], GO_DA, 'Slate', [45, 0, 0], O); f.luoi('MauTuong', [k * 9.4, 5.2 - 4, -18], 0, [3.5, 8, 3.4], { x: 90 });
     for (const z of [-22.5, -13.5]) for (const u of [-1.6, 1.6]) nen([k * 9.4 + u, 0.9, z], r(0.5, 1.4));
-    gia(k * 7.6, -28.4, 1); f.luoi('chaulua', [k * 7.4, 0.2, -8], 0, 1.2); den([k * 7.4, 5.8, -8], 13, [1, 0.55, 0.25], 1); f.luoi('giavukhi', [k * 12, 0.2, -10.4], k * 90, 1); }
+    gia(k * 7.6, -28.4, 1); f.luoi('chaulua', [k * 7.4, 0.2, -8], 0, 1.2); den([k * 7.4, 4.3, -8], 13, [1, 0.55, 0.25], 1); f.luoi('giavukhi', [k * 12, 0.2, -10.4], k * 90, 1); }
   for (const [x, z, s] of [[-11.6, -57, 0.6], [11.4, -78, 0.7], [-11, -90.5, 0.5]]) f.luoi('donatA', [x, -0.2, z], r(0, 360), s);
   f.moc('Ruong', [7, 0.4, -86], { Bac: 3, Kieu: 'laudai' });
 }
