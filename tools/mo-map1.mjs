@@ -3,14 +3,14 @@
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { MAU_DAT } from './map1-dat.mjs';
 const root = path.resolve(import.meta.dirname, '..'), rgb = (...c) => c.map(v => v / 255);
 // canh khi đã tải xong (đứng yên chừng 10 giây): mấy giây đầu Play chưa có đủ bóng đổ nên sáng hơn thật
-export const SANG = { // theo ảnh sếp gợi ý 2026-12-27: đêm xanh đậm, đèn lửa cam làm nguồn sáng chính
-  $properties: { Technology: 'Future', LightingStyle: 'Realistic', PrioritizeLightingQuality: true, ClockTime: 15.2, GeographicLatitude: 58, Brightness: 1.9, Ambient: rgb(66, 68, 92), OutdoorAmbient: rgb(88, 96, 134), ColorShift_Top: rgb(150, 162, 230), EnvironmentDiffuseScale: 0.1, EnvironmentSpecularScale: 0, ExposureCompensation: 0.95, GlobalShadows: true, ShadowSoftness: 0.2 },
+export const SANG = { // theo ảnh sếp gợi ý 2026-12-27: đêm xám tím u ám, đèn lửa cam vừa phải (sếp chê bản đầu quá xanh, đèn quá sáng). Haze dưới 2 là núi xa ngả xanh ngọc
+  $properties: { Technology: 'Future', LightingStyle: 'Realistic', PrioritizeLightingQuality: true, ClockTime: 15.2, GeographicLatitude: 58, Brightness: 1.9, Ambient: rgb(68, 69, 82), OutdoorAmbient: rgb(90, 93, 114), ColorShift_Top: rgb(180, 180, 206), EnvironmentDiffuseScale: 0.1, EnvironmentSpecularScale: 0, ExposureCompensation: 1.05, GlobalShadows: true, ShadowSoftness: 0.2 },
   Troi: { $className: 'Sky', $properties: { ...Object.fromEntries(['Bk', 'Dn', 'Ft', 'Lf', 'Rt', 'Up'].map(k => ['Skybox' + k, ''])), CelestialBodiesShown: false, StarCount: 0 } }, // trời trống, chỉ còn mây và sương: hết dải xanh ở chân trời
-  KhongKhi: { $className: 'Atmosphere', $properties: { Density: 0.26, Offset: 0, Color: rgb(38, 42, 62), Decay: rgb(30, 34, 54), Glare: 0, Haze: 1.3 } },
+  KhongKhi: { $className: 'Atmosphere', $properties: { Density: 0.24, Offset: 0, Color: rgb(74, 64, 64), Decay: rgb(62, 50, 48), Glare: 0, Haze: 2.6 } },
   Quang: { $className: 'BloomEffect', $properties: { Intensity: 0.45, Size: 26, Threshold: 1.6 } },
-  ChinhMau: { $className: 'ColorCorrectionEffect', $properties: { Contrast: 0.18, Saturation: -0.02, Brightness: 0, TintColor: rgb(255, 252, 248) } },
+  ChinhMau: { $className: 'ColorCorrectionEffect', $properties: { Contrast: 0.18, Saturation: -0.08, Brightness: 0, TintColor: rgb(255, 246, 236) } },
 };
-const May = { $className: 'Clouds', $properties: { Cover: 0.93, Density: 0.2, Color: rgb(30, 32, 46) } };
+const May = { $className: 'Clouds', $properties: { Cover: 0.93, Density: 0.2, Color: rgb(34, 34, 42) } };
 const o = p => ({ $path: path.join(root, p).replaceAll('\\', '/') }), pj = path.join(root, 'tmp', 'map1', 'xem.project.json'), out = path.join(root, 'XemMap1.rbxlx');
 // nhân vật Tiên Phong để bấm Play chạy thử: chỉ có trong XemMap1.rbxlx
 const nv = 'art/NhanVat.rbxm', T = 'tools/map1-chay-thu/', coNv = fs.existsSync(path.join(root, nv)), NGUOI = {
