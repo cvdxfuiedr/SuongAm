@@ -17,6 +17,7 @@ local art = ArtNames.BOSS[B.id]
 local bodies = {} -- thân 1 = hình thật, 2.. = hình giả { id, on, pos, yaw, tx, tz, tyaw, cur, model, groups, order, parts, cfs }
 local attack, warned = nil, false
 local marks = {} -- thứ đang vẽ dưới đất / trên không: { tag, parts, step(now) -> còn vẽ không }
+V.marks = marks
 local chain = nil -- xích nối hai con: { các mắt xích }, tail = chỗ đầu xích kéo lê khi một con đã ngã
 local tail = Vector3.zero
 local shadow = nil -- bóng tròn của hình thật { bóng, viền }, rộng hơn vạt váy để nhìn xa vẫn thấy
@@ -160,6 +161,15 @@ end
 function V.bodyPos(by: number?): Vector3
 	local b = bodies[(by or 0) + 1]
 	return b and b.on and b.pos or V.pos
+end
+
+-- số dấu tiếng vọng đang nằm dưới đất (autotest đọc)
+function V.echoes(): number
+	local n = 0
+	for _, m in V.marks do
+		n += m.tag == "vong" and 1 or 0
+	end
+	return n
 end
 
 function V.attack()

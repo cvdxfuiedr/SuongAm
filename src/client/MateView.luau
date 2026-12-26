@@ -125,6 +125,11 @@ local function layout()
 	local b = Touch.fallen(s.X, s.Y, touch)
 	set(ui.mine.box, "Position", UDim2.fromOffset(b.x, b.y))
 	set(ui.mine.box, "Size", UDim2.fromOffset(b.w, b.h))
+	-- khung quá hẹp (điện thoại nhỏ): chữ một dòng, số giây dòng dưới, không chia đôi nữa
+	local slim = b.w < 150
+	set(ui.mine.title, "Size", slim and UDim2.new(1, -16, 0, 13) or UDim2.new(1, -74, 0, 22))
+	set(ui.mine.side, "Position", slim and UDim2.fromOffset(8, 15) or UDim2.new(1, -66, 0, 3))
+	set(ui.mine.side, "Size", slim and UDim2.new(1, -16, 0, 13) or UDim2.fromOffset(58, 22))
 end
 
 -- ===== vẽ =====

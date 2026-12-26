@@ -182,6 +182,10 @@ Vào thư mục `Icon`, chọn đúng tên, điền `Image`. Để trống thì 
 | `VuKhi_GuomDai` | gươm dài |
 | `VuKhi_RiuLon` | rìu lớn |
 | `VuKhi_GiaoDai` | giáo dài |
+| `VuKhi_DaoGam` | dao găm (bước 10, file cũ chưa có tên này: nhân bản `VuKhi_GiaoDai` rồi đổi tên) |
+| `VuKhi_KiemBan` | kiếm bản (như trên) |
+| `VuKhi_BuaTa` | búa tạ (như trên) |
+| `VuKhi_LuoiHai` | lưỡi hái (như trên) |
 | `Du_theluc` | Thuốc Thể Lực |
 | `Du_bom` | Bom Lửa |
 | `Du_dao` | Dao Ném |

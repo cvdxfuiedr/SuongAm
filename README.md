@@ -12,7 +12,7 @@ Game Roblox gốc: co-op chạy sương, đánh boss theo ván, bối cảnh tru
 | `buoc-7` | Hầm mộ và chìa khóa, lò rèn và đá mài, 3 sự kiện trong ngày |
 | `buoc-8` | Gợi ý cho người mới, cài đặt (phím N), độ khó Sương Đặc bậc 1-5 |
 | `buoc-9` | Map 2.400 stud có lâu đài 3 khu, địa điểm xáo mỗi trận, ngày 15 phút, boss ngoài map, đồ dùng (phím 1-4), chạy bứt, cột gió, dây gió, bản đồ to (phím M) |
-| `buoc-10` | Giao diện và động tác tách ra `art/GiaoDien.rbxm`, `art/DongTac.rbxm` để sửa không cần code. Cách chơi chưa đổi gì |
+| `buoc-10` | Giao diện và động tác tách ra `art/GiaoDien.rbxm`, `art/DongTac.rbxm` để sửa không cần code. Thêm 4 vũ khí, chất vũ khí (lửa, sét, thánh, máu, băng, độc) và điểm yếu của địch, 2 trùm: Quỷ Đá Gọi Bão, Vua Trong Sương |
 
 Một trận (khoảng 45 phút): đứng vào vòng cổng ở sảnh → ngày 1 dọn trại, mở rương, lên cấp, sương thu về sân boss → đêm 1 Kẻ Gác Chuông hoặc Cặp Chó Xích → bình minh chọn thưởng → ngày 2, đêm 2 Cổ Thụ Tro → trại nghỉ (trụ chuông, lái buôn) → đêm 3 Nữ Hoàng Gương hoặc Mẹ Đầm Lầy (chọn ở bia đá trong sảnh) → tổng kết, nhận Xu Cổ và Mảnh Kính → về sảnh thổi, đeo, nấu mảnh ở lò kính.
 
@@ -40,7 +40,8 @@ Một trận (khoảng 45 phút): đứng vào vòng cổng ở sảnh → ngày
 | Cài đặt mặc định; thưởng theo bậc Sương Đặc | `KinhLogic.luau` (`K.CAI_DAT`, `K.KHO`) |
 | Người chơi: đòn, né, đỡ, tốc độ | `CombatConfig.luau` |
 | 4 nhân vật: máu, kỹ năng, chiêu cuối, giờ hồi | `NhanVat.luau` (chữ ở `Chu/NhanVat.luau`) |
-| Boss, máu boss theo số người | `BossConfig.luau` (Kẻ Gác Chuông), `Boss/` (bốn con còn lại) |
+| Boss, máu boss theo số người | `BossConfig.luau` (Kẻ Gác Chuông), `Boss/` (sáu con còn lại) |
+| Chất vũ khí, trạng thái, con nào yếu gì | `ChatLogic.luau` (chữ ở `Chu/Chat.luau`) |
 | Gục và cứu | `DownLogic.luau` |
 | Chống hack di chuyển (nhanh, nhảy cóc, bay, xuyên tường) | `DiChuyenLogic.luau` (server: `ChongHack.luau`) |
 | Quái | `MobConfig.luau` |
@@ -59,7 +60,8 @@ Một trận (khoảng 45 phút): đứng vào vòng cổng ở sảnh → ngày
 | `chayHack` | Giả làm máy khách bị hack; chơi thường thì không bị kéo oan |
 | `chayNang` | Đo tải: thời gian mỗi khung, số tin, khối tạo ra, rò bộ nhớ qua 9 trận |
 | `danh`, `don0`, `don150`, `lapA/B/C` | Trận boss, né và đỡ khi mạng trễ |
-| đuôi `CT`, `NH`, `CX`, `DL` sau `don0`, `don150` | Y như trên với Cổ Thụ Tro, Nữ Hoàng Gương, Cặp Chó Xích, Mẹ Đầm Lầy |
+| đuôi `CT`, `NH`, `CX`, `DL`, `QB`, `VS` sau `don0`, `don150` | Y như trên với Cổ Thụ Tro, Nữ Hoàng Gương, Cặp Chó Xích, Mẹ Đầm Lầy, Quỷ Đá Gọi Bão, Vua Trong Sương |
+| `chayChat` | 4 vũ khí mới, chất vũ khí, trạng thái phát tác, điểm yếu trên thanh trùm và bản đồ |
 | `tranH` | Bảng chọn nhân vật, kỹ năng và chiêu cuối của cả 4, nút trên điện thoại |
 | `tranNB`, `tranNP` (thêm `-Nguoi 2`) | 2 người: trận với boss mới; kỹ năng giúp đồng đội |
 | `tranA` | Sảnh: người rơm, lò kính, cổng |

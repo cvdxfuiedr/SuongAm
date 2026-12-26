@@ -551,7 +551,7 @@ function G.nap(x: Instance?)
 	end
 	for _, d in Theme.ICON do
 		local i = icon and icon:FindFirstChild(d[1])
-		if not (i and i:IsA("ImageLabel")) then
+		if not d.moi and not (i and i:IsA("ImageLabel")) then
 			table.insert(thieu, d[1])
 		end
 	end

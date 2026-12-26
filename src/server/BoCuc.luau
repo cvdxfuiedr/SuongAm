@@ -105,10 +105,8 @@ function BoCuc.build(seed: number, pause: (() -> ())?): Instance?
 	local hinh = map:FindFirstChild("Hinh")
 	local ground = tiles(hinh)
 
-	for i, o in plan.o do
-		if i % 8 == 0 then
-			rest()
-		end
+	for _, o in plan.o do
+		rest() -- gọi nhiều, nhường hay không do bên gọi canh giờ
 		slots[o.id] = { o = o, marks = {} }
 		if o.loai == "LauDai" then -- nằm sẵn trong map, chỉ chép mốc
 			local castle = hinh and hinh:FindFirstChild("LauDai")

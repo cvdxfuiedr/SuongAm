@@ -48,6 +48,7 @@ local function smoke(p: BasePart, on: boolean)
 		end
 	end
 end
+local co = setmetatable({}, { __mode = "k" }) -- [khối] = { cỡ, màu } lúc mới sinh. Khối dùng lại mà giữ cỡ của đòn trước thì vòng báo hiện mảng sai chỗ
 function Fx.take(name: string): BasePart
 	local free = pool[name]
 	local p = free and table.remove(free)
@@ -62,6 +63,9 @@ function Fx.take(name: string): BasePart
 		end
 		p:SetAttribute("Mau", name)
 		p.CFrame = AWAY
+		co[p] = { p.Size, p.Color }
+	else
+		p.Size, p.Color = co[p][1], co[p][2]
 	end
 	smoke(p, true)
 	return p

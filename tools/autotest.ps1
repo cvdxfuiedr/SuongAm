@@ -12,7 +12,7 @@ $daChup = @{} # test in ra '[AUTOTEST] CHUP <ten>' thi chup 1 tam
 $j = Get-Content "$proj\default.project.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 $j.name = 'SuongAmAutoTest'
 $thuoc = [ordered]@{ Phan = $Phan }; if ($Nguoi -gt 0) { $thuoc.SoNguoi = $Nguoi }
-if ($Phan -cmatch 'CT$') { $thuoc.Boss = 'CoThuTro' } elseif ($Phan -cmatch 'NH$') { $thuoc.Boss = 'NuHoangGuong' } elseif ($Phan -cmatch 'CX$') { $thuoc.Boss = 'CapChoXich' } elseif ($Phan -cmatch 'DL$') { $thuoc.Boss = 'MeDamLay' } # don0CT, don150NH: tran rieng voi boss moi. anhCX, anhDL: chi dung canh chup hinh
+if ($Phan -cmatch 'CT$') { $thuoc.Boss = 'CoThuTro' } elseif ($Phan -cmatch 'NH$') { $thuoc.Boss = 'NuHoangGuong' } elseif ($Phan -cmatch 'CX$') { $thuoc.Boss = 'CapChoXich' } elseif ($Phan -cmatch 'DL$') { $thuoc.Boss = 'MeDamLay' } elseif ($Phan -cmatch 'QB$') { $thuoc.Boss = 'QuyDaBao' } elseif ($Phan -cmatch 'VS$') { $thuoc.Boss = 'VuaSuong' } # don0CT, don150NH: tran rieng voi boss moi. anhCX, anhDL: chi dung canh chup hinh
 $req = [ordered]@{ '$className' = 'StringValue'; '$attributes' = $thuoc; '$properties' = [ordered]@{ Value = [string](Get-Date).Ticks } }
 $j.tree | Add-Member -NotePropertyName ServerStorage -NotePropertyValue ([ordered]@{ AutoTestRequest = $req }) -Force
 $j.tree.StarterPlayer.StarterPlayerScripts | Add-Member -NotePropertyName AutotestMute -NotePropertyValue ([ordered]@{ '$path' = 'tools/AutotestMute.client.luau' }) -Force

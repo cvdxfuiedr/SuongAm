@@ -159,10 +159,11 @@ local function drawHero(panel, w: number, h: number, isDemo: boolean?)
 	local lab, btn, box = BagUi.lab, BagUi.btn, BagUi.box
 	local cur = kho.nv or Hero.DEFAULT
 	local id = isDemo and (viewing or "ThoSan") or viewing or cur
-	local top, lw = 54, 190
-	local bh = math.floor((h - top - 8 - 18) / 4)
+	local low = h < 300 -- điện thoại nhỏ: thu hẹp khoảng cách, chữ nhỏ hơn, nút vẫn đủ 44 để bấm
+	local top, lw, gap = low and 50 or 54, 190, low and 2 or 6
+	local bh = math.floor((h - top - 8 - gap * 3) / 4)
 	for i, name in Hero.ORDER do
-		local y = top + (i - 1) * (bh + 6)
+		local y = top + (i - 1) * (bh + gap)
 		local b = btn(panel, "Xem" .. name, 8, y, lw, bh, "", name == id and "chinh" or "thuong", function()
 			viewing = name
 			BagUi.refresh()
@@ -173,19 +174,20 @@ local function drawHero(panel, w: number, h: number, isDemo: boolean?)
 	local hero = Hero.get(id)
 	local x, rw = lw + 18, w - lw - 26
 	local f = box(panel, x, top, rw, h - top - 8, HCOLOR[id])
-	lab(f, 14, 6, rw - 28, 26, Lang.get("NV_" .. id) .. "  ·  " .. Lang.get("NV_" .. id .. "_VAI"), 19, HCOLOR[id])
+	local head, cap, foot = low and 24 or 36, low and 15 or 20, low and 50 or 64 -- cao của dòng tên, dòng đề mục, hàng nút dưới
+	lab(f, 14, low and 1 or 6, rw - 28, low and 22 or 26, Lang.get("NV_" .. id) .. "  ·  " .. Lang.get("NV_" .. id .. "_VAI"), 19, HCOLOR[id])
 	local rows = {
 		{ Lang.get("NV_NT"), Lang.get("NV_" .. id .. "_NT") },
 		{ Lang.get("NV_KN", Lang.get("NV_" .. id .. "_KN_T"), hero.cd), Lang.get("NV_" .. id .. "_KN") },
 		{ Lang.get("NV_CC", Lang.get("NV_" .. id .. "_CC_T")), Lang.get("NV_" .. id .. "_CC") },
 	}
-	local rh = math.floor((h - top - 8 - 36 - 64) / 3)
+	local rh = math.floor((h - top - 8 - head - foot) / 3)
 	for i, r in rows do
-		local y = 36 + (i - 1) * rh
-		lab(f, 14, y, rw - 28, 20, r[1], 15, Theme.DIEM_TRU)
-		lab(f, 14, y + 20, rw - 28, rh - 24, r[2], 15)
+		local y = head + (i - 1) * rh
+		lab(f, 14, y, rw - 28, cap, r[1], low and 13 or 15, Theme.DIEM_TRU)
+		lab(f, 14, y + cap, rw - 28, rh - cap - (low and 1 or 4), r[2], 15)
 	end
-	local by = h - top - 8 - 56
+	local by = h - top - 8 - (low and 50 or 56)
 	lab(f, 14, by, rw - 28 - 190, 48, Lang.get("NV_VK", Lang.get("VK_" .. hero.weapon)), 14)
 	local mine = id == cur
 	btn(f, "ChonNhanVat", rw - 190, by, 180, 48, Lang.get(kho.state == "tai" and "LO_DANG_TAI" or mine and "NV_DANG" or "NV_CHON"), (mine or kho.state == "tai") and "tat" or "chinh", function()

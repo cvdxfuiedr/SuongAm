@@ -69,13 +69,14 @@ local bossChat = text({ Name = "ChuDiemYeu", Position = UDim2.fromOffset(0, 44),
 local chatKey = ""
 
 local banner = text({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.34), Size = UDim2.new(0.7, 0, 0, 54), TextScaled = true, TextTransparency = 1, TextStrokeTransparency = 1 }, root)
-new("UITextSizeConstraint", { MaxTextSize = 32, MinTextSize = 16 }, banner)
+local bannerSize = new("UITextSizeConstraint", { MaxTextSize = 32, MinTextSize = 16 }, banner)
 H.bannerLabel = G.chu(banner, "ChuThongBao")
 -- H.hasMates: MateView báo đang có khung đồng đội
 function H.placeBanner()
 	local s = root.AbsoluteSize
 	local b = Touch.banner(s.X, s.Y, H.hasMates == true)
 	banner.Position, banner.Size = UDim2.fromOffset(b.x + b.w / 2, b.y + b.h / 2), UDim2.fromOffset(b.w, b.h)
+	bannerSize.MinTextSize = b.w < 220 and 10 or 16 -- điện thoại nhỏ: khung hẹp, thà chữ nhỏ còn hơn mất chữ
 end
 local bannerId = 0
 function H.banner(msg: string, secs: number, color)

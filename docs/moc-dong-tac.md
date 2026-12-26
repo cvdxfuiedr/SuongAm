@@ -130,9 +130,13 @@ Boss nào cũng có: `Dung` đứng chờ, `Choang` bị vỡ thế, `Gam` gầm
 |---|---|
 | `KeGacChuong` Kẻ Gác Chuông | `BoChuy` bổ chùy trước mặt (0,9 + 1) · `QuetVong` quét ngang rộng (0,7 + 0,85) · `DamChan` dậm chân, sóng tỏa ra (1 + 0,9) · `LaoVai` lao vai thẳng tới (1,1 + 1,5) |
 | `CapChoXich` Cặp Chó Xích | `Ngoam` ngoạm (0,7 + 0,7) · `NgoamNua` ngoạm nhát hai (0,6 + 0,85) · `Vo` vồ thẳng tới (0,9 + 0,9) · `GiatXich` hai con cùng giật căng xích (1,05 + 0,8) · `QuayXich` quay xích quanh mình (0,95 + 1,1) |
+| `QuyDaBao` Quỷ Đá Gọi Bão | `Cao` cào (0,8 + 1,1) · `CaoNguoc` cào ngược lại (0,7 + 1,35) · `BoNhao` bay lên biến mất rồi bổ xuống (2,1 + 1,65) · `VoCanh` vỗ cánh ra sóng gió (1 + 1,25) · `GoiSet` gọi sét (1,25 + 1,25) · `TiaSet` phóng tia sét (1 + 1,35) · `LaoCanh` lao cánh (1 + 1,55) |
+| `VuaSuong` Vua Trong Sương | `ChemXuong` bổ xuống (1 + 1,6) · `QuetKiem` quét ngang (0,85 + 1,25) · `QuetNguoc` quét ngược lại (0,75 + 1,3) · `CamKiem` cắm kiếm xuống đất (1,05 + 1,4) · `XeSuong` xé sương (0,95 + 1,3) · `DamSuong` đâm lướt (1 + 1,5) · `BuocSuong` tan vào sương rồi hiện ra chém (1,75 + 1,6) |
 | `CoThuTro` Cổ Thụ Tro | `CanhQuat` cành quật ngang (0,95 + 1,3) · `DapGoc` đập quanh gốc (1,05 + 1,4) · `SongRe` sóng rễ tỏa ra (1,15 + 1,3) · `ReTroi` rễ trồi thành nhiều đường (1,2 + 1,4) · `TanLua` thả tàn lửa rơi xuống (1,3 + 1,1) |
 | `MeDamLay` Mẹ Đầm Lầy | `QuatTay` quạt tay (0,95 + 1,2) · `VaNguoc` vả ngược lại (0,8 + 1,2) · `DapBun` đập bùn quanh mình (1,1 + 1,3) · `SongBun` sóng bùn tỏa ra (1,15 + 1,2) · `PhunDoc` phun độc nhiều đường (1,05 + 1,2) · `DangNuoc` dâng nước, nổ từng vũng (1,35 + 1) |
 | `NuHoangGuong` Nữ Hoàng Gương | `ChemNgang` lướt tới chém ngang (0,8 + 0,9) · `ChemNguoc` chém ngược lại (0,7 + 1) · `ChemBo` bổ xuống (1 + 1,4) · `ManhGuong` phóng mảnh gương (0,9 + 1,1) · `LuotGuong` lướt thẳng xuyên qua (0,95 + 1,2) · `HienHinh` biến mất rồi hiện ra chém (1,7 + 1,3) · `TachHinh` tách làm ba (0,9, không có phần thu đòn) · `VoGuong` gương vỡ tỏa ra (0,7 + 0,8) · `Loang` loạng choạng lúc hình giả bị phá (dáng giữ) |
+
+Hai trùm `QuyDaBao`, `VuaSuong` và 4 vũ khí mới nằm ở khung `art/mau/KhungDongTac10.rbxm`. Trong `art/DongTac.rbxm` chưa có thư mục của hai trùm này: tự tạo 2 **Folder** đúng tên `QuyDaBao`, `VuaSuong` rồi bỏ động tác vào.
 
 ### Quái
 Con nào cũng có: `Dung` đứng, `Khung` khựng khi trúng đòn, `Choang` vỡ thế, `Chet` chết. Con có đỡ đòn thêm `Do`.

@@ -251,11 +251,13 @@ function cmd.khopGoc()
 		local a = goc.Mau:FindFirstChild(d.ten)
 		if a then soMot(d.ten, a, G.dung(d)) else table.insert(sai, "thiếu " .. d.ten) end
 	end
+	local n = 0
 	for _, d in T.ICON do
 		local i = goc.Icon:FindFirstChild(d[1])
-		if not i or i.Image ~= "" then table.insert(sai, "icon " .. d[1]) end
+		n += (i or not d.moi) and 1 or 0 -- icon mới, file chưa có: không tính
+		if not i and not d.moi or i and i.Image ~= "" then table.insert(sai, "icon " .. d[1]) end
 	end
-	return { sai = sai, mau = #T.KHUNG, icon = #T.ICON }
+	return { sai = sai, mau = #T.KHUNG, icon = n }
 end
 
 -- ===== nút còn bấm được, chữ còn vừa, cỡ từ 44 =====

@@ -115,6 +115,11 @@ Chưa có tiếng riêng, tạm mượn theo `ArtNames.AM_THANH.MUON`. Muốn th
 | `SK_TanLua` | báo sắp mưa tàn lửa | `KN_ThoKhacAn` |
 | `SK_KeSan` | báo có người bị săn | `Gam_CapChoXich` |
 | `GatDon` | lính giơ kiếm gạt đòn của mình | `DoThuong` |
+| `Gio_QuyDaBao`, `Gam_QuyDaBao` | Quỷ Đá giơ đòn, gầm | `Gio_CapChoXich`, `Gam_CoThuTro` |
+| `Gio_VuaSuong`, `Gam_VuaSuong` | Vua Sương giơ đòn, gầm | `Gio_NuHoangGuong`, `Gam_KeGacChuong` |
+| `SetDanh` | sét đánh xuống | `LuaRoi` |
+| `TiengVong` | tiếng vọng của Vua Sương chém | `BossChem` |
+| `Chat_mau`, `Chat_bang`, `Chat_doc` | chảy máu, đóng băng, trúng độc phát tác | `TrungDon`, `GuongVo`, `BunNo` |
 
 ## Luật phát
 - Hai nhóm `SoundService.Nhac` và `SoundService.Tieng`, người chơi chỉnh riêng (phím N, giữ cần trái tay cầm, nút ÂM THANH trên đầu màn). Mức chỉnh chỉ nhớ tới khi thoát game.

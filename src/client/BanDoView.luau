@@ -6,6 +6,8 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local M = require(Shared.BanDoLogic)
 local B = require(Shared.BoCucLogic)
 local Chat = require(Shared.ChatLogic)
+local Lang = require(Shared.Lang)
+local Theme = require(Shared.Theme)
 local Touch = require(Shared.TouchLayout)
 local SuKienView = require(script.Parent.SuKienView)
 local LootView = require(script.Parent.LootView)
@@ -278,7 +280,7 @@ end
 function V.start(c, parent)
 	ctx = c
 	net = ctx.Net.channel("DiChuyen")
-	local Hud, Theme = ctx.Hud, ctx.Theme
+	local Hud = ctx.Hud
 	ui = { rows = {}, btn = {}, lines = {}, mates = {} }
 	ui.map = Hud.new("Frame", { Name = "BanDoNho", Active = true }, parent)
 	-- nút phủ cả khung nhìn: nhỏ thì chạm để mở, to thì giữ cho cú chạm không lọt xuống game
@@ -539,7 +541,6 @@ local function rootOf(p: Player): BasePart?
 end
 
 local function stepMates(now: number)
-	local Theme = ctx.Theme
 	for p, f in ui.mates do
 		if not p.Parent then
 			f:Destroy()

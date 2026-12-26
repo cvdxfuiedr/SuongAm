@@ -158,6 +158,7 @@ function A.run(Fight)
 		if only:sub(1, 3) == "don" then
 			if boss().cfg.id == "NuHoangGuong" then A.split(check, until_, ask, Fight, p, d, boss) end
 			if boss().cfg.PAIR and only:match("^don0") then A.pair(check, until_, ask, Fight, p, d, boss) end
+			if boss().cfg.ECHO and only:match("^don0") then A.echo(check, until_, ask, Fight, p, d, boss) end
 			if boss().cfg.POOL and only:match("^don0") then A.pool(check, until_, ask, Fight, p, d, boss) end
 			return
 		end
@@ -448,6 +449,42 @@ function A.pool(check, until_, ask, Fight, p, d, boss)
 	check("hết trận thì nước rút", #b.zones == 0 and #drawn(ask, "NuocSau") == 0)
 end
 
+-- Vua Sương: đứng yên thì dính cả tiếng vọng, bước ngang ra thì không. Có dấu báo nằm lại chỗ cũ
+function A.echo(check, until_, ask, Fight, p, d, boss)
+	local E = boss().cfg.ECHO
+	local function swing(name: string, leave: boolean)
+		Fight.hold()
+		Fight.refill(p)
+		task.wait(1)
+		Fight.force(p, name, 8)
+		until_(function() return Fight.lastResult ~= nil end, 4)
+		local first = Fight.lastResult and Fight.lastResult.result
+		Fight.lastResult = nil
+		Fight.refill(p)
+		boss().x, boss().z = boss().x, boss().z - 30 -- vua đi chỗ khác, tiếng vọng vẫn ở đây
+		boss().untilT = Fight.clock() + 99
+		task.wait(0.25)
+		local drawn = ask("echoes")
+		if leave then
+			local q = d.root.Position
+			d.root.Parent:PivotTo(d.root.CFrame + Vector3.new(q.X > workspace.SanDau.TamSan.Position.X and -12 or 12, 0, 0))
+		end
+		until_(function() return Fight.lastResult ~= nil end, E.delay + 0.6)
+		local r = Fight.lastResult
+		return first, r and r.result or "không chạm", drawn
+	end
+	local a, b, drawn = swing("ChemXuong", false)
+	check("đứng yên: trúng nhát thật rồi trúng tiếng vọng", a == "hit" and b == "hit", a .. " / " .. b)
+	check("có dấu báo tiếng vọng nằm dưới đất", drawn == 1, drawn)
+	a, b = swing("ChemXuong", true)
+	check("bước ngang ra: tiếng vọng trượt", a == "hit" and b == "không chạm", a .. " / " .. b)
+	a, b = swing("CamKiem", false)
+	check("cắm kiếm: vòng sóng vọng lại", a == "hit" and b == "hit", a .. " / " .. b)
+	Fight.hold()
+	task.wait(0.4)
+	check("hết đòn thì dấu tan hết", ask("echoes") == 0, ask("echoes"))
+end
+
 -- dựng cảnh trận để chụp hình: tools\autotest.ps1 -Phan anhCX rồi node tools/xem-canh.mjs anhCX
 function A.album(only: string, ask, until_, Fight, p, d, boss)
 	local function shot(name: string)
@@ -458,7 +495,7 @@ function A.album(only: string, ask, until_, Fight, p, d, boss)
 		end
 		task.wait(0.2)
 	end
-	local function hit(name: string, dist: number, wait_: number) -- ép ra đòn rồi chụp sau wait_ giây
+	local function hit(name: string, dist: number, wait_: number, tag: string?) -- ép ra đòn rồi chụp sau wait_ giây
 		Fight.hold()
 		Fight.refill(p)
 		task.wait(0.8)
@@ -472,13 +509,25 @@ function A.album(only: string, ask, until_, Fight, p, d, boss)
 			boss().clones[1].x, boss().clones[1].z = q.X, q.Z - dist
 		end
 		task.wait(wait_)
-		shot(name)
+		shot(name .. (tag or ""))
 	end
 	Fight.hold()
 	Fight.refill(p)
 	task.wait(1.5)
 	shot("Dung")
-	if boss().cfg.PAIR then
+	if boss().cfg.id == "QuyDaBao" then
+		hit("Cao", 9, 0.75)
+		hit("BoNhao", 9, 2.15)
+		hit("VoCanh", 12, 1.3)
+		hit("GoiSet", 10, 1.3)
+		hit("TiaSet", 14, 1.2)
+	elseif boss().cfg.ECHO then
+		hit("ChemXuong", 9, 1.05)
+		hit("ChemXuong", 9, 1.7, "Vong")
+		hit("QuetKiem", 9, 0.95)
+		hit("CamKiem", 12, 1.3)
+		hit("XeSuong", 14, 1.15)
+	elseif boss().cfg.PAIR then
 		hit("Ngoam", 9, 0.5)
 		hit("Vo", 14, 0.7)
 		hit("GiatXich", 10, 0.85)

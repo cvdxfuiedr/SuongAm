@@ -566,6 +566,9 @@ function T.start(c)
 		pr:InputHoldEnd()
 		return true
 	end
+	function cmd.echoes()
+		return c.Boss.echoes()
+	end
 	function cmd.figures()
 		return #c.Boss.targets()
 	end
