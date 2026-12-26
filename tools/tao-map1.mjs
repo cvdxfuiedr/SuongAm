@@ -1,7 +1,7 @@
 // Dựng Map 1 "Thành Chuông Câm": art/Map1_BanDo.rbxm (bản vẽ kỹ). Kế hoạch: docs/ke-hoach-6-map.md
 // Chạy: node tools/tao-map1.mjs      File đã có thì BỎ QUA. Thêm --lam-lai thì GHI ĐÈ, mất hết đồ sửa tay trong Studio.
 // Xem ảnh không cần Studio, Blender: node tools/xem-map1.mjs
-import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { taoTuong, cotSan } from './map1-tuong.mjs'; import { noiThat } from './map1-noithat.mjs'; import { taoDat, MAU_DAT } from './map1-dat.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { taoTuong, cotSan } from './map1-tuong.mjs'; import { maiThap, doanhTrai, cauThang, nenSan, kinhNha, denNgoai } from './map1-them.mjs'; import { noiThat } from './map1-noithat.mjs'; import { taoDat, MAU_DAT } from './map1-dat.mjs';
 const root = path.resolve(import.meta.dirname, '..'), tmp = path.join(root, 'tmp', 'map1'), out = path.join(root, 'art', 'Map1_BanDo.rbxm');
 
 // ===== công cụ =====
@@ -67,13 +67,12 @@ export const P = [[-70, 318], [70, 318], [230, 250], [318, 90], [310, -110], [19
 const TC = 34, TD = 13; // cao, dày
 export const thangTuong = []; const DO_NGHE = { F, r, rnd, pick, da, DA, DA_TOI, DEN, GO, GO_TOI, THAN, CO_DO, D, phong, thangTuong, TC, TD, MAU }, tuong = taoTuong(DO_NGHE); // tools/map1-tuong.mjs
 function thapCanh(x, z, k = {}) { const n = parts.length, c = k.cao || 52, d = k.d || 30, f = F(x, 0, z, k.yaw || 0); thapCanhCu(x, z, k); cat(n, p => p.shape === 'Cylinder' && Math.abs(p.s[1] - d * K) < 0.1 && p.s[0] > 20 * K ? 'an' : 0); f.luoi('thaptron', [0, -1, 0], r(0, 360), [d + 11, c + 11, d + 11]);
-  if (k.mai) { f.cy(d - 6, 10, [0, c + 8, 0], da(), 'Slate'); f.chop(d + 3, 50, d + 3, [0, c + 13, 0], [38, 40, 48], 'Slate'); f.b([0.7, 12, 0.7], [0, c + 67, 0], THAN, 'Metal'); } }
+  if (k.mai) maiThap(F, x, z, d, c, 50); }
 function thapCanhCu(x, z, k = {}) { const c = k.cao || 52, d = k.d || 30, f = F(x, 0, z, k.yaw || 0);
   f.cy(d + 5, 9, [0, 4.5, 0], DA_TOI, 'Slate'); f.cy(d, c, [0, c / 2, 0], da(), 'Slate'); f.cy(d + 6, 5, [0, c + 1, 0], DA_TOI, 'Slate');
   for (let i = 0; i < 10; i++) { const a = i * 36 * D; if (!k.vo || i < 5) f.b([5, 5, 2.6], [Math.cos(a) * (d / 2 + 1.8), c + 6, Math.sin(a) * (d / 2 + 1.8)], da(), 'Slate', [0, -i * 36 + 90, 0]); }
   f.cy(d + 1.6, 1.6, [0, c * 0.45, 0], DA_TOI, 'Slate'); for (let i = 0; i < 8; i++) { const g = F(x, 0, z, i * 45 + 22); g.w([3, 5, 3.4], [0, c - 4, -d / 2 - 1.2], DA_TOI, 'Slate', [180, 180, 0], { va: false }); }
   for (let i = 0; i < 4; i++) { const g = F(x, 0, z, i * 90 + 45); g.da(3, -5, 5, 10, c - 8, -d / 2 + 0.6); g.cua(2.2, 7, [0, c * 0.62, -d / 2 - 0.1], DEN); }
-  if (k.mai) { f.cy(d - 6, 10, [0, c + 8, 0], da(), 'Slate'); f.chop(d + 3, 34, d + 3, [0, c + 13, 0], NGOI, 'Slate'); f.b([0.7, 12, 0.7], [0, c + 51, 0], THAN, 'Metal'); }
   if (k.vo) for (let i = 0; i < 7; i++) f.b([r(5, 11), r(4, 9), r(5, 10)], [r(-9, 9), c + r(2, 7), r(-9, 9)], da(), 'Slate', [r(-30, 30), r(0, 90), r(-30, 30)]);
 }
 const dai = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -108,8 +107,8 @@ nhom = 'ThapChuong'; const Y = 26;
 G.cy(236, Y, [0, Y / 2, 0], DA_TOI, 'Slate', { deu: true }); G.cy(242, 5, [0, 2.5, 0], [52, 51, 55], 'Slate', { deu: true }); G.cy(240, 2, [0, Y - 0.6, 0], DA[0], 'Slate', { deu: true }); G.cy(226, 0.4, [0, Y + 0.5, 0], [78, 76, 76], 'Cobblestone', { deu: true, bong: false });
 for (let i = 0; i < 28; i++) { const a = i * 360 / 28, x = Math.cos(a * D), z = Math.sin(a * D); if (Math.abs(x) < 0.17 && z > 0 || a > 168 && a < 194) continue; const f = F(x * 117, 0, z * 117, 90 - a); f.b([5, Y - 3, 6], [0, (Y - 3) / 2, 2], da(), 'Slate'); f.w([5, 6, 6], [0, Y - 1, 2], DA_TOI, 'Slate', [0, 180, 0]); f.b([24, 4.5, 2.4], [0, Y + 2.6, -1], da(), 'Slate'); f.b([4, 7, 4], [0, Y + 3.6, -1], DA_TOI, 'Slate'); f.chop(4, 5, 4, [0, Y + 7, -1], DA_TOI, 'Slate'); }
 { const f = F(0, 0, 0); // bậc thang lớn phía nam
-  f.w([34, Y, 58], [0, Y / 2, 143], [92, 94, 103], 'Slate', [0, 180, 0]); for (let i = 0; i < 13; i++) f.b([34, 2, 4.4], [0, Y - 1 - i * 2 + 0.25, 116.2 + i * 4.46], pick([[84, 83, 86], [78, 77, 81], [90, 88, 90]]), 'Cobblestone', [], { va: false });
-  for (const k of [-1, 1]) { f.b([6, 14, 8], [k * 21, 7, 170], da(), 'Slate'); f.chop(8, 7, 10, [k * 21, 14, 170], DA_TOI, 'Slate'); f.w([5, Y + 4, 60], [k * 20, (Y + 4) / 2, 142], DA_TOI, 'Slate', [0, 180, 0]); f.lua([k * 21, 21, 170], 1.1); } }
+  f.w([34, Y + 0.4, 58], [0, (Y + 0.4) / 2, 148.8], [92, 94, 103], 'Slate', [0, 180, 0]); for (let i = 0; i < 13; i++) f.b([34, 2, 4.4], [0, Y - 1 - i * 2 + 0.25, 122.4 + i * 4.46], pick([[84, 83, 86], [78, 77, 81], [90, 88, 90]]), 'Cobblestone', [], { va: false });
+  for (const k of [-1, 1]) { f.w([5, Y + 4, 60], [k * 20, (Y + 4) / 2, 148], DA_TOI, 'Slate', [0, 180, 0]); } cauThang(F, Y); nenSan(F, Y); }
 const nThap = parts.length;
 { const T = F(0, Y, -18), W = 46, C = 104; // tháp: 46 x 46, thân nguyên cao 104, phía trên gãy
   T.b([W + 8, 12, W + 8], [0, 6, 0], DA_TOI, 'Slate'); for (const [y0, y1, w] of [[0, 52, W], [52, C, W - 3]]) for (let i = 0; i < 2; i++) { const h = (y1 - y0) / 2; T.b([w, h, w], [0, y0 + h * (i + 0.5), 0], da(), 'Slate'); }
@@ -182,8 +181,8 @@ for (let i = 0; i < 130; i++) { const p = pick(PHO), j = Math.floor(rnd() * (p.l
 // ===== 5. SÂN DUYỆT BINH =====
 nhom = 'SanDuyetBinh'; K = 1.25;
 { const f = F(YARD[0], 0, YARD[1], 38); f.b([128, 0.6, 92], [0, 0.4, 0], [120, 118, 118], 'Pavement', [], { deu: true, bong: false }); f.b([96, 0.3, 3], [0, 0.75, 0], [90, 88, 92], 'Slate', [], { bong: false }); f.b([3, 0.3, 66], [0, 0.78, 0], [90, 88, 92], 'Slate', [], { bong: false });
-  const trai = (x, z, y, L) => { const g = F(...f.at([x, 0, z]), 38 + y); g.b([20, 13, L], [0, 6.5, 0], da(), 'Slate'); g.mai(25, 15, L + 4, [0, 13, 0], NGOI_NAU, 'RoofShingles'); for (let i = -2; i <= 2; i++) g.b([0.6, 5, 2.4], [-10.2, 6.5, i * L / 5.4], i % 2 ? AM : DEN, 'SmoothPlastic', [], { va: false, deu: true, sang: i % 2 ? 0.5 : 0 }); }; trai(8, -56, 90, 74);
-  for (const kx of [-1, 1]) for (const kz of [-1, 1]) { f.b([1.4, 30, 1.4], [kx * 58, 15, kz * 40], GO_TOI, 'Wood'); f.b([8, 16, 0.4], [kx * 58 - 4.6, 21, kz * 40], CO_DO, 'Fabric', [], { va: false }); f.lua([kx * 50, 0.4, kz * 40], 1.4); f.b([3.4, 1.6, 3.4], [kx * 50, 1, kz * 40], THAN, 'Metal'); }
+  const trai = (x, z, y, L) => { const g = F(...f.at([x, 0, z]), 38 + y); g.b([20, 13, L], [0, 6.5, 0], da(), 'Slate'); g.mai(25, 15, L + 4, [0, 13, 0], NGOI_NAU, 'RoofShingles'); for (let i = -2; i <= 2; i++) g.b([0.6, 5, 2.4], [-10.2, 6.5, i * L / 5.4], i % 2 ? AM : DEN, 'SmoothPlastic', [], { va: false, deu: true, sang: i % 2 ? 0.5 : 0 }); }; { const n = parts.length; trai(8, -56, 90, 74); parts.splice(n); const s = seed; doanhTrai(F, F(...f.at([8, 0, -56]), 128), 128, 74, lights, phong); seed = s; }
+  for (const kx of [-1, 1]) for (const kz of [-1, 1]) { f.b([1.4, 30, 1.4], [kx * 58, 15, kz * 40], GO_TOI, 'Wood'); f.b([8, 16, 0.4], [kx * 58 - 4.6, 21, kz * 40], CO_DO, 'Fabric', [], { va: false }); f.lua([kx * 50, 0.6, kz * 40], 1.4); rnd(); f.luoi('chaulua', [kx * 50, 0.5, kz * 40], 0, 1.3); }
   for (let i = 0; i < 5; i++) { const g = F(...f.at([-44 + i * 13, 0, 32]), 38 + r(-12, 12)); g.luoi('leu', [0, 0, 0], 0, 0.85, { va: [0.8, 0.7, 0.8] }); }
   for (let i = 0; i < 6; i++) { const g = F(...f.at([-40 + i * 9, 0, -30])); g.b([0.8, 7, 0.8], [0, 3.5, 0], GO, 'Wood'); g.b([5, 0.8, 0.8], [0, 5, 0], GO, 'Wood', [0, 38, 0]); g.b([2.2, 3, 1.8], [0, 4.6, 0], [150, 128, 84], 'Fabric', [0, 38, 0]); }
   for (const x of [34, 48]) F(...f.at([x, 0, 20]), 38).luoi('giavukhi', [0, 0, 0], 180, 1.15, { va: [0.9, 0.8, 0.8] }); for (const [x, z, t] of [[-54, -20, 'thung'], [-52, 20, 'xekeo'], [54, 4, 'thung'], [22, -34, 'giavukhi'], [-10, -34, 'thung'], [54, 30, 'xekeo']]) f.luoi(t, [x, 0.4, z], r(0, 360), 1.1, { va: [0.8, 0.9, 0.8] });
@@ -192,7 +191,7 @@ nhom = 'SanDuyetBinh'; K = 1.25;
 
 // ===== 6. NGHĨA ĐỊA, NHÀ NGUYỆN (tây bắc) =====
 nhom = 'NghiaDia'; K = 1;
-function nhaNguyen(x, z, yaw) { const n = parts.length, f = F(x, 0, z, yaw); nhaNguyenCu(x, z, yaw); cat(n, p => p.cls === 'Part' && theTich(p) > 6000 ? 'an' : 0); f.luoi('nhanguyen', [0, -0.5, -2], 0, 1.06); }
+function nhaNguyen(x, z, yaw) { const n = parts.length, f = F(x, 0, z, yaw); nhaNguyenCu(x, z, yaw); cat(n, p => p.cls === 'Part' && theTich(p) > 6000 ? 'an' : 0); f.luoi('nhanguyen', [0, -0.5, -2], 0, 1.06); kinhNha(F, f, yaw); }
 function nhaNguyenCu(x, z, yaw) { const f = F(x, 0, z, yaw); f.b([18, 14, 28], [0, 7, 0], da(), 'Slate'); f.b([21, 3, 31], [0, 1.5, 0], DA_TOI, 'Slate'); f.mai(23, 18, 30, [0, 14, 0], NGOI, 'RoofShingles'); f.b([8, 28, 8], [0, 14, -16], da(), 'Slate'); f.chop(10, 22, 10, [0, 28, -16], NGOI, 'Slate'); f.cua(4.4, 7, [0, 0, -20.2], AM, { sang: 0.8 }); f.cua(2, 6, [0, 17, -20.2], AM, { sang: 0.6 }); lights.push({ p: f.at([0, 5, -24]), k: 20, c: [1, 0.65, 0.35] }); f.moc('NhaNguyen', [0, 0, -25]); }
 nhaNguyen(-280, -280, 140); for (let i = 0; i < 70; i++) { const x = -258 + r(-62, 62), z = -246 + r(-58, 58); if (Math.hypot(x + 280, z + 280) < 28 || xaTuong(x, z) < 14) continue; const f = F(x, 0, z, 140 + r(-12, 12)); if (i % 14 === 3) f.luoi('thienthan', [0, 0, 0], 0, r(1, 1.3), { va: [0.6, 0.9, 0.6] }); else f.luoi('biamo', [0, -0.4, 0], 0, r(0.8, 1.2), { x: r(-9, 9), z: r(-8, 8), va: [0.8, 0.8, 0.8] }); if (i % 5 === 1) f.luoi('buico', [2.6, 0, 1], 0, 0.8, { bong: false }); }
 
@@ -256,8 +255,11 @@ for (const [x, y, z, b, k] of [[40, Y + 0.7, 70, 3, 'laudai'], [-14, Y + 104 + 1
 for (const [x, y, z, b] of [[0, 0, 240, 1], [-140, 0, 196, 1], [150, 0, 180, 1], [-222, 0, 60, 2], [-60, Y + 0.7, 40, 3], [64, Y + 0.7, 20, 3]]) G.moc('Trai', [x, y, z], { Bac: b });
 G.moc('TamBanDo', [0, 0, 0]);
 
+K = 1; nhom = 'DoiTro'; denNgoai(F, SB, dongRieng[0], lights);
 // phố chính để thoáng nhìn thẳng lên tháp: bỏ xe kéo lọt vào lòng đường
 for (let i = luoi.length - 1; i >= 0; i--) if (luoi[i].ten === 'xekeo' && luoi[i].nhom === 'PhoDuoi' && Math.abs(luoi[i].p[0]) < 24 && Math.abs(luoi[i].p[2]) < 640) luoi.splice(i, 1);
+// giữ khu giữa dưới 3.500 vật thể trong 400 stud: tỉa bớt bụi cỏ và thùng trong phố
+{ const dem = {}; for (let i = luoi.length - 1; i >= 0; i--) { const m = luoi[i], n = { buico: 2, thung: 3 }[m.ten]; if (n && m.nhom === 'PhoDuoi' && (dem[m.ten] = (dem[m.ten] || 0) + 1) % n === 0) luoi.splice(i, 1); } }
 
 // ===== ghi file =====
 export const soNhaDung = soNha;

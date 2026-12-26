@@ -1,7 +1,7 @@
 // Mặt đất Map 1: đồi, đồng, đường, núi bằng Terrain của Roblox. tools/tao-map1.mjs gọi file này, không chạy riêng.
 // cao(x, z) = độ cao mặt đất; vatLieu = loại đất; ghiLuoi() = byte SmoothGrid để Rojo ghi vào Terrain / TerrainRegion.
 const VL = { Grass: 2, Slate: 3, Sand: 6, Rock: 8, Mud: 12, Basalt: 13, Ground: 14, Cobblestone: 17, LeafyGrass: 19, Limestone: 21, Pavement: 22 };
-export const MAU_DAT = { Grass: [126, 122, 84], LeafyGrass: [136, 120, 80], Ground: [90, 80, 68], Mud: [66, 56, 48], Rock: [46, 38, 33], Slate: [44, 37, 33], Basalt: [36, 31, 29], Cobblestone: [98, 95, 94], Sand: [112, 102, 88], Limestone: [56, 47, 41], Pavement: [92, 90, 92] };
+export const MAU_DAT = { Grass: [126, 122, 84], LeafyGrass: [136, 120, 80], Ground: [90, 80, 68], Mud: [66, 56, 48], Rock: [46, 38, 33], Slate: [44, 37, 33], Basalt: [36, 31, 29], Cobblestone: [98, 95, 94], Sand: [112, 102, 88], Limestone: [56, 47, 41], Pavement: [132, 116, 104] };
 const kep = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), em = (a, b, v) => { const t = kep((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const bam = (i, j, s) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(s, 1274126177) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 const on = (x, z, s) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (bam(i, j, s) * (1 - a) + bam(i + 1, j, s) * a) * (1 - b) + (bam(i, j + 1, s) * (1 - a) + bam(i + 1, j + 1, s) * a) * b; }; // 0..1
@@ -32,7 +32,7 @@ export function taoDat({ duong, pho, phang, san, chay, xaTuong, trongThanh }) {
   const vatLieu = (x, z, h, s) => {
     const e = ngoaiRia(x, z), n = nhieu(x / 70, z / 70, 101), m = nhieu(x / 17, z / 17, 111, 2), lon = (m - 0.5) * 9;
     if (e > -84 && (h > 5 || s > 0.8)) return s > 1.1 ? (m > 0.6 ? 'Basalt' : 'Rock') : h < 40 ? 'Ground' : m > 0.55 ? 'Ground' : 'Rock';
-    for (const [a, b] of san) { const d = Math.hypot(a - x, b - z) + lon; if (d < 92) { const g = Math.hypot(a - x, b - z); return d > 84 && m > 0.5 ? 'Ground' : g < 15 ? 'Basalt' : Math.abs(g - 56) < 4 ? 'Slate' : m > 0.68 ? 'Mud' : 'Cobblestone'; } }
+    for (const [a, b] of san) { const d = Math.hypot(a - x, b - z) + lon; if (d < 92) { const g = Math.hypot(a - x, b - z); return d > 84 && m > 0.5 ? 'Ground' : g < 15 ? 'Pavement' : Math.abs(g - 56) < 4 ? 'Pavement' : m > 0.68 ? 'Mud' : 'Cobblestone'; } }
     if (chay && Math.hypot(chay[0] - x, chay[1] - z) + lon * 2 < chay[2]) return m > 0.55 ? 'Basalt' : 'Mud';
     if (trongThanh(x, z)) { const p = xaPho(x, z); if (p + lon * 0.3 < 3.5) return m > 0.74 ? 'Mud' : 'Cobblestone'; if (p + lon < 8) return 'Mud'; if (Math.hypot(x, z) < 200 + lon) return m > 0.6 ? 'Ground' : 'Cobblestone'; return n > 0.55 ? 'Mud' : m > 0.6 ? 'Grass' : 'Ground'; }
     const p = xaDuong(x, z); if (p + lon * 0.5 < -2) return m > 0.42 ? 'Ground' : 'Mud'; if (p + lon < 3) return m > 0.5 ? 'Mud' : 'Ground';
