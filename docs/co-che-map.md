@@ -39,7 +39,7 @@ Vẫn tối đa một sự kiện mỗi trận như đang chạy.
 
 | Sự kiện | Chuyện gì xảy ra | Cách thắng | Thưởng | Học từ | Đợt |
 |---|---|---|---|---|---|
-| **Rung chuông lớn** | Người chơi tự bấm. Quái tinh nhuệ kéo tới 3 đợt | Giữ chuông 60 giây | Phúc lành mạnh cho cả đội | Chuông nguyền của Sekiro: quái mạnh lên, đồ rơi tốt hơn* | B |
+| **Rung chuông lớn** | Người chơi tự bấm. Quái tinh nhuệ kéo tới 3 đợt | Giữ chuông 60 giây | Phúc lành mạnh cho cả đội | Chuông nguyền của Sekiro: quái mạnh lên, đồ rơi nhiều hơn | B |
 | **Bầy hút cấp** | Đám ruồi tro bám theo, để dính lâu mất 1 cấp (tối đa 2) | Lần theo đám ruồi tới con chúa, hạ nó | Trả đủ cấp, thêm Đốm Sáng khi đánh trúng | Nightreign | B |
 | **Kẻ đòi nợ** | Cả đội bị giảm 20% máu tối đa | Trả Đốm Sáng, chỉ một người cần trả, hoặc đánh thắng hắn | Hết lời nguyền, mua được một giao kèo | Nightreign | C |
 | **Sao rơi** | Vòng báo to 10 giây, sao rơi để lại hố và một boss | Hạ boss trong hố | Đá mài, bùa | Nightreign | B |
@@ -61,14 +61,82 @@ Thêm ngoài danh sách đã có trong kế hoạch 6 map. Mỗi map một bộ 
 
 | Map | Quái canh cơ quan | Boss nhỏ gắn với map | Vật phẩm |
 |---|---|---|---|
-| 1 | **Lính Nỏ Tường**: ngồi nỏ lớn, hạ rồi thì mình dùng nỏ | **Kẻ Kéo Chuông**: quăng chuông xích quét vòng. Đứng dưới chuông treo thì dụ được chuông rơi trúng nó | **Dây Móc Chìa**: mở một cửa lối tắt từ phía ngoài |
+| 1 | **Lính Nỏ Tường**: ngồi nỏ lớn, hạ rồi thì mình dùng nỏ | **Kẻ Kéo Chuông**: quăng chuông xích quét vòng. Đứng dưới chuông treo thì dụ được chuông rơi trúng nó | **Chìa Lối Tắt** (mục 5.4) |
 | 2 | **Kẻ Gài Bẫy**: vừa lùi vừa thả bẫy gai, bẫy cũng dính quái | **Lợn Than**: húc thẳng, dụ húc tường nứt để mở phòng | **Túi Bẫy Gai**: thả một bẫy |
 | 3 | **Kẻ Giữ Cống**: chạy về vặn nước dâng khi thấy người | **Mụ Lưới Chìm**: thả lưới làm chậm, mạnh khi nước cao, yếu khi đã xả nước | **Ủng Bấc**: 60 giây đi nước độc không đau |
 | 4 | **Lính Vỏ Băng**: vỏ chặn đòn nhẹ, chất lửa làm vỡ | **Bóng Sau Gương**: chỉ lộ thân thật khi bị gương chiếu | **Bột Soi**: lộ tường giả và quái nấp quanh 40 stud |
 | 5 | **Phu Đẩy Goòng**: đẩy xe lao theo ray | **Kẻ Thắp Lò**: đứng gần lửa thì hồi, kéo cần gạt tắt lò thì yếu | **Vảy Lò**: chịu lửa 60 giây |
 | 6 | **Tu Sĩ Kéo Chuông**: rung thì gió đổi hướng | **Người Quét Mây**: quét gió đẩy lùi, chọn lúc gió lặng mà áp sát | **Chuông Tay**: làm quái quanh 25 stud khựng 2 giây, không ăn với boss |
 
-## 5. Chỗ đặt ở Map 1
+## 5. Vật phẩm dùng chung cho mọi map
+Đối chiếu với `buoc-10` ngày 2026-12-28. Con số là đề xuất, phải chạy thử rồi mới chốt.
+
+**Đang có, không làm trùng:** 7 đồ dùng (Thuốc Thể Lực, Bom Lửa, Dao Ném, Mỡ Lửa, Bụi Sao, Bùa Trốn Sương, Bùa Hồi Sinh); bùa tăng chỉ số; 8 loại vũ khí; 6 chất (lửa, sét, thánh, máu, băng, độc).
+
+### 5.1. Đồ dùng một lần (thêm 10)
+Túi hiện chỉ mang 4 loại, nên mỗi món phải đáng để đổi chỗ.
+
+| Món | Tác dụng | Dùng khi | Học từ | Đợt |
+|---|---|---|---|---|
+| **Mảnh Sành** | Ném ra tiếng, quái thường quanh đó quay sang nhìn 4 giây | Lén qua kẻ báo động, dụ lính giẫm bẫy | Sekiro | A |
+| **Nắm Tro** | Ném gần, quái thường khựng 1 giây, boss không khựng | Cứu bạn đang bị vây | Sekiro | A |
+| **Kẹo Lặng** | 20 giây quái khó thấy mình, đánh là hết | Vượt trại đông | Sekiro | A |
+| **Đầu Lâu Mồi** | Đặt xuống, quái thường kéo tới 6 giây. Lính giáp sắt không bị lừa | Gom quái cho cả đội đánh | Dark Souls | A |
+| **Đá Màu** | Thả tối đa 5 viên sáng, cả đội thấy trên bản đồ | Chỉ đường, đánh dấu rương | Dark Souls | A |
+| **Bùa Khóa Máu** | Địch trúng thì 15 giây không hồi máu được | Boss, quái biết hồi máu | Dark Souls | B |
+| **Ống Nhòm** | Nhìn xa, lộ boss và rương trong tầm nhìn 30 giây | Chọn đường đầu ngày | Sekiro, Dark Souls | B |
+| **Tượng Về Nhà** | Đọc 5 giây, bay về Trụ Chuông gần nhất đã chạm. Bị đánh thì hỏng | Sương đuổi tới nơi | Sekiro, Dark Souls | B |
+| **Mỡ Đổi Chất** | 30 giây vũ khí mang chất in trên lọ (6 loại lọ) | Đánh đúng điểm yếu của boss | Dòng Souls* | B |
+| **Bình Chung** | Ném xuống, ai đứng trong vòng hồi 30% máu | Cả đội yếu máu | Tự nghĩ | B |
+
+### 5.2. Bùa có luật riêng (thêm 8)
+Khác bùa hiện có: không chỉ cộng chỉ số mà đổi cách chơi. Mỗi người đeo **một** lá.
+
+| Bùa | Được | Mất | Đợt |
+|---|---|---|---|
+| **Cục Đỏ** | Khó bị ngắt đòn, đánh mạnh thêm 12% | Không dùng được Bùa Hồi Sinh, bạn cứu lâu gấp rưỡi | A |
+| **Chuông Quỷ** | Cả đội nhặt thêm 35% Đốm Sáng | Quái quanh cả đội trâu thêm 20%. Tháo ra thì hết cả hai | B |
+| **Dây Buộc Đôi** | Đứng gần một đồng đội thì cả hai giảm 10% đòn nhận | Đứng một mình thì không được gì | A |
+| **Vỏ Kiếm Rỗng** | Đỡ chuẩn hồi 15 thể lực | Đỡ thường tốn thêm 20% | A |
+| **Đồng Xu Vỡ** | Rương mở thêm một lựa chọn | Mở rương mất 10% máu | B |
+| **Mắt Đèn** | Thấy tường nứt và bẫy phát sáng nhẹ trong 30 stud | Không | A |
+| **Nhẫn Kẻ Cuối** | Đồng đội gục hết thì mạnh thêm 25%, hồi 30% máu, một lần mỗi đêm | Bình thường không có tác dụng | B |
+| **Giày Mèo** | Chạy không gây tiếng, đánh lén đau hơn 30% | Máu tối đa giảm 8% | B |
+
+"Cục Đỏ" và "Chuông Quỷ" học từ Sekiro. Các lá còn lại tự nghĩ.
+
+### 5.3. Vũ khí
+Kế hoạch 6 map viết trước `buoc-10`, nay ba món đã trùng. Sửa như sau:
+
+| Map | Kế hoạch cũ | Nay | Điểm riêng |
+|---|---|---|---|
+| 1 | Đại Kiếm | Trùng Kiếm Bản, đổi thành **Khiên Gươm** | Giơ khiên mà vẫn đi được, đỡ xong đâm trả |
+| 2 | Lưỡi Hái | Trùng, đổi thành **Rìu Đôi** | Đòn nặng ném một rìu rồi thu về |
+| 3 | Búa Xích | Giữ | Vượt qua khiên |
+| 4 | Kiếm Cong | Giữ | Dễ đỡ chuẩn hơn |
+| 5 | Búa Rèn | Trùng Búa Tạ, đổi thành **Giáo Móc** | Đâm trúng thì kéo quái thường lại gần (học từ Sekiro) |
+| 6 | Song Đao | Giữ | Nhanh, nạp chiêu cuối mau |
+
+Mỗi vũ khí mới cần hình, bộ động tác và cân lại sát thương. Đợt C.
+
+### 5.4. Đồ để đi khám phá (cả đội dùng chung, thêm 4)
+| Món | Tác dụng | Lấy ở đâu | Đợt |
+|---|---|---|---|
+| **Chìa Lối Tắt** | Mở một cửa lối tắt từ phía ngoài, là món riêng của Map 1, map khác cũng rơi | Đội trưởng, lính canh cơ quan | A |
+| **Mảnh Bản Khắc** | Đủ 3 mảnh thì hiện một phòng bí mật | Rương lẻ | B |
+| **Dầu Đèn** | Thắp được đèn trụ lớn: sáng rộng gấp đôi và đẩy sương mỏng ra | Thùng, lái buôn | B |
+| **Vật Tế** | Đặt ở bàn thờ trước sân boss: boss mạnh hơn, thưởng thêm một lựa chọn | Boss ngoài map | B |
+
+### 5.5. Rơi ở đâu
+| Chỗ | Nên có |
+|---|---|
+| Trại nhỏ, thùng | Mảnh Sành, Nắm Tro, Đá Màu, Đầu Lâu Mồi |
+| Nhà nguyện, nhà thờ | Bình Chung, Bùa Khóa Máu |
+| Rương quý, tháp ấn | Bùa có luật riêng |
+| Lái buôn | Kẹo Lặng, Mỡ Đổi Chất, Dầu Đèn, Tượng Về Nhà |
+| Chòi, tháp canh | Ống Nhòm, Mảnh Bản Khắc |
+
+## 6. Chỗ đặt ở Map 1
 Đặt lên mốc đã có trong `tools/map1/bo-cuc.json`, không đổi bố cục.
 
 | Chỗ | Cơ quan | Số |
@@ -82,12 +150,14 @@ Thêm ngoài danh sách đã có trong kế hoạch 6 map. Mỗi map một bộ 
 | Mỏ đá | Đá lăn trên dốc, cần gạt đổi hướng | 1 |
 | Sáu sân boss | Sương cửa | 6 |
 
-## 6. Cần bên code
+## 7. Cần bên code
 - Bản đồ hiện đang nạp một map duy nhất. Nên để **map tự khai cơ quan** bằng thẻ `CollectionService` (ví dụ `CoQuan_CanGat`) và thuộc tính `Id`, `Noi` (Id món được nối), `TreMs`. Map mới không phải sửa code.
 - Trạng thái (mở, đã sập, đã thắp) do server giữ, hình chỉ chạy theo.
 - Thang máy, cầu sập, gió đẩy phải báo cho `ChongHack`, không thì người chơi bị kéo về.
 - Cửa và cầu động chạm tới đường đi của quái trong `MobLogic`.
 - Quái, boss mới vào `MobConfig` và `Boss/`, cân bằng cho 1, 2, 3 người. Đang trùng file với `buoc-10`.
+- Đồ dùng mới thêm vào `DoDungLogic`, chữ ở `Chu/DoDung.luau`, hình tên `Du_...` trong `art/`. Mảnh Sành, Đầu Lâu Mồi, Kẹo Lặng cần quái có chỗ nhận tiếng động và mức chú ý; phải xem `MobLogic` đã có chưa.
+- Bùa có luật riêng cần chỗ móc vào lúc đỡ, lúc gục, lúc nhặt; khó hơn bùa cộng chỉ số.
 - Đề nghị làm **Đợt A trước, ở Map 1**, gom trong file mới (ví dụ `src/server/CoQuan.luau`, `src/client/CoQuanView.luau`), chỉ thêm một dòng gọi trong file cũ.
 
 ## Nguồn đã đọc
@@ -95,3 +165,6 @@ Thêm ngoài danh sách đã có trong kế hoạch 6 map. Mỗi map một bộ 
 - Các loại địa điểm Nightreign: https://eldenring.wiki.gg/wiki/Nightreign:Locations
 - Bẫy, cần gạt, thang máy, lối tắt của Dark Souls: https://darksouls.wikidot.com/sen-s-fortress
 - Lính báo động của Sekiro (đọc qua tóm tắt tìm kiếm): https://www.gamepressure.com/sekiro-shadows-die-twice/stealth/zbc06b
+- Vật phẩm Sekiro: https://sekiroshadowsdietwice.wiki.fextralife.com/Items và https://sekiroshadowsdietwice.wiki.fextralife.com/Prosthetic_Tools
+- Đồ dùng Dark Souls (trang cũ, 2013): https://darksouls.wikidot.com/consumables
+- Trang vật phẩm Elden Ring và Nightreign mở được nhưng chỉ có tên và hình, không ghi tác dụng, nên không lấy ý từ đó.

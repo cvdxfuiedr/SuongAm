@@ -92,6 +92,8 @@ Con đầu mỗi map là quái đang có.
 | Vị Chúa Trong Sương | Pha 1 giấu mình trong áo sương, pha 2 lộ hình và nhanh hẳn. Trùm khó nhất | Heolstor (Nightreign), Nameless King (Dark Souls 3) |
 
 ## Vật phẩm mới
+> Đổi 2026-12-28: Đại Kiếm, Lưỡi Hái, Búa Rèn trùng vũ khí mới của `buoc-10`. Bản thay thế và danh sách vật phẩm dùng chung ở [co-che-map.md](co-che-map.md) mục 5.
+
 | Map | Vũ khí, điểm riêng | Đồ dùng | Bùa đặc biệt |
 |---|---|---|---|
 | 1 | **Đại Kiếm**: chậm, vung nặng khó bị ngắt | **Tù Và**: gọi quái về một chỗ | **Huy Hiệu Lính Già**: đỡ chuẩn hồi thể lực |
