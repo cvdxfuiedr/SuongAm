@@ -88,9 +88,26 @@ Chỉ xem để học. Không lấy hình, mô hình hay thiết kế của họ
 ## Điện thoại và PC
 - Dùng **chung một bộ hình** cho hai nền tảng, làm vừa sức điện thoại tầm trung: 30 khung/giây.
 - Đẹp hơn trên PC nhờ bóng đổ và ánh sáng của Roblox, không nhờ thêm khối.
-- Giới hạn khối: nhân vật khoảng 60, quái cũ 28, quái map lớn 50. Quanh một người tối đa 3.500 khối.
+- Giới hạn khối: nhân vật khoảng 60, quái cũ 28, quái map lớn 50. Quanh một người (400 stud) tối đa 4.000 khối và 1,3 triệu tam giác tính ở mức đầy đủ: `node tools/kiem-nang.mjs 1`.
 - Vật nhỏ tắt đổ bóng. Hạt ít mà to, không phủ kín nhân vật hay vạch báo đòn.
 - Kính, vật trong suốt chồng nhiều lớp thì tránh.
+
+## Chỗ đánh nhau (áp dụng cho cả 6 map)
+Đây là map đánh nhau, cảnh vật phải chừa chỗ chạy, né, đánh. Đồ trang trí dồn ra rìa.
+| Chỗ | Phải trống |
+|---|---|
+| Sân boss, bán kính 80 | từ 98% |
+| Vòng bo cuối ngày 1 và 2, bán kính 140 (`RunConfig.R2`) | từ 90%, đất gần phẳng, không hố, không vực |
+| Boss nhỏ, bán kính 40 | từ 70% |
+| Trại quái, bán kính 28 | từ 75% |
+
+Đường chính rộng ít nhất 14 stud. Bộ kiểm tra của từng map (`tools/kiem-map1.mjs`...) báo lỗi nếu thiếu.
+
+## Đi tới đâu tải tới đó
+- **Gần (400 stud):** bản đầy đủ chi tiết, chia theo ô 256 stud (`O_x_z`), Roblox tự tải và tự bỏ theo người chơi.
+- **Xa:** `BongXa`, vài khối thô đúng dáng đúng màu, luôn có trong máy. Bóng nằm lọt trong bản chi tiết nên tới gần thì tự bị che, không cần code. Làm bằng `tools/bong-xa.mjs`.
+- **Gộp khối:** khối cắm vào nhau phải nằm khác nhóm (`tools/chia-nhom.mjs`), không thì Roblox cắt vụn, tốn gấp đôi tam giác.
+- **Bên code cần đổi** `ModelStreamingBehavior` từ `Legacy` sang `Improved` trong `default.project.json` rồi thử lại; file xem map đã dùng `Improved`.
 
 ## Làm chung không đè nhau
 - Đồ họa làm trên nhánh **`do-hoa`**, tách từ `buoc-9`. Không đẩy thẳng lên `buoc-*` hay `master`.
@@ -117,7 +134,7 @@ Chỉ xem để học. Không lấy hình, mô hình hay thiết kế của họ
 - Vẫn phải giữ `tools/mo-hinh-map1.json`: `tao-map1.mjs` còn đọc cỡ món từ đó.
 - Vật liệu là Plaster, màu phẳng, phần lớn lấy từ `MAU` trong `map1-kit.mjs`. Neon chỉ dùng cho kính sáng đèn và than hồng.
 - Đồ nhỏ mà đặc (thùng, xe kéo, hàng rào, bia mộ, sạp, giá vũ khí, cột đèn, chậu lửa) tự chặn người. Món lớn dùng khối ẩn đặt bên trong. Cỏ, đá lát, đống củi đi xuyên qua được.
-- Quanh một người, trong 400 stud, vẫn tối đa 3.500 vật thể. Tool chỉ tự báo lỗi khi cả map quá 14.000, nên phải tự đếm phần này.
+- Quanh một người, trong 400 stud, tối đa 4.000 vật thể (trước là 3.500; nới ra vì mỗi công trình tách thêm nhóm gộp để giảm nửa số tam giác). `tools/kiem-nang.mjs` tự báo khi quá.
 
 ### Thêm hoặc sửa một món
 
