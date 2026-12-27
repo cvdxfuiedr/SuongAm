@@ -1,4 +1,4 @@
--- Chỉ dùng trong XemMap1.rbxlx: Shift chạy nhanh, phím 1-0 hoặc bấm nút để tới từng khu, góc trái trên hiện số khung hình mỗi giây.
+-- Chỉ dùng trong XemMap1.rbxlx: Shift chạy nhanh, phím 1-0 hoặc bấm nút để tới từng khu, N đổi ngày/đêm, M bật/tắt mưa, góc trái trên hiện số khung hình mỗi giây.
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
@@ -93,6 +93,37 @@ chay.Activated:Connect(function()
 	khoa = not khoa
 	chay.Text = khoa and "Chạy nhanh: đang bật" or "Chạy nhanh: Shift"
 end)
+-- đổi cảnh trời: phím N đổi ngày/đêm, phím M bật/tắt mưa
+local CanhTroi = require(game:GetService("ReplicatedStorage").CanhTroi)
+local boSang = game:GetService("ReplicatedStorage").DoHoa.AnhSang1
+local ngay, mua = false, false
+local nutNgay = chu("TextButton", "", UDim2.fromOffset(180, 30), ds)
+local nutMua = chu("TextButton", "", UDim2.fromOffset(180, 30), ds)
+local function doiCanh()
+	local canh = boSang:WaitForChild(if mua then (if ngay then "MuaNgay" else "MuaDem") else (if ngay then "BanNgay" else "DemTrang"))
+	CanhTroi.doi(canh)
+	CanhTroi.mua(canh:GetAttribute("Mua") or 0)
+	nutNgay.Text = ngay and "N   Đang ban ngày" or "N   Đang đêm trăng"
+	nutMua.Text = mua and "M   Đang mưa" or "M   Trời tạnh"
+	workspace:SetAttribute("CanhTroi", canh.Name)
+end
+local function doiNgay()
+	ngay = not ngay
+	doiCanh()
+end
+local function doiMua()
+	mua = not mua
+	doiCanh()
+end
+CanhTroi.matQuenToi()
+nutNgay.Activated:Connect(doiNgay)
+nutMua.Activated:Connect(doiMua)
+doiCanh()
+workspace:GetAttributeChangedSignal("DatCanh"):Connect(function() -- cho tool chụp ảnh: đặt "ngay", "mua", "ngaymua" hoặc ""
+	local d = workspace:GetAttribute("DatCanh") or ""
+	ngay, mua = d:find("ngay") ~= nil, d:find("mua") ~= nil
+	doiCanh()
+end)
 dong.Activated:Connect(function()
 	ds.Visible = not ds.Visible
 end)
@@ -102,6 +133,11 @@ game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false)
 UIS.InputBegan:Connect(function(i, da)
 	if i.KeyCode == Enum.KeyCode.LeftShift then
 		nhanh = true
+	end
+	if not da and i.KeyCode == Enum.KeyCode.N then
+		doiNgay()
+	elseif not da and i.KeyCode == Enum.KeyCode.M then
+		doiMua()
 	end
 	local n = not da and table.find(PHIM, i.KeyCode.Name)
 	if n then
