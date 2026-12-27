@@ -4,10 +4,10 @@ import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } 
 const root = path.resolve(import.meta.dirname, '..'), rgb = (...c) => c.map(v => v / 255);
 // canh khi đã tải xong (đứng yên chừng 10 giây): mấy giây đầu Play chưa có đủ bóng đổ nên sáng hơn thật
 export const SANG = { // đêm trăng: trăng là nguồn sáng chính, đèn lửa cam điểm thêm. Trăng nằm phía sau bên phải tháp chuông khi nhìn từ cổng; đổi ClockTime hoặc GeographicLatitude là trăng đổi chỗ
-  $properties: { Technology: 'Future', LightingStyle: 'Realistic', PrioritizeLightingQuality: true, ClockTime: 21.3, GeographicLatitude: -22, Brightness: 7, Ambient: rgb(60, 58, 64), OutdoorAmbient: rgb(118, 118, 132), ColorShift_Top: rgb(205, 205, 222), EnvironmentDiffuseScale: 0.1, EnvironmentSpecularScale: 0, ExposureCompensation: 1.9, GlobalShadows: true, ShadowSoftness: 0.2 },
-  Troi: { $className: 'Sky', $properties: { ...Object.fromEntries(['Bk', 'Dn', 'Ft', 'Lf', 'Rt', 'Up'].map(k => ['Skybox' + k, ''])), CelestialBodiesShown: true, StarCount: 5000, MoonAngularSize: 11 } }, // trăng và sao có sẵn của Roblox, không cần tải ảnh
+  $properties: { Technology: 'Future', LightingStyle: 'Realistic', PrioritizeLightingQuality: true, ClockTime: 21.3, GeographicLatitude: -22, Brightness: 5.5, Ambient: rgb(56, 54, 60), OutdoorAmbient: rgb(108, 108, 122), ColorShift_Top: rgb(205, 205, 222), EnvironmentDiffuseScale: 0.1, EnvironmentSpecularScale: 0, ExposureCompensation: 1.45, GlobalShadows: true, ShadowSoftness: 0.2 },
+  Troi: { $className: 'Sky', $properties: { ...Object.fromEntries(['Bk', 'Dn', 'Ft', 'Lf', 'Rt', 'Up'].map(k => ['Skybox' + k, ''])), CelestialBodiesShown: true, StarCount: 5000, MoonAngularSize: 10 } }, // trăng và sao có sẵn của Roblox, không cần tải ảnh
   KhongKhi: { $className: 'Atmosphere', $properties: { Density: 0.2, Offset: 0, Color: rgb(175, 172, 185), Decay: rgb(112, 110, 124), Glare: 0, Haze: 0 } },
-  Quang: { $className: 'BloomEffect', $properties: { Intensity: 0.45, Size: 26, Threshold: 1.6 } },
+  Quang: { $className: 'BloomEffect', $properties: { Intensity: 0.35, Size: 26, Threshold: 1.6 } },
   ChinhMau: { $className: 'ColorCorrectionEffect', $properties: { Contrast: 0.08, Saturation: -0.14, Brightness: 0.045, TintColor: rgb(255, 246, 236) } },
 };
 const May = { $className: 'Clouds', $properties: { Cover: 0.58, Density: 0.12, Color: rgb(245, 242, 245) } };
