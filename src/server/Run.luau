@@ -13,9 +13,9 @@ local Kho = require(script.Parent.Kho)
 local Night = require(Shared.NightConfig)
 local K = require(Shared.KinhLogic)
 local DoKho = require(Shared.DoKhoLogic)
--- hầm mộ, lò rèn (DiaDiem), sự kiện trong ngày (SuKien), cột gió và trèo gờ (DiChuyenMap): file nào chưa có thì ngày vẫn chạy, chỉ thiếu phần đó
+-- hầm mộ, lò rèn (DiaDiem), sự kiện trong ngày (SuKien), cột gió và trèo gờ (DiChuyenMap), cơ quan trong map (CoQuan): file nào chưa có thì ngày vẫn chạy, chỉ thiếu phần đó
 local EXTRA = {}
-for _, name in { "DiaDiem", "SuKien", "DiChuyenMap" } do
+for _, name in { "DiaDiem", "SuKien", "DiChuyenMap", "CoQuan" } do
 	local file = script.Parent:FindFirstChild(name)
 	if file then
 		EXTRA[name] = require(file)
@@ -75,6 +75,13 @@ local function setGate(open: boolean)
 	for _, g in gate do
 		g[1].CanCollide = not open and g[3]
 		g[1].Transparency = open and 1 or g[2]
+	end
+	if EXTRA.CoQuan then
+		local rao = {}
+		for _, g in gate do
+			table.insert(rao, g[1])
+		end
+		EXTRA.CoQuan.gate(not open, workspace.SanDau.TamSan.Position, rao)
 	end
 end
 
@@ -261,6 +268,10 @@ local function startDay(n: number)
 	end
 	if EXTRA.DiChuyenMap then
 		EXTRA.DiChuyenMap.start()
+	end
+	if EXTRA.CoQuan then
+		breathe()
+		EXTRA.CoQuan.start(n)
 	end
 	setStage("day")
 	preload(startCF(1).Position)

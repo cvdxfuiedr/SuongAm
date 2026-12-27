@@ -497,6 +497,12 @@ function V.get(id: number)
 	return r and r.out or nil
 end
 
+-- hình của con này đang dựng ở máy mình, chưa dựng thì nil (CoQuanView vẽ viền lính canh)
+function V.model(id: number): Model?
+	local r = mobs[id]
+	return r and r.body and r.body.model or nil
+end
+
 -- con gần nhất. Có look: chỉ tính con phía trước mặt, ưu tiên con nằm giữa hướng nhìn
 function V.nearest(pos: Vector3, range: number, look: Vector3?)
 	local best, score

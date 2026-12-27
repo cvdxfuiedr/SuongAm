@@ -492,6 +492,9 @@ function think.idle(w, m, players, by, now, dt, env, ev)
 			return
 		end
 	end
+	if m.gac and m.gac(m, players, now, dt, env) then -- kẻ báo động (server/CoQuan): đứng canh theo luật riêng
+		return
+	end
 	if m.march then -- hộ tống: đi theo chỗ của mình bên xe, không ai đánh thì không gây sự
 		local dx, dz = m.hx - m.x, m.hz - m.z
 		local d = math.sqrt(dx * dx + dz * dz)

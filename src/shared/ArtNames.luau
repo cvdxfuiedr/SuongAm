@@ -123,7 +123,8 @@ A.AM_THANH = {
 	MUON = {
 		Gio_QuyDaBao = "Gio_CapChoXich", Gam_QuyDaBao = "Gam_CoThuTro", Gio_VuaSuong = "Gio_NuHoangGuong", Gam_VuaSuong = "Gam_KeGacChuong",
 		SetDanh = "LuaRoi", TiengVong = "BossChem", Chat_mau = "TrungDon", Chat_bang = "GuongVo", Chat_doc = "BunNo",
-		SK_XeTang = "ThapChuong", SK_TanLua = "KN_ThoKhacAn", SK_KeSan = "Gam_CapChoXich", GatDon = "DoThuong", VoThung = "ReNo", NemDo = "Ne", BomNo = "LuaRoi", PhaCua = "TuXich" },
+		SK_XeTang = "ThapChuong", SK_TanLua = "KN_ThoKhacAn", SK_KeSan = "Gam_CapChoXich", GatDon = "DoThuong", VoThung = "ReNo", NemDo = "Ne", BomNo = "LuaRoi", PhaCua = "TuXich",
+		CQ_Lun = "BaoDon", CQ_Ten = "BanCung", CQ_CuaMo = "TuXich", CQ_CuaDong = "TuXich", CQ_Gat = "TuXich", CQ_Den = "CauNguyen", CQ_Nghi = "QuaiGio", CQ_Bao = "Gam_CapChoXich" },
 }
 
 -- trả về danh sách tên bị thiếu
