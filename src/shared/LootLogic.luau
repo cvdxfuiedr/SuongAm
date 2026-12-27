@@ -5,6 +5,7 @@ local Level = script and require(script.Parent.LevelLogic) or require("./LevelLo
 local Hero = script and require(script.Parent.NhanVat) or require("./NhanVat")
 local Dung = script and require(script.Parent.DoDungLogic) or require("./DoDungLogic")
 local Chat = script and require(script.Parent.ChatLogic) or require("./ChatLogic")
+local Luat = script and require(script.Parent.BuaLuat) or require("./BuaLuat")
 local Loot = {}
 
 Loot.ORDER = { "ChuyDai", "GuomDai", "RiuLon", "GiaoDai", "DaoGam", "KiemBan", "BuaTa", "LuoiHai" }
@@ -265,14 +266,22 @@ function Loot.gift(seed: any, id: any, userId: number, bac: any)
 	return Loot.reward(seed, "qua" .. tostring(id), userId, bac)
 end
 
+-- lá thứ 3 đôi khi là bùa có luật riêng (BuaLuat). alone: đội 1 người. Không ghi alone thì không bốc
+local function withLuat(out, rand, chance: number, alone: boolean?)
+	if alone ~= nil and rand() < chance then
+		out[3] = { kind = "luat", id = Luat.pick(rand, alone) }
+	end
+	return out
+end
+
 -- 3 món để chọn của boss nhỏ, boss ngoài map, tháp ấn, kho báu. what: tên trong Loot.PRIZE
-function Loot.prize(seed: any, what: string, id: any, userId: number, bac: any, noi: string?)
+function Loot.prize(seed: any, what: string, id: any, userId: number, bac: any, noi: string?, alone: boolean?)
 	local p = Loot.PRIZE[what]
-	return offer(Loot.rng(seed, what, id, userId), p.odds[bacOf(bac)], p.bua[bacOf(bac)], noi)
+	return withLuat(offer(Loot.rng(seed, what, id, userId), p.odds[bacOf(bac)], p.bua[bacOf(bac)], noi), Loot.rng(seed, "luat", what, id, userId), Luat.CHANCE, alone)
 end
 
 -- 3 lá bùa khác nhau. what: khoBua | bo
-function Loot.charmPick(seed: any, what: string, id: any, userId: number)
+function Loot.charmPick(seed: any, what: string, id: any, userId: number, alone: boolean?)
 	local rand, out, used = Loot.rng(seed, what, id, userId), {}, {}
 	while #out < 3 do
 		local fx, val = rollFx(rand, Loot.CHARM_PICK[what] or 3)
@@ -281,7 +290,7 @@ function Loot.charmPick(seed: any, what: string, id: any, userId: number)
 			table.insert(out, { kind = "bua", fx = fx, val = val })
 		end
 	end
-	return out
+	return withLuat(out, Loot.rng(seed, "luat", what, id, userId), what == "khoBua" and 1 or 0, alone)
 end
 
 -- giá vũ khí: chọn 1 trong 2 món khác loại
@@ -345,7 +354,7 @@ function Loot.mods(s)
 	return {
 		hero = s.hero,
 		hpMax = math.floor(C.HP * Level.hpMult(s.level) * (1 + t.mau) * (own.hpMax or 1) + 0.5),
-		dmg = Loot.TIER_DMG[Loot.tierNow(w, s.level)] * Level.dmgMult(s.level) * (1 + t.satthuong),
+		dmg = Loot.TIER_DMG[Loot.tierNow(w, s.level)] * Level.dmgMult(s.level) * (1 + t.satthuong) * Luat.dmg(s.luat),
 		poise = 1 + t.phathe,
 		stamina = 1 + t.theluc,
 		dodge = (1 - t.nere) * (own.dodge or 1),
@@ -356,6 +365,7 @@ function Loot.mods(s)
 		flasks = math.min(Loot.MAX_FLASKS, C.FLASKS + s.prayed),
 		weapon = w.id,
 		chat = w.chat, -- nil = không có chất
+		luat = s.luat, -- nil = không đeo bùa có luật riêng
 	}
 end
 
@@ -536,7 +546,7 @@ function Loot.market(seed: any, name: string, userId: number, hiem: boolean, day
 		table.insert(out, { what = "vukhi", item = w, gia = Loot.MARKET.vukhi[w.tier], left = 1 })
 		item("theluc", 1)
 	end
-	local pool = { "bom", "dao", "mo", "bui", "suong" }
+	local pool = { "bom", "dao", "mo", "bui", "suong", "keo", "dau" }
 	while #out < 6 do
 		local id = pool[math.min(#pool, math.floor(rand() * #pool) + 1)]
 		if not used[id] then

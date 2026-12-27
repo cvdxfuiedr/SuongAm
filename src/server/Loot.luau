@@ -50,7 +50,7 @@ local function snapshot(st, p: Player?)
 	end
 	return {
 		match = match, day = day, level = s.level, souls = s.souls, kills = s.kills, weapons = s.weapons, equip = s.equip, hero = s.hero,
-		charms = s.charms, kinh = s.kinh, prayed = s.prayed, stones = s.stones, keys = keys, shop = st.shop, dung = s.dung, cho = st.cho and { name = st.cho.name, hiem = st.cho.hiem, list = st.cho.list } or nil, opened = opened, chapels = prayed, pending = st.pending,
+		charms = s.charms, luat = s.luat, kinh = s.kinh, prayed = s.prayed, stones = s.stones, keys = keys, shop = st.shop, dung = s.dung, cho = st.cho and { name = st.cho.name, hiem = st.cho.hiem, list = st.cho.list } or nil, opened = opened, chapels = prayed, pending = st.pending,
 		lay = Loot.taken and p and Loot.taken(p) or {},
 	}
 end
@@ -388,7 +388,7 @@ local function onChest(name: string, bac: any, p: Player, st, kieu: string?, tha
 	say(p, "TB_DOM", gainSouls(p, st, n))
 	remote:FireClient(p, "fx", { kind = "ruong", name = name, tier = item.tier })
 	if thap then
-		table.insert(st.pending, { id = uid(), kind = "thuong", tua = "D9_CHON_THAP", options = K.prize(matchSeed, "thap", thap, p.UserId, bac) })
+		table.insert(st.pending, { id = uid(), kind = "thuong", tua = "D9_CHON_THAP", options = K.prize(matchSeed, "thap", thap, p.UserId, bac, nil, #api.players() <= 1) })
 		mark(p, st)
 	else
 		giveItem(p, st, item)
@@ -578,6 +578,10 @@ local COMMANDS = {
 			table.insert(st.s.charms, { fx = o.fx, val = o.val })
 			apply(p, st)
 			remote:FireClient(p, "bua", o.fx, o.val)
+		elseif o.kind == "luat" then -- chỉ đeo được 1 lá, lá cũ mất
+			st.s.luat = o.id
+			apply(p, st)
+			remote:FireClient(p, "luat", o.id)
 		else
 			giveItem(p, st, o.item)
 		end

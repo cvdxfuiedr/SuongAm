@@ -2,8 +2,10 @@
 -- Luật ở shared/DoDungLogic, túi nằm trong trạng thái của Loot (s.dung), tác dụng trên người do Fight giữ.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local D = require(Shared.DoDungLogic)
+local CoQuan = require(Shared.CoQuanLogic)
 local Fight = require(script.Parent.Fight)
 local Loot = require(script.Parent.Loot)
+local Mobs = require(script.Parent.Mobs)
 
 local DoDung = {}
 local HAND = 3.6 -- món ném bay ra từ độ cao này
@@ -12,6 +14,17 @@ local nextAt = setmetatable({}, { __mode = "k" }) -- [player] = lúc dùng đư�
 local function land(p: Player, id: string, x: number, y: number, z: number, mult: number)
 	local k, now, stage = D.KINDS[id], Fight.clock(), Fight.stage()
 	if not p.Parent or stage ~= "roam" and stage ~= "fight" then
+		return
+	end
+	if id == "sanh" or id == "dau" then
+		if stage == "roam" and Fight.mobs == Mobs then
+			if id == "sanh" then
+				CoQuan.noise(Mobs.list(), x, z, k.r, now)
+			else
+				Mobs.bait(x, y, z, k.tam, k.moi, now)
+			end
+			Loot.fx({ kind = id, x = x, y = y, z = z, secs = k.moi })
+		end
 		return
 	end
 	local foes, hit = Fight.foes(), {}
@@ -52,6 +65,12 @@ local function throw(p: Player, d, id: string, yaw: number)
 		end
 	end
 	local tx, ty, tz, foe = D.aim(id, x, y, z, yaw, seen)
+	if D.KINDS[id].thang and Fight.stage() == "roam" then -- vướng tường thì rơi ngay chân tường, rơi xuống đúng mặt đất
+		local fx, fz, far = -math.sin(yaw), -math.cos(yaw), D.KINDS[id].far
+		far = math.max(1, math.min(far, Mobs.env.shot(x, y, z, fx, 0, fz, far) - 1))
+		tx, tz = x + fx * far, z + fz * far
+		ty = Mobs.env.ground(tx, tz, y) or y
+	end
 	local far = math.sqrt((tx - x) ^ 2 + (tz - z) ^ 2)
 	local secs = math.max(0.12, far / D.KINDS[id].speed)
 	if foe and foe.ref and foe.ref.vx then -- đón đầu một chút
@@ -80,7 +99,15 @@ local function use(p: Player, st, slot: any, seen: any, yaw: any)
 		Loot.sync(p)
 		return
 	end
+	if D.KINDS[id].ngay and (stage ~= "roam" or Fight.mobs ~= Mobs) then
+		Loot.say(p, "DU_NGAY")
+		Loot.sync(p)
+		return
+	end
 	nextAt[p] = now + D.COOL
+	if id == "bom" or id == "dao" then
+		Fight.unveil(p) -- ném vũ khí là lộ
+	end
 	D.take(st.s, id)
 	if D.KINDS[id].nem then
 		local look = d.root.CFrame.LookVector
@@ -97,7 +124,7 @@ function DoDung.start()
 	Loot.command("dung", use)
 	Fight.selfCharm = function(p: Player): boolean
 		local s = Loot.state(p)
-		if not s or not D.take(s, "hoisinh") then
+		if not s or s.luat == "cucdo" or not D.take(s, "hoisinh") then
 			return false
 		end
 		Loot.say(p, "DU_HOISINH_NO")

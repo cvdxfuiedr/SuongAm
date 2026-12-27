@@ -197,7 +197,7 @@ local function mound(mark: BasePart)
 		if once(name, p) then
 			mark:SetAttribute("Xong", true)
 			local _, seed = Loot.seed()
-			Loot.offer(p, K.prize(seed, "khoBau", name, p.UserId, 2), "D9_CHON_KHOBAU")
+			Loot.offer(p, K.prize(seed, "khoBau", name, p.UserId, 2, nil, alone()), "D9_CHON_KHOBAU")
 			Loot.fx({ kind = "dao", x = neo.Position.X, y = neo.Position.Y - 3, z = neo.Position.Z })
 		end
 	end, true)
@@ -290,7 +290,7 @@ function MAKE.KhoBua(mark: BasePart)
 			Loot.say(p, "D9_KHO_KHOA")
 		elseif once(name, p) then
 			local _, seed = Loot.seed()
-			Loot.offer(p, K.charmPick(seed, "khoBua", name, p.UserId), "D9_CHON_KHOBUA")
+			Loot.offer(p, K.charmPick(seed, "khoBua", name, p.UserId, alone()), "D9_CHON_KHOBUA")
 		end
 	end, true)
 end

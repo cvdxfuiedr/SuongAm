@@ -246,6 +246,9 @@ function draw.tui(w: number, h: number)
 		{ "CS_NE", pct(m.dodge) }, { "CS_GIAP", pct(m.cut) }, { "CS_HUTMAU", m.heal }, { "CS_CHAN", pct(m.speed) }, { "CS_DOM", pct(m.souls) },
 		{ "CS_BINH", flasksOf(m.flasks) }, { "CS_BUA", #v.charms },
 	}
+	if v.luat then
+		table.insert(rows, { "LUAT_" .. v.luat, "✓" })
+	end
 	local f = box(panel, w - sw - 8, top, sw, bh)
 	local rh = math.min(26, (bh - 4) / #rows)
 	for i, r in rows do
@@ -306,6 +309,13 @@ function draw.thuong(w: number, h: number)
 			lab(f, 10, 5, cw - 20, 19, Lang.get("D9_DOM"), 16)
 			lab(f, 10, 26, cw - 20, 34, Lang.get("TB_DOM", math.floor(o.n * K.mods(v).souls + 0.5)), 15, Theme.DIEM_TRU)
 			lab(f, 10, 62, cw - 20, 34, Lang.get("D9_DOM_MOTA"), 13, MO)
+		elseif o.kind == "luat" then
+			local old = v.luat and v.luat ~= o.id
+			lab(f, 10, 5, cw - 20, 19, Lang.get("LUAT_" .. o.id), 16)
+			lab(f, 10, 26, cw - 20, ch - 26 - 60 - (old and 34 or 0), Lang.get("LUATM_" .. o.id), 14, Theme.DIEM_TRU)
+			if old then
+				lab(f, 10, ch - 92, cw - 20, 34, Lang.get("LUAT_THAY", Lang.get("LUAT_" .. v.luat)), 13, Theme.MAU_CHU)
+			end
 		else
 			local pad = hinh(f, "Bua_" .. o.fx, cw)
 			lab(f, 10, 5, cw - 20 - pad, 19, Lang.get("BUA"), 16)
@@ -464,7 +474,7 @@ local function signature(): string
 		return table.concat({ cur.name, Lang.code, Hud.root.AbsoluteSize.X, Hud.root.AbsoluteSize.Y, more.sign(cur.demo) }, "|")
 	end
 	local v = view()
-	local t = { cur.name, Lang.code, Hud.root.AbsoluteSize.X, Hud.root.AbsoluteSize.Y, v.level, v.equip, #v.charms, #v.pending, v.prayed, v.stones or 0, v.keys or 0 }
+	local t = { cur.name, Lang.code, Hud.root.AbsoluteSize.X, Hud.root.AbsoluteSize.Y, v.level, v.equip, #v.charms, v.luat or "", #v.pending, v.prayed, v.stones or 0, v.keys or 0 }
 	if SPOT[cur.name] then
 		table.insert(t, v.souls)
 	end
@@ -799,6 +809,8 @@ function U.start(c)
 			toast(Lang.get((...) and "TB_CAM" or "TB_VUKHI", Lang.mon(a), Lang.get("BAC_" .. a.tier)), TIER[a.tier])
 		elseif name == "ren" then
 			toast(Lang.get("TB_REN", Lang.mon(a), Lang.get("BAC_" .. a.tier)), TIER[a.tier])
+		elseif name == "luat" then
+			toast(Lang.get("LUAT_LAY", Lang.get("LUAT_" .. a)), Theme.DIEM_TRU)
 		elseif name == "bua" then
 			toast(Lang.get("TB_BUA", fxText(a, (...))), Theme.DIEM_TRU)
 		elseif name == "mo" and not (cur and cur.demo) and not dead() then

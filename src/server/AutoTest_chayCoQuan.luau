@@ -214,9 +214,6 @@ local function run(t)
 	check("vào khu thì trời đổi màu", until_(function() return may("troi") end, 5))
 	go(50, 40)
 	check("ra khỏi khu thì trời trở lại", until_(function() return not may("troi") end, 6))
-	if t.them then
-		t.them({ at = at, go = go, may = may, me = me, chup = chup })
-	end
 
 	-- ===== sương cửa =====
 	may("quayve")

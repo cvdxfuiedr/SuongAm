@@ -6,7 +6,7 @@ D.SLOTS = 4
 D.COOL = 0.7 -- giây giữa 2 lần dùng
 D.SOULS = 20 -- món thừa (chồng đủ rồi) đổi ra chừng này Đốm Sáng
 
--- max: chồng mấy cái | gia: giá ở lái buôn | nem: ném đi, phải có hướng | tu: tự dùng khi cần, bấm không được | motMinh: chỉ có tác dụng khi chơi một mình
+-- max: chồng mấy cái | gia: giá ở lái buôn | nem: ném đi, phải có hướng | tu: tự dùng khi cần, bấm không được | motMinh: chỉ có tác dụng khi chơi một mình | thang: ném thẳng tới chỗ đang nhìn, không tự nhắm | ngay: chỉ dùng được ban ngày, boss đêm không mắc
 D.KINDS = {
 	theluc = { max = 3, gia = 70, secs = 15, regen = 22 }, -- đầy thể lực ngay, rồi hồi thêm regen mỗi giây trong secs
 	bom = { max = 4, gia = 90, nem = true, far = 30, r = 9, damage = 85, poise = 16, speed = 42 }, -- nổ quanh r stud
@@ -14,15 +14,18 @@ D.KINDS = {
 	mo = { max = 3, gia = 110, secs = 30, dmg = 0.2 },
 	bui = { max = 2, gia = 130, ult = 45 },
 	suong = { max = 2, gia = 100, secs = 60, cut = 0.65 },
+	sanh = { max = 4, gia = 25, nem = true, thang = true, ngay = true, far = 28, speed = 46, r = 34 }, -- vỡ kêu: quái đang rảnh trong r stud đi tới xem
+	keo = { max = 2, gia = 90, ngay = true, secs = 20, thay = 0.4, nghe = 5 }, -- quái chỉ thấy từ thay phần tầm nhìn, nghe từ nghe stud. Ra đòn là hết
+	dau = { max = 2, gia = 110, nem = true, thang = true, ngay = true, far = 24, speed = 40, moi = 6, tam = 40 }, -- lính trong tam stud bỏ người mà vây lấy nó trong moi giây
 	hoisinh = { max = 1, gia = 400, tu = true, motMinh = true },
 }
-D.ORDER = { "theluc", "bom", "dao", "mo", "bui", "suong", "hoisinh" }
+D.ORDER = { "theluc", "bom", "dao", "mo", "bui", "suong", "sanh", "keo", "dau", "hoisinh" }
 
 -- tỉ lệ từng món theo chỗ rơi: { món, phần, số cái mỗi lần }
 D.ODDS = {
-	quai = { { "theluc", 3, 1 }, { "dao", 4, 2 }, { "bom", 2, 1 }, { "mo", 1, 1 } },
-	thung = { { "theluc", 3, 1 }, { "dao", 4, 2 }, { "bom", 3, 1 }, { "mo", 2, 1 }, { "suong", 1, 1 } },
-	ruong = { { "bom", 3, 2 }, { "mo", 3, 1 }, { "bui", 3, 1 }, { "suong", 2, 1 }, { "hoisinh", 1, 1 } },
+	quai = { { "theluc", 3, 1 }, { "dao", 4, 2 }, { "bom", 2, 1 }, { "mo", 1, 1 }, { "sanh", 2, 2 } },
+	thung = { { "theluc", 3, 1 }, { "dao", 4, 2 }, { "bom", 3, 1 }, { "mo", 2, 1 }, { "suong", 1, 1 }, { "sanh", 3, 2 }, { "keo", 1, 1 } },
+	ruong = { { "bom", 3, 2 }, { "mo", 3, 1 }, { "bui", 3, 1 }, { "suong", 2, 1 }, { "keo", 2, 1 }, { "dau", 2, 1 }, { "hoisinh", 1, 1 } },
 }
 
 local function whole(v: any): number?
@@ -136,12 +139,17 @@ function D.grease(till: number?, now: number): number
 	return till and now < till and 1 + D.KINDS.mo.dmg or 1
 end
 
+-- quái nhìn người này kém đi bao nhiêu khi đang ngậm kẹo lặng: { thay, nghe }, nil = như thường (MobLogic, CoQuanLogic đọc p.kin)
+function D.hidden(till: number?, now: number): any
+	return till and now < till and D.KINDS.keo or nil
+end
+
 -- chỗ rơi của món ném: nhắm con địch gần hướng nhìn nhất trong tầm, không có thì ném ra trước mặt. foes = { { x, y, z, radius } }
 function D.aim(id: string, x: number, y: number, z: number, yaw: number, foes): (number, number, number, any)
 	local k = D.KINDS[id]
 	local fx, fz = -math.sin(yaw), -math.cos(yaw)
 	local best, score
-	for _, e in foes do
+	for _, e in k.thang and {} or foes do
 		local dx, dz = e.x - x, e.z - z
 		local d = math.sqrt(dx * dx + dz * dz)
 		if d > 0.1 and d - e.radius <= k.far and math.abs(e.y - y) < 18 then
@@ -157,7 +165,7 @@ function D.aim(id: string, x: number, y: number, z: number, yaw: number, foes): 
 	if best then
 		return best.x, best.y, best.z, best
 	end
-	local far = id == "dao" and k.far or 18
+	local far = (id == "dao" or k.thang) and k.far or 18
 	return x + fx * far, y, z + fz * far, nil
 end
 

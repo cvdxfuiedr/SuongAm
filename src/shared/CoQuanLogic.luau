@@ -227,14 +227,13 @@ function C.rams(b, m, fx: number, fz: number): boolean
 end
 
 -- ===== kẻ báo động =====
--- thấy người này không. m = { x, y, z, yaw }, p = { x, y, z, dead, kin = đang ngậm kẹo lặng }. see(): có tường chắn không, chỉ hỏi khi cần
-function C.spots(m, p, see: () -> boolean, kin: number?): boolean
+-- thấy người này không. m = { x, y, z, yaw }, p = { x, y, z, dead, kin = đang ngậm kẹo lặng (DoDungLogic.hidden) }. see(): có tường chắn không, chỉ hỏi khi cần
+function C.spots(m, p, see: () -> boolean): boolean
 	local dx, dz = p.x - m.x, p.z - m.z
 	local d = math.sqrt(dx * dx + dz * dz)
-	local k = p.kin and (kin or 1) or 1
-	if p.dead or d > C.BAO.thay * k or math.abs(p.y - m.y) > 16 then
+	if p.dead or p.decoy or d > C.BAO.thay * (p.kin and p.kin.thay or 1) or math.abs(p.y - m.y) > 16 then
 		return false
-	elseif d > C.BAO.nghe * k then
+	elseif d > (p.kin and p.kin.nghe or C.BAO.nghe) then
 		local off = math.abs((math.atan2(-dx, -dz) - m.yaw + math.pi) % (2 * math.pi) - math.pi)
 		if off > C.BAO.nua then
 			return false
@@ -268,6 +267,24 @@ end
 -- con này có nghe tiếng kèn, tiếng sành không: đang rảnh, không phải boss, bọ, quân hộ tống
 function C.hears(m, x: number, z: number, range: number): boolean
 	return m.state == "idle" and not m.rieng and not m.march and not m.only and not m.k.flee and not m.k.big and (m.x - x) ^ 2 + (m.z - z) ^ 2 <= range * range
+end
+
+-- có tiếng động ở (x, z): con nào đang rảnh trong tầm thì đi tới xem, lính canh thì quay mặt sang nhìn. Trả về số con nghe thấy
+function C.noise(mobs, x: number, z: number, range: number, now: number): number
+	local n = 0
+	for _, m in mobs do
+		if C.hears(m, x, z, range) then
+			n += 1
+			if m.gac then
+				m.ngoX, m.ngoZ, m.ngoTill = x, z, now + 5
+			else
+				local d = math.max(0.1, math.sqrt((x - m.x) ^ 2 + (z - m.z) ^ 2))
+				local stop = math.min(d, 2 + n % 3) / d -- dừng cách chỗ kêu một chút, mỗi con một khoảng cho khỏi chồng lên nhau
+				m.goX, m.goZ, m.untilT = x + (m.x - x) * stop, z + (m.z - z) * stop, now + 9
+			end
+		end
+	end
+	return n
 end
 
 -- ===== khu: trời và tiếng =====

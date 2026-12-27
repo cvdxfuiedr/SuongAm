@@ -163,6 +163,116 @@ do
 	check("báo xong thì tự lao vào đánh", a.state ~= "idle", a.state)
 end
 
+-- ===== mảnh sành, kẹo lặng, đầu lâu mồi =====
+do
+	local D = require("../src/shared/DoDungLogic")
+	local kin = D.hidden(10, 5)
+	check("kẹo lặng: trong hạn thì kín, hết hạn thì thôi", kin ~= nil and D.hidden(10, 11) == nil and D.hidden(nil, 0) == nil)
+	local m = { x = 0, y = 0, z = 0, yaw = 0 }
+	check("ngậm kẹo: lính canh khó thấy hơn hẳn", not C.spots(m, { x = 0, y = 0, z = -40, kin = kin }, yes) and C.spots(m, { x = 0, y = 0, z = -15, kin = kin }, yes) and not C.spots(m, { x = 0, y = 0, z = 10, kin = kin }, yes))
+	local flat = { rand = function() return 0.5 end, ground = function(_, _, y) return y end, wall = function() return nil end, see = yes, shot = function(_, _, _, _, _, _, d) return d end, clear = yes }
+	local function run(kind, elite, people, secs, set)
+		local w = M.world(1)
+		local a = M.add(w, kind, elite, 1, 0, 0, 0, 0, 1)
+		if set then set(w, a) end
+		for i = 1, secs * 60 do M.step(w, type(people) == "function" and people(i / 60) or people, i / 60, 1 / 60, flat) end
+		return a, w
+	end
+	local you = { player = "toi", x = 0, y = 0, z = -35, dead = false }
+	local hid = table.clone(you)
+	hid.kin = kin
+	check("không kẹo thì bị thấy ở 35 stud, có kẹo thì không", run("LinhDaoNgu", false, { you }, 2).state ~= "idle" and run("LinhDaoNgu", false, { hid }, 2).state == "idle")
+
+	local a = run("LinhDaoNgu", false, { { player = "toi", x = 0, y = 0, z = 90, dead = false } }, 8, function(w, one) one.yaw = math.pi / 2 C.noise(w.mobs, 0, -25, 34, 0) end)
+	check("sành vỡ: lính rảnh đi tới gần chỗ kêu", a.z < -15 and a.state == "idle", a.z)
+	local n = C.noise({ { x = 0, z = 0, state = "idle", k = {}, rieng = true }, { x = 0, z = 0, state = "chase", k = {} }, { x = 0, z = 99, state = "idle", k = {} } }, 0, 0, 34, 0)
+	check("boss, con đang đánh, con ở xa: không nghe", n == 0)
+
+	local key = { UserId = 0 }
+	local function people(t)
+		local out = { { player = "toi", x = 0, y = 0, z = -12, dead = false } }
+		if t > 2 and t < 8 then table.insert(out, { player = key, x = 14, y = 0, z = 0, dead = false, decoy = true, xuong = true, tam = 40 }) end
+		return out
+	end
+	local w = M.world(1)
+	local b, big, elite = M.add(w, "LinhDaoNgu", false, 1, 0, 0, 0, 0, 1), M.add(w, "CanhMoBua", false, 1, 4, 0, 0, 0, 2), M.add(w, "LinhDaoNgu", true, 1, -4, 0, 0, 0, 3)
+	local mid, over
+	for i = 1, 60 * 12 do
+		M.step(w, people(i / 60), i / 60, 1 / 60, flat)
+		if i == 60 * 6 then mid = { b.target, big.target, elite.target } end
+		over = b.target
+	end
+	check("mồi: lính thường bỏ người vây lấy nó", mid[1] == key, tostring(mid[1]))
+	check("mồi: kẻ canh mộ và đội trưởng không mắc", mid[2] ~= key and mid[3] ~= key)
+	check("mồi tan thì quay lại đánh người", over == "toi", tostring(over))
+	local x, _, z, e = D.aim("sanh", 0, 0, 0, 0, { { x = 0, y = 0, z = -9, radius = 1 } })
+	check("mảnh sành bay tới chỗ đang nhìn, không tự nhắm quái", e == nil and x == 0 and math.abs(z + D.KINDS.sanh.far) < 0.01)
+end
+
+-- ===== bùa có luật riêng =====
+do
+	local W = require("../src/shared/BuaLuat")
+	local K = require("../src/shared/LootLogic")
+	local F = require("../src/shared/CombatLogic")
+	local CC = require("../src/shared/CombatConfig")
+	local got, solo = {}, false
+	for i = 1, 600 do
+		got[W.pick(K.rng(i, "a"), false)] = true
+		solo = solo or W.pick(K.rng(i, "a"), true) == "daydoi"
+	end
+	check("đủ 3 lá, chơi một mình thì không ra Dây Buộc Đôi", got.cucdo and got.daydoi and got.vokiem and not solo)
+	local n, always, same = 0, true, true
+	for i = 1, 2000 do
+		local list = K.prize(i, "khoBau", "KhoBau1", 7, 2, nil, false)
+		if list[3].kind == "luat" then n += 1 end
+		always = always and K.charmPick(i, "khoBua", "KhoBua1", 7, false)[3].kind == "luat" and K.charmPick(i, "bo", "Bo1", 7, false)[3].kind == "bua"
+		same = same and K.prize(i, "khoBau", "KhoBau1", 7, 2)[3].kind ~= "luat" and #list == 3
+	end
+	check("kho báu, tháp ấn: chừng 35% có lá luật. Kho bùa thì chắc chắn", math.abs(n / 2000 - W.CHANCE) < 0.04 and always and same, n / 2000)
+	local s = K.new()
+	local base = K.mods(s).dmg
+	s.luat = "cucdo"
+	check("Cục Đỏ: mạnh thêm 12%", math.abs(K.mods(s).dmg / base - 1.12) < 1e-6)
+	local function fighter(luat)
+		s.luat = luat
+		return F.new(0, K.mods(s))
+	end
+	local f = fighter("cucdo")
+	F.start(f, "heavy", 1)
+	local r = F.takeHit(f, 10, 1.05, false)
+	check("Cục Đỏ: đang vung trúng đòn vẫn vung tiếp", r == "tough" and f.act ~= nil, r)
+	f = fighter(nil)
+	F.start(f, "heavy", 1)
+	r = F.takeHit(f, 10, 1.05, false)
+	check("không có thì bị ngắt", r == "hit" and f.act == nil, r)
+	f = fighter("cucdo")
+	F.start(f, "dodge", 1)
+	r = F.takeHit(f, 10, 1 + CC.DODGE.iframe + 0.05, false)
+	check("Cục Đỏ: né hụt thì vẫn bị choáng", r == "hit", r)
+	local function drink(luat)
+		local g = fighter(luat)
+		g.hp = 1
+		F.start(g, "heal", 1)
+		F.tickHeal(g, 5)
+		return (g.hp - 1) / g.hpMax
+	end
+	check("Dây Buộc Đôi: mình hồi 40% thay vì 50%", math.abs(drink("daydoi") - 0.4) < 0.01 and math.abs(drink(nil) - 0.5) < 0.01)
+	local function guard(luat, wait)
+		local g = fighter(luat)
+		g.stamina, g.stAt = 60, 1
+		F.guardDown(g, 1)
+		g.restUntil = 99
+		local res = F.takeHit(g, 20, 1 + wait, true)
+		return res, g.stamina
+	end
+	local r1, s1 = guard("vokiem", 0.02)
+	local r2, s2 = guard(nil, 0.02)
+	check("Vỏ Kiếm Rỗng: đỡ chuẩn được 15 thể lực", r1 == "parry" and r2 == "parry" and math.abs(s1 - s2 - 15) < 0.5, s1 - s2)
+	r1, s1 = guard("vokiem", 0.9)
+	r2, s2 = guard(nil, 0.9)
+	check("Vỏ Kiếm Rỗng: đỡ thường tốn hơn 20%", r1 == "block" and r2 == "block" and math.abs((60 - s1) / (60 - s2) - 1.2) < 0.05, (60 - s1) / (60 - s2))
+end
+
 -- ===== khu =====
 do
 	local to = { x = 0, y = 0, z = 0, lx = 0, lz = -1, sx = 200, sy = 100, sz = 200 }

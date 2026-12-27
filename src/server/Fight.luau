@@ -10,6 +10,7 @@ local BL = require(Shared.BossLogic)
 local D = require(Shared.DownLogic)
 local DoKho = require(Shared.DoKhoLogic)
 local Dung = require(Shared.DoDungLogic)
+local Luat = require(Shared.BuaLuat)
 local Chat = require(Shared.ChatLogic)
 local ArtNames = require(Shared.ArtNames)
 local Phep = require(script.Parent.PhepNhanVat)
@@ -129,7 +130,7 @@ local function sync(p: Player, d, extra)
 end
 
 -- đồ dùng đang có tác dụng: thuộc tính Dung_<món> = lúc hết, máy ai cũng thấy (hào quang, đồng hồ)
-local BUFFS = { "theluc", "mo", "suong" }
+local BUFFS = { "theluc", "mo", "suong", "keo" }
 local function showBuffs(p: Player, d)
 	for _, id in BUFFS do
 		p:SetAttribute("Dung_" .. id, d.dung and d.dung[id] or nil)
@@ -207,6 +208,9 @@ local function die(p: Player, d, now: number, gone: boolean?)
 	else
 		d.downs += 1
 		d.down = D.new(d.downs, now, day)
+		if d.f.mods.luat == "cucdo" then
+			d.down.need *= Luat.KINDS.cucdo.cuu
+		end
 		d.note = "down"
 		d.selfAt = day and not anyUp(now) and now + D.SELF_WAKE or nil -- một mình mà còn nằm chờ được là nhờ bùa tự hồi sinh
 		showDown(p, d, now, day and fogAt(d))
@@ -621,6 +625,9 @@ function Fight.act(p: Player, kind: string, t: number, yaw: any)
 	if type(yaw) == "number" and yaw == yaw and math.abs(yaw) < 10 then
 		act.look = Vector3.new(-math.sin(yaw), 0, -math.cos(yaw))
 	end
+	if kind ~= "dodge" and kind ~= "heal" then
+		Fight.unveil(p)
+	end
 	d.wantRun = false -- máy người chơi cũng thôi chạy khi ra đòn, muốn chạy tiếp thì gửi lại
 	act.kit, act.hero, act.chat = L.kit(d.f), d.f.mods.hero, d.f.mods.chat -- đổi vũ khí, đổi nhân vật giữa lúc vung thì đòn này vẫn theo cái cũ
 	p:SetAttribute("Do", false)
@@ -792,6 +799,26 @@ function Fight.buff(p: Player, id: string)
 	sync(p, d)
 end
 
+-- ra đòn thì hết kẹo lặng
+function Fight.unveil(p: Player)
+	local d = fighters[p]
+	if d and d.dung and d.dung.keo then
+		d.dung.keo = nil
+		showBuffs(p, d)
+	end
+end
+
+-- Dây Buộc Đôi: người vừa uống bình chia máu cho đồng đội đứng gần
+local function share(p: Player, d)
+	local k = Luat.KINDS.daydoi
+	for q, e in d.f.mods.luat == "daydoi" and d.root and fighters or {} do
+		if q ~= p and e.root and e.root.Parent and not e.f.dead and e.f.hp < e.f.hpMax and (e.root.Position - d.root.Position).Magnitude <= k.tam then
+			e.f.hp = math.min(e.f.hpMax, e.f.hp + e.f.hpMax * k.chia)
+			sync(q, e, { healed = true })
+		end
+	end
+end
+
 -- thuốc thể lực: rót thêm từ từ
 local function tonics(now: number)
 	for p, d in fighters do
@@ -862,6 +889,7 @@ local function resolveAttacks(now: number)
 		local kit = a and a.kit or L.kit(d.f)
 		if L.tickHeal(d.f, now) then
 			sync(p, d, { healed = true })
+			share(p, d)
 		elseif a and (a.kind == "skill" or a.kind == "ult" or a.kind == "shot") then
 			if not a.done and now >= a.hitAt and d.root and d.root.Parent then
 				a.done = true
@@ -1206,7 +1234,7 @@ function Fight.api(net: Folder)
 		for p, d in fighters do
 			if d.root and d.root.Parent and d.root.Position == d.root.Position then
 				local pos = d.root.Position
-				table.insert(out, { player = p, root = d.root, x = pos.X, y = pos.Y - d.restY, z = pos.Z, dead = d.f.dead, f = d.f })
+				table.insert(out, { player = p, root = d.root, x = pos.X, y = pos.Y - d.restY, z = pos.Z, dead = d.f.dead, f = d.f, kin = d.dung and Dung.hidden(d.dung.keo, clock()) })
 			end
 		end
 		return out

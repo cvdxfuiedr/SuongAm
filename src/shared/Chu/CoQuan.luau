@@ -20,5 +20,14 @@ return {
 	CQ_NUT_VO = { vi = "Tường vỡ, phía sau có lối", en = "The wall gives way" },
 	CQ_DEN = { vi = "Đèn sáng: bẫy và lính canh quanh đây lộ ra", en = "The lamp shows traps and sentries nearby" },
 	CQ_BAO = { vi = "Lính canh báo động, cả trại kéo tới!", en = "The alarm sounds, the camp is coming!" },
+	-- bùa có luật riêng (BuaLuat). LUATM_: luật ghi trên lá bùa
+	LUAT_cucdo = { vi = "Cục Đỏ", en = "Red Ember" },
+	LUATM_cucdo = { vi = "Đánh mạnh thêm 12%, đang vung không bị ngắt. Bùa Hồi Sinh không cháy, đồng đội cứu lâu hơn", en = "+12% damage, swings can't be interrupted. No Second Breath, slower to be revived" },
+	LUAT_daydoi = { vi = "Dây Buộc Đôi", en = "Twin Cord" },
+	LUATM_daydoi = { vi = "Uống bình: bạn hồi 40%, đồng đội đứng gần hồi 25%", en = "Flask heals you 40% and nearby allies 25%" },
+	LUAT_vokiem = { vi = "Vỏ Kiếm Rỗng", en = "Hollow Scabbard" },
+	LUATM_vokiem = { vi = "Đỡ chuẩn trả 15 thể lực. Đỡ thường tốn thêm 20%", en = "Perfect guard gives 15 stamina. Normal guard costs 20% more" },
+	LUAT_THAY = { vi = "Thay cho %s", en = "Replaces %s" },
+	LUAT_LAY = { vi = "Đang đeo %s", en = "Now wearing %s" },
 	B_BAODONG = { vi = "BÁO ĐỘNG", en = "ALARM" },
 }

@@ -354,7 +354,10 @@ local function watcher(e)
 				break
 			end
 		end
-		if seen then -- thấy rồi thì nhìn chằm chằm, không ngó nữa
+		if not seen and m.ngoTill and now < m.ngoTill then -- có tiếng sành vỡ: quay sang nhìn
+			local d = (math.atan2(m.x - m.ngoX, m.z - m.ngoZ) - m.yaw + math.pi) % (2 * math.pi) - math.pi
+			m.yaw += math.clamp(d, -dt * 4, dt * 4)
+		elseif seen then -- thấy rồi thì nhìn chằm chằm, không ngó nữa
 			local d = (math.atan2(m.x - seen.x, m.z - seen.z) - m.yaw + math.pi) % (2 * math.pi) - math.pi
 			m.yaw += math.clamp(d, -dt * 4, dt * 4)
 		elseif g.muc <= 0 then

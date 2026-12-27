@@ -14,6 +14,7 @@ local evTin: RemoteEvent, evNhip: UnreliableRemoteEvent
 local sendAt, slowBeat = 0, 0
 local askedAt = {} -- [player] = lần xin danh sách gần nhất
 local warned = false
+local baits = {} -- đầu lâu mồi đang nằm dưới đất: { key, x, y, z, tam, till }
 
 local KIND = {}
 for i, k in M.ORDER do
@@ -372,6 +373,11 @@ function Mobs.remove(m)
 	end
 end
 
+-- thả đầu lâu mồi: lính thường trong tam stud vây lấy nó trong secs giây
+function Mobs.bait(x: number, y: number, z: number, tam: number, secs: number, now: number)
+	table.insert(baits, { key = { UserId = 0 }, x = x, y = y, z = z, tam = tam, till = now + secs })
+end
+
 -- con march: chỗ của nó lúc này
 function Mobs.lead(m, x: number, y: number, z: number, yaw: number)
 	m.hx, m.hy, m.hz, m.hyaw = x, y, z, yaw
@@ -399,6 +405,7 @@ function Mobs.setTeam(n: number)
 end
 
 function Mobs.clear()
+	table.clear(baits)
 	for _, m in world.mobs do
 		if m.strike and m.strike.cfg.shape ~= "arrow" then
 			m.strike.gone = true
@@ -444,6 +451,14 @@ function Mobs.step(now: number, dt: number)
 	local people = api.players()
 	for _, z in api.decoys(now) do
 		table.insert(people, { player = z.key, x = z.x, y = z.y, z = z.z, dead = false, decoy = true })
+	end
+	for i = #baits, 1, -1 do
+		local b = baits[i]
+		if now >= b.till then
+			table.remove(baits, i)
+		else
+			table.insert(people, { player = b.key, x = b.x, y = b.y, z = b.z, dead = false, decoy = true, xuong = true, tam = b.tam })
+		end
 	end
 	handle(L.step(world, people, now, dt, env))
 	poison(now)
