@@ -22,10 +22,15 @@ const i0 = khach.indexOf('local KHU = {'), i1 = khach.indexOf('\n}\n', i0) + 3; 
 	{ "Trong lòng tháp", V(-20, 46, -20), V(-29, 60, -60) }, { "Sân nóc tháp", V(16, 203, -20), V(-30, 203, -40) }, { "Gian thờ", V(0, 45, -170), V(0, 50, -60) }, { "Xác tháp đổ", V(-338, 9, 70), V(-250, 9, 15) },
 	{ "Phố đông", V(420, 9, 20), V(388, 9, -173) }, { "Sân tập", V(300, 9, -225), V(345, 9, -275) }, { "Nghĩa địa", V(-290, 9, -268), V(-355, 16, -313) },
 	{ "Cổng phụ tây bắc", V(-409, 9, -357), V(-433, 16, -381) }, { "Tường vỡ phía đông", V(480, 9, -17), V(560, 16, -17) },
+	{ "Sân boss 1", V(-1236, 9, -1178), V(-1264, 12, -1264) }, { "Sân boss 2", V(1270, 9, -1178), V(1294, 12, -1264) }, { "Sân boss 3", V(1202, 9, 1261), V(1264, 12, 1323) },
+	{ "Sân boss 4", V(-1201, 9, 83), V(-1289, 12, 86) }, { "Sân boss 5", V(164, 9, -1440), V(88, 12, -1484) },
 	{ "Đồi Tro, đầu map", V(-176, 80, 1640), V(0, 60, 0) },
 }
 ` + khach.slice(i1); khach = khach.replace("Chỉ để đi thử mẫu C", "Chỉ để đi thử Map 1").replace('workspace:Raycast(k[2] + V(0, 6, 0), V(0, -40, 0))', 'workspace:Raycast(k[2] + V(0, 6, 0), V(0, -200, 0))');
 khach = khach.replace('	local c, k = me.Character, KHU[i]\n', '	local c, k = me.Character, KHU[i]\n	if k then pcall(function() me:RequestStreamAroundAsync(k[2], 5) end) end\n');
+// nhiều chỗ quá một màn hình: bảng nút cuộn được
+if (!khach.includes('local khung = Instance.new("Frame")')) throw Error('bảng nút đã đổi');
+khach = khach.replace('local khung = Instance.new("Frame")', 'local khung = Instance.new("ScrollingFrame") khung.AutomaticCanvasSize, khung.CanvasSize, khung.ScrollBarThickness, khung.BorderSizePixel = Enum.AutomaticSize.Y, UDim2.new(), 5, 0').replace('UDim2.fromOffset(170, 0), UDim2.fromOffset(12, 60)', 'UDim2.new(0, 180, 1, -80), UDim2.fromOffset(12, 60)');
 fs.writeFileSync(D + '/choi.luau', `-- SINH TỰ ĐỘNG bởi tach-nguoi.mjs. Đồ để đi thử map, không phải code của game
 local NGUON_CHU, NGUON_KHACH = [==[${chu}]==], [==[${khach}]==]
 for _, x in {{"ChuThu", "Script", game:GetService("ServerScriptService"), NGUON_CHU}, {"KhachThu", "LocalScript", game:GetService("StarterPlayer").StarterPlayerScripts, NGUON_KHACH}} do local c = x[3]:FindFirstChild(x[1]) if c then c:Destroy() end local i = Instance.new(x[2]) i.Name, i.Source, i.Parent = x[1], x[4], x[3] end

@@ -35,6 +35,8 @@ local KHU = {
 	{ "Trong lòng tháp", V(-20, 46, -20), V(-29, 60, -60) }, { "Sân nóc tháp", V(16, 203, -20), V(-30, 203, -40) }, { "Gian thờ", V(0, 45, -170), V(0, 50, -60) }, { "Xác tháp đổ", V(-338, 9, 70), V(-250, 9, 15) },
 	{ "Phố đông", V(420, 9, 20), V(388, 9, -173) }, { "Sân tập", V(300, 9, -225), V(345, 9, -275) }, { "Nghĩa địa", V(-290, 9, -268), V(-355, 16, -313) },
 	{ "Cổng phụ tây bắc", V(-409, 9, -357), V(-433, 16, -381) }, { "Tường vỡ phía đông", V(480, 9, -17), V(560, 16, -17) },
+	{ "Sân boss 1", V(-1236, 9, -1178), V(-1264, 12, -1264) }, { "Sân boss 2", V(1270, 9, -1178), V(1294, 12, -1264) }, { "Sân boss 3", V(1202, 9, 1261), V(1264, 12, 1323) },
+	{ "Sân boss 4", V(-1201, 9, 83), V(-1289, 12, 86) }, { "Sân boss 5", V(164, 9, -1440), V(88, 12, -1484) },
 	{ "Đồi Tro, đầu map", V(-176, 80, 1640), V(0, 60, 0) },
 }
 me.CameraMaxZoomDistance = 40
@@ -50,7 +52,7 @@ local function toi(i)
 	workspace.CurrentCamera.CFrame = CFrame.lookAt(p - h * 13 + V(0, 4, 0), p + V(0, 2, 0))
 end
 local gui = Instance.new("ScreenGui") gui.Name, gui.ResetOnSpawn = "ChayThu", false
-local khung = Instance.new("Frame") khung.Size, khung.Position, khung.BackgroundTransparency, khung.Parent = UDim2.fromOffset(170, 0), UDim2.fromOffset(12, 60), 1, gui
+local khung = Instance.new("ScrollingFrame") khung.AutomaticCanvasSize, khung.CanvasSize, khung.ScrollBarThickness, khung.BorderSizePixel = Enum.AutomaticSize.Y, UDim2.new(), 5, 0 khung.Size, khung.Position, khung.BackgroundTransparency, khung.Parent = UDim2.new(0, 180, 1, -80), UDim2.fromOffset(12, 60), 1, gui
 local xep = Instance.new("UIListLayout") xep.Padding, xep.Parent = UDim.new(0, 4), khung
 local function nut(chu, lam)
 	local b = Instance.new("TextButton") b.Size, b.Text, b.TextSize, b.Font = UDim2.fromOffset(170, 30), chu, 15, Enum.Font.GothamMedium
