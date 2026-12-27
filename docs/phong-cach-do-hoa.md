@@ -75,7 +75,7 @@ Chỉ xem để học. Không lấy hình, mô hình hay thiết kế của họ
 | Đỏ máu | 176, 44, 44 | Vải, dấu hiệu boss. Luôn đi kèm viền sáng vì đỏ dễ chìm |
 
 ## Ánh sáng
-- **Map 1 (từ 2026-12-27):** đêm trăng. Trăng và sao là loại có sẵn của Roblox, nằm phía sau bên phải tháp chuông khi nhìn từ cổng; đổi ClockTime hoặc GeographicLatitude là trăng đổi chỗ. Đèn lửa cam chỉ điểm thêm, không chói. Giữ Haze bằng 0: có sương là cảnh xa ngả xanh. Số nằm ở `SANG` trong `tools/mo-map1.mjs`, xuất ra `art/Map1_AnhSang.rbxm`. Hai dòng Ngày và Đêm boss dưới đây là hướng chung, Map 1 không theo dòng Ngày.
+- **Map 1 (từ 2026-12-27):** đêm trăng. Trăng và sao là loại có sẵn của Roblox, nằm phía sau bên phải tháp chuông khi nhìn từ cổng; đổi ClockTime hoặc GeographicLatitude là trăng đổi chỗ. Đèn lửa cam chỉ sáng quanh nguồn lửa (tầm tối đa 30 stud ngoài trời), không loang lên tượng và tường. Nhà trong thành đứng sát nhau hai bên đường, mái một tông ngói đá tối, không dùng mái đỏ, hồng, xanh. Số nhà xây chen ở `XAY_CHEN` trong `tools/tao-map1.mjs`. Giữ Haze bằng 0: có sương là cảnh xa ngả xanh. Số nằm ở `SANG` trong `tools/mo-map1.mjs`, xuất ra `art/Map1_AnhSang.rbxm`. Hai dòng Ngày và Đêm boss dưới đây là hướng chung, Map 1 không theo dòng Ngày.
 - **Ngày:** cuối chiều u ám, nắng thấp, bóng dài, sương lạnh ở xa. Thấy rõ địch cách 60 stud.
 - **Đêm boss:** tối và tương phản hơn, nhưng sân boss phải có lửa hoặc trăng chiếu từ sau boss để lộ dáng.
 - **Trong bo sương:** nhạt màu, lạnh, khác hẳn vùng an toàn. Bên code đã làm.
