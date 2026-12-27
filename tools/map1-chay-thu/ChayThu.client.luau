@@ -17,6 +17,13 @@ local KHU = { -- tên, chỗ đứng, nhìn về
 	{ "Đồn canh", V(690, 6, -950), V(690, 20, -1040) },
 	{ "Sân boss", V(-860, 6, -780), V(-860, 8, -860) },
 }
+local khuKhac = workspace:GetAttribute("Khu") -- map khác Map 1: tools/mo-map1.mjs ghi danh sách khu vào đây
+if khuKhac then
+	table.clear(KHU)
+	for _, k in game:GetService("HttpService"):JSONDecode(khuKhac) do
+		table.insert(KHU, { k[1], V(table.unpack(k[2])), V(table.unpack(k[3])) })
+	end
+end
 local PHIM = { "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Zero" }
 me.CameraMaxZoomDistance = 60
 

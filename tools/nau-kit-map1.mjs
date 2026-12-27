@@ -1,7 +1,9 @@
 // Gộp bộ công trình ở map1-kit.mjs bằng Studio đang mở (lệnh MCP của Studio), cất vào tools/kit-map1/. Không tải gì lên tài khoản.
+// Map khác: MAP=2 node tools/nau-kit-map1.mjs ... lấy KIT từ các file tools/map2-*.mjs, cất vào tools/kit-map2/
 // Chạy: node tools/nau-kit-map1.mjs <id Studio> [tên ...]     không ghi tên = làm hết
-import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { spawn } from 'node:child_process'; import { KIT, lapKit } from './map1-kit.mjs'; import { chiaNhom } from './chia-nhom.mjs';
-const [, , S, ...chi] = process.argv, dir = path.join(import.meta.dirname, 'kit-map1'), fMuc = path.join(dir, 'muc-luc.json'); fs.mkdirSync(dir, { recursive: true });
+import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { spawn } from 'node:child_process'; import { KIT as KIT1, lapKit as lapKit1 } from './map1-kit.mjs'; import { chiaNhom } from './chia-nhom.mjs';
+const [, , S, ...chi] = process.argv, SO = process.env.MAP || '1', dir = path.join(import.meta.dirname, 'kit-map' + SO), fMuc = path.join(dir, 'muc-luc.json'); fs.mkdirSync(dir, { recursive: true });
+let KIT = KIT1, lapKit = lapKit1; if (SO !== '1') { KIT = {}; for (const f of fs.readdirSync(import.meta.dirname).filter(f => new RegExp(`^map${SO}-(?!dat|mat).*\\.mjs$`).test(f))) Object.assign(KIT, (await import('./' + f)).KIT); lapKit = t => { const o = KIT[t].dung(); return { khoi: o.khoi, am: o.am }; }; }
 const muc = fs.existsSync(fMuc) ? JSON.parse(fs.readFileSync(fMuc, 'utf8')) : {}, v = path.join(process.env.LOCALAPPDATA, 'Roblox', 'Versions'), exe = fs.readdirSync(v).map(d => path.join(v, d, 'StudioMCP.exe')).filter(f => fs.existsSync(f)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
 const p = spawn(exe, [], { stdio: ['pipe', 'pipe', 'ignore'] }), cho = new Map(); let buf = '', id = 0;
 p.stdout.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { try { const m = JSON.parse(buf.slice(0, i)); cho.get(m.id)?.(m); } catch {} buf = buf.slice(i + 1); } });
