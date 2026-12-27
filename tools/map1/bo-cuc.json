@@ -103,7 +103,7 @@
   {"ten":"Phố 19","rong":18,"diem":[[424,36],[472,140]],"kieu":"lat"},
   {"ten":"Lối qua cổng chính","rong":29,"diem":[[0,526],[0,588]],"kieu":"lat"},
   {"ten":"Lối qua tường vỡ phía đông","rong":24,"diem":[[540,-14],[588,-17]],"kieu":"lat"},
-  {"ten":"Lối qua cổng phụ tây bắc","rong":19,"diem":[[-472,-288],[-433,-380],[-444,-396]],"kieu":"lat"},
+  {"ten":"Lối qua cổng phụ tây bắc","rong":19,"diem":[[-472,-288],[-409,-357],[-433,-380],[-444,-396]],"kieu":"lat"},
   {"ten":"Bậc thang lớn phía nam","rong":61,"diem":[[0,320],[0,204]],"doc":true,"kieu":"lat"},
   {"ten":"Lối tới xác tháp đổ","rong":17,"diem":[[-342,162],[-325,121]],"kieu":"lat"},
   {"ten":"Dốc xác tháp đổ phía tây","rong":41,"diem":[[-325,121],[-325,37],[-198,4]],"doc":true,"kieu":"lat"},

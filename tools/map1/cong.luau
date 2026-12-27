@@ -194,7 +194,7 @@ end
 local function DOANTUONG(a, b, vo) -- a, b: hai đầu theo mặt bằng; vo: các đoạn để hở
 	local l = (b-a).Magnitude local n = math.floor(l/LT+0.6) local u = (b-a).Unit local ra = V(-u.Z,0,u.X) if ra:Dot(a+b) < 0 then ra = -ra end
 	for i = 1, n do local p = a+u*(l*(i-0.5)/n) local B = CFrame.lookAt(p, p+ra)
-		if not (vo and vo[i]) then for _, q in NB(nb, "tuong", B*G(0,0,0), TUONGMAU, {va=false}) do if q.Material ~= LM then q.CastShadow = false end end LOI(V(LT,50.85,15.1), B*CF(0,25.425,0)) VC(V(LT,12,6), B*CF(0,6,-11)) VC(V(LT,8,2.4), B*CF(0,54,-12))
+		if not (vo and vo[i]) then for _, q in NB(nb, "tuong", B*G(0,0,0), TUONGMAU, {va=false,k=4}) do if q.Material ~= LM then q.CastShadow = false end end LOI(V(LT,50.85,15.1), B*CF(0,25.425,0)) VC(V(LT,12,6), B*CF(0,6,-11)) VC(V(LT,8,2.4), B*CF(0,54,-12))
 		else vo[i](B) end end
 end
 local function TUONGVO(B, huong) -- đoạn vỡ thủng, còn chân tường cao hơn tầm nhảy; huong = 1: cao dần sang phải
@@ -219,10 +219,10 @@ end
 for _, q in {{13,585,40,0.45,214,176},{15,526,46,0.55,220,190}} do DEN(P0(g, V(0.2,0.2,0.2), CF(0,q[1],q[2]), S.toi, M.Slate, {trong=1,bong=false,va=false}), C3(255,q[5],q[6]), q[3], q[4]) end -- chỗ kín khi chơi tối hơn lúc dựng nhiều, cần đèn mờ
 THAPTAY() task.wait() THAPDONG() task.wait() CUA() task.wait()
 DOANTUONG(V(-64,0,572), V(-126,0,572)) DOANTUONG(V(64,0,572), V(126,0,572))
-DOANTUONG(V(-126,0,572), V(-386,0,460)) DOANTUONG(V(126,0,572), V(414,0,450), {[5]=function(B) TUONGVO(B,1) end, [6]=function(B) TUONGVO(B,-1) end})
+DOANTUONG(V(-126,0,572), V(-386,0,460), {[6]=function() end}) DOANTUONG(V(126,0,572), V(414,0,450), {[5]=function(B) TUONGVO(B,1) end, [6]=function(B) TUONGVO(B,-1) end})
 for i, q in {{-126,572,11.6},{126,572,-11.6},{-386,460,41},{414,450,-42}} do local B = CF(q[1],0,q[2])*G(0,q[3],0)
-	NB(nb, "thaptron", B, THAPTRON, {va=false}) for k = 0, 3 do local e = LOI(V(33.4*tan8,65,33.4), B*CF(0,32.5,0)*G(0,45*k,0)) e.Size -= V(0,k*0.05,0) VC(V(46*tan8,14,46), B*CF(0,7,0)*G(0,45*k,0)) end
-	if i == 1 or i == 4 then NB(nb, "maitron", B*CF(0,65.8,0), function(m, X) BATGIAC(m, X, 27, 11, S.tuong) for k = 0, 7 do local F = X*G(0,45*k,0) P(m, V(3,5,0.4), F*CF(0,5.6,-13.5), S.toi, M.Slate) CUNG(m, F*CF(0,7.6,-13.6), 1.7, 2.2, 0.6, 0.9, 2, S.nga, LM) end BATGIAC(m, X*CF(0,11,0), 30, 0.9, S.sang) MAINHON(m, X*CF(0,11.8,0), 16.6, 31, 8) end, {va=false}) end end
+	NB(nb, "thaptron", B, THAPTRON, {va=false,k=4}) for k = 0, 3 do local e = LOI(V(33.4*tan8,65,33.4), B*CF(0,32.5,0)*G(0,45*k,0)) e.Size -= V(0,k*0.05,0) VC(V(46*tan8,14,46), B*CF(0,7,0)*G(0,45*k,0)) end
+	if i == 1 or i == 4 then NB(nb, "maitron", B*CF(0,65.8,0), function(m, X) BATGIAC(m, X, 27, 11, S.tuong) for k = 0, 7 do local F = X*G(0,45*k,0) P(m, V(3,5,0.4), F*CF(0,5.6,-13.5), S.toi, M.Slate) CUNG(m, F*CF(0,7.6,-13.6), 1.7, 2.2, 0.6, 0.9, 2, S.nga, LM) end BATGIAC(m, X*CF(0,11,0), 30, 0.9, S.sang) MAINHON(m, X*CF(0,11.8,0), 16.6, 31, 8) end, {va=false,k=4}) end end
 -- dây leo khô bám chân tường
 for i, q in {{-90,0,585.6,0},{27.2,3.6,611,0}} do NB(nb, "leo", CF(q[1],q[2],q[3])*G(0,180+q[4],0), function(m, B) LEO(m, B, 5, 13, 2) end, {va=false}) end
 -- khối trang trí không chặn người; bản nhân bản trong NhanBan cũng vậy

@@ -1,0 +1,94 @@
+-- Nghĩa địa (-310, -295): nhà nguyện nhỏ vào trong được, bia mộ xiêu vẹo, ba nhà mồ, hàng rào sắt gãy. Nằm ngay sau cổng phụ tây bắc.
+-- Khung F: -Z nhìn về nền tháp, +X về phía Phố 8; Phố Vòng chạy ngang ở z = -11. Bia thấp, lối giữa các dãy rộng để chạy và né.
+local g = MOI("NghiaDia") NGAU = Random.new(313)
+local function THUMUC(ten) local f = Instance.new("Folder") f.Name = ten f.Parent = g return f end
+local chan, nb = THUMUC("VaCham"), THUMUC("NhanBan")
+local function NB(cha, ten, cf, dung, tc) local t = HA.GOP(cha, ten, cf, dung, tc) for _, p in t do p.Name = ten end return t end
+local function VC(s, cf) return P0(chan, s, cf, C3(90,90,90), M.Slate, {trong=1,bong=false}) end
+--@chep pho-cong.luau | local WG, NHE = | ---------------------------------------------------------------- kiểu 1
+--@chep pho.luau | local function CAYNHE(m, B) | --@chep san-boss
+--@chep san-boss.luau | local function VAY(m, B, vs, day, mau) | KHUON("khoc", KHOC
+--@chep san-tap.luau | local function duong(p) | local soL = 0
+local function KHOI(m, B) return function(sx,sy,sz,x,y,z,c,vl,r,o) return P(m, V(sx,sy,sz), B*CF(x,y,z)*(r or CF()), c, vl, o) end end
+local TAM = V(-310,0,-295) local F = CFrame.lookAt(TAM, TAM+V(0.669,0,0.743)) local DAT1, DAT2 = C3(54,47,41), C3(66,57,48)
+---------------------------------------------------------------- nhà nguyện: tháp chuông nhọn phía trước, gian thờ 26 x 38, mái thủng, mặt trước -Z
+local function NGUYEN(m, B) local k = KHOI(m, B)
+	k(29,1.2,42,0,0.6,1,S.chan,LM) k(28,0.6,41,0,1.1,1,S.sang,LM)
+	for s = -1, 1, 2 do for i = 0, 3 do if not (s == 1 and i == 2) then CUASO(m, B*CF(s*12,1.2,-13+i*9.4)*G(0,s*-90,0), 9.4, 20, 2, {vach=true,w=1.9,be=5,chan=11.6,vuon=4.6,k=0.75,ho=(i+s)%2 == 0 and 2 or 1,n=6}) end end
+		for i = 0, 4 do local h = s == 1 and i == 3 and 13 or 20 TRU(m, B*CF(s*12.6,1,-17.6+i*9.4)*G(0,s*-90,0), 2, {{0,h*0.5,3.6},{h*0.5,h*0.86,1.9}}) if h == 20 then NHON(m, B*CF(s*14.2,17.4,-17.6+i*9.4), 1.5, 7, true) end end
+		if s == -1 then k(3,0.9,38.4,s*12,21.4,1,S.sang,LM) else k(3,0.9,18.8,12,21.4,-8.6,S.sang,LM) k(3,0.9,9.4,12,21.4,15.6,S.sang,LM) end end
+	for i, h in {13,8.6,5.4,3.4,6.2,10.6} do k(2,h,1.6,12,1.2+h/2,1.8+i*1.57,DO(S.tuong,0.94+(i%2)*0.06),LM) k(2.3,0.9,1.5,12,1.4+h,1.8+i*1.57,S.nga,LM,G(R(-8,8),R(-14,14),R(-8,8))) end -- vách đông sập một gian
+	-- lưng: cửa hoa hồng nhỏ trên bàn thờ
+	local L = B*CF(0,1.2,19.4)*G(0,180,0) TLO(m, L, 24, 21, 2, {w=4.6,tron=true,tren=function(u) return 13+math.sqrt(math.max(0,21-u*u)) end,duoi=function(u) return 13-math.sqrt(math.max(0,21-u*u)) end}, 10, S.tuong, LM) VACH(m, L, 24, 21, 2, 2.9, 0, function(y) local q = 5.4^2-(y-13)^2 return q > 0 and math.sqrt(q) or nil end) VANH(m, L*CF(0,13,0), 4.4, 1, 2.6, 16, S.sang, LM) for i = 0, 7 do if i ~= 3 then P(m, V(0.5,4.2,0.8), L*CF(0,13,0)*G(0,0,45*i)*CF(0,2.4,0), S.nga, LM) end end VANH(m, L*CF(0,13,0), 1.2, 0.5, 1, 8, S.nga, LM)
+	for _, z in {-17,19.4} do TAMG(m, B*CF(0,22,z), 12.6, 16, 1.6, S.tuong, LM) for s = -1, 1, 2 do THANH(m, (B*CF(s*13.4,21.6,z)).Position, (B*CF(0,38.8,z)).Position, {2.4,0.9}, S.sang, LM) end end THAP4(m, B*CF(0,38.4,19.4), 2, 5, S.nga, LM) k(0.6,4.6,0.6,0,44,19.4,S.nga,LM) k(2.6,0.6,0.6,0,44.6,19.4,S.nga,LM)
+	MAI(m, B*CF(0,0,1), 21, 13, 16.6, 36, {[2]=2,[3]=3}) for i = 0, 3 do THANH(m, (B*CF(-11,21.4,-9+i*7.4)).Position, (B*CF(11,21.4,-9+i*7.4)).Position, 0.9, S.go2, WD) THANH(m, (B*CF(0,21.4,-9+i*7.4)).Position, (B*CF(0,36.4,-9+i*7.4)).Position, 0.7, S.go2, WD) end
+	-- mặt trước hai bên tháp
+	for s = -1, 1, 2 do k(7.4,20,2,s*9.3,11.2,-17,S.tuong,LM) VACH(m, B*CF(s*9.3,1.2,-17), 7.4, 20, 2, 2.9) HOC(m, B*CF(s*9.6,7,-18), 3, 10) end
+	-- tháp: cửa vòm, tầng chuông trống bốn mặt, chóp cao
+	local T = B*CF(0,0,-21) for f = 0, 3 do local X = T*G(0,90*f,0) if f%2 == 0 then CUASO(m, X*CF(0,1.2,-5), 12, 24, 2, {vach=true,w=3.4,be=0,chan=9,vuon=5.6,k=1,n=8,v=6}) else P(m, V(8,24,2), X*CF(0,13.2,-5), S.tuong, LM) VACH(m, X*CF(0,1.2,-5), 8, 24, 2, 2.9) end
+		CUASO(m, X*CF(0,26.4,-4.7), f%2==0 and 11.4 or 7.4, 15, 2, {w=2,be=2,chan=8,vuon=4,k=0.8,n=6,v=5}) P(m, V(13.2,0.9,2.6), X*CF(0,25.8,-5.1), S.sang, LM) P(m, V(13,0.9,2.6), X*CF(0,41.8,-4.9), S.sang, LM) TAMG(m, X*CF(0,42.2,-5), 4, 7, 1.4, S.tuong, LM) P(m, V(1.2,2.4,0.3), X*CF(0,44.4,-5.8), S.toi, M.Slate)
+		for s = -1, 1, 2 do TRU(m, X*CF(s*4.9,1,-5.8), 2, {{0,12,2.8},{12,24,1.8},{24,36,0.9}}) end NHON(m, X*CF(5.2,42,-5.2), 1.9, 10, true, true) end
+	for i = 1, 2 do CUNG(m, T*CF(0,10.2,-6.4-i*0.7), 3.4+i*0.9, 5.6+i*1, 0.95, 1, 6, i == 1 and S.nga or S.sang, LM) for s = -1, 1, 2 do P(m, V(0.9,9,1), T*CF(s*(3.9+i*0.9),5.7,-6.4-i*0.7), i == 1 and S.nga or S.sang, LM) end end
+	CHOP(m, T*CF(0,42.4,0), 7.4, 30, 8, 0.4, S.dong, M.Concrete) P(m, V(0.5,5,0.5), T*CF(0,73.6,0), S.vang2, ME) P(m, V(2.6,0.5,0.5), T*CF(0,74.4,0), S.vang2, ME)
+	P(m, V(8,0.8,0.8), T*CF(0,38,0), S.go2, WD) HA.NON(m, T*CF(0,32.6,0), 3.6, 3.6, 1.9, 1.9, 3.6, MAU(S.vang2,ME), ME) P(m, V(4.2,0.6,4.2), T*CF(0,32.6,0), S.vang2, ME) P(m, V(0.5,2,0.5), T*CF(0,37,0), S.thep2, ME)
+	for s = -1, 1, 2 do P(m, V(3.4,11.4,0.4), T*CF(s*3.7,6.8,-2)*G(0,s*72,0)*CF(s*-1.2,0,0), S.go, WP) end for i = 0, 1 do k(9+i*2,0.6-i*0.1,2,0,0.9-i*0.45,-28.4-i*1.7,S.nga,LM) end
+	-- trong: bàn thờ, ghế dài xô lệch, lối giữa lát phiến
+	for i = 0, 5 do k(4.6,0.4,5,R(-0.2,0.2),1.3,-13+i*5.2,DO(S.nga,R(0.75,0.95)),LM,G(0,R(-2,2),0)) end k(11,0.9,6,0,1.7,15,S.nga,LM) k(6.4,3.4,2.6,0,3.8,16,S.tuong,LM) k(7.2,0.6,3.2,0,5.7,16,S.sang,LM) k(2,3.2,0.16,0,4.3,14.5,S.vai,FB) k(0.5,4.4,0.5,0,8.2,16.6,S.vang2,ME) k(2.4,0.5,0.5,0,9,16.6,S.vang2,ME)
+	for i, q in {{-6.8,-9,3},{6.8,-8.6,-4},{-6.6,-3,-8},{6.9,-2,0},{-6.9,3.4,2}} do local X = B*CF(q[1],1.4,q[2])*G(0,q[3],0) P(m, V(6.6,0.5,1.8), X*CF(0,1.7,0), S.go, WP) P(m, V(6.6,2.2,0.4), X*CF(0,3,1)*G(8,0,0), S.go2, WP) for s = -1, 1, 2 do P(m, V(0.5,3.4,2.2), X*CF(s*3.2,1.7,0.2), S.go, WD) end end
+end
+---------------------------------------------------------------- bia mộ: bảy kiểu
+local function NENMO(m, f, dai) P(m, V(3.8,1.1,2.2), f*CF(0,0.3,0), S.chan, LM) if dai then P(m, V(3.4,0.6,6.4), f*CF(0,0.05,-4.2), DAT1, M.Ground) for s = -1, 1, 2 do P(m, V(0.5,0.8,6.6), f*CF(s*1.8,0.2,-4.2), S.chan, LM) end P(m, V(4,0.8,0.5), f*CF(0,0.2,-7.5), S.chan, LM) end end
+local BIA = {
+	function(m, f) NENMO(m, f, true) P(m, V(2.7,4.6,0.8), f*CF(0,2.6,0), S.tuong, LM) CUNG(m, f*CF(0,4.7,0), 0.95, 1.5, 0.45, 0.95, 3, S.nga, LM) P(m, V(1.9,1,0.6), f*CF(0,5.2,0), S.bong, LM) for s = -1, 1, 2 do P(m, V(0.4,4.6,1.1), f*CF(s*1.25,2.6,0), S.nga, LM) end P(m, V(1.5,1.7,0.14), f*CF(0,3.2,-0.42), S.bong, LM, NHE) end,
+	function(m, f) NENMO(m, f, true) P(m, V(0.9,7.2,0.8), f*CF(0,3.8,0), S.nga, LM) P(m, V(3.6,0.9,0.76), f*CF(0,5.6,0), S.nga, LM) VANH(m, f*CF(0,5.6,0), 1.25, 0.36, 0.6, 8, S.tuong, LM) P(m, V(1.8,1.6,1.5), f*CF(0,1.4,0), S.tuong, LM) P(m, V(2.2,0.4,1.9), f*CF(0,2.2,0), S.sang, LM) end,
+	function(m, f) NENMO(m, f, false) P(m, V(2.8,5.2,0.8), f*CF(0,2.8,0), S.tuong, LM) TAMG(m, f*CF(0,5.4,0), 1.6, 2.2, 1, S.nga, LM) for s = -1, 1, 2 do P(m, V(0.5,5.2,1.1), f*CF(s*1.25,2.8,0), S.nga, LM) end P(m, V(0.35,2.6,0.16), f*CF(0,3.8,-0.42), S.bong, LM, NHE) P(m, V(1.4,0.35,0.16), f*CF(0,4.3,-0.42), S.bong, LM, NHE) end,
+	function(m, f) P(m, V(3.4,1.4,3.4), f*CF(0,0.5,0), S.chan, LM) P(m, V(2.5,1.8,2.5), f*CF(0,2,0), S.tuong, LM) P(m, V(3,0.5,3), f*CF(0,3,0), S.sang, LM) HA.NON(m, f*CF(0,3.2,0), 1.7, 1.7, 1, 1, 5.6, MAU(S.nga,LM), LM) THAP4(m, f*CF(0,8.8,0), 1.1, 1.3, S.sang, LM) for q = 0, 3 do TAMG(m, f*G(0,90*q,0)*CF(0,3.2,-1), 0.8, 1.3, 0.5, S.nga, LM) end end,
+	function(m, f) P(m, V(4.4,0.9,8), f*CF(0,0.3,-2), S.chan, LM) P(m, V(3.4,2.4,7), f*CF(0,1.8,-2), S.tuong, LM) P(m, V(4,0.6,7.6), f*CF(0.3,3.1,-1.8)*G(0,3,0), S.sang, LM) for s = -1, 1, 2 do for i = -1, 1 do P(m, V(0.3,1.6,1.4), f*CF(s*1.72,1.8,-2+i*2.1), S.bong, LM, NHE) end end P(m, V(1.5,0.8,4.8), f*CF(0.3,3.7,-1.5)*G(0,3,0), S.nga, LM) P(m, V(1.1,1,1.1), f*CF(0.2,3.9,1.4)*G(0,3,0), S.nga, LM) P(m, V(0.4,0.4,4), f*CF(0.35,4.2,-2)*G(0,3,0), S.nga, LM) end, -- hòm đá có tượng nằm
+	function(m, f) NENMO(m, f, true) for i, h in {2.6,3.4,1.8} do P(m, V(0.95,h,0.8), f*CF(-0.95+(i-1)*0.95,0.4+h/2,0), DO(S.tuong,0.95+i*0.03), LM) end P(m, V(2.6,2.2,0.7), f*CF(0.5,0.7,-2.4)*G(76,14,8), S.tuong, LM) end, -- bia gãy
+	function(m, f) for i = 0, 2 do P(m, V(3.6-i*0.9,0.7,7-i*1.2), f*CF(0,0.2+i*0.45,-3.4)*G(R(-2,2),R(-3,3),R(-3,3)), i%2==0 and DAT1 or DAT2, M.Ground) end THANH(m, (f*CF(0,0,0.4)).Position, (f*CF(0.2,5,0.6)).Position, 0.5, S.go2, WD) P(m, V(2.6,0.45,0.45), f*CF(0.15,3.7,0.5)*G(0,0,-9), S.go, WD) end, -- mộ đất, thập giá gỗ
+}
+local CHAN_BIA = {V(3.2,5.6,1.8),V(2.6,7,1.8),V(3.2,6,1.8),V(3,8,3),V(4,3.6,7.6),V(3,3,1.8),V(1.4,4.6,1.2)}
+---------------------------------------------------------------- nhà mồ, hàng rào, huyệt mở, thánh giá lớn, đèn nến
+local function LANGMO(m, B) local k = KHOI(m, B) k(17,1.6,21,0,0.8,0,S.chan,LM) k(15.8,0.7,19.8,0,1.9,0,S.sang,LM) k(12.6,13,15.4,0,8.6,1,S.tuong,LM) for s = -1, 1, 2 do VACH(m, B*CF(s*6.3,2.2,1)*G(0,s*-90,0), 15.4, 13, 0.1, 2.6) for i = -1, 1 do TRU(m, B*CF(s*6.3,2,1+i*6.4)*G(0,s*-90,0), 1.8, {{0,7,1.6},{7,12,0.9}}) end end
+	for i = 0, 1 do CUNG(m, B*CF(0,9,-7.4-i*0.7), 2.4+i*0.8, 3.8+i*0.9, 0.85, 1, 5, i == 0 and S.nga or S.sang, LM) for s = -1, 1, 2 do k(0.85,7,1,s*(2.8+i*0.8),5.6,-7.4-i*0.7,i == 0 and S.nga or S.sang,LM) end end k(5,10.6,0.4,0,7.4,-6.8,S.toi,M.Slate) for i = -2, 2 do if i ~= 1 then k(0.3,9.4+(2-math.abs(i))*0.7,0.3,i*0.95,7,-7.2,S.thep2,ME) end end for _, y in {4,8.6} do k(4.8,0.35,0.4,0,y,-7.25,S.thep2,ME) end
+	for s = -1, 1, 2 do k(1.6,1,1.6,s*6,2.7,-8.6,S.nga,LM) COT(m, B*CF(s*6,3.2,-8.6), 1.1, 9.4, S.sang, LM) k(1.9,1,1.9,s*6,13,-8.6,S.sang,LM) end k(15.4,1.2,19,0,14.4,-0.6,S.sang,LM) k(14.8,0.7,18.4,0,13.6,-0.6,S.bong,LM) TAMG(m, B*CF(0,15,-9.4), 7.6, 7.6, 1.2, S.tuong, LM) TAMG(m, B*CF(0,15,8.4), 7.6, 7.6, 1.2, S.tuong, LM)
+	for s = -1, 1, 2 do local a, b = (B*CF(s*8.3,14.8,-0.6)).Position, (B*CF(0,23,-0.6)).Position for j = 0, 3 do if not (s == 1 and j == 2) then P(m, V((b-a).Magnitude,0.7,4.6), CFrame.fromMatrix((a+b)/2+B.LookVector*(-7+j*4.7),(b-a).Unit,(B.LookVector:Cross((b-a).Unit)*(s == 1 and 1 or -1)).Unit), DO(S.nga,0.86+(j%2)*0.08), LM) end end end
+	k(1,5,1,0,25.4,-9.4,S.nga,LM) k(3.4,0.9,0.9,0,26.2,-9.4,S.nga,LM) for s = -1, 1, 2 do NHON(m, B*CF(s*7,15,-9), 1.6, 7, true) end VANH(m, B*CF(0,18,-10.1), 1.3, 0.4, 0.5, 8, S.sang, LM) k(2,2,0.2,0,18,-10.05,S.toi,M.Slate) for i = 0, 1 do k(8+i*2,0.7,1.8,0,1.6-i*0.7,-10.8-i*1.6,S.nga,LM) end end
+local function RAOSAT(m, B) P(m, V(10.6,1.5,1.4), B*CF(0,0.6,0), S.tuong, LM) P(m, V(10.6,0.4,1.8), B*CF(0,1.5,0), S.sang, LM) P(m, V(2,7.4,2), B*CF(-5.3,3.7,0), S.nga, LM) P(m, V(2.6,0.6,2.6), B*CF(-5.3,7.4,0), S.sang, LM) THAP4(m, B*CF(-5.3,7.7,0), 2.2, 2.6, S.nga, LM) for _, y in {2.4,5.6} do P(m, V(8.8,0.25,0.3), B*CF(0,y,0), S.thep2, ME) end
+	for i = 0, 7 do if i ~= 5 then local x = -3.8+i*1.12 P(m, V(0.24,5.2,0.24), B*CF(x,4.1,0)*G(0,0,i == 4 and 7 or 0), S.thep2, ME) P(m, V(0.5,0.7,0.2), B*CF(x-(i == 4 and 0.3 or 0),6.9,0)*G(0,0,45), S.thep2, ME) end end end
+local function HUYET(m, B) P(m, V(4.4,0.3,8.4), B*CF(0,0.08,0), C3(15,13,12), M.Slate) for s = -1, 1, 2 do P(m, V(0.9,0.7,9), B*CF(s*2.5,0.25,0)*G(0,0,s*14), DAT1, M.Ground) P(m, V(6,0.7,0.9), B*CF(0,0.25,s*4.5), DAT1, M.Ground) end for i = 1, 9 do P(m, V(R(1.6,3),R(0.8,1.5),R(1.8,3)), B*CF(5.6+R(-1.2,1.2),0.5+R(0,0.7),R(-3.4,3.4))*G(R(-16,16),R(0,360),R(-16,16)), i%2==0 and DAT1 or DAT2, M.Ground) end
+	local X = B*CF(-5.6,0.9,0.6)*G(0,12,4) P(m, V(2.6,1.6,6.4), X, S.go2, WP) P(m, V(3,0.35,6.8), X*CF(0.8,1,0.2)*G(0,9,-8), S.go, WP) for z = -1, 1, 2 do P(m, V(3.1,0.2,0.5), X*CF(0.8,1.25,z*2.2)*G(0,9,-8), S.thep2, ME) end THANH(m, (B*CF(5.4,1.2,-2)).Position, (B*CF(4.4,5.8,-2.6)).Position, 0.25, S.go, WD) P(m, V(1,1.4,0.2), B*CF(5.6,0.9,-1.9)*G(12,0,14), S.thep2, ME) end
+local function THANHGIA(m, B) for i = 0, 3 do P(m, V(14-i*3,1.1,14-i*3), B*CF(0,0.55+i*1.1,0), DO(S.nga,0.82+i*0.06), LM) end P(m, V(4,4.6,4), B*CF(0,6.6,0), S.tuong, LM) P(m, V(4.8,0.7,4.8), B*CF(0,9,0), S.sang, LM) for f = 0, 3 do local X = B*G(0,90*f,0) P(m, V(1.9,2.6,0.2), X*CF(0,5.7,-2.02), S.bong, LM) CUNG(m, X*CF(0,6.4,-2.1), 1, 1.5, 0.35, 0.4, 3, S.sang, LM) for s = -1, 1, 2 do P(m, V(0.35,1.9,0.4), X*CF(s*1.15,5.5,-2.1), S.sang, LM) end TAMG(m, X*CF(0,9.3,-1.9), 1.7, 2.6, 0.8, S.nga, LM) end
+	HA.NON(m, B*CF(0,9.3,0), 2.6, 2.6, 1.6, 1.6, 14, MAU(S.nga,LM), LM) P(m, V(1.7,8,1.5), B*CF(0,26,0), S.nga, LM) P(m, V(7.4,1.7,1.44), B*CF(0,27,0), S.nga, LM) VANH(m, B*CF(0,27,0), 2.6, 0.7, 1.1, 12, S.tuong, LM) for _, q in {{4,27,-90},{-4,27,90},{0,30.4,0}} do TAMG(m, B*CF(q[1],q[2],0)*G(0,0,q[3]), 1.3, 1.5, 1.4, S.sang, LM) end end
+local function NENCUM(m, B) for i, q in {{-1.1,0.2,1.5},{-0.5,-0.5,2.3},{0.15,0.3,2.9},{0.7,-0.4,1.7},{1.25,0.3,2.2},{-0.4,0.8,1.1}} do P(m, V(0.34,q[3],0.34), B*CF(q[1],0.1+q[3]/2,q[2])*G(0,i*31,0), C3(142,132,112), M.SmoothPlastic, NHE) P(m, V(0.11,0.34,0.11), B*CF(q[1],0.3+q[3],q[2])*G(0,45,0), C3(168,124,80), M.Neon, NHE) end end
+---------------------------------------------------------------- bày
+local NX for _, e in BC.diem do if e.loai == "NhaNguyen" and e.x == -355 then NX = F:PointToObjectSpace(V(e.x,0,e.z)) end end
+local BN = F*CF(NX.X,0,NX.Z) NB(nb, "nhanguyen", BN, NGUYEN, {va=false,k=2})
+VC(V(29,1.4,42), BN*CF(0,0.7,1)) VC(V(2,42,38), BN*CF(-12,21,1)) VC(V(2,42,19), BN*CF(12,21,-8.4)) VC(V(2,5,9.4), BN*CF(12,3.5,6.4)) VC(V(2,42,9.4), BN*CF(12,21,15.6)) VC(V(24,40,2), BN*CF(0,20,19.4))
+for s = -1, 1, 2 do VC(V(9.2,40,2), BN*CF(s*8.4,20,-17)) VC(V(3,40,12), BN*CF(s*5,20,-21)) VC(V(3.4,40,3), BN*CF(s*5.2,20,-26.8)) for i = 0, 4 do VC(V(4,16,2.2), BN*CF(s*14.2,8,-17.6+i*9.4)) end end VC(V(9,1.2,4), BN*CF(0,0.5,-28.6)*G(12,0,0)) VC(V(7,5,3.2), BN*CF(0,3.5,16))
+for i, q in {{-6.8,-9},{6.8,-8.6},{-6.6,-3},{6.9,-2},{-6.9,3.4}} do VC(V(6.6,2.6,2.2), BN*CF(q[1],2.6,q[2]+0.3)) end
+for i, q in {{0,1.4,13,42,1.1},{0,1.4,-8,30,0.7}} do DEN(P0(nb, V(0.2,0.2,0.2), BN*CF(q[1],8,q[3]), S.toi, M.Slate, {trong=1,bong=false,va=false}), C3(255,190,122), q[4], q[5]) end for i, q in {{-4.6,1.4,14},{4.6,1.4,14},{-2.4,6,16},{2.4,6,16},{-9.4,1.4,9}} do NB(nb, "nencum", BN*CF(q[1],q[2],q[3])*G(0,i*50,0), NENCUM, {va=false}) end
+for s = -1, 1, 2 do HA.LONG(nb, BN*CF(s*6.4,9,-28.4), 1.3, {22,0.9}) P(g, V(0.4,0.4,2.6), BN*CF(s*6.4,13.1,-27.4), S.thep2, ME) end
+-- lối lát từ cổng phụ vòng qua nhà nguyện ra Phố Vòng
+local LOI = {V(33,0,112),V(47,0,78),V(47,0,14),V(40,0,-2)} local function toLoi(q) local r = 1e9 for i = 1, 3 do local a, u = LOI[i], LOI[i+1]-LOI[i] local t = math.clamp((q-a):Dot(u)/u:Dot(u),0,1) r = math.min(r,(q-a-u*t).Magnitude) end return r end
+for i = 1, 3 do local a, b = LOI[i], LOI[i+1] local l = (b-a).Magnitude for t = 4, l-2, 8 do local p = a:Lerp(b,t/l) local B = F*CFrame.lookAt(p,b) if duong(B.Position) > 3 then for _, e in NB(nb, "latmo"..(math.floor(t)%3), B, function(m, X) for z = -1, 1 do local x = -5.4 while x < 4.6 do local w = R(2.4,4) if R(0,1) < 0.72 then P0(m, V(w-0.25,0.6,2.5), X*CF(x+w/2,-0.08+R(0,0.05),z*2.75)*G(R(-1,1),R(-3,3),R(-1,1)), HA.BI(C3(78,74,68),0.12), M.Slate) end x += w end end end, {va=false}) do e.CastShadow = false end end end end
+-- nhà mồ, thánh giá, tượng khóc, huyệt mở
+local CAM = {{NX.X,NX.Z,25},{NX.X,NX.Z-32,20},{-71,6,11},{-46,42,14},{0,-52,13}} -- chỗ không đặt mộ: x, z, bán kính
+local function VAT(ten, f, x, z, xoay, cs, tc, r) local B = F*CF(x,0,z)*G(0,xoay,0) NB(nb, ten, B, f, {va=false,ti=tc}) for _, c in cs do VC(c[1]*(tc or 1), B*CF(c[2]*(tc or 1))) end if r then table.insert(CAM, {x,z,r}) end end
+local CL = {{V(13.6,24,16),V(0,12,1)},{V(17,2,21),V(0,1,0)},{V(16,14,2),V(0,7,-8.6)}}
+VAT("langmo", LANGMO, -88, 34, -100, CL, nil, 17) VAT("langmo", LANGMO, 76, 34, 80, CL, nil, 17) VAT("langmo", LANGMO, -50, -66, 200, CL, 1.1, 18)
+VAT("thanhgia", THANHGIA, -46, 42, 0, {{V(14,1.1,14),V(0,0.55,0)},{V(11,2.2,11),V(0,1.1,0)},{V(8,3.3,8),V(0,1.65,0)},{V(5,22,5),V(0,11,0)}}) VAT("huyet", HUYET, -22, 82, 20, {{V(2.8,2.6,6.6),V(-5.6,1.3,0.6)},{V(3.6,1.8,7),V(5.6,0.9,0)}}, nil, 11) VAT("huyet", HUYET, 28, -44, -60, {{V(2.8,2.6,6.6),V(-5.6,1.3,0.6)},{V(3.6,1.8,7),V(5.6,0.9,0)}}, nil, 11)
+for i, q in {{-7,12,14},{44+5,-26,180},{-66,68,-40},{4,-84,0},{-96,-32,240}} do VAT("khocmo", function(m, X) local t = NHOM("Tuong", m) KHOC(t, X) end, q[1], q[2], q[3], {{V(6.6,5.3,6.6),V(0,2.65,0)},{V(4.6,10,4),V(0,10,0)}}, 1.15, 7) end
+for i, q in {{-64,92},{84,-14},{-104,8},{-20,-94},{66,62},{-34,-30}} do local B = F*CF(q[1],-0.2,q[2]) if duong(B.Position) > 5 then VAT("caymo"..i%2, CAYNHE, q[1], q[2], i*63, {{V(4,16,4),V(0,8,0)}}, 0.85+(i%3)*0.12, 6) end end
+-- dãy mộ: cột cách 8,5, hàng cách 14, cứ bốn cột chừa lối 13
+local so = 0 for j = -7, 7 do for i = -12, 12 do local x, z = i*8.5+math.floor(i/4)*5.5+R(-0.9,0.9), j*14+R(-1.2,1.2) local r = math.sqrt(x*x+z*z) local p = (F*CF(x,0,z)).Position
+	local ok = r < 101 and duong(p) > 8 and p.Magnitude > 236 and R(0,1) < 0.8 and toLoi(V(x,0,z)) > 9.5 for _, c in CAM do if (x-c[1])^2+(z-c[2])^2 < c[3]^2 then ok = false end end
+	if ok then so += 1 local kl = ({1,2,3,6,1,7,4,3,2,5,7,6,1})[NGAU:NextInteger(1,13)] local B = F*CF(x,-0.25,z)*G(R(-6,6),(z < -11 and 180 or 0)+R(-8,8),R(-7,7)) NB(nb, "mo"..kl, B, BIA[kl], {va=false}) local s = CHAN_BIA[kl] VC(s, B*CF(0,s.Y/2,kl == 5 and -2 or 0)) end end end print("mộ", so)
+for i, q in {{-30,30},{-58,20},{14,-30},{-20,56},{60,-40},{-50,48}} do NB(nb, "nencum", F*CF(q[1],0.1,q[2])*G(0,i*47,0), NENCUM, {va=false}) if i%2 == 1 then DEN(P0(nb, V(0.2,0.2,0.2), F*CF(q[1],3.6,q[2]), S.toi, M.Slate, {trong=1,bong=false,va=false}), C3(236,184,132), 20, 0.6) end end
+-- hàng rào sắt vòng quanh, hở ở mọi con đường, gãy vài khúc
+local om = OverlapParams.new() om.FilterType, om.FilterDescendantsInstances = Enum.RaycastFilterType.Include, {KHO:FindFirstChild("Pho") and KHO.Pho.VaCham or g, KHO:FindFirstChild("TuongThanh") and KHO.TuongThanh.VaCham or g}
+local rao = 0 for i = 0, 61 do local a = i*360/62 local B = F*G(0,a,0)*CF(0,0,-106) local p = B.Position local ok = p.Magnitude > 232 and i%9 ~= 4 and #W:GetPartBoundsInBox(B*CF(0,4,0), V(12,7,5), om) == 0 for _, x in {-6,0,6} do if duong((B*CF(x,0,0)).Position) < 4 then ok = false end end if toLoi(F:PointToObjectSpace(p)) < 14 then ok = false end
+	if ok then rao += 1 NB(nb, "raosat", B, RAOSAT, {va=false}) VC(V(10.8,8,1.4), B*CF(0,4,0)) end end print("rào", rao)
+local function KHONGCHAN() for _, p in g:GetDescendants() do if p:IsA("BasePart") and p.Parent ~= chan then p.CanCollide = false p.CanTouch = false p.CanQuery = false if p.Size.Magnitude < 9 then p.CastShadow = false end end end end
+KHONGCHAN() XONG(g, 90) KHONGCHAN()
+local t, n = 0, 0 for _, p in g:GetDescendants() do if p:IsA("PartOperation") then t += p.TriangleCount n += 1 end end print("tam giác", t, "khối ghép", n)

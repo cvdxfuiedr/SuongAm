@@ -1,0 +1,3 @@
+-- Kiểm phần nào nặng: mỗi khuôn (tên) có mấy khối ghép, tổng tam giác, tam giác của một bản.  node tools/map1/dung.mjs XemMap1 kiem-nang
+for _, m in KHO:GetChildren() do local b, tot, n = {}, 0, 0 for _, p in m:GetDescendants() do if p:IsA("PartOperation") then local e = b[p.Name] or {0,0} b[p.Name] = e e[1] += 1 e[2] += p.TriangleCount tot += p.TriangleCount n += 1 end end
+	local l = {} for k, e in b do table.insert(l, {k, e[1], e[2]}) end table.sort(l, function(a, c) return a[3] > c[3] end) local s = "" for i = 1, math.min(#l, 9) do s ..= string.format("%s %d/%.0fk  ", l[i][1], l[i][2], l[i][3]/1000) end print(string.format("%s %.0fk, %d khối: %s", m.Name, tot/1000, n, s)) end
