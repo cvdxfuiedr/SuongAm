@@ -143,6 +143,7 @@ local function oBiChe(g: Vector3): boolean -- giữa ô có mái, hoặc hai gó
 	return n >= 2
 end
 
+local GIOT, GIOT_GAN = NumberSequence.new(0.6), NumberSequence.new(0.16)
 local luot, demToe, soToe, trongNha = 0, 0, 0, false
 local function nhip(dt: number)
 	local b, cam = bo, workspace.CurrentCamera
@@ -163,6 +164,7 @@ local function nhip(dt: number)
 		if i % 6 == luot then
 			local che = oBiChe(g) or trongNha and math.abs(g.X - c.X) < O and math.abs(g.Z - c.Z) < O -- đứng dưới mái thì quanh người cũng tạnh
 			o.e.Enabled = not che
+			o.e.Size = if math.abs(g.X - c.X) < O and math.abs(g.Z - c.Z) < O then GIOT_GAN else GIOT -- giọt sát ống kính mà to thì thành cột sáng
 			if che then
 				o.e:Clear()
 			end
