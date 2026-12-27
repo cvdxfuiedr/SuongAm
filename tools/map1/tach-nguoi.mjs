@@ -18,7 +18,9 @@ const chu = fs.readFileSync(M + 'may-chu.luau', 'utf8'); let khach = fs.readFile
 const i0 = khach.indexOf('local KHU = {'), i1 = khach.indexOf('\n}\n', i0) + 3; khach = khach.slice(0, i0) + `local KHU = {
 	{ "Đường lên thành", V(18, 40, 880), V(0, 20, 572) }, { "Trước cổng", V(0, 40, 680), V(0, 30, 572) },
 	{ "Phố trong cổng", V(0, 14, 500), V(0, 30, 0) }, { "Lối vào sân boss", V(500, 40, 875), V(637, 10, 867) },
-	{ "Trước mặt boss", V(600, 14, 867), V(637, 10, 867) }, { "Đồi Tro, đầu map", V(-176, 80, 1640), V(0, 60, 0) }, { "Ngã ba ngoài thành", V(20, 40, 930), V(637, 10, 867) },
+	{ "Trước mặt boss", V(600, 14, 867), V(637, 10, 867) }, { "Quảng trường", V(0, 9, 410), V(0, 30, 0) }, { "Trước tháp chuông", V(0, 46, 150), V(0, 60, 0) },
+	{ "Trong lòng tháp", V(-20, 46, -20), V(-29, 60, -60) }, { "Sân nóc tháp", V(16, 203, -20), V(-30, 203, -40) }, { "Gian thờ", V(0, 45, -170), V(0, 50, -60) }, { "Xác tháp đổ", V(-338, 9, 70), V(-250, 9, 15) },
+	{ "Phố đông", V(420, 9, 20), V(388, 9, -173) }, { "Đồi Tro, đầu map", V(-176, 80, 1640), V(0, 60, 0) },
 }
 ` + khach.slice(i1); khach = khach.replace("Chỉ để đi thử mẫu C", "Chỉ để đi thử Map 1").replace('workspace:Raycast(k[2] + V(0, 6, 0), V(0, -40, 0))', 'workspace:Raycast(k[2] + V(0, 6, 0), V(0, -200, 0))');
 khach = khach.replace('	local c, k = me.Character, KHU[i]\n', '	local c, k = me.Character, KHU[i]\n	if k then pcall(function() me:RequestStreamAroundAsync(k[2], 5) end) end\n');

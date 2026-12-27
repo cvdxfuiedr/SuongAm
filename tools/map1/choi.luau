@@ -31,7 +31,9 @@ local me, V = Players.LocalPlayer, Vector3.new
 local KHU = {
 	{ "Đường lên thành", V(18, 40, 880), V(0, 20, 572) }, { "Trước cổng", V(0, 40, 680), V(0, 30, 572) },
 	{ "Phố trong cổng", V(0, 14, 500), V(0, 30, 0) }, { "Lối vào sân boss", V(500, 40, 875), V(637, 10, 867) },
-	{ "Trước mặt boss", V(600, 14, 867), V(637, 10, 867) }, { "Đồi Tro, đầu map", V(-176, 80, 1640), V(0, 60, 0) }, { "Ngã ba ngoài thành", V(20, 40, 930), V(637, 10, 867) },
+	{ "Trước mặt boss", V(600, 14, 867), V(637, 10, 867) }, { "Quảng trường", V(0, 9, 410), V(0, 30, 0) }, { "Trước tháp chuông", V(0, 46, 150), V(0, 60, 0) },
+	{ "Trong lòng tháp", V(-20, 46, -20), V(-29, 60, -60) }, { "Sân nóc tháp", V(16, 203, -20), V(-30, 203, -40) }, { "Gian thờ", V(0, 45, -170), V(0, 50, -60) }, { "Xác tháp đổ", V(-338, 9, 70), V(-250, 9, 15) },
+	{ "Phố đông", V(420, 9, 20), V(388, 9, -173) }, { "Đồi Tro, đầu map", V(-176, 80, 1640), V(0, 60, 0) },
 }
 me.CameraMaxZoomDistance = 40
 local function toi(i)

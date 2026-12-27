@@ -30,7 +30,7 @@ local function MAI(m, B, y, w, h, dai, thung) -- mái dốc, đầu hồi quay r
 end
 local function OKHOI(m, B, x, y, z, h) P(m, V(3.4,h,3.8), B*CF(x,y+h/2,z), S.tuong, LM) P(m, V(4.2,0.8,4.6), B*CF(x,y+h,z), S.sang, LM) P(m, V(3.8,0.8,4.2), B*CF(x,y+h-0.8,z), S.bong, LM) for s = -1, 1, 2 do P(m, V(1.1,2,1.1), B*CF(x,y+h+1.2,z+s), S.nga, LM) end end
 ---------------------------------------------------------------- kiểu 1: nhà đá đầu hồi giật cấp
-local function NHADA(m, B)
+local function NHADA(m, B, lung) -- lung: mặt lưng phẳng ít cửa, cho nhà trong phố
 	local function k(sx,sy,sz,x,y,z,c,vl,r,o) return P(m, V(sx,sy,sz), B*CF(x,y,z)*(r or CF()), c, vl, o) end
 	k(26,2.4,28,0,1.2,0,S.chan,LM) k(25.2,0.6,27.2,0,2.6,0,S.sang,LM) k(20,28,22,0,15,0,S.toi,M.Slate)
 	local F = B*CF(0,2.6,-12)
@@ -38,7 +38,8 @@ local function NHADA(m, B)
 	k(25.4,0.8,3,0,17.6,-12.2,S.sang,LM) k(25,0.7,2.4,0,16.9,-12.2,S.bong,LM)
 	for i = -1, 1 do CUASO(m, B*CF(i*8,18,-12), 8, 12.4, 2, {w=1.7,be=2.6,chan=6.8,vuon=3,k=0.65,ho=2,n=5,zho=-0.3}) end
 	for s = -1, 1, 2 do P(m, V(23,28,2), B*CF(s*11,16.6,0)*G(0,90,0), S.tuong, LM) TRU(m, B*CF(s*11,0,-13), 2, {{0,9,2.4},{9,17,1.4},{17,28,0.8}}) for i = 0, 2 do TRU(m, B*CF(s*12,0,-6+i*8)*G(0,s*-90,0), 1.8, {{0,12,2.2},{12,24,1.2}}) end end
-	for s = -1, 1, 2 do CUASO(m, B*CF(s*6,2.6,12)*G(0,180,0), 12, 28, 2, {w=1.9,be=s == 1 and 4 or 16.6,chan=s == 1 and 9 or 21.4,vuon=3,k=0.7,ho=2,n=5}) end k(25.4,0.8,2.6,0,17.6,12.2,S.sang,LM) k(25,0.7,2.2,0,16.9,12.1,S.bong,LM) for s = -1, 1, 2 do k(2,28,1.2,s*11.4,16.6,13.2,S.nga,LM) end k(25.6,0.8,3,0,30.8,-12.2,S.sang,LM)
+	if lung then k(24,28,2,0,16.6,12,S.tuong,LM) for i = -1, 1 do for t = 0, 1 do local y = 9.6+t*13.4 k(2.6,5.6,0.3,i*7,y,13.05,S.toi,M.Slate) k(3.8,0.6,1,i*7,y-3.1,13.2,S.sang,LM) k(3.4,0.7,0.8,i*7,y+3.1,13.2,S.sang,LM) end end
+	else for s = -1, 1, 2 do CUASO(m, B*CF(s*6,2.6,12)*G(0,180,0), 12, 28, 2, {w=1.9,be=s == 1 and 4 or 16.6,chan=s == 1 and 9 or 21.4,vuon=3,k=0.7,ho=2,n=5}) end end k(25.4,0.8,2.6,0,17.6,12.2,S.sang,LM) k(25,0.7,2.2,0,16.9,12.1,S.bong,LM) for s = -1, 1, 2 do k(2,28,1.2,s*11.4,16.6,13.2,S.nga,LM) end k(25.6,0.8,3,0,30.8,-12.2,S.sang,LM)
 	TAMG(m, B*CF(0,31,-11.8), 11.4, 15.6, 1.4, S.tuong, LM) TAMG(m, B*CF(0,31,12), 11.6, 16, 1.6, S.tuong, LM)
 	for s = -1, 1, 2 do for i = 0, 6 do k(2.1,3,2.4,s*(11.8-i*1.74),31.8+i*2.35,-12.2,S.nga,LM) k(2.3,0.5,2.9,s*(11.8-i*1.74),33.5+i*2.35,-12.2,S.sang,LM) end end NHON(m, B*CF(0,45.6,-12.2), 1.8, 8, true, true)
 	k(2.6,5,0.4,0,35,-12.6,S.toi,M.Slate) CUNG(m, B*CF(0,37.4,-12.8), 1.3, 2, 0.5, 1, 3, S.sang, LM) for s = -1, 1, 2 do k(0.5,5,1,s*1.55,35,-12.8,S.sang,LM) end k(4.4,0.5,1.5,0,32.4,-12.8,S.sang,LM)
@@ -88,7 +89,7 @@ local function NHACHAY(m, B)
 	k(8,1.8,2.6,-6,0.9,-14.2,S.nga,LM) k(9,0.9,4,-6,0.45,-14.6,S.chan,LM)
 end
 local KIEU = {{"nhada",NHADA,26,28,30},{"nhago",NHAGO,24,27,34},{"nhachay",NHACHAY,25,27,26}}
-local function DATNHA(i, x, z, xoay) local q = KIEU[i] local B = CF(x,0,z)*G(0,xoay,0) for _, p in NB(nb, q[1], B, q[2], {va=false}) do if p.Material == WD or p.Material == ME or p.Material == M.Slate then p.CastShadow = false end end VC(V(q[3]-1,q[5],q[4]-1.4), B*CF(0,q[5]/2,0)) end
+local function DATNHA(i, x, z, xoay) local q = KIEU[i] local B = CF(x,0,z)*G(0,xoay,0) for _, p in NB(nb, q[1], B, q[2], {va=false,k=3}) do if p.Material == WD or p.Material == ME or p.Material == M.Slate then p.CastShadow = false end end VC(V(q[3]-1,q[5],q[4]-1.4), B*CF(0,q[5]/2,0)) end
 -- dãy tây quay ra đông (-90), dãy đông quay ra tây (90); mép nhà cách tim đường 17
 DATNHA(2,-31.5,524,-90) DATNHA(1,-31.5,494,-90) DATNHA(3,-31.5,463,-90)
 DATNHA(3,31.5,525,90) DATNHA(2,31.5,494.5,90) DATNHA(1,31.5,464,90)

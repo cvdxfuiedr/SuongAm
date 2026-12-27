@@ -10,3 +10,5 @@ HIEUUNG("Atmosphere", {Density = 0.27, Offset = 0.15, Color = C3(142, 140, 138),
 HIEUUNG("Clouds", {Cover = 0.76, Density = 0.7, Color = C3(80, 80, 84)}, T)
 HIEUUNG("ColorCorrectionEffect", {Brightness = 0.012, Contrast = 0.15, Saturation = -0.16, TintColor = C3(255, 250, 243)})
 HIEUUNG("BloomEffect", {Intensity = 0.35, Size = 20, Threshold = 1.4})
+-- tải theo khoảng cách: bỏ hẳn phần ngoài tầm 400, không thì càng chạy càng nặng (đo: 683k thành 1.157k tam giác)
+W.StreamOutBehavior = Enum.StreamOutBehavior.Opportunistic print("streaming", W.StreamingEnabled, W.StreamingMinRadius, W.StreamingTargetRadius, W.StreamOutBehavior)
