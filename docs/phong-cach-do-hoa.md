@@ -84,7 +84,7 @@ Chỉ học không khí của dòng Souls và Nightreign. Không chép nhân v�
 
 - Trời dùng nền trắng trơn, để sương và mây quyết định màu. Trời mặc định của Roblox làm chân trời ngả xanh.
 - Đèn ít, nhỏ, cam nhạt, không đổ bóng. Vùng tối nhất vẫn phải thấy hình.
-- Cảnh đêm, mưa và trong bo sương **chưa làm lại** theo bộ này.
+- Cảnh đêm, mưa và trong bo sương **chưa làm lại** theo bộ này. Mã mưa và đổi cảnh trời để dùng lại: `tools/CanhTroi.luau`.
 
 ## Độ nặng
 Đo ngày 2026-12-28, chờ cảnh tải xong mới đọc số. **Mới đo trên PC, chưa đo trên điện thoại.**

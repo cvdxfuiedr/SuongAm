@@ -1,6 +1,6 @@
 --!strict
--- Đổi cảnh trời của Map 1: đêm trăng, ban ngày, mưa ngày, mưa đêm. Bên code chép file này vào game thật là dùng được.
---   CanhTroi.doi(thuMuc)  đặt ánh sáng theo một file art/Map1_AnhSang*.rbxm (gọi ở máy chủ hay máy người chơi đều được)
+-- Đổi cảnh trời: đêm trăng, ban ngày, mưa ngày, mưa đêm. Bên code chép file này vào game thật là dùng được.
+--   CanhTroi.doi(thuMuc)  đặt ánh sáng theo một file ánh sáng của map (bốn file mẫu của Map 1 cũ còn trong lịch sử git, commit b094efe) (gọi ở máy chủ hay máy người chơi đều được)
 --   CanhTroi.mua(muc)     mưa quanh camera, 0 là tạnh, 1 là mưa to (chỉ gọi ở máy người chơi)
 --   CanhTroi.matQuenToi() vào thánh đường thì sáng dần lên (gọi một lần ở máy người chơi)
 -- Mưa chỉ là hình: không khối nào chặn người, trong nhà và dưới mái không có mưa.
