@@ -7,7 +7,7 @@ Bản nháp 1, ngày 2026-12-26, do bên đồ họa đề xuất. **Chưa bàn 
 - **Dùng lại trước, thêm sau.** Mọi quái, boss đang có đều được chia về 6 map, không bỏ con nào.
 - **Ưu tiên quái dùng kiểu đòn code đã có:** chém quạt, lao, bắn thẳng, thả vòng nổ, sóng tròn, giơ khiên gạt.
 - Mỗi trận chơi **một map**, chọn ở sảnh.
-- Mỗi map **2.400 x 2.400 stud**, bằng map hiện tại (chốt 2026-12-26). Không để khoảng trống dài quá 20 giây chạy mà không có gì.
+- Mỗi map **3.600 x 3.600 stud** (đổi 2026-12-28; bản đầu là 2.400). Không để khoảng trống dài quá 20 giây chạy mà không có gì.
 
 ## Chia đều: mỗi map có gì
 | Loại | Mỗi map | Đang có | Làm thêm |
@@ -123,7 +123,7 @@ Một tòa thành thất thủ. Quả chuông báo động nứt vỡ, lính đ�
 | **Tháp Chuông Gãy** (giữa) | Nóc có Vị Vua Rỗng, rương tốt nhất. Thấy được từ mọi nơi | Rất khó |
 | **Vùng ngoài** | Làng cháy, 2 cối xay, đồn canh, 15 trại, 3 nhà nguyện | Dễ tới vừa |
 
-Map 2.400 x 2.400 stud. Số lượng dự kiến: 170-200 quái, 3 boss nhỏ trở lên, 38-45 rương, 12 trụ chuông, 4 nhà nguyện, 1 lò rèn, 5 lái buôn, 6 sân boss.
+Map 3.600 x 3.600 stud. Số lượng dự kiến: 170-200 quái, 3 boss nhỏ trở lên, 38-45 rương, 12 trụ chuông, 4 nhà nguyện, 1 lò rèn, 5 lái buôn, 6 sân boss.
 
 ## Chống chán: mỗi trận một khác
 | Thứ | Mỗi trận | Người chơi thấy gì |
@@ -167,5 +167,8 @@ Sau mỗi bước đều gửi ảnh để duyệt.
 ## Cần bên code đồng ý
 - Tài liệu cơ chế đang ghi **đừng vẽ trước khi chốt**: loại vũ khí mới, đổi địa hình cả vùng, thêm trùm.
 - Code đang chạy theo một map duy nhất `BanDo`, cần cách chọn và nạp nhiều map.
-- Cỡ map giữ 2.400 nên vòng sương và độ dài ngày hiện tại dùng lại được.
+- Map rộng 3.600 nên vòng sương phải nới theo. Số đề xuất, phóng 1,5 lần từ số đang chạy: `R.HALF` và `B.HALF` 1200 → **1800**, `R.R0` 1720 → **2580**, `R.R1` 660 → **990**, `R.R2` giữ **140** (sân boss làm vừa cỡ này). Ngày đang tính cho map 2.400, cần chạy thử xem có phải kéo dài hoặc cho chạy nhanh hơn không.
+- Vị trí mọi điểm (trại, rương, sân boss, trụ chuông, chỗ xuất phát) nằm trong `tools/map1/bo-cuc.json`.
+- Đặt `Workspace.ModelStreamingBehavior = Improved` để máy chỉ tải phần map ở gần.
+- Mặt đất là Terrain thật: danh sách Include của các tia dò mặt đất phải có `workspace.Terrain`.
 - Quái, boss, vũ khí, đồ dùng mới cần viết luật và cân bằng.
