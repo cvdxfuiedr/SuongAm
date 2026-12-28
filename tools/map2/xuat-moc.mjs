@@ -7,16 +7,18 @@ const bc = JSON.parse(thuVien().match(/JSONDecode\(\[==\[(.*)\]==\]\)/)[1]), moc
 // lúc dựng, nhà bị xê vì chỗ cũ chật: lấy đúng chỗ nhà đứng (đo trong place), không thì mốc nằm ngoài nhà. Dựng lại phần diem thì đo lại
 const SUA = { 'Miếu Rêu': [282, 700], 'Lò rèn trong ụ than': [718, -190] }; for (const d of bc.diem) if (SUA[d.ten]) [d.x, d.z] = SUA[d.ten];
 const lua = v => Array.isArray(v) ? '{' + v.map(lua).join(',') + '}' : v && typeof v === 'object' ? '{' + Object.entries(v).map(([k, x]) => `[${JSON.stringify(k)}]=${lua(x)}`).join(',') + '}' : v === null ? 'nil' : JSON.stringify(v);
+// mốc thêm sau khi đã dựng đất, không đưa vào bo-cuc.json để khỏi phải nắn lại đất
+bc.diem.push({ loai: 'BossNho', ten: 'Bà Mối Tổ Quạ (lưng Rễ Đông)', x: 770, z: -536 });
 const hoi = [...bc.diem, ...moc], goc = path.resolve(D, '../../tmp/map2'); fs.mkdirSync(goc, { recursive: true }); const tam = path.join(goc, `moc-${process.pid}.luau`);
 fs.writeFileSync(tam, `local BC = ${lua(bc)}\n${doc('cao.luau')}\nfor _, d in ${lua(hoi.map(d => [d.x, d.z]))} do print(string.format("%.1f", H(d[1], d[2]))) end\n`);
 let cao; try { cao = execFileSync(process.env.LUAU || 'D:/tools/luau/luau.exe', [path.basename(tam)], { cwd: goc, encoding: 'utf8' }).trim().split(/\s+/).map(Number); } finally { fs.rmSync(tam); }
 if (cao.length !== hoi.length || cao.some(Number.isNaN)) throw new Error('không tính được độ cao');
 const ds = bc.diem.map((d, i) => ({ loai: d.loai, ten: d.ten, x: d.x, z: d.z, cao: cao[i] + 0 })).concat(moc);
-// quái của 40 trại: loại theo vùng, 3 tới 5 con; trại và trại gần nó nhất luôn khác loại chính (tô hai màu trên cây nối trại gần nhất)
-{ const QUAI = { bac: ['NaiSo', 'KeGaiBay'], dong: ['GocCayRinh', 'KeGaiBay'], tay: ['ThoDotThan', 'ChoTro'] }, TEN = { bac: 'Bắc, Rừng Sừng', dong: 'Đông nam, rừng rêu', tay: 'Tây nam, than cháy' };
+// quái của 40 trại: loại theo vùng, 3 tới 5 con. c, p: các loại luân phiên của hai màu; Gấu Than đứng một mình một chỗ, canh trại gần đồ tốt; trại và trại gần nó nhất luôn khác loại chính (tô hai màu trên cây nối trại gần nhất)
+{ const QUAI = { bac: [['NaiSo'], ['ThoNemRiu', 'KeGaiBay']], dong: [['GocCayRinh'], ['RetRe', 'KeGaiBay']], tay: [['ThoDotThan'], ['ChoTro', 'RetRe']] }, GAU = ['Trại Xe Than', 'Trại Sói Con', 'Trại Bè Gỗ', 'Trại Lưới Cá', 'Trại Tro Trắng', 'Trại Da Nai', 'Trại Ngà', 'Trại Cọc Nhọn'], luot = {}, lay = (vung, m) => { const l = QUAI[vung][m], k = vung + m; luot[k] = (luot[k] ?? -1) + 1; return l[luot[k] % l.length]; }, TEN = { bac: 'Bắc, Rừng Sừng', dong: 'Đông nam, rừng rêu', tay: 'Tây nam, than cháy' };
   const t = ds.filter(d => d.loai === 'Trai'), mien = bc.diem.filter(d => d.loai === 'Trai').map(d => d.mien), xa = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), gan = t.map((a, i) => t.reduce((k, b, j) => j !== i && (k < 0 || xa(a, b) < xa(a, t[k])) ? j : k, -1)), mau = t.map(() => -1);
   t.forEach((_, s) => { if (mau[s] >= 0) return; const hang = [s]; mau[s] = 0; while (hang.length) { const i = hang.pop(); t.forEach((_, j) => { if ((gan[i] === j || gan[j] === i) && mau[j] < 0) { mau[j] = 1 - mau[i]; hang.push(j); } }); } });
-  t.forEach((d, i) => { const q = QUAI[mien[i]], c = q[mau[i]], p = q[1 - mau[i]], tong = 3 + (i * 7 + 1) % 3, so = c === 'NaiSo' ? 2 : Math.ceil(tong * 0.6); Object.assign(d, { Vung: TEN[mien[i]], Quai1: c, So1: so, Quai2: p, So2: tong - so }); });
+  t.forEach((d, i) => { const gau = GAU.includes(d.ten), c = gau ? 'GauThan' : lay(mien[i], mau[i]), p = lay(mien[i], gau ? mau[i] : 1 - mau[i]), tong = 3 + (i * 7 + 1) % 3, so = gau ? 1 : c === 'NaiSo' ? 2 : Math.ceil(tong * 0.6); Object.assign(d, { Vung: TEN[mien[i]], Quai1: c, So1: so, Quai2: p, So2: tong - so }); });
   t.forEach((d, i) => { if (d.Quai1 === t[gan[i]].Quai1) throw new Error('hai trại sát nhau cùng quái chính: ' + d.ten); }); }
 // code game lấy TamBanDo làm tâm map (vòng sương, bản đồ, độ cao chuẩn), như Map 1. Cái bàn thật nằm trong hốc cây, không phải tâm
 for (const d of ds) if (d.loai === 'TamBanDo') Object.assign(d, { ten: 'Tâm bản đồ', x: 0, z: 0, cao: 0 });

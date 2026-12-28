@@ -1,9 +1,9 @@
 # Map 2 "Rừng Tro Tàn": hình quái và boss
 
-Hình xem ở `docs/anh-map2/05-quai.jpg` và `docs/anh-map2/06-boss.jpg`. Luật chơi của từng con ở `docs/map2-net-rieng.md`.
+Hình xem ở `docs/anh-map2/05-quai.jpg`, `06-boss.jpg` và `08-quai-them.jpg` (bốn con vẽ thêm). Luật chơi của từng con ở `docs/map2-net-rieng.md`.
 
-- `art/Map2_Quai.rbxm`: thư mục `Map2_Quai` có `GocCayRinh`, `NaiSo`, `ThoDotThan`, `KeGaiBay`, đồ rời `BaySat`.
-- `art/Map2_Trum.rbxm`: thư mục `Map2_Trum` có `LonThan`, `ThoSanCutSung`, `NguoiGanhThan`, `ChuaNaiBaBong`, `BongNai`, đồ rời `TenGac`.
+- `art/Map2_Quai.rbxm`: thư mục `Map2_Quai` có `GocCayRinh`, `NaiSo`, `ThoDotThan`, `KeGaiBay`, `ThoNemRiu`, `GauThan`, `RetRe`, đồ rời `BaySat`, `RiuNem`.
+- `art/Map2_Trum.rbxm`: thư mục `Map2_Trum` có `LonThan`, `ThoSanCutSung`, `NguoiGanhThan`, `BaMoiToQua`, `ChuaNaiBaBong`, `BongNai`, đồ rời `TenGac`.
 
 ## Cách ráp (giống bộ quái Map 1)
 
@@ -23,7 +23,7 @@ Hình xem ở `docs/anh-map2/05-quai.jpg` và `docs/anh-map2/06-boss.jpg`. Luậ
 | `ChuaNaiBaBong` | `Ao`, `Gay`, `MatTrai`, `MatPhai` | `Than`, `TayPhai`, `Dau`, `Dau` |
 | `BongNai` | `Ao`, `Gay`, không có chân | `Than`, `TayPhai` |
 
-## Bốn quái
+## Bảy quái
 
 ### Gốc Cây Rình (`GocCayRinh`)
 - **Hình:** gốc cây cháy gãy ngang. Khúc trên là đầu, bản lề ở gáy, mở ra là miệng đầy răng gỗ. Tay rễ dài, vuốt nhạt màu.
@@ -48,7 +48,26 @@ Hình xem ở `docs/anh-map2/05-quai.jpg` và `docs/anh-map2/06-boss.jpg`. Luậ
 - **Đòn gợi ý:** vừa lùi vừa thả bẫy; móc câu liêm kéo người vào bẫy; bẫy dính cả quái.
 - **`BaySat`:** gồm `Goc`, `HamTrai`, `HamPhai` (hai hàm gắn vào `Goc`). Mở là để nguyên; sập thì xoay z hàm trái -82, hàm phải 82. Đường kính khoảng 3 stud.
 
-## Ba boss nhỏ
+### Thợ Rừng Ném Rìu (`ThoNemRiu`)
+- **Hình:** tiều phu lực lưỡng, mũ là khúc gỗ khoét, râu tro dài, sau lưng xòe năm cây rìu, tay trái đeo khiên lát gỗ.
+- **Khớp:** Than (0; 2,6; 0), Dau (0; 5,4; -0,1), tay (±0,95; 4,9; 0), chân (±0,48; 2,6; 0), VuKhi (1,5; 2,32; -0,48).
+- **Vai trò:** quái đánh xa, buộc người chơi nấp sau cây và áp sát.
+- **Đòn gợi ý:** ngả người giơ rìu (`Nem`) 0,8 giây rồi ném thẳng; bị áp sát thì chém gần một nhát rồi lùi. Ném thì ẩn `VuKhi`, thả `RiuNem`, rút cây khác sau lưng rồi hiện lại.
+- **`RiuNem`:** một khối `Than`, tâm xoay ở giữa rìu, lưỡi về -Z, quay quanh trục X khi bay.
+
+### Gấu Than (`GauThan`)
+- **Hình:** gấu cháy to nhất đám quái, cổ đeo vòng sắt đứt xích, hông trái cháy lộ sườn còn than, lưng bị xích một cái rương. Đứng bốn chân cao khoảng 8, chồm lên khoảng 11.
+- **Khớp:** Than (0; 4,1; 0), Dau (0; 5,1; -2,7), chân trước (±1,05; 4,7; -2), chân sau (±1; 4,2; 2,1), Duoi (0; 4,7; 2,9).
+- **Vai trò:** con to, trâu, mỗi trại chỉ một con. Rương trên lưng báo rằng hạ nó thì có đồ, nên cho rơi như một rương bậc 1.
+- **Đòn gợi ý:** chồm lên (`Dung2`) rồi giáng hai tay, báo trước 0,9 giây; lao thẳng ngắn (`Chay`). Bị đánh vào hông trái cháy thì đau hơn.
+
+### Rết Rễ (`RetRe`)
+- **Hình:** rết bện từ rễ cháy, thấp ngang gối, dài khoảng 11.
+- **Khớp:** Than (0; 1; 0), Dau (0; 1,05; -1,6), chân trước (±0,42; 1; -1), chân sau (±0,42; 1; 0,8), Duoi (0; 1; 1,65). Dùng đúng bộ xương bốn chân: mỗi "chân" là cụm ba chân, "đuôi" là nửa thân sau.
+- **Vai trò:** quái nhỏ đi bầy, máu ít, chui từ khe rễ lên.
+- **Đòn gợi ý:** ngóc đầu (`Phong`) rồi phóng cắn một đoạn ngắn. Đừng cho cả bầy cắn cùng lúc.
+
+## Bốn boss nhỏ
 
 ### Lợn Than (`LonThan`)
 - **Hình:** lợn lòi khổng lồ, mào than vỡ dọc lưng, lửa ở kẽ. Nanh trái cong quá mắt, nanh phải gãy, lưng cắm ba ngọn giáo gãy. Dài khoảng 13, mào cao khoảng 9.
@@ -67,6 +86,13 @@ Hình xem ở `docs/anh-map2/05-quai.jpg` và `docs/anh-map2/06-boss.jpg`. Luậ
 - **Khớp:** Than (0; 4,55; 0,09), Dau (0; 9,8; -0,53), tay (±1,84; 9,1; 0), chân (±0,96; 4,38; 0), VuKhi (2,84; 3,85; -1,05), SotTrai và SotPhai (±4,11; 9,84; 2,01).
 - **Phá sọt:** khớp sọt nằm ở móc treo nên sọt đung đưa được. Sọt vỡ thì ẩn hoặc thả rơi cả `SotTrai` hay `SotPhai`; đòn gánh vẫn còn trên lưng. Dáng `MatSot` là lệch người khi mất sọt trái.
 - **Đòn gợi ý:** bổ xẻng; xúc than hất hình quạt; xoay người quật hai sọt. Mất sọt nào thì bên đó hết đòn quật, nhưng sân có thêm lửa.
+
+### Bà Mối Tổ Quạ (`BaMoiToQua`)
+- **Hình:** bà mối lưng còng trên đôi chân quạ, đầu đội tổ quạ, mặt nạ trắng má đỏ mỏ khoằm, tay áo lông như cánh, gậy treo lồng chim, tơ hồng buộc khắp người. Đỉnh cao khoảng 13,6.
+- **Khớp:** Than (0; 5,4; 0,15), Dau (0; 8,18; -0,75), tay (±1,17; 7,5; -0,3), chân (±0,57; 5,25; 0,15), VuKhi (2,18; 4,38; -1,02).
+- **Chỗ:** lưng Rễ Đông (770, 42, -536), là lý do để trèo lên rễ.
+- **Đòn gợi ý:** dang cánh gọi quạ (`Goi`), quạ lao từng con một; quật lồng chim; buộc tơ hồng vào một người, đứng xa bà thì tơ đứt.
+- Đứng trên cao nên đừng cho đòn nào hất người văng quá 20 stud.
 
 ## Trùm: Chúa Nai Ba Bóng
 
@@ -91,6 +117,11 @@ Hình xem ở `docs/anh-map2/05-quai.jpg` và `docs/anh-map2/06-boss.jpg`. Luậ
 | `ThoDotThan` | 31 | 6.524 |
 | `KeGaiBay` | 25 | 6.828 |
 | `BaySat` | 3 | 1.054 |
+| `ThoNemRiu` | 38 | 4.488 |
+| `RiuNem` | 3 | 110 |
+| `GauThan` | 29 | 5.508 |
+| `RetRe` | 14 | 4.408 |
+| `BaMoiToQua` | 23 | 8.932 |
 | `LonThan` | 29 | 5.028 |
 | `ThoSanCutSung` | 33 | 5.310 |
 | `TenGac` | 3 | 406 |
@@ -105,8 +136,8 @@ Mức của sổ phong cách: quái dưới 50 khối, trùm không quá 50.000 
 ```
 rojo build tools/map2/quai-xem.project.json -o XemQuaiMap2.rbxlx
 node tools/map1/dung.mjs XemQuaiMap2 giap
-node tools/map2/dung.mjs XemQuaiMap2 quai-san,quai-goc-cay,quai-nai-so,quai-tho-dot-than,quai-ke-gai-bay
-node tools/map2/dung.mjs XemQuaiMap2 boss-lon-than,boss-tho-san,boss-ganh-than,boss-chua-nai
+node tools/map2/dung.mjs XemQuaiMap2 quai-san,quai-goc-cay,quai-nai-so,quai-tho-dot-than,quai-ke-gai-bay,quai-tho-nem-riu,quai-gau-than,quai-ret-re
+node tools/map2/dung.mjs XemQuaiMap2 boss-lon-than,boss-tho-san,boss-ganh-than,boss-ba-moi,boss-chua-nai
 node tools/tach-quai.mjs XemQuaiMap2.rbxlx Map2_Quai art/Map2_Quai.rbxm
 node tools/tach-quai.mjs XemQuaiMap2.rbxlx Map2_Trum art/Map2_Trum.rbxm
 ```

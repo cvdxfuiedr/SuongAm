@@ -21,11 +21,11 @@ Các file này do lệnh ở mục 5 tạo ra.
 | `art/Map2_Canh.rbxm` | Model `Map2`: mọi khối, phòng ẩn, thẻ, thuộc tính | 6,4 MB |
 | `art/Map2_Dat.rbxm` | `Terrain`: đất, đường, nước, mây | 3,5 MB |
 | `art/Map2_ThoiTiet.rbxm`, `Map2_XaGan.rbxm`, `Map2_Tieng.rbxm` | Ba LocalScript của map | dưới 10 KB |
-| `art/Map2_Quai.rbxm` | Bốn quái và bẫy sắt, xem `docs/map2-quai-boss.md` | 1,2 MB |
-| `art/Map2_Trum.rbxm` | Ba boss nhỏ, Chúa Nai Ba Bóng, bản bóng | 1,7 MB |
+| `art/Map2_Quai.rbxm` | Bảy quái, bẫy sắt, rìu ném, xem `docs/map2-quai-boss.md` | 1,9 MB |
+| `art/Map2_Trum.rbxm` | Bốn boss nhỏ, Chúa Nai Ba Bóng, bản bóng | 2,1 MB |
 | `map/Map2.rbxl` | Place đủ cả map, chỉ để mở ra xem | chưa có |
 | `tools/map2/map2.project.json` | Mẫu Rojo, có sẵn Streaming và ánh sáng | |
-| `tools/map2/moc-game.json` | 142 điểm mốc cho code đọc, đủ `x`, `cao`, `z` | |
+| `tools/map2/moc-game.json` | 143 điểm mốc cho code đọc, đủ `x`, `cao`, `z` | |
 
 ## 2. Bỏ map vào game
 
@@ -83,8 +83,8 @@ Code đọc `workspace.BanDo.Moc`. Map chưa có thư mục đó, phải sinh t�
 |---|---|---|---|
 | `XuatPhat` | 6 | | Cổng gỗ đứng trước mặt 16 stud, về phía giữa map |
 | `SanBoss` | 6 | | Phẳng, trống bán kính 140 |
-| `BossNho` | 5 | | Xem bảng dưới. Map 1 có `Khu`, `Co`; Map 2 chưa có |
-| `Trai` | 40 | `Vung`, `Quai1`, `So1`, `Quai2`, `So2` | `Quai1` là quái chính. Hai trại gần nhau nhất không cùng quái chính. `Trai4` trên lưng rễ (cao 42), `Trai29` dưới khe (-45). Code hiện chỉ đọc `Linh`, `Cho`, `Qua` nên phải thêm chỗ đọc |
+| `BossNho` | 6 | | Xem bảng dưới. Map 1 có `Khu`, `Co`; Map 2 chưa có |
+| `Trai` | 40 | `Vung`, `Quai1`, `So1`, `Quai2`, `So2` | `Quai1` là quái chính. Hai trại gần nhau nhất không cùng quái chính. `Trai4` trên lưng rễ (cao 42), `Trai29` dưới khe (-45). Code hiện chỉ đọc `Linh`, `Cho`, `Qua` nên phải thêm chỗ đọc. Tổng 160 con: Kẻ Gài Bẫy 33, Rết Rễ 26, Thợ Đốt Than 26, Nai Sọ 21, Gốc Cây Rình 19, Thợ Ném Rìu 17, Chó Tro 10, Gấu Than 8 (tám trại, mỗi trại một con) |
 | `Ruong` | 54 | `Bac`, `Kieu` | Lưng rễ 6 (bậc 1), trong trại 28 (bậc 1), khu khó 16 (12 bậc 2, 4 bậc 3), trên cao 4 (2 bậc 2, 2 bậc 3). Map không dựng rương |
 | `TruChuong` | 16 | | Ở chân các dốc lên rễ. Map đã dựng hình trụ |
 | `LaiBuon` | 5 | | Map đã dựng xe. Mốc nằm trước xe |
@@ -115,6 +115,7 @@ Code đọc `workspace.BanDo.Moc`. Map chưa có thư mục đó, phải sinh t�
 | `BossNho3` | -760, 0, -30 | Lợn Than (`LonThan`) |
 | `BossNho4` | 1190, 0, 960 | Thợ Săn Cụt Sừng (`ThoSanCutSung`) |
 | `BossNho5` | -1050, 0, 1010 | Người Gánh Than (`NguoiGanhThan`) |
+| `BossNho6` | 770, 42, -536 (lưng Rễ Đông) | Bà Mối Tổ Quạ (`BaMoiToQua`) |
 
 `CanhGac` đang bốc ngẫu nhiên boss nhỏ, muốn đúng con đúng chỗ thì phải sửa chỗ chọn. Sân boss đã dựng sẵn cảnh: đừng dời thêm `workspace.SanDau` vào, giống Map 1.
 
