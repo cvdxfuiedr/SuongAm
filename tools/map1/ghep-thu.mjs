@@ -6,5 +6,9 @@ const lay = dau => { const i = m.indexOf(dau); if (i < 0) throw Error('không th
 if (!m.includes('CoQuan_CuaTat')) console.log('CHÚ Ý: thẻ cơ quan không thấy ở dạng chữ, chắc nằm trong Tags mã hóa');
 const vat = lay('\n\t\t<Item class="Terrain"') + lay('\n\t\t<Item class="Model"'), chuoi = m.slice(m.indexOf('\t<SharedStrings>'), m.indexOf('</SharedStrings>') + 16);
 const w = t.indexOf('\n  </Item>', t.indexOf('<Item class="Workspace"')); if (w < 0) throw Error('place test lạ');
-t = t.slice(0, w) + vat + t.slice(w); if (t.includes('<SharedStrings>')) throw Error('place test đã có SharedStrings');
+t = t.slice(0, w) + vat + t.slice(w);
+// script thời tiết của map (phần thoi-tiet) nằm trong StarterPlayerScripts, chép theo để thử chung
+const tt = m.match(/\n\t*<Item class="LocalScript"[^>]*>(?:(?!<\/Item>)[\s\S])*?<string name="Name">ThoiTiet<\/string>[\s\S]*?<\/Item>/);
+if (tt) { const i = t.indexOf('<Item class="StarterPlayerScripts"'), j = t.indexOf('</Properties>', i) + 13; t = t.slice(0, j) + tt[0] + t.slice(j); } console.log('thời tiết:', tt ? 'có' : 'không');
+if (t.includes('<SharedStrings>')) throw Error('place test đã có SharedStrings');
 fs.writeFileSync(test, t.replace(/<\/roblox>\s*$/, () => chuoi + '\n</roblox>\n')); console.log('đã ghép', (t.length / 1e6).toFixed(0), 'MB');

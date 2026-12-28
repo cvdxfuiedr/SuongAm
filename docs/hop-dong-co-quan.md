@@ -95,7 +95,25 @@ Mỗi người đeo 1 lá, lấy lá mới thì lá cũ mất. Là lựa chọn 
 - Chơi thử với code game: `tools/map1/ghep-thu.mjs` ghép Map 1 vào place test, bài `chayMap1CQ` đi qua từng món.
 - Map 1 dùng đất Terrain: `Mobs`, `ChongHack`, `MobView` đã nhận Terrain là đất. `Run`, `DiChuyenMap`, `SuKienView` thì chưa, làm lúc ghép Map 1 vào game.
 
-## 10. Còn thiếu
+## 10. Chạy chung với thời tiết của map (`tools/map1/thoi-tiet.luau`, nhánh `do-hoa`)
+Hai bên chạy cùng lúc được, không phải sửa script nào. Đã thử trên Map 1 bằng `chayMap1CQ`.
+
+| Việc | Ai lo |
+|---|---|
+| `Lighting` (giờ, độ sáng, màu nền) | Không bên nào đụng. Lúc chơi do `server/Main` đặt theo cấu hình của game, đè lên số mà phần `troi` của map đã đặt. Muốn giữ trời của `troi` thì sửa cấu hình đó lúc ghép map |
+| Màu theo khu | `CoQuanView`, lớp `KhuMau` trong `Lighting` |
+| Màu sương dâng | `FogView`, lớp `SuongMau` và `Atmosphere` |
+| Nháy chớp | `ThoiTiet`, lớp `ChopSang` trong Camera |
+| Mưa, tro, gió (`GlobalWind`), tiếng mưa và sấm | `ThoiTiet` |
+| Tiếng nền khu | `CoQuanView`, bảng `NEN` |
+
+- Các lớp màu chồng lên nhau, không ghi đè nhau. Đừng đổi tên bốn thứ trên, đừng dùng chung một lớp.
+- Tiếng khu là tiếng gió, tiếng vang, tiếng ù; đừng gắn tiếng mưa vào thuộc tính `Tieng` của khu, vì mưa đã có `ThoiTiet`. Cả hai đi chung nhóm âm lượng `Tieng`, nút chỉnh âm lượng ăn cả hai.
+- Tiếng khu để nhỏ hơn mưa. Thêm tiếng mới thì chạy `chayMap1CQ` và xem dòng `DO TIENG`: khu nên bằng khoảng một phần tư tới một nửa mưa.
+- Khu nào muốn tạnh mưa thì phải làm trong `ThoiTiet`: `workspace:SetAttribute("Mua", 0)` ở server là tạnh cả map, không riêng một khu.
+- Ghép vào game: chép script `ThoiTiet` vào `StarterPlayerScripts`. `ghep-thu.mjs` tự chép script này nếu place Map 1 có.
+
+## 11. Còn thiếu
 - Chưa thử nhiều người thật: chia bình máu của Dây Buộc Đôi, Cục Đỏ cứu lâu hơn mới chỉ có luật và code.
 - Chưa có người thật ngồi chơi để chỉnh số (sát thương tên, tầm nhìn lính canh, giá, tỉ lệ rơi).
 - Map 1 đã gắn thẻ nhưng chưa ghép vào game chính, và rương sau tường nứt chưa có.

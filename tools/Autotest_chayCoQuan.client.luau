@@ -73,6 +73,32 @@ function cmd.tieng()
 	end
 	return nil
 end
+-- chạy chung với script thời tiết của map: ai to bao nhiêu (độ to đang phát x âm lượng), lớp màu nào đang có
+function cmd.chung()
+	local out, SS = {}, game:GetService("SoundService")
+	local top = {}
+	for _ = 1, 40 do
+		for _, s in SS:GetDescendants() do
+			if s:IsA("Sound") and s.IsPlaying and (s.Name == "Mua" or s.Name == "NenKhu") then
+				local k = s.Name
+				top[k] = top[k] or { 0, 0, s.Volume, s.SoundGroup and s.SoundGroup.Name }
+				top[k][1] += s.PlaybackLoudness * s.Volume
+				top[k][2] += 1
+				top[k][3] = s.Volume
+			end
+		end
+		task.wait(0.05)
+	end
+	for k, v in top do
+		out[k] = { to = v[1] / v[2], volume = v[3], nhom = v[4] }
+	end
+	local L = game:GetService("Lighting")
+	out.khuMau = L:FindFirstChild("KhuMau") ~= nil and L.KhuMau.Enabled
+	out.chop = workspace.CurrentCamera:FindFirstChild("ChopSang") ~= nil
+	out.anh = ("%.3f %.3f %s %s"):format(L.Brightness, L.ClockTime, tostring(L.Ambient), tostring(L.OutdoorAmbient))
+	out.thoiTiet = workspace:FindFirstChild("ThoiTiet") ~= nil
+	return out
+end
 function cmd.khu()
 	return V.khu and V.khu.ten
 end

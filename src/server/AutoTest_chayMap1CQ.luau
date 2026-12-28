@@ -132,10 +132,20 @@ return function(t)
 		go(c + look * 60, c, 0.6)
 	end
 
+	local anh = nil
 	for _, e in by.Khu do
 		local c = e.cf.Position
 		local cho = ({ TrongThanh = Vector3.new(6, 2, 480), Thap = Vector3.new(14, 42, 110), MoDa = Vector3.new(944, -26, -626) })[e.o.ten] or Vector3.new(c.X + 14, 6, c.Z + 14)
 		go(cho, c, 0.5)
 		check(ten(e) .. ": trời đổi, có tiếng", until_(function() return may("troi") and may("khu") == e.o.ten and may("tieng") ~= nil end, 9), tostring(may("khu")) .. " " .. tostring(may("tieng")) .. " " .. tostring(pos()))
+		task.wait(3)
+		local c2 = may("chung")
+		if c2.thoiTiet then -- place có script thời tiết của map: hai bên không giành ánh sáng, cùng nhóm âm lượng
+			anh = anh or c2.anh
+			check(ten(e) .. ": chạy chung thời tiết, Lighting không ai đổi", c2.khuMau and c2.chop and c2.anh == anh, c2.anh)
+			local a, b = c2.Mua or { to = 0 }, c2.NenKhu or { to = 0 }
+			check(ten(e) .. ": mưa và tiếng khu cùng nhóm Tieng", a.nhom == "Tieng" and b.nhom == "Tieng", tostring(a.nhom) .. " " .. tostring(b.nhom))
+			print(("[AUTOTEST] DO TIENG %s mưa %.1f (âm lượng %.2f) khu %.1f (âm lượng %.2f)"):format(ten(e), a.to, a.volume or 0, b.to, b.volume or 0))
+		end
 	end
 end

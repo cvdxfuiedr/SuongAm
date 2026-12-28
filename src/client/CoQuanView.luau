@@ -255,8 +255,8 @@ end
 -- ===== trời, tiếng theo khu =====
 local NEN = { -- tiếng nền làm sẵn: { mã âm thanh công khai của Roblox, độ to }. Thuộc tính Tieng ghi tên trong bảng này, hoặc ghi thẳng rbxassetid://
 	-- bộ ProSoundEffects của Roblox, ai cũng dùng được. Chọn theo mô tả, tai người nên nghe lại
-	gio = { "rbxassetid://9114057128", 0.35 }, -- gió rít, 92 giây
-	Nen_Tro = { "rbxassetid://9114057104", 0.35 }, -- gió nhẹ cuốn cát
+	gio = { "rbxassetid://9114057128", 2.1 }, -- gió rít, 92 giây. Bản thu rất nhỏ nên để số to: đo ra vẫn nhỏ hơn mưa của map
+	Nen_Tro = { "rbxassetid://9114057104", 2.1 }, -- gió nhẹ cuốn cát
 	Nen_Chuong = { "rbxassetid://9119462999", 0.25 }, -- gió xoáy, hơi vang
 	Nen_Ham = { "rbxassetid://9119409849", 0.25 }, -- ù trầm, kim loại cọt kẹt
 }
