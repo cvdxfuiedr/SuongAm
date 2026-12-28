@@ -134,6 +134,24 @@ Lão Tướng Ba Binh Khí: người cao 10,3, tính cả mào khoảng 11,4 stu
 Tam giác đạt mức 720 nghìn ở mọi góc. Lượt vẽ còn vượt mức 585 ở chín góc: riêng mặt đất đã 360–394 lượt ở ba góc đo tách, do Roblox tự chia, làm nhẹ nhà không giảm được phần này.
 Đo thì phải khóa máy quay từng khung hình: Studio tự trả máy quay về sau mỗi lệnh.
 
+### Máy nhẹ (điện thoại, máy tính bảng)
+
+`XaGan` tự nhận máy cảm ứng và cắt thêm; máy tính giữ nguyên như cũ. Thử trên máy tính: `workspace:SetAttribute("XaGanNhe", true)` trước khi vào chơi. Ảnh trước, sau: `docs/anh-map1/63-may-nhe-truoc-sau.jpg`.
+
+- Nhà đổi sang bản xa ở 140 stud (máy tính 200). Đồ dưới 8 stud ẩn ở 145 (máy tính 230), đồ dưới 14 stud ẩn ở 185.
+- Đồ dưới 40 stud ngoài nhà thôi đổ bóng khi cách quá 70. Đồ trong buồng kín của phòng ẩn (thuộc tính `ChiNhe`) ẩn khi đứng xa. Dựng lại `phong-an` thì chạy lại `xa-gan`.
+
+Giả lập Galaxy A06, 6 GB, đồ họa mức 6, có mưa, máy quay di chuyển (nghìn tam giác/lượt vẽ, đã tải nhiều nhất trong các lần đo):
+
+| Góc | Trước | Sau |
+|---|---|---|
+| Sân tập nhìn vào thành | 582/625 | 471/578 |
+| Cổng phụ nhìn vào thành | 597/670 | 515/606 (đứng yên) |
+| Tường vỡ nhìn vào thành | 672/603 | 624/561 |
+| Nóc tháp nhìn nam | 328/550 | 281/517 |
+
+Mức muốn 720/585: cổng phụ còn vượt khoảng 4%, riêng mặt đất ở đó đã 268 lượt. Số đo thay đổi theo lượng map đã tải. Chưa đo trên điện thoại thật.
+
 ## Độ nặng đo khi chơi
 
 Máy này giữ 60 khung/giây ở mọi góc. Trong thành: xem bảng trên.

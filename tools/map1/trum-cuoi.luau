@@ -94,3 +94,5 @@ CON("LaoTuong", {
 local con = kho.LaoTuong con.Parent = SS kho:Destroy()
 do local a = Instance.new("Attachment") a.Name = "Den" a.Parent = con.Than:FindFirstChildWhichIsA("PartOperation") a.WorldPosition = V(1,10.5,4) DEN(a, C3(168,188,214), 12, 0.9) end -- viền lạnh sau lưng
 for _, x in bao do print(x) end
+-- dọn mẩu vụn sót ở chỗ dựng nháp trên cao
+for _, p in KHO:GetChildren() do if p:IsA("BasePart") and p.Position.Y > 690 then p:Destroy() end end
