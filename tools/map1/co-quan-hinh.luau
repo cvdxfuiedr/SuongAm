@@ -62,18 +62,19 @@ local function LOBAN(m, B0) local B = B0*CF(0,-3.2,0) local k = K(m, B)
 	for _, x in {-1.2,0,1.2} do x *= 0.76 for f = 0, 3 do P(m, V(0.84,0.16,0.5), B*CF(x,3.1,-0.6)*G(0,0,90*f)*CF(0,0.34,0), SAT, ME) end P(m, V(0.52,0.52,0.1), B*CF(x,3.1,-0.5), C3(5,5,6), M.Slate) DINH(m, B, x, 2.32, -0.5, 0.26, 0.2) end
 	for i = 0, 2 do k(0.05,0.9-i*0.2,0.04,-0.5+i*0.62,1.35,-1.06,DEM,M.Slate,G(0,0,8-i*9)) end end -- vệt xước
 
----------------------------------------------------------------- tường nứt: gạch xây so le, một khe nứt lớn chạy từ đỉnh xuống chân, một nhánh rẽ; quanh khe gạch cháy sém và xô lệch
-local function TUONGNUT(s, so) return function(m, B0) local cu = NGAU NGAU = Random.new(300+so) local B = B0*CF(0,-s.Y/2,0) local W0 = s.X local hang = 14 local h = s.Y/hang local khe, nhanh = {}, {}
-	local c = R(-0.1,0.1)*W0 for r = hang, 1, -1 do khe[r] = c c = math.clamp(c+(r%2 == 0 and 1 or -1)*R(0.25,0.95)+R(-0.25,0.35), -W0*0.24, W0*0.24) end
-	local d = khe[9] for r = 9, 4, -1 do d += (khe[9] > 0 and -1 or 1)*R(0.35,0.75) if math.abs(d) < W0/2-0.8 then nhanh[r] = d end end
-	P(m, V(W0,s.Y-0.1,0.8), B*CF(0,s.Y/2-0.05,0), DEM, M.Slate)
-	for r = 1, hang do local rong = 0.34+0.5*math.abs(math.sin(r*1.7))+(r > 10 and 0.35 or 0) local cat = {{khe[r]-rong/2,khe[r]+rong/2}} if nhanh[r] then table.insert(cat, {nhanh[r]-0.15,nhanh[r]+0.15}) table.sort(cat, function(a,b) return a[1] < b[1] end) end
-		local x = -W0/2-(r%2)*1.1 while x < W0/2 do local l = R(1.9,2.5) local a, b = math.max(x,-W0/2), math.min(x+l,W0/2) x += l local doan = {{a,b}}
-			for _, q in cat do local moi = {} for _, e in doan do if q[2] <= e[1] or q[1] >= e[2] then table.insert(moi, e) else table.insert(moi, {e[1],q[1]}) table.insert(moi, {q[2],e[2]}) end end doan = moi end
-			for _, e in doan do local w = e[2]-e[1]-0.08 if w > 0.16 then local tim = (e[1]+e[2])/2 local gan = math.abs(tim-khe[r])-w/2 < 0.7 local lech = gan and R(-0.12,0.12) or R(-0.04,0.04)
-				P(m, V(w,h-0.08,gan and 1.42 or 1.6), B*CF(tim,(r-0.5)*h,lech)*G(0,0,gan and w < 1.6 and r > 1 and r < hang and R(-2.5,2.5) or 0), DO(S.tuong,(gan and 0.62 or 0.92)*R(0.9,1.1)), LM) end end end end
-	-- gạch vụn dưới chân khe, hai mặt
-	for z = -1, 1, 2 do for i = 1, 4 do local a = R(0.35,0.7) P(m, V(a*1.3,a*0.7,0.3), B*CF(math.clamp(khe[1]+R(-1.6,1.6),-W0/2+0.6,W0/2-0.6),a*0.35,z*0.72)*G(0,0,R(-12,12)), DO(S.tuong,R(0.7,1)), LM) end end NGAU = cu end end
+---------------------------------------------------------------- tường nứt: gạch xây so le, khe nứt mảnh gãy khúc từ đỉnh xuống chân, thon dần, có nhánh; vài viên quanh khe sứt góc, sẫm màu
+local function TUONGNUT(s, so) return function(m, B0) local cu = NGAU NGAU = Random.new(300+so) local B = B0*CF(0,-s.Y/2,0) local W0 = s.X local hang = 14 local h = s.Y/hang local gh = W0/2-0.35
+	local function NUT(x, y, buoc, huong, r0, r1) -- một vệt nứt: đi buoc khúc, mỗi khúc gãy hướng; r0 tới r1 = bề rộng
+		local ds = {{x,y}} for i = 1, buoc do local a, b = r0+(r1-r0)*(i-1)/buoc, r0+(r1-r0)*i/buoc local dy = R(0.45,0.95) local x2 = math.clamp(x+huong*R(0.1,0.35)+(i%2 == 0 and 1 or -1)*R(0.2,0.62), -gh, gh) local y2 = y-dy if y2 < 0.05 then break end
+			THANH(m, (B*CF(x,y,0)).Position, (B*CF(x2,y2,0)).Position, {1.71,(a+b)/2}, DEM, M.Slate) P(m, V(b,b,1.7), B*CF(x2,y2,0)*G(0,0,R(20,70)), DEM, M.Slate) x, y = x2, y2 table.insert(ds, {x,y}) end return ds end
+	local chinh = NUT(R(-0.12,0.12)*W0, s.Y-0.3, 22, 0, 0.42, 0.2)
+	for i, k in {3,6,9,12} do local q = chinh[k] if q then local huong = (i%2 == 0 and 1 or -1) local d = NUT(q[1], q[2], 5+i%3, huong, 0.2, 0.05) local q2 = d[3] if q2 then NUT(q2[1], q2[2], 3, -huong*0.8, 0.1, 0.04) end end end
+	local function gan(x, y) local g0 = 9 for _, q in chinh do if math.abs(q[2]-y) < h then g0 = math.min(g0, math.abs(q[1]-x)) end end return g0 end
+	P(m, V(W0,s.Y-0.1,1.3), B*CF(0,s.Y/2-0.05,0), DEM, M.Slate) for i = 1, 4 do P(m, V(0.2,0.2,0.2), B*CF(0,i*2,0), DEM, M.Slate) end -- mảnh thẳng trục giấu trong ruột, cho THANG dùng
+	for r = 1, hang do local x = -W0/2-(r%2)*1.1 while x < W0/2 do local l = R(1.9,2.5) local a, b = math.max(x,-W0/2), math.min(x+l,W0/2) x += l local w = b-a-0.07 if w > 0.14 then local tim, y = (a+b)/2, (r-0.5)*h local k = gan(tim, y) local sat = k < 1.1
+		P(m, V(w,h-0.07,1.6), B*CF(tim,y,R(-0.02,0.02)), DO(S.tuong,(sat and 0.74 or 0.95)*R(0.9,1.1)), LM)
+		if sat and r > 1 and r < hang and R(0,1) < 0.25 then local d = R(0,1) < 0.5 and 1 or -1 P(m, V(R(0.3,0.55),R(0.2,0.36),1.72), B*CF(math.clamp(tim+d*w*0.42,-W0/2+0.4,W0/2-0.4),y+h*0.3,0)*G(0,0,R(20,60)), DEM, M.Slate) end end end end
+	local q = chinh[#chinh] for z = -1, 1, 2 do for i = 1, 5 do local a = R(0.25,0.6) P(m, V(a*1.3,a*0.7,0.2), B*CF(math.clamp(q[1]+R(-1.6,1.6),-gh,gh),0.55+a*0.35,z*0.78)*G(0,0,R(-12,12)), DO(S.tuong,R(0.7,1)), LM) end end NGAU = cu end end
 
 ---------------------------------------------------------------- đèn trụ: đế tám cạnh, cột sắt vặn, bốn tay đỡ, lồng đèn mái chóp. Ngọn "Lua" nằm riêng
 local function THANDEN(m, B) local k = K(m, B) for i = 0, 1 do P(m, V(1.9-i*0.001,0.5,0.8), B*CF(0,0.25,0)*G(0,i*90,0), S.chan, LM) P(m, V(1.36,0.5,1.36), B*CF(0,0.25,0)*G(0,45*i,0), S.chan, LM) end HA.NON(m, B*CF(0,0.5,0), 1.4, 1.4, 0.7, 0.7, 0.7, MAU(S.tuong,LM), LM) k(0.86,0.2,0.86,0,1.25,0,SAT2,ME)

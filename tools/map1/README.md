@@ -31,6 +31,14 @@ Chế độ chơi làm chỗ kín tối hơn nhiều so với lúc dựng, nên 
 
 `co-quan` đặt mốc cơ quan (bản gốc ở nhánh `co-quan`), `co-quan-hinh` thay mốc bằng Model thật: cửa then, song sắt, cần gạt, tấm bẫy, khối lỗ tên, tường nứt, đèn trụ. Luôn chạy cả hai, đúng thứ tự, sau cùng. Chạy riêng `co-quan` thì hình thật mất, còn mốc. Khối `Khung` tàng hình trong mỗi Model giữ hộp bao đúng bằng mốc, đừng xóa. Trong place xem thử không có luật game nên cửa đi xuyên được.
 
+**Lính** (`art/Map1_Quai.rbxm`: `LinhDaoNgu`, `XaThu`, `HiepSiSat`; `LinhCanh` nằm ở `art/CoQuan.rbxm`), làm lại theo thứ tự:
+
+    LUU=1 node tools/map1/dung.mjs XemMap1 linh
+    node tools/tach-quai.mjs XemMap1.rbxlx Map1_Quai art/Map1_Quai.rbxm
+    node tools/tach-quai.mjs XemMap1.rbxlx LinhCanh tmp/tach/LinhCanh.rbxm
+
+`linh` dựng vào ServerStorage, `xem-linh` bày ra `workspace.XemLinh` cạnh hiệp sĩ (xóa trước khi lưu). Muốn sinh lại `art/CoQuan.rbxm` thì xóa file cũ trước. `Map1_Quai` chưa nối vào game: phải đứng trước `Quai` trong `MobView.protoOf`.
+
 `node tools/tao-co-quan.mjs` sinh `art/CoQuan.rbxm` (`LinhCanh` cầm tù và, `SuongCua`) và thêm `Du_sanh`, `Du_keo`, `Du_dau` vào `art/DoVat9.rbxm`. `CoQuan.rbxm` chưa nối vào game.
 - Nhà trong phố: mỗi nhà là một Model `Nha` có `Gan` (đủ chi tiết) và `Xa` (chỉ mảng lớn, khung gỗ, cửa sổ; mặc định trong suốt). Quá 200 stud thì đổi bản.
 - Tháp chuông: quá 450 stud thì mờ dần rồi ẩn, còn `ThapXa` và các tấm lấp ô cửa.
