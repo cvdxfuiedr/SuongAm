@@ -57,7 +57,7 @@ Chế độ chơi làm chỗ kín tối hơn nhiều so với lúc dựng, nên 
     node tools/tach-quai.mjs XemMap1.rbxlx Map1_Quai art/Map1_Quai.rbxm
     node tools/tach-quai.mjs XemMap1.rbxlx LinhCanh tmp/tach/LinhCanh.rbxm
 
-`linh` dựng vào ServerStorage, `xem-linh` bày ra `workspace.XemLinh` cạnh hiệp sĩ (xóa trước khi lưu). Muốn sinh lại `art/CoQuan.rbxm` thì xóa file cũ trước. `Map1_Quai` chưa nối vào game: phải đứng trước `Quai` trong `MobView.protoOf`.
+`linh` dựng vào ServerStorage, `xem-linh` bày ra `workspace.XemLinh` cạnh hiệp sĩ (xóa trước khi lưu). Muốn sinh lại `art/CoQuan.rbxm` thì xóa file cũ trước. Nhánh `co-quan` đã nối cả hai file.
 
 **Boss** (`art/Map1_Trum.rbxm`: `KeGacChuong`, `VuaGiaSat`, `KySiGiao`; ảnh `docs/anh-map1/58-boss-dot-2.jpg`), làm lại:
 
@@ -67,7 +67,7 @@ Chế độ chơi làm chỗ kín tối hơn nhiều so với lúc dựng, nên 
 `xem-trum` ráp khớp như game rồi bày ra `workspace.XemLinh`: `Map1:SetAttribute("XemTrum", "hang" | "san" | "don")`; `don` bày bốn dáng của con `XemTrumCon` (giơ, bổ, quét, ngã). Xóa `XemLinh` trước khi lưu.
 - Kẻ Gác Chuông lật trái phải so với hình đứng yên `Map1.TrumLai`, vì code cầm vũ khí ở tay phải; cán lưỡi hái ngắn hơn, quả tạ treo ngắn. Cao 17,5 (tính cả vương miện), gấp khoảng 1,4 lần bản cũ. `trum` vẫn là hình trưng bày, không dùng cho game.
 - Vua và Kỵ Sĩ giữ đúng từng điểm xoay của `art/QuaiMoi.rbxm`.
-- Chưa nối vào game, chưa thử với code game.
+- Đã nối vào game ở nhánh `co-quan`.
 
 **Lính và boss nhỏ đợt ba** (`art/Map1_Quai2.rbxm`, `art/Map1_CapCho.rbxm`; ảnh `docs/anh-map1/62-linh-dot-3.jpg`), làm lại:
 
@@ -87,9 +87,9 @@ Chế độ chơi làm chỗ kín tối hơn nhiều so với lúc dựng, nên 
 | `CapChoXich` (một con, code nhân đôi) | 10.536 | 24 |
 
 - Bảy con có sẵn trong code giữ tên, bộ phận và điểm xoay `Khop` của file cũ (`Quai`, `QuaiMoi`, `SuKien`, `CapChoXich`). File mới phải đứng trước file cũ thì game mới lấy hình mới.
-- `QuaChanSat` chưa có trong code, tên và khớp là đề xuất: `Than, Dau, CanhTrai, CanhPhai, CanhTraiNgoai, CanhPhaiNgoai, ChanTrai, ChanPhai, Duoi`. Cha: đầu, đuôi, hai cánh theo `Than`; đốt cánh ngoài theo đốt trong. Cánh vẽ dang ngang; góc gập khi đậu và góc bổ nhào nằm trong bảng `DANG` của `xem-linh-2`.
+- `QuaChanSat` đã có code ở nhánh `co-quan`, chỗ đặt ghi trong `docs/ban-giao-map1.md`. Khớp: `Than, Dau, CanhTrai, CanhPhai, CanhTraiNgoai, CanhPhaiNgoai, ChanTrai, ChanPhai, Duoi`. Cha: đầu, đuôi, hai cánh theo `Than`; đốt cánh ngoài theo đốt trong. Cánh vẽ dang ngang; góc gập khi đậu và góc bổ nhào nằm trong bảng `DANG` của `xem-linh-2`.
 - Lính Khiên Tháp trong kế hoạch chính là `HiepSiSat` ở `art/Map1_Quai.rbxm`, không cần vẽ thêm.
-- Chưa nối vào game, chưa thử với code game.
+- Đã nối vào game ở nhánh `co-quan`.
 
 **Trùm cuối** (`art/LaoTuong.rbxm`: Model `LaoTuong`; ảnh `docs/anh-map1/60-lao-tuong.jpg`), làm lại:
 
@@ -106,9 +106,9 @@ Lão Tướng Ba Binh Khí: người cao 10,3, tính cả mào khoảng 11,4 stu
 
 - Cha của khớp: `Choang`, `GiaoLung` theo `Than`; `Guom`, `Giao`, `GangPhai` theo `TayPhai`; `GangTrai` theo `TayTrai`.
 - `xem-trum-cuoi` bày ra `workspace.XemLinh` (`XemTrum` = "hang" | "don" | "san"). Bảng `DANG` trong đó có chín dáng đề xuất, chép được sang `Poses.luau`.
-- Chưa nối vào game, chưa có chiêu, chưa thử với code game.
+- Đã có code ở nhánh `co-quan`, chưa cho vào `NightConfig` (số còn tạm).
 
-`node tools/tao-co-quan.mjs` sinh `art/CoQuan.rbxm` (`LinhCanh` cầm tù và, `SuongCua`) và thêm `Du_sanh`, `Du_keo`, `Du_dau` vào `art/DoVat9.rbxm`. `CoQuan.rbxm` chưa nối vào game.
+`node tools/tao-co-quan.mjs` sinh `art/CoQuan.rbxm` (`LinhCanh` cầm tù và, `SuongCua`) và thêm `Du_sanh`, `Du_keo`, `Du_dau` vào `art/DoVat9.rbxm`. `CoQuan.rbxm` đã nối ở nhánh `co-quan`.
 - Nhà trong phố: mỗi nhà là một Model `Nha` có `Gan` (đủ chi tiết) và `Xa` (chỉ mảng lớn, khung gỗ, cửa sổ; mặc định trong suốt). Quá 200 stud thì đổi bản.
 - Tháp chuông: quá 450 stud thì mờ dần rồi ẩn, còn `ThapXa` và các tấm lấp ô cửa.
 - Đồ có đường chéo dưới 8 stud: ẩn khi quá 230 stud.

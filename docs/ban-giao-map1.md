@@ -54,9 +54,47 @@ Còn lại một `SpawnLocation` tàng hình ở `Map1.DiemVao` (18, 880) để 
 
 Tọa độ mọi điểm nằm trong `tools/map1/bo-cuc.json` (`x` sang đông, `z` xuống nam, tâm map là 0, 0; `cao` so với mặt phố).
 
+### Nhánh `co-quan` đã làm xong, đừng làm lại
+
+Tính tới commit `fdda4c2` (chưa gộp với `do-hoa`). Chi tiết: `docs/hop-dong-co-quan.md` trên nhánh đó.
+
+- [x] Code cơ quan: cửa lối tắt, cần gạt, bẫy tên, tường nứt, đèn trụ, lính báo động, trời theo khu.
+- [x] Phòng ẩn: tường giả vỡ được, 7 rương mở được, quái canh.
+- [x] Hình mới của lính, boss nhỏ, Cặp Chó Xích, Kẻ Gác Chuông, Vua, Kỵ Sĩ: đã vào `default.project.json` và đứng trước hình cũ.
+- [x] Tầm đòn Kẻ Gác Chuông khớp lưỡi hái.
+- [x] Code Quạ Chân Sắt; chỗ đặt xem bảng bên dưới.
+- [x] Code Lão Tướng, nhưng chưa cho vào `NightConfig`: số còn tạm, chờ duyệt.
+- [x] `Mobs`, `ChongHack`, `MobView` nhận đất Terrain.
+
+Còn phải làm: mọi mục từ đây tới hết phần 4.
+
 ### Mốc
 
 Code đọc `workspace.BanDo.Moc`. Map mới chưa có thư mục mốc, phải sinh ra từ mảng `diem` của `bo-cuc.json`: 6 `SanBoss`, 6 `XuatPhat`, 37 `Trai`, 6 `BossNho`, 64 `Ruong`, 8 `LaiBuon`, 20 `TruChuong`, 7 `NhaNguyen`, 1 `LoRen`, 1 `TamBanDo`.
+
+Mỗi điểm thành một Part tàng hình, neo, không va chạm:
+
+- Tên là `loai` cộng số thứ tự trong loại đó, theo thứ tự trong file: `Trai1`, `Trai2`, `SanBoss1`... Riêng `TamBanDo` không có số.
+- Vị trí là `x`, `cao`, `z`.
+- Trường viết hoa chữ đầu (`Bac`, `Kieu`, `Khu`, `Co`, `Linh`, `Cho`, `Qua`) chép thành thuộc tính cùng tên. `ten`, `canh` chỉ để đọc.
+- `Trai` và `BossNho` phải có thêm thuộc tính `O` (mã riêng từng mốc, ví dụ `T27`). Có `O` thì `CanhGac` thả quái dần khi có người tới. Thiếu `O` thì `Mobs` thả mọi trại ngay đầu ngày, chạm trần 60 con (`MAX_TOTAL`), và boss nhỏ không ra. `O` hiện do `BoCuc.addMark` gắn, mà phần đó phải tắt cho map này.
+- `CanhGac` đang bốc ngẫu nhiên boss nhỏ. Muốn Vua ở nóc tháp và Kỵ Sĩ ở sân tập đứng đúng chỗ thì phải sửa chỗ chọn (`BossMapLogic.small`).
+
+**Quạ Chân Sắt**: đã ghi `Qua` vào sáu trại ngoài thành trong `bo-cuc.json`, tổng 12 con. **Số tạm, chờ duyệt.** File map không đổi, không phải tải lại.
+
+| Mốc | Chỗ | Lính, chó, quạ |
+|---|---|---|
+| `Trai27` | Chỗ ở của đao phủ, cạnh Gò Giá Treo Cổ | 2, 0, 3 |
+| `Trai33` | Hố thiêu xác | 2, 0, 3 |
+| `Trai34` | Chòi gác trong rừng cây khô | 2, 0, 2 |
+| `Trai15` | Vườn Quả Chết | 2, 0, 2 |
+| `Trai16` | Bãi mộ lính mới đắp | 2, 1, 1 |
+| `Trai32` | Đoàn xe lương đổ, xác ngựa | 2, 1, 1 |
+
+- Phải ghi đủ `Linh`, `Cho` cạnh `Qua`: chỉ ghi `Qua` thì code bỏ mức mặc định 2 lính 1 chó, trại còn mỗi quạ. Trại không ghi gì vẫn dùng mức mặc định.
+- Bốn trại nhiều quạ bỏ con chó để khỏi bị dồn quá đông.
+- Không đặt trong phố và trên tường thành: quạ đậu trên tường chưa lao xuống phố được.
+
 Nhiều file còn dùng thẳng tên `workspace.BanDo`: `Run`, `DiChuyenMap`, `BoCuc`, `KhamPha`, `DiaDiem`, `CanhGac`, `SuKien`, `ChongHack`, `Loot`. Cách ít sửa nhất: Model `BanDo` chứa `Moc` và cho `Map1` vào trong.
 
 ### Cỡ map và vòng sương
@@ -85,7 +123,7 @@ Nhiều file còn dùng thẳng tên `workspace.BanDo`: `Run`, `DiChuyenMap`, `B
 
 ### Mặt đất và bố cục
 
-- Đất là `Terrain`. Tia dò đất trong `Run` và `DiChuyenMap` chỉ tính `BanDo` và `SanDau`, phải thêm `workspace.Terrain`. `Mobs`, `ChongHack`, `MobView` ở nhánh `co-quan` đã nhận Terrain; `SuKienView` thì chưa.
+- Đất là `Terrain`. Tia dò đất trong `Run` và `DiChuyenMap` chỉ tính `BanDo` và `SanDau`, phải thêm `workspace.Terrain`. `SuKienView` cũng chưa nhận Terrain.
 - Đất không phẳng: phố cao 0, nền tháp cao 39, đáy mỏ đá -28, nóc tháp 198. `Run.outdoor` chỉ nhận chỗ lệch dưới 1,5 so với tâm map nên sẽ bỏ qua gần hết đất ngoài thành.
 - `BoCuc.build` thả công trình theo bảng ô của map 2.400. Map mới đã dựng sẵn công trình, phải tắt phần này.
 - Vực, suối, cầu trong `BoCucLogic` là của map cũ, `DiChuyenMap` đang dùng để kéo người rơi lên.
@@ -93,9 +131,9 @@ Nhiều file còn dùng thẳng tên `workspace.BanDo`: `Run`, `DiChuyenMap`, `B
 
 ### Cơ quan, phòng ẩn, quái
 
-- Thẻ `CoQuan_*`: code ở nhánh `co-quan`, tài liệu `docs/hop-dong-co-quan.md`.
+- Phần code đã xong ở nhánh `co-quan`, chỉ cần gộp. Thẻ `CoQuan_*`: tài liệu `docs/hop-dong-co-quan.md`.
 - Thẻ `PhongAn_Ruong` (7), `PhongAn_TuongGia` (2), `PhongAn_Quai` (1): map chỉ có mốc, ý nghĩa ghi ở mục "Phòng ẩn" trong `tools/map1/README.md`.
-- Hình lính, boss mới: README mục "Lính", "Boss". File mới phải đứng trước file cũ trong `MobView.protoOf`.
+- Hình lính, boss mới: README mục "Lính", "Boss".
 
 ## 5. Xuất lại khi map đổi
 
