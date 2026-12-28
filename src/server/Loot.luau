@@ -388,7 +388,7 @@ local function onChest(name: string, bac: any, p: Player, st, kieu: string?, tha
 	say(p, "TB_DOM", gainSouls(p, st, n))
 	remote:FireClient(p, "fx", { kind = "ruong", name = name, tier = item.tier })
 	if thap then
-		table.insert(st.pending, { id = uid(), kind = "thuong", tua = "D9_CHON_THAP", options = K.prize(matchSeed, "thap", thap, p.UserId, bac, nil, #api.players() <= 1) })
+		table.insert(st.pending, { id = uid(), kind = "thuong", tua = "D9_CHON_THAP", options = K.prize(matchSeed, "thap", thap, p.UserId, bac, nil, #api.players() <= 1, st.s.luat) })
 		mark(p, st)
 	else
 		giveItem(p, st, item)

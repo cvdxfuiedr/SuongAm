@@ -71,8 +71,9 @@ function cmd.di(dir, secs)
 	local t0 = os.clock()
 	while os.clock() - t0 < secs do
 		me.Character.Humanoid:Move(dir)
-		RunService.RenderStepped:Wait()
+		RunService.Heartbeat:Wait()
 	end
+	me.Character.Humanoid:Move(Vector3.zero)
 end
 RunService:BindToRenderStep("MayThu", Enum.RenderPriority.Last.Value, function()
 	if view then
@@ -84,6 +85,20 @@ function cmd.cam(from, to)
 end
 function cmd.quayve()
 	view = nil
+end
+-- mọi khối đang thấy quanh một điểm: cỡ, chỗ, hướng, màu, độ trong
+function cmd.khoi(at, r)
+	local out = {}
+	for _, d in workspace:GetDescendants() do
+		if d:IsA("BasePart") and d.Transparency < 0.95 and (d.Position - at).Magnitude < r then
+			local c, s = { d.CFrame:GetComponents() }, d.Size
+			for i, v in c do
+				c[i] = ("%.3g"):format(i <= 3 and v - at[({ "X", "Y", "Z" })[i]] or v)
+			end
+			table.insert(out, ("%.4g,%.4g,%.4g,%s,%d,%d,%d,%.2f,%d"):format(s.X, s.Y, s.Z, table.concat(c, ","), d.Color.R * 255, d.Color.G * 255, d.Color.B * 255, d.Transparency, d.Material == Enum.Material.Neon and 1 or 0))
+		end
+	end
+	return out
 end
 rf.OnClientInvoke = function(name, ...)
 	return cmd[name](...)

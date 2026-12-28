@@ -266,22 +266,22 @@ function Loot.gift(seed: any, id: any, userId: number, bac: any)
 	return Loot.reward(seed, "qua" .. tostring(id), userId, bac)
 end
 
--- lá thứ 3 đôi khi là bùa có luật riêng (BuaLuat). alone: đội 1 người. Không ghi alone thì không bốc
-local function withLuat(out, rand, chance: number, alone: boolean?)
+-- lá thứ 3 đôi khi là bùa có luật riêng (BuaLuat). alone: đội 1 người. Không ghi alone thì không bốc | co: lá đang đeo
+local function withLuat(out, rand, chance: number, alone: boolean?, co: string?)
 	if alone ~= nil and rand() < chance then
-		out[3] = { kind = "luat", id = Luat.pick(rand, alone) }
+		out[3] = { kind = "luat", id = Luat.pick(rand, alone, co) }
 	end
 	return out
 end
 
 -- 3 món để chọn của boss nhỏ, boss ngoài map, tháp ấn, kho báu. what: tên trong Loot.PRIZE
-function Loot.prize(seed: any, what: string, id: any, userId: number, bac: any, noi: string?, alone: boolean?)
+function Loot.prize(seed: any, what: string, id: any, userId: number, bac: any, noi: string?, alone: boolean?, co: string?)
 	local p = Loot.PRIZE[what]
-	return withLuat(offer(Loot.rng(seed, what, id, userId), p.odds[bacOf(bac)], p.bua[bacOf(bac)], noi), Loot.rng(seed, "luat", what, id, userId), Luat.CHANCE, alone)
+	return withLuat(offer(Loot.rng(seed, what, id, userId), p.odds[bacOf(bac)], p.bua[bacOf(bac)], noi), Loot.rng(seed, "luat", what, id, userId), Luat.CHANCE, alone, co)
 end
 
 -- 3 lá bùa khác nhau. what: khoBua | bo
-function Loot.charmPick(seed: any, what: string, id: any, userId: number, alone: boolean?)
+function Loot.charmPick(seed: any, what: string, id: any, userId: number, alone: boolean?, co: string?)
 	local rand, out, used = Loot.rng(seed, what, id, userId), {}, {}
 	while #out < 3 do
 		local fx, val = rollFx(rand, Loot.CHARM_PICK[what] or 3)
@@ -290,7 +290,7 @@ function Loot.charmPick(seed: any, what: string, id: any, userId: number, alone:
 			table.insert(out, { kind = "bua", fx = fx, val = val })
 		end
 	end
-	return withLuat(out, Loot.rng(seed, "luat", what, id, userId), what == "khoBua" and 1 or 0, alone)
+	return withLuat(out, Loot.rng(seed, "luat", what, id, userId), what == "khoBua" and 1 or 0, alone, co)
 end
 
 -- giá vũ khí: chọn 1 trong 2 món khác loại

@@ -344,6 +344,9 @@ local function watcher(e)
 			end
 			g = C.guard() -- về chỗ cũ, nghỉ đủ rồi thì canh tiếp
 		end
+		if e.xoa then -- vừa đánh nhau xong: quên mối nghi cũ
+			g, was, e.xoa = C.guard(), false, nil
+		end
 		face = face or m.hyaw or m.yaw
 		local seen = nil
 		for _, p in players do
@@ -368,6 +371,7 @@ local function watcher(e)
 			g.lai = now + C.BAO.lai
 			alarm(e, m, seen.player, now)
 		elseif what then
+			e.nghi = what == "nghi"
 			fx(what, e, { id = m.id })
 		elseif g.muc > 0 and was ~= (seen ~= nil) then
 			fx(seen and "lai" or "quen", e, { id = m.id }) -- cho thanh nghi ngờ trên đầu nó đầy lên hay vơi đi
@@ -405,6 +409,10 @@ local function posts()
 				m.hp, m.maxHp, m.gac, e.mob = 1, 1, watcher(e), m -- lính canh yếu: tới gần được thì một nhát là xong
 				m.goX, m.x, m.z = nil, m.hx, m.hz
 			end
+		end
+		if e.mob and e.nghi and e.mob.state ~= "idle" then -- đang nghi thì bị đánh: tắt thanh trên đầu
+			e.nghi, e.xoa = nil, true
+			fx("thoi", e, { id = e.mob.id })
 		end
 		if e.mob and e.mob.maxHp ~= 1 then
 			e.mob.hp, e.mob.maxHp = 1, 1 -- có người vào, rời: Mobs.setTeam vừa tính lại máu
@@ -510,6 +518,8 @@ end
 local SOLID = { CuaTat = true, Cua = true, TuongNut = true, LoTen = true } -- có khối Chan chặn người
 local BARE = { BaoDong = true } -- chỉ là một chỗ đứng, không có hình
 
+local ONLY_PART = { BaoDong = true, Khu = true, SuongCua = true } -- chỉ đánh dấu chỗ, không nhận Model
+
 -- mọi mốc mang thẻ trong map, đọc ra danh sách
 local function scan()
 	local list, bad = {}, {}
@@ -521,10 +531,10 @@ local function scan()
 			local cf, size
 			if src:IsA("BasePart") then
 				cf, size = src.CFrame, src.Size
-			elseif src:IsA("Model") then
+			elseif src:IsA("Model") and not ONLY_PART[kind] then
 				cf, size = src:GetBoundingBox()
 			else
-				table.insert(bad, src:GetFullName() .. ": thẻ phải gắn trên khối hoặc Model")
+				table.insert(bad, src:GetFullName() .. (ONLY_PART[kind] and ": thẻ này phải gắn trên một khối (Part)" or ": thẻ phải gắn trên khối hoặc Model"))
 				continue
 			end
 			local a = src:GetAttributes()
@@ -567,7 +577,7 @@ end
 function CoQuan.stop()
 	turn += 1
 	for src, parent in away do
-		if parent:IsDescendantOf(workspace) then
+		if parent == workspace or parent:IsDescendantOf(workspace) then
 			src.Parent = parent
 		else
 			src:Destroy() -- công trình của trận trước đã dọn
@@ -705,7 +715,10 @@ function CoQuan.gate(shut: boolean, at: Vector3, rao: { BasePart })
 		local m = Instance.new("Model")
 		m.Name = "SuongCua"
 		m:SetAttribute("Loai", "SuongCua")
-		DRAW.SuongCua(m, cf, size)
+		local hinh = Instance.new("Model")
+		hinh.Name = "Hinh"
+		DRAW.SuongCua(hinh, cf, size)
+		hinh.Parent = m
 		if solid then
 			part(m, "Chan", "da", cf, size, true).Transparency = 1
 		end

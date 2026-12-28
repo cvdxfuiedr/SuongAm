@@ -10,11 +10,11 @@ W.KINDS = {
 }
 W.CHANCE = 0.35 -- tháp ấn, kho báu: khả năng lá thứ 3 là bùa có luật. Kho bùa lâu đài thì chắc chắn có
 
--- lá nào ra được. rand: số ngẫu nhiên 0..1
-function W.pick(rand: () -> number, alone: boolean): string
+-- lá nào ra được. rand: số ngẫu nhiên 0..1 | co: lá đang đeo, khỏi mời lại
+function W.pick(rand: () -> number, alone: boolean, co: string?): string
 	local list = {}
 	for _, id in W.ORDER do
-		if not (alone and W.KINDS[id].doi) then
+		if id ~= co and not (alone and W.KINDS[id].doi) then
 			table.insert(list, id)
 		end
 	end

@@ -67,7 +67,16 @@ local function run(t)
 	end
 	local function keys() return Loot.keys() end
 	local function chup(name, x, y, z, lx, ly, lz)
-		may("cam", at + Vector3.new(x, y, z), at + Vector3.new(lx, ly, lz))
+		local from, to = at + Vector3.new(x, y, z), at + Vector3.new(lx, ly, lz)
+		may("cam", from, to)
+		if game:GetService("ServerStorage").AutoTestRequest:GetAttribute("Cham") then -- in mọi khối quanh đó ra log, để dựng lại hình khi máy không chụp được
+			task.wait(1.2)
+			local all_ = may("khoi", to, 70)
+			for i = 1, #all_, 12 do
+				print(("[KHOI] %s %s"):format(name, table.concat(all_, "|", i, math.min(#all_, i + 11))))
+			end
+			print(("[KHOICAM] %s %.2f %.2f %.2f %.2f %.2f %.2f"):format(name, from.X, from.Y, from.Z, to.X, to.Y, to.Z))
+		end
 		print("[AUTOTEST] CHUP " .. name)
 		task.wait(game:GetService("ServerStorage").AutoTestRequest:GetAttribute("Cham") or 0.1) -- Cham: đứng lại chừng này giây cho người ngoài chụp
 	end
@@ -137,6 +146,7 @@ local function run(t)
 	-- quái giẫm phải: đứng cùng đường tên, quái ở giữa
 	go(-30, 42, -30, 24)
 	local con = Mobs.spawn("LinhDaoNgu", at.X - 30, at.Y, at.Z + 24, { quiet = true })
+	con.senseAt, con.untilT = math.huge, math.huge -- đứng yên trên phiến, không đuổi theo người
 	local mau = con.hp
 	check("quái giẫm bẫy cũng dính tên", until_(function() return con.hp < mau end, 4), mau - con.hp)
 	Mobs.remove(con)
@@ -158,7 +168,7 @@ local function run(t)
 	check("đòn nhẹ không vỡ", nut.left == 2, nut.left)
 	for i = 1, 2 do
 		Fight.refill(p)
-		Fight.act(p, "heavy", Fight.clock(), nil)
+		Fight.act(p, "heavy", Fight.clock(), 0)
 		until_(function() return nut.left == 2 - i end, 2.5)
 		task.wait(0.8)
 	end
@@ -218,6 +228,17 @@ local function run(t)
 	-- ===== sương cửa =====
 	may("quayve")
 	CoQuan.stop()
+	-- Model vẽ sẵn, đặt thẳng trong workspace
+	local ve, tam = Instance.new("Model"), Instance.new("Part")
+	tam.Anchored, tam.Size, tam.Position, tam.Parent = true, Vector3.new(8, 10, 1), at + Vector3.new(0, 5, 60), ve
+	ve:SetAttribute("Id", "VeSan")
+	ve.Parent = workspace
+	CollectionService:AddTag(ve, C.THE.Cua)
+	CoQuan.start(2)
+	local dung = ve.Parent == nil and all["map/Cua/VeSan"] ~= nil
+	CoQuan.stop()
+	check("Model trong workspace: dùng hình của nó, xong ngày thì trả lại chỗ cũ", dung and ve.Parent == workspace)
+	ve:Destroy()
 	san:Destroy()
 	check("dọn sạch", next(all) == nil and #workspace.DiaDiem.CoQuan:GetChildren() == 0)
 	Run.toNight()

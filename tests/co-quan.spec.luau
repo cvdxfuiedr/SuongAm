@@ -205,6 +205,11 @@ do
 	check("mồi: lính thường bỏ người vây lấy nó", mid[1] == key, tostring(mid[1]))
 	check("mồi: kẻ canh mộ và đội trưởng không mắc", mid[2] ~= key and mid[3] ~= key)
 	check("mồi tan thì quay lại đánh người", over == "toi", tostring(over))
+	local w2 = M.world(1)
+	local cap = M.add(w2, "LinhDaoNgu", true, 1, 0, 0, 0, 0, 9)
+	cap.yaw, cap.wakeAt, cap.wakeKey = 0, 0, key
+	M.step(w2, { { player = key, x = 0, y = 0, z = 14, dead = false, decoy = true, xuong = true, tam = 40 } }, 1, 1 / 60, flat)
+	check("lính gọi thì đội trưởng cũng không chạy theo mồi", cap.target ~= key and cap.state == "idle", cap.state)
 	local x, _, z, e = D.aim("sanh", 0, 0, 0, 0, { { x = 0, y = 0, z = -9, radius = 1 } })
 	check("mảnh sành bay tới chỗ đang nhìn, không tự nhắm quái", e == nil and x == 0 and math.abs(z + D.KINDS.sanh.far) < 0.01)
 end
@@ -220,6 +225,11 @@ do
 		got[W.pick(K.rng(i, "a"), false)] = true
 		solo = solo or W.pick(K.rng(i, "a"), true) == "daydoi"
 	end
+	local again = false
+	for i = 1, 300 do
+		again = again or W.pick(K.rng(i, "b"), false, "cucdo") == "cucdo" or W.pick(K.rng(i, "b"), true, "vokiem") ~= "cucdo"
+	end
+	check("lá đang đeo thì không mời lại", not again)
 	check("đủ 3 lá, chơi một mình thì không ra Dây Buộc Đôi", got.cucdo and got.daydoi and got.vokiem and not solo)
 	local n, always, same = 0, true, true
 	for i = 1, 2000 do

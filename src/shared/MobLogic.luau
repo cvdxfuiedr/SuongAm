@@ -492,7 +492,7 @@ function think.idle(w, m, players, by, now, dt, env, ev)
 	if m.wakeAt and now >= m.wakeAt then
 		local t = by[m.wakeKey]
 		m.wakeAt = nil
-		if t and not t.dead then
+		if t and not t.dead and fooled(m, t) then
 			engage(w, m, m.wakeKey, now, env, ev)
 			return
 		end

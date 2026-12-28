@@ -1,0 +1,96 @@
+# Cơ quan trong map, đồ dùng mới, bùa có luật riêng (đợt A)
+
+Map nào cũng dùng được: người dựng map chỉ gắn **thẻ** (CollectionService) và **thuộc tính** lên mốc, không sửa code.
+Luật: `src/shared/CoQuanLogic.luau`, `src/shared/BuaLuat.luau`, `src/shared/DoDungLogic.luau`. Server: `src/server/CoQuan.luau`. Hình động: `src/client/CoQuanView.luau`. Chữ: `src/shared/Chu/CoQuan.luau`.
+
+## 1. Cách đặt vào map
+
+- Mốc là **một Part** neo sẵn (`Anchored`). Cỡ của Part = cỡ cơ quan. Mặt trước của Part (hướng nhìn, -Z) = mặt trước cơ quan. Vào trận Part này tàng hình, code dựng hình tạm đúng chỗ đó.
+- Có hình đẹp rồi thì gắn thẻ lên **Model** thay cho Part: game dùng chính hình đó. Riêng `BaoDong`, `SuongCua`, `Khu` chỉ nhận Part. Muốn chỗ nào nhúc nhích thì đặt tên con: `Can` (Model, tay gạt, xoay quanh pivot), `Lua` (Part, ngọn đèn).
+- Đặt ở đâu trong `workspace` cũng được. Mốc nằm trong mẫu công trình (thư mục `Moc`) thì phải là Part, công trình xuất hiện mấy lần thì cơ quan có mấy bộ. Model thì để ngoài thư mục `Moc`.
+- Nối hai thứ với nhau: bên được nối ghi `Id`, bên kia ghi `Noi = "id1, id2"`. `Id` chỉ cần khác nhau trong cùng một công trình.
+- Đặt sai (nối tới Id không có, trùng Id, cần gạt không nối gì...) thì cửa sổ Output có dòng nhắc lúc vào ngày. Trận vẫn chạy.
+
+| Thẻ | Là gì | Thuộc tính (đều không bắt buộc, trừ chỗ ghi rõ) |
+|---|---|---|
+| `CoQuan_CuaTat` | Cửa lối tắt. Mặt trước = phía bị khóa. Người ở mặt sau mở không mất gì, đứng phía trước thì tốn 1 chìa của đội. Mở rồi thì mở suốt trận | `KhongChia` = true: phía trước không mở được bằng chìa |
+| `CoQuan_Cua` | Song sắt, cần gạt mới mở được | `Id` (bắt buộc), `MoSan` = true: lúc đầu đang mở |
+| `CoQuan_CanGat` | Cần gạt: mở hoặc đóng cửa, bật hoặc tắt bẫy được nối | `Noi` (bắt buộc): Id của `Cua` hoặc `BanDap` |
+| `CoQuan_BanDap` | Phiến đá giẫm lên thì lỗ tên bắn. Quái giẫm cũng bắn | `Noi` (bắt buộc): Id của `LoTen`. `Id`. `TreMs` báo trước, 500 tới 3000. `NghiMs` lên lại, mặc định 4000. `TatSan` = true: chờ cần gạt mới sống |
+| `CoQuan_LoTen` | Khối đá bắn tên ra mặt trước. Đặt tâm cao khoảng 3 tới 4 stud | `Id` (bắt buộc), `SoTen` 1 tới 6 (mặc định 3), `Tam` 10 tới 160 (mặc định 90) |
+| `CoQuan_TuongNut` | Tường chém vỡ: đòn nặng, kết liễu, kỹ năng 1 điểm, bom 2 điểm. Boss húc trúng thì vỡ ngay và boss lảo đảo | `DoBen` 1 tới 6 (mặc định 2) |
+| `CoQuan_DenTru` | Đèn trụ. Thắp lên thì sáng suốt trận, viền sáng hiện quanh bẫy, tường nứt, kẻ báo động trong 70 stud | không có |
+| `CoQuan_BaoDong` | Lính canh 1 máu. Thấy người liền 1,5 giây thì hú, lính quanh đó kéo tới. Mặt trước = hướng nó canh | `Tam` hú xa 30 tới 140 (mặc định 90), `Quai` tên loại lính, `Bac` 1 tới 3 |
+| `CoQuan_SuongCua` | Màn sương che cổng sân boss lúc đang đánh. Mốc này chặn người thật, nên đặt vừa khít cổng. Tính các mốc trong 80 stud quanh sân; không có mốc nào thì sương chỉ phủ hình lên `RaoVoHinh` | không có |
+| `CoQuan_Khu` | Khối bao quanh một vùng: vào trong thì trời đổi màu, có tiếng riêng, chuyển trong 3 giây. Chỉ ở máy người chơi | `Mau` = `pho`, `thap`, `tro`, `ham`; hoặc tự pha `MauTroi` (Color3), `Suong` 0 tới 0,6. `Tieng` (mã âm thanh), `ToTieng` 0 tới 1, `Ten` |
+
+Gợi ý đặt:
+- Cửa, tường nứt phải **lấp kín lỗ**, dày ít nhất 1 stud. Kho sau tường nứt chỉ để thưởng, đừng để đường bắt buộc đi qua.
+- Bẫy tên đặt ở chỗ hay đánh nhau, để người chơi dụ quái vào. Đừng đặt ở chỗ hẹp không có đường né ngang.
+- Kẻ báo động đặt chỗ cao hoặc đầu ngõ, có đường vòng ra sau lưng.
+
+## 2. Luật giữ công bằng
+- Bẫy nào cũng báo trước ít nhất 0,5 giây (ghi thấp hơn cũng bị kéo lên). Kẻ báo động có thanh vàng đầy dần trên đầu. Lăn né được tên. Trúng 1 mũi ngày 1 mất 45 máu.
+- Cửa không sập khi có người hay quái đứng dưới. Không cơ quan nào đẩy người, nên `ChongHack` không phải sửa.
+- Một người chơi vẫn dùng được hết.
+- Server giữ trạng thái và kiểm mọi yêu cầu (khoảng cách, chìa, còn đóng hay không). Đã mở, đã vỡ, đã thắp, đã hạ thì nhớ suốt trận.
+
+## 3. Đồ dùng mới
+| Món | Tác dụng | Có ở |
+|---|---|---|
+| Mảnh Sành (tối đa 4) | Ném xa 28 stud, vỡ kêu. Quái đang rảnh trong 34 stud đi tới xem, kẻ báo động quay mặt sang | quái, thùng |
+| Kẹo Lặng (2) | 20 giây: quái chỉ thấy từ 40% tầm nhìn, chỉ nghe trong 5 stud. Ra đòn, ném bom hay dao là hết | thùng, rương, lái buôn |
+| Đầu Lâu Mồi (2) | 6 giây lính thường trong 40 stud bỏ người, vây lấy nó. Boss, đội trưởng, hiệp sĩ sắt không mắc | rương, lái buôn |
+
+Ba món này không dùng được trong trận boss đêm (bấm thì báo, không mất món).
+
+## 4. Bùa có luật riêng
+Mỗi người đeo 1 lá, lấy lá mới thì lá cũ mất. Là lựa chọn thứ 3 ở kho bùa (luôn có), tháp ấn và kho báu (35%).
+
+| Lá | Được | Mất |
+|---|---|---|
+| Cục Đỏ | Đánh mạnh thêm 12%, đang vung không bị ngắt | Bùa Hồi Sinh không cháy, đồng đội cứu lâu gấp rưỡi |
+| Dây Buộc Đôi | Uống bình thì đồng đội trong 20 stud hồi 25% | Mình hồi 40% thay vì 50%. Chơi một mình không ra lá này |
+| Vỏ Kiếm Rỗng | Đỡ chuẩn trả 15 thể lực | Đỡ thường tốn thêm 20% thể lực |
+
+## 5. Món đã bỏ hoặc gộp
+| Món | Xử lý | Lý do |
+|---|---|---|
+| Chìa Lối Tắt | gộp vào chìa của đội | Đỡ thêm một loại chìa, và thành lựa chọn thật: mở lối tắt hay để dành mở hầm mộ |
+| Nắm Tro | bỏ | Trùng Bom Lửa và Đầu Lâu Mồi. Túi chỉ có 4 ô |
+| Đá Màu | bỏ | Đã có dấu cắm trên bản đồ và đèn trụ |
+| Mắt Đèn | gộp vào đèn trụ | Đeo bùa để thấy bẫy thì nhạt, chạy đi thắp đèn hay hơn |
+| Dây Buộc Đôi bản "giảm 10% đòn" | đổi luật | Cộng chỉ số thì không đổi cách chơi. Chia bình máu khiến hai người muốn đứng gần nhau |
+
+## 6. Dòng đã thêm vào file cũ
+| File | Thêm gì |
+|---|---|
+| `server/Run` | `CoQuan` trong danh sách `EXTRA`, gọi `CoQuan.start` lúc vào ngày, `CoQuan.gate` trong `setGate` |
+| `server/Fight` | `unveil` (ra đòn là hết kẹo), `share` (chia bình máu), `kin` trong `api.players`, Cục Đỏ trong `die` |
+| `server/Mobs` | `Mobs.bait`, ghép mồi vào danh sách người trong bước tính quái |
+| `server/DoDung` | ba món mới trong `land`, `throw`, `use`; Cục Đỏ chặn Bùa Hồi Sinh |
+| `server/Loot`, `server/KhamPha` | chọn được lá bùa có luật, gửi `luat` cho máy người chơi |
+| `shared/MobLogic` | móc `m.gac` trong `think.idle`, tầm thấy theo `p.kin`, `fooled` (ai mắc mồi) |
+| `shared/CombatLogic` | 4 chỗ đọc `mods.luat`: hồi máu, đỡ chuẩn, đỡ thường, không bị ngắt |
+| `shared/LootLogic` | `withLuat`, `mods.luat`, hai món mới trong hàng lái buôn |
+| `shared/DoDungLogic` | số liệu 3 món, tỉ lệ rơi, `hidden` |
+| `shared/Lang`, `ArtNames`, `Theme`, `Chu/DoDung` | chữ, tiếng mượn tạm, 3 icon chờ vẽ |
+| `client/Main`, `MobView`, `BagUi`, `DoDungView` | nạp `CoQuanView`; `MobView.model`; thẻ chọn bùa; hình 3 món |
+
+## 7. Hình, tiếng cần làm sau
+- **Hình cơ quan** (đang là khối tạm): cửa gỗ có then, song sắt, cần gạt (`Can`), phiến đá, khối lỗ tên, tường nứt, đèn trụ (`Lua`), màn sương cổng.
+- **Lính canh**: đang dùng hình lính đao. Nên có hình riêng cầm tù và hoặc chuông.
+- **Đồ dùng** trong `DoVat9`: `Du_sanh`, `Du_keo`, `Du_dau`. Icon cùng tên trong `GiaoDien`; thiếu thì hiện chữ cái. Vẽ xong thì bỏ `moi = true` ở `Theme.ICON`.
+- **Tiếng** đang mượn: xem dòng `CQ_...`, `VoSanh`, `DauLau` trong `ArtNames`.
+- **Tiếng nền khu**: chưa có. Có mã âm thanh thì ghi vào bảng `NEN` ở `CoQuanView` (`gio`, `Nen_Chuong`, `Nen_Tro`, `Nen_Ham`), hoặc ghi thẳng vào thuộc tính `Tieng` trên mốc khu.
+
+## 8. Kiểm
+- `tests/co-quan.spec.luau`; Studio: `tools\autotest.ps1 -Phan chayCoQuan -TimeoutSec 200`, `-Phan chayDoLang -TimeoutSec 200`.
+- **Màn hình máy phải đang mở khóa.** Khóa màn hình thì Studio ngừng vẽ khung, mọi bài cần bấm lời nhắc hay nhìn hình đều hỏng oan.
+- `chayCoQuan` lúc khóa màn hình hỏng đúng 10 bài: các bài mở cửa, gạt cần, thắp đèn bằng lời nhắc, đèn soi bẫy, trời đổi màu.
+
+## 9. Còn thiếu
+- Chạy lại `chayCoQuan`, `chayB`, `chayMo`, `chayUi`, `chayMap` khi màn hình mở khóa.
+- Chưa thử nhiều người thật: chia bình máu của Dây Buộc Đôi, Cục Đỏ cứu lâu hơn mới chỉ có luật và code.
+- Chưa có người thật ngồi chơi để chỉnh số (sát thương tên, tầm nhìn lính canh, giá, tỉ lệ rơi).
+- Map 1 chưa gắn thẻ nào. Chưa gắn thì game chạy như cũ, chỉ có đồ dùng, bùa và sương phủ cửa sân boss là khác.
