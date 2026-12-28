@@ -14,9 +14,9 @@ KHU("NhaNguyen", function() for i, d in DI("NhaNguyen") do if i > 1 then local h
 -- trại lính: lửa lệch tâm, lều và đồ ở rìa 20-34, giữa trống để đánh
 local LUAT = {"noitreo",35,9} local TR = {
 [3]={{"donrom",150,24},{"donrom",190,30,0,0.8},{"xelat",-70,22,60},{"xe",80,26,90},{"leu2",120,28},{"thung",-110,24}},
-[4]={{"leu1",130,24},{"leu3",190,25},{"luong",-100,34,90},{"luong",-130,46,90},{"raogo",70,30,0},{"raogo",95,31,0},{"bunhin",-90,30},{"cui",160,20}},
+[4]={{"leu1",130,24},{"leu3",190,25},{"raogo",70,30,0},{"raogo",95,31,0},{"bunhin",-90,30},{"cui",160,20}},
 [5]={{"chong",20,30,180},{"chong",-24,30,180},{"moc",50,32,180},{"moc",-52,32,180},{"xelat",110,24,40},{"leu2",170,26},{"giavk",-150,24},{"xetu",-100,30,70}},
-[6]={{"tangda3",150,26},{"tangda2",120,30},{"tangda3",190,30},{"leu3",170,20},{"cui",90,20},{"giavk",-120,22},{"cophuon",-60,26}},
+[6]={{"tangda3",150,26},{"tangda2",120,30},{"tangda3",190,30},{"leu3",170,29},{"cui",90,20},{"giavk",-120,22},{"cophuon",-60,26}},
 [7]={{"lan",170,28},{"cui",120,24},{"cui",100,26,20},{"cui",140,27,-10},{"donvo",-130,34,0,0.6},{"xe",-90,24,80},{"cay2",-150,34,0,1.1},{"cay1",60,34}},
 [8]={{"leu1",140,24},{"leu2",-150,24},{"dongdo",100,30},{"dongdo",-100,30},{"giavk",180,25},{"thung",60,24}},
 [9]={{"coctap",160,32},{"coctap",180,34},{"coctap",-160,32},{"biaten",130,34},{"biaten",-130,34},{"donrom",100,28},{"giavk",-90,24},{"leu3",70,28}},
@@ -38,14 +38,14 @@ local LUAT = {"noitreo",35,9} local TR = {
 [35]={{"thung",120,22},{"thung",140,24},{"leu2",170,24},{"cocbuoc",-60,28},{"hom",-110,20},{"raogo",80,28}},
 [36]={{"leu1",80,28},{"xe",-80,26,50},{"dongdat",-110,30},{"thung",60,24},{"cui",-60,24},{"giavk",100,26}},
 [37]={{"nhachay2",170,36},{"chuongngua",-120,36,0,0.8},{"xelat",90,28,40},{"donrom",-80,26,0,0.8},{"gieng",120,26},{"ongkhoi",-160,34}} }
-KHU("TraiLinh", function() for _, d in DI("Trai") do local so = tonumber(d.ten:match("%d+")) if TR[so] then VONG(d.x, d.z, {LUAT}) VONG(d.x, d.z, TR[so]) local h = rad(RADUONG(d.x,d.z)+35) DENO(d.x-sin(h)*9, 5, d.z-cos(h)*9, LUA, 34, 0.9) end end end)
-KHU("CoiXay", function() for _, q in {{1420,976,1},{-1558,-941,1.05}} do local h = RADUONG(q[1],q[2]) DAT("coixay", CF(q[1],H(q[1],q[2]),q[2])*G(0,h,0), q[3]) VONG(q[1], q[2], {{"bao",60,42},{"bao",74,44},{"xe",-60,46,60},{"lansap",110,56},{"donrom",140,54},{"raogo",-100,56},{"raogo",-118,56},{"cay2",170,60},{"thung",48,44},{"luong",-150,70},{"luong",-128,72},{"bunhin",-140,74}}, h) end end)
+KHU("TraiLinh", function() for _, l in TR do for _, q in l do if q[3] < 40 then q[3] += 6 end end end for _, d in DI("Trai") do local so = tonumber(d.ten:match("%d+")) if TR[so] then VONG(d.x, d.z, {LUAT}) VONG(d.x, d.z, TR[so]) local h = rad(RADUONG(d.x,d.z)+35) DENO(d.x-sin(h)*9, 5, d.z-cos(h)*9, LUA, 34, 0.9) end end end)
+KHU("CoiXay", function() for _, q in {{1420,976,1},{-1558,-941,1.05}} do local h = RADUONG(q[1],q[2]) DAT("coixay", CF(q[1],H(q[1],q[2]),q[2])*G(0,h,0), q[3]) VONG(q[1], q[2], {{"bao",60,42},{"bao",74,44},{"xe",-60,46,60},{"lansap",110,56},{"donrom",140,54},{"raogo",-100,56},{"raogo",-118,56},{"cay2",170,60},{"thung",48,44},{"bunhin",-140,74}}, h) end end)
 KHU("XuatPhat", function() for i, d in DI("XuatPhat") do local h = RADUONG(d.x,d.z) VONG(d.x, d.z, {{"cotmoc",150,24,0,0.7},{"cotduong",40,20,180,0.8},{"cophuon",-60,20},{"tangda"..(i%3+1),110,26},{"cay"..(i%3+1),-130,26},{"dongdo",190,28},{"xelat",-95,28,30},{"giaocam",75,22}}, h) end end)
 -- 29 chỗ ghé
 local function NOI(ten) for _, n in BC.noi do if n.ten == ten then return n.x, n.z, n end end error("thiếu "..ten) end
 KHU("ChoGhe", function()
 	do local cx, cz = NOI("Vườn Quả Chết") for i = -3, 3 do for j = -3, 3 do local x, z = cx+i*34, cz+j*34 local r = math.sqrt((x-cx)^2+(z-cz)^2) if r > 47 and r < 122 and DUONGGAN(V(x,0,z)) > 4 and (V(x,0,z)-V(965,0,230)).Magnitude > 17 and (V(x,0,z)-V(1000,0,290)).Magnitude > 9 and (V(x,0,z)-V(860,0,380)).Magnitude > 9 then O("cayqua"..((i*3+j)%2+1), x, z, i*67+j*31, 1) end end end for a = 0, 345, 9 do if a%36 ~= 0 then local x, z = cx+cos(rad(a))*128, cz+sin(rad(a))*128 if DUONGGAN(V(x,0,z)) > 7 then AN("tuongda", x, z, 90-a, 1, {doc=5,ho=0}) end end end VONG(cx, cz, {{"leu1",140,28},{"leu2",-140,28},{"noitreo",35,9},{"giavk",100,26},{"thung",-100,25},{"xe",175,34,70}}) DENO(cx+6, 5, cz-6, LUA, 34, 0.9) end
-	do for _, q in {{1040,812,20},{1008,832,-30},{1030,730,60}} do AN("thuyen", q[1], q[2], q[3], 1, {nuoc=true,doc=6}) end for _, q in {{"cocbuoc",1068,808,0},{"cocbuoc",1076,742,0},{"lan",1096,738,120},{"hom",1086,806},{"thung",1092,812},{"cui",1084,734},{"cay3",1072,850}} do AN(q[1], q[2], q[3], q[4], q[5], {doc=4}) end end
+	do for _, q in {{1040,812,20},{1008,832,-30},{1030,730,60}} do AN("thuyen", q[1], q[2], q[3], 1, {nuoc=true,doc=6,y=math.max(H(q[1],q[2]),-2.8)}) end for _, q in {{"cocbuoc",1068,808,0},{"cocbuoc",1076,742,0},{"lan",1096,738,120},{"hom",1086,806},{"thung",1092,812},{"cui",1084,734},{"cay3",1072,850}} do AN(q[1], q[2], q[3], q[4], q[5], {doc=4}) end end
 	do local cx, cz = NOI("Hầm Công Thành") AN("hammo", cx+34, cz+26, HUONG(cx+34,cz+26,cx,cz), 0.9, {doc=6}) end
 	local function CHO(ten, ds, goc) local cx, cz = NOI(ten) VONG(cx, cz, ds, goc) return cx, cz end
 	local x, z = CHO("Cây Treo Xác", {{"caytreo",180,4,0,1.6},{"longroi",120,17},{"xuong",-120,14},{"bia7",160,20},{"bia7",175,21},{"leu3",-70,26},{"tangda1",70,22}})
@@ -55,7 +55,7 @@ KHU("ChoGhe", function()
 	do local cx, cz = NOI("Bãi Cọc Nhọn") for h = -1, 1 do for i = -2, 2 do AN((i+h)%2 == 0 and "chong" or "moc", cx+i*17+h*5, cz+h*24, R(-8,8), 1, {doc=4}) end end for _, q in {{-38,10},{36,14},{10,38}} do AN("giaocam", cx+q[1], cz+q[2], q[1]*5) end AN("cophuon", cx-44, cz-20, 160) AN("cophuon", cx+46, cz+30, 200) AN("xuong", cx+20, cz+12, 40) end
 	CHO("Xe Đá Đổ", {{"xelat",170,8,60},{"khoida",140,18},{"khoida",-150,18,40},{"khoida",110,24,0,0.8},{"xuong",-100,14},{"cotgay",-170,26,0,0.8}})
 	x, z = CHO("Miếu Bên Đường", {{"mieu",180,8},{"nencum",40,8},{"cay3",130,24},{"cay2",-140,26},{"raosat",90,18},{"raosat",-90,18},{"tangda1",-100,26}}) DENO(x, 6, z, LUA, 24, 0.7)
-	do local cx, cz = NOI("Ruộng Bù Nhìn") for i = -1, 1 do for j = -1, 1 do AN("luong", cx+i*31, cz+j*36, 0, 1, {doc=6}) end end for i, q in {{-32,-26},{2,-34},{34,-20},{-20,14},{16,20},{42,34}} do AN("bunhin", cx+q[1], cz+q[2], i*47, 1, {doc=5}) end for i = 0, 5 do AN("raogo", cx-54, cz-44+i*13, 90, 1, {doc=5}) AN("raogo", cx-44+i*15, cz+56, 0, 1, {doc=5}) end end
+	do local cx, cz = NOI("Ruộng Bù Nhìn") for i = -1, 1 do for j = -1, 1 do for a = 0, 1 do for b = 0, 1 do local x, z = cx+i*31-6.5+a*13, cz+j*36-8.5+b*17 if DUONGGAN(V(x,0,z)) > 9 and (i*3+j*5+a+b*2)%7 ~= 1 then NAM("luong", x, z, 0) end end end end end for i, q in {{-32,-26},{2,-34},{34,-20},{-20,14},{16,20},{42,34}} do AN("bunhin", cx+q[1], cz+q[2], i*47, 1, {doc=5}) end for i = 0, 5 do AN("raogo", cx-54, cz-44+i*13, 90, 1, {doc=5}) AN("raogo", cx-44+i*15, cz+56, 0, 1, {doc=5}) end end
 	CHO("Mảng Tường Bắn Rơi", {{"donvo",180,14,20},{"donvo",150,24,70},{"dongdo",110,20},{"dongdo",-120,22},{"dongdo",-90,26},{"vun3",-150,24},{"buico",70,18}})
 	CHO("Ngã Ba Cột Chỉ Đường", {{"cotduong",180,10,180},{"xethung",120,22,70},{"xuong",-90,16},{"thung",95,24},{"tangda1",-140,24}})
 	do local cx, cz = NOI("Nghĩa Địa Làng") for i = -2, 2 do for j = -1, 1 do if not (i == 1 and j == 0) then AN("bia7", cx+i*15, cz+j*17, 180+R(-9,9), 1, {doc=4}) end end end AN("dongdat", cx+15, cz-8, 0, 1, {doc=4}) AN("dongdat", cx+50, cz+14, 0, 1, {doc=4}) for i = 0, 5 do AN("tuongda", cx-45+i*18, cz+38, 0, 1, {doc=6}) AN("tuongda", cx-46, cz-34+i*13, 90, 0.9, {doc=6}) end AN("cay1", cx+40, cz-32, 0, 1.1, {doc=5}) AN("huyet", cx-26, cz-34, 180, 1, {doc=4}) end
@@ -65,7 +65,7 @@ KHU("ChoGhe", function()
 	CHO("Xe Tiếp Tế Bỏ Lại", {{"xethung",160,12,40},{"xethung",-150,16,110},{"thung",90,16},{"hom",70,18},{"bao",-90,16},{"giaocam",-60,20},{"xuong",120,22}})
 	do local cx, cz = NOI("Ao Cạn Có Tượng") VONG(cx, cz, {{"cotmoc",180,38,0,0.8},{"tangda1",60,38},{"tangda1",-70,38},{"tangda2",120,40},{"tangda1",-130,40},{"buico",90,36},{"buico",-100,37},{"buico",30,38},{"cay3",150,46},{"buico",-30,39}}) end
 	CHO("Đầu Nguồn Nước", {{"nhabe",180,10},{"dongdo",100,28},{"cay1",-120,34},{"vun2",-80,26},{"tangda2",130,36}})
-	CHO("Mộ Tướng", {{"motuong",180,2},{"cotgay",45,27,0,0.8},{"cotgay",-45,27,0,0.9},{"cotgay",135,28,0,1},{"cotgay",-135,28,0,0.7},{"nencum",20,20},{"cophuon",90,30}})
+	x, z = CHO("Mộ Tướng", {{"motuong",180,2},{"cotgay",45,27,0,0.8},{"cotgay",-45,27,0,0.9},{"cotgay",135,28,0,1},{"cotgay",-135,28,0,0.7},{"nencum",20,20},{"cophuon",90,30}}) O("guomda", x, z, RADUONG(x,z), 0.55, 6)
 	CHO("Cột Mốc Biên", {{"cotmoc",180,2},{"tangda1",100,18},{"tangda2",-120,22},{"cay3",140,26},{"nencum",20,10}})
 	CHO("Trại Ngựa Chết", {{"chuongngua",180,14,0,0.8},{"lansap",110,26},{"xelat",-90,22,50},{"xuong",60,12},{"raogo",-130,28},{"raogo",-60,26},{"donrom",150,30,0,0.8}})
 	do local cx, cz = NOI("Bãi Đá Tế") VONG(cx, cz, {{"bante",180,8},{"phienda1",110,34},{"phienda2",-110,34},{"phienda1",150,36},{"tangda1",-150,36},{"nencum",60,14},{"nencum",-60,14}}) end

@@ -29,4 +29,13 @@ Chế độ chơi làm chỗ kín tối hơn nhiều so với lúc dựng, nên 
 Máy này giữ 60 khung/giây ở mọi góc. Trong khu mới nhìn ra: khoảng 450–540 nghìn tam giác, 390–450 lượt vẽ. Nhìn từ mép thành vào giữa: khoảng 0,9–1,1 triệu tam giác, 780–1.030 lượt vẽ, vượt mức mong muốn 720 nghìn/585. Nặng nhất là phố nhà (326 nghìn) và tháp chuông (254 nghìn), không phải khu mới.
 Năm sân boss mới: 242–304 nghìn tam giác, 317–355 lượt vẽ khi đứng ở lối vào nhìn sang.
 Ngoài thành, tính mọi vật trong bán kính tải 400 (chưa trừ phần khuất): nặng nhất khoảng 400 nghìn tam giác, thường khoảng 170 nghìn.
+Đo thật khi chơi ở 12 góc ngoài thành, có thời tiết: 60 khung/giây, 108–527 nghìn tam giác, 89–452 lượt vẽ. Nặng nhất là Đường Nam nhìn vào thành, rồi tới lối vào sân boss 6. Chỉ đo trên máy này, chưa thử điện thoại thật.
 Chưa thử trên điện thoại thật. Nếu cần nhẹ hơn: ẩn `Thap` khi người chơi đứng xa trên 400 (đã có `ThapXa` thay), hoặc giảm tầm tải.
+
+## Thời tiết
+
+`thoi-tiet` đặt một LocalScript tên `ThoiTiet` vào StarterPlayerScripts: mưa phùn, tro bay theo gió, chớp ở xa (28–70 giây một lần). Chạy riêng trên máy từng người, máy cảm ứng còn nửa số hạt. Tiếng mưa kêu suốt, vào chỗ có mái thì nhỏ và đục đi; sấm nổ sau chớp 1,6–3,6 giây. Tiếng lấy của Pro Sound Effects trên Creator Store (mưa 9112857054; sấm 9120021541, 9113169432), tự vào SoundGroup `Tieng` của game nếu có. Ghép vào game thì chép script này theo.
+
+- Lúc chơi: `workspace:SetAttribute("Mua", 0..1)` chỉnh độ nặng mưa (0 là tạnh, bỏ trống thì tự lúc nặng lúc nhẹ), `SetAttribute("Chop", false)` tắt chớp.
+- Script này tự đổi `workspace.GlobalWind`. Phần khác muốn chỉnh gió thì bỏ dòng đó.
+- Chỗ có mái: dò tia lên trời; mái không có hộp chặn (nhà nguyện, tháp Cầu Thu Phí) thì ghi tay vào bảng `MAI`. Dời hay thêm nhà nguyện thì sửa bảng này.
