@@ -1,7 +1,7 @@
 -- đồ nghề và khuôn vẽ của Map 3. Không chạy một mình: phần khác nạp bằng "--@nap kho.luau". Gốc khuôn ở mặt đất, mặt trước là +Z
 -- Nét riêng: mọi thứ dưới mực nước cao (y = 4) đều có vệt nước, rêu, trai bám; phần trên khô và bạc màu
 --@nap ../map2/ve-chung.luau
-local D1, D2, D3, D4, RE1, RE2, BUN, MA1, MA2, DON1, DON2, SAT, VAI1, VAI2, DAY = C3(126, 128, 122), C3(104, 107, 104), C3(80, 84, 82), C3(34, 38, 40), C3(56, 61, 50), C3(70, 74, 58), C3(92, 82, 64), C3(74, 85, 94), C3(60, 70, 79), C3(82, 122, 108), C3(126, 96, 58), C3(62, 62, 62), C3(92, 32, 34), C3(128, 118, 98), C3(150, 136, 108)
+local D1, D2, D3, D4, RE1, RE2, BUN, MA1, MA2, DON1, DON2, SAT, VAI1, VAI2, DAY = C3(126, 128, 122), C3(104, 107, 104), C3(80, 84, 82), C3(34, 38, 40), C3(56, 61, 50), C3(70, 74, 58), C3(92, 82, 64), C3(74, 85, 94), C3(60, 70, 79), C3(74, 94, 86), C3(104, 88, 66), C3(62, 62, 62), C3(92, 32, 34), C3(128, 118, 98), C3(150, 136, 108)
 local ME_, FB, GR = M.Metal, M.Plaster, M.Slate
 local function GO(i) return DO(C3(92, 82, 71), ({0.8, 1, 0.66, 0.9, 0.74})[i % 5 + 1]) end
 local function HO(m, sx, sy, sz, x, y, z, mau, vl, rx, ry, rz) return P(m, V(sx, sy, sz), CF(x, y, z) * CFrame.Angles(rad(rx or 0), rad(ry or 0), rad(rz or 0)), mau, vl or SL) end
@@ -15,6 +15,8 @@ local function CHAN(cha, s, cf) local p = P(cha, s, cf, D2, SL) p.Transparency, 
 local function TRAI(m, X, x, y, z, n) for i = 1, n do DATME(m, "nhon", X * CF(x + R(-1.4, 1.4), y + R(-1, 1), z) * CFrame.Angles(pi / 2 + R(-0.5, 0.5), 0, R(-0.6, 0.6)), V(0.06, 0.1, 0.04) * R(0.8, 1.5), if i % 2 == 0 then C3(44, 48, 56) else C3(66, 66, 70), SL) end end
 local function RONG(m, X, x, y, z, l) DATME(m, "nhon", X * CF(x, y, z) * CFrame.Angles(pi, 0, R(-0.08, 0.08)), V(R(0.05, 0.12), l / 10, 0.03), if R(0, 1) < 0.5 then RE1 else RE2, GR) end
 -- cửa sổ vòm nhọn trên mặt X (+Z ra ngoài): rộng w, từ y cao h
+-- vệt rêu bò từ chân tường lên, nhọn dần
+local function REU(m, X, w, h, x, y, z, ngang) DATME(m, "nhon", X * CF(x, y, z) * CFrame.Angles(0, if ngang then pi / 2 else 0, R(-0.06, 0.06)), V(w / 15, h / 10, 0.03), if R(0, 1) < 0.5 then RE1 else RE2, GR) end
 local function CUASO(m, X, x, y, z, w, h, kinh) HX(m, X, w, h + w * 0.5, 0.5, x, y + h / 2 + w * 0.22, z - 0.5, D4) for q = -1, 1, 2 do HX(m, X, 0.8, h, 1.3, x + q * (w / 2 + 0.3), y + h / 2, z, D1) HX(m, X, 0.9, w * 0.98, 1.4, x + q * w * 0.27, y + h + w * 0.3, z, D1, SL, q * 38) end HX(m, X, w + 2.2, 0.8, 1.8, x, y - 0.3, z + 0.2, D1) HX(m, X, 0.35, h + w * 0.5, 0.5, x, y + h / 2 + w * 0.22, z - 0.1, D3)
 	for i = 0, h // 2.6 do HX(m, X, w, 0.25, 0.4, x, y + 1.3 + i * 2.6, z - 0.1, D3) if kinh and (i * 7 + x // 1) % 3 ~= 0 then HX(m, X, w * 0.4, 2, 0.2, x + (if i % 2 == 0 then 1 else -1) * w * 0.25, y + 2.6 + i * 2.6, z - 0.16, if i % 2 == 0 then C3(40, 62, 64) else C3(66, 36, 34), SL) end end end
 -- mái dốc hai bên lợp ngói đá: rộng w (trục X), dài d (trục Z), từ y cao thêm h; thieu(q, hàng, cột) = chỗ mất ngói
@@ -29,7 +31,7 @@ local function VEPHO(w, d, c, kieu) return function(m) local tren = if kieu == 2
 		for q = -1, 1, 2 do for i = 0, (tren * cat) // 4.4 - 1 do HX(m, X, 2.6, 2.2, 0.8, q * (r / 2 - 0.9), 2.4 + i * 4.4, 0, if i % 3 == 0 then D1 else D2) end end
 		if f == 0 then for q = -1, 1, 2 do HX(m, X, 1.1, 7.4, 1.6, q * 3, 3.7, 0.1, D1) HX(m, X, 1.2, 4.2, 1.7, q * 1.6, 8.6, 0.1, D1, SL, q * 48) end HX(m, X, 5, 8.6, 0.6, 0, 4.2, -1.1, if kieu == 4 then D4 else GO(1), WD) if kieu < 4 then HX(m, X, 6.4, 0.8, 0.4, 0, 4, -0.5, GO(3), WD, 14) HX(m, X, 6.2, 0.8, 0.4, 0, 6, -0.5, GO(0), WD, -9) end end
 		if tren * cat > 11 then for q = -1, 1, 2 do if f ~= 0 or r > 17 then CUASO(m, X, q * r * 0.28, 5.4, -0.1, 2.8, 3.6, kieu == 1) end end end
-		HX(m, X, r + 0.6, 0.7, 1.4, 0, tren * cat, -0.2, D1) for i = 1, 3 do RONG(m, X, R(-r / 2, r / 2), tren * cat * R(0.6, 1), 0.2, R(3, 7)) end if f % 2 == 0 then TRAI(m, X, R(-r / 3, r / 3), 3, 0.1, 4) end for i = 0, 2 do HX(m, X, r * R(0.12, 0.26), R(0.7, 2.6), 0.3, (i - 1) * r * 0.3 + R(-1, 1), 2.6, 0.1, if i == 1 then RE2 else RE1, GR) end
+		HX(m, X, r + 0.6, 0.7, 1.4, 0, tren * cat, -0.2, D1) for i = 1, 3 do RONG(m, X, R(-r / 2, r / 2), tren * cat * R(0.6, 1), 0.2, R(3, 7)) end if f % 2 == 0 then TRAI(m, X, R(-r / 3, r / 3), 3, 0.1, 4) end for i = 0, 3 do REU(m, X, r * R(0.1, 0.2), R(2, 6), (i - 1.5) * r * 0.26 + R(-1, 1), 1.4, 0.1) end
 		if kieu == 2 then local X2 = X0 * CF(0, tren, s / 2 + 1.4) local h, k = c - tren, r + 2.8 HX(m, X2, k, h, 0.8, 0, h / 2, -0.6, C3(122, 114, 96), FB) for i = 0, 5 do HX(m, X2, 0.9, h, 0.7, -k / 2 + i * k / 5, h / 2, 0, GO(i), WD) end for i = 0, 2 do HX(m, X2, k, 0.9, 0.8, 0, i * h / 2, 0.05, GO(i + 2), WD) end for q = -1, 1, 2 do HX(m, X2, 0.7, h * 0.62, 0.6, q * k * 0.4, h * 0.27, 0.05, GO(2), WD, q * 38) HX(m, X2, k / 5 - 1, h * 0.4, 0.4, q * k * 0.2, h * 0.72, -0.1, D4) TN(m, X * V(q * r * 0.36, tren - 3, 0), X * V(q * r * 0.36, tren, 1.8), 0.8, GO(1)) end end end
 	local w2, d2, h = if kieu == 2 then w + 4 else w + 2, if kieu == 2 then d + 4 else d + 2, w * 0.4
 	if kieu < 4 then MAIDOC(m, w2, d2, c, h, function(q, i, j) return if kieu == 3 then q == 1 and j > 0 and j < 4 and i > 0 else (i * 3 + j * 5 + q) % 13 == 0 end) for q = -1, 1, 2 do HOI(m, w2 - 2, c, h, q * (d2 / 2 - 1.2), if kieu == 2 then GO(3) else D2, if kieu == 2 then WD else SL) end

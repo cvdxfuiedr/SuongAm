@@ -58,6 +58,8 @@ Dựng lại: mở `XemMap3.rbxlx` (Rojo build từ `tools/map3/xem.project.json
 ## Vẽ chi tiết (29/12/2026)
 Mọi khu đã thay khối thô bằng hình thật, giữ nguyên chỗ đứng đã kiểm đường. Nét riêng: dưới mực nước cao thì tường, cọc có vệt rêu, rong, trai bám; phía trên khô và bạc màu. Mỗi sân boss có nền và hàng cọc riêng.
 
+![Vẽ chi tiết, ngày 1 và ngày 2](anh-map3/03-chi-tiet.jpg)
+
 **Nước.** Code nước vẫn chỉ đổi độ cao bốn tấm `MatNuoc1` tới `MatNuoc4`. LocalScript `NuocDep` (trong StarterPlayerScripts) tự lo lớp nước sâu, sóng trôi, bọt bờ, lá sen và ván nổi, cảnh mờ lục khi máy quay ở dưới nước. Bọt bờ và vật nổi nằm riêng ở `Map3.NuocTrangTri`, có hai bộ, chỉ hiện khi nước đứng yên ở đúng mực 4 hoặc -29; đang dâng hay rút thì ẩn.
 
 Lái buôn: năm thuyền hàng. Hầm phong ấn: mới có sáu cửa hầm đóng kín để đánh dấu chỗ, chưa có lòng hầm.
