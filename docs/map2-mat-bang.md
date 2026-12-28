@@ -107,7 +107,7 @@ Dựng lại từ đầu, chạy đúng thứ tự:
 | `khu` | Mười một khu lớn và bốn cầu gỗ thấp |
 | `diem` | 6 sân boss, 5 bãi boss nhỏ, 40 trại, 7 nhà nguyện, 6 cổng xuất phát, 30 chỗ nhỏ |
 | `phong-an` | 6 phòng ẩn. Bốn phòng đục vào đất, nên chạy lại `dat` thì phải chạy lại phần này |
-| `moc` | Hình 20 trụ chuông, 8 xe lái buôn, đồ quanh 64 chỗ rương. `ghi-moc.mjs` chạy phần này rồi ghi `moc.json` |
+| `moc` | Hình 16 trụ chuông, 5 xe lái buôn, đồ quanh 54 chỗ rương. `ghi-moc.mjs` chạy phần này rồi ghi `moc.json` |
 | `thoi-tiet` | Script tro rơi trên máy người chơi |
 | `khuon-do`, `tim` | Khuôn đồ vật và hàm tìm chỗ trống, nạp bằng `--@nap` |
 
@@ -192,7 +192,11 @@ Siết bài kiểm trước, chạy trên map cũ để bắt lỗi, rồi mới
 
 Đường leo xuống từ miệng hai lò phải nhảy qua gờ cao 4 stud. Độ nặng đo lại tám góc: cao nhất 485 nghìn tam giác, 441 lượt vẽ (rừng rêu đông nam).
 
-Dựng lại: `phong-an` đổ thêm đất dưới nhà cưa, nên vẫn chạy sau `dat` như cũ. Muốn soi chỗ kẹt thì đặt `SOI` ở đầu `kiem.luau`.
+Sau đó dựng thêm nét riêng (`net-rieng`), kiểm lại: `kiem` 1.569/1.569, người máy 211/211 đoạn mỗi chiều, phòng ẩn 6/6. Lúc này lộ thêm kẽ hai bên tường giả kho nhà cưa, đã đóng vách gỗ bịt. Mười hai góc đo nặng nhất vẫn là rừng rêu đông nam: 491 nghìn tam giác, 449 lượt vẽ.
+
+Thứ tự dựng mới: `troi,dat,khoi,co-thu,re,khu,diem,phong-an,net-rieng`, rồi `ghi-moc.mjs`, rồi `rung,thoi-tiet,xa-gan,tieng,kiem-vat,kiem`. Muốn chạy lại riêng `net-rieng` thì chạy `re,phong-an` trước, vì nó bỏ vài thớ rễ ở chỗ lối tắt.
+
+`phong-an` đổ thêm đất dưới nhà cưa, nên vẫn chạy sau `dat` như cũ. Muốn soi chỗ kẹt thì đặt `SOI` ở đầu `kiem.luau`.
 
 ## Cần vẽ và viết thêm
 - Quái chưa có: Gốc Cây Rình, Thợ Đốt Than, Nai Sọ, Kẻ Gài Bẫy. Boss chưa có: Lợn Than, Chúa Nai Ba Bóng. Chúa Nai đánh ở sân riêng, không nằm trên ảnh này.

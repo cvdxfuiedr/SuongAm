@@ -1,6 +1,6 @@
 # Map 2 "Rừng Tro Tàn": nét riêng
 
-Ngày 2026-12-28. Sếp đã duyệt hình Map 2 và giao: mỗi map có đặc điểm riêng, không chép Map 1, tự tham khảo rồi làm và báo cáo. **Bản này là thiết kế, chưa dựng, chưa viết code.** Con số phải chơi thử rồi mới chốt.
+Ngày 2026-12-28. Sếp đã duyệt hình Map 2 và giao: mỗi map có đặc điểm riêng, không chép Map 1, tự tham khảo rồi làm và báo cáo. **Hình và mốc đã dựng trong map (28/12/2026), chưa viết code.** Ảnh: `docs/anh-map2/07-net-rieng.jpg`. Con số phải chơi thử rồi mới chốt.
 
 ## Một câu
 **Rừng còn đang cháy ngầm, và người chơi chọn dập hay để lửa cháy.** Map 1 là công thành: cổng, tường, tháp. Map 2 là đi săn: đọc rừng, chọn tầng đường, dụ thú vào bẫy.
@@ -20,10 +20,10 @@ Một mình vẫn làm được từng mắt. Đặt ngoài vòng 140 stud của
 | Món | Cách chạy | Số | Chỗ đặt |
 |---|---|---|---|
 | **Võng Dây Leo** | Dụ quái to hoặc boss ngoài map chạy vào là vướng 3 giây, dùng một lần | 8 | Rừng rêu, Vòng Rễ Trời, bãi Lợn Than |
-| **Thân Cây Treo** | Chém dây, 0,8 giây sau thân cây quét ngang. Trúng cả quái lẫn người | 6 | Trại Săn, Bãi Cây Đổ, đường hẹp dưới rễ |
+| **Thân Cây Treo** | Chém dây, 0,8 giây sau thân cây quét ngang. Trúng cả quái lẫn người | 6 | Trại Săn, Bãi Cây Đổ, gần Rễ Đông và Rễ Nam |
 | **Hố Lá** | Lá phủ khác màu, nhìn kỹ là thấy. Người rơi thì chậm và đau, quái rơi thì kẹt 4 giây | 10 | Quanh trại của Kẻ Gài Bẫy |
 | **Rễ Khô** | Chém đứt là mở lối tắt từ rừng lên lưng rễ | 6 | Hai chỗ mỗi rễ |
-| **Sàn Kéo Dây** | Kéo tay, đưa cả đội lên cao | 3 | Tổ Quạ, Lò Đôi, Nhà Cưa |
+| **Sàn Kéo Dây** | Kéo tay, đưa cả đội lên cao | 3 | Tổ Quạ, miệng lò lớn, chảng ba Cổ Thụ (mái Nhà Cưa không đứng được) |
 | **Quạ Canh** | Đậu cành trên lưng rễ. Thấy người 1,5 giây thì kêu, quạ kéo tới. Bắn một phát là rơi | 9 | Ba con mỗi rễ |
 
 Rễ Khô dùng lại thẻ `CoQuan_TuongNut`, Quạ Canh dùng lại `CoQuan_BaoDong`. Bốn món còn lại cần code mới.
@@ -35,8 +35,8 @@ Giữ tổng 64 chỗ, nhưng không rải đều:
 |---|---|---|
 | Lưng rễ | 6, toàn bậc 1 | Đường nhanh thì nghèo |
 | Dưới rừng, trong trại | 28 bậc 1 | |
-| Khu khó: Cổ Thụ, Nhà Cưa, Khe Than, Bãi Cây Đổ | 14 bậc 2, 4 bậc 3 | Vào chỗ mù thì giàu |
-| Trên cao: Sọ Nai, Tổ Quạ, miệng lò, chảng ba | 2 bậc 3 | Leo tới thì có quà |
+| Khu khó: Cổ Thụ, Nhà Cưa, Khe Than, Bãi Cây Đổ | 12 bậc 2, 4 bậc 3 | Vào chỗ mù thì giàu |
+| Trên cao: Sọ Nai, Tổ Quạ, miệng lò, chảng ba | 4: 2 bậc 3 (Tổ Quạ, chảng ba), 2 bậc 2 (Sọ Nai, miệng lò) | Bốn chỗ leo, chỗ nào cũng có quà |
 | **Tổ quạ treo trên cành** | 10 | Bắn hoặc ném cho rơi, ra đồ dùng một lần. Món riêng của map |
 
 Trụ chuông: 20 xuống **16**, gạc sừng như hình đã duyệt, dồn về chân dốc lên rễ để chỗ lên cấp cũng là chỗ chọn tầng. Lái buôn: 8 xuống **5**, thêm **một lái buôn đi rong** trên lưng ba rễ.
@@ -44,7 +44,7 @@ Trụ chuông: 20 xuống **16**, gạc sừng như hình đã duyệt, dồn v�
 ## 4. Quái theo vùng
 | Vùng | Quái chính | Cảm giác |
 |---|---|---|
-| Bắc, Rừng Sừng | Nai Sọ, Quạ Canh | Trống, bị húc từ xa, phải nấp sau cây |
+| Bắc, Rừng Sừng | Nai Sọ, Kẻ Gài Bẫy (thêm quạ canh trên rễ) | Trống, bị húc từ xa, phải nấp sau cây |
 | Đông nam, rừng rêu | Gốc Cây Rình, Kẻ Gài Bẫy | Kín, đi chậm, nghi mọi gốc cây |
 | Tây nam, than cháy | Thợ Đốt Than, Chó Tro | Dồn dập, phải giữ khoảng cách |
 
@@ -52,6 +52,7 @@ Trụ chuông: 20 xuống **16**, gạc sừng như hình đã duyệt, dồn v�
 - **Nai Sọ:** húc trúng cây thì choáng 2 giây.
 - **Thợ Đốt Than:** sắp chết thì nổ, có vòng báo. Đẩy vào nhóm quái khác thì chúng cùng dính.
 - **Kẻ Gài Bẫy:** vừa lùi vừa thả bẫy, bẫy dính cả quái.
+- Trại Nai Sọ luôn đúng 2 con nai, còn lại là Kẻ Gài Bẫy.
 - Mỗi trại 3 tới 5 con. Hai trại sát nhau không cùng loại quái chính.
 
 ## 5. Boss

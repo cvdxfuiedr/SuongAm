@@ -6,9 +6,9 @@ Map 3.600 × 3.600 stud, cây khổng lồ cháy dở lệch tây bắc, ba rễ
 
 Số tạm, cần duyệt trước khi cho người chơi:
 
-- Số lượng, vị trí, bậc của 64 rương; số trụ chuông (20) và lái buôn (8). Đang lấy theo Map 1.
+- Số tạm để chơi thử: 54 rương và 10 tổ quạ treo, 16 trụ chuông, 5 lái buôn và một lái buôn đi rong.
 - Bậc của 7 rương và 4 chỗ quái canh trong phòng ẩn.
-- Số lính ở 40 trại, bậc trại, loại boss nhỏ từng bãi: **chưa chốt**, map chưa ghi gì.
+- Quái ở 40 trại đã ghi loại và số (3 tới 5 con), cũng là số tạm. Bậc trại chưa ghi.
 
 ## 1. Có những file gì
 
@@ -21,7 +21,7 @@ Các file này do lệnh ở mục 5 tạo ra.
 | `art/Map2_ThoiTiet.rbxm`, `Map2_XaGan.rbxm`, `Map2_Tieng.rbxm` | Ba LocalScript của map | dưới 10 KB |
 | `map/Map2.rbxl` | Place đủ cả map, chỉ để mở ra xem | chưa có |
 | `tools/map2/map2.project.json` | Mẫu Rojo, có sẵn Streaming và ánh sáng | |
-| `tools/map2/moc-game.json` | 158 điểm mốc cho code đọc, đủ `x`, `cao`, `z` | |
+| `tools/map2/moc-game.json` | 142 điểm mốc cho code đọc, đủ `x`, `cao`, `z` | |
 
 ## 2. Bỏ map vào game
 
@@ -80,10 +80,11 @@ Code đọc `workspace.BanDo.Moc`. Map chưa có thư mục đó, phải sinh t�
 | `XuatPhat` | 6 | | Cổng gỗ đứng trước mặt 16 stud, về phía giữa map |
 | `SanBoss` | 6 | | Phẳng, trống bán kính 140 |
 | `BossNho` | 5 | | Xem bảng dưới. Map 1 có `Khu`, `Co`; Map 2 chưa có |
-| `Trai` | 40 | | `Trai4` trên lưng rễ (cao 42), `Trai29` dưới khe (-45). Chưa ghi `Linh`, `Cho`, `Qua` thì code dùng mức mặc định 2 lính 1 chó |
-| `Ruong` | 64 | `Bac`, `Kieu` | 40 bậc 1, 19 bậc 2 (đều `go`), 5 bậc 3 (`quy`). Map không dựng rương |
-| `TruChuong` | 20 | | Map đã dựng hình trụ |
-| `LaiBuon` | 8 | | Map đã dựng xe. Mốc nằm trước xe 4 stud |
+| `Trai` | 40 | `Vung`, `Quai1`, `So1`, `Quai2`, `So2` | `Quai1` là quái chính. Hai trại gần nhau nhất không cùng quái chính. `Trai4` trên lưng rễ (cao 42), `Trai29` dưới khe (-45). Code hiện chỉ đọc `Linh`, `Cho`, `Qua` nên phải thêm chỗ đọc |
+| `Ruong` | 54 | `Bac`, `Kieu` | Lưng rễ 6 (bậc 1), trong trại 28 (bậc 1), khu khó 16 (12 bậc 2, 4 bậc 3), trên cao 4 (2 bậc 2, 2 bậc 3). Map không dựng rương |
+| `TruChuong` | 16 | | Ở chân các dốc lên rễ. Map đã dựng hình trụ |
+| `LaiBuon` | 5 | | Map đã dựng xe. Mốc nằm trước xe |
+| `LaiBuonRong` | 1 | | **Loại mới**: chỗ bắt đầu của lái buôn đi rong, trên lưng Rễ Nam. Đường đi: các đoạn `Lưng Rễ ...` có `tren: true` trong `bo-cuc.json`. Map không dựng xe |
 | `NhaNguyen` | 7 | | Map đã dựng nhà |
 | `LoRen` | 1 | | Trong Làng Lò Than, map đã dựng lò |
 | `TamBanDo` | 1 | | Tâm map (0, 0), cao 0 |
@@ -157,7 +158,26 @@ Script chỉ đổi hình trên máy người chơi. Luật "quái nhìn gần h
 - Bản đồ trong game vẽ lại theo `tools/map2/bo-cuc.json`.
 - Tắt `BoCuc.build` (thả công trình theo map cũ), giống Map 1.
 
-Map 2 **chưa có cơ quan** (`CoQuan_*`): dây kéo sàn, rễ cắt được, thân cây lăn trong `docs/co-che-map.md` chưa dựng.
+### Cơ quan của rừng
+
+Hình ở `docs/anh-map2/07-net-rieng.jpg`, luật ở `docs/map2-net-rieng.md`. Mọi món nằm trong `Map2.NetRieng`, tìm bằng thẻ. Trừ `CoQuan_BaoDong` là Part, còn lại đều gắn trên Model. `Vung` là khối tàng hình, bằng tầm tác dụng; `Chan` là khối chặn người.
+
+| Thẻ | Số | Code | Bộ phận, thuộc tính | Chỗ (x, z) |
+|---|---|---|---|---|
+| `Map2_MatThan` | 3 | mới | `Lua` (khối sáng, đèn, khói: dập thì tắt), `Loi` (cục than: đổi sang màu tro). `Re`, `GiuGiay` | (1387, 512), (-516, 1460), (-1108, -1065) |
+| `Map2_NhuaSong` | 1 | mới | `Tru1` tới `Tru3`, mỗi trụ có `Den` báo từng mắt; `Vo` (bỏ đi khi đủ ba mắt), `Nhua` (đèn bên trong đang tắt) | (-361, -378) |
+| `Map2_VongDayLeo` | 8 | mới | `Luoi` (bỏ đi khi đã dùng). `GiuGiay` | (865, 1127), (640, 824), (330, 860), (956, 700), (1031, 1059), (1254, 1053), (-730, 60), (-834, -24) |
+| `Map2_ThanCayTreo` | 6 | mới | `Day` (chém chỗ này), `Than` (quay quanh trục X của `Truc`). `TreGiay` | (-1314, 330), (-1163, 205), (-865, 119), (-720, -72), (290, -554), (203, 1114) |
+| `Map2_HoLa` | 10 | mới | Đất không bị đục, code tự làm người chậm, quái kẹt. `KetGiay`, `Trai` | (1270, 540), (106, 1251), (504, 794), (-58, 1376), (162, 971), (1158, 35), (260, 65), (458, -520), (163, -224), (202, -539) |
+| `Map2_SanKeoDay` | 3 | mới | `San` đi thẳng lên `Len` stud, tay kéo `Can`, dây trong `Day`. `Cho` là tên chỗ | (949, -1043), (-1011, 1151), (-271, -478) |
+| `Map2_ToQuaTreo` | 10 | mới | `To` rơi khi bắn trúng, `Day`. `Bac` | (179, -38), (514, -1344), (-749, 111), (592, 1306), (1020, 60), (-407, -744), (-438, 809), (-1153, -1088), (753, 638), (-890, 1353) |
+| `CoQuan_TuongNut` | 6 | có sẵn | Rễ khô giữa dốc `LoiTat...`. `DoBen` = 2, `Re` | (47, -713), (968, -504), (66, 1138), (-80, -158), (-1174, -511), (-669, -434) |
+| `CoQuan_BaoDong` | 9 | có sẵn | Quạ canh. `Tam` = 90, `Id` | (102, -649), (930, -452), (1280, 54), (-42, -17), (205, 618), (-129, 1243), (-758, -358), (-1110, -523), (-1182, -817) |
+| `Map2_HinhQua` | 9 | mới | Hình quạ, nối với mốc trên bằng `Id` | cùng chỗ quạ canh |
+
+- `CoQuan_BaoDong` hiện gọi lính canh loại `LinhCanh`. Muốn ra quạ thì giấu lính đó, dùng `Map2_HinhQua` cùng `Id`, và khi bị hạ thì bỏ hình quạ.
+- Chưa chạy code cơ quan thì rễ khô không chặn người, đi xuyên qua được.
+- Chưa có mốc cho sự kiện Gió Đổi Chiều.
 
 ## 5. Xuất lại khi map đổi
 
@@ -177,26 +197,25 @@ Bản xuất tối 28/12/2026, đếm trong file đã xuất:
 
 | | Place đã lọc | Ghép các file bằng Rojo |
 |---|---|---|
-| Khối gộp (Union) | 27.036 | 27.036 |
-| Khối thường | 16.548 | 16.548 |
-| Khối gộp mất lưới | 0 | 0 |
-| Thẻ phòng ẩn | 6, 7, 4 | 6, 7, 4 |
+| Khối gộp (Union) | 27.310 | chưa đếm |
+| Khối thường | 16.850 | chưa đếm |
+| Thẻ | đủ số như bảng ở mục 4 | chưa đếm |
 
-Dữ liệu đất cũng dài bằng nhau ở hai bản. Độ cao tính trong `moc-game.json` khớp số đo trong Studio, trừ hai rương trên cao (Tổ Quạ, chảng ba).
+Độ cao tính trong `moc-game.json` khớp số đo trong Studio, trừ bốn rương trên cao.
 
 Cần sửa hoặc duyệt trong map:
 
-- Lái buôn 3 đứng ở đất bằng (-1371, -755). Cả tám mốc lái buôn nằm trước xe, không kẹt trong khối chặn xe.
+- Lái buôn 3 đứng ở đất bằng (-1371, -755). Cả năm mốc lái buôn nằm trước xe, không kẹt trong khối chặn xe.
 - **Miếu Rêu**, **lò rèn**: lúc dựng bị xê 32 và 28 stud so với `bo-cuc.json`. `moc-game.json` đã ghi đúng chỗ đang đứng: (282, 700) và (718, -190). Dựng lại hai chỗ này thì đo lại, sửa bảng `SUA` trong `xuat-moc.mjs`.
 
-Bảng trên là số của bản xuất trước. Bản hiện tại chỉ đếm trong file (27.029 khối gộp, 16.533 khối thường), chưa mở lại trong Studio.
+Bản ghép dựng được bằng Rojo nhưng chưa mở lại trong Studio.
 
 **Bài kiểm mới (các số 348/348, 189/189 cũ bỏ, vì bài cũ quá lỏng):**
 
 | Bài | Kết quả |
 |---|---|
-| `kiem`: ô 4 stud, dốc tối đa 46 độ, quét khối giữa hai ô, đếm số lượng, đứng được trên đỉnh, mốc không kẹt, tường giả và hầm kín | 1.147/1.147 mục |
-| `chay-thu`: người máy đi 16 stud/giây, so cả độ cao, đường đi hai chiều và năm lối xoắn lên, xuống | 199/199 đoạn mỗi chiều |
+| `kiem`: ô 4 stud, dốc tối đa 46 độ, quét khối giữa hai ô, đếm số lượng, đứng được trên đỉnh, mốc không kẹt, tường giả và hầm kín | 1.569/1.569 mục |
+| `chay-thu`: người máy đi 16 stud/giây, so cả độ cao, đường đi hai chiều, năm lối xoắn và sáu lối tắt rễ khô | 211/211 đoạn mỗi chiều |
 | `chay-an`: húc, lách, nhảy khi tường còn; phá tường rồi đi vào | 6/6 phòng |
 
 Chưa kiểm: chạy với code game, điện thoại, nhiều người chơi, đánh nhau trên lưng rễ, sương của game cùng lúc với tro.

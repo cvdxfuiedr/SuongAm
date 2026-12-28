@@ -3,7 +3,7 @@
 -- Phòng ẩn nằm trong lòng đất, tia từ trên không tới: thử bằng chay-an.luau lúc Play
 local SOI = nil
 local pi, cos, sin = math.pi, math.cos, math.sin local B, N, G0 = 4, 860, -1720 local rp = RaycastParams.new() rp.RespectCanCollide, rp.IgnoreWater = true, true
-local SO_MOC = {LaiBuon = 8, TruChuong = 20, Ruong = 64} -- đổi số lượng thì sửa ở đây
+local SO_MOC = {LaiBuon = 5, LaiBuonRong = 1, TruChuong = 16, Ruong = 54} -- đổi số lượng thì sửa ở đây
 local CHO_ = OverlapParams.new() CHO_.RespectCanCollide = true
 local san, t0 = {}, os.clock() -- san[i*N+k] = danh sách độ cao sàn có khoảng trống trên đầu >= 6
 for i = 0, N - 1 do for k = 0, N - 1 do local x, z = G0 + i * B, G0 + k * B local ds, y, tran = nil, 520, 520 if x * x + z * z < 1760 ^ 2 then
@@ -41,6 +41,13 @@ do local op = OverlapParams.new() op.RespectCanCollide = true op.FilterType, op.
 	local l, r0 = 0, if p.Name == "Ruong" then 3 else 8 for g = 0, 7 do l = math.max(l, math.abs(H(q.X + cos(g * pi / 4) * r0, q.Z + sin(g * pi / 4) * r0) - q.Y + 1)) end K(("%s đứng chỗ dốc, chênh %.1f"):format(ten, l), l <= 4) end end
 -- 5. chỗ đánh: tỉ lệ sàn bằng, đi tới được, trong lòng sân, bãi
 for _, q in BC.diem do local r = ({SanBoss = 136, BossNho = 38, Trai = 18})[q.loai] if r then local c, t, y = 0, 0, H(q.x, q.z) for a = -r, r, B do for b = -r, r, B do if a * a + b * b <= r * r then t += 1 local i, k = o(q.x + a, q.z + b) local m = i * N + k for n, h in san[m] or {} do if toi[m * 8 + n] and math.abs(h - y) < 3 then c += 1 break end end end end end K(("Chỗ đánh %s %d%%"):format(q.ten, c / t * 100), c / t >= (if q.loai == "SanBoss" then 0.97 else 0.85)) end end
+-- 5b. nét riêng: đủ số, tới được, không lấn sân boss; lối tắt rễ khô đi suốt từ rừng lên lưng rễ (chưa tính rễ khô chặn, code dựng khối đó); sàn kéo có chỗ bước lên và bước xuống
+do local CS, NR = game:GetService("CollectionService"), KHO:FindFirstChild("NetRieng") for t, s in {Map2_MatThan = 3, Map2_NhuaSong = 1, Map2_VongDayLeo = 8, Map2_ThanCayTreo = 6, Map2_HoLa = 10, CoQuan_TuongNut = 6, Map2_SanKeoDay = 3, CoQuan_BaoDong = 9, Map2_HinhQua = 9, Map2_ToQuaTreo = 10} do local l = CS:GetTagged(t) K(("Số thẻ %s %d, cần %d"):format(t, #l, s), #l == s)
+		for _, m in l do local cf = m:GetPivot() if m:IsA("Model") and t ~= "Map2_HinhQua" and t ~= "CoQuan_TuongNut" then cf = m.WorldPivot end if t == "Map2_VongDayLeo" or t == "Map2_ThanCayTreo" or t == "Map2_HoLa" or t == "Map2_MatThan" then cf = m.Vung.CFrame * CF(0, -m.Vung.Size.Y / 2, 0) elseif t == "Map2_SanKeoDay" then cf = m.San.Chan.CFrame elseif t == "Map2_ToQuaTreo" then cf = m.To.Khung.CFrame * CF(0, -13.6, 0) end local p = cf.Position
+			for _, d in BC.diem do if d.loai == "SanBoss" then K(("%s lấn %s"):format(m.Name, d.ten), (p.X - d.x) ^ 2 + (p.Z - d.z) ^ 2 > 150 ^ 2) end end
+			if t ~= "Map2_HinhQua" and t ~= "CoQuan_BaoDong" then K(("%s ở %d,%d,%d tới được"):format(m.Name, p.X, p.Y, p.Z), coToi(p.X, p.Z, p.Y, if t == "Map2_MatThan" then 18 elseif t == "Map2_NhuaSong" then 14 else 8, 7)) elseif t == "CoQuan_BaoDong" then K(("%s ở %d,%d,%d tới gần được"):format(m.Name, p.X, p.Y, p.Z), coToi(p.X, p.Z, p.Y - 11, 10, 4)) end
+			if t == "Map2_SanKeoDay" then local q = cf * V(0, 0.8 + m:GetAttribute("Len"), -10) K(m.Name .. " lên tới nơi có chỗ đứng", coToi(q.X, q.Z, q.Y, 5, 3)) end end end
+	for _, f in NR and NR:GetChildren() or {} do if f.Name:find("^LoiTat") then local s for _, p in f:GetChildren() do if p.Name == "Chan" and p.Size.Z > 50 then s = p end end local thieu = 0 for i = 0, 10 do local q = s.CFrame * V(0, 1.5, (i / 10 - 0.5) * (s.Size.Z - 8)) if not coToi(q.X, q.Z, q.Y, 4, 3) then thieu += 1 end end K(("%s đứt %d/11 chỗ"):format(f.Name, thieu), thieu == 0) end end end
 -- 6. phòng ẩn: tường giả phải bịt kín (bắn cầu to bằng người từ nhiều chỗ bên ngoài vào sau tường), và không có cây cối đâm vào hầm
 do local CS = game:GetService("CollectionService") local cq = OverlapParams.new() cq.RespectCanCollide = true local rr = OverlapParams.new() rr.FilterType, rr.FilterDescendantsInstances = Enum.RaycastFilterType.Include, {KHO.Rung}
 	for _, g in CS:GetTagged("PhongAn_TuongGia") do local ten = g.Name:gsub("TuongGia_", "") local c = g.PrimaryPart.CFrame * CF(0, -g.PrimaryPart.Size.Y / 2, 0) local rg = g.PrimaryPart.Size.X local ho, thu, vd = 0, 0, ""

@@ -24,6 +24,8 @@ KHUON("tro", function(m) for i = 0, 3 do DATME(m, "da" .. i % 3 + 1, CF(H3(i * 1
 task.wait()
 NG = Random.new(5) local B, n, dem, nho = 34, 0, {bac = 0, dong = 0, tay = 0}, 0
 local vat = OverlapParams.new() vat.FilterType, vat.FilterDescendantsInstances = Enum.RaycastFilterType.Include, {} do local l = {} for _, c in KHO:GetChildren() do if c.Name ~= "Rung" and c.Name ~= "Thu" then l[#l + 1] = c end end vat.FilterDescendantsInstances = l end
+-- lúc trồng cây thì khối "Vung" của cơ quan phải dò thấy để chừa chỗ; trồng xong tắt đi cho đòn đánh, tia nhìn đi qua
+local function VUNGCQ(b) local k = KHO:FindFirstChild("NetRieng") for _, p in k and k:GetDescendants() or {} do if p:IsA("BasePart") and p.Name == "Vung" then p.CanQuery = b end end end VUNGCQ(true)
 local m = MOI("Rung") m.Parent = KHO local fo = {} local function OO(x, z) local k = x // 256 .. "_" .. z // 256 if not fo[k] then local f = Instance.new("Folder") f.Name = "O" .. k f.Parent = m fo[k] = f end return fo[k] end
 local function VUNG(x, z) local k = MIEN(x, z) return if k == "dong" or k == "tay" then k else "bac" end
 -- nghiêng theo mặt đất
@@ -43,3 +45,5 @@ for x = -1650, 1650, 22 do for z = -1650, 1650, 22 do local u, w = x + R(-10, 10
 	local k = VUNG(u, w) if math.noise(u / 55, w / 55, 12) < (if k == "tay" then 0 else -0.12) then continue end local l = DUOI[k] local ten = l[NG:NextInteger(1, #l)] local cung = ten:sub(1, 2) == "ta" or ten == "cut" if cung and (dd < 7 or db < 3 or GANCAY(u, w, 7)) then ten = l[1] cung = false end if GANCAY(u, w, 3.4) then continue end
 	if #W:GetPartBoundsInRadius(V(u, H(u, w) + 2, w), if cung then 5 else 2, vat) > 0 then continue end nho += 1 DAT(OO(u, w), ten, KHUNG(u, w, R(0, 6.28), 1), R(0.8, 1.35), not cung) end if x % 4 == 0 then task.wait() end end
 print("cây", n, "bắc", dem.bac, "đông", dem.dong, "tây", dem.tay, "đồ dưới đất", nho) BAOKHUON() DEM(m)
+
+VUNGCQ(false)
