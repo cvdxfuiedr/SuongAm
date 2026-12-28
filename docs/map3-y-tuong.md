@@ -1,6 +1,6 @@
 # Map 3: ý tưởng, ba hướng
 
-Ngày 2026-12-29. **Chờ sếp chọn.** Chưa vẽ mặt bằng, chưa có code. Mọi con số là tạm.
+Ngày 2026-12-29. **Tạm lấy hướng A** để vẽ mặt bằng ([map3-mat-bang.md](map3-mat-bang.md)), chờ sếp xác nhận. Chưa có code. Mọi con số là tạm.
 
 Map 1 là công thành. Map 2 là đi săn trong rừng hai tầng. Map 3 phải cho cảm giác thứ ba.
 
