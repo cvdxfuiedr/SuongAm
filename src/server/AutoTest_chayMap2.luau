@@ -1,4 +1,5 @@
 -- Autotest chơi thử Map 2 thật (tools/ghep-map2.mjs). Phần: chayMap2A, chayMap2B: mỗi phần nửa số trại, boss nhỏ, sân boss.
+-- chayMap2E: lái buôn đi rong, xe tang đi hết đường, nanh và gạc gãy rơi ra.
 -- chayMap2C: một ngày chạy bộ qua các trại (NHANH = 3) rồi đêm; chayMap2D: trận Chúa Nai có người đánh thật. Cần art hoặc tmp/m2 có Map2_*.rbxm.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
@@ -144,6 +145,143 @@ return function(t)
 			for _, b in workspace:GetPartBoundsInBox(CFrame.new(s + Vector3.new(0, 6, 0)), Vector3.new(100, 9, 100), over) do table.insert(vuong, b.Name) end
 			check(("SanBoss%d: bằng phẳng, không vướng gì trong ô 100 stud"):format(i), cao - thap < 1.6 and #vuong == 0, ("đất %.1f tới %.1f | %d vật: %s"):format(thap, cao, #vuong, table.concat(vuong, ",", 1, math.min(6, #vuong))))
 		end
+	elseif phan == "E" then
+		Run.startAt = Fight.clock() + 9e4
+		Fog.stop()
+		local SuKien, KhamPha, BuonRong, Loot = require(script.Parent.SuKien), require(script.Parent.KhamPha), require(script.Parent.BuonRong), t.Loot
+		local L, S = require(Shared.BuonRongLogic), require(Shared.SuKienLogic)
+		CanhGac.NEAR = 0
+		local function hinh() local ok, v = pcall(rf.InvokeClient, rf, p, "hinh") return ok and v or {} end
+		local canh = task.spawn(function() while true do if me() and me().f then me().f.invulnUntil = math.huge end task.wait(0.1) end end)
+		local function chup(ten, tu, nhin)
+			ask("skLook", tu, nhin)
+			task.wait(1)
+			print("[AUTOTEST] CHUP " .. ten)
+			task.wait(2.5)
+			ask("skLook")
+		end
+		-- ===== lái buôn đi rong =====
+		local o = BuonRong.debug()
+		check("ngày 1 có lái buôn đi rong trên rễ Nam", o ~= nil and o.re == 1)
+		local mark = moc.LaiBuonRong1.Position
+		local x0, z0 = L.cho(1, o.s)
+		check("bắt đầu gần mốc trên map", flat(Vector3.new(x0, 0, z0), mark) < 60, flat(Vector3.new(x0, 0, z0), mark))
+		for ngay = 1, 3 do -- cả ba rễ: chỗ nào trên đường cũng có đất để đứng, ở tầng trên
+			local hut, lo, hi = 0, 99, -99
+			for s = 0, L.dai(ngay), 8 do
+				local x, z = L.cho(ngay, s)
+				local y = dat(x, z, L.san)
+				if y and math.abs(y - L.san) < 7 then lo, hi = math.min(lo, y), math.max(hi, y) else hut += 1 note(("rễ %d hụt ở quãng %d (%.0f, %.0f), đất %s"):format(ngay, s, x, z, tostring(y))) end
+			end
+			check(("rễ %d: cả đường có chỗ đứng"):format(ngay), hut == 0, ("%d chỗ hụt, cao %.1f tới %.1f"):format(hut, lo, hi))
+		end
+		local s1 = L.toi(o, Fight.clock and workspace:GetServerTimeNow())
+		task.wait(2)
+		local s2 = L.toi(o, workspace:GetServerTimeNow())
+		check("không ai gần thì ông đi", o.dir ~= 0 and math.abs(s2 - s1) > 6, s2 - s1)
+		local function ben(xa) -- đứng trên rễ, cách ông chừng này về phía trước mặt ông
+			local s = L.toi(o, workspace:GetServerTimeNow())
+			local x, z = L.cho(o.re, math.clamp(s + xa * o.di, 0, L.dai(o.re)))
+			go(x, (dat(x, z, L.san) or L.san) + 0.5, z)
+		end
+		ben(45)
+		local h
+		check("máy khách thấy ông đang đi", until_(function() h = hinh() return h.buon ~= nil end, 4), h.buon)
+		check("ông đi tới gặp người thì đứng lại, có chỗ bấm", until_(function() return o.dir == 0 and o.model ~= nil end, 9), o.dir)
+		task.wait(0.6)
+		h = hinh()
+		local bx, bz = L.cho(o.re, o.s)
+		check("hình đứng đúng chỗ server tính", h.buon and flat(h.buon, Vector3.new(bx, 0, bz)) < 4 and math.abs(h.buon.Y - L.san) < 9, h.buon)
+		local bam = o.model and o.model:FindFirstChildWhichIsA("ProximityPrompt", true)
+		check("nút xem hàng ở ngay chỗ ông", bam ~= nil and bam.Enabled and flat(o.model:GetPivot().Position, Vector3.new(bx, 0, bz)) < 6)
+		do
+			local huong = (at() - Vector3.new(bx, at().Y, bz)).Unit
+			local chan = Vector3.new(bx, dat(bx, bz, L.san) or L.san, bz)
+			chup("lai-buon", chan + huong * 13 + Vector3.new(5, 6, 5), chan + Vector3.new(0, 4.5, 0))
+		end
+		Loot.market(p, "LaiBuonRong1", true, bx, L.san + 4, bz)
+		local cho = (Loot.debug())[p].cho
+		check("mở được bảng hàng, có món", cho ~= nil and #cho.list > 0, cho and #cho.list)
+		go(mark.X + 300, 24, mark.Z)
+		check("người đi rồi thì ông đi tiếp, chỗ bấm mất", until_(function() return o.dir ~= 0 and o.model == nil end, 5), o.dir)
+		-- đứng ngay dưới chân rễ thì không gọi được
+		local s = L.toi(o, workspace:GetServerTimeNow())
+		local ux, uz = L.cho(o.re, s)
+		me().root.Parent:PivotTo(CFrame.new(ux + 6, 20, uz))
+		task.wait(0.6)
+		check("đứng dưới rừng không làm ông dừng", math.abs(at().Y - L.san) < L.cao or o.dir ~= 0, at())
+		KhamPha.stop()
+		check("hết ngày thì ông biến mất", BuonRong.debug() == nil and workspace:GetAttribute(L.TIN) == nil)
+		KhamPha.start(2)
+		o = BuonRong.debug()
+		check("ngày 2 đi rễ khác", o ~= nil and o.re ~= 1, o and o.re)
+
+		-- ===== xe tang: đi hết từng đường, tua nhanh =====
+		local tam = moc.TamBanDo.Position
+		for i, d in S.DUONG do
+			local lech, xa, y = 0, 0, nil
+			for g = 0, S.length(d), 6 do
+				local x, z = S.along(d, g)
+				local ny = Mobs.env.ground(tam.X + x, tam.Z + z, y or tam.Y)
+				if not ny then lech += 1 elseif y and math.abs(ny - y) > 4 then xa = math.max(xa, math.abs(ny - y)) end
+				y = ny or y
+			end
+			check(("xe tang đường %d: xe luôn bám đất, không bậc cao"):format(i), lech == 0 and xa == 0, ("%d chỗ hụt, bậc %.1f"):format(lech, xa))
+		end
+		SuKien.force = { kind = "xetang", day = Run.day, at = 0 }
+		SuKien.start(Run.seed, Run.day, 1, Run.plan)
+		until_(function() return SuKien.debug() and SuKien.debug().stage ~= "cho" end, 3)
+		local e = SuKien.debug()
+		check("xe tang Map 2 lên đường, có lính rừng", e and e.stage == "di" and #e.guards == #S.LINH[1] and e.guards[1].m.kind == "ThoDotThan", e and #(e.guards or {}))
+		local function toiXe(g, xa)
+			e.gone = g
+			local x, z = S.along(e.route, g)
+			local y = dat(tam.X + x, tam.Z + z, e.y) or e.y
+			for _, q in e.guards do Mobs.jump(q.m, tam.X + x + q.spot[2], y, tam.Z + z + q.spot[3]) end
+			go(tam.X + x + xa, (dat(tam.X + x + xa, tam.Z + z, y) or y) + 0.5, tam.Z + z)
+			e.moving, e.movedAt = false, Fight.clock()
+		end
+		toiXe(200, 26)
+		task.wait(1.5)
+		h = hinh()
+		check("máy khách thấy xe bằng hình riêng của Map 2", h.xe ~= nil and h.xeCo.Z > 18, h.xeCo)
+		local xa = 0
+		for _, g in e.guards do xa = math.max(xa, math.sqrt((g.m.x - g.m.hx) ^ 2 + (g.m.z - g.m.hz) ^ 2)) end
+		check("lính đi sát xe", xa < 9, xa)
+		if h.xe then chup("xe-tang", h.xe + Vector3.new(19, 9, 17), h.xe + Vector3.new(0, 4, 0)) chup("xe-tang-truoc", h.xe + Vector3.new(-17, 7, -19), h.xe + Vector3.new(0, 4, 0)) end
+		for _ = 1, 40 do
+			if #e.guards == 0 then break end
+			local m = e.guards[1].m
+			Mobs.strike(p, m, { damage = 1e7, poise = 0 }, Fight.clock(), m.x, m.z)
+			task.wait(0.05)
+		end
+		check("hạ hết lính thì xe nhả rương", until_(function() return e.stage == "xong" end, 3), e.stage)
+		SuKien.stop()
+		SuKien.force = nil
+
+		-- ===== nanh, gạc gãy =====
+		for _, kind in { "LonThan", "ThoSanCutSung" } do
+			Mobs.clear()
+			local bai
+			for i = 1, 6 do local b = moc["BossNho" .. i] if b:GetAttribute("Loai") == kind then bai = b.Position end end
+			go(bai.X, bai.Y + 0.5, bai.Z + 14)
+			local m = Mobs.spawn(kind, bai.X, bai.Y, bai.Z, { yaw = math.pi, bac = 1 })
+			if not check(kind .. ": ra được", m ~= nil) and not m then continue end
+			task.wait(1.2)
+			m.yaw = math.pi
+			Mobs.strike(p, m, { damage = m.maxHp * 0.2, poise = 0 }, Fight.clock(), m.x, m.z + 8)
+			local co
+			check(kind .. ": gãy rồi thì có mảnh văng ra", until_(function() co = hinh() return co.manh ~= nil end, 2), co and co.manhCo)
+			chup("gay-" .. kind, Vector3.new(m.x + 7, m.y + 7, m.z + 12), Vector3.new(m.x, m.y + 3, m.z))
+			task.wait(0.5)
+			co = hinh()
+			local y = co.manh and dat(co.manh.X, co.manh.Z, bai.Y)
+			check(kind .. ": mảnh nằm trên đất, gần chỗ gãy", y and math.abs(co.manh.Y - y) < 2.5 and flat(co.manh, Vector3.new(m.x, 0, m.z)) < 30, co.manh)
+			task.wait(23)
+			check(kind .. ": một lúc sau thì mảnh tan", hinh().manh == nil)
+		end
+		Mobs.clear()
+		task.cancel(canh)
 	elseif phan == "C" then
 		-- thiếu phần máy khách thì InvokeClient chờ mãi: báo hỏng ngay, đừng treo
 		local co = false

@@ -242,6 +242,14 @@ Gãy nanh hoặc gạc thì mỗi người ở gần được một vũ khí rơ
 
 **Số tạm, chờ chơi thử**: máu, sát thương mọi con ở mục này. Mô phỏng Chúa Nai, né đúng 70%: một người thắng 63%, trận 171 giây; hai người 68–75%; ba người 80–84%.
 
+**Lái buôn đi rong** (`shared/BuonRongLogic`, `server/BuonRong`, `client/BuonRongView`): mỗi ngày một ông đi tới đi lui trên lưng một cái rễ, 5 stud mỗi giây. Ngày 1 rễ Nam, bắt đầu ở mốc `LaiBuonRong1`; ngày 2 rễ Đông hoặc rễ Tây tùy trận. Có người trên rễ trong 18 stud thì đứng lại bán, ra xa quá 25 stud thì đi tiếp; người đứng dưới rừng không gọi được. Mép sương còn cách 15 stud thì quay về phía vùng sáng. Hàng như lái buôn thị trấn. Bản đồ có chấm vàng. Server chỉ ghi thuộc tính `workspace.BuonRong` = `rễ;quãng;hướng;giờ` lúc đổi hướng, máy khách tự tính chỗ đứng.
+
+**Xe tang Map 2**: dùng chung code với Map 1, khác bốn đường đi (`BanDoRung.XE`), lính (thợ đốt than, thợ ném rìu, chó tro) và hình.
+
+**Hình của hai món trên**: `art/Map2_DoRong.rbxm`, vẽ bằng `tools/map2/do-rong.luau`. `LaiBuonRong` ráp khớp Than, Dau, TayTrai, Den, TayPhai, ChanTrai, ChanPhai; `XeTang` có bốn bánh `Banh*` quay riêng.
+
+**Nanh, gạc gãy**: bộ phận vừa gãy văng ra, nằm dưới đất 20 giây rồi lún mất (`MobView`). Con vừa gãy khựng bằng dáng `Gay` trong `MobPoses`.
+
 **Bật Map 2**: `workspace.MapSo = 2` trong file place. Khi đó mốc và đường trên bản đồ lấy từ `shared/BanDoRung` (sinh bằng `tools/rung-moc.mjs`), nửa cạnh map 1.800, sương mở 2.560 rồi về 990, không xáo công trình, sân boss cũ giấu hình.
 
 Dựng place chơi thử (cần năm file `Map2_Dat, Canh, ThoiTiet, XaGan, Tieng.rbxm` của nhánh `map2-ban-cuoi` trong `art`):
@@ -249,4 +257,4 @@ Dựng place chơi thử (cần năm file `Map2_Dat, Canh, ThoiTiet, XaGan, Tien
     node tools/ghep-map2.mjs default.project.json choi-thu.project.json art
     rojo build choi-thu.project.json -o ChoiThuMap2.rbxl
 
-**Bài thử**: `tests/quai-rung, boss-rung, boss-nai*, rung-map`; Studio: `chayQuaiRung`, `chayNai`, `don0CN`, `chayMap2A` tới `chayMap2D`. `chayMap2C` tự cho ngày trôi nhanh gấp 3 (khoảng 350 giây); đặt biến môi trường `NHANH=1` để thử ngày dài thật (khoảng 950 giây).
+**Bài thử**: `tests/quai-rung, boss-rung, boss-nai*, rung-map`; Studio: `chayQuaiRung`, `chayNai`, `don0CN`, `chayMap2A` tới `chayMap2E` (E: lái buôn đi rong, xe tang, nanh gạc gãy), `tests/buon-rong`. `chayMap2C` tự cho ngày trôi nhanh gấp 3 (khoảng 350 giây); đặt biến môi trường `NHANH=1` để thử ngày dài thật (khoảng 950 giây).

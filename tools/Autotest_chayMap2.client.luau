@@ -4,6 +4,14 @@ local me = game:GetService("Players").LocalPlayer
 local rf = game:GetService("ReplicatedStorage"):WaitForChild("ThuDuong", 60)
 local function flat(v) return Vector3.new(v.X, 0, v.Z) end
 rf.OnClientInvoke = function(list, secs: number)
+	if list == "hinh" then -- hình lái buôn đi rong, xe tang, mảnh nanh gạc đang hiện ở đâu
+		local function cho(o, ten) local m = o and o:FindFirstChild(ten, true) return m and m:GetPivot().Position, m and m:GetExtentsSize() or nil end
+		local ra = {}
+		ra.buon, ra.buonCo = cho(workspace:FindFirstChild("BuonRongTam"), "LaiBuonRong")
+		ra.xe, ra.xeCo = cho(workspace:FindFirstChild("SuKienTam"), "XeTang")
+		ra.manh, ra.manhCo = cho(workspace:FindFirstChild("QuaiTam"), "ManhGay")
+		return ra
+	end
 	if list == "co" then return true end -- server hỏi: phần máy khách có được gắn không
 	require(me:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule")):GetControls():Disable()
 	local hum, r = me.Character.Humanoid, me.Character.HumanoidRootPart
