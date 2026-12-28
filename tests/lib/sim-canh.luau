@@ -86,10 +86,21 @@ function S.fight(o)
 						if rand() < o.skill then table.insert(who.flee, q) end
 					end
 				end
+			elseif e.type == "to" then
+				men[e.to.key].chay = rand() < o.skill
+			elseif e.type == "toTan" then
+				local who = men[e.to.key]
+				who.chay = false
+				if e.siet and not who.f.dead then
+					local before = who.f.hp
+					local res = L.takeHit(who.f, e.to.damage, now, false)
+					who.lost += before - who.f.hp
+					if res == "dead" then who.p.dead = true end
+				end
 			elseif e.type == "attack" then
 				info.used[e.name] = (info.used[e.name] or 0) + 1
 				local a = M.ATTACKS[e.name]
-				if a.shape ~= "lua" then
+				if a.shape ~= "lua" and a.shape ~= "to" then
 					for _, who in men do
 						if rand() < o.skill then table.insert(who.plans, { at = e.hitAt, a = a }) end
 					end
@@ -154,6 +165,7 @@ function S.fight(o)
 				if now > q.t then table.remove(who.flee, i)
 				elseif now > q.from + 0.3 and od < q.cfg.range + 0.8 then out = od > 0.1 and { ox / od, oz / od } or { 1, 0 } end
 			end
+			if who.chay then out = { -dx / d, -dz / d } end
 			local a = f.act
 			local free = now >= f.stunUntil and not (a and now < a.freeAt)
 			if a and a.kind == "dodge" and now < a.startAt + 0.45 and who.roll then

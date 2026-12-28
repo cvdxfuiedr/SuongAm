@@ -603,6 +603,9 @@ function Run.init(fight)
 	Mobs.onBay = function(p, secs)
 		Fight.cham(p, api.clock() + secs)
 	end
+	Mobs.onTo = function(p)
+		Loot.say(p, "TB_TO_HONG")
+	end
 	-- remote phải có đủ trước khi client vào
 	Fight.beforePlayers = function(net)
 		api = Fight.api(net)

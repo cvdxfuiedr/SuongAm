@@ -209,14 +209,14 @@ Code: `server/CoQuanRung`, `client/CoQuanRungView`, luật `shared/RungLogic`, c
 
 - `CoQuan_TuongNut`: Model có khối con `Khung` thì lấy đúng khối đó làm cỡ. Có thuộc tính `Re` thì chữ nhắc là rễ khô.
 - Sàn kéo dây chạy ở máy người chơi, server chỉ dời khối lúc tới nơi và cấp phép cho `ChongHack` trong lúc chạy.
-- Tro: máy người chơi tự đặt `workspace.Tro` cho script thời tiết. `workspace.GioDoi = true` (Gió Đổi Chiều) thì tro dày trở lại ở mọi vùng.
+- Tro: máy người chơi tự đặt `workspace.Tro` cho script thời tiết. `workspace.GioDoi` là giờ bắt đầu Gió Đổi Chiều (mục 15), lúc gió thì tro dày trở lại ở mọi vùng.
 - Dùng lại được từ code khác: `Mobs.snare(m, giây, giờ)` làm quái đứng im; `Fight.cham(người, tới giờ)` làm người đi chậm; `addStrike{ onHit }` chạy khi đòn trúng thật.
 
 **Bài thử**: `tests/rung.spec.luau`, `chayRung` (dùng mẫu thật trong `art/Map2_Canh.rbxm`).
 
 ## 15. Quái, boss và chơi thử Map 2
 
-**Mốc**: `Trai` ghi `Quai1`, `So1`, `Quai2`, `So2`; `BossNho` ghi `Loai`. Tên game chưa có thì báo ở Output rồi dùng con thay trong `MobConfig.THAY` (Thợ Ném Rìu, Rết Rễ, Gấu Than, Bà Mối Tổ Quạ).
+**Mốc**: `Trai` ghi `Quai1`, `So1`, `Quai2`, `So2`; `BossNho` ghi `Loai`. Tên game chưa có thì báo ở Output rồi dùng con thay trong `MobConfig.THAY` (hiện trống, con nào của Map 2 cũng có đòn riêng).
 
 | Con | Nét riêng |
 |---|---|
@@ -227,6 +227,12 @@ Code: `server/CoQuanRung`, `client/CoQuanRungView`, luật `shared/RungLogic`, c
 | Lợn Than | Húc trúng tường thì choáng 3 giây. Đánh trước mặt đủ 15% máu thì gãy nanh, mất đòn hất |
 | Thợ Săn Cụt Sừng | Cung và rìu. Đánh trước mặt đủ 15% máu thì gãy gạc, mất cú bắn ba tên |
 | Người Gánh Than | Hai sọt vỡ được, vỡ thì đổ than ra đất |
+| Thợ Rừng Ném Rìu | Đứng xa ném rìu, ném xong tay không một lúc; áp sát thì chém |
+| Rết Rễ | Nằm dưới đất, nghe bước chân thì trồi lên |
+| Gấu Than | Giáng, tát, lao. Chết thì rơi vũ khí |
+| Bà Mối Tổ Quạ | Gọi quạ; buộc tơ hồng vào người rồi chém lông ra trước mặt. Chết thì rơi vũ khí |
+
+**Gió Đổi Chiều** (`RungLogic.GIO`): mỗi ngày một lần, bắt đầu ở giây 545–650. Báo trước 10 giây; gió tới giây 55 (tro dày, quái ở chỗ thấp dưới 16 nhìn còn nửa tầm, quạ kéo tới người đứng trên rễ cao quá 32); mưa tới giây 95; trời quang tới giây 185 (quái nhìn xa hơn 1,25 lần). Server ghi giờ bắt đầu vào `workspace.GioDoi` (theo `GetServerTimeNow`).
 
 Gãy nanh hoặc gạc thì mỗi người ở gần được một vũ khí rơi riêng, bậc theo chỗ boss đứng (`Loot.gay`). Vỡ sọt thì không rơi đồ.
 

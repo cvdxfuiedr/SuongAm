@@ -271,6 +271,38 @@ local function takeArrow(): BasePart
 	end
 	return p
 end
+-- vật bay có hình riêng (rìu, quạ): khối nào cũng đi theo một khung chung
+local hinhPool = {}
+local HINH_CO = { QuaChanSat = 0.5 }
+local function takeHinh(name: string)
+	local list = hinhPool[name]
+	local h = list and table.remove(list)
+	if h then
+		return h
+	end
+	local kit = ReplicatedStorage.DoHoa:FindFirstChild("Map2_Quai")
+	local src = kit and kit:FindFirstChild(name) or M.KINDS[name] and protoOf(name, false).model
+	if not src then
+		return nil
+	end
+	local model = src:Clone()
+	model:ScaleTo(model:GetScale() * (HINH_CO[name] or 1))
+	local khop = model:FindFirstChild(ArtNames.KHOP, true)
+	local giua = CFrame.new(khop and khop:IsA("BasePart") and khop.Position or (model:GetBoundingBox()).Position)
+	h = { model = model, parts = {}, offs = {} }
+	for _, p in model:GetDescendants() do
+		if p:IsA("BasePart") and p ~= khop then
+			quiet(p)
+			p.CastShadow = false
+			table.insert(h.parts, p)
+			table.insert(h.offs, giua:ToObjectSpace(p.CFrame))
+		end
+	end
+	if khop then
+		khop:Destroy()
+	end
+	return h
+end
 -- cầu lửa của kẻ cầm đèn
 local function takeBall(): BasePart
 	local p = table.remove(ballPool)
@@ -291,6 +323,12 @@ local function giveArrow(key: string)
 	local a = arrows[key]
 	if a then
 		arrows[key] = nil
+		if a.hinh then
+			a.hinh.model.Parent = nil
+			hinhPool[a.ten] = hinhPool[a.ten] or {}
+			table.insert(hinhPool[a.ten], a.hinh)
+			return
+		end
 		a.part.Parent = nil
 		table.insert(a.ball and ballPool or arrowPool, a.part)
 	end
@@ -459,6 +497,44 @@ local function hamBay(o, u: number)
 	end
 end
 
+-- ===== tơ hồng của Bà Mối Tổ Quạ: sợi đỏ nối bà với người bị buộc, sắp siết thì dày lên =====
+local tos = {}
+function on.to(id, userId, t, till)
+	local p = Instance.new("Part")
+	p.Name, p.Material, p.Color, p.CastShadow = "ToHong", Enum.Material.Neon, Color3.fromRGB(214, 36, 62), false
+	quiet(p)
+	p.Parent = folder
+	table.insert(tos, { id = id, who = userId, t = t, till = till, part = p })
+end
+local function boTo(i: number)
+	tos[i].part:Destroy()
+	table.remove(tos, i)
+end
+function on.toTan(id, t)
+	for i = #tos, 1, -1 do
+		if tos[i].id == id and tos[i].t == t then
+			ctx.Fx.play("NeBui", tos[i].part.Position)
+			boTo(i)
+		end
+	end
+end
+local function stepTo(now: number)
+	for i = #tos, 1, -1 do
+		local o = tos[i]
+		local r = mobs[o.id]
+		local who = game:GetService("Players"):GetPlayerByUserId(o.who)
+		local root = who and who.Character and who.Character.PrimaryPart
+		if not r or not root or now > o.till + 1 then
+			boTo(i)
+		else
+			local a, b = r.pos + Vector3.new(0, r.k.height * 0.55, 0), root.Position
+			local w = 0.12 + 0.3 * math.clamp((now - o.t) / (o.till - o.t), 0, 1)
+			o.part.Size = Vector3.new(w, w, math.max(0.1, (b - a).Magnitude))
+			o.part.CFrame = CFrame.lookAt((a + b) / 2, b)
+		end
+	end
+end
+
 function giveBay(id: number)
 	local o = bays[id]
 	if o then
@@ -572,7 +648,13 @@ function on.ban(id, seq, t, d)
 	local fx, fz = BL.forward(d[4])
 	local ball = d[7] ~= nil and d[7] ~= "BanNo" and d[7] ~= "CungManh" and d[7] ~= "CungBa"
 	local cfg = M.ATTACKS[d[7]] or M.ATTACKS.BanNo
-	arrows[key] = { part = ball and takeBall() or takeArrow(), ball = ball, speed = cfg.speed, full = cfg.range, t = t, from = Vector3.new(d[1], d[2] + CHEST, d[3]), dir = Vector3.new(fx, d[5], fz), range = d[6], fresh = true }
+	local hinh = cfg.hinh and takeHinh(cfg.hinh) or nil
+	local r = mobs[id]
+	if r and cfg.hinh == "RiuNem" then
+		r.tayTill = t + cfg.recover * 0.8 -- vừa ném xong: tay không, một lát sau rút cây khác
+	end
+	ball = ball and not cfg.hinh
+	arrows[key] = { hinh = hinh, ten = cfg.hinh, xoay = cfg.xoay, part = not hinh and (ball and takeBall() or takeArrow()) or nil, ball = ball, speed = cfg.speed, full = cfg.range, t = t, from = Vector3.new(d[1], d[2] + CHEST, d[3]), dir = Vector3.new(fx, d[5], fz), range = d[6], fresh = true }
 end
 
 function on.het(id, seq)
@@ -752,6 +834,13 @@ local function held(r, name: string, now: number)
 end
 local function wantPose(r, now: number)
 	local set = MP[r.set]
+	if set.Rinh then -- vừa trồi lên khỏi đất
+		local rinh = dangRinh(r)
+		if r.nap and not rinh then
+			ctx.Fx.play("NeBui", r.pos + Vector3.new(0, 0.5, 0))
+		end
+		r.nap = rinh
+	end
 	if r.gone then
 		return held(r, "Dung", now), 9
 	elseif r.dead then
@@ -884,6 +973,7 @@ local function place(r, now: number, dt: number, count: number): (number, CFrame
 	end
 	local world, head = b.world or {}, base
 	b.world = world
+	local tayKhong = r.tayTill and now < r.tayTill
 	for i, g in b.proto.groups do
 		local c = cur[g.name] or ZERO
 		local cf = (g.dad and world[g.dad] or base) * g.link * DT.khung(c, big)
@@ -892,6 +982,9 @@ local function place(r, now: number, dt: number, count: number): (number, CFrame
 			head = cf
 		end
 		local offs = g.offs
+		if tayKhong and g.name == "VuKhi" then
+			cf = CAT
+		end
 		for j, p in b.parts[i] do
 			count += 1
 			moveParts[count] = p
@@ -990,6 +1083,19 @@ local function stepArrows(now: number, count: number): number
 			local cf = CFrame.lookAt(at, at + a.dir)
 			if a.fresh then
 				a.fresh = false
+				if a.hinh then
+					a.hinh.model.Parent = folder
+				end
+			end
+			if a.hinh then
+				cf *= a.xoay and CFrame.Angles(-gone * 0.45, 0, 0) or CFrame.Angles(0, 0, math.sin(gone * 0.5) * 0.35)
+				for i, p in a.hinh.parts do
+					count += 1
+					moveParts[count], moveCFs[count] = p, cf * a.hinh.offs[i]
+				end
+				continue
+			end
+			if a.part.Parent ~= folder then
 				a.part.CFrame = cf
 				a.part.Parent = folder
 				local trail = a.part:FindFirstChildOfClass("Trail")
@@ -1108,6 +1214,7 @@ function V.step(now: number, dt: number)
 	count = stepWaves(now, count)
 	stepFires(now)
 	stepBays(now)
+	stepTo(now)
 	V.moved = count
 	for i = #moveParts, count + 1, -1 do
 		moveParts[i], moveCFs[i] = nil, nil

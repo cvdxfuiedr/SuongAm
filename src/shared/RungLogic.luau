@@ -29,6 +29,23 @@ R.TO = { rong = 4.5, cao = 18, nem = 6, roi = 0.6, tam = 70, keu = 40 } -- tên 
 R.TO_DO = { { "bom", 2 }, { "dao", 3 }, { "sanh", 3 }, { "theluc", 1 }, { "suong", 1 }, { "mo", 1 } } -- tổ quạ cho gì, mấy cái
 R.QUA = { rong = 3.5, cao = 18, goi = { 2, 2, 3 }, nghe = 90 } -- bắn cách chừng này là rơi | kêu thì mấy con quạ kéo tới, theo số người
 
+-- Gió Đổi Chiều: mỗi ngày một lần, bắt đầu trong khoảng at (giây của ngày), sau mưa tàn lửa và kẻ săn, xong trước khi trời tối.
+-- Nhịp khớp với script ThoiTiet của map: báo trước, tro dồn, mưa đen, trời quang. Dưới thap là dưới rừng: mù, quái nhìn còn mu phần. Trên cao là lưng rễ: quạ kéo tới
+R.GIO = { at = { 545, 650 }, bao = 10, gio = 55, mua = 95, het = 185, thap = 16, cao = 32, mu = 0.5, sang = 1.25, qua = 14, maxQua = 3 }
+function R.gioLuc(seed: number, day: number, nhanh: number?): number
+	local x = math.abs(math.sin(seed * 12.9898 + day * 78.233) * 43758.5453) % 1
+	return (R.GIO.at[1] + (R.GIO.at[2] - R.GIO.at[1]) * x) / (nhanh or 1)
+end
+-- t giây kể từ lúc bắt đầu: đang ở pha nào
+function R.gioPha(t: number?): string?
+	local G = R.GIO
+	return t and t >= 0 and t < G.het and (t < G.bao and "bao" or t < G.gio and "gio" or t < G.mua and "mua" or "quang") or nil
+end
+-- người ở độ cao y thì quái nhìn được mấy phần tầm
+function R.gioNhin(pha: string?, y: number): number
+	return pha == "gio" and y < R.GIO.thap and R.GIO.mu or pha == "quang" and R.GIO.sang or 1
+end
+
 local function num(v: any, def: number, lo: number, hi: number): number
 	return type(v) == "number" and v == v and math.clamp(v, lo, hi) or def
 end
@@ -64,12 +81,9 @@ function R.vung(list, x: number, z: number): any
 	return best
 end
 
--- tro dày bao nhiêu ở vùng này (thuộc tính Tro của script thời tiết). nil = để thời tiết tự lo. gio: đang Gió Đổi Chiều
+-- tro dày bao nhiêu ở vùng này (thuộc tính Tro của script thời tiết). nil = để thời tiết tự lo. gio: đang Gió Đổi Chiều, script tự lo cả bốn pha
 function R.tro(mat: any, gio: boolean): number?
-	if gio then
-		return 1
-	end
-	return mat and mat.tat and 0.2 or nil
+	return not gio and mat and mat.tat and 0.2 or nil
 end
 
 -- ===== thân cây treo =====

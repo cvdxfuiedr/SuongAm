@@ -12,13 +12,14 @@ function cmd.do_(kind)
 		m = d.Name == kind and math.abs(d:GetPivot().Position.Y - me.Character:GetPivot().Position.Y) < 40 and d or m
 	end
 	if not m then return nil end
-	local out = { phan = 0, moi = false, chan = math.huge }
+	local out = { phan = 0, moi = false, chan = math.huge, cao = -math.huge }
 	for _, name in PHAN do out.phan += m:FindFirstChild(name) and 1 or 0 end
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") and d.Transparency < 0.9 then
 			out.moi = out.moi or d:IsA("PartOperation")
 			local c, s = d.CFrame, d.Size / 2
 			local y = c.Y - math.abs(c.RightVector.Y) * s.X - math.abs(c.UpVector.Y) * s.Y - math.abs(c.LookVector.Y) * s.Z
+			out.cao = math.max(out.cao, c.Y)
 			if y < out.chan then out.chan, out.thap = y, d.Parent.Name end
 		end
 	end
@@ -46,6 +47,24 @@ function cmd.sot()
 		return false
 	end
 	return { trai = hien("SotTrai"), phai = hien("SotPhai") }
+end
+local function thay(m)
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") and d.Position.Y > -200 then return true end
+	end
+	return false
+end
+-- có vật gì đang bay, đang buộc
+function cmd.vat()
+	local out = {}
+	for _, d in tam:GetChildren() do
+		if d.Name == "RiuNem" or d.Name == "ToHong" or d.Name == "QuaChanSat" then out[d.Name] = true end
+	end
+	return out
+end
+function cmd.cam(kind)
+	local m = tam:FindFirstChild(kind)
+	return m ~= nil and m:FindFirstChild("VuKhi") ~= nil and thay(m.VuKhi)
 end
 function cmd.gan(xa)
 	local o = V.nearest(me.Character:GetPivot().Position, xa)
