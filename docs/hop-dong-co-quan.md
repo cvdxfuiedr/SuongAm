@@ -21,7 +21,7 @@ Luật: `src/shared/CoQuanLogic.luau`, `src/shared/BuaLuat.luau`, `src/shared/Do
 | `CoQuan_TuongNut` | Tường chém vỡ: đòn nặng, kết liễu, kỹ năng 1 điểm, bom 2 điểm. Boss húc trúng thì vỡ ngay và boss lảo đảo | `DoBen` 1 tới 6 (mặc định 2) |
 | `CoQuan_DenTru` | Đèn trụ. Thắp lên thì sáng suốt trận, viền sáng hiện quanh bẫy, tường nứt, kẻ báo động trong 70 stud | không có |
 | `CoQuan_BaoDong` | Lính canh 1 máu. Thấy người liền 1,5 giây thì hú, lính quanh đó kéo tới. Mặt trước = hướng nó canh | `Tam` hú xa 30 tới 140 (mặc định 90), `Quai` tên loại lính, `Bac` 1 tới 3 |
-| `CoQuan_SuongCua` | Màn sương che cổng sân boss lúc đang đánh. Mốc này chặn người thật, nên đặt vừa khít cổng. Tính các mốc trong 80 stud quanh sân; không có mốc nào thì sương chỉ phủ hình lên `RaoVoHinh` | không có |
+| `CoQuan_SuongCua` | Màn sương che cổng sân boss lúc đang đánh. Mốc này chặn người thật, nên đặt vừa khít cổng. Tính các mốc trong 80 stud quanh sân; không có mốc nào thì sương phủ vừa khung `SongSat` của cổng, không chặn thêm | không có |
 | `CoQuan_Khu` | Khối bao quanh một vùng: vào trong thì trời đổi màu, có tiếng riêng, chuyển trong 3 giây. Chỉ ở máy người chơi | `Mau` = `pho`, `thap`, `tro`, `ham`; hoặc tự pha `MauTroi` (Color3), `Suong` 0 tới 0,6. `Tieng` (mã âm thanh), `ToTieng` 0 tới 1, `Ten` |
 
 Gợi ý đặt:
@@ -82,15 +82,13 @@ Mỗi người đeo 1 lá, lấy lá mới thì lá cũ mất. Là lựa chọn 
 - **Lính canh**: đang dùng hình lính đao. Nên có hình riêng cầm tù và hoặc chuông.
 - **Đồ dùng** trong `DoVat9`: `Du_sanh`, `Du_keo`, `Du_dau`. Icon cùng tên trong `GiaoDien`; thiếu thì hiện chữ cái. Vẽ xong thì bỏ `moi = true` ở `Theme.ICON`.
 - **Tiếng** đang mượn: xem dòng `CQ_...`, `VoSanh`, `DauLau` trong `ArtNames`.
-- **Tiếng nền khu**: chưa có. Có mã âm thanh thì ghi vào bảng `NEN` ở `CoQuanView` (`gio`, `Nen_Chuong`, `Nen_Tro`, `Nen_Ham`), hoặc ghi thẳng vào thuộc tính `Tieng` trên mốc khu.
+- **Tiếng nền khu**: 4 tiếng công khai của ProSoundEffects trong bảng `NEN` ở `CoQuanView` (`gio`, `Nen_Chuong`, `Nen_Tro`, `Nen_Ham`), chọn theo mô tả chứ chưa có người nghe. Đổi thì sửa mã ở đó, hoặc ghi thẳng mã vào thuộc tính `Tieng` trên mốc khu.
 
 ## 8. Kiểm
 - `tests/co-quan.spec.luau`; Studio: `tools\autotest.ps1 -Phan chayCoQuan -TimeoutSec 200`, `-Phan chayDoLang -TimeoutSec 200`.
 - **Màn hình máy phải đang mở khóa.** Khóa màn hình thì Studio ngừng vẽ khung, mọi bài cần bấm lời nhắc hay nhìn hình đều hỏng oan.
-- `chayCoQuan` lúc khóa màn hình hỏng đúng 10 bài: các bài mở cửa, gạt cần, thắp đèn bằng lời nhắc, đèn soi bẫy, trời đổi màu.
 
 ## 9. Còn thiếu
-- Chạy lại `chayCoQuan`, `chayB`, `chayMo`, `chayUi`, `chayMap` khi màn hình mở khóa.
 - Chưa thử nhiều người thật: chia bình máu của Dây Buộc Đôi, Cục Đỏ cứu lâu hơn mới chỉ có luật và code.
 - Chưa có người thật ngồi chơi để chỉnh số (sát thương tên, tầm nhìn lính canh, giá, tỉ lệ rơi).
 - Map 1 chưa gắn thẻ nào. Chưa gắn thì game chạy như cũ, chỉ có đồ dùng, bùa và sương phủ cửa sân boss là khác.

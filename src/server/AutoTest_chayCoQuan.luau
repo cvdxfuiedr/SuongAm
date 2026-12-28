@@ -222,6 +222,7 @@ local function run(t)
 
 	-- ===== khu =====
 	check("vào khu thì trời đổi màu", until_(function() return may("troi") end, 5))
+	check("vào khu thì có tiếng nền", until_(function() return may("tieng") ~= nil end, 6), may("tieng"))
 	go(50, 40)
 	check("ra khỏi khu thì trời trở lại", until_(function() return not may("troi") end, 6))
 
@@ -248,7 +249,7 @@ local function run(t)
 		task.wait(2)
 		local c, s = man:GetBoundingBox()
 		local tam = workspace.SanDau.TamSan.Position
-		print("[AUTOTEST] cỡ sương cửa", s)
+		check("sương vừa khung cổng, không phủ cả cạnh sân", math.max(s.X, s.Z) < 30 and s.Y < 20, s)
 		may("cam", tam + Vector3.new(0, 14, 0) + (c.Position - tam) * Vector3.new(0.3, 0, 0.3), c.Position)
 		print("[AUTOTEST] CHUP 11-suong-cua")
 		task.wait(game:GetService("ServerStorage").AutoTestRequest:GetAttribute("Cham") or 0.1)

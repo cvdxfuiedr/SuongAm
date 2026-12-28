@@ -63,16 +63,30 @@ end
 function cmd.log()
 	return table.concat(logs, " ")
 end
+-- tiếng nền khu nào đang chạy
+function cmd.tieng()
+	local _, _, _, _, _, hums = V.debug()
+	for name, h in hums do
+		if h and h.s.IsPlaying and h.v > 0 then
+			return name
+		end
+	end
+	return nil
+end
 function cmd.troi()
 	local e = game:GetService("Lighting"):FindFirstChild("KhuMau")
 	return e ~= nil and e.Enabled
 end
 function cmd.di(dir, secs)
 	local t0 = os.clock()
+	local on = RunService.RenderStepped:Connect(function() -- đè lên bộ điều khiển của máy khách
+		me.Character.Humanoid:Move(dir)
+	end)
 	while os.clock() - t0 < secs do
 		me.Character.Humanoid:Move(dir)
 		RunService.Heartbeat:Wait()
 	end
+	on:Disconnect()
 	me.Character.Humanoid:Move(Vector3.zero)
 end
 RunService:BindToRenderStep("MayThu", Enum.RenderPriority.Last.Value, function()

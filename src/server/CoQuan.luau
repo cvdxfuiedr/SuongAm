@@ -732,10 +732,30 @@ function CoQuan.gate(shut: boolean, at: Vector3, rao: { BasePart })
 			n += 1
 		end
 	end
-	for _, b in n == 0 and rao or {} do
-		if b.Name:match("^RaoVoHinh") then
-			veil(b.CFrame, b.Size, false)
+	if n > 0 then
+		return
+	end
+	-- map chưa đặt mốc: phủ vừa khung song sắt của cổng, theo hướng của rào vô hình (rào thì rộng cả cạnh sân)
+	local axis, lo, hi = nil, Vector3.one * math.huge, Vector3.one * -math.huge
+	for _, b in rao do
+		axis = b.Name:match("^RaoVoHinh") and b.CFrame or axis
+	end
+	for _, b in axis and rao or {} do
+		if b.Name:match("^SongSat") then
+			local cf = (axis :: CFrame):ToObjectSpace(b.CFrame)
+			for _, i in { -0.5, 0.5 } do
+				for _, j in { -0.5, 0.5 } do
+					for _, k in { -0.5, 0.5 } do
+						local v = cf * (b.Size * Vector3.new(i, j, k))
+						lo, hi = lo:Min(v), hi:Max(v)
+					end
+				end
+			end
 		end
+	end
+	if lo.X < hi.X then
+		local size = hi - lo
+		veil((axis :: CFrame) * CFrame.new((lo + hi) / 2), Vector3.new(size.X, size.Y, math.max(size.Z + 0.6, 1.4)), false)
 	end
 end
 
