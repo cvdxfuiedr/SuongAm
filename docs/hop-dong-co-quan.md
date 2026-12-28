@@ -180,7 +180,7 @@ Số ở `CoQuanLogic.CHUONG` và `CoQuanLogic.TE`, đã duyệt 28/12/2026.
 - Rung xong 3 giây thì đợt đầu ra; đợt 2, 3 ở giây 20, 40. Giờ chỉ chạy khi có người đứng trong vòng cọc sáng.
 - Bỏ trống vòng 10 giây liền thì hỏng, quái tan, 30 giây sau rung lại được. Giữ xong thì hết, mỗi chuông một lần một trận.
 - Thưởng cả đội: bảng chọn bậc 4, 200 Đốm Sáng, 1 đá mài.
-- **Người dựng map cần làm:** đặt 1 mốc `CoQuan_ChuongLon` ngoài trời, chỗ bằng, trống bán kính khoảng 45 stud, không sát vực hay cửa nhà. Map chưa có mốc nào thì code tự đặt một cái ở chỗ trống trong vòng 1.
+- **Người dựng map cần làm** (Map 1 đã đặt ở (-820, -770)): đặt 1 mốc `CoQuan_ChuongLon` ngoài trời, chỗ bằng, trống bán kính khoảng 45 stud, không sát vực hay cửa nhà. Map chưa có mốc nào thì code tự đặt một cái ở chỗ trống trong vòng 1.
 - Mô phỏng một người, né đúng 50%: ngày 1 thắng 93%, ngày 2 thắng 77%.
 
 **Vật Tế**
