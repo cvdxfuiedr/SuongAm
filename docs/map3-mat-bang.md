@@ -43,12 +43,24 @@ Chạy `node tools/map3/mat-bang.mjs`: **ĐẠT**. Mỗi mực nước kiểm ri
 - Bãi trại bán kính 34 stud, bãi boss nhỏ 45, không vướng mép hay cầu.
 - Máy kiểm đã thử bằng chín bản cố tình làm hỏng (`--hong=cau`, `doc`, `san`, `sanngap`, `trai`, `dungdoc`, `trong`, `cua`, `nhathokho`), bắt được cả chín.
 
+## Khối thô (29/12/2026)
+![Khối thô, trái là nước cao, phải là nước rút](anh-map3/02-khoi-tho.jpg)
+
+Đất, đê, lòng chìm, cầu, dốc, mái, Nhà Thờ, 12 khu, sân boss, trại, miếu: đều là khối, chưa vẽ chi tiết.
+- Dò bằng khối thật: nước cao đạt 1.385/1.385 chỗ, nước rút 2.056/2.056. Tính cả hố kẹt, leo ra ngoài viền, Nhà Thờ phải kín lúc nước cao và đủ bốn cửa lúc nước rút. Bản cố tình làm hỏng thì báo lỗi đúng chỗ.
+- Người máy chạy thật hết mọi đường, đi và về: 422 đoạn lúc nước cao, 167 đoạn dưới đáy. Không ai kẹt.
+- Bốn chỗ ngắm cảnh leo lên được. Tháp chuông chỉ leo được lúc nước rút.
+- So với mặt bằng đã duyệt: bỏ một dốc thừa ở Nghĩa Địa Thuyền Tang (chân dốc chẹn cửa lạch), nắn vài đường đáy vòng qua chân dốc.
+- Chưa có: sáu hầm phong ấn, chỗ lái buôn. Chưa thử trên điện thoại.
+
+Dựng lại: mở `XemMap3.rbxlx` (Rojo build từ `tools/map3/xem.project.json`), rồi `node tools/map3/dung.mjs XemMap3 troi,dat,nuoc,khoi,toc-do`. Kiểm: thêm `kiem-cao,kiem-rut`. Người máy: `chay-thu.mjs` và `choi-thu.mjs`. Đổi mực nước để xem: `muc-cao`, `muc-rut`.
+
 ## Chưa kiểm được trên giấy
 - Đánh nhau trên cầu rộng 20 stud và mái nhà có chật không.
 - Nhìn từ dưới đáy có lạc không.
 - Mặt nước lớn có nặng máy điện thoại không.
 
-Ba việc này thử ở bước khối thô. Chạy nhanh lấy số 28 stud mỗi giây như Map 2.
+Ba việc này chờ người chơi thử khối thô. Chạy nhanh lấy số 28 stud mỗi giây như Map 2.
 
 ## Đã chốt
 1. Lòng chìm khoảng một phần tư map như hình.
@@ -81,9 +93,10 @@ Khối thô (đất, cầu, mốc) do phiên Map 3 giữ. Code nước do phiên
 |---|---|---|---|
 | Mặt nước | `Map3.Nuoc.MatNuoc1` tới `MatNuoc4` | `Map3_MatNuoc` | Bốn tấm phẳng 1.800 x 1.800, dày 1, không chặn người. Code chỉ đổi độ cao cả bốn cùng lúc. Lúc giao đang ở mực cao |
 | Cửa Nhà Thờ | `Map3.NhaTho.Cua1` tới `Cua4` | `Map3_CuaNhaTho` | Chặn người suốt ngày 1, kể cả lúc nước rút. Mở từ đầu ngày 2 |
+| Tường viền | `Map3.TuongVien` | | Vô hình, chặn người leo núi ra ngoài. Tia dò mặt đất từ trên xuống không trúng, tia ngang thì trúng |
 | Chuông báo nước | `Map3.ChuongNuoc` | `Map3_ChuongNuoc` | Khối đánh dấu chỗ phát tiếng, trên tháp Nhà Thờ |
 
-**Mốc** là danh sách, không phải khối trong map, giống Map 2: `tools/map3/moc-game.json`, mỗi dòng có `loai, ten, x, z, cao`. **Tệp này có khi dựng xong khối thô**, vì độ cao phải đo trên đất thật. Trước lúc đó dùng tạm `diem` trong `bo-cuc.json`, đã đủ tên và tọa độ.
+**Mốc** là danh sách, không phải khối trong map, giống Map 2: `tools/map3/moc-game.json`, mỗi dòng có `loai, ten, x, z, cao`. Tệp **đã có**, 74 mốc, độ cao đo bằng tia trên khối thật. Chạy lại `node tools/map3/ghi-moc.mjs` thì các trường quái đã điền vẫn giữ nguyên.
 
 | Loại | Số | Trường thêm |
 |---|---|---|
