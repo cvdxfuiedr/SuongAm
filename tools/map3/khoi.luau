@@ -83,7 +83,7 @@ do local g = MOI("Diem", "Model") for _, d in BC.diem do local f = Instance.new(
 -- hốc giữa ao sen và chân núi, rơi vào là kẹt: lấp đá
 P(KHO.Khu, V(34, 40, 34), CF(1492, 8, 708) * CFrame.Angles(0.1, 0.5, 0.1), DAT, M.Rock).Name = "DaLap"
 -- tường vô hình quanh viền: núi chỗ thoải leo ra được, nên phải chặn
-do local m = MOI("TuongVien", "Model") m.ModelStreamingMode = Enum.ModelStreamingMode.Persistent for i, a in BC.vien do local b = BC.vien[i % #BC.vien + 1] local k = 1 + 9 / 1650 local p, q = V(a[1] * k, 100, a[2] * k), V(b[1] * k, 100, b[2] * k) local e = THANH(m, p - (q - p).Unit * 2, q + (q - p).Unit * 2, 4, 340, DA, D1) e.Name, e.Transparency, e.CastShadow = "Vien", 1, false end m.Parent = KHO end
+do local m = MOI("TuongVien", "Model") m.ModelStreamingMode = Enum.ModelStreamingMode.Persistent for i, a in BC.vien do local b = BC.vien[i % #BC.vien + 1] local k = 1 + 9 / 1650 local p, q = V(a[1] * k, 100, a[2] * k), V(b[1] * k, 100, b[2] * k) local e = THANH(m, p - (q - p).Unit * 2, q + (q - p).Unit * 2, 4, 340, DA, D1) e.Name, e.Transparency, e.CastShadow, e.CanQuery = "Vien", 1, false, false end m.Parent = KHO end
 -- chỗ sinh để đi thử
 do local c = W:FindFirstChildOfClass("SpawnLocation") if c then c:Destroy() end local d for _, q in BC.diem do if q.ten == "Cửa nam" then d = q end end local s = Instance.new("SpawnLocation") s.Anchored, s.Size, s.Position, s.Transparency, s.CanCollide = true, V(8, 1, 8), V(d.x, H(d.x, d.z) + 0.5, d.z), 1, false s.Parent = W end
 local s = "" for k, n in dem do s ..= k .. " " .. n .. ", " end print("khối:", #KHO:GetDescendants(), "|", s) print("thiếu chỗ:", table.concat(boqua, "; "))

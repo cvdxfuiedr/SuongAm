@@ -3,6 +3,8 @@
 local MUC = if RUT then NUOC.thap else NUOC.cao
 local floor, abs, pi, cos, sin = math.floor, math.abs, math.pi, math.cos, math.sin local B, N, G0 = 4, 860, -1720 local rp = RaycastParams.new() rp.RespectCanCollide, rp.IgnoreWater = true, true
 local CS, cua = game:GetService("CollectionService"), {} for _, p in CS:GetTagged("Map3_CuaNhaTho") do cua[p] = {p.CanCollide, p.CanQuery} p.CanCollide, p.CanQuery = not RUT, not RUT end
+-- tường viền giao với CanQuery tắt; bật tạm để tia thấy, kiểm xong trả lại
+local VIENT = KHO:FindFirstChild("TuongVien") and KHO.TuongVien:GetChildren() or {} for _, p in VIENT do p.CanQuery = true end
 local san, t0 = {}, os.clock()
 for i = 0, N - 1 do for k = 0, N - 1 do local x, z = G0 + i * B, G0 + k * B local ds, y, tran, thap = nil, 200, 200, nil if x * x + z * z < 1740 ^ 2 then
 	for _ = 1, 12 do local r = W:Raycast(V(x, y, z), V(0, -300, 0), rp) if not r then break end local h = r.Position.Y local ket = false for _, t in thap or {} do local q, s = t.CFrame:PointToObjectSpace(V(x, h + 3, z)), t.Size / 2 if abs(q.X) < s.X + 1 and abs(q.Y) < s.Y + 3 and abs(q.Z) < s.Z + 1 then ket = true break end end if not ket and tran - h >= 6 and r.Normal.Y > 0.6 and h >= MUC - 3 then ds = ds or {} ds[#ds + 1] = h end
@@ -36,5 +38,7 @@ do local xet, ho, vd = {}, 0, {} for _, c in hang do local y = san[c[1] * N + c[
 		if W:Spherecast(V(G0 + c[1] * B, y + 3.3, G0 + c[2] * B), 1, V(a * B, 0, b * B), rp) or W:Raycast(V(G0 + (c[1] + a) * B, y + 3, G0 + (c[2] + b) * B), V(0, h - y - 1, 0), rp) then continue end
 		local l, i, thoat = {{c[1] + a, c[2] + b, n}}, 1, false xet[ma] = true while i <= #l do local e = l[i] i += 1 local ye = san[e[1] * N + e[2]][e[3]] for u = -1, 1 do for w = -1, 1 do local q = (e[1] + u) * N + e[2] + w if not san[q] and H(G0 + (e[1] + u) * B, G0 + (e[2] + w) * B) < MUC - 3 then thoat = true end --[[ rơi xuống nước sâu thì được đưa về bờ ]] for g, t in san[q] or {} do local mb = q * 8 + g if xet[mb] or abs(t - ye) > 60 then continue end if t - ye <= 6 and not W:Spherecast(V(G0 + e[1] * B, math.max(ye, t) + 3.3, G0 + e[2] * B), 1, V(u * B, 0, w * B), rp) then if toi[mb] then thoat = true else xet[mb] = true l[#l + 1] = {e[1] + u, e[2] + w, g} end end end end end end
 		if not thoat and #l >= 6 --[[ nhỏ hơn là gờ đá trên vách, trượt xuống là hết ]] then ho += 1 vd[#vd + 1] = ("%d,%d,%d rộng %d ô"):format(G0 + (c[1] + a) * B, h, G0 + (c[2] + b) * B, #l) end end end end end K("Hố kẹt " .. ho .. ": " .. table.concat(vd, "; ", 1, math.min(12, #vd)), ho == 0) end
+for _, p in VIENT do p.CanQuery = false end
+do local sai = {} for _, p in KHO:GetDescendants() do if p:IsA("BasePart") then local vien, nuoc = p.Name == "Vien", p.Name:find("^MatNuoc") or p.Name == "ChuongNuoc" if (vien or nuoc) and (p.CanQuery or p.CanTouch or p.CanCollide ~= vien) then sai[#sai + 1] = p.Name end end end K("Cờ va chạm sai: " .. table.concat(sai, ","), #sai == 0) end
 for p, c in cua do p.CanCollide, p.CanQuery = c[1], c[2] end
 print("ĐẠT", tong - #hong, "/", tong) for i, h in hong do if i <= 60 then print("  HỎNG", h) end end

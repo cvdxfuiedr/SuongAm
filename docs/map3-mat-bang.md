@@ -93,10 +93,12 @@ Khối thô (đất, cầu, mốc) do phiên Map 3 giữ. Code nước do phiên
 |---|---|---|---|
 | Mặt nước | `Map3.Nuoc.MatNuoc1` tới `MatNuoc4` | `Map3_MatNuoc` | Bốn tấm phẳng 1.800 x 1.800, dày 1, không chặn người. Code chỉ đổi độ cao cả bốn cùng lúc. Lúc giao đang ở mực cao |
 | Cửa Nhà Thờ | `Map3.NhaTho.Cua1` tới `Cua4` | `Map3_CuaNhaTho` | Chặn người suốt ngày 1, kể cả lúc nước rút. Mở từ đầu ngày 2 |
-| Tường viền | `Map3.TuongVien` | | Vô hình, chặn người leo núi ra ngoài. Tia dò mặt đất từ trên xuống không trúng, tia ngang thì trúng |
+| Tường viền | `Map3.TuongVien` | | Vô hình, chặn người leo núi ra ngoài. Chặn người, không chặn tia (`CanQuery` tắt), như Map 1 |
 | Chuông báo nước | `Map3.ChuongNuoc` | `Map3_ChuongNuoc` | Khối đánh dấu chỗ phát tiếng, trên tháp Nhà Thờ |
 
-**Mốc** là danh sách, không phải khối trong map, giống Map 2: `tools/map3/moc-game.json`, mỗi dòng có `loai, ten, x, z, cao`. Tệp **đã có**, 74 mốc, độ cao đo bằng tia trên khối thật. Chạy lại `node tools/map3/ghi-moc.mjs` thì các trường quái đã điền vẫn giữ nguyên.
+- Mặt nước và `ChuongNuoc` tắt cả `CanCollide`, `CanQuery`, `CanTouch`, để tia dò đất không đứng trên mặt nước. Cửa Nhà Thờ vẫn bật `CanQuery`.
+
+**Mốc** là danh sách, không phải khối trong map, giống Map 2: `tools/map3/moc-game.json`, mỗi dòng có `loai, ten, x, z, cao`. Tệp **đã có**, 74 mốc, độ cao đo bằng tia trên khối thật. Từ lúc phiên quái nhận việc điền quái thì phiên đó giữ tệp này, phiên map không sinh đè; cần sửa tọa độ thì nhắn nhau.
 
 | Loại | Số | Trường thêm |
 |---|---|---|
@@ -105,7 +107,18 @@ Khối thô (đất, cầu, mốc) do phiên Map 3 giữ. Code nước do phiên
 | `Trai` | 48, trong đó 16 ở dưới đáy | `Quai1, So1, Quai2, So2` do phiên quái điền |
 | `XuatPhat`, `NhaNguyen`, `LoRen`, `TamBanDo` | 6, 7, 1, 1 | |
 
-- `ngap: true` là chỗ dưới đáy: chỉ có quái, rương, boss lúc nước rút. Nước dâng thì quái ở đó xử lý ra sao là việc phiên cơ chế và phiên quái chốt với nhau.
+- `ngap: true` là chỗ dưới đáy: chỉ có quái, rương, boss lúc nước rút. Luật lúc nước dâng ở mục dưới.
+
+**Luật lúc nước dâng** (phiên điều phối, cơ chế và map thống nhất 29/12/2026; số tạm, chờ chơi thử):
+1. Quái ẩn đi và ngừng đuổi, nước rút thì hiện lại đủ máu, con đã chết thì thôi. Tính cả con thuộc mốc `ngap` lẫn con nào đang đứng chỗ nước sâu quá 3 stud.
+2. Boss nhỏ dưới đáy cũng ẩn, kể cả khi bị dụ lên bờ. Hiện lại thì giữ nguyên máu và trạng thái gãy.
+3. Rương, đồ rơi nằm yên tại chỗ. Đang ngập thì server không cho nhặt, không cho mở, không chỉ ẩn nút.
+4. Túi Đốm Sáng của người chết dưới đáy nổi lên chỗ khô gần nhất.
+5. Người đang gục được đưa lên chỗ khô gần nhất, tránh chỗ có quái đứng sát. Giữ nguyên giờ chờ cứu, không mất thêm máu.
+6. Người còn sống ở chỗ sâu quá 3 stud: về chỗ khô, mất 15% máu. Lặp lại trong 30 giây thì mất 30%. Không bao giờ chết vì nước.
+7. Dời người phải đi qua đường server đang dùng cho rơi vực, không thì bộ chống gian lận kéo ngược lại.
+8. Độ cao nước là một công thức theo giờ chung, server và máy khách cùng tính, server không gửi liên tục.
+9. Quái và đạn không thấy tường viền, nên tường nằm ngoài chỗ quái tới được.
 
 ## Tệp
 | Tệp | Là gì |
