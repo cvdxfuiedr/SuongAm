@@ -62,9 +62,25 @@ Mọi khu đã thay khối thô bằng hình thật, giữ nguyên chỗ đứng
 
 **Nước.** Code nước vẫn chỉ đổi độ cao bốn tấm `MatNuoc1` tới `MatNuoc4`. LocalScript `NuocDep` (trong StarterPlayerScripts) tự lo lớp nước sâu, sóng trôi, bọt bờ, lá sen và ván nổi, cảnh mờ lục khi máy quay ở dưới nước. Bọt bờ và vật nổi nằm riêng ở `Map3.NuocTrangTri`, có hai bộ, chỉ hiện khi nước đứng yên ở đúng mực 4 hoặc -29; đang dâng hay rút thì ẩn.
 
-Lái buôn: năm thuyền hàng. Hầm phong ấn: mới có sáu cửa hầm đóng kín để đánh dấu chỗ, chưa có lòng hầm.
+Lái buôn: năm thuyền hàng. Hầm phong ấn: xem bảng dưới.
 
-Dựng lại cả map: `node tools/map3/dung.mjs XemMap3 troi,dat,nuoc,khoi,toc-do`, rồi `nha-tho,pho,cau`, `khu`, `diem`, `cay,xa-gan,muc-giao`. Dựng lại `khoi` là mất hết phần chi tiết, phải chạy tiếp các phần sau. Đo nặng: `do-nang.mjs`. Kiểm đồ đặc đi xuyên: `kiem-vat`.
+### Sáu hầm phong ấn (phòng ẩn)
+Model `Map3.PhongAn`, thẻ y như Map 1 và Map 2 nên code cơ quan dùng luôn được: 6 `PhongAn_TuongGia`, 7 `PhongAn_Ruong`, 4 `PhongAn_Quai`. Bốn hầm ở đáy chìm chỉ vào được lúc nước rút; sàn các hầm này ngang đáy lòng chìm (-30), không đào sâu hơn vì đứng sâu quá 3 stud dưới nước là bị kéo về bờ.
+
+| Hầm | Cửa (x, z) | Vào được khi | Bên trong | Rương (bậc) | Quái |
+|---|---|---|---|---|---|
+| Hầm rượu Phố Chìm | -8, 180 | nước rút | vòm đá, thùng rượu, giá chai | 2 rương: 2 và 1 | có |
+| Lòng quả chuông | 352, 798 | nước rút | chui vào dưới vành quả chuông nằm nghiêng | 3 | không |
+| Khoang đáy Tàu Lớn | -828, -776 | nước rút | sườn tàu, hòm hàng, võng | 3 | có |
+| Quan tài hai đáy | -850, 795 | nước rút | hầm mộ, quan tài mở nắp, nến xanh | 3 | có |
+| Ruột Đê | 478, -468 | luôn khô | bánh răng cửa cống, bia đá | 2 | có |
+| Buồng máy bánh xe | 957, -200 | luôn khô | nhà đá riêng cạnh nhà máy, bánh răng gỗ | 2 | không |
+
+![Sáu hầm phong ấn](anh-map3/04-ham.jpg)
+
+Kiểm: `kiem-ham` (cửa kín, hầm không thủng, rương và quái không kẹt đồ), `chay-ham.luau` chạy bằng `choi-thu.mjs` sau bài nước rút (người máy húc tường, phá tường, tới rương, đi ra).
+
+Dựng lại cả map: `node tools/map3/dung.mjs XemMap3 troi,dat,nuoc,khoi,toc-do`, rồi `nha-tho,pho,cau`, `khu`, `diem`, `cay,xa-gan`, `ham,muc-giao`. Chạy lại `dat` hoặc `khu` thì phải chạy lại `ham`. Dựng lại `khoi` là mất hết phần chi tiết, phải chạy tiếp các phần sau. Đo nặng: `do-nang.mjs`. Kiểm đồ đặc đi xuyên: `kiem-vat`.
 
 ## Chưa kiểm được trên giấy
 - Đánh nhau trên cầu rộng 20 stud và mái nhà có chật không.
