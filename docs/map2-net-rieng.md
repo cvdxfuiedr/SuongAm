@@ -44,15 +44,18 @@ Trụ chuông: 20 xuống **16**, gạc sừng như hình đã duyệt, dồn v�
 ## 4. Quái theo vùng
 | Vùng | Quái chính | Cảm giác |
 |---|---|---|
-| Bắc, Rừng Sừng | Nai Sọ, Kẻ Gài Bẫy (thêm quạ canh trên rễ) | Trống, bị húc từ xa, phải nấp sau cây |
-| Đông nam, rừng rêu | Gốc Cây Rình, Kẻ Gài Bẫy | Kín, đi chậm, nghi mọi gốc cây |
-| Tây nam, than cháy | Thợ Đốt Than, Chó Tro | Dồn dập, phải giữ khoảng cách |
+| Bắc, Rừng Sừng | Nai Sọ, Thợ Rừng Ném Rìu, Kẻ Gài Bẫy (thêm quạ canh trên rễ) | Trống, bị húc từ xa, phải nấp sau cây |
+| Đông nam, rừng rêu | Gốc Cây Rình, Rết Rễ, Kẻ Gài Bẫy | Kín, đi chậm, nghi mọi gốc cây |
+| Tây nam, than cháy | Thợ Đốt Than, Chó Tro, Rết Rễ | Dồn dập, phải giữ khoảng cách |
 
 - **Gốc Cây Rình:** không đứng sát đường chính, và luôn có dấu hiệu: không phủ rêu, mắt than hé.
 - **Nai Sọ:** húc trúng cây thì choáng 2 giây.
 - **Thợ Đốt Than:** sắp chết thì nổ, có vòng báo. Đẩy vào nhóm quái khác thì chúng cùng dính.
 - **Kẻ Gài Bẫy:** vừa lùi vừa thả bẫy, bẫy dính cả quái.
-- Trại Nai Sọ luôn đúng 2 con nai, còn lại là Kẻ Gài Bẫy.
+- Trại Nai Sọ luôn đúng 2 con nai, còn lại là Kẻ Gài Bẫy hoặc Thợ Rừng Ném Rìu.
+- **Gấu Than:** một con ở tám trại rải khắp ba vùng, lưng cõng rương, hạ được là có đồ.
+- **Rết Rễ:** nhỏ, đi bầy, chui từ khe rễ.
+- **Thợ Rừng Ném Rìu:** đánh xa, phải nấp sau cây rồi áp sát.
 - Mỗi trại 3 tới 5 con. Hai trại sát nhau không cùng loại quái chính.
 
 ## 5. Boss
@@ -60,6 +63,7 @@ Trụ chuông: 20 xuống **16**, gạc sừng như hình đã duyệt, dồn v�
 |---|---|---|
 | Nhà Cưa | Mụ Phù Thủy Tro | đã có |
 | Khe Than | Sói Đầu Đàn Ba Sẹo | đã có |
+| Lưng Rễ Đông | **Bà Mối Tổ Quạ** (thêm) | gọi quạ, buộc tơ hồng; muốn đánh phải trèo lên rễ |
 | Bãi Cây Đổ | **Lợn Than** | Húc thẳng, dụ húc tường nứt để mở phòng, húc võng thì vướng |
 | Vòng Rễ Trời | **Thợ Săn Cụt Sừng** (mới, thay chỗ mượn) | Bắn cung gạc, đổi chỗ giữa các chân vòm, tự gài bẫy. Dụ hắn lùi vào bẫy của chính hắn |
 | Lò Đôi | **Người Gánh Than** (mới, thay chỗ mượn) | Khổng lồ gánh hai sọt than. Phá sọt sau lưng thì than đổ, hắn yếu nhưng sân có lửa |
