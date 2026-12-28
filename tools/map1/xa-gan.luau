@@ -1,6 +1,8 @@
 -- Làm nhẹ khi nhìn xa: LocalScript XaGan trong StarterPlayerScripts. Vật gắn thẻ "XaGan" có thuộc tính Tam (tâm) và Xa (tầm đổi):
 -- gần thì hiện thư mục Gan, xa quá tầm thì ẩn Gan và hiện Xa. Tháp không có thư mục Xa vì bóng xa ThapXa luôn hiện sẵn, nằm chìm trong vách
 local thap = KHO:FindFirstChild("Thap") if thap then thap:SetAttribute("Tam", V(0,0,-60)) thap:SetAttribute("Xa", 450) thap:AddTag("XaGan") end
+-- xác tháp đổ cách tháp hơn 300 nên tính tầm riêng, không thì đứng ngay cạnh phía tây nó đã biến mất
+local xacMoi = thap and thap:FindFirstChild("XacThap") if xacMoi then local cu = KHO:FindFirstChild("XacThap") if cu then cu:Destroy() end xacMoi.Parent = KHO xacMoi:SetAttribute("Tam", V(-300,0,20)) xacMoi:SetAttribute("Xa", 450) xacMoi:AddTag("XaGan") end
 -- tấm lấp ô cửa của ThapXa: chỉ hiện khi tháp chi tiết đã ẩn, không thì nhìn xa tháp như bộ khung rỗng. Nằm trong ThapXa để luôn có trong máy
 local tx = KHO:FindFirstChild("ThapXa") if tx then local cu = tx:FindFirstChild("LapThap") if cu then cu:Destroy() end
 	local m = Instance.new("Model") m.Name = "LapThap" m:SetAttribute("Tam", V(0,0,-60)) m:SetAttribute("Xa", 450) local x = Instance.new("Folder") x.Name = "Xa" x.Parent = m local mau, dam = DO(S.tuong,0.62), DO(S.tuong,0.42)

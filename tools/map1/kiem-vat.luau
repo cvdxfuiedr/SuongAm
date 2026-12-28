@@ -1,6 +1,6 @@
 -- Kiểm mọi phần đã dựng bằng NB/VC: vật lơ lửng, vật đi xuyên qua được, khối chặn cắn vào nhau, khối đặt sai chỗ. Không sửa gì trong map
 --   node tools/map1/dung.mjs XemMap1 kiem-vat
-local PHAN = {"LoiOmThap","LangChay","DonCanh","MoDa","GoTreoCo","TraiVay","CauDanNuoc","CauSong","TruChuong","LaiBuon","NhaNguyen","TraiLinh","CoiXay","XuatPhat","ChoGhe","CayDa","TuongThanh","SanTap","NghiaDia","SanBoss1","SanBoss2","SanBoss3","SanBoss4","SanBoss5"}
+local PHAN = {"PhongAn","LoiOmThap","LangChay","DonCanh","MoDa","GoTreoCo","TraiVay","CauDanNuoc","CauSong","TruChuong","LaiBuon","NhaNguyen","TraiLinh","CoiXay","XuatPhat","ChoGhe","CayDa","TuongThanh","SanTap","NghiaDia","SanBoss1","SanBoss2","SanBoss3","SanBoss4","SanBoss5"}
 local moi = OverlapParams.new() moi.FilterType, moi.FilterDescendantsInstances = Enum.RaycastFilterType.Include, {KHO}
 local ran = OverlapParams.new() ran.FilterType, ran.FilterDescendantsInstances, ran.RespectCanCollide = Enum.RaycastFilterType.Include, {KHO}, true
 local function VT(p) return math.floor(p.X)..","..math.floor(p.Y)..","..math.floor(p.Z) end

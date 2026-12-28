@@ -70,7 +70,7 @@ local function TUONGNUT(s, so) return function(m, B0) local cu = NGAU NGAU = Ran
 	local chinh = NUT(R(-0.12,0.12)*W0, s.Y-0.3, 22, 0, 0.42, 0.2)
 	for i, k in {3,6,9,12} do local q = chinh[k] if q then local huong = (i%2 == 0 and 1 or -1) local d = NUT(q[1], q[2], 5+i%3, huong, 0.2, 0.05) local q2 = d[3] if q2 then NUT(q2[1], q2[2], 3, -huong*0.8, 0.1, 0.04) end end end
 	local function gan(x, y) local g0 = 9 for _, q in chinh do if math.abs(q[2]-y) < h then g0 = math.min(g0, math.abs(q[1]-x)) end end return g0 end
-	P(m, V(W0,s.Y-0.1,1.3), B*CF(0,s.Y/2-0.05,0), DEM, M.Slate) for i = 1, 4 do P(m, V(0.2,0.2,0.2), B*CF(0,i*2,0), DEM, M.Slate) end -- mảnh thẳng trục giấu trong ruột, cho THANG dùng
+	P(m, V(W0,s.Y-0.1,1.3), B*CF(0,s.Y/2-0.05,0), DEM, M.Slate) for i = 1, 4 do P(m, V(0.2,0.2,0.2), B*CF(0,math.min(i*2,s.Y-0.6),0), DEM, M.Slate) end -- mảnh thẳng trục giấu trong ruột, cho THANG dùng
 	for r = 1, hang do local x = -W0/2-(r%2)*1.1 while x < W0/2 do local l = R(1.9,2.5) local a, b = math.max(x,-W0/2), math.min(x+l,W0/2) x += l local w = b-a-0.07 if w > 0.14 then local tim, y = (a+b)/2, (r-0.5)*h local k = gan(tim, y) local sat = k < 1.1
 		P(m, V(w,h-0.07,1.6), B*CF(tim,y,R(-0.02,0.02)), DO(S.tuong,(sat and 0.74 or 0.95)*R(0.9,1.1)), LM)
 		if sat and r > 1 and r < hang and R(0,1) < 0.25 then local d = R(0,1) < 0.5 and 1 or -1 P(m, V(R(0.3,0.55),R(0.2,0.36),1.72), B*CF(math.clamp(tim+d*w*0.42,-W0/2+0.4,W0/2-0.4),y+h*0.3,0)*G(0,0,R(20,60)), DEM, M.Slate) end end end end

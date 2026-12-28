@@ -40,14 +40,22 @@ local function DATTHANG(B) NB(nb, "thangda", B, THANGDA, {va=false,k=4}) local L
 	local goc = math.deg(math.atan2(MT,L0)) VC(V(math.sqrt(MT*MT+L0*L0),5,1.2), B*CF(-5-L0/2,MT/2+2,18.4)*G(0,0,goc)) VC(V(11,5,1.2), B*CF(0,MT+2.5,18.4)) VC(V(1.2,5,9), B*CF(4.9,MT+2.5,14)) VC(V(2.4,8,2.4), B*CF(-60,4,18.3)) end
 ---------------------------------------------------------------- đặt tường
 local soD = 0
+-- tháp KHO (kho vũ khí ẩn) có ruột rỗng: hai khúc tường chạm vào nó phải cắt theo lòng tháp bát giác
+local KHO4 = V(342,0,-486) local KB do local p, a, b = KHO4, V(558,0,-198), V(36,0,-576) local r = ((p-a).Unit+(p-b).Unit) if r:Dot(p) < 0 then r = -r end KB = CFrame.lookAt(p, p+r) end
+local function MEP(B, z1, z2) local t0 = KHO4-B.Position local ng = B.RightVector*math.sign(-t0:Dot(B.RightVector)) local lon = 0 for i = 0, 6 do local z = z1+(z2-z1)*i/6 for t = 0, 20, 0.1 do local q = KB:VectorToObjectSpace(ng*t-B.LookVector*(z-B:PointToObjectSpace(KHO4).Z)) local r = 0 for k = 0, 3 do r = math.max(r, math.abs(q.X*cos(k*pi/4)+q.Z*sin(k*pi/4))) end if r > 17 then break end lon = math.max(lon,t) end end
+	return B:PointToObjectSpace(KHO4).X, math.sign(-t0:Dot(B.RightVector)), lon end -- x tâm tháp, hướng ra khỏi tháp, khoảng phải chừa
+local function CAT(p, B, B1) B1 = B1 or B local L = B:ToObjectSpace(p.CFrame) local s, h, d = p.Size, 0, 0 local truc for _, q in {{"X",L.RightVector},{"Y",L.UpVector},{"Z",L.LookVector}} do h += math.abs(q[2].X)*s[q[1]]/2 d += math.abs(q[2].Z)*s[q[1]]/2 if math.abs(q[2].X) > 0.999 then truc = q[1] end end
+	local tx, ra, chua = MEP(B1, L.Z-d, L.Z+d) local moc = tx+ra*chua local xa, gan = (L.X-moc)*ra+h, (L.X-moc)*ra-h if gan >= 0 then return end if xa <= 0.05 or not truc then if xa <= 0.05 or (L.X-moc)*ra < 0 then p:Destroy() end return end
+	p.Size = V(truc == "X" and xa or s.X, truc == "Y" and xa or s.Y, truc == "Z" and xa or s.Z) p.CFrame = B*(L+V(moc+ra*xa/2-L.X,0,0)) end
+local function TUONGCAT(B1) return function(m, B) TUONGMAU(m, B) for _, p in m:GetChildren() do if p:IsA("BasePart") then CAT(p, B, B1) end end end end -- B1: khung thật ngoài map, B: khung của khuôn
 -- a, b hai đầu; ta, tb: đầu đó có tháp không; ds: kiểu từng đoạn (. thường, x mẻ răng, t có thang, v vỡ thủng về phía a, V vỡ về phía b, g kèm chòi gỗ)
 local function DOAN(a, b, ta, tb, ds) a, b = V(a[1],0,a[2]), V(b[1],0,b[2]) local l, u = (b-a).Magnitude, (b-a).Unit local ra = V(-u.Z,0,u.X) if ra:Dot(a+b) < 0 then ra = -ra end
 	local n = #ds local can = l-(ta and 17 or 0)-(tb and 17 or 0) if n*LT < can-0.1 or n*LT > l+0.5 then print("SỐ ĐOẠN SAI", a, b, n, "cần từ", can/LT, "tới", l/LT) end
 	local d0 = ta and tb and (l-n*LT)/2 or ta and l-n*LT or 0
-	for i = 1, n do local p, k = a+u*(d0+(i-0.5)*LT), ds:sub(i,i) local B = CFrame.lookAt(p, p+ra) soD += 1
+	for i = 1, n do local p, k = a+u*(d0+(i-0.5)*LT), ds:sub(i,i) local B = CFrame.lookAt(p, p+ra) soD += 1 local cat = (i == 1 and a == KHO4) or (i == n and b == KHO4)
 		if k == "v" or k == "V" then local tr = B.RightVector:Dot(u) > 0 TUONGVO(B, (k == "v") == tr and 1 or -1) -- phía a thấp khi k = v
-		else for _, q in NB(nb, k == "x" and "tuongnut" or k == "t" and "tuongthang" or "tuong", B, k == "x" and TUONGNUT or k == "t" and TUONGTHANG or TUONGMAU, {va=false,k=4}) do if q.Material ~= LM then q.CastShadow = false end end
-			LOI(V(LT,MT-0.05,15.1), B*CF(0,(MT-0.05)/2,0)) VC(V(LT,12,6), B*CF(0,6,-11)) VC(V(LT,8,2.4), B*CF(0,54,-12)) VC(V(LT,1.6,4), B*CF(0,MT-0.8,8.6))
+		else for _, q in NB(nb, cat and "tuongcat"..i or k == "x" and "tuongnut" or k == "t" and "tuongthang" or "tuong", B, cat and TUONGCAT(B) or k == "x" and TUONGNUT or k == "t" and TUONGTHANG or TUONGMAU, {va=false,k=4}) do if q.Material ~= LM then q.CastShadow = false end end
+			local l1, l2 = LOI(V(LT,MT-0.05,15.1), B*CF(0,(MT-0.05)/2,0)), VC(V(LT,12,6), B*CF(0,6,-11)) if cat then CAT(l1, B) CAT(l2, B) end VC(V(LT,8,2.4), B*CF(0,54,-12)) VC(V(LT,1.6,4), B*CF(0,MT-0.8,8.6))
 			if k == "t" then for s = -1, 1, 2 do VC(V(10.4,3,1.2), B*CF(s*10.6,MT+1.4,9.8)) end DATTHANG(B) else VC(V(LT,3,1.2), B*CF(0,MT+1.4,9.8)) end
 			if k == "g" then NB(nb, "choigo", B, CHOIGO, {va=false,k=4}) VC(V(25,6,1), B*CF(0,52,-18.6)) end end end end
 DOAN({414,450}, {572,162}, true, true, "..xgt.x..g") task.wait()
@@ -59,9 +67,14 @@ DOAN({-306,-512}, {-421,-394}, true, false, ".x...") DOAN({-446,-368}, {-558,-25
 DOAN({-558,-252}, {-584,126}, true, true, "..gxt..x..g.") task.wait()
 DOAN({-584,126}, {-386,460}, true, true, ".x..xgt..xg.") task.wait()
 print("đoạn tường", soD)
+-- tháp thứ 4 ruột rỗng, mặt trong có hốc 7,2 x 10 (tường giả bịt, đồ trong kho ở phong-an.luau)
+local function THAPKHO(m, B) THAPTRON(m, B) local F = B*G(0,180,0) TIM(m, F, 0, 5, -19.5, 3.4, 5.1, 2.6) P(m, V(7.24,8,2.4), F*CF(0,14,-17.8), S.tuong, LM) P(m, V(8.6,1.2,3.4), F*CF(0,10.6,-19.6), S.sang, LM) P(m, V(7.4,3.4,2.4), F*CF(0,12.9,-20), S.chan, LM, WG)
+	for s = -1, 1, 2 do P(m, V(4.9,13,4.4), F*CF(s*6.05,8.5,-21.1), S.chan, LM, WG) P(m, V(6.1,2.6,5), F*CF(s*6.65,1.3,-21), S.chan, LM) P(m, V(0.9,10,1.6), F*CF(s*4.05,5,-19.6), S.nga, LM) end end
+local function CHANKHO(B) for k = 0, 7 do local F = B*G(0,45*k,0) if k ~= 4 then VC(V(46*tan8,15,6.4), F*CF(0,7.5,-19.8)) else for s = -1, 1, 2 do VC(V(5.93,15,6.4), F*CF(s*6.56,7.5,-19.8)) end VC(V(7.2,5,6.4), F*CF(0,12.5,-19.8)) end if k < 4 then VC(V(42*tan8,47,38), F*CF(0,38.5,0)) end end end
 -- bảy tháp góc: mặt quay theo phân giác, bốn tháp có mái
 local TG = {{414,450},{572,162},{558,-198},{342,-486},{36,-576},{-306,-512},{-558,-252},{-584,126},{-386,460}}
 for i = 2, 8 do local p = V(TG[i][1],0,TG[i][2]) local a, b = V(TG[i-1][1],0,TG[i-1][2]), V(TG[i+1][1],0,TG[i+1][2]) local r = ((p-a).Unit+(p-b).Unit) if r:Dot(p) < 0 then r = -r end local B = CFrame.lookAt(p, p+r)
+	if i == 4 then NB(nb, "thapkho", B, THAPKHO, {va=false,k=4}) CHANKHO(B) for k = 0, 3 do LOI(V(33.4*tan8,48.8-k*0.05,33.4), B*CF(0,40.6,0)*G(0,45*k,0)) end continue end
 	NB(nb, "thaptron", B, THAPTRON, {va=false,k=4}) for k = 0, 3 do local e = LOI(V(33.4*tan8,65,33.4), B*CF(0,32.5,0)*G(0,45*k,0)) e.Size -= V(0,k*0.05,0) VC(V(46*tan8,14,46), B*CF(0,7,0)*G(0,45*k,0)) VC(V(42*tan8,62,38), B*CF(0,31,0)*G(0,45*k,0)) end
 	if i%2 == 1 or i == 8 then NB(nb, "maitron", B*CF(0,65.8,0), function(m, X) BATGIAC(m, X, 27, 11, S.tuong) for k = 0, 7 do local F = X*G(0,45*k,0) P(m, V(3,5,0.4), F*CF(0,5.6,-13.5), S.toi, M.Slate) CUNG(m, F*CF(0,7.6,-13.6), 1.7, 2.2, 0.6, 0.9, 2, S.nga, LM) end BATGIAC(m, X*CF(0,11,0), 30, 0.9, S.sang) MAINHON(m, X*CF(0,11.8,0), 16.6, 31, 8) end, {va=false,k=4}) end end
 task.wait()

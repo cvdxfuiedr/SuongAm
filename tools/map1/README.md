@@ -8,7 +8,7 @@ Dựng trong Roblox Studio (cần Studio mở file có tên cửa sổ là XemMa
     node tools/map1/kiem-bo-cuc.mjs
     node tools/map1/dung.mjs XemMap1 troi,dat,dat2,cong,pho-cong,thap-xa,thap,bac-nen,pho,tuong,cau-thap,san-tap,nghia-dia,san-boss,san-nam
     node tools/map1/dung.mjs XemMap1 ngoai-khu,cau,cho-nho,cay-da,trum,giap,choi,thoi-tiet,xa-gan
-    node tools/map1/dung.mjs XemMap1 co-quan,co-quan-hinh
+    node tools/map1/dung.mjs XemMap1 co-quan,phong-an,co-quan-hinh
 
 Phố: `node tools/map1/xep-pho.mjs` xếp nhà, đèn, đồ vật ra `pho-cho.json` (đừng sửa tay), rồi `pho.luau` dựng theo. Kiểm sau khi dựng: `node tools/map1/dung.mjs XemMap1 kiem-pho`.
 Kiểm vật lơ lửng, vật đi xuyên được, khối chặn cắn nhau: `kiem-vat` (thêm tên phần mới vào `PHAN`; cụm nến đi xuyên được là cố ý, tường gối vào tường ở đầu nối là bình thường). Xem khuôn nào nặng: `kiem-nang`.
@@ -29,7 +29,24 @@ Chế độ chơi làm chỗ kín tối hơn nhiều so với lúc dựng, nên 
 
 `xa-gan` đặt LocalScript `XaGan` vào StarterPlayerScripts. Chạy sau `pho`, `thap`, `thap-xa`; dựng lại một trong ba phần đó thì chạy lại `xa-gan`. Ghép vào game thì chép script này theo, thiếu nó map vẫn đúng hình nhưng nặng như cũ.
 
-`co-quan` đặt mốc cơ quan (bản gốc ở nhánh `co-quan`), `co-quan-hinh` thay mốc bằng Model thật: cửa then, song sắt, cần gạt, tấm bẫy, khối lỗ tên, tường nứt, đèn trụ. Luôn chạy cả hai, đúng thứ tự, sau cùng. Chạy riêng `co-quan` thì hình thật mất, còn mốc. Khối `Khung` tàng hình trong mỗi Model giữ hộp bao đúng bằng mốc, đừng xóa. Trong place xem thử không có luật game nên cửa đi xuyên được.
+`co-quan` đặt mốc cơ quan (bản gốc ở nhánh `co-quan`), `co-quan-hinh` thay mốc bằng Model thật: cửa then, song sắt, cần gạt, tấm bẫy, khối lỗ tên, tường nứt, đèn trụ. Luôn chạy `co-quan,phong-an,co-quan-hinh`, đúng thứ tự, sau cùng. Chạy riêng `co-quan` thì hình thật mất, còn mốc. Khối `Khung` tàng hình trong mỗi Model giữ hộp bao đúng bằng mốc, đừng xóa. Trong place xem thử không có luật game nên cửa đi xuyên được.
+
+## Phòng ẩn
+
+`phong-an` dựng chỗ giấu rương, không chỗ nào nằm trên đường bắt buộc. Ảnh: `docs/anh-map1/59-phong-an.jpg`.
+
+| Chỗ | Cách vào | Rương |
+|---|---|---|
+| Buồng kéo chuông, gầm cầu thang tháp chuông | tường giả `TuongGia_BuongChuong` | bậc 3, `quy` |
+| Hầm mộ sau nhà nguyện nghĩa địa | tường nứt `TuongNut_HamMo` cạnh bàn thờ | bậc 2, `quy` |
+| Lòng chóp tháp đổ | khe ở đáy chóp, có quái canh | bậc 2, `go` |
+| Kho vũ khí trong tháp góc cạnh sân tập | tường giả `TuongGia_KhoVuKhi` | bậc 3, `quy` |
+| Ba ngõ kín trong phố | tường nứt `TuongNut_NgoKin1..3` hoặc tường nứt cũ ở đầu kia | bậc 1, 1, 2, `go` |
+
+- Thẻ cho code: `PhongAn_TuongGia` (Model, khối `Chan` là PrimaryPart chặn thật, xóa Model là mở), `PhongAn_Ruong` (mốc 4×3×3, thuộc tính `Bac`, `Kieu`, mặt trước là -Z), `PhongAn_Quai` (`Bac`). Tường nứt mới dùng chung thẻ `CoQuan_TuongNut`.
+- Map chỉ có mốc; mở rương, phá tường, thả quái là việc của code game.
+- Kho cần tháp góc số 4 rỗng ruột (`tuong`: `THAPKHO`, `CHANKHO`, `TUONGCAT`), hầm mộ cần lỗ ở vách nhà nguyện (`nghia-dia`), lòng chóp cần chóp rỗng (`thap`).
+- `xa-gan` tách `XacThap` ra khỏi `Thap` để tính tầm ẩn riêng. Dựng lại `thap` mà quên `xa-gan` thì có hai xác tháp chồng nhau.
 
 **Lính** (`art/Map1_Quai.rbxm`: `LinhDaoNgu`, `XaThu`, `HiepSiSat`; `LinhCanh` nằm ở `art/CoQuan.rbxm`), làm lại theo thứ tự:
 

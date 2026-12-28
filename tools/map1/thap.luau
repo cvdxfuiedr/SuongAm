@@ -180,9 +180,16 @@ do local g = xac local p, q = V(-325,0,37), V(-198,0,4) local L = (q-p).Magnitud
 	-- mép gãy trên nền tháp và gạch đổ hai bên
 	for s = -1, 1, 2 do for i = 1, 9 do local k = X*CF(s*R(30,42),0,-R(6,xi-20)) local z = R(3,8) local x, zz = k.Position.X, k.Position.Z P(g, V(z*R(0.9,1.5),z*R(0.6,0.9),z), CF(x,H(x,zz)+z*0.22,zz)*G(R(-24,24),R(0,360),R(-24,24)), DO(S.tuong,R(0.84,1)), LM) end end
 	-- chóp nhọn rời ra, cắm nằm về phía tây
-	local a, b = V(-350,9,14), V(-399,3,-16) local T2 = CFrame.lookAt(a,b)*G(-90,0,0) CHOP(g, T2, 13, 58, 8, 0.8, S.dong, M.Concrete) for i = 1, 4 do local t = i*0.2 local r = 13*(1-t)+0.5 for k = 0, 3 do P(g, V(2*r*math.tan(pi/8),1,2*r), T2*CF(0,58*t,0)*G(0,45*k,0), S.dong2, ME, NHE) end end
-	for k = 0, 3 do P(g, V(2*12.6*math.tan(pi/8),5,25.2), T2*CF(0,-3,0)*G(0,45*k,0), S.nga, LM) P(g, V(2*13.6*math.tan(pi/8),1.4,27.2), T2*CF(0,0,0)*G(0,45*k,0), S.sang, LM) end for i = 1, 8 do local x, z = -346+R(-6,6), 12+R(-16,12) local s = R(2,5) P(g, V(s*1.3,s*0.8,s), CF(x,s*0.25,z)*G(R(-24,24),R(0,360),R(-24,24)), DO(S.tuong,R(0.84,1)), LM) end
-	VC(V(22,24,26), CFrame.lookAt(a,b)*CF(0,-1,-10)) VC(V(11,16,26), CFrame.lookAt(a,b)*CF(0,0,-34))
+	-- ruột rỗng: đáy chóp vỡ một khe rộng 5 chui vào được (rương, chỗ quái ở phong-an.luau)
+	local a, b = V(-350,9,14), V(-399,3,-16) local T2 = CFrame.lookAt(a,b)*G(-90,0,0) local ra = V(49,0,30).Unit local K = CFrame.lookAt(V(-350,0,14)+ra*3.2, V(-350,0,14)+ra*9) local KX = 2.5 -- K: -Z ra ngoài; KX: tim khe
+	local function DAI(y, r, t, d, mau, vl, o) for k = 0, 7 do P(g, V(2*(r+t/2)*math.tan(pi/8),d+(k%2)*0.05,t), T2*CF(0,y,0)*G(0,45*k,0)*CF(0,0,-r), mau, vl, o) end end
+	CHOP(g, T2, 13, 58, 8, 0.8, S.dong, M.Concrete) for i = 1, 4 do local t = i*0.2 DAI(58*t, 13*(1-t), 1, 1, S.dong2, ME, NHE) end DAI(-3, 11.4, 2.4, 5, S.nga, LM) DAI(0, 12.2, 2.6, 1.4, S.sang, LM)
+	for i = 1, 8 do local x, z = -346+R(-6,6), 12+R(-16,12) local s2 = R(2,5) local q = K:PointToObjectSpace(V(x,0,z)) local cf = CF(x,s2*0.25,z)*G(R(-24,24),R(0,360),R(-24,24)) if math.abs(q.X-KX) > 5 then P(g, V(s2*1.3,s2*0.8,s2), cf, DO(S.tuong,R(0.84,1)), LM) end end
+	for i, q in {{-9.4,9,2},{-7.2,15,-3},{-4.9,18.4,2},{-2.4,19,-2},{6.9,17,3},{9.2,11,-2}} do P(g, V(2.5,q[2],2.2+(i%2)*0.5), K*CF(q[1],q[2]/2-0.4,0)*G(q[3],0,-q[3]), DO(S.tuong,0.9+(i%3)*0.05), LM) end P(g, V(8,2.6,3), K*CF(KX-0.2,8.9,0)*G(0,3,-5), S.nga, LM) for i = 0, 2 do P(g, V(2.3,9.4-i%2*1.4,2), K*CF(KX-2.2+i*2.3,14.4-i%2*0.7,0.2), DO(S.tuong,0.9+i*0.05), LM) end
+	for i, q in {{-4,-2.6,3},{-2.6,-4,2},{7.6,-3,2.8},{9,-1.8,2.2},{-6.6,-3.4,2.6}} do P(g, V(q[3]*1.3,q[3]*0.8,q[3]), K*CF(q[1],q[3]*0.3,q[2])*G(i*17%30-14,i*47,i*11%24-10), DO(S.tuong,0.86+i*0.02), LM) end
+	VC(V(10.4,19,3), K*CF(-5.4,9.5,0)) VC(V(6,19,3), K*CF(8.1,9.5,0)) VC(V(5.4,12,3), K*CF(KX,14,0))
+	do local goc = math.deg(math.atan2(12,58)) for k = 0, 7 do local F2 = T2*G(0,45*k,0) VC(V(10.8,6,2.6), F2*CF(0,-3,-11.9)) for _, q in {{0,20},{20,40}} do local y = (q[1]+q[2])/2 local r = 12*(1-y/58) VC(V(2*12*(1-q[1]/58)*math.tan(pi/8)+0.3,20.6,1.4), F2*CF(0,y,-r-0.5)*G(goc,0,0)) end end end
+	VC(V(10,12,22), CFrame.lookAt(a,b)*CF(0,0,-47))
 	for _, t in {0.2,0.5,0.8} do DEN(P0(nb, V(0.2,0.2,0.2), X*CF(0,20,-xi*t), S.toi, M.Slate, {trong=1,bong=false,va=false}), C3(206,200,192), 48, 0.5) end end
 task.wait()
 ---------------------------------------------------------------- sân nền tháp: lan can vỡ quanh mép, đường lát từ bậc nam, đài gãy, tường thấp
