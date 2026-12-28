@@ -6,6 +6,7 @@ local S = require(Shared.SuKienLogic)
 local R = require(Shared.RunConfig)
 local FogLogic = require(Shared.FogLogic)
 local DoKho = require(Shared.DoKhoLogic)
+local TranNgan = require(Shared.TranNganLogic)
 local Fog = require(script.Parent.Fog)
 local Mobs = require(script.Parent.Mobs)
 local Loot = require(script.Parent.Loot)
@@ -464,7 +465,8 @@ function SuKien.start(seed: number, day: number, _teamSize: number?, fogPlan, kh
 	SuKien.stop()
 	plan, bacKho = fogPlan, kho or 0
 	startAt = api.clock()
-	for _, e in SuKien.force and { SuKien.force } or S.list(seed, bacKho) do
+	NIGHT = fogPlan.day[#fogPlan.day].at
+	for _, e in SuKien.force and { SuKien.force } or TranNgan.suKien(S.list(seed, bacKho), fogPlan) do
 		if e.day == day then
 			cur = { kind = e.kind, at = e.at, day = day, seed = seed, stage = "cho" }
 		end

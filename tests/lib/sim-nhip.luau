@@ -34,16 +34,18 @@ local function take(s, o)
 end
 
 -- trả về { [ngày] = { level, visits, tier, souls = Đốm Sáng kiếm được, mods } } lúc vào đêm 1, đêm 2, và [3] = lúc rời trại nghỉ. cham: số giây đứng ngó mỗi chỗ.
+-- ngan: bảng TranNganLogic = đi trận ngắn, chỉ có [1]. Bỏ trống thì y như trận đủ.
 -- mo: false = không vào hầm mỏ nào, true = cả trận ghé đúng 1 hầm mỏ (ngày 1), không ghi = gặp thì vào, thường là vét cả 2-3 hầm. Đá mài KHÔNG tính viên mua ở lái buôn và đá trong lâu đài
-function S.match(seed: number, team: number, cham: number?, mo: boolean?)
+function S.match(seed: number, team: number, cham: number?, mo: boolean?, ngan: any?)
+	local DAY, dom, ruong = ngan and ngan.NIGHT or DAY, ngan and ngan.DOM or 1, ngan and ngan.RUONG or 0
 	local plan, rand = B.plan(seed), K.rng("nhip", seed, team)
 	local s, out = K.new(), {}
 	local mines = 0 -- số hầm mỏ đã vào cả trận
 	local done, x, z = {}, plan.xuatPhat.x, plan.xuatPhat.z
-	for day = 1, 2 do
+	for day = 1, ngan and 1 or 2 do
 		local now, visits = 0, 0
 		local earned, da, caps = 0, 0, 0 -- da: đá mài nhặt được
-		local function gain(n) n = math.floor(n * K.mods(s).souls + 0.5); s.souls += n; earned += n end
+		local function gain(n) n = math.floor(n * K.mods(s).souls * dom + 0.5); s.souls += n; earned += n end
 		local function clear(kind, elite, bac, rate) -- hạ 1 con: tốn giờ, được Đốm Sáng
 			local w = ML.world(team, 1, day)
 			local m = ML.add(w, kind, elite, bac, 0, 0, 0, 0, 1)
@@ -95,6 +97,7 @@ function S.match(seed: number, team: number, cham: number?, mo: boolean?)
 				take(s, K.prize(seed, "thap", pick.id, 1, bac)[math.floor(rand() * 3) + 1])
 			end
 			for i, kieu in c.ruong do
+				local bac = math.min(3, bac + ruong)
 				local w, n = K.chest(seed, pick.id .. i, 1, bac, kieu)
 				gain(n); take(s, { kind = "vukhi", item = w })
 				if K.chestStone(seed, pick.id .. i, 1, bac, kieu) then da += 1 end
@@ -111,6 +114,9 @@ function S.match(seed: number, team: number, cham: number?, mo: boolean?)
 			best(s)
 		end
 		out[day] = { level = s.level, visits = visits, tier = K.tierNow(s.weapons[s.equip], s.level), da = da, souls = earned, mods = K.mods(s) }
+		if ngan then
+			return out
+		end
 		gain(K.NIGHT_SOULS[day])
 		take(s, K.nightReward(seed, day, 1)[1])
 		best(s)

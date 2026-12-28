@@ -15,6 +15,8 @@ local Night = require(Shared.NightConfig)
 local K = require(Shared.KinhLogic)
 local DoKho = require(Shared.DoKhoLogic)
 local CQ = require(Shared.CoQuanLogic)
+local Ngan = require(Shared.TranNganLogic)
+local ChonTran = require(script.Parent.ChonTran)
 -- hầm mộ, lò rèn (DiaDiem), sự kiện trong ngày (SuKien), cột gió và trèo gờ (DiChuyenMap), cơ quan trong map (CoQuan): file nào chưa có thì ngày vẫn chạy, chỉ thiếu phần đó
 local EXTRA = {}
 for _, name in { "DiaDiem", "SuKien", "DiChuyenMap", "CoQuan" } do
@@ -34,15 +36,15 @@ end
 -- stage: wait | lobby | day | dusk | night | dawn | camp | result. day: 1..3, đêm n thuộc ngày n
 -- seed: của trận, startAt: đầu ngày, beganAt: đầu trận, sites: sân boss của từng ngày
 -- bac: bậc Sương Đặc, chốt lúc rời sảnh. forceKho: bài test ép bậc
+-- ngan: đang đi trận ngắn (1 ngày, 1 đêm), chốt lúc rời sảnh. Số ở shared/TranNganLogic
 -- skipLobby = true: không qua sảnh, hết trận vào luôn trận mới (autotest)
-local Run = { stage = "wait", bac = 0, forceKho = nil, day = 1, seed = 0, startAt = 0, beganAt = 0, plan = nil, site = nil, sites = {}, skipLobby = false }
+local Run = { stage = "wait", ngan = false, bac = 0, forceKho = nil, day = 1, seed = 0, startAt = 0, beganAt = 0, plan = nil, site = nil, sites = {}, skipLobby = false }
 local Fight, api, moc
 local stageAt, nextAt = 0, 0
 local respawn = {} -- [player] = { at = lúc dậy, x, z = chỗ chết }
 local nights = {} -- [UserId] = có mặt lúc hạ boss mấy đêm. Rời ra vào lại vẫn còn
 local gateAt = 0
 local gate = {} -- { part, transparency, collide }
-local NIGHT = R.DAY[#R.DAY].at
 local DUSK = 0.7 -- màn hình tối đi rồi mới dời người
 local CALM = 1.5 -- sảnh, trại: mất nhân vật thì chừng này giây sau dậy lại, không bị phạt
 
@@ -63,7 +65,7 @@ local lastMsg = nil
 local function setStage(s: string, info)
 	Run.stage, stageAt = s, api.clock()
 	local msg = info or {}
-	msg.stage, msg.day = s, Run.day
+	msg.stage, msg.day, msg.ngan = s, Run.day, Run.ngan or nil
 	lastMsg = msg
 	Fight.toAll("run", msg)
 	if Run.onStage then -- DoLuong nghe
@@ -300,7 +302,8 @@ local function startDay(n: number)
 	breathe()
 	Mobs.start(seed, moc, Fight.count(), n, Run.bac)
 	local mid = moc.TamBanDo.Position
-	Run.plan = DoKho.fog(FogLogic.plan(seed, { x = mid.X, z = mid.Z }, { x = Run.site.Position.X, z = Run.site.Position.Z }), Run.bac)
+	local plan = FogLogic.plan(seed, { x = mid.X, z = mid.Z }, { x = Run.site.Position.X, z = Run.site.Position.Z })
+	Run.plan = DoKho.fog(Run.ngan and Ngan.plan(plan) or plan, Run.bac)
 	Fog.start(Run.plan, Run.startAt)
 	if EXTRA.DiaDiem then
 		breathe()
@@ -332,6 +335,8 @@ function Run.startMatch(seed: number?)
 	Run.beganAt = api.clock()
 	Run.bac = Sanh.lock(Run.forceKho)
 	Fight.bac = Run.bac
+	Run.ngan = ChonTran.lock()
+	Loot.dom, Loot.ruong = Run.ngan and Ngan.DOM or 1, Run.ngan and Ngan.RUONG or 0
 	Fight.setCharge(0)
 	table.clear(nights)
 	-- cả trận một bố cục, 3 ngày 3 sân khác nhau
@@ -386,8 +391,8 @@ local function night()
 	setGate(false)
 	Run.te = EXTRA.CoQuan ~= nil and EXTRA.CoQuan.te
 	setStage("night", { te = Run.te or nil })
-	Run.boss = Night.pick(Run.day, Run.seed, Run.forceBoss or workspace:GetAttribute("TrumCuoi"))
-	Fight.start(Night[Run.day].hp, Run.boss, Run.te)
+	Run.boss = Run.ngan and Ngan.pick(Run.seed, Run.forceBoss) or Night.pick(Run.day, Run.seed, Run.forceBoss or workspace:GetAttribute("TrumCuoi"))
+	Fight.start(Run.ngan and Ngan.HP[Run.boss] or Night[Run.day].hp, Run.boss, Run.te)
 end
 
 local function result(won: boolean)
@@ -395,7 +400,10 @@ local function result(won: boolean)
 	for _, p in Players:GetPlayers() do
 		local s = Loot.summary(p)
 		local a = K.award(Run.seed, p.UserId, nights[p.UserId] or 0, Run.bac, won and Run.te and CQ.TE.kinh or 0)
-		a.trum = won
+		if Run.ngan then
+			a = Ngan.award(Run.seed, p.UserId, won and ChonTran.du(p, now - Run.beganAt), Run.bac, Run.te)
+		end
+		a.trum = won and not Run.ngan -- trận ngắn không tính là hạ trùm cuối: không mở bậc Sương Đặc
 		Kho.award(p, a)
 		table.insert(rows, { name = p.DisplayName, userId = p.UserId, level = s.level, kills = s.kills, xu = a.xu, kinh = a.kinh })
 	end
@@ -415,7 +423,7 @@ local function finish(how: string)
 	for _, p in Players:GetPlayers() do
 		nights[p.UserId] = (nights[p.UserId] or 0) + 1
 	end
-	if Run.day >= #Night then
+	if Run.ngan or Run.day >= #Night then
 		result(true)
 		return
 	end
@@ -500,7 +508,7 @@ function Run.step(dt: number)
 		Mobs.step(now, dt)
 		Loot.step(now, dt)
 		wakeUp(now)
-		if now - Run.startAt >= NIGHT then
+		if now - Run.startAt >= Run.plan.day[#Run.plan.day].at then
 			Run.toNight()
 		else
 			extras("step", now, dt) -- để cuối: lỗi ở đây cũng không chặn được trời tối
@@ -532,6 +540,7 @@ function Run.init(fight)
 	Fight.onJoin = function(p)
 		Loot.join(p)
 		Sanh.join(p)
+		ChonTran.join(p)
 		if Run.stage == "day" then
 			Mobs.setTeam(Fight.count())
 		end
@@ -609,6 +618,7 @@ function Run.init(fight)
 		Loot.init(api)
 		extras("init", api)
 		Sanh.init(api)
+		ChonTran.init(api, Run)
 		-- sàn tàng hình dưới sảnh thì máy nào cũng giữ: về sảnh mà hình chưa tới kịp vẫn có chỗ đứng
 		local floor, foot = Instance.new("Model"), Instance.new("Part")
 		floor.Name, floor.ModelStreamingMode = "NenSanh", Enum.ModelStreamingMode.Persistent

@@ -1,0 +1,59 @@
+-- Chọn trận đủ hay trận ngắn ở sảnh, và nhớ ai vào trận lúc nào. Run cầm nhịp, số ở shared/TranNganLogic.
+-- Lựa chọn nằm ở thuộc tính workspace TranNgan (server đặt, client đọc), chung cả đội, giữ nguyên qua các trận tới lúc có người đổi.
+local Players = game:GetService("Players")
+local T = require(game:GetService("ReplicatedStorage").Shared.TranNganLogic)
+
+local ChonTran = {}
+local NGHI = 0.25 -- mỗi người đổi cách nhau ít nhất chừng này giây
+local api, run
+local luc = setmetatable({}, { __mode = "k" }) -- [player] = lần đổi gần nhất
+local vao = {} -- [UserId] = lúc vào trận này. Rời ra vào lại vẫn tính từ lần đầu
+local tu = 0
+
+-- cổng sắp mở: thôi nhận, để cả đội khỏi bị đổi trận vào giây chót
+function ChonTran.khoa(now: number): boolean
+	local till = workspace:GetAttribute("CongLuc") or 0
+	return till > 0 and till - now <= T.KHOA_CONG
+end
+
+local function onRemote(p: Player, want: any)
+	if type(want) ~= "boolean" or not p.Parent or run.stage ~= "lobby" or run.loading then
+		return
+	end
+	local now = api.clock()
+	if now - (luc[p] or -1) < NGHI or ChonTran.khoa(now) then
+		return
+	end
+	luc[p] = now
+	workspace:SetAttribute(T.CO, want)
+end
+
+-- Run gọi lúc rời sảnh: trận này có phải trận ngắn không
+function ChonTran.lock(): boolean
+	tu = api.clock()
+	table.clear(vao)
+	for _, p in Players:GetPlayers() do
+		vao[p.UserId] = tu
+	end
+	return workspace:GetAttribute(T.CO) == true
+end
+
+function ChonTran.join(p: Player)
+	vao[p.UserId] = vao[p.UserId] or api.clock()
+end
+
+-- có mặt đủ lâu để nhận thưởng thắng không. secs = trận dài bao lâu
+function ChonTran.du(p: Player, secs: number): boolean
+	return api.clock() - (vao[p.UserId] or math.huge) >= secs * T.CO_MAT
+end
+
+function ChonTran.init(a, r)
+	api, run = a, r
+	workspace:SetAttribute(T.CO, workspace:GetAttribute(T.CO) == true)
+	local remote = Instance.new("RemoteEvent")
+	remote.Name = "ChonTran"
+	remote.OnServerEvent:Connect(onRemote)
+	remote.Parent = api.net
+end
+
+return ChonTran

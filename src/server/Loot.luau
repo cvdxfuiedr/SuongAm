@@ -102,8 +102,9 @@ local function apply(p: Player, st, gain: boolean?)
 	mark(p, st)
 end
 
+Loot.dom, Loot.ruong = 1, 0 -- trận ngắn: nhân Đốm Sáng, nâng bậc rương. Run đặt lúc vào trận
 local function gainSouls(p: Player, st, n: number): number
-	n = math.floor(n * st.mods.souls + 0.5)
+	n = math.floor(n * st.mods.souls * Loot.dom + 0.5)
 	st.s.souls += n
 	mark(p, st)
 	return n
@@ -812,7 +813,7 @@ function Loot.start(newSeed: number, moc: Folder, n: number?)
 				bell(name, upright(part))
 			elseif name:match("^Ruong%d+$") then
 				local bac = part:GetAttribute("Bac")
-				bac = math.min(3, (type(bac) == "number" and bac or 1) + day - 1)
+				bac = math.min(3, (type(bac) == "number" and bac or 1) + day - 1 + Loot.ruong)
 				local kieu, dd = part:GetAttribute("Kieu"), part:GetAttribute("DiaDiem")
 				kieu = K.CHEST[kieu] and kieu or "go"
 				local key = dd ~= nil and not keyGone[name] and K.chestKey(matchSeed, name, kieu, dd == "Choi")
