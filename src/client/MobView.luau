@@ -63,6 +63,8 @@ local function greybox(kind: string): Model
 	return model
 end
 
+local VO = 0.5 -- boss nhỏ còn chừng này phần máu thì đổi sang hình vỡ giáp (số tạm)
+local CAT = CFrame.new(0, -300, 0) -- khối của trạng thái khác: cất đi
 local warned = {}
 local function protoOf(kind: string, elite: boolean)
 	local key = elite and kind .. "+" or kind
@@ -70,7 +72,7 @@ local function protoOf(kind: string, elite: boolean)
 		return protos[key]
 	end
 	local src = nil
-	for _, name in { "Map1_Quai", "Map1_Quai2", "Map1_Trum", "Map2_Quai", "Map2_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do -- Map1_*: vẽ lại theo phong cách mới, đứng đầu nên thắng bản cũ cùng tên; kẻ canh mộ, kẻ săn nằm ở art/SuKien.rbxm. Đội quân lâu đài, boss ngoài map: art/QuaiMoi.rbxm
+	for _, name in { "Map1_BossVo", "Map1_Quai", "Map1_Quai2", "Map1_Trum", "Map2_Quai", "Map2_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do -- Map1_*: vẽ lại theo phong cách mới, đứng đầu nên thắng bản cũ cùng tên; kẻ canh mộ, kẻ săn nằm ở art/SuKien.rbxm. Đội quân lâu đài, boss ngoài map: art/QuaiMoi.rbxm
 		local kit = ReplicatedStorage.DoHoa:FindFirstChild(name)
 		src = src or kit and kit:FindFirstChild(kind)
 	end
@@ -142,7 +144,7 @@ end
 local function makeBody(kind: string, elite: boolean)
 	local proto = protoOf(kind, elite)
 	local model = proto.model:Clone()
-	local body = { proto = proto, model = model, parts = {}, clear = {}, all = {} }
+	local body = { proto = proto, model = model, parts = {}, clear = {}, all = {}, hien = nil }
 	for i, g in proto.groups do
 		local list = {}
 		for _, p in (model:FindFirstChild(g.name) :: Instance):GetDescendants() do
@@ -150,6 +152,11 @@ local function makeBody(kind: string, elite: boolean)
 				table.insert(list, p)
 				table.insert(body.all, p)
 				table.insert(body.clear, p.Transparency)
+				local hien = p:GetAttribute("Hien") -- khối chỉ có ở một trạng thái: lanh | vo (docs/map1-boss-vo.md)
+				if hien then
+					body.hien = body.hien or {}
+					body.hien[p] = hien
+				end
 			end
 		end
 		body.parts[i] = list
@@ -161,7 +168,11 @@ local function makeBody(kind: string, elite: boolean)
 	local k = ML.kind(kind, elite)
 	local title = k.ten or elite and "Q_DoiTruong"
 	gui.Size = UDim2.fromOffset(k.ten and 170 or elite and 90 or 54, title and 26 or 6)
-	local anchor = body.parts[1] and body.parts[1][1]
+	local anchor = nil -- thanh máu bám vào khối lúc nào cũng hiện
+	for _, p in body.parts[1] or {} do
+		anchor = anchor or not (body.hien and body.hien[p]) and p or nil
+	end
+	anchor = anchor or body.parts[1] and body.parts[1][1]
 	gui.StudsOffsetWorldSpace = Vector3.new(0, k.height + 0.9 - (anchor and proto.groups[1].pivot.Y or 0), 0)
 	gui.Adornee, gui.Parent = anchor, model
 	local back = Instance.new("Frame")
@@ -863,6 +874,14 @@ local function place(r, now: number, dt: number, count: number): (number, CFrame
 	else
 		base = CFrame.new(r.pos + Vector3.new(0, (cur.cao or 0) * big, 0)) * CFrame.Angles(0, r.yaw, 0)
 	end
+	local hien, the = b.hien, nil
+	if hien then
+		the = (r.hp or 1) <= VO and "vo" or "lanh"
+		if r.the and r.the ~= the and the == "vo" and not r.dead then
+			ctx.Fx.play("ReNo", r.pos + Vector3.new(0, r.k.height * 0.6, 0), "VoSanh")
+		end
+		r.the = the
+	end
 	local world, head = b.world or {}, base
 	b.world = world
 	for i, g in b.proto.groups do
@@ -876,7 +895,7 @@ local function place(r, now: number, dt: number, count: number): (number, CFrame
 		for j, p in b.parts[i] do
 			count += 1
 			moveParts[count] = p
-			moveCFs[count] = cf * offs[j]
+			moveCFs[count] = hien and hien[p] and hien[p] ~= the and CAT or cf * offs[j]
 		end
 	end
 	return count, head

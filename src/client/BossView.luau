@@ -27,6 +27,7 @@ local FLAT = CFrame.Angles(0, 0, math.rad(90)) -- đĩa tròn: khối trụ nằ
 local AWAY = CFrame.new(0, -300, 0)
 local VONG_DI = { nguoi = 5.7, thu = 8.4 } -- động tác Di: đi được chừng này stud thì hết 1 vòng bước
 
+V.chuong, V.chuongTill, V.vang = 0, math.huge, 0 -- chuông trên lưỡi hái: nứt mấy nấc, hết lúc nào, đã ngân mấy lần
 V.chat = {} -- [trạng thái] = hết lúc nào, để hiện trên thanh máu
 function V.setChat(chat: string, now: number, _by: number?)
 	V.chat[chat] = now + (Chat.NO[chat].secs or 1.5)
@@ -53,7 +54,7 @@ local function newBody(id: number, src: Instance?)
 		if m then
 			local khop = m:FindFirstChild(ArtNames.KHOP)
 			local pivot = khop and CFrame.new(khop.Position) or CFrame.new(m:GetPivot().Position)
-			local g = { name = name, pivot = pivot, from = #b.parts, offs = {} }
+			local g = { name = name, pivot = pivot, from = #b.parts, offs = {}, hien = {} }
 			for _, p in m:GetDescendants() do
 				if p:IsA("BasePart") then
 					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
@@ -61,6 +62,7 @@ local function newBody(id: number, src: Instance?)
 					table.insert(b.parts, p)
 					table.insert(b.cfs, AWAY)
 					table.insert(g.offs, pivot:ToObjectSpace(p.CFrame))
+					g.hien[#g.offs] = p:GetAttribute("Hien") -- khối chỉ có ở một trạng thái: pha1, pha2, chuong0..3 (docs/map1-boss-vo.md)
 				end
 			end
 			b.groups[name] = g
@@ -97,7 +99,7 @@ end
 function V.build()
 	unbuild()
 	local function tim(name: string): Instance? -- bản vẽ lại thắng bản cũ
-		for _, kho in { "Map1_Trum", "Map2_Trum" } do
+		for _, kho in { "Map1_BossVo", "Map1_Trum", "Map2_Trum" } do
 			local moi = ReplicatedStorage.DoHoa:FindFirstChild(kho)
 			local m = moi and moi:FindFirstChild(name)
 			if m then
@@ -627,6 +629,7 @@ function V.reset(maxHp: number, id: string?)
 	V.id, V.pha = V.cfg.id, 1
 	art = ArtNames.BOSS[V.id]
 	V.maxHp, V.hp, V.poise, V.state, attack, V.freezeUntil, V.hidden, since = maxHp, maxHp, V.cfg.POISE, "none", nil, 0, false, 0
+	V.chuong, V.chuongTill, V.vang = 0, math.huge, 0
 	table.clear(V.chat)
 	wipe()
 	V.build()
@@ -726,7 +729,14 @@ function V.event(e)
 	elseif e.type == "chuong" then -- gõ trúng quả chuông trên lưỡi hái
 		local at = ground(e.x, e.z, 6)
 		Fx.play("DoChuan", at)
+		V.chuong, V.chuongTill = math.min(e.n, 3), math.huge
 		if e.vang then
+			-- ngân xong lần đầu thì chuông lành lại, lần cuối thì vỡ luôn tới hết trận: đánh nữa vô ích
+			V.vang += 1
+			V.chuong = 3
+			if V.vang < V.cfg.CHUONG.lan then
+				V.chuongTill = e.untilT
+			end
 			attack = nil
 			wipe("don")
 			AmThanh.play("Gam_" .. V.id, at)
@@ -882,6 +892,10 @@ local function pose(b, now: number, dt: number)
 	local base = baseOf(b)
 	local foot = CFrame.new(b.pos) * CFrame.Angles(0, b.yaw, 0) -- gốc cây, ụ bùn bám đất: thân nhấp nhô, gốc thì không
 	local world = {}
+	if now >= V.chuongTill then
+		V.chuong, V.chuongTill = 0, math.huge
+	end
+	local pha, chuong = "pha" .. math.min(V.pha, 2), "chuong" .. V.chuong
 	for _, n in b.order do
 		local g, r = b.groups[n], cur[n] or { 0, 0, 0 }
 		local dad = art.CHA[n]
@@ -891,7 +905,8 @@ local function pose(b, now: number, dt: number)
 		local only = art.HIEN and art.HIEN[n] -- binh khí của pha khác thì cất đi
 		local cat = only and not only[V.pha]
 		for i, off in g.offs do
-			b.cfs[g.from + i] = cat and AWAY or cf * off
+			local h = g.hien[i]
+			b.cfs[g.from + i] = (cat or h and h ~= pha and h ~= chuong) and AWAY or cf * off
 		end
 	end
 	workspace:BulkMoveTo(b.parts, b.cfs, Enum.BulkMoveMode.FireCFrameChanged)

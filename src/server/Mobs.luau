@@ -8,7 +8,7 @@ local L = require(Shared.MobLogic)
 local DoKho = require(Shared.DoKhoLogic)
 local Chat = require(Shared.ChatLogic)
 
-local Mobs = { onDead = nil, onHit = nil, onBay = nil, tat = nil } -- onBay(người, giây chậm): giẫm bẫy. tat(x, z): vùng này Mắt Than đã dập. onHit(tin "mobHit"): Fight gán, để báo độc ăn dần
+local Mobs = { onDead = nil, onHit = nil, onBay = nil, onGay = nil, tat = nil } -- onBay(người, giây chậm): giẫm bẫy. tat(x, z): vùng này Mắt Than đã dập. onHit(tin "mobHit"): Fight gán, để báo độc ăn dần
 local api = nil
 local world = L.world(1)
 local evTin: RemoteEvent, evNhip: UnreliableRemoteEvent
@@ -277,6 +277,9 @@ function handle(list, m, by: Player?)
 				evTin:FireAllClients("hien", who.id, cm(who.x), cm(who.y), cm(who.z))
 			elseif e.type == "vo" then
 				evTin:FireAllClients("vo", who.id, e.con)
+				if Mobs.onGay and who.k.sot.truoc then
+					Mobs.onGay({ id = who.id, khoa = who.khoa, bac = who.bac, con = e.con, x = who.x, y = who.y, z = who.z })
+				end
 			elseif e.type == "guard" then
 				tell(who, "gat", e.untilT)
 			elseif e.type == "stagger" then

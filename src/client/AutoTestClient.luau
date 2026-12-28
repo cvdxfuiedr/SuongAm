@@ -585,7 +585,7 @@ function T.start(c)
 		cmd.khopXong()
 		local MP, A = require(ReplicatedStorage.Shared.MobPoses), require(ReplicatedStorage.Shared.ArtNames)
 		local id, src = ten or c.Boss.id, nil
-		for _, kit in { "Map1_Quai", "Map1_Quai2", "Map1_Trum", "Map2_Quai", "Map2_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do
+		for _, kit in { "Map1_BossVo", "Map1_Quai", "Map1_Quai2", "Map1_Trum", "Map2_Quai", "Map2_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do
 			local k = ReplicatedStorage.DoHoa:FindFirstChild(kit)
 			src = src or k and k:FindFirstChild(id)
 		end
@@ -600,7 +600,7 @@ function T.start(c)
 			if k then
 				local o = { khop = CFrame.new(k.Position), lech = {} }
 				for _, p in g:GetDescendants() do
-					if p:IsA("BasePart") and p.Name ~= "Khop" then table.insert(o.lech, o.khop:ToObjectSpace(p.CFrame)) end
+					if p:IsA("BasePart") and p.Name ~= "Khop" and not p:GetAttribute("Hien") then table.insert(o.lech, o.khop:ToObjectSpace(p.CFrame)) end
 				end
 				goc[n] = o
 			end
@@ -620,7 +620,7 @@ function T.start(c)
 				for n, o in goc do
 					local g, list = m:FindFirstChild(n), {}
 					for _, p in g and g:GetDescendants() or {} do
-						if p:IsA("BasePart") and p.Name ~= "Khop" then table.insert(list, p) end
+						if p:IsA("BasePart") and p.Name ~= "Khop" and not p:GetAttribute("Hien") then table.insert(list, p) end
 					end
 					if list[1] and list[1].Position.Y < -100 then continue end -- đang cất đi
 					if #list ~= #o.lech then out.thua = math.max(out.thua, math.abs(#list - #o.lech)) out.dau = ("%s có %d khối, mẫu %d"):format(n, #list, #o.lech) end
@@ -658,8 +658,9 @@ function T.start(c)
 	function cmd.bossHien()
 		local m, out = workspace:FindFirstChild("Boss"), {}
 		for _, g in m and m:GetChildren() or {} do
-			local p = g:FindFirstChildWhichIsA("BasePart", true)
-			if p and p.Position.Y > -100 then table.insert(out, g.Name) end
+			for _, p in g:GetDescendants() do
+				if p:IsA("BasePart") and p.Position.Y > -100 then table.insert(out, g.Name) break end
+			end
 		end
 		table.sort(out)
 		return table.concat(out, " ")
@@ -674,7 +675,8 @@ function T.start(c)
 				if y < lo then lo, ai = y, p.Parent.Name end
 			end
 		end
-		local than = m.Than:FindFirstChildWhichIsA("BasePart", true)
+		local than = nil
+		for _, p in m.Than:GetDescendants() do than = than or p:IsA("BasePart") and p.Position.Y > -100 and p or nil end
 		return { chan = lo, ai = ai, than = than.Position.Y }
 	end
 	function cmd.bossName()
