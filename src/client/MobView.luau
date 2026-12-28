@@ -17,6 +17,7 @@ local SHOW, HIDE = 170, 185 -- xa hơn thì cất hình đi
 local WARN = 0.45 -- loé báo đòn trước lúc trúng chừng này
 local CHEST = 3.4
 local FALL, FADE = 0.5, 1.1 -- ngã rồi tan
+local MANH = 20 -- nanh, gạc gãy nằm dưới đất chừng này giây
 local AIM_COLOR = Color3.fromRGB(255, 96, 50)
 local ZERO = { 0, 0, 0 }
 
@@ -678,10 +679,59 @@ function on.choang(id, untilT)
 	end
 end
 
+-- nanh, gạc vừa gãy: chép đúng bộ phận đó ra, văng lên rồi rơi nằm dưới đất một lúc
+local manh = {}
+local function roiMon(r)
+	for i, g in r.body.proto.groups do
+		if table.find(r.k.sot.phan, g.name) and #r.body.parts[i] > 0 then
+			local m = Instance.new("Model")
+			m.Name = "ManhGay"
+			for _, p in r.body.parts[i] do
+				local c = p:Clone()
+				c.LocalTransparencyModifier = 0
+				quiet(c)
+				c.Parent = m
+			end
+			local khung = m:GetBoundingBox()
+			m.WorldPivot = khung
+			m.Parent = folder
+			local a = r.yaw + math.pi / 2 -- văng sang bên trái đầu
+			table.insert(manh, { model = m, cf = khung, t = ctx.now(), vx = -math.sin(a) * 9, vz = -math.cos(a) * 9, san = r.pos.Y + 0.35 })
+		end
+	end
+end
+local function stepManh(now: number)
+	for i = #manh, 1, -1 do
+		local o = manh[i]
+		local t = now - o.t
+		if t > MANH + 2 then
+			o.model:Destroy()
+			table.remove(manh, i)
+		elseif not o.nam or t > MANH then
+			local cao = o.cf.Position.Y - o.san
+			local roi = (16 + math.sqrt(256 + 140 * math.max(0, cao))) / 70 -- lúc chạm đất: lên 16, rơi 35 t^2
+			local u = math.min(t, roi)
+			local lun = math.max(0, t - MANH) * 0.6 -- hết giờ thì lún xuống tro
+			local at = o.cf.Position + Vector3.new(o.vx * u, 16 * u - 35 * u * u - lun, o.vz * u)
+			o.model:PivotTo(CFrame.new(at) * CFrame.Angles(0, u * 3, u / roi * math.pi * 1.5) * o.cf.Rotation)
+			if t >= roi and not o.nam then
+				o.nam = true
+				ctx.Fx.play("NeBui", at)
+			end
+		end
+	end
+end
+
 function on.vo(id, con)
 	local r = mobs[id]
 	if r then
 		r.sot = con
+		if r.k.sot.truoc then
+			r.gayTill = ctx.now() + r.k.sot.khuyu + 0.3
+			if r.body then
+				roiMon(r)
+			end
+		end
 		if r.body then
 			hideSot(r, r.body)
 			ctx.Fx.play(r.k.sot.truoc and "GuongVo" or "BunNo", r.pos + Vector3.new(0, r.k.height * 0.7, 0))
@@ -846,7 +896,7 @@ local function wantPose(r, now: number)
 	elseif r.dead then
 		return held(r, "Chet", now), 9
 	elseif now < r.stunTill then
-		return held(r, "Choang", now), 10
+		return held(r, set.Gay and now < (r.gayTill or 0) and "Gay" or "Choang", now), 10
 	elseif now < r.flinchTill then
 		return held(r, "Khung", now), 38
 	end
@@ -1215,6 +1265,7 @@ function V.step(now: number, dt: number)
 	stepFires(now)
 	stepBays(now)
 	stepTo(now)
+	stepManh(now)
 	V.moved = count
 	for i = #moveParts, count + 1, -1 do
 		moveParts[i], moveCFs[i] = nil, nil

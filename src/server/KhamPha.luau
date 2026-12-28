@@ -4,6 +4,7 @@
 local Shared = game:GetService("ReplicatedStorage").Shared
 local K = require(Shared.LootLogic)
 local BoCuc = require(script.Parent.BoCuc)
+local BuonRong = require(script.Parent.BuonRong)
 local CanhGac = require(script.Parent.CanhGac)
 local Fight = require(script.Parent.Fight)
 local Loot = require(script.Parent.Loot)
@@ -321,6 +322,7 @@ function KhamPha.init(parent: Instance)
 end
 
 function KhamPha.stop()
+	BuonRong.stop()
 	table.clear(things)
 	table.clear(doors)
 	world:ClearAllChildren()
@@ -342,6 +344,10 @@ function KhamPha.start(day: number)
 		if MAKE[kind] and mark:IsA("BasePart") and mark:GetAttribute("O") ~= nil and not gone[mark.Name] then
 			MAKE[kind](mark, tonumber(i) :: number)
 		end
+	end
+	local rong = moc and moc:FindFirstChild("LaiBuonRong1")
+	if rong and rong:IsA("BasePart") then
+		BuonRong.start(day, rong, world)
 	end
 end
 

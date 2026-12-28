@@ -76,7 +76,7 @@ local function label(m: Model, r)
 		pr.ActionText, pr.ObjectText = L.get(TAKE[r.kind][1]), L.get(TAKE[r.kind][2])
 		pr.Enabled = not taken[m.Name]
 	elseif r.kind == "cho" then
-		pr.ActionText, pr.ObjectText = L.get("P_CHO"), L.get(m:GetAttribute("Hiem") and "P_CHO_HIEM" or "P_CHO_TEN")
+		pr.ActionText, pr.ObjectText = L.get("P_CHO"), L.get(m:GetAttribute("Rong") and "P_CHO_RONG" or m:GetAttribute("Hiem") and "P_CHO_HIEM" or "P_CHO_TEN")
 	elseif r.kind == "bando" then
 		pr.ActionText, pr.ObjectText = L.get("P_BANDO"), L.get("P_BANDO_TEN")
 		pr.Enabled = not m:GetAttribute("Doc")

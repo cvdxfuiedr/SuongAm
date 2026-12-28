@@ -19,5 +19,10 @@ const doan = (list, loai, e, rong) => list.flatMap(d => { const p = gon(d.diem, 
 const net = [...doan(bo.nuoc.filter(n => n.loai === 'doc'), 'suoi', 14), ...doan(bo.nuoc.filter(n => n.loai === 'vuc'), 'khe', 14), ...doan(bo.duong.filter(d => !d.tren && !/^Lối Dốc|^Lối sân/.test(d.ten)), 'duong', 14, 12), ...doan(bo.duong.filter(d => d.tren && !/^Lối/.test(d.ten)), 're', 10, 22)];
 out.push('}', '', '-- đoạn vẽ trên bản đồ: { x0, z0, x1, z1, rộng, loại }. re = lưng rễ trên cao', 'R.NET = {', ...net.map(n => `\t{ ${n.map(luau).join(', ')} },`), '}', '', '-- ba miền, đa giác { x, z }', 'R.MIEN = {');
 for (const [k, p] of Object.entries(bo.mien)) out.push(`\t${k} = { ${gon(p, 25).map(q => `{ ${Math.round(q[0])}, ${Math.round(q[1])} }`).join(', ')} },`);
-out.push('}', '', 'return R', '');
+// nối nhiều đoạn đường thành một: '-' ở đầu tên = đi ngược, [từ, tới] = chỉ lấy khúc giữa hai điểm gần nhất
+const noi = (list, e) => { const p = []; for (const t of list) { const [ten, tu, toi] = [t].flat(), nguoc = ten[0] === '-', d = bo.duong.find(x => x.ten === ten.replace(/^-/, '')); if (!d) throw Error('thiếu đường ' + ten);
+  let q = nguoc ? [...d.diem].reverse() : d.diem; if (d.tren) q = q.filter(v => Math.hypot(v[0] + 380, v[1] + 420) > 110); /* chừa Cổ Thụ: hốc cây hẹp */ const gan = m => q.reduce((b, v, i) => Math.hypot(v[0] - m[0], v[1] - m[1]) < Math.hypot(q[b][0] - m[0], q[b][1] - m[1]) ? i : b, 0); if (tu) q = q.slice(gan(tu), gan(toi) + 1);
+  for (const v of q) if (!p.length || Math.hypot(v[0] - p.at(-1)[0], v[1] - p.at(-1)[1]) > 4) p.push(v); } return `{ ${gon(p, e).map(v => `{ ${Math.round(v[0])}, ${Math.round(v[1])} }`).join(', ')} }`; };
+out.push('}', '', '-- ba lưng rễ, đi từ hốc cây ra ngọn: đường của lái buôn đi rong', 'R.RE = {', ...[['Lưng Rễ Nam 1', 'Lưng Rễ Nam 2', 'Lưng Rễ Nam 3'], ['Lưng Rễ Đông 1', 'Lưng Rễ Đông 2', 'Lưng Rễ Đông 3'], ['Lưng Rễ Tây 1', 'Lưng Rễ Tây 2']].map(l => `\t${noi(l, 1.5)},`),
+  '}', '', '-- đường của đoàn xe tang', 'R.XE = {', ...[['Lối Rừng Sừng', 'Lối Lá Sắt'], ['-Lối bờ hồ', '-Lối gãy Rễ Đông'], ['-Lối Vòng Rễ', 'Lối gãy Rễ Nam dưới'], ['Lối gãy Rễ Tây', ['Lối sân tây', [-1180, -130], [-1250, 250]], 'Lối Trại Săn']].map(l => `\t${noi(l, 2)},`), '}', '', 'return R', '');
 fs.writeFileSync('src/shared/BanDoRung.luau', out.join('\n')); console.log(dem, 'đoạn', net.length);
