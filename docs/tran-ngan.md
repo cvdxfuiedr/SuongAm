@@ -1,6 +1,6 @@
 # Đo người chơi, trận ngắn, vào lại sau rớt mạng
 
-Nhánh `tran-ngan`, đã kéo `co-quan` mới nhất (caf3287, có Map 2) vào. Ba món, mỗi món một commit. Trận đủ không đổi số nào.
+Nhánh `tran-ngan`, đã kéo `co-quan` mới nhất (d460563, có Map 2) vào. Ba món, mỗi món một commit. Trận đủ không đổi số nào.
 
 ## 1. Đo người chơi
 
@@ -117,13 +117,14 @@ Xem từng dòng: `git diff origin/co-quan tran-ngan -- <file>`.
 - Luật: `tests/do-luong`, `tran-ngan`, `tran-ngan-boss`, `vao-lai` (`.spec.luau`), hoặc chạy hết bằng `tools\build.ps1`.
 - Studio: `tools\autotest.ps1 -Phan tranDoLuong`, `-Phan tranNgan`, `-Phan tranVaoLai`, đều `-TimeoutSec 240`. Map 2 thật: `-Phan chayMap2N -TimeoutSec 400` (cần file map như `chayMap2A`).
 
-Đã chạy trên bản cuối: 70 bài luật đều qua; `tranNgan` 43/43, `tranVaoLai` 34/34. Chạy trước vài chỗ sửa nhỏ cuối ở `VaoLai` và `T.khai`: `tranDoLuong` 18/18 và bài cũ `tranKho`, `tranB`, `tranC`, `tranMoi`, `chaySK`, `chayNap`, `chayDo9` đều qua.
+Đã chạy trên bản cuối: 82 bài luật đều qua; `tranNgan` 43/43, `tranVaoLai` 34/34, `chayMap2N` (Map 2 thật) 10/10, `chayLinhMoi` 48/48, `chayGacChuong` 22/22. Trước khi kéo commit cuối của `co-quan` (d460563): `tranDoLuong`, `tranKho`, `tranB`, `tranC`, `tranMoi`, `chaySK`, `chayNap`, `chayDo9`, `chayRung`, `chayMap2D` đều qua.
 
-Hai cấu hình map đã thử: map 2.400 không khai gì, và cấu hình giả cỡ 3.600 khai trùm, vòng sương riêng (chạy trên hình Map 1). Hai tầng thử bằng một sàn đặt cao 42 stud.
+Trên Map 2 thật, bài thử cho rời ra rồi vào lại ở cạnh 16 trụ chuông và 4 chỗ hai tầng chồng nhau, mỗi chỗ thử cả tầng dưới và tầng trên.
 
 Chưa thử được:
 
-- **Map 2 thật**: chưa chạy lần nào. Nhánh `map2-ban-cuoi` chưa nối vào code trận (xem `docs/ban-giao-map2.md` ở nhánh đó). Trần thấp và tán lá trên đất Terrain thật cũng chưa thử.
+- `chayMap2C` không chạy xong trong 9 phút (`NHANH=3`), bản `co-quan` không có nhánh này cũng dừng đúng chỗ đó.
+- Cân trùm trận ngắn trên Map 2 bằng người đánh thật: mới có mô phỏng theo số Map 1.
 - **Hai người thật** (`-Nguoi 2`): máy khách thứ hai không vào được trên máy này, bản gốc `co-quan` cũng vậy. Phần còn đồng đội trong trận lúc mình rớt mạng mới chỉ soi code.
 - Điện thoại thật, rớt mạng thật, và số đo trên Creator Hub (cần game đã đăng).
 - `chayUi` có 2 mục hỏng, bản gốc `co-quan` hỏng y hệt.
