@@ -2,7 +2,9 @@
 
 Map 3.600 × 3.600 stud, cây khổng lồ cháy dở lệch tây bắc, ba rễ chạy khắp rừng. Hình, cách dựng lại: `docs/map2-mat-bang.md`. Bố cục tài liệu này giống `docs/ban-giao-map1.md`; chỗ nào giống Map 1 thì chỉ nhắc ngắn.
 
-**Trạng thái:** file giao đã có trong `art/` (nhánh `do-hoa`, 28/12/2026). Chưa có `map/Map2.rbxl`. Nhánh giao: chưa chốt.
+**Trạng thái:** file giao đã có trong `art/` (28/12/2026). Chưa có `map/Map2.rbxl`.
+
+**Nhánh bản cuối:** `map2-ban-cuoi`. Nhánh này gộp `map1-ban-cuoi` (code, Map 1) và `do-hoa` (map, quái, boss Map 2), chỉ cần lấy một nhánh này. Game trên nhánh vẫn chạy map cũ: Map 2, quái và boss Map 2 chưa nối vào code.
 
 Số tạm, cần duyệt trước khi cho người chơi:
 
@@ -19,6 +21,8 @@ Các file này do lệnh ở mục 5 tạo ra.
 | `art/Map2_Canh.rbxm` | Model `Map2`: mọi khối, phòng ẩn, thẻ, thuộc tính | 6,4 MB |
 | `art/Map2_Dat.rbxm` | `Terrain`: đất, đường, nước, mây | 3,5 MB |
 | `art/Map2_ThoiTiet.rbxm`, `Map2_XaGan.rbxm`, `Map2_Tieng.rbxm` | Ba LocalScript của map | dưới 10 KB |
+| `art/Map2_Quai.rbxm` | Bốn quái và bẫy sắt, xem `docs/map2-quai-boss.md` | 1,2 MB |
+| `art/Map2_Trum.rbxm` | Ba boss nhỏ, Chúa Nai Ba Bóng, bản bóng | 1,7 MB |
 | `map/Map2.rbxl` | Place đủ cả map, chỉ để mở ra xem | chưa có |
 | `tools/map2/map2.project.json` | Mẫu Rojo, có sẵn Streaming và ánh sáng | |
 | `tools/map2/moc-game.json` | 142 điểm mốc cho code đọc, đủ `x`, `cao`, `z` | |
@@ -108,9 +112,9 @@ Code đọc `workspace.BanDo.Moc`. Map chưa có thư mục đó, phải sinh t�
 |---|---|---|
 | `BossNho1` | 760, 0, 455 | Mụ Phù Thủy Tro |
 | `BossNho2` | -500, -45, 620 | Sói Đầu Đàn Ba Sẹo |
-| `BossNho3` | -760, 0, -30 | Lợn Than (chưa vẽ) |
-| `BossNho4` | 1190, 0, 960 | Boss mượn, chưa chốt con nào |
-| `BossNho5` | -1050, 0, 1010 | Boss mượn, chưa chốt con nào |
+| `BossNho3` | -760, 0, -30 | Lợn Than (`LonThan`) |
+| `BossNho4` | 1190, 0, 960 | Thợ Săn Cụt Sừng (`ThoSanCutSung`) |
+| `BossNho5` | -1050, 0, 1010 | Người Gánh Than (`NguoiGanhThan`) |
 
 `CanhGac` đang bốc ngẫu nhiên boss nhỏ, muốn đúng con đúng chỗ thì phải sửa chỗ chọn. Sân boss đã dựng sẵn cảnh: đừng dời thêm `workspace.SanDau` vào, giống Map 1.
 
