@@ -10,8 +10,8 @@ local function VL(x, z, doc)
 	if dr < 1 then return if n2 > 0.1 then M.Ground else M.Sand end
 	if doc > 4.6 then return if loai == "sau" then M.Basalt else M.Rock end
 	if loai == "sau" then return M.Basalt end
-	if loai == "de" then return if dd < 2 then M.Pavement elseif n1 > 0.1 then M.Ground else M.LeafyGrass end
-	if loai == "con" then return if n1 + n2 > 0 then M.Slate else M.Pavement end
+	if loai == "de" then return if dd < 2 then M.Cobblestone elseif n1 > 0.1 then M.Ground else M.LeafyGrass end
+	if loai == "con" then return if n1 + n2 > 0 then M.Slate else M.Cobblestone end
 	if loai == "long" then return if dd < n2 * 4 then M.Cobblestone elseif n1 + n2 * 0.5 > 0.1 then M.Sand else M.Mud end
 	for _, s in san do if (x - s.x) ^ 2 + (z - s.z) ^ 2 < 142 ^ 2 then return if n2 + n1 > 0.4 then M.Ground else M.Slate end end
 	if (x - muoi.x) ^ 2 + (z - muoi.z) ^ 2 < (muoi.r + 25 + n1 * 60) ^ 2 then return if n2 > 0.32 then M.Sand else M.Salt end
