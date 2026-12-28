@@ -90,9 +90,49 @@ Chưa có: tro rơi, 6 phòng ẩn, rương, trụ chuông, lái buôn. Chưa th
 - Độ nặng lúc chơi trên máy tính, 11 góc: 123 tới 322 nghìn tam giác, 280 tới 588 lượt vẽ. Nặng nhất là rừng rêu đông nam. Mức Map 1 là 515 và 606.
 - Màu cam dưới đất chỉ dành cho báo đòn, nên không đặt khe than trên mặt lưng rễ.
 - Vỏ cây dùng Basalt và Rock. Đừng dùng Cobblestone: nhìn gần thành đá lát.
-- Mười một khu, sân boss, trại vẫn là khối thô. Trong Rừng Sừng còn vài cây khối vuông của khối thô.
 
 Số liệu trong mục "Khối thô" ở trên là của bản trước.
+
+## Chi tiết đợt 2 (28/12/2026)
+![Chi tiết đợt 2](anh-map2/04-chi-tiet-dot-2.jpg)
+
+Dựng lại từ đầu, chạy đúng thứ tự:
+
+    node tools/map2/dung.mjs XemMap2 troi,dat,khoi,co-thu,re,khu,diem,phong-an
+    node tools/map2/ghi-moc.mjs
+    node tools/map2/dung.mjs XemMap2 rung,thoi-tiet,kiem-vat,kiem
+
+| Phần | Có gì |
+|---|---|
+| `khu` | Mười một khu lớn và bốn cầu gỗ thấp |
+| `diem` | 6 sân boss, 5 bãi boss nhỏ, 40 trại, 7 nhà nguyện, 6 cổng xuất phát, 30 chỗ nhỏ |
+| `phong-an` | 6 phòng ẩn. Bốn phòng đục vào đất, nên chạy lại `dat` thì phải chạy lại phần này |
+| `moc` | Hình 20 trụ chuông, 8 xe lái buôn, đồ quanh 64 chỗ rương. `ghi-moc.mjs` chạy phần này rồi ghi `moc.json` |
+| `thoi-tiet` | Script tro rơi trên máy người chơi |
+| `khuon-do`, `tim` | Khuôn đồ vật và hàm tìm chỗ trống, nạp bằng `--@nap` |
+
+**Cho bên code**
+- Rương, chuông, lái buôn: đọc `tools/map2/moc.json`, cùng dạng với mảng `diem` của Map 1. Map không dựng rương. **Số lượng, vị trí và bậc rương là số tạm, chờ duyệt** (lấy theo số của Map 1).
+- Phòng ẩn dùng đúng thẻ của Map 1: `PhongAn_TuongGia` (6), `PhongAn_Ruong` (7), `PhongAn_Quai` (4).
+- Tro: `workspace:SetAttribute("Tro", 0 đến 1)`; tắt riêng phần mù bằng `TroMu = false`. Đứng thấp thì mù thêm, lên lưng rễ trở lên thì trời quang. Script này chỉ đổi hình, chưa có luật quái nhìn gần hơn.
+
+| Phòng ẩn | Cách vào | Rương |
+|---|---|---|
+| Bụng Rễ Nam | vỏ cây giả ở sườn tây rễ | bậc 3 |
+| Hàm Sọ Nai | tường đá sau gáy sọ | bậc 3 |
+| Dưới hốc cây | hố bậc cạnh bàn bản đồ, tường giả ở đáy | bậc 3 |
+| Lò thứ ba bị lấp | gạch chèn ở chân lò thấp | bậc 2 |
+| Hang Khe Than | vách nứt phía tây khe | bậc 2 và 1 |
+| Kho dưới nhà cưa | khoang hở trên sàn, tường giả ở đáy | bậc 2 |
+
+**Kết quả kiểm trên bản cuối**
+- `kiem`: 348/348 mục đi tới được, đã tính thêm 92 mốc rương, chuông, lái buôn.
+- Người máy: 189/189 đoạn thông. `chay-an.luau`: 6/6 tường giả chặn được, phá xong thì tới được rương.
+- `kiem-vat`: 7.462 vật ngang tầm người, còn 20 đi xuyên được, đều là đá nhỏ, đống than, nấm hoặc nằm trên núi. Khuôn rỗng ruột (nhà, cổng, vòm) được bỏ qua trong bài này.
+- Độ nặng lúc chơi trên máy tính, 12 góc: 208 tới 538 nghìn tam giác, 344 tới 478 lượt vẽ. Map 1 là 515 và 606. Nặng nhất là rừng rêu đông nam khi đi từ khu khác tới; vào thẳng chỗ đó thì 262 nghìn.
+- Lỗi cũ đã sửa: lối xoắn lên Tổ Quạ chui dưới gầm sàn nên không lên được. Bài `kiem` trước đây quá lỏng nên không thấy.
+
+Chưa thử: điện thoại, nhiều người chơi, đánh nhau thật. Map 2 chưa có bản nhẹ cho vật ở xa (`xa-gan` của Map 1). Chưa có tiếng.
 
 ## Cần vẽ và viết thêm
 - Quái chưa có: Gốc Cây Rình, Thợ Đốt Than, Nai Sọ, Kẻ Gài Bẫy. Boss chưa có: Lợn Than, Chúa Nai Ba Bóng. Chúa Nai đánh ở sân riêng, không nằm trên ảnh này.

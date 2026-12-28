@@ -44,3 +44,10 @@ local function DEM(m) local n, tg, c = 0, 0, 0 for _, p in m:GetDescendants() do
 local LUNG = {} for _, d in BC.duong do if d.tren then for i = 1, #d.diem - 1 do local a, b = d.diem[i], d.diem[i + 1] local n = math.max(1, math.floor(math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) / 8)) for k = 0, n do local x, z = a[1] + (b[1] - a[1]) * k / n, a[2] + (b[2] - a[2]) * k / n local o = x // 40 * 1000 + z // 40 LUNG[o] = LUNG[o] or {} table.insert(LUNG[o], {x, z, d.rong / 2}) end end end end
 local function CACHLUNG(x, z) local t = 60 for a = -1, 1 do for b = -1, 1 do for _, q in LUNG[(x // 40 + a) * 1000 + z // 40 + b] or {} do t = math.min(t, math.sqrt((x - q[1]) ^ 2 + (z - q[2]) ^ 2) - q[3]) end end end return t end
 local function THOANG(x, z, r) local dd, db, v, dt, tg, dn, dr = CACH(x, z) return dd > r and dn > r and dr > r and CACHLUNG(x, z) > r and db > r, dt, tg end
+local function H3(g, r, y) return V(cos(g) * r, y, sin(g) * r) end
+local function CHANRE(m, n, r, ra, mau, vl) for i = 0, n - 1 do local g = i * 2 * pi / n + R(-0.3, 0.3) TH(m, "nhon", H3(g, r * 0.35, r * 1.5), H3(g, ra * R(0.75, 1.15), -1.2), r * 0.5, mau, vl) end end
+-- khối chặn: thân, và hai hộp thấp xoay lệch che chân rễ bạnh
+local function BANH(r, h, w, k) local t = {{V(w, h, w), CF(0, h / 2 - 2, 0)}} for i = 0, 1 do t[i + 2] = {V(r * 2 * k, 2.6, r * 2 * k * 0.72), CF(0, 0.4, 0) * CFrame.Angles(0, i * pi / 2, 0)} end return t end
+-- sừng: một nhánh cong ra rồi vút lên, mọc chĩa
+local function SUNG(m, p, g, l, r, n) local d = H3(g, 1, 0) local a, b, c = p + d * l * 0.42 + V(0, l * 0.2, 0), p + d * l * 0.68 + V(0, l * 0.62, 0), p + d * l * 0.56 + V(0, l * 1.12, 0)
+	TH(m, "thon", p, a, r, CHAY2, CB) TH(m, "thon", a, b, r * 0.74, VO1, CB) TH(m, "nhon", b - (b - a).Unit * 0.4, c, r * 0.52, XUONGC, WD) local e = H3(g + 1.3, 1, 0) for i = 1, n do local q = if i % 2 == 1 then a:Lerp(b, 0.25 * i) else b:Lerp(c, 0.3) TH(m, "nhon", q, q + (d * R(0.1, 0.7) + e * (if i % 2 == 0 then 0.7 else -0.7) + V(0, R(0.9, 1.4), 0)).Unit * l * R(0.36, 0.52), r * 0.4, if i > 1 then XUONGC else TRO1, WD) end end
