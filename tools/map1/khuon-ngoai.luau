@@ -133,7 +133,7 @@ local KHOVA = OverlapParams.new() KHOVA.FilterType, KHOVA.FilterDescendantsInsta
 local function DUOC(ten, cf, tl, o) local k = KB[ten] local pt = {} for _, c in k.chan do local s, b = c[1]*tl, cf*CF(c[2].Position*tl)*c[2].Rotation local nx, nz = math.max(1,math.ceil(s.X/9)), math.max(1,math.ceil(s.Z/9))
 		for i = 0, nx do for j = 0, nz do table.insert(pt, (b*CF((i/nx-0.5)*s.X,0,(j/nz-0.5)*s.Z)).Position) end end
 		for _, e in W:GetPartBoundsInBox(b, V(s.X+(o.ho or 1),math.max(s.Y-1,0.5),s.Z+(o.ho or 1)), KHOVA) do if e.Position.Y+e.Size.Y/2 > cf.Y+1.6 then return false, "vật "..e.Name.." "..e.Parent.Parent.Name end end end
-	if #pt == 0 then pt[1] = cf.Position end local lo, hi = 1e9, -1e9 for _, p in pt do local q = V(p.X,0,p.Z) if not o.duong and DUONGGAN(q) < 1 then return false, "đường" end local h = H(p.X,p.Z) if h < -1 and not o.y and not o.nuoc then return false, "nước" end lo, hi = math.min(lo,h), math.max(hi,h)
+	if #pt == 0 then pt[1] = cf.Position end local lo, hi = 1e9, -1e9 for _, p in pt do local q = V(p.X,0,p.Z) if not o.duong and DUONGGAN(q) < 1 then return false, "đường" end local h = H(p.X,p.Z) if h < -1 and not o.y and not o.nuoc then return false, "nước" end if h > 50 then return false, "dốc" end lo, hi = math.min(lo,h), math.max(hi,h)
 		for _, d in BC.diem do local r = GIU[d.loai] if r and d ~= o.bo and math.abs((d.cao or 0)-cf.Y) < 12 and (V(d.x,0,d.z)-q).Magnitude < r then return false, d.ten end end end if hi-lo > (o.doc or 2.4) then return false, "dốc" end return true, lo end
 local VONGDICH = {} for _, r in {5,9,14,20} do for a = 0, 315, 45 do table.insert(VONGDICH, {r,a}) end end
 -- o.tam = {x, z}: vướng thì quay quanh tâm đó (giữ mặt nhìn vào tâm); không có thì dời dần ra xung quanh

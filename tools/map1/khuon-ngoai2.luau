@@ -100,7 +100,7 @@ KHUON("buico", function(m, B) for i = 0, 8 do local a = i*40 THANH(m, (B*CF(cos(
 end
 
 -- khuôn nhẹ (vài trăm tam giác) để rải khắp map
-local function CAYTHUA(n, cao, xoe, nga) return function(m, B) local than = C3(58,51,45) local d = B*CF(nga,cao*0.55,nga*0.4) THANH(m, (B*CF(0,-1,0)).Position, d.Position, cao*0.075, than, M.Rock) THANH(m, d.Position, (B*CF(nga*1.4,cao,-nga)).Position, cao*0.045, than, M.Rock)
+local function CAYTHUA(n, cao, xoe, nga) return function(m, B) local than = C3(58,51,45) local d = B*CF(nga,cao*0.55,nga*0.4) THANH(m, (B*CF(-nga*0.18,-3.4,-nga*0.07)).Position, d.Position, cao*0.075, than, M.Rock) THANH(m, d.Position, (B*CF(nga*1.4,cao,-nga)).Position, cao*0.045, than, M.Rock)
 	for i = 1, n do local a = rad(i*137+n*20) local h = cao*(0.45+0.5*i/n) local g0 = h < cao*0.55 and V(nga*h/(cao*0.55),h,nga*0.4*h/(cao*0.55)) or V(nga,cao*0.55,nga*0.4):Lerp(V(nga*1.4,cao,-nga),(h/cao-0.55)/0.45) local e = g0+V(cos(a)*xoe,xoe*R(0.4,0.8),sin(a)*xoe) THANH(m, B*g0, B*e, cao*0.028, i%2==0 and than or C3(70,62,54), M.Rock) THANH(m, B*e, B*(e+V(cos(a+0.7)*xoe*0.5,xoe*0.5,sin(a+0.7)*xoe*0.5)), cao*0.016, than, M.Rock) end end end
 for i, q in {{5,24,7,2},{7,30,9,-3},{4,19,6,4}} do KHUON("caythua"..i, CAYTHUA(q[1],q[2],q[3],q[4]), {{V(3,14,3),CF(0,7,0)}}) end
 for i, q in {{6,11,5,0.6},{5,10,5.6,-0.8}} do KHUON("cayqua"..i, CAYTHUA(q[1],q[2],q[3],q[4]), {{V(2.4,9,2.4),CF(0,4.5,0)}}) end

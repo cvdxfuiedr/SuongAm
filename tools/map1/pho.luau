@@ -42,8 +42,14 @@ local function NHATHAP(m, B)
 	MAI(m, B*CF(0,0,0.3)*G(0,90,0), 11.2, 11, 12, 29, {[1]=2,[3]=1}) OKHOI(m, B, 8, 12, 5, 13)
 end
 local KIEU = {{"nhada",function(m, B) NHADA(m, B, true) end,26,28,30},{"nhago",NHAGO,24,27,34},{"nhachay",NHACHAY,25,27,26},{"nhacao",NHACAO,18,25,44},{"nhathap",NHATHAP,27,20,14}}
+-- bản xa: cùng khuôn, cùng số ngẫu nhiên, chỉ giữ mảng lớn. Mặc định trong suốt; script XaGan (xa-gan.luau) đổi qua lại theo khoảng cách
+local NHA, daXa = {}, {}
+local function XA(f) return function(m, B) f(m, B) for _, p in m:GetDescendants() do if p:IsA("BasePart") then local a = {p.Size.X,p.Size.Y,p.Size.Z} table.sort(a) local lon = a[2] >= 2.7 and a[3] >= 3.6 and a[2]*a[3] >= 14
+	if not (lon or p.Material == WD and a[3] >= 8 and a[2] >= 0.75 or p.Material == M.Slate and a[2] >= 1.8 and a[3] >= 3) then p:Destroy() end end end end end
 for i, h in CHO_PHO.nha do local q, ti = KIEU[h.k], h.ti local B = CF(h.x,0,h.z)*G(0,h["do"],0)
-	for _, p in NB(nb, q[1], B, q[2], {ti=ti,va=false,k=4}) do if p.Material == WD or p.Material == WP or p.Material == ME or p.Material == M.Slate then p.CastShadow = false end end
+	local truoc = NGAU:Clone() local gan = NB(nb, q[1], B, q[2], {ti=ti,va=false,k=4}) local sau = NGAU if not daXa[h.k] then daXa[h.k] = true NGAU = truoc end
+	local xa = NB(nb, "xa_"..q[1], B, XA(q[2]), {ti=ti,va=false}) NGAU = sau table.insert(NHA, {gan,xa,B.Position})
+	for _, p in gan do if p.Material == WD or p.Material == WP or p.Material == ME or p.Material == M.Slate then p.CastShadow = false end end
 	VC(V(q[3]-1,q[5],q[4]-1.4)*ti, B*CF(0,q[5]*ti/2,0)) if i%25 == 0 then task.wait() end end
 print("nhà", #CHO_PHO.nha)
 ---------------------------------------------------------------- lát đá và bó vỉa theo từng con phố
@@ -91,3 +97,7 @@ for i, q in CHO_PHO.cay do local B = CF(q.x,0,q.z)*G(0,q["do"],0) local k = 0.8+
 for s = -1, 1, 2 do local B = CF(s*44,0,326)*G(0,180-s*14,0) for _, p in NB(nb, "Tuongkhoc", B, function(m, X) local t = NHOM("Tuong", m) KHOC(t, X) end, {ti=1.9,va=false}) do end VC(V(12.6,10,12.6), B*CF(0,5,0)) VC(V(8.6,19,7.6), B*CF(0,19,0)) end
 local function KHONGCHAN() for _, p in g:GetDescendants() do if p:IsA("BasePart") and p.Parent ~= chan then p.CanCollide = false p.CanTouch = false p.CanQuery = false if p.Size.Magnitude < 9 then p.CastShadow = false end end end end
 KHONGCHAN() XONG(g, 90) KHONGCHAN()
+-- mỗi nhà một Model (Gan, Xa), tải trọn cả nhà một lần
+local dau = {} for i, n in NHA do local m = Instance.new("Model") m.Name = "Nha" m.ModelStreamingMode = Enum.ModelStreamingMode.Atomic m:SetAttribute("Tam", n[3]) m:SetAttribute("Xa", 200)
+	for j, ten in {"Gan","Xa"} do local f = Instance.new("Folder") f.Name = ten f.Parent = m for _, p in n[j] do p.Parent = f if j == 2 then p.Transparency = 1 p.CastShadow = p.CastShadow and p.Material == LM p.Locked = true if not dau[p.Name..p.Material.Name] and p:IsA("PartOperation") then dau[p.Name..p.Material.Name] = true print(p.Name, p.Material.Name, p.TriangleCount) end end end end
+	m.Parent = nb m:AddTag("XaGan") end

@@ -7,7 +7,7 @@ Dựng trong Roblox Studio (cần Studio mở file có tên cửa sổ là XemMa
     rojo build tools/map1/xem.project.json -o XemMap1.rbxlx
     node tools/map1/kiem-bo-cuc.mjs
     node tools/map1/dung.mjs XemMap1 troi,dat,dat2,cong,pho-cong,thap-xa,thap,bac-nen,pho,tuong,cau-thap,san-tap,nghia-dia,san-boss,san-nam
-    node tools/map1/dung.mjs XemMap1 ngoai-khu,cau,cho-nho,cay-da,trum,giap,choi
+    node tools/map1/dung.mjs XemMap1 ngoai-khu,cau,cho-nho,cay-da,trum,giap,choi,thoi-tiet,xa-gan
 
 Phố: `node tools/map1/xep-pho.mjs` xếp nhà, đèn, đồ vật ra `pho-cho.json` (đừng sửa tay), rồi `pho.luau` dựng theo. Kiểm sau khi dựng: `node tools/map1/dung.mjs XemMap1 kiem-pho`.
 Kiểm vật lơ lửng, vật đi xuyên được, khối chặn cắn nhau: `kiem-vat` (thêm tên phần mới vào `PHAN`; cụm nến đi xuyên được là cố ý, tường gối vào tường ở đầu nối là bình thường). Xem khuôn nào nặng: `kiem-nang`.
@@ -24,13 +24,41 @@ Map tải theo khoảng cách và bỏ phần ngoài tầm 400 (`StreamOutBehavi
 Hình trang trí không va chạm. Va chạm nằm ở khối riêng trong các thư mục `Loi`, `VaCham`, `Chan`: đừng xóa.
 Chế độ chơi làm chỗ kín tối hơn nhiều so với lúc dựng, nên phải xem ánh sáng khi đang chơi.
 
-## Độ nặng đo khi chơi (sau bước 2)
+## Làm nhẹ khi nhìn xa
 
-Máy này giữ 60 khung/giây ở mọi góc. Trong khu mới nhìn ra: khoảng 450–540 nghìn tam giác, 390–450 lượt vẽ. Nhìn từ mép thành vào giữa: khoảng 0,9–1,1 triệu tam giác, 780–1.030 lượt vẽ, vượt mức mong muốn 720 nghìn/585. Nặng nhất là phố nhà (326 nghìn) và tháp chuông (254 nghìn), không phải khu mới.
+`xa-gan` đặt LocalScript `XaGan` vào StarterPlayerScripts. Chạy sau `pho`, `thap`, `thap-xa`; dựng lại một trong ba phần đó thì chạy lại `xa-gan`. Ghép vào game thì chép script này theo, thiếu nó map vẫn đúng hình nhưng nặng như cũ.
+- Nhà trong phố: mỗi nhà là một Model `Nha` có `Gan` (đủ chi tiết) và `Xa` (chỉ mảng lớn, khung gỗ, cửa sổ; mặc định trong suốt). Quá 200 stud thì đổi bản.
+- Tháp chuông: quá 450 stud thì mờ dần rồi ẩn, còn `ThapXa` và các tấm lấp ô cửa.
+- Đồ có đường chéo dưới 8 stud: ẩn khi quá 230 stud.
+- `workspace:SetAttribute("XaGan", false)` tắt hết để so sánh.
+- Bảng giữ độ trong gốc phải là bảng thường. Dùng bảng yếu thì bị dọn mất, nhà ẩn rồi không hiện lại.
+
+Đo cùng chỗ đứng, có mưa, tắt rồi bật (nghìn tam giác/lượt vẽ, đều khoảng 60 khung/giây trên máy này):
+
+| Góc | Trước | Sau |
+|---|---|---|
+| Sân tập nhìn vào thành | 986/1.050 | 589/789 |
+| Cổng phụ nhìn vào thành | 1.085/1.037 | 666/794 |
+| Tường vỡ nhìn vào thành | 1.048/890 | 699/714 |
+| Mặt tường 5 | 760/783 | 478/637 |
+| Thang 11 nhìn vào | 796/845 | 498/647 |
+| Quảng trường | 881/823 | 499/640 |
+| Nóc tháp nhìn nam | 816/824 | 604/768 |
+| Gian thờ | 738/744 | 551/698 |
+| Đầu bậc nam | 655/616 | 558/610 |
+| Nghĩa địa | 507/499 | 481/485 |
+| Sân tập nhìn ra | 377/487 | 369/461 |
+
+Tam giác đạt mức 720 nghìn ở mọi góc. Lượt vẽ còn vượt mức 585 ở chín góc: riêng mặt đất đã 360–394 lượt ở ba góc đo tách, do Roblox tự chia, làm nhẹ nhà không giảm được phần này.
+Đo thì phải khóa máy quay từng khung hình: Studio tự trả máy quay về sau mỗi lệnh.
+
+## Độ nặng đo khi chơi
+
+Máy này giữ 60 khung/giây ở mọi góc. Trong thành: xem bảng trên.
 Năm sân boss mới: 242–304 nghìn tam giác, 317–355 lượt vẽ khi đứng ở lối vào nhìn sang.
 Ngoài thành, tính mọi vật trong bán kính tải 400 (chưa trừ phần khuất): nặng nhất khoảng 400 nghìn tam giác, thường khoảng 170 nghìn.
 Đo thật khi chơi ở 12 góc ngoài thành, có thời tiết: 60 khung/giây, 108–527 nghìn tam giác, 89–452 lượt vẽ. Nặng nhất là Đường Nam nhìn vào thành, rồi tới lối vào sân boss 6. Chỉ đo trên máy này, chưa thử điện thoại thật.
-Chưa thử trên điện thoại thật. Nếu cần nhẹ hơn: ẩn `Thap` khi người chơi đứng xa trên 400 (đã có `ThapXa` thay), hoặc giảm tầm tải.
+Chưa thử trên điện thoại thật. Nếu cần nhẹ hơn: giảm tầm đổi bản (thuộc tính `Xa`), hoặc giảm tầm tải.
 
 ## Thời tiết
 
