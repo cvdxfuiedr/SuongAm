@@ -35,7 +35,12 @@ do local CX, CZ, Y = 0, -32, 42 local XV = -23 -- tim vách, thang nằm x -34..
 	THANH(m, V(XV+0.2,42.6,-9.4), V(XV+0.2,66.4,-55.8), {3,1.3}, S.sang, LM) P(m, V(3,1.3,10.6), CF(XV+0.2,66.4,-61), S.sang, LM)
 	-- va chạm: hai bên lỗ và trên lỗ
 	VC(V(2,24,15.5), CF(XV,Y+12,-58.25)) VC(V(2,12.4,9), CF(XV,Y+16.2,-46)) VC(V(2,15,7.5), CF(XV,Y+7.5,-37.75)) VC(V(2,10.4,8), CF(XV,Y+5.2,-30)) VC(V(2,6.2,8), CF(XV,Y+3.1,-22)) VC(V(2,2.6,8), CF(XV,Y+1.3,-14))
-	TUONGGIA("BuongChuong", CF(XV,Y,-46)*G(0,-90,0), 9, 10, 2, function(x, B) P(x, V(9.04,10,1.9), B*CF(0,5,0.02), DO(S.tuong,0.86), LM) VACH(x, B*CF(0,0,0.03), 9, 10, 1.9, 2.9) P(x, V(9,1.2,2.6), B*CF(0,0.6,-0.3), S.chan, LM) P(x, V(0.16,8.4,0.1), B*CF(-4.3,5.4,-0.95), DEM, M.Slate, NHE) for i = 0, 2 do P(x, V(2.2-i*0.5,0.05,0.12), B*CF(-1.4+i*1.1,1.26,-1.58), DO(S.sang,1.1), M.Slate, NHE) end end)
+	TUONGGIA("BuongChuong", CF(XV,Y,-46)*G(0,-90,0), 9, 10, 2, function(x, B) P(x, V(9.04,10,1.9), B*CF(0,5,0.02), DO(S.tuong,0.86), LM) VACH(x, B*CF(0,0,0.03), 9, 10, 1.9, 2.9) P(x, V(9,1.2,2.6), B*CF(0,0.6,-0.3), S.chan, LM) P(x, V(0.16,8.4,0.1), B*CF(-4.3,5.4,-0.95), DEM, M.Slate, NHE) for i = 0, 2 do P(x, V(2.2-i*0.5,0.05,0.12), B*CF(-1.4+i*1.1,1.26,-1.58), DO(S.sang,1.1), M.Slate, NHE) end
+		-- dấu hiệu: ánh nến lọt qua khe bên bản lề, đứt quãng
+		for _, q in {{1.6,0.5},{3.1,0.9}} do P(x, V(0.045,q[2],0.05), B*CF(-4.34,q[1]+q[2]/2,-1.0), C3(74,42,22), M.Neon, NHE) end end)
+	-- dấu hiệu: ba vệt đá miết hình cung trên sàn trước tường, mòn đứt quãng
+	do local o = V(XV+1,0,-50.3) for i, r in {4.6,6.3,7.9} do for j = 0, 10 do if (i*5+j*3)%9 > 1 then local e = rad(84-j*(6.4-i*0.6)) local q, w = o+V(cos(e)*r,0,sin(e)*r), r*rad(6.4-i*0.6)*1.02
+		P(m, V(0.13+(j%3)*0.05,0.16,w), CF(q.X,Y+0.232,q.Z)*G(0,-math.deg(e),0), DO(S.sang,1.15), M.Slate, NHE) end end end end
 	-- trong buồng: dây chuông buông từ trần, giường rơm, bàn nến, chuông nhỏ, vạch đếm ngày trên vách
 	local X = CF(-29,Y,0) local k = KHOI(m, X)
 	for i, q in {{-1.8,-58.6},{0.4,-60.4},{2.4,-57.6}} do local y1 = ({5.2,3.4,9})[i] THANH(m, V(-29+q[1],65,q[2]), V(-29+q[1]+0.3,Y+y1,q[2]), 0.34, C3(120,100,72), FB) k(0.8,1.4,0.8,q[1]+0.3,y1-0.5,q[2],S.vai,FB) k(0.5,0.4,0.5,q[1]+0.3,y1+0.5,q[2],C3(120,100,72),FB) k(1.6,0.4,1.6,q[1],22.8,q[2],S.go2,WD) end

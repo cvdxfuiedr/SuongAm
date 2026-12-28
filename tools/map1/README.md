@@ -43,6 +43,7 @@ Chế độ chơi làm chỗ kín tối hơn nhiều so với lúc dựng, nên 
 | Kho vũ khí trong tháp góc cạnh sân tập | tường giả `TuongGia_KhoVuKhi` | bậc 3, `quy` |
 | Ba ngõ kín trong phố | tường nứt `TuongNut_NgoKin1..3` hoặc tường nứt cũ ở đầu kia | bậc 1, 1, 2, `go` |
 
+- Dấu hiệu của tường buồng kéo chuông: ba vệt đá miết hình cung trên sàn trước tường và hai mẩu sáng mờ ở khe bên phải. Cố ý nhẹ, đừng làm sáng thêm.
 - Thẻ cho code: `PhongAn_TuongGia` (Model, khối `Chan` là PrimaryPart chặn thật, xóa Model là mở), `PhongAn_Ruong` (mốc 4×3×3, thuộc tính `Bac`, `Kieu`, mặt trước là -Z), `PhongAn_Quai` (`Bac`). Tường nứt mới dùng chung thẻ `CoQuan_TuongNut`.
 - Map chỉ có mốc; mở rương, phá tường, thả quái là việc của code game.
 - Kho cần tháp góc số 4 rỗng ruột (`tuong`: `THAPKHO`, `CHANKHO`, `TUONGCAT`), hầm mộ cần lỗ ở vách nhà nguyện (`nghia-dia`), lòng chóp cần chóp rỗng (`thap`).
