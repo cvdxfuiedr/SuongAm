@@ -123,6 +123,9 @@ local function diHet(fn)
 	Sanh.demo(nil)
 	SuKien.demo(true)
 	fn("sự kiện")
+	mod("CoQuanView").demo(true) -- cả hai dòng cùng hiện
+	fn("giữ chuông")
+	mod("CoQuanView").demo(false)
 	SuKien.demo(false)
 	Gy.force = "tru"
 	task.wait(0.4)
@@ -139,6 +142,13 @@ local function diHet(fn)
 		task.wait(0.1)
 		fn("bảng " .. name)
 	end
+	U.close() -- đã dâng Vật Tế: 4 món
+	U.open("thuong", { id = 2, kind = "thuong", options = {
+		{ kind = "vukhi", item = { id = "KiemBan", tier = 4, fx = "giap", val = 0.09, chat = "doc" } }, { kind = "bua", fx = "giap", val = 0.09 },
+		{ kind = "bua", fx = "theluc", val = 0.18 }, { kind = "vukhi", item = { id = "GuomDai", tier = 4, fx = "theluc", val = 0.18, chat = "bang" } },
+	} }, true)
+	task.wait(0.1)
+	fn("bảng thuong 4 món")
 	for _, id in HERO do
 		U.demo("nhanvat")
 		Sanh.view(id)

@@ -4,20 +4,22 @@ Map mới 3.600 × 3.600 stud, thay cho bản đồ 2.400 cũ. Cách dựng lạ
 
 **Nhánh bản cuối:** `map1-ban-cuoi`. Nhánh này gộp đủ `buoc-10`, `do-hoa` (map, hình) và `co-quan` (code), chỉ cần lấy một nhánh này.
 
-Game trên nhánh này **vẫn chạy map cũ**, Map 1 chưa nối: làm theo mục 2 và 4. Các số sau là **số tạm, cần duyệt** trước khi cho người chơi:
+Game trên nhánh này **vẫn chạy map cũ**, Map 1 chưa nối: làm theo mục 2 và 4. Các số sau đã được duyệt ngày 28/12/2026:
 
 - Gõ chuông làm choáng Kẻ Gác Chuông: đánh trúng 3 lần, choáng 2 giây, 2 lượt mỗi trận (`BossConfig.CHUONG`).
 - Quạ Chân Sắt, Lão Tướng: mục 12 của `docs/hop-dong-co-quan.md`.
+- Chuông lớn, Vật Tế: mục 13; sáu lọ Mỡ Đổi Chất: mục 3 của cùng tài liệu.
 - Số quạ ở sáu trại: bảng ở mục 4.
+- Quái của 37 trại, con đứng ở sáu chỗ boss nhỏ (trường `Con`), bốn hình vẽ lại: `docs/map1-quai-boss.md`.
 
-**Bản xuất:** 28/12/2026, từ `XemMap1` sau commit 5741485 (có phòng ẩn, bản nhẹ cho máy cảm ứng).
+**Bản xuất:** 28/12/2026, từ `XemMap1`, có phòng ẩn, bản nhẹ cho máy cảm ứng, chuông lớn. Bản trước chưa có chuông lớn, phải lấy lại `Map1_Canh.rbxm`.
 
 ## 1. Có những file gì
 
 | File | Là gì | Nặng |
 |---|---|---|
-| `map/Map1.rbxl` | Place đủ cả map, mở bằng Studio là xem được | 21,8 MB |
-| `art/Map1_Canh.rbxm` | Model `Map1`: mọi khối, cơ quan, phòng ẩn, thẻ, thuộc tính | 32,5 MB |
+| `map/Map1.rbxl` | Place đủ cả map, mở bằng Studio là xem được | 22,0 MB |
+| `art/Map1_Canh.rbxm` | Model `Map1`: mọi khối, cơ quan, phòng ẩn, thẻ, thuộc tính | 32,8 MB |
 | `art/Map1_Dat.rbxm` | `Terrain`: đất, đường, nước, màu đất, mây | 3,3 MB |
 | `art/Map1_ThoiTiet.rbxm`, `art/Map1_XaGan.rbxm` | Hai LocalScript của map | dưới 10 KB |
 | `tools/map1/map1.project.json` | Mẫu Rojo, có sẵn thiết lập Streaming và ánh sáng | |
@@ -70,7 +72,9 @@ Tọa độ mọi điểm nằm trong `tools/map1/bo-cuc.json` (`x` sang đông,
 - [x] Hình mới của lính, boss nhỏ, Cặp Chó Xích, Kẻ Gác Chuông, Vua, Kỵ Sĩ: đã vào `default.project.json` và đứng trước hình cũ.
 - [x] Tầm đòn Kẻ Gác Chuông khớp lưỡi hái.
 - [x] Code Quạ Chân Sắt; chỗ đặt xem bảng bên dưới.
-- [x] Code Lão Tướng, nhưng chưa cho vào `NightConfig`: số còn tạm, chờ duyệt.
+- [x] Code Lão Tướng, đã vào danh sách boss đêm cuối trong `NightConfig`.
+- [x] Chuông lớn, sáu lọ Mỡ Đổi Chất, Vật Tế. Map đã đặt mốc chuông và chừa chỗ bàn thờ, xem mục "Chuông lớn, bàn thờ Vật Tế".
+- [ ] Vòng cọc sáng quanh chuông lớn chưa hiện trên map này: `ringOn` trong `src/client/CoQuanView.luau` chỉ dò `BanDo`, `SanDau`. Thêm `"Terrain"` vào danh sách đó là đủ 28 cọc (đã thử trong bản sao).
 - [x] `Mobs`, `ChongHack`, `MobView` nhận đất Terrain.
 
 Còn phải làm: mọi mục từ đây tới hết phần 4.
@@ -87,7 +91,7 @@ Mỗi điểm thành một Part tàng hình, neo, không va chạm:
 - `Trai` và `BossNho` phải có thêm thuộc tính `O` (mã riêng từng mốc, ví dụ `T27`). Có `O` thì `CanhGac` thả quái dần khi có người tới. Thiếu `O` thì `Mobs` thả mọi trại ngay đầu ngày, chạm trần 60 con (`MAX_TOTAL`), và boss nhỏ không ra. `O` hiện do `BoCuc.addMark` gắn, mà phần đó phải tắt cho map này.
 - `CanhGac` đang bốc ngẫu nhiên boss nhỏ. Muốn Vua ở nóc tháp và Kỵ Sĩ ở sân tập đứng đúng chỗ thì phải sửa chỗ chọn (`BossMapLogic.small`).
 
-**Quạ Chân Sắt**: đã ghi `Qua` vào sáu trại ngoài thành trong `bo-cuc.json`, tổng 12 con. **Số tạm, chờ duyệt.** File map không đổi, không phải tải lại.
+**Quạ Chân Sắt**: đã ghi `Qua` vào sáu trại ngoài thành trong `bo-cuc.json`, tổng 12 con. Số đã duyệt 28/12/2026. File map không đổi, không phải tải lại.
 
 | Mốc | Chỗ | Lính, chó, quạ |
 |---|---|---|
@@ -98,7 +102,7 @@ Mỗi điểm thành một Part tàng hình, neo, không va chạm:
 | `Trai16` | Bãi mộ lính mới đắp | 2, 1, 1 |
 | `Trai32` | Đoàn xe lương đổ, xác ngựa | 2, 1, 1 |
 
-- Phải ghi đủ `Linh`, `Cho` cạnh `Qua`: chỉ ghi `Qua` thì code bỏ mức mặc định 2 lính 1 chó, trại còn mỗi quạ. Trại không ghi gì vẫn dùng mức mặc định.
+- Phải ghi đủ `Linh`, `Cho` cạnh `Qua`: chỉ ghi `Qua` thì code bỏ mức mặc định 2 lính 1 chó, trại còn mỗi quạ. Trại không ghi gì vẫn dùng mức mặc định, nhưng giờ cả 37 trại đều đã ghi.
 - Bốn trại nhiều quạ bỏ con chó để khỏi bị dồn quá đông.
 - Không đặt trong phố và trên tường thành: quạ đậu trên tường chưa lao xuống phố được.
 
@@ -127,6 +131,12 @@ Nhiều file còn dùng thẳng tên `workspace.BanDo`: `Run`, `DiChuyenMap`, `B
 - Sáu sân đã dựng sẵn cảnh, lòng trống bán kính 140. `Run` đang dời `workspace.SanDau` tới mốc: phải chọn dùng sân có sẵn hoặc bỏ hình của `SanDau`, không thì hai sân chồng nhau.
 - Sân mới hở nhiều lối, không có một cổng duy nhất như `SanDau`.
 - Mã xuất phát cũ có 8 chỗ, map mới có 6.
+
+### Chuông lớn, bàn thờ Vật Tế
+
+- **Chuông lớn** đã đặt sẵn: Model `Map1.ChuongLon.ChuongLon_NgaBaTayBac`, thẻ `CoQuan_ChuongLon`, ở (-820, -770), ngã ba đường tây bắc. Quanh tâm 45 stud không có vật chặn, dốc nhẹ dưới 4 độ. Ảnh: `docs/anh-map1/64-chuong-lon.jpg`.
+- **Bàn thờ**: chỗ (-13, 72) so với tâm của cả sáu sân boss đều trống, có đất phẳng, đi tới được. Không phải dời gì.
+- (-13, 72) nằm **trong lòng sân** của map mới (lòng trống bán kính 140), không phải ngoài cổng như `SanDau`. Dùng sân có sẵn của map thì bàn thờ đứng giữa chỗ đánh boss: khi đó đặt mốc `CoQuan_BanTho` (một Part 6 x 5 x 4) ra mép sân, trong vòng 130 stud quanh tâm thì code nhận.
 
 ### Mặt đất và bố cục
 
@@ -164,12 +174,12 @@ Kiểm: dán `tools/map1/dem.luau` vào Command Bar (đổi `return` cuối thà
 
 | | Bản gốc `XemMap1` | `Map1.rbxl` mở lại | Ghép bốn file bằng Rojo |
 |---|---|---|---|
-| Khối gộp (Union) | 17.537 | 17.515 | 17.515 |
-| Khối thường | 11.142 | 11.105 | 11.105 |
+| Khối gộp (Union) | 17.548 | 17.526 | 17.526 |
+| Khối thường | 11.179 | 11.142 | 11.142 |
 | Khối gộp mất lưới | 0 | 0 | 0 |
-| Tam giác | 6.284.304 | 6.231.096 | 6.231.096 |
+| Tam giác | 6.294.248 | 6.241.040 | 6.241.040 |
 | Ô Terrain | 9.691.710 | 9.691.710 | 9.691.710 |
-| Thẻ | 13 loại | giống hệt | giống hệt |
+| Thẻ | 14 loại | giống hệt | giống hệt |
 | Ánh sáng, Streaming | | giống hệt | giống hệt |
 
 Phần chênh với bản gốc là hình trưng bày `TrumLai` và hai Model thừa đã bỏ. Thể tích Terrain so bằng mẫu 1/8 map: giống hệt.

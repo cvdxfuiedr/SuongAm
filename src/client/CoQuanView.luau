@@ -5,6 +5,7 @@ local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local C = require(ReplicatedStorage.Shared.CoQuanLogic)
 local AmThanh = require(script.Parent.AmThanh)
+local DatNen = require(script.Parent.DatNen)
 
 local V = {}
 local ctx, world, MobView
@@ -12,7 +13,8 @@ local items = {} -- [Model] = { kind, hinh, home, u = 0..1 đang động tới �
 local arrows = {} -- { part, from, dir, t, range }
 local eyes = {} -- [id quái] = { muc, seen, at, gui }
 local marks = {} -- [Model hay hình quái] = Highlight, thứ đang được đèn soi ra
-local keys, lang, slowAt = 0, nil, 0
+local keys, te, lang, slowAt = 0, 0, nil, 0
+local posts, line, arrow = {}, nil, nil -- vòng cọc sáng quanh chuông đang giữ, dòng đếm, mũi tên chỉ chuông
 local MARKS = 12 -- Roblox chỉ vẽ được chừng 30 viền sáng một lúc
 local SOI = { BanDap = Color3.fromRGB(255, 120, 80), LoTen = Color3.fromRGB(255, 120, 80), TuongNut = Color3.fromRGB(150, 220, 255), BaoDong = Color3.fromRGB(255, 80, 80) }
 
@@ -32,6 +34,12 @@ local function label(m: Model, r)
 			pr.ActionText, pr.ObjectText = L.get("P_GAT"), L.get("P_GAT_TEN")
 		elseif r.kind == "DenTru" then
 			pr.ActionText, pr.ObjectText = L.get("P_DEN"), L.get("P_DEN_TEN")
+			pr.Enabled = not m:GetAttribute("Sang")
+		elseif r.kind == "ChuongLon" then
+			pr.ActionText, pr.ObjectText = L.get("P_CHUONG"), L.get("P_CHUONG_TEN")
+			pr.Enabled = not m:GetAttribute("Xong") and m:GetAttribute("Giu") == nil
+		elseif r.kind == "BanTho" then
+			pr.ActionText, pr.ObjectText = te > 0 and L.get("P_TE") or L.get("P_TE_THIEU"), L.get("P_TE_TEN")
 			pr.Enabled = not m:GetAttribute("Sang")
 		end
 	end
@@ -99,6 +107,8 @@ local function add(m: Instance)
 		r.home, r.high, r.pivot = chan and chan.CFrame or cf, size.Y, hinh:GetPivot()
 		r.can = hinh:FindFirstChild("Can", true)
 		r.canHome = r.can and r.can:GetPivot()
+		r.chuong = kind == "ChuongLon" and hinh:FindFirstChild("Chuong", true)
+		r.chuongHome = r.chuong and r.chuong:GetPivot()
 		for _, d in m:GetDescendants() do
 			if d:IsA("ProximityPrompt") then
 				table.insert(r.prompts, d)
@@ -110,7 +120,7 @@ local function add(m: Instance)
 	if hinh then
 		pose(m, r, 0)
 	end
-	if kind == "DenTru" then
+	if kind == "DenTru" or kind == "BanTho" then
 		lamp(m, r)
 	end
 	m.AttributeChanged:Connect(function(key)
@@ -122,6 +132,92 @@ local function add(m: Instance)
 		label(m, r)
 	end)
 	label(m, r)
+end
+
+-- ===== chuông lớn =====
+local COC = 28
+local cocRay: RaycastParams? = nil
+local function ringOff()
+	for _, p in posts do
+		p:Destroy()
+	end
+	table.clear(posts)
+end
+
+local function ringOn(at: Vector3, tam: number)
+	cocRay = cocRay or DatNen.ray(true)
+	local ray = cocRay
+	for i = 1, COC do
+		local a = i / COC * 2 * math.pi
+		local x, z = at.X + math.cos(a) * tam, at.Z + math.sin(a) * tam
+		local hit = workspace:Raycast(Vector3.new(x, at.Y + 6, z), Vector3.new(0, -24, 0), ray)
+		if hit then -- chỗ hụt chân (mép mái, vực) thì khỏi cắm cọc
+			local p = Instance.new("Part")
+			p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = "CocChuong", true, false, false, false, false
+			p.Material, p.Color, p.Transparency, p.Size = Enum.Material.Neon, Color3.fromRGB(255, 206, 120), 0.25, Vector3.new(0.3, 3, 0.3)
+			p.CFrame = CFrame.new(hit.Position + Vector3.new(0, 1.5, 0))
+			p.Parent = workspace.Terrain
+			table.insert(posts, p)
+		end
+	end
+end
+
+local function bells(now: number)
+	local on, turn = nil, nil
+	for m, r in items do
+		if r.kind == "ChuongLon" and r.chuong then
+			local quick = now - (r.lac or -99)
+			local giu = m:GetAttribute("Giu")
+			if quick < 8 then
+				r.chuong:PivotTo(r.chuongHome * CFrame.Angles(math.rad(24) * math.exp(-quick * 0.45) * math.sin(quick * 3.4), 0, 0))
+			elseif r.lac then
+				r.chuong:PivotTo(r.chuongHome)
+				r.lac = nil
+			end
+			if giu then
+				on = m
+				local base = r.pivot.Position
+				if r.vong ~= true then
+					r.vong = true
+					ringOff()
+					local box, size = r.hinh:GetBoundingBox()
+					ringOn(Vector3.new(box.X, box.Y - size.Y / 2, box.Z), m:GetAttribute("Tam") or C.CHUONG.tam)
+				end
+				local left, dot, trong = C.CHUONG.secs - giu, m:GetAttribute("Dot") or 0, m:GetAttribute("Trong")
+				line.Text = trong and ctx.Lang.get("CQ_GIU_BO", trong) or dot == 0 and ctx.Lang.get("CQ_GIU_SAP") or ctx.Lang.get("CQ_GIU", left, dot, #C.CHUONG.luc)
+				line.TextColor3 = ctx.Hud.rgb(trong and ctx.Theme.MAU_CHU or ctx.Theme.KET_LIEU)
+				for _, p in posts do
+					p.Color = trong and Color3.fromRGB(255, 90, 70) or Color3.fromRGB(255, 206, 120)
+				end
+				local cam = workspace.CurrentCamera
+				local _, seen = cam:WorldToViewportPoint(base + Vector3.new(0, 4, 0))
+				local to = (base - cam.CFrame.Position) * Vector3.new(1, 0, 1)
+				if not seen and to.Magnitude > 1 then
+					local right = cam.CFrame.RightVector
+					turn = math.atan2(to:Dot(right), to:Dot(Vector3.yAxis:Cross(right)))
+				end
+			elseif r.vong then
+				r.vong = nil
+				ringOff()
+			end
+		end
+	end
+	if V.demoing then
+		return
+	end
+	if line.Visible ~= (on ~= nil) then
+		line.Visible = on ~= nil
+		ctx.Hud.giuChuong = on ~= nil -- khung gợi ý nhường chỗ (HuongDan)
+		if not on then
+			ringOff()
+		end
+	end
+	ctx.Hud.point(arrow, turn, now)
+end
+
+local function nameOf(id: number): string
+	local p = game:GetService("Players"):GetPlayerByUserId(id)
+	return p and p.DisplayName or "?"
 end
 
 -- ===== đèn soi =====
@@ -223,6 +319,35 @@ local function onFx(d)
 	elseif d.kind == "cq_den" then
 		AmThanh.play("CQ_Den", at)
 		ctx.Fx.play("DoChuan", at + Vector3.new(0, 4, 0), false)
+	elseif d.kind == "cq_chuong" then
+		for m, r in items do
+			if m.Name == d.name then
+				r.lac = ctx.now()
+			end
+		end
+		AmThanh.play("CQ_ChuongLon", at)
+		ctx.Fx.play("SongDat", at, false)
+		ctx.Hud.banner(ctx.Lang.get("B_CHUONG", nameOf(d.userId)), 3, ctx.Theme.KET_LIEU)
+	elseif d.kind == "cq_dot" then
+		AmThanh.play("CQ_ChuongDot", at)
+	elseif d.kind == "cq_xong" then
+		for m, r in items do
+			if m.Name == d.name then
+				r.lac = ctx.now()
+			end
+		end
+		AmThanh.play("CQ_ChuongLon", at)
+		AmThanh.play("CQ_ChuongXong", at)
+		ctx.Fx.play("SongDat", at, false)
+		ctx.Fx.play("DoChuan", at, false)
+		ctx.Hud.banner(ctx.Lang.get("B_CHUONG_XONG"), 3.5, ctx.Theme.KET_LIEU)
+	elseif d.kind == "cq_hong" then
+		AmThanh.play("CQ_ChuongHong", at)
+		ctx.Hud.banner(ctx.Lang.get("B_CHUONG_HONG"), 2.5, ctx.Theme.MAU_CHU)
+	elseif d.kind == "cq_te" then
+		AmThanh.play("CQ_Te", at)
+		ctx.Fx.play("HienRa", at + Vector3.new(0, 2, 0), false)
+		ctx.Hud.banner(ctx.Lang.get("B_TE", nameOf(d.userId)), 3.5, ctx.Theme.GUC)
 	elseif d.kind == "cq_me" then
 		ctx.Fx.play("TrungDon", at)
 		ctx.Fx.play("NeBui", at, "VoThung")
@@ -325,15 +450,25 @@ local function weather(dt: number)
 	end
 end
 
+-- bài đo màn hình: hiện dòng đếm dài nhất
+function V.demo(on: boolean)
+	V.demoing = on or nil
+	line.Text, line.Visible = ctx.Lang.get("CQ_GIU", 60, 3, 3), on
+	ctx.Hud.giuChuong = on
+end
+
 -- ===== nhịp =====
 function V.start(c)
 	ctx = c
 	MobView = require(script.Parent.MobView)
+	line = ctx.Hud.text({ Name = "GiuChuong", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 76), Size = UDim2.new(0.42, 0, 0, 22), TextScaled = true, Text = "", Visible = false }, ctx.Hud.root)
+	ctx.Hud.new("UITextSizeConstraint", { MaxTextSize = 17, MinTextSize = 9 }, line)
+	arrow = ctx.Hud.arrow("MuiTenChuong", ctx.Theme.KET_LIEU, 4)
 	ctx.Net.channel("DoCap").on(function(name, d)
 		if name == "fx" then
 			onFx(d)
-		elseif name == "tt" and keys ~= (d.keys or 0) then
-			keys, slowAt = d.keys or 0, 0
+		elseif name == "tt" and (keys ~= (d.keys or 0) or te ~= (d.te or 0)) then
+			keys, te, slowAt = d.keys or 0, d.te or 0, 0
 		end
 	end)
 	task.spawn(function()
@@ -375,6 +510,7 @@ function V.step(now: number, dt: number)
 			pose(m, r, now)
 		end
 	end
+	bells(now)
 	for i = #arrows, 1, -1 do
 		local a = arrows[i]
 		local far = (now - a.t) * C.TEN.speed
@@ -409,7 +545,7 @@ function V.step(now: number, dt: number)
 		local root = ctx.root()
 		reveal(root and root.Position)
 		for m, r in items do
-			if r.kind == "CuaTat" or lang ~= ctx.Lang.code then
+			if r.kind == "CuaTat" or r.kind == "BanTho" or lang ~= ctx.Lang.code then
 				label(m, r)
 			end
 		end

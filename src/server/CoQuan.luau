@@ -1,4 +1,4 @@
--- Cơ quan trong map: cửa lối tắt, cần gạt, bàn đạp bắn tên, tường nứt, đèn trụ, kẻ báo động, sương cửa sân boss, trời theo khu, phòng ẩn (tường giả, rương, quái canh).
+-- Cơ quan trong map: cửa lối tắt, cần gạt, bàn đạp bắn tên, tường nứt, đèn trụ, kẻ báo động, chuông lớn, bàn thờ Vật Tế, sương cửa sân boss, trời theo khu, phòng ẩn (tường giả, rương, quái canh).
 -- Map tự khai bằng thẻ CollectionService, file này đọc thẻ rồi dựng (docs/hop-dong-co-quan.md). Luật ở shared/CoQuanLogic, hình động ở client/CoQuanView.
 -- Run gọi init / start / step / stop / gate. Đã mở, đã vỡ, đã thắp, đã hạ thì nhớ suốt trận.
 local CollectionService = game:GetService("CollectionService")
@@ -11,8 +11,9 @@ local Fight = require(script.Parent.Fight)
 local Loot = require(script.Parent.Loot)
 local Mobs = require(script.Parent.Mobs)
 
-local CoQuan = {}
+local CoQuan = { te = false, force = nil } -- force: bài test cho Run tự đặt chuông lớn | te: đêm nay đội đã dâng Vật Tế (Run đọc lúc boss ra)
 local NEAR = 160 -- có người trong khoảng này thì bẫy, cửa mới phải canh từng nhịp
+local CAMP = 950 -- số trại chung của quân chuông lớn
 local GATE = 80 -- sương cửa: chỉ những mốc trong khoảng này quanh sân boss đang dùng
 
 local api
@@ -30,7 +31,7 @@ local LOOK = {
 	go = { Color3.fromRGB(70, 56, 46), Enum.Material.Wood }, sat = { Color3.fromRGB(54, 56, 62), Enum.Material.Metal },
 	da = { Color3.fromRGB(92, 92, 98), Enum.Material.Slate }, gach = { Color3.fromRGB(80, 80, 88), Enum.Material.Brick },
 	toi = { Color3.fromRGB(16, 16, 20), Enum.Material.Slate }, lua = { Color3.fromRGB(255, 186, 92), Enum.Material.Neon },
-	suong = { Color3.fromRGB(196, 208, 220), Enum.Material.SmoothPlastic },
+	suong = { Color3.fromRGB(196, 208, 220), Enum.Material.SmoothPlastic }, dong = { Color3.fromRGB(132, 98, 52), Enum.Material.Metal },
 }
 local function part(into: Instance, name: string, look: string, cf: CFrame, size: Vector3, solid: boolean?): Part
 	local p = Instance.new("Part")
@@ -39,6 +40,11 @@ local function part(into: Instance, name: string, look: string, cf: CFrame, size
 	p.CanCollide, p.CanQuery = solid == true, solid == true
 	p.Parent = into
 	return p
+end
+
+local function glow(p: Part, range: number, bright: number?)
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness, l.Parent = LOOK.lua[1], range, bright or 0.35, p
 end
 
 -- hình tạm, cf = giữa mốc (mặt trước -Z), s = cỡ mốc. Tên con là chỗ client bám vào để chạy: Can, Lua
@@ -116,6 +122,40 @@ function DRAW.SuongCua(m, cf, s)
 	man.Parent = m
 end
 
+-- khung chuông: 2 cột, xà ngang, chuông treo giữa. Con "Chuong" lắc quanh pivot
+function DRAW.ChuongLon(m, cf, s)
+	local foot = cf * CFrame.new(0, -s.Y / 2, 0)
+	local h, w = math.max(10, s.Y), math.max(8, s.X)
+	part(m, "Be", "da", foot * CFrame.new(0, 0.3, 0), Vector3.new(w + 1, 0.6, 5), true)
+	for _, x in { -1, 1 } do
+		part(m, "Cot", "go", foot * CFrame.new(x * (w / 2 - 0.6), h / 2, 0), Vector3.new(1.1, h, 1.1), true)
+		part(m, "Chong", "go", foot * CFrame.new(x * (w / 2 - 0.6), h * 0.22, 0) * CFrame.Angles(math.rad(32), 0, 0), Vector3.new(0.7, h * 0.5, 0.7))
+		part(m, "Moc", "sat", foot * CFrame.new(x * (w / 2 + 0.4), h - 2, 0), Vector3.new(0.15, 1.8, 0.15))
+		glow(part(m, "DenLong", "lua", foot * CFrame.new(x * (w / 2 + 0.4), h - 3.2, 0), Vector3.new(0.6, 0.8, 0.6)), 22, 0.9) -- ngoài trời tối, đứng xa phải thấy chuông
+	end
+	part(m, "Xa", "go", foot * CFrame.new(0, h - 0.6, 0), Vector3.new(w + 1.6, 1.2, 1.4))
+	local c = Instance.new("Model")
+	c.Name = "Chuong"
+	c.WorldPivot = foot * CFrame.new(0, h - 1.2, 0)
+	for _, r in { { 1.9, 0.5, 0.5 }, { 2.7, 1.1, 1.3 }, { 3.2, 1.5, 2.6 }, { 3.9, 0.7, 3.7 } } do -- 4 khúc to dần xuống
+		part(c, "Than", "dong", foot * CFrame.new(0, h - 1.4 - r[3], 0), Vector3.new(r[1], r[2], r[1]))
+	end
+	part(c, "Luoi", "sat", foot * CFrame.new(0, h - 5.7, 0), Vector3.new(0.7, 1, 0.7))
+	c.Parent = m
+end
+-- bàn đá có lòng chảo: dâng Vật Tế rồi thì "Lua" cháy
+function DRAW.BanTho(m, cf, s)
+	local foot = cf * CFrame.new(0, -s.Y / 2, 0)
+	part(m, "Bac", "da", foot * CFrame.new(0, 0.25, 0), Vector3.new(6, 0.5, 4), true)
+	part(m, "Chan", "da", foot * CFrame.new(0, 1.7, 0), Vector3.new(3.2, 2.6, 1.8), true).Name = "ChanBan"
+	part(m, "Mat", "gach", foot * CFrame.new(0, 3.2, 0), Vector3.new(4.8, 0.5, 2.8), true)
+	for _, x in { -1.9, 1.9 } do
+		part(m, "Nen", "suong", foot * CFrame.new(x, 3.85, 0.7), Vector3.new(0.35, 0.8, 0.35))
+		glow(part(m, "LuaNen", "lua", foot * CFrame.new(x, 4.4, 0.7), Vector3.new(0.16, 0.3, 0.16)), 8) -- nến cháy sẵn: trong tối vẫn tìm ra
+	end
+	part(m, "Lua", "toi", foot * CFrame.new(0, 3.7, 0), Vector3.new(1.6, 0.5, 1.6))
+end
+
 local function boxOf(cf: CFrame, s: Vector3)
 	local look = cf.LookVector * Vector3.new(1, 0, 1)
 	look = look.Magnitude > 0.05 and look.Unit or -Vector3.zAxis
@@ -151,6 +191,9 @@ local function build(e, into: Instance): Model
 		for _, d in hinh:GetDescendants() do
 			if d:IsA("BasePart") then
 				d.Anchored, d.CanTouch = true, false
+				if d.Name == "Chuong" or d:FindFirstAncestor("Chuong") and e.kind == "ChuongLon" then
+					d.CanCollide = false -- quả chuông lắc: đừng để nó đẩy người
+				end
 				if e.chan or e.kind == "BanDap" then
 					d.CanCollide, d.CanQuery = false, false -- khối Chan lo việc chặn
 				end
@@ -433,6 +476,119 @@ local function hidden(people)
 	end
 end
 
+-- ===== chuông lớn =====
+local function shrink(e) -- dọn quân của lượt giữ chuông này
+	for _, m in e.quan or {} do
+		Mobs.remove(m)
+	end
+	e.quan, e.doi, e.giu = nil, nil, nil
+	e.model:SetAttribute("Giu", nil)
+	e.model:SetAttribute("Trong", nil)
+	e.model:SetAttribute("Dot", nil)
+end
+
+local function ring(e, p: Player)
+	local now = api.clock()
+	if mem[e.key] then
+		Loot.say(p, "CQ_CHUONG_ROI")
+	elseif e.giu then
+		return
+	elseif now < (e.freeAt or 0) then
+		Loot.say(p, "CQ_CHUONG_NGHI", math.ceil(e.freeAt - now))
+	else
+		e.giu, e.quan, e.doi, e.rand = C.bell(), {}, {}, Random.new()
+		e.model:SetAttribute("Giu", 0)
+		e.model:SetAttribute("Dot", 0)
+		fx("chuong", e, { userId = p.UserId })
+	end
+end
+
+-- chỗ cho 1 con quái: trong vòng, đứng được, không sát người, nhìn thấy chuông thì càng tốt
+local function bellSpot(e, people): (number?, number?, number?)
+	local b, foot = e.box, e.box.y - e.box.sy / 2
+	local bx, by, bz
+	for _ = 1, 18 do
+		local a, r = e.rand:NextNumber() * 2 * math.pi, e.o.tam * (0.4 + e.rand:NextNumber() * 0.45)
+		local x, z = b.x + math.cos(a) * r, b.z + math.sin(a) * r
+		local y = Mobs.env.ground(x, z, foot + 2)
+		if y and math.abs(y - foot) < 7 and Mobs.env.clear(x, y, z, 2) then
+			local close = false
+			for _, m in people do
+				close = close or (m.x - x) ^ 2 + (m.z - z) ^ 2 < 9 ^ 2
+			end
+			if not close then
+				if Mobs.env.see(x, y, z, b.x, foot, b.z) then
+					return x, y, z
+				end
+				bx, by, bz = x, y, z
+			end
+		end
+	end
+	return bx, by, bz
+end
+
+local function bells(now: number, dt: number)
+	for _, e in by.ChuongLon or {} do
+		if not e.giu then
+			continue
+		end
+		local b, foot, inside, near, best = e.box, e.box.y - e.box.sy / 2, false, nil, math.huge
+		local people = Loot.team()
+		for _, m in people do
+			local d = math.sqrt((m.x - b.x) ^ 2 + (m.z - b.z) ^ 2)
+			if not m.dead then
+				inside = inside or d <= e.o.tam and math.abs(m.y - foot) < 18
+				if d < best then
+					near, best = m, d
+				end
+			end
+		end
+		local what = C.bellStep(e.giu, dt, inside)
+		if what == "dot" then
+			for _, q in C.bellTroops(#people, e.giu.dot) do
+				table.insert(e.doi, q)
+			end
+			fx("dot", e, { dot = e.giu.dot })
+		elseif what == "hong" then
+			shrink(e)
+			e.freeAt = now + C.CHUONG.nghi
+			fx("hong", e)
+			continue
+		elseif what == "xong" then
+			shrink(e)
+			mem[e.key] = true
+			e.model:SetAttribute("Xong", true)
+			fx("xong", e)
+			local seed, list = Loot.seed(), {}
+			for _, m in people do -- cả đội, kể cả người đang gục hay ở xa
+				table.insert(list, m.player)
+				Loot.souls(m.player, C.CHUONG.dom)
+				Loot.stone(m.player, C.CHUONG.da)
+			end
+			Loot.reward(list, seed, C.CHUONG.bac)
+			continue
+		end
+		-- quái còn đợi chỗ đứng: thả dần, chưa có chỗ thì nhịp sau thử lại
+		if #e.doi > 0 and near and now >= (e.thaAt or 0) then
+			e.thaAt = now + 0.2
+			local q, x, y, z = e.doi[1], bellSpot(e, people)
+			local m = x and Mobs.spawn(q[1], x, y, z, { elite = q[2], bac = math.min(3, day + 1), target = near.player, camp = CAMP, leash = e.o.tam + 45 })
+			if m then
+				table.remove(e.doi, 1)
+				table.insert(e.quan, m)
+			end
+		end
+		local function put(k: string, v: any)
+			if e.model:GetAttribute(k) ~= v then
+				e.model:SetAttribute(k, v)
+			end
+		end
+		put("Giu", math.floor(e.giu.giu))
+		put("Dot", e.giu.dot)
+		put("Trong", e.giu.trong > 0 and math.ceil(C.CHUONG.bo - e.giu.trong) or nil)
+	end
+end
+
 local function posts()
 	local people = Loot.team()
 	hidden(people)
@@ -568,6 +724,14 @@ function MAKE.DenTru(e)
 	end, true)
 end
 
+function MAKE.ChuongLon(e)
+	e.model:SetAttribute("Xong", mem[e.key] == true)
+	e.model:SetAttribute("Tam", e.o.tam)
+	Loot.prompt(neo(e, "Neo", e.cf * CFrame.new(0, -e.size.Y / 2 + 3, 0)), C.CHUONG.hold, 11, function(p)
+		ring(e, p)
+	end, true)
+end
+
 -- rương phòng ẩn: đúng loại rương của Loot, tên cố định nên ai mở rồi thì hết cả trận. Đứng bên kia vách thì không mở được
 function MAKE.RuongAn(e)
 	local at = e.cf * CFrame.new(0, -e.size.Y / 2, 0)
@@ -663,6 +827,11 @@ function CoQuan.stop()
 	for _, e in by.RuongAn or {} do
 		e.model:Destroy()
 	end
+	for _, e in by.ChuongLon or {} do
+		if e.giu then
+			shrink(e)
+		end
+	end
 	for _, t in { away, all, by, arrows, hintAt } do
 		table.clear(t)
 	end
@@ -734,7 +903,7 @@ function CoQuan.start(n: number)
 	CoQuan.bad = bad
 end
 
-function CoQuan.step(now: number, _dt: number)
+function CoQuan.step(now: number, dt: number)
 	local people = Loot.team()
 	local foes = nil
 	local function near(e): boolean
@@ -775,10 +944,49 @@ function CoQuan.step(now: number, _dt: number)
 	end
 	flyArrows(now)
 	charges(now)
+	bells(now, dt)
 	if now >= slowAt or slowAt > now + 2 then
 		slowAt = now + 0.5
 		posts()
 	end
+end
+
+-- ===== bàn thờ Vật Tế trước sân boss =====
+-- Run gọi mỗi khi dời sân (ngày mới, trại nghỉ), sau start. Map đặt mốc CoQuan_BanTho gần sân thì dùng mốc đó, không thì dựng cạnh đường vào cổng.
+-- giua: tâm sân, hướng +Z là phía cổng. dat(cf): chỗ mặt đất ngay dưới
+function CoQuan.altar(giua: CFrame, dat: (CFrame) -> CFrame)
+	CoQuan.te = false
+	local cf, size, best = nil, Vector3.new(6, 5, 4), 130
+	for _, src in CollectionService:GetTagged(C.THE.BanTho) do
+		if src:IsDescendantOf(workspace) and src:IsA("BasePart") then
+			src.Transparency, src.CanCollide, src.CanQuery = 1, false, false
+			local d = (src.Position - giua.Position).Magnitude
+			if d < best then
+				cf, size, best = src.CFrame, src.Size, d
+			end
+		end
+	end
+	if not cf then
+		cf = dat(giua * CFrame.new(C.TE.cho[1], 0, C.TE.cho[2]) * CFrame.Angles(0, math.rad(C.TE.cho[3]), 0)) * CFrame.new(0, size.Y / 2, 0)
+	end
+	local m, hinh = Instance.new("Model"), Instance.new("Model")
+	m.Name, hinh.Name, m.ModelStreamingMode = "BanTho", "Hinh", Enum.ModelStreamingMode.Atomic
+	m:SetAttribute("Loai", "BanTho")
+	DRAW.BanTho(hinh, cf, size)
+	hinh.Parent = m
+	local e = { model = m, box = boxOf(cf, size) }
+	Loot.prompt(neo(e, "Neo", cf * CFrame.new(0, -size.Y / 2 + 3, 0)), C.TE.hold, 10, function(p)
+		if CoQuan.te then
+			Loot.say(p, "CQ_TE_ROI")
+		elseif not Loot.useTe() then
+			Loot.say(p, "CQ_TE_THIEU")
+		else
+			CoQuan.te = true
+			m:SetAttribute("Sang", true)
+			fx("te", e, { userId = p.UserId })
+		end
+	end, true)
+	m.Parent = world
 end
 
 function CoQuan.leave(p: Player)

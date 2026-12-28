@@ -1,6 +1,7 @@
 -- Boss và đội quân của map lớn: chia chỗ, số lượng theo ngày, độ khó cho đội 1, 2, 3 người. Đánh giả lập: lib/sim-canh (1 con to), lib/sim-quai (đám lính)
 local B = require("../src/shared/BossMapLogic")
 local BC = require("../src/shared/BoCucLogic")
+local D = require("../src/shared/Map1Data")
 local M = require("../src/shared/MobConfig")
 local ML = require("../src/shared/MobLogic")
 local K = require("../src/shared/LootLogic")
@@ -44,6 +45,9 @@ do
 		local had = {}
 		for i = 3, 6 do local k = B.small(seed, i, ({ [4] = "mo", [5] = "go", [6] = "vay" })[i]); dup = dup or had[k] ~= nil; had[k] = true; use[k] = (use[k] or 0) + 1 end
 	end
+	local con = {}
+	for _, p in D.DIEM.BossNho do con[B.small(9, p.i, p.Khu, p.Con)] = p.Con end
+	check("sáu chỗ boss nhỏ: đúng con người vẽ ghi, tên lạ thì bốc như cũ", con.VuaGiaSat and con.KySiGiao and con.CaiNgucXich and con.KhongLoDa and con.DoTe and con.CanhMoBua and M.KINDS[B.small(9, 3, nil, "KhongCo")] ~= nil)
 	local least = 1e9
 	for _, k in B.NHO_CHUNG do least = math.min(least, use[k] or 0) end
 	check("đủ 3 đội quân của thành; vua ở nóc tháp, kỵ sĩ ở sân duyệt binh; 4 boss nhỏ kia không trùng nhau, loại nào cũng hay gặp", army.sat and army.vac and army.le and B.small(9, 1, "noc") == "VuaGiaSat" and B.small(9, 2, "san") == "KySiGiao" and not dup and least > 250, least)

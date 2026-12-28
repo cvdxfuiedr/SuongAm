@@ -10,9 +10,9 @@ B.NHO_CHUNG = { "CanhMoBua", "CanhMoKiem", "CanhMoDen", "DoTe", "CaiNgucXich" }
 
 -- 3 đội quân của thành (sân duyệt binh, nền tháp): ai đứng vào chỗ Linh / Xa / Cho ghi trên mốc trại, truong = đội trưởng. manh: cả đội gắt hơn chừng này (MobLogic.add), cân bằng tests/boss-map.spec.luau
 B.QUAN = {
-	sat = { Linh = "HiepSiSat", Xa = "XaThu", Cho = "HiepSiSat", truong = "HiepSiSat", manh = 0.95 },
+	sat = { Linh = "HiepSiSat", Xa = "XaThu", Cho = "ChoTro", truong = "HiepSiSat", manh = 0.95 },
 	vac = { Linh = "LinhDaoNgu", Xa = "KeNemVac", Cho = "ChoTro", truong = "KeNemVac", manh = 2.15 },
-	le = { Linh = "VeBinhLe", Xa = "XaThu", Cho = "VeBinhLe", truong = "VeBinhLe", manh = 1.41 },
+	le = { Linh = "VeBinhLe", Xa = "XaThu", Cho = "ChoTro", truong = "VeBinhLe", manh = 1.41 },
 }
 B.QUAN_ORDER = { "sat", "vac", "le" }
 
@@ -27,8 +27,11 @@ function B.army(seed: number): string
 	return one(K.rng(seed, "doi quan"), B.QUAN_ORDER)
 end
 
--- boss nhỏ chỗ thứ i. khu: thuộc tính Khu của mốc
-function B.small(seed: number, i: number, khu: any): string
+-- boss nhỏ chỗ thứ i. khu, con: thuộc tính Khu, Con của mốc. Người vẽ đã ghi tên con thì luôn đúng con đó
+function B.small(seed: number, i: number, khu: any, con: any): string
+	if type(con) == "string" and M.KINDS[con] then
+		return con
+	end
 	if B.RIENG[khu] then
 		return B.RIENG[khu]
 	end

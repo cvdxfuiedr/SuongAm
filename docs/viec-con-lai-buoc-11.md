@@ -25,14 +25,16 @@ Bản lưu: `buoc-11`, commit 0177acc. Trận 1 người đi trọn từ ngày 1
 - `K.chestKey(seed, name, kieu)`: đã bỏ tham số thứ tư.
 
 **CanhGac.luau**
-- Quân trong thành theo thuộc tính `Doi`; boss nhỏ `B.small(seed, i, khu)`; boss ngoài map `B.field(seed, days)`.
+- Quân trong thành theo thuộc tính `Doi`; boss nhỏ `B.small(seed, i, khu, con)` (thuộc tính `Con` của mốc luôn thắng); boss ngoài map `B.field(seed, days)`.
 - Đã bỏ bọ, boss hầm, `CanhGac.beaten`. Giữ `Loot.gainTe` của người vẽ cho boss ngoài map.
 
 ## Chờ chủ dự án duyệt
-- Mỗi trận chỉ 4 trong 7 nhà nguyện có đèn.
+- Mỗi trận chỉ 3 trong 7 nhà nguyện có đèn (thêm nữa thì thừa bình so với mức boss được cân).
 - Rương giấu chìa: gỗ 0, quý 8%, lâu đài 10%.
-- Đá mài: đội trưởng 20%; rương bậc 1, 2, 3 là 0, 9%, 13%.
-- Boss nhỏ cho 150 Đốm Sáng (trước là 170).
+- Đá mài: đội trưởng 40%; rương bậc 1, 2, 3 là 0, 9%, 13%.
+- Theo 37 trại người vẽ ghi quân (ít đội trưởng, ít lính hơn): lính thường cho Đốm Sáng nhiều hơn khoảng 15%, đội trưởng 150 (trước 120), boss nhỏ 170 như cũ.
+- Chó trong đội quân của thành giờ đúng là chó (`ChoTro`), trước là thêm một lính giáp.
+- Bàn thờ dời từ z = 72 ra z = 82: chỗ cũ đụng trại nghỉ, mà trại nghỉ phải nằm ngoài vòng sương đêm.
 
 ## Nhắn người vẽ (x, z)
 - Sân boss 6 (637, 867): vật cản từ bán kính 104, tới 140 thì kín gần nửa vòng. Sân boss 2 (1294, -1264): vướng nhẹ ở bán kính 132.

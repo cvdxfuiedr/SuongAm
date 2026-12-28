@@ -9,9 +9,10 @@ C.arrow = M.testStrike -- tên của bẫy bay đúng như tên của quái
 C.THE = {
 	CuaTat = "CoQuan_CuaTat", Cua = "CoQuan_Cua", CanGat = "CoQuan_CanGat", BanDap = "CoQuan_BanDap", LoTen = "CoQuan_LoTen",
 	TuongNut = "CoQuan_TuongNut", DenTru = "CoQuan_DenTru", BaoDong = "CoQuan_BaoDong", SuongCua = "CoQuan_SuongCua", Khu = "CoQuan_Khu",
+	ChuongLon = "CoQuan_ChuongLon", BanTho = "CoQuan_BanTho",
 	TuongGia = "PhongAn_TuongGia", RuongAn = "PhongAn_Ruong", QuaiAn = "PhongAn_Quai", -- phòng ẩn
 }
-C.THU_TU = { "Khu", "SuongCua", "CuaTat", "Cua", "CanGat", "LoTen", "BanDap", "TuongNut", "DenTru", "BaoDong", "TuongGia", "RuongAn", "QuaiAn" }
+C.THU_TU = { "Khu", "SuongCua", "CuaTat", "Cua", "CanGat", "LoTen", "BanDap", "TuongNut", "DenTru", "BaoDong", "ChuongLon", "TuongGia", "RuongAn", "QuaiAn" }
 
 C.BAO_TRUOC = 0.5 -- bẫy nào cũng báo trước ít nhất chừng này giây
 C.CUA = { hold = 0.8, chia = 1, dong = 0.9, ho = 5 } -- giữ nút | mở từ ngoài tốn mấy chìa | báo trước khi đóng lại | có ai cách cửa chừng này stud thì chưa đóng
@@ -21,6 +22,20 @@ C.NUT = { ben = 2, don = { heavy = 1, finish = 1, skill = 1, bom = 2 }, huc = 60
 C.DEN = { hold = 0.8, soi = 70, sang = 46 } -- soi: đèn cháy thì lộ bẫy, tường nứt, kẻ báo động trong khoảng này
 C.BAO = { secs = 1.5, quen = 0.6, thay = 50, nghe = 15, nua = math.rad(70), tam = 90, quet = math.rad(45), nhip = 5, lai = 20 }
 -- secs: thấy người liền chừng này giây thì báo | quen: khuất mắt thì nguôi mỗi giây chừng này | nghe: gần thế này thì quay lưng cũng biết | quet: ngó sang hai bên | lai: báo xong chừng này giây mới canh lại
+-- Chuông lớn: rung lên thì 3 đợt quái mạnh kéo tới, giữ đủ giây thì cả đội được thưởng
+C.CHUONG = {
+	hold = 1.5, cho = 3, secs = 60, -- giữ nút | rung xong bao lâu thì đợt đầu ra | phải giữ bao lâu, chỉ tính lúc có người còn đứng trong vòng
+	luc = { 0, 20, 40 }, -- giữ được chừng này giây thì ra đợt 1, 2, 3
+	tam = 45, bo = 10, nghi = 30, -- bán kính vòng giữ | bỏ trống vòng liền chừng này giây thì hỏng | hỏng thì bao lâu sau rung lại được
+	bac = 4, dom = 200, da = 1, -- thưởng: bảng chọn bậc 4 như hầm mộ ngày 2, Đốm Sáng, đá mài
+	-- quân theo số người trong đội, từng đợt: { loại, có phải đội trưởng }
+	quan = {
+		{ { { "LinhDaoNgu", true } }, { { "LinhDaoNgu", true }, { "XaThu" } }, { { "HiepSiSat", true } } },
+		{ { { "LinhDaoNgu", true }, { "LinhDaoNgu" }, { "XaThu" } }, { { "LinhDaoNgu", true }, { "ChoTro" }, { "ChoTro" }, { "XaThu" } }, { { "HiepSiSat", true }, { "LinhDaoNgu", true } } },
+		{ { { "LinhDaoNgu", true }, { "LinhDaoNgu" }, { "LinhDaoNgu" }, { "XaThu" } }, { { "LinhDaoNgu", true }, { "LinhDaoNgu", true }, { "ChoTro" }, { "ChoTro" }, { "XaThu" } }, { { "HiepSiSat", true }, { "HiepSiSat", true }, { "XaThu" } } },
+	},
+}
+C.TE = { cho = { -13, 82, -90 }, hold = 2, max = 1, mau = 1.12, dau = 1.08, kinh = 1, dom = 150 } -- Vật Tế: đội giữ tối đa mấy cái | boss đêm trâu, đau thêm chừng này | hạ trùm cuối thì thêm mấy mảnh kính (đêm đó không có bảng chọn) | đủ rồi thì đổi ra Đốm Sáng
 C.QUAI_AN = "HiepSiSat" -- con canh phòng ẩn khi mốc không ghi Quai
 C.KHU = { secs = 3 } -- đổi màu trời, tiếng nền trong chừng này giây
 
@@ -66,6 +81,8 @@ function C.read(kind: string, a)
 		o.tam = num(a.Tam, C.BAO.tam, 30, 140)
 		o.quai = type(a.Quai) == "string" and a.Quai or "LinhCanh"
 		o.bac = math.floor(num(a.Bac, 1, 1, 3))
+	elseif kind == "ChuongLon" then
+		o.tam = num(a.Tam, C.CHUONG.tam, 18, 70)
 	elseif kind == "RuongAn" then
 		o.bac = math.floor(num(a.Bac, 1, 1, 3))
 		o.kieu = type(a.Kieu) == "string" and a.Kieu or "go"
@@ -315,6 +332,43 @@ function C.noise(mobs, x: number, z: number, range: number, now: number): number
 		end
 	end
 	return n
+end
+
+-- ===== chuông lớn =====
+function C.bell()
+	return { cho = C.CHUONG.cho, giu = 0, trong = 0, dot = 0 }
+end
+
+-- giu: đã giữ được bao lâu | trong: vòng đang bỏ trống bao lâu. inside: có người còn đứng trong vòng.
+-- Trả về "dot" (ra đợt kế, số thứ tự ở b.dot) | "xong" | "hong" | nil
+function C.bellStep(b, dt: number, inside: boolean): string?
+	local k = C.CHUONG
+	if b.cho > 0 then
+		b.cho -= dt
+		return nil
+	elseif not inside then
+		b.trong += dt
+		return b.trong >= k.bo and "hong" or nil
+	end
+	b.trong = 0
+	b.giu += dt
+	if b.dot < #k.luc and b.giu >= k.luc[b.dot + 1] then
+		b.dot += 1
+		return "dot"
+	end
+	return b.giu >= k.secs and "xong" or nil
+end
+
+function C.bellTroops(people: number, dot: number)
+	return C.CHUONG.quan[math.clamp(people, 1, #C.CHUONG.quan)][dot]
+end
+
+-- boss của đêm đã dâng Vật Tế: bảng số riêng, đánh đau hơn. Máu thì Fight nhân
+function C.offered(cfg)
+	local c = table.clone(cfg)
+	c.DAU = (cfg.DAU or 1) * C.TE.dau
+	c.BURN = cfg.BURN and cfg.BURN * C.TE.dau
+	return c
 end
 
 -- ===== khu: trời và tiếng =====

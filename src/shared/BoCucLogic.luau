@@ -137,9 +137,6 @@ function B.quan(rand, bac: number, elite: boolean?)
 	return { Bac = bac, Linh = q[1], Cho = q[2], Xa = q[3], TinhNhue = elite or bac >= 3 or bac == 2 and rand() < 0.4 }
 end
 
--- đội quân của thành (BossMapLogic.QUAN, đổi theo trận) giữ sân duyệt binh và nền tháp: ít người mà gắt
-local DOI = { [1] = true, [2] = true, [23] = true, [24] = true }
-
 -- quay về giữa map, tròn theo góc vuông (dời sân boss chỉ quay từng góc vuông)
 local function inward(x: number, z: number): number
 	if math.abs(x) > math.abs(z) then
@@ -156,7 +153,7 @@ local QUAY = {
 }
 
 local MA = { Trai = "T", BossNho = "BN", LaiBuon = "LB", TruChuong = "TC", NhaNguyen = "NN", LoRen = "LR" }
-B.NHA_NGUYEN = 4 -- mỗi trận chừng này nhà nguyện còn đèn trong 7 cái
+B.NHA_NGUYEN = 3 -- mỗi trận chừng này nhà nguyện còn đèn trong 7 cái
 B.THU_TU = { "Trai", "BossNho", "LaiBuon", "TruChuong", "NhaNguyen", "LoRen" }
 
 -- ===== bố cục của một trận =====
@@ -178,7 +175,7 @@ function B.plan(seed: number)
 	-- trại gần chỗ bắt đầu nhất (mà người vẽ không ghi sẵn quân) luôn dễ
 	local easy
 	for _, p in D.DIEM.Trai do
-		if not p.Linh and not DOI[p.i] and (not easy or dist(p, first) < dist(easy, first)) then
+		if not p.Linh and p.DiaDiem ~= "LauDai" and (not easy or dist(p, first) < dist(easy, first)) then
 			easy = p
 		end
 	end
@@ -201,13 +198,12 @@ function B.plan(seed: number)
 			}
 			if loai == "Trai" then
 				local q = B.quan(quanRand, p.Bac) -- bốc cả khi không dùng, để ghi thêm quân cho một trại không làm xáo các trại sau
-				if DOI[p.i] then
-					q = { Bac = p.Bac, Linh = 3, Cho = 0, Xa = 1, TinhNhue = p.Bac >= 3, Doi = true }
+				if p.Linh then
+					q = { Bac = p.Bac, Linh = p.Linh, Cho = p.Cho or 0, Xa = p.Xa or 0, Qua = p.Qua or 0, TinhNhue = p.TinhNhue == true }
 				elseif p == easy then
 					q = { Bac = 1, Linh = 3, Cho = 1, Xa = 0, TinhNhue = false }
-				elseif p.Linh then
-					q = { Bac = p.Bac, Linh = p.Linh, Cho = p.Cho or 0, Xa = p.Xa or 0, Qua = p.Qua or 0, TinhNhue = q.TinhNhue }
 				end
+				q.Doi = p.DiaDiem == "LauDai" or nil -- đội quân của thành (BossMapLogic.QUAN, đổi theo trận) giữ chỗ này
 				o.quan = q
 			elseif B.CHAT[loai] then -- xáo cả 6 chất rồi chia lần lượt: trận nào cũng đủ
 				if #chats == 0 then

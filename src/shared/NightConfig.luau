@@ -5,7 +5,7 @@
 local N = {
 	{ boss = "KeGacChuong", list = { "KeGacChuong", "CapChoXich" }, hp = 1.6, who = { hpMax = 417, dmg = 1.85, flasks = 4 } },
 	{ boss = "CoThuTro", list = { "CoThuTro", "QuyDaBao" }, hp = 1.47, who = { hpMax = 510, dmg = 2.8, flasks = 5 } },
-	{ boss = "NuHoangGuong", list = { "NuHoangGuong", "MeDamLay", "VuaSuong" }, hp = 1.27, who = { hpMax = 590, dmg = 3.05, flasks = 5 } },
+	{ boss = "NuHoangGuong", list = { "NuHoangGuong", "MeDamLay", "VuaSuong", "LaoTuong" }, hp = 1.27, who = { hpMax = 590, dmg = 3.05, flasks = 5 } },
 }
 
 -- đêm n gặp ai. want: trùm cả đội chọn ở sảnh (chỉ có tác dụng nếu nằm trong danh sách đêm đó)

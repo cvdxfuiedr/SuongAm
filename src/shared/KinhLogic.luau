@@ -308,11 +308,11 @@ function K.odds(n: number, bac: number)
 	return o
 end
 
--- nights: số đêm đã qua lúc có mặt | kho: bậc Sương Đặc của trận (bỏ trống = 0)
-function K.award(seed: any, userId: number, nights: number, kho: number?)
+-- nights: số đêm đã qua lúc có mặt | kho: bậc Sương Đặc của trận (bỏ trống = 0) | te: mảnh thêm vì hạ trùm cuối đã được dâng Vật Tế, chỉ cho người có mặt đủ 3 đêm
+function K.award(seed: any, userId: number, nights: number, kho: number?, te: number?)
 	local n, k = math.clamp(nights, 0, 3), math.max(0, bac(kho) or 0)
 	local rand, list = Loot.rng(seed, "kinh", userId), {}
-	for _ = 1, K.GIVE[n] + (n == 3 and K.KHO[k].them or 0) do
+	for _ = 1, K.GIVE[n] + (n == 3 and K.KHO[k].them + (te or 0) or 0) do
 		table.insert(list, K.roll(rand, K.odds(n, k)))
 	end
 	return { xu = n > 0 and math.floor(K.XU[n] * K.KHO[k].xu + 0.5) or K.XU[n], kinh = list, dem = n, bac = k }

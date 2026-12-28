@@ -188,7 +188,7 @@ do
 		good = good and #o == 3 and kinds.vukhi >= 1 and kinds.bua >= 1
 	end
 	check("thưởng: 3 món, có vũ khí và bùa, không trùng, lặp lại được", good and same)
-	check("Bac lạ không lỗi", K.mobSouls("Linh gi", false, nil) == 25 and K.mobSouls("ChoTro", false, 99) == 30 and K.chest(1, "x", 1, "a") ~= nil)
+	check("Bac lạ không lỗi", K.mobSouls("Linh gi", false, nil) == 25 and K.mobSouls("ChoTro", false, 99) == 35 and K.chest(1, "x", 1, "a") ~= nil)
 end
 
 -- (mô phỏng 1 ngày farm đã chuyển sang nhip.spec và tran.spec: đi trên bố cục map lớn)

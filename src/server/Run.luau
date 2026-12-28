@@ -1,6 +1,7 @@
 -- Nhịp một trận: sảnh -> 2 ngày farm, mỗi đêm 1 boss -> trại nghỉ -> trùm cuối -> tổng kết -> sảnh. Bảng chặng ở docs/hop-dong-buoc-4.md.
 -- Phần đánh đấm ở Fight, sương ở Fog, quái ở Mobs, đồ ở Loot, sảnh ở Sanh, lưu trữ ở Kho.
 local Players = game:GetService("Players")
+local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local R = require(Shared.RunConfig)
 local FogLogic = require(Shared.FogLogic)
@@ -16,6 +17,7 @@ local Night = require(Shared.NightConfig)
 local K = require(Shared.KinhLogic)
 local DoKho = require(Shared.DoKhoLogic)
 local MatDat = require(Shared.MatDat)
+local CQ = require(Shared.CoQuanLogic)
 -- hầm mộ, lò rèn (DiaDiem), sự kiện trong ngày (SuKien), cột gió và trèo gờ (DiChuyenMap), cơ quan trong map (CoQuan): file nào chưa có thì ngày vẫn chạy, chỉ thiếu phần đó
 local EXTRA = {}
 for _, name in { "DiaDiem", "SuKien", "DiChuyenMap", "CoQuan" } do
@@ -102,6 +104,14 @@ local function moveArena(site: BasePart)
 	Fight.setArena()
 end
 
+local function altar()
+	if EXTRA.CoQuan then
+		EXTRA.CoQuan.altar(workspace.SanDau.TamSan.CFrame, function(cf)
+			return ground(cf.X, cf.Z, cf.Y + 12) * cf.Rotation
+		end)
+	end
+end
+
 -- Map 1 dựng sẵn cảnh 6 sân: bỏ hết hình và khối chặn của SanDau cũ, chỉ giữ ba mốc luật, thêm vòng sương
 local RULE = { TamSan = true, DiemBoss = true, DiemNguoi = true }
 local function findGate()
@@ -157,11 +167,11 @@ end
 
 -- chỗ đứng ngoài trời trong vòng sáng, gần tâm vòng nhất. Tránh trong thành (quái khó), mái nhà, vách, chỗ vướng cây đá
 local CASTLE = 640 -- tường thành xa tâm nhất khoảng 600
-local function outdoor(s): CFrame?
+local function outdoor(s, wide: number?): CFrame? -- wide: chỗ trống phải rộng chừng này
 	local mid = moc.TamBanDo.Position
 	local at = Dat.gan(s.x, s.z, function(x, z)
 		return (x - mid.X) ^ 2 + (z - mid.Z) ^ 2 > CASTLE ^ 2 and FogLogic.outside(s, x, z) < -6
-	end, 0, 1300)
+	end, 0, 1300, wide)
 	return at and CFrame.new(at)
 end
 Run.outdoor = outdoor -- cho autotest
@@ -253,6 +263,36 @@ local function load(work: () -> ())
 	end)
 end
 
+-- map chưa đặt mốc chuông lớn: ngày 1 tự đặt một cái ở chỗ trống ngoài trời, gần giữa vòng sáng thứ nhất. Cả trận một chỗ
+local bellMark: Part?
+local function ownBell(n: number)
+	if n > 1 then
+		return
+	end
+	if bellMark then
+		bellMark:Destroy()
+		bellMark = nil
+	end
+	if Run.forceSeed and not EXTRA.CoQuan.force then
+		return -- place test: bài nào cần thì tự đặt
+	end
+	for _, x in CollectionService:GetTagged(CQ.THE.ChuongLon) do
+		if x:IsDescendantOf(workspace) then
+			return
+		end
+	end
+	local c = Run.plan.rings[1]
+	local at = outdoor({ x = c.x, z = c.z, r = c.r }, 16)
+	if at then
+		local mark = Instance.new("Part")
+		local mid = moc.TamBanDo.Position
+		mark.Name, mark.Anchored, mark.Size = "MocChuongLon", true, Vector3.new(9, 11, 3)
+		mark.CFrame = CFrame.lookAt(at.Position, Vector3.new(mid.X, at.Y, mid.Z + 0.1)) * CFrame.new(0, 5.5, 0)
+		CollectionService:AddTag(mark, CQ.THE.ChuongLon)
+		mark.Parent, bellMark = workspace.DiaDiem, mark
+	end
+end
+
 local function startDay(n: number)
 	local seed = R.daySeed(Run.seed, n)
 	Run.day, Run.site = n, Run.sites[n]
@@ -280,7 +320,9 @@ local function startDay(n: number)
 	end
 	if EXTRA.CoQuan then
 		breathe()
+		ownBell(n)
 		EXTRA.CoQuan.start(n)
+		altar()
 	end
 	setStage("day")
 	preload(startCF(1).Position)
@@ -315,6 +357,7 @@ local function toCamp()
 	setGate(false)
 	rest("camp")
 	Loot.camp(R.daySeed(Run.seed, Run.day), Run.day, campCF(R.CAMP.TRU, R.CAMP.TRU.yaw), campCF(R.CAMP.XE, R.CAMP.XE.yaw))
+	altar()
 	nextAt = api.clock() + R.CAMP_SECS
 	setStage("camp", { nextAt = nextAt })
 	preload(Run.site.Position)
@@ -346,16 +389,17 @@ local function night()
 	Fight.mobs = Mobs
 	Sanh.setMode(nil)
 	setGate(false)
-	setStage("night")
+	Run.te = EXTRA.CoQuan ~= nil and EXTRA.CoQuan.te
+	setStage("night", { te = Run.te or nil })
 	Run.boss = Night.pick(Run.day, Run.seed, Run.forceBoss or workspace:GetAttribute("TrumCuoi"))
-	Fight.start(Night[Run.day].hp, Run.boss)
+	Fight.start(Night[Run.day].hp, Run.boss, Run.te)
 end
 
 local function result(won: boolean)
 	local rows, now = {}, api.clock()
 	for _, p in Players:GetPlayers() do
 		local s = Loot.summary(p)
-		local a = K.award(Run.seed, p.UserId, nights[p.UserId] or 0, Run.bac)
+		local a = K.award(Run.seed, p.UserId, nights[p.UserId] or 0, Run.bac, won and Run.te and CQ.TE.kinh or 0)
 		a.trum = won
 		Kho.award(p, a)
 		table.insert(rows, { name = p.DisplayName, userId = p.UserId, level = s.level, kills = s.kills, xu = a.xu, kinh = a.kinh })
@@ -383,7 +427,7 @@ local function finish(how: string)
 	workspace:SetAttribute("CoBoss", false) -- boss chết rồi: cho mở bảng chọn thưởng
 	nextAt = api.clock() + R.DAWN_SECS
 	setStage("dawn", { boss = Run.boss, nextAt = nextAt })
-	Loot.nightWon(Run.day)
+	Loot.nightWon(Run.day, Run.te)
 end
 
 -- người chết ban ngày, hoặc mất nhân vật ở sảnh / trại

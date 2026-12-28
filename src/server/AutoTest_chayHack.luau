@@ -209,10 +209,14 @@ return function(t)
 	local world = workspace.DoTranDau
 	local function guns() return #Loot.summary(p).weapons end
 	local g0 = guns()
-	local box -- một rương ngoài trời
+	local box, near -- rương gần nhất mà vẫn ngoài tầm bấm: xa quá thì máy khách chưa nạp, không có gì để bấm
+	local here = p.Character.HumanoidRootPart.Position
 	for _, m in moc:GetChildren() do
-		if not box and m.Name:match("^Ruong%d+$") and math.abs(m.Position.X) > 700 and m.Position.Y > -5 then box = world:FindFirstChild(m.Name) end
+		local d = m.Name:match("^Ruong%d+$") and world:FindFirstChild(m.Name) and (m.Position - here).Magnitude
+		if d and d > 60 and (not near or d < near) then box, near = world[m.Name], d end
 	end
+	pcall(p.RequestStreamAroundAsync, p, box.Neo.Position, 6)
+	task.wait(1.5)
 	hack("prompt", box)
 	task.wait(0.6)
 	check("bấm rương từ xa: không mở", guns() == g0, guns())

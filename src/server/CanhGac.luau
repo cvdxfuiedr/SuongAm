@@ -81,6 +81,9 @@ local function fallen(g, i: number, info)
 	dead[g.id][i] = true
 	if g.what ~= "trai" then
 		rewardBoss(g, info)
+		if g.what == "ngoai" then
+			Loot.gainTe(info.x, info.y or g.y, info.z)
+		end
 		if CanhGac.onBoss then
 			CanhGac.onBoss(g, info.by)
 		end
@@ -181,7 +184,7 @@ function CanhGac.start(_seed: number, n: number)
 			end
 			add(mark, "trai", men, B.tier(mark:GetAttribute("Bac"), n), doi and B.QUAN[army].manh or nil)
 		elseif kind == "BossNho" then
-			add(mark, khu == "noc" and "noc" or "nho", { { kind = B.small(seed, i, khu), near = 0, far = 0 } }, B.tier(B.BAC_NHO, n))
+			add(mark, khu == "noc" and "noc" or "nho", { { kind = B.small(seed, i, khu, mark:GetAttribute("Con")), near = 0, far = 0 } }, B.tier(B.BAC_NHO, n))
 		elseif kind == "BossMap" then
 			fields[i], days[i] = mark, mark:GetAttribute("Ngay") or 1
 		end

@@ -47,7 +47,7 @@ function Dat.duoi(x: number, y: number, z: number, deep: number?): number?
 end
 
 -- mặt đất Terrain ở (x, z) nếu đứng được ở đó, không thì nil. Phải gọi refresh trước
-local function stand(x: number, z: number): number?
+local function stand(x: number, z: number, wide: number): number?
 	local hit = workspace:Raycast(Vector3.new(x, D.TAM.cao + Dat.CAO, z), Vector3.new(0, -Dat.SAU, 0), earth)
 	if not hit or hit.Normal.Y < 0.9 then
 		return nil
@@ -56,7 +56,7 @@ local function stand(x: number, z: number): number?
 	if y > D.TAM.cao + Dat.NOC then
 		return nil
 	end
-	if #workspace:GetPartBoundsInBox(CFrame.new(x, y + 4.2, z), Vector3.new(6, 6.6, 6), near) > 0 then
+	if #workspace:GetPartBoundsInBox(CFrame.new(x, y + 4.2, z), Vector3.new(wide, 6.6, wide), near) > 0 then
 		return nil
 	end
 	-- sàn lát, bậc thềm phủ trên đất thì đứng trên nó
@@ -64,8 +64,8 @@ local function stand(x: number, z: number): number?
 	return top and top.Position.Y or y
 end
 
--- chỗ đứng được gần (x, z) nhất. ok: điều kiện thêm. from: cách ít nhất chừng này
-function Dat.gan(x: number, z: number, ok: ((number, number) -> boolean)?, from: number?, far: number?): Vector3?
+-- chỗ đứng được gần (x, z) nhất. ok: điều kiện thêm. from: cách ít nhất chừng này. wide: chỗ trống phải rộng chừng này
+function Dat.gan(x: number, z: number, ok: ((number, number) -> boolean)?, from: number?, far: number?, wide: number?): Vector3?
 	if x ~= x or z ~= z then
 		x, z = D.TAM.x, D.TAM.z
 	end
@@ -84,7 +84,7 @@ function Dat.gan(x: number, z: number, ok: ((number, number) -> boolean)?, from:
 			local a = (i / n + r * 0.013) * math.pi * 2
 			local px, pz = x + math.cos(a) * r, z + math.sin(a) * r
 			if Dat.vien(px, pz) > 14 and (not ok or ok(px, pz)) then
-				local y = stand(px, pz)
+				local y = stand(px, pz, wide or 6)
 				if y then
 					return Vector3.new(px, y, pz)
 				end

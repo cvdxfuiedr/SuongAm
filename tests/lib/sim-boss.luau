@@ -11,6 +11,7 @@ local BL = require("../../src/shared/BossLogic")
 local D = require("../../src/shared/DownLogic")
 local N = require("../../src/shared/NightConfig")
 local DK = require("../../src/shared/DoKhoLogic")
+local CQ = require("../../src/shared/CoQuanLogic")
 local H = require("../../src/shared/NhanVat")
 local HL = require("../../src/shared/NhanVatLogic")
 local K = require("../../src/shared/LootLogic")
@@ -40,6 +41,10 @@ function S.sim(night, seed, skill, n, o)
 	local kho, team0 = o.kho or 0, o.heroes
 	local base = B.get(o.boss or N[night].boss)
 	local cfg, mods = DK.boss(base, kho), S.with(o.mods or N[night].who)
+	if o.te then -- đêm đã dâng Vật Tế
+		cfg = CQ.offered(cfg)
+	end
+	local te = o.te and CQ.TE.mau or 1
 	mods.flasks = DK.flasks(mods.flasks, kho)
 	if team0 then
 		L.HEROES, L.WEAPONS = H.TABLE, require("../../src/shared/Weapons")
@@ -48,15 +53,15 @@ function S.sim(night, seed, skill, n, o)
 	local pair = cfg.PAIR ~= nil
 	local old = base == B and not team0 -- Kẻ Gác Chuông: giữ nguyên cách tính từ bước 3 để so được với số cũ
 	local b, now, dt = BL.new(0, 0, 0, n, 0, cfg), 0, 1 / 60
-	b.maxHp *= N[night].hp * (o.mult and o.mult / cfg.HP_MULT[n] or 1)
+	b.maxHp *= te * N[night].hp * (o.mult and o.mult / cfg.HP_MULT[n] or 1)
 	b.hp = b.maxHp
 	if pair and not team0 then -- phần máu riêng từng con cũng phải nhân (trước bước 9 quên, nên bài đo ra yếu hơn trong game)
 		b = BL.new(0, 0, 0, n, 0, cfg)
-		BL.scale(b, N[night].hp * (o.mult and o.mult / cfg.HP_MULT[n] or 1))
+		BL.scale(b, te * N[night].hp * (o.mult and o.mult / cfg.HP_MULT[n] or 1))
 	end
 	if team0 then -- giống Fight.start: cặp chó thì phần máu riêng từng con cũng phải nhân
 		b = BL.new(0, 0, 0, n, 0, cfg)
-		BL.scale(b, N[night].hp * DK.at(kho).bossMau)
+		BL.scale(b, te * N[night].hp * DK.at(kho).bossMau)
 	end
 	local team, strikes, stat = {}, {}, { downs = 0, saves = 0, took = {}, splits = 0, found = 0 }
 	for i = 1, n do

@@ -39,8 +39,8 @@ do
 	end
 end
 S.chests = chests
-local function castle(o): boolean -- sân duyệt binh, tháp
-	return o.quan ~= nil and o.quan.Doi == true or o.khu == "noc" or o.khu == "san"
+local function castle(o): boolean -- sân duyệt binh, tháp. Trại bậc 1 trong phố thành (T19-21) thì cấp 5 dọn một mình được trên 84% nên vẫn ghé
+	return o.quan ~= nil and o.quan.Doi == true and o.quan.Bac >= 2 or o.khu == "noc" or o.khu == "san"
 end
 
 local function best(s)
@@ -91,7 +91,7 @@ function S.match(seed: number, team: number, cham: number?, mo: boolean?)
 			local bac = BM.tier(pick.quan and pick.quan.Bac or pick.loai == "BossNho" and BM.BAC_NHO or 1, day)
 			if pick.quan then
 				local q = pick.quan
-				for _, t in BM.troops({ linh = q.Linh, cho = q.Cho, xa = q.Xa, qua = q.Qua, captain = q.TinhNhue }) do
+				for _, t in BM.troops({ linh = q.Linh, cho = q.Cho, xa = q.Xa, qua = q.Qua, captain = q.TinhNhue }, q.Doi and BM.army(seed) or nil) do
 					clear(t[1], t[2], bac, DAM)
 					gain(K.mobSouls(t[1], t[2], bac))
 					if t[2] then
@@ -102,7 +102,7 @@ function S.match(seed: number, team: number, cham: number?, mo: boolean?)
 				end
 			end
 			if pick.loai == "BossNho" then
-				local kind = BM.small(seed, pick.i, pick.khu)
+				local kind = BM.small(seed, pick.i, pick.khu, D.DIEM.BossNho[pick.i].Con)
 				clear(kind, false, bac, BOSS)
 				gain(K.bossSouls("nho", bac))
 				if pick.khu == "mo" then mines += 1; if K.mineStone(seed, mines, 1) then da += 1 end end

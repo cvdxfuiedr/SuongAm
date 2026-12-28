@@ -28,9 +28,9 @@ Loot.FX = {
 Loot.FX_ORDER = { "mau", "satthuong", "phathe", "theluc", "nere", "giap", "hutmau", "domsang", "chanhanh" }
 
 -- Đốm Sáng mỗi con (mỗi người trong đội đều nhận đủ), nhân theo Bac của trại
-Loot.MOB_SOULS = { LinhDaoNgu = 30, LinhCanh = 30, ChoTro = 18, XaThu = 28, QuaChanSat = 26, HiepSiSat = 60, KeNemVac = 70, VeBinhLe = 55 }
+Loot.MOB_SOULS = { LinhDaoNgu = 35, LinhCanh = 35, ChoTro = 21, XaThu = 32, QuaChanSat = 30, HiepSiSat = 69, KeNemVac = 80, VeBinhLe = 63 }
 Loot.MOB_OTHER = 25
-Loot.ELITE_SOULS = 120
+Loot.ELITE_SOULS = 150
 Loot.CHEST_SOULS = { 40, 60, 85 }
 Loot.BAC_MULT = { 1, 1.3, 1.65 }
 -- tỉ lệ ra từng bậc đồ theo Bac của rương / trại
@@ -44,7 +44,7 @@ Loot.TOMB_SOULS = { CanhMoBua = 170, CanhMoKiem = 170, CanhMoDen = 170 }
 Loot.PICK_RANGE = 80 -- đội trưởng chết: ai ở trong khoảng này thì được chọn thưởng
 
 -- boss nhỏ, boss ngoài map, boss hầm, boss nóc, bọ đeo bùa: mỗi người nhận đủ chừng này, nhân theo BAC_MULT
-Loot.BOSS_SOULS = { nho = 150, ngoai = 330, ham = 600, noc = 1500, bo = 60 }
+Loot.BOSS_SOULS = { nho = 170, ngoai = 330, ham = 600, noc = 1500, bo = 60 }
 
 -- thưởng hạ boss đêm 1, 2: Đốm Sáng + chọn 1 trong 3
 Loot.NIGHT_SOULS = { 100, 2300 }
@@ -56,7 +56,7 @@ Loot.PRICE = { mai = { 0, 250, 450, 700 }, bua = 450, binh = 500 }
 -- Đá mài: đồ cả trận của riêng từng người, rèn 1 bậc ở Lò Rèn. FORGE: số viên theo bậc SAU khi rèn
 Loot.MAX_STONES = 5
 Loot.FORGE = { 0, 1, 2, 3 }
-Loot.STONE_ELITE = 0.2 -- đội trưởng đầu tiên trong ngày chắc chắn cho 1 viên, từ con thứ hai thì chừng này khả năng
+Loot.STONE_ELITE = 0.4 -- đội trưởng đầu tiên trong ngày chắc chắn cho 1 viên, từ con thứ hai thì chừng này khả năng
 Loot.STONE_MINE = 0.2 -- boss ở mỏ đá: lần đầu trong trận chắc chắn cho 1 viên, lần sau (con mới của ngày 2) thì chừng này khả năng
 Loot.STONE_CHEST = { 0, 0.09, 0.13 } -- rương theo Bac có chừng này khả năng kèm 1 viên
 Loot.STONE_SOULS = 60 -- túi đủ đá rồi: mỗi viên thừa đổi ra chừng này Đốm Sáng
@@ -249,9 +249,21 @@ function Loot.reward(seed: any, id: any, userId: number, bac: any)
 	return offer(Loot.rng(seed, "thuong", id, userId), Loot.TIER_ODDS[bacOf(bac)], bacOf(bac) + 1)
 end
 
--- 3 phần thưởng sau khi hạ boss đêm: cùng kiểu, bậc cao hơn
-function Loot.nightReward(seed: any, night: number, userId: number)
-	return offer(Loot.rng(seed, "dem", night, userId), Loot.NIGHT_ODDS[math.clamp(night, 1, #Loot.NIGHT_ODDS)], Loot.NIGHT_CHARM)
+-- 3 phần thưởng sau khi hạ boss đêm: cùng kiểu, bậc cao hơn. them: đã dâng Vật Tế thì có món thứ 4, vũ khí bậc như hầm mộ ngày 2, khác loại với các món kia
+function Loot.nightReward(seed: any, night: number, userId: number, them: boolean?)
+	local out = offer(Loot.rng(seed, "dem", night, userId), Loot.NIGHT_ODDS[math.clamp(night, 1, #Loot.NIGHT_ODDS)], Loot.NIGHT_CHARM)
+	if them then
+		local rand, used = Loot.rng(seed, "te", night, userId), {}
+		for _, o in out do
+			used[o.item and o.item.id or ""] = true
+		end
+		local w = roll(rand, Loot.GIFT_ODDS)
+		while used[w.id] do
+			w = roll(rand, Loot.GIFT_ODDS)
+		end
+		table.insert(out, { kind = "vukhi", item = w })
+	end
+	return out
 end
 
 -- 3 phần thưởng của hầm mộ, sự kiện. bac 1..3 như đội trưởng, 4 thì hơn hẳn. id phải khác nhau trong cùng một ngày
@@ -541,10 +553,12 @@ function Loot.market(seed: any, name: string, userId: number, hiem: boolean, day
 		local w = Loot.rollWeapon(rand, day)
 		table.insert(out, { what = "vukhi", item = w, gia = Loot.MARKET.vukhi[w.tier], left = 1 })
 		item("theluc", 1)
+		item(Dung.jar(rand), 1) -- quầy thường luôn có một lọ mỡ
 	end
 	local pool = { "bom", "dao", "mo", "bui", "suong", "keo", "dau" }
 	while #out < 6 do
 		local id = pool[math.min(#pool, math.floor(rand() * #pool) + 1)]
+		id = id == "mo" and Dung.jar(rand) or id
 		if not used[id] then
 			item(id, id == "dao" and 3 or 1)
 		end

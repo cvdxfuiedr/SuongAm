@@ -112,8 +112,8 @@ return function(t)
 	for _, m in workspace.DiaDiem:GetChildren() do
 		local kind = m:GetAttribute("Loai")
 		if kind == "ham" or kind == "lo" then
-			local y = m.Hinh:GetPivot().Position.Y
-			if math.abs(y - mid.Y) > 0.6 or kind == "ham" and not m.Hinh:FindFirstChild("Goc") then floaty ..= m.Name .. " " .. y end
+			local y, mark = m.Hinh:GetPivot().Position.Y, moc[(kind == "ham" and "Nguc" or "LoRen") .. m.Name:match("%d+$")]
+			if math.abs(y - mark.Position.Y) > 0.6 or kind == "ham" and not m.Hinh:FindFirstChild("Goc") then floaty ..= m.Name .. " " .. y end
 		end
 	end
 	check("hình thật (không phải khối xám), chân chạm đất", floaty == "", floaty)

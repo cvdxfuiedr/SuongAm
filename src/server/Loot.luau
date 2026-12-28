@@ -7,6 +7,7 @@ local C = require(Shared.CombatConfig)
 local Hero = require(Shared.NhanVat)
 local Dung = require(Shared.DoDungLogic)
 local MatDat = require(Shared.MatDat)
+local TE = require(Shared.CoQuanLogic).TE
 
 local Loot = { onWeapon = nil, onBell = nil, taken = nil } -- gán từ ngoài: onWeapon(player, weaponId), onBell(player) = vừa dùng trụ chuông, taken(player) = tên những chỗ người đó lấy phần rồi (KhamPha)
 
@@ -26,6 +27,7 @@ local drops, dropOrder = {}, {} -- đồ nằm dưới đất ai nhặt cũng đ
 local match, seed, nextId = 0, 0, 0
 local day = 1
 local keys = 0 -- chìa khóa của cả đội
+local te = 0 -- Vật Tế của cả đội
 local keyElite = false -- hôm nay còn chìa ở đội trưởng không
 local keyChests = {} -- [tên rương] = true: rương này còn giấu chìa
 local keyGone = {} -- [tên rương] = true: chìa trong đó cả trận này đã có người lấy
@@ -51,7 +53,7 @@ local function snapshot(st, p: Player?)
 	end
 	return {
 		match = match, day = day, level = s.level, souls = s.souls, kills = s.kills, weapons = s.weapons, equip = s.equip, hero = s.hero,
-		charms = s.charms, luat = s.luat, kinh = s.kinh, prayed = s.prayed, stones = s.stones, keys = keys, shop = st.shop, dung = s.dung, cho = st.cho and { name = st.cho.name, hiem = st.cho.hiem, list = st.cho.list } or nil, opened = opened, chapels = prayed, pending = st.pending,
+		charms = s.charms, luat = s.luat, kinh = s.kinh, prayed = s.prayed, stones = s.stones, keys = keys, te = te, shop = st.shop, dung = s.dung, cho = st.cho and { name = st.cho.name, hiem = st.cho.hiem, list = st.cho.list } or nil, opened = opened, chapels = prayed, pending = st.pending,
 		lay = Loot.taken and p and Loot.taken(p) or {},
 	}
 end
@@ -751,7 +753,7 @@ end
 -- xóa cả trận
 function Loot.clear()
 	match += 1
-	day, keys = 1, 0
+	day, keys, te = 1, 0, 0
 	table.clear(keyGone)
 	table.clear(away) -- túi của họ mất theo world:ClearAllChildren
 	sweep(fresh)
@@ -846,10 +848,11 @@ function Loot.camp(newSeed: number, n: number, tru: CFrame, xe: CFrame)
 end
 
 -- hạ boss đêm n: ai có mặt cũng nhận Đốm Sáng và chọn 1 trong 3, chưa chọn thì món vẫn chờ trong túi
-function Loot.nightWon(n: number)
+-- them: đã dâng Vật Tế, thêm một món để chọn
+function Loot.nightWon(n: number, them: boolean?)
 	for p, st in states do
 		say(p, "TB_DOM", gainSouls(p, st, K.NIGHT_SOULS[n] or 0))
-		table.insert(st.pending, { id = uid(), kind = "thuong", dem = n, options = K.nightReward(seed, n, p.UserId) })
+		table.insert(st.pending, { id = uid(), kind = "thuong", dem = n, options = K.nightReward(seed, n, p.UserId, them) })
 		mark(p, st)
 	end
 end
@@ -923,6 +926,37 @@ function Loot.mobDead(info)
 			end
 		end
 	end
+end
+
+-- cả đội được 1 Vật Tế (boss ngoài map ngã ở x, y, z). Đang giữ đủ rồi thì mỗi người nhận Đốm Sáng
+function Loot.gainTe(x: number, y: number, z: number)
+	if te >= TE.max then
+		for p, st in states do
+			say(p, "TB_TE_DU", gainSouls(p, st, TE.dom))
+		end
+		return
+	end
+	te += 1
+	for p, st in states do
+		mark(p, st)
+		say(p, "TB_TE")
+	end
+	toAll("fx", { kind = "chia", x = x, y = y, z = z })
+end
+
+function Loot.useTe(): boolean
+	if te < 1 then
+		return false
+	end
+	te -= 1
+	for p, st in states do
+		mark(p, st)
+	end
+	return true
+end
+
+function Loot.te(): number
+	return te
 end
 
 -- ===== cho DiaDiem, SuKien =====

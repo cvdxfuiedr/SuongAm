@@ -93,7 +93,8 @@ for seed = 1, N do
 		if o.loai == "Trai" then
 			local q, src = o.quan, D.DIEM.Trai[o.i]
 			if o.id ~= "T" .. o.i or q.Linh + q.Cho + q.Xa + (q.Qua or 0) < 2 or q.Linh + q.Cho + q.Xa + (q.Qua or 0) > 9 then no(seed, "quân lạ ở " .. o.id) end
-			if src.Linh and (q.Linh ~= src.Linh or q.Qua ~= src.Qua or q.Cho ~= src.Cho) then no(seed, "đổi quân người vẽ đã ghi " .. o.id) end
+			if src.Linh and (q.Linh ~= src.Linh or q.Qua ~= (src.Qua or 0) or q.Cho ~= src.Cho or q.Xa ~= (src.Xa or 0) or q.TinhNhue ~= (src.TinhNhue == true)) then no(seed, "đổi quân người vẽ đã ghi " .. o.id) end
+			if (q.Doi == true) ~= (src.DiaDiem == "LauDai") then no(seed, "đội quân của thành đứng lạ chỗ " .. o.id) end
 			camp[o.id .. q.Linh .. q.Cho .. q.Xa] = true
 			elite += q.TinhNhue and 1 or 0
 		elseif o.loai == "BossMap" then
@@ -116,7 +117,7 @@ for seed = 1, N do
 	-- trại gần chỗ bắt đầu nhất (không ghi sẵn quân) phải dễ
 	local easy
 	for _, o in p.o do if o.loai == "Trai" and not D.DIEM.Trai[o.i].Linh and (not easy or dist(o, p.xuatPhat) < dist(easy, p.xuatPhat)) then easy = o end end
-	if easy.quan.Bac ~= 1 or easy.quan.TinhNhue or easy.quan.Linh ~= 3 then no(seed, "trại đầu tiên không dễ") end
+	if easy and (easy.quan.Bac ~= 1 or easy.quan.TinhNhue or easy.quan.Linh ~= 3) then no(seed, "trại đầu tiên không dễ") end
 end
 check(("%d trận: đủ địa điểm, đúng chỗ, đúng luật"):format(N), #bad == 0, table.concat(bad, "; "))
 local function count(t) local n = 0 for _ in t do n += 1 end return n end
@@ -124,7 +125,9 @@ local function even(t, want) for i = 1, 6 do if (t[i] or 0) < want * 0.6 or (t[i
 check("6 chỗ bắt đầu chia đều", even(start, N / 6), dump(start))
 check("6 sân boss chia đều", even(sites, N / 2), dump(sites))
 check("thứ tự 3 sân trận này khác trận kia", count(order) > 90, count(order) .. "/120 kiểu")
-check("chỗ boss nhỏ đổi chất, trại đổi quân theo trận", count(chat) == 36 and count(camp) >= 100, count(chat) .. " / " .. count(camp))
+local authored = true
+for _, p in D.DIEM.Trai do authored = authored and p.Linh ~= nil end
+check("chỗ boss nhỏ đổi chất theo trận; trại nào người vẽ chưa ghi quân thì cũng đổi", count(chat) == 36 and (authored and count(camp) == #D.DIEM.Trai or count(camp) >= 100), count(chat) .. " / " .. count(camp))
 check("có đội trưởng, không quá nhiều", elite / N > 6 and elite / N < 20, ("%.1f mỗi trận"):format(elite / N))
 check("hai boss ngoài map không đứng sát nhau", near1 > 300, ("%.0f"):format(near1))
 for _, x in { 0 / 0, math.huge, -3.5, "x" } do

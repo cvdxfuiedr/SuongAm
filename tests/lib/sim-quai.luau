@@ -66,13 +66,29 @@ local function fight(seed, camp, skill, bac, mods, day, kho)
 	local env = world(seed * 7919 + 13)
 	local w = L.world(1, 1, day, kho)
 	camp.x, camp.y, camp.z, camp.bac = 0, 0, 0, bac or 1
-	L.fill(w, { camp }, env)
+	local dot = camp.dot -- { { lúc ra, { { loại, đội trưởng } } } }: quái ra từng đợt, sống tới camp.toi là thắng (chuông lớn)
+	if not dot then
+		L.fill(w, { camp }, env)
+	end
+	local toiDot = 1
 	local p = man(0, 34)
 	local f, strikes, plans, now, started, blows = CL.new(0, mods), {}, {}, 0, nil, 0
 	local lost, dodgeFrom = 0, nil
 	local rollX, rollZ = 0, 0
 	while now < 120 do
 		now += DT
+		if dot and dot[toiDot] and now >= dot[toiDot][1] then
+			for _, q in dot[toiDot][2] do
+				local a = env.rand() * 6.28
+				local m = L.add(w, q[1], q[2] == true, bac or 1, p.x + math.cos(a) * 24, 0, p.z + math.sin(a) * 24, 0, 1)
+				L.engage(w, m, "A", now, env, {})
+				m.cool = now + 1.4
+			end
+			toiDot += 1
+		end
+		if dot and now >= camp.toi then
+			return "thắng", now, lost, blows
+		end
 		for _, e in L.step(w, { p }, now, DT, env) do
 			if e.type == "strike" then
 				table.insert(strikes, { s = e.s, damage = e.damage, m = w.mobs[e.id] })
@@ -115,7 +131,9 @@ local function fight(seed, camp, skill, bac, mods, day, kho)
 		end
 		local best, bd
 		for _, m in w.mobs do local d = math.sqrt((m.x - p.x) ^ 2 + (m.z - p.z) ^ 2) - (m.state == "stagger" and 4 or 0); if not bd or d < bd then best, bd = m, d end end
-		if not best then return "thắng", now - (started or now), lost, blows end
+		if not best and not dot then return "thắng", now - (started or now), lost, blows end
+		best = best or { x = p.x, z = p.z - 1, radius = 1, state = "idle" }
+		local rong = next(w.mobs) == nil
 		local dx, dz = best.x - p.x, best.z - p.z
 		local d = math.max(0.01, math.sqrt(dx * dx + dz * dz))
 		local act = f.act
@@ -124,7 +142,7 @@ local function fight(seed, camp, skill, bac, mods, day, kho)
 		elseif now >= f.stunUntil and not (act and now < act.freeAt) then
 			if mods and f.hp < f.hpMax * 0.4 and f.flasks > 0 then CL.start(f, "heal", now) end
 			if d > best.radius + 3.2 then p.x += dx / d * C.WALK_SPEED * DT; p.z += dz / d * C.WALK_SPEED * DT end
-			if d < best.radius + 6 and f.stamina > 24 and env.rand() < 0.16 then CL.start(f, "light", now) end -- tay người: bấm trễ chừng 0,1 giây
+			if not rong and d < best.radius + 6 and f.stamina > 24 and env.rand() < 0.16 then CL.start(f, "light", now) end -- tay người: bấm trễ chừng 0,1 giây
 		end
 		CL.tickHeal(f, now)
 		act = f.act
