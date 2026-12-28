@@ -93,3 +93,11 @@ Xem từng dòng: `git diff 57d8810 tran-ngan -- <file>`.
 
 - Luật: `tests/do-luong`, `tran-ngan`, `tran-ngan-boss`, `vao-lai` (`.spec.luau`), hoặc chạy hết bằng `tools\build.ps1`.
 - Studio: `tools\autotest.ps1 -Phan tranDoLuong`, `-Phan tranNgan`, `-Phan tranVaoLai`, đều `-TimeoutSec 240`.
+
+Đã chạy trên bản cuối: 70 bài luật đều qua; `tranDoLuong` 18/18, `tranNgan` 40/40, `tranVaoLai` 29/29. Bài cũ `tranKho`, `tranB`, `tranC`, `tranMoi`, `chaySK`, `chayNap`, `chayDo9` đều qua ở bản gần cuối, trước lần sửa sự kiện, trụ chuông và giờ có mặt.
+
+Chưa thử được:
+
+- **Hai người thật** (`-Nguoi 2`): máy khách thứ hai không vào được trên máy này, bản gốc `co-quan` cũng vậy. Phần còn đồng đội trong trận lúc mình rớt mạng mới chỉ soi code.
+- Điện thoại thật, rớt mạng thật, và số đo trên Creator Hub (cần game đã đăng).
+- `chayUi` có 2 mục hỏng, bản gốc `co-quan` hỏng y hệt.
