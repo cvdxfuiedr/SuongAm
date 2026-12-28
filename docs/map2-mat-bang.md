@@ -132,7 +132,47 @@ Dựng lại từ đầu, chạy đúng thứ tự:
 - Độ nặng lúc chơi trên máy tính, 12 góc: 208 tới 538 nghìn tam giác, 344 tới 478 lượt vẽ. Map 1 là 515 và 606. Nặng nhất là rừng rêu đông nam khi đi từ khu khác tới; vào thẳng chỗ đó thì 262 nghìn.
 - Lỗi cũ đã sửa: lối xoắn lên Tổ Quạ chui dưới gầm sàn nên không lên được. Bài `kiem` trước đây quá lỏng nên không thấy.
 
-Chưa thử: điện thoại, nhiều người chơi, đánh nhau thật. Map 2 chưa có bản nhẹ cho vật ở xa (`xa-gan` của Map 1). Chưa có tiếng.
+Chưa thử: điện thoại, nhiều người chơi, đánh nhau thật. Bản nhẹ và tiếng: xem mục dưới.
+
+## Bản nhẹ, tiếng, file giao (28/12/2026)
+
+**Bản nhẹ (`xa-gan`).** Đồ nhỏ, đèn, khói ở xa thì ẩn; đồ chặn người không bị đụng tới. Máy cảm ứng cắt gần hơn và bớt bóng đổ. So sánh: `workspace:SetAttribute("XaGan", false)`. Thử bản điện thoại trên máy tính: `SetAttribute("XaGanNhe", true)` trước khi vào chơi.
+
+Nghìn tam giác/lượt vẽ, đo lúc chơi trên máy tính, có tro rơi. Bản điện thoại đo với tầm bóng 70, sau đó nới lên 115 cho bóng khỏi mất sớm nên số thật nhỉnh hơn một chút:
+
+| Góc | Chưa làm nhẹ | Máy tính | Điện thoại |
+|---|---|---|---|
+| Rừng rêu đông nam | 536/478 | 489/447 | 481/442 |
+| Vòng Rễ Trời | 416/388 | 401/377 | 398/377 |
+| Sân thân rỗng | 369/412 | 352/402 | 340/399 |
+| Làng Lò Than | 323/376 | 303/374 | 294/370 |
+| Đỉnh sọ | 306/448 | chưa đo | 232/401 |
+| Trại săn | 297/378 | 273/371 | 262/371 |
+| Nhà cưa | 286/310 | 273/306 | 265/306 |
+| Rừng Sừng | 278/351 | 251/340 | chưa đo |
+| Sàn Tổ Quạ | 275/447 | chưa đo | 233/398 |
+| Đầu cầu Rễ Nam | 252/420 | chưa đo | 234/386 |
+| Lò đôi | 220/354 | 214/348 | 204/344 |
+| Khe Than | 209/344 | 190/342 | 171/340 |
+
+Mọi góc dưới mức 720/585. Đây là bật tay chế độ nhẹ trên máy tính, chưa giả lập máy yếu và chưa thử điện thoại thật.
+
+**Tiếng (`tieng`).** Script `TiengMap`: gió hú (lên cao to dần, vào nhà thì đục), lửa ở bếp trại và lò, gỗ rền, quạ kêu. Tiếng của Pro Sound Effects trên Creator Store, tự vào nhóm âm lượng `Tieng` nếu game có. Tắt: `workspace:SetAttribute("TiengMap", false)`. Mới kiểm là tiếng có phát, chưa ai nghe để chỉnh to nhỏ.
+
+**File giao cho bên code**
+
+| File | Là gì |
+|---|---|
+| `art/Map2_Canh.rbxm` | Thư mục `Map2`: mọi khối, phòng ẩn, thẻ (6,2 MB) |
+| `art/Map2_Dat.rbxm` | `Terrain` (3,4 MB) |
+| `art/Map2_ThoiTiet.rbxm`, `Map2_XaGan.rbxm`, `Map2_TiengMap.rbxm` | Ba LocalScript, đặt vào `StarterPlayerScripts` |
+| `tools/map2/map2.project.json` | Mẫu Rojo, có sẵn ánh sáng và Streaming |
+
+- Xem riêng map: `rojo build tools/map2/map2.project.json -o tmp/Map2.rbxl`.
+- Ba script này trùng tên với script của Map 1. Đổi map trong cùng một place thì chỉ bật bộ của map đang chơi.
+- Map đổi thì lưu `XemMap2.rbxlx` rồi chạy `node tools/map2/xuat.mjs`. Dựng từ đầu thì thêm `xa-gan,tieng` vào cuối lệnh dựng.
+- Đã mở bản ghép bằng Studio và so với bản gốc: 27.028 khối gộp, 16.558 khối thường, 6,03 triệu tam giác, thẻ, đất, ánh sáng đều khớp; không khối gộp nào mất lưới.
+- Còn một `SpawnLocation` để đi thử; game tự đặt chỗ sinh thì xóa nó.
 
 ## Cần vẽ và viết thêm
 - Quái chưa có: Gốc Cây Rình, Thợ Đốt Than, Nai Sọ, Kẻ Gài Bẫy. Boss chưa có: Lợn Than, Chúa Nai Ba Bóng. Chúa Nai đánh ở sân riêng, không nằm trên ảnh này.
