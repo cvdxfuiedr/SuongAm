@@ -3,14 +3,14 @@
 Map mới 3.600 × 3.600 stud, thay cho bản đồ 2.400 cũ. Cách dựng lại từ đầu: `tools/map1/README.md`.
 
 **Nhánh bản cuối:** _(chưa chốt)_
-**Bản xuất:** 28/12/2026, từ `XemMap1` sau commit 5741485 (có phòng ẩn, bản nhẹ cho máy cảm ứng).
+**Bản xuất:** 28/12/2026, từ `XemMap1`, có phòng ẩn, bản nhẹ cho máy cảm ứng, chuông lớn. Bản trước chưa có chuông lớn, phải lấy lại `Map1_Canh.rbxm`.
 
 ## 1. Có những file gì
 
 | File | Là gì | Nặng |
 |---|---|---|
-| `map/Map1.rbxl` | Place đủ cả map, mở bằng Studio là xem được | 21,8 MB |
-| `art/Map1_Canh.rbxm` | Model `Map1`: mọi khối, cơ quan, phòng ẩn, thẻ, thuộc tính | 32,5 MB |
+| `map/Map1.rbxl` | Place đủ cả map, mở bằng Studio là xem được | 22,0 MB |
+| `art/Map1_Canh.rbxm` | Model `Map1`: mọi khối, cơ quan, phòng ẩn, thẻ, thuộc tính | 32,8 MB |
 | `art/Map1_Dat.rbxm` | `Terrain`: đất, đường, nước, màu đất, mây | 3,3 MB |
 | `art/Map1_ThoiTiet.rbxm`, `art/Map1_XaGan.rbxm` | Hai LocalScript của map | dưới 10 KB |
 | `tools/map1/map1.project.json` | Mẫu Rojo, có sẵn thiết lập Streaming và ánh sáng | |
@@ -121,6 +121,12 @@ Nhiều file còn dùng thẳng tên `workspace.BanDo`: `Run`, `DiChuyenMap`, `B
 - Sân mới hở nhiều lối, không có một cổng duy nhất như `SanDau`.
 - Mã xuất phát cũ có 8 chỗ, map mới có 6.
 
+### Chuông lớn, bàn thờ Vật Tế
+
+- **Chuông lớn** đã đặt sẵn: Model `Map1.ChuongLon.ChuongLon_NgaBaTayBac`, thẻ `CoQuan_ChuongLon`, ở (-820, -770), ngã ba đường tây bắc. Quanh tâm 45 stud không có vật chặn, dốc nhẹ dưới 4 độ. Ảnh: `docs/anh-map1/64-chuong-lon.jpg`.
+- **Bàn thờ**: chỗ (-13, 72) so với tâm của cả sáu sân boss đều trống, có đất phẳng, đi tới được. Không phải dời gì.
+- (-13, 72) nằm **trong lòng sân** của map mới (lòng trống bán kính 140), không phải ngoài cổng như `SanDau`. Dùng sân có sẵn của map thì bàn thờ đứng giữa chỗ đánh boss: khi đó đặt mốc `CoQuan_BanTho` (một Part 6 x 5 x 4) ra mép sân, trong vòng 130 stud quanh tâm thì code nhận.
+
 ### Mặt đất và bố cục
 
 - Đất là `Terrain`. Tia dò đất trong `Run` và `DiChuyenMap` chỉ tính `BanDo` và `SanDau`, phải thêm `workspace.Terrain`. `SuKienView` cũng chưa nhận Terrain.
@@ -157,12 +163,12 @@ Kiểm: dán `tools/map1/dem.luau` vào Command Bar (đổi `return` cuối thà
 
 | | Bản gốc `XemMap1` | `Map1.rbxl` mở lại | Ghép bốn file bằng Rojo |
 |---|---|---|---|
-| Khối gộp (Union) | 17.537 | 17.515 | 17.515 |
-| Khối thường | 11.142 | 11.105 | 11.105 |
+| Khối gộp (Union) | 17.548 | 17.526 | 17.526 |
+| Khối thường | 11.179 | 11.142 | 11.142 |
 | Khối gộp mất lưới | 0 | 0 | 0 |
-| Tam giác | 6.284.304 | 6.231.096 | 6.231.096 |
+| Tam giác | 6.294.248 | 6.241.040 | 6.241.040 |
 | Ô Terrain | 9.691.710 | 9.691.710 | 9.691.710 |
-| Thẻ | 13 loại | giống hệt | giống hệt |
+| Thẻ | 14 loại | giống hệt | giống hệt |
 | Ánh sáng, Streaming | | giống hệt | giống hệt |
 
 Phần chênh với bản gốc là hình trưng bày `TrumLai` và hai Model thừa đã bỏ. Thể tích Terrain so bằng mẫu 1/8 map: giống hệt.
