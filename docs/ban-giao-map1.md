@@ -3,13 +3,13 @@
 Map mới 3.600 × 3.600 stud, thay cho bản đồ 2.400 cũ. Cách dựng lại từ đầu: `tools/map1/README.md`.
 
 **Nhánh bản cuối:** _(chưa chốt)_
-**Bản xuất ngày:** _(chưa xuất bản cuối; các số bên dưới là của bản thử ngày 28/12/2026)_
+**Bản xuất:** 28/12/2026, từ `XemMap1` sau commit 5741485 (có phòng ẩn, bản nhẹ cho máy cảm ứng).
 
 ## 1. Có những file gì
 
-| File | Là gì | Bản thử nặng |
+| File | Là gì | Nặng |
 |---|---|---|
-| `Map1.rbxl` | Place đủ cả map, mở bằng Studio là xem được | 21,8 MB |
+| `map/Map1.rbxl` | Place đủ cả map, mở bằng Studio là xem được | 21,8 MB |
 | `art/Map1_Canh.rbxm` | Model `Map1`: mọi khối, cơ quan, phòng ẩn, thẻ, thuộc tính | 32,5 MB |
 | `art/Map1_Dat.rbxm` | `Terrain`: đất, đường, nước, màu đất, mây | 3,3 MB |
 | `art/Map1_ThoiTiet.rbxm`, `art/Map1_XaGan.rbxm` | Hai LocalScript của map | dưới 10 KB |
@@ -21,7 +21,7 @@ Bốn file `.rbxm` ghép lại bằng đúng `Map1.rbxl`. Game dựng bằng Roj
 
 Xem riêng map trước, từ thư mục gốc của repo:
 
-    rojo build tools/map1/map1.project.json -o Map1.rbxl
+    rojo build tools/map1/map1.project.json -o tmp/Map1.rbxl
 
 Ghép vào game:
 
@@ -37,7 +37,7 @@ Ghép vào game:
 | Thứ | Vì sao cần |
 |---|---|
 | `ThoiTiet` | Mưa phùn, tro bay, chớp, tiếng mưa và sấm. Thiếu thì map vẫn chạy, chỉ mất thời tiết |
-| `XaGan` | Đổi nhà xa sang bản nhẹ. Thiếu thì hình vẫn đúng nhưng nặng hơn nhiều |
+| `XaGan` | Đổi nhà xa sang bản nhẹ, máy cảm ứng còn bớt thêm đồ ở xa. Thiếu thì hình vẫn đúng nhưng nặng hơn nhiều |
 | `StreamingEnabled`, tầm 192/400, `StreamOutBehavior = Opportunistic` | Thiếu thì càng chạy càng nặng |
 | Thư mục `Loi`, `VaCham`, `Chan`; khối `Khung` trong cơ quan | Tàng hình nhưng là phần chặn người và mốc cơ quan. Đừng xóa |
 
@@ -107,7 +107,7 @@ Lưu place `XemMap1.rbxlx` trong Studio trước, rồi:
     node tools/tach-quai.mjs tmp/tach/sach.rbxlx ThoiTiet art/Map1_ThoiTiet.rbxm
     node tools/tach-quai.mjs tmp/tach/sach.rbxlx XaGan art/Map1_XaGan.rbxm
 
-Muốn có `Map1.rbxl` nhỏ: chạy `xuat.mjs` với đuôi ra là `.rbxl`, mở file đó bằng Studio, thêm rồi xóa một vật bất kỳ cho Studio nhận là có thay đổi, bấm Ctrl+S. Studio ghi lại dạng nhị phân, từ 279 MB còn 21,8 MB.
+Muốn có `map/Map1.rbxl` nhỏ: chạy `xuat.mjs` với đuôi ra là `.rbxl`, mở file đó bằng Studio, thêm rồi xóa một vật bất kỳ cho Studio nhận là có thay đổi, bấm Ctrl+S. Studio ghi lại dạng nhị phân, từ 279 MB còn 21,8 MB.
 
 `.rbxl` đang nằm trong `.gitignore`, muốn đẩy phải `git add -f`.
 
@@ -115,12 +115,12 @@ Kiểm: dán `tools/map1/dem.luau` vào Command Bar (đổi `return` cuối thà
 
 ## 6. Đã kiểm
 
-Bản thử ngày 28/12/2026, đếm trong Studio sau khi mở lại đúng file đã xuất:
+Đếm trong Studio sau khi mở lại đúng file đã xuất:
 
 | | Bản gốc `XemMap1` | `Map1.rbxl` mở lại | Ghép bốn file bằng Rojo |
 |---|---|---|---|
 | Khối gộp (Union) | 17.537 | 17.515 | 17.515 |
-| Khối thường | 11.168 | 11.131 | 11.131 |
+| Khối thường | 11.142 | 11.105 | 11.105 |
 | Khối gộp mất lưới | 0 | 0 | 0 |
 | Tam giác | 6.284.304 | 6.231.096 | 6.231.096 |
 | Ô Terrain | 9.691.710 | 9.691.710 | 9.691.710 |
