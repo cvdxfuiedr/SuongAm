@@ -107,6 +107,7 @@ end
 local function unlock(p: Player, w)
 	if w.lockTill then
 		w.lockTill = nil
+		moved(w, Vector3.new(w.r.x, w.r.y, w.r.z), true) -- tính lại từ chỗ đang giữ, kẻo quãng chờ lúc khóa nạp đầy quỹ
 		pcall(function()
 			w.root:SetNetworkOwner(p)
 		end)
@@ -136,6 +137,18 @@ local function pull(p: Player, w, why: string, now: number)
 		pcall(function()
 			w.root:SetNetworkOwner(nil)
 		end)
+	end
+end
+
+-- đang khóa: gói máy đó gửi trước lúc bị khóa vẫn tới được sau, đặt nhân vật ở chỗ hack rồi nằm luôn đó. Giữ đúng chỗ hợp lệ
+local HOLD = 3
+local function hold(w)
+	local pos, r = w.root.Position, w.r
+	if w.root.Parent and not ((pos.X - r.x) ^ 2 + (pos.Z - r.z) ^ 2 <= HOLD * HOLD) then -- viết ngược để NaN cũng tính là lệch
+		local at = Vector3.new(r.x, r.y, r.z)
+		moved(w, at, true)
+		w.root.AssemblyLinearVelocity = Vector3.zero
+		w.root.CFrame = CFrame.new(at)
 	end
 end
 
@@ -190,7 +203,11 @@ function ChongHack.step()
 			w.ownAt = now + 2
 			giveBack(p, w)
 		end
-		check(p, w, now)
+		if w.lockTill then
+			hold(w)
+		else
+			check(p, w, now)
+		end
 	end
 end
 
@@ -199,6 +216,9 @@ function ChongHack.trust(p: Player): boolean
 	local w = watched[p]
 	if not w or not ChongHack.on then
 		return true
+	end
+	if w.lockTill then
+		return false
 	end
 	local n = w.total
 	check(p, w, os.clock())

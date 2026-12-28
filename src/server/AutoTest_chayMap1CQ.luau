@@ -113,6 +113,7 @@ return function(t)
 		check(ten(e) .. ": thắp được, soi ra bẫy", mem[e.key] == true and until_(function() return may("soi") >= 2 end, 4), may("soi"))
 	end
 
+	require(script.Parent.CanhGac).NEAR = 60 -- lính canh cơ quan cũng gọi theo số này, mở lại vừa đủ gần
 	for i, e in by.BaoDong do
 		local look, c = flat(e.cf.LookVector).Unit, e.cf.Position
 		go(c - look * 14, c, 1.5) -- sau lưng nó
@@ -128,6 +129,7 @@ return function(t)
 		mem[e.key] = true
 		go(c + look * 60, c, 0.6)
 	end
+	require(script.Parent.CanhGac).NEAR = 0
 
 	local anh = nil
 	for _, e in by.Khu do

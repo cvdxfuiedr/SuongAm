@@ -111,6 +111,7 @@ return function(t)
 		check(ten(e) .. ": từ xa, từ bên kia vách không mở được, không lộ lời nhắc và cột sáng", not xa and not xuyen and (not lo or not lo.hien) and not r.cot, ("xa %s xuyên %s vách %s hiện %s kèm %s"):format(tostring(xa), tostring(xuyen), tostring(vach ~= nil), tostring(lo and lo.hien), r.them))
 		check(ten(e) .. ": bấm lần hai không được thêm", Loot.state(p).souls == sau)
 	end
+	require(script.Parent.CanhGac).NEAR = 60 -- lính canh cơ quan cũng gọi theo số này, mở lại vừa đủ gần
 	for _, e in by.QuaiAn or {} do
 		local look, c = flat(e.cf.LookVector).Unit, e.cf.Position
 		Mobs.clear()
@@ -124,6 +125,7 @@ return function(t)
 		check(ten(e) .. ": hạ rồi thì thôi hẳn", until_(function() return mem[e.key] == true end, 3) and not until_(function() return e.mob ~= nil end, 2))
 		me().f.invulnUntil = 0
 	end
+	require(script.Parent.CanhGac).NEAR = 0
 	do -- sang ngày hôm sau: tường đã tan vẫn mở, rương đã mở vẫn là đã mở
 		CoQuan.start(2)
 		local con = 0
