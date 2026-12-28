@@ -10,6 +10,7 @@ local Lang = require(Shared.Lang)
 local Theme = require(Shared.Theme)
 local Touch = require(Shared.TouchLayout)
 local SuKienView = require(script.Parent.SuKienView)
+local BuonRongView = require(script.Parent.BuonRongView)
 local LootView = require(script.Parent.LootView)
 local RunView = require(script.Parent.RunView)
 local MAP = require(Shared.RunConfig).MAP
@@ -28,6 +29,7 @@ local COLOR = {
 	Nguc = { 134, 224, 186 }, LoRen = { 255, 142, 74 }, BossMap = { 246, 84, 74 }, KhoBau = { 255, 216, 92 }, Bo = { 122, 232, 240 }, CotGio = { 196, 220, 226 },
 }
 local CART = { 190, 140, 255 }
+local BUON = { 255, 206, 96 } -- lái buôn đi rong (Map 2)
 local MATE = { { 126, 190, 140 }, { 122, 176, 240 }, { 222, 150, 220 } } -- màu dấu của đồng đội
 
 local ctx, net, ui
@@ -309,6 +311,9 @@ function V.start(c, parent)
 
 	ui.cart = Hud.new("Frame", { Name = "DauXeTang", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(11, 11), Visible = false, ZIndex = 7 }, ui.top)
 	Hud.G.da(ui.cart, "DauXeTang")
+	ui.buon = Hud.new("Frame", { Name = "DauBuonRong", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(11, 11), Visible = false, ZIndex = 7 }, ui.top)
+	Hud.G.da(ui.buon, "DauXeTang")
+	Hud.G.nhuom(ui.buon, rgb(BUON))
 	ui.prey = Hud.new("Frame", { Name = "DauBiSan", AnchorPoint = Vector2.new(0.5, 0.5), Visible = false, ZIndex = 6 }, ui.top)
 	Hud.G.da(ui.prey, "VongBiSan")
 	ui.me = Hud.nhon(ui.view, 15, "DauToi")
@@ -581,6 +586,11 @@ local function stepEvent(now: number)
 	ui.cart.Visible, ui.prey.Visible = cart ~= nil, root ~= nil
 	if cart then
 		ui.cart.Position = at(cart.X - center.X, cart.Z - center.Z)
+	end
+	local buon = BuonRongView.at(now)
+	ui.buon.Visible = buon ~= nil
+	if buon then
+		ui.buon.Position = at(buon.X - center.X, buon.Z - center.Z)
 	end
 	if root then
 		ui.prey.Position = at(root.Position.X - center.X, root.Position.Z - center.Z)

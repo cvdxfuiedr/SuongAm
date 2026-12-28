@@ -27,8 +27,9 @@ end
 
 -- hình trong art/SuKien.rbxm, thiếu thì khối trơn
 local function clone(name: string): Model?
+	local rieng = workspace:GetAttribute("MapSo") == 2 and ReplicatedStorage.DoHoa:FindFirstChild("Map2_DoRong") -- Map 2 có hình riêng cho vài món
 	local kit = ReplicatedStorage.DoHoa:FindFirstChild("SuKien")
-	local src = kit and kit:FindFirstChild(name)
+	local src = rieng and rieng:FindFirstChild(name) or kit and kit:FindFirstChild(name)
 	if not src or not src:IsA("Model") then
 		return nil
 	end

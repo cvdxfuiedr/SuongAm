@@ -5,6 +5,7 @@ return {
 	P_GIA_TEN = { vi = "Giá Vũ Khí", en = "Weapon Rack" },
 	P_CHO = { vi = "Xem hàng", en = "Trade" },
 	P_CHO_TEN = { vi = "Lái Buôn Lang Thang", en = "Wandering Merchant" },
+	P_CHO_RONG = { vi = "Lái Buôn Đi Rong", en = "Root Pedlar" },
 	P_CHO_HIEM = { vi = "Lái Buôn Thị Trấn", en = "Town Merchant" },
 	P_BANDO = { vi = "Đọc bản đồ", en = "Read the map" },
 	P_BANDO_TEN = { vi = "Bản Đồ Kho Báu", en = "Treasure Map" },

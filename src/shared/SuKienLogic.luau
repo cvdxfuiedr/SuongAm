@@ -4,13 +4,14 @@
 local FogLogic = script and require(script.Parent.FogLogic) or require("./FogLogic")
 local DoKho = script and require(script.Parent.DoKhoLogic) or require("./DoKhoLogic")
 local R = script and require(script.Parent.RunConfig) or require("./RunConfig")
+local Rung = script and require(script.Parent.BanDoRung) or require("./BanDoRung")
 local S = {}
 local N = R.NHANH -- bài test cho ngày trôi nhanh thì giờ của sự kiện cũng phải theo
 
 S.TIN = "SuKienTin" -- tên remote trong ReplicatedStorage.Mang
 S.CHANCE = 0.7
 S.DAYS = 2 -- rơi vào ngày 1 hoặc 2
-S.ORDER = R.MAP == 2 and { "tanlua", "kesan" } or { "xetang", "tanlua", "kesan" } -- Map 2 chưa có đường xe tang
+S.ORDER = { "xetang", "tanlua", "kesan" }
 
 -- Đoàn xe tang: đi từ đầu ngày, trước khi vòng 1 khép xong. Đang bị đánh thì xe đứng lại
 S.XE = {
@@ -27,6 +28,13 @@ S.LINH = {
 	{ { "LinhDaoNgu", -5.5, 3 }, { "LinhDaoNgu", 5.5, 3 }, { "XaThu", 0, -9 }, { "LinhDaoNgu", 0, 11 } },
 	{ { "LinhDaoNgu", -5.5, 3 }, { "LinhDaoNgu", 5.5, 3 }, { "XaThu", -4, -9 }, { "XaThu", 4, -9 }, { "LinhDaoNgu", 0, 11 } },
 }
+-- Map 2: thợ rừng và chó đưa xe gỗ chở quan tài. Đường ở BanDoRung (đã dò trên map thật: không vướng, không bậc)
+S.LINH_RUNG = {
+	{ { "ThoDotThan", -6, 3 }, { "ThoDotThan", 6, 3 }, { "ThoNemRiu", 0, -11 } },
+	{ { "ThoDotThan", -6, 3 }, { "ThoDotThan", 6, 3 }, { "ThoNemRiu", 0, -11 }, { "ChoTro", 0, 12 } },
+	{ { "ThoDotThan", -6, 3 }, { "ThoDotThan", 6, 3 }, { "ThoNemRiu", -4, -11 }, { "ThoNemRiu", 4, -11 }, { "ChoTro", 0, 12 } },
+}
+S.DUONG_RUNG = Rung.XE
 -- Đường xe đi: theo đường mòn của map lớn (BoCucLogic.DUONG), từ rìa vào rồi vòng quanh lâu đài. tests/su-kien.mjs kiểm đường trống
 S.DUONG = {
 	{ { -1080, -600 }, { -660, -180 }, { -400, -180 }, { -220, 0 }, { -220, 180 }, { -180, 220 }, { 180, 220 }, { 220, 180 }, { 220, 0 } },
@@ -34,6 +42,10 @@ S.DUONG = {
 	{ { -380, -1040 }, { -380, -500 }, { -100, -220 }, { 180, -220 }, { 220, -180 }, { 220, -60 }, { 500, -340 }, { 700, -340 } },
 	{ { 880, -500 }, { 880, 0 }, { 220, 0 }, { 220, 180 }, { 180, 220 }, { -180, 220 } },
 }
+
+if R.MAP == 2 then
+	S.LINH, S.DUONG = S.LINH_RUNG, S.DUONG_RUNG
+end
 
 -- Mưa tàn lửa: chọn 1 trong 2 lúc, đều là lúc sương đang đứng yên
 S.MUA = {

@@ -153,6 +153,11 @@
             "optional": "art/Map2_Quai.rbxm"
           }
         },
+        "Map2_DoRong": {
+          "$path": {
+            "optional": "art/Map2_DoRong.rbxm"
+          }
+        },
         "Map2_Trum": {
           "$path": {
             "optional": "art/Map2_Trum.rbxm"

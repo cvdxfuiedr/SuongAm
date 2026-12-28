@@ -26,6 +26,7 @@ local SanhView = require(script.Parent.SanhView)
 local SuKienView = require(script.Parent.SuKienView)
 local CoQuanView = require(script.Parent.CoQuanView)
 local CoQuanRungView = require(script.Parent.CoQuanRungView)
+local BuonRongView = require(script.Parent.BuonRongView)
 local NhanVatView = require(script.Parent.NhanVatView)
 local Controls = require(script.Parent.Controls)
 local AmThanh = require(script.Parent.AmThanh)
@@ -448,7 +449,7 @@ if roaming then
 		[LootView] = { other = false }, -- AmThanh tự nghe kênh DoCap
 		[SuKienView] = { HienRa = "SK_KeSan" },
 	}
-	for _, v in { FogView, MobView, LootView, BagUi, SanhView, SuKienView, DiChuyenMap, CoQuanView, CoQuanRungView } do
+	for _, v in { FogView, MobView, LootView, BagUi, SanhView, SuKienView, DiChuyenMap, CoQuanView, CoQuanRungView, BuonRongView } do
 		local c = table.clone(ctx)
 		c.Fx = own[v] and AmThanh.fx(Fx, own[v]) or Fx
 		v.start(c)
@@ -879,6 +880,7 @@ local function step(dt: number)
 		SuKienView.step(now, dt)
 		CoQuanView.step(now, dt)
 		CoQuanRungView.step(now, dt)
+		BuonRongView.step(now, dt)
 		HuongDan.step(now)
 	end
 	RunView.step()
