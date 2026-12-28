@@ -4,10 +4,11 @@ Map mới 3.600 × 3.600 stud, thay cho bản đồ 2.400 cũ. Cách dựng lạ
 
 **Nhánh bản cuối:** `map1-ban-cuoi`. Nhánh này gộp đủ `buoc-10`, `do-hoa` (map, hình) và `co-quan` (code), chỉ cần lấy một nhánh này.
 
-Game trên nhánh này **vẫn chạy map cũ**, Map 1 chưa nối: làm theo mục 2 và 4. Các số sau là **số tạm, cần duyệt** trước khi cho người chơi:
+Game trên nhánh này **vẫn chạy map cũ**, Map 1 chưa nối: làm theo mục 2 và 4. Các số sau đã được duyệt ngày 28/12/2026:
 
 - Gõ chuông làm choáng Kẻ Gác Chuông: đánh trúng 3 lần, choáng 2 giây, 2 lượt mỗi trận (`BossConfig.CHUONG`).
 - Quạ Chân Sắt, Lão Tướng: mục 12 của `docs/hop-dong-co-quan.md`.
+- Chuông lớn, Vật Tế: mục 13; sáu lọ Mỡ Đổi Chất: mục 3 của cùng tài liệu.
 - Số quạ ở sáu trại: bảng ở mục 4.
 
 **Bản xuất:** 28/12/2026, từ `XemMap1` sau commit 5741485 (có phòng ẩn, bản nhẹ cho máy cảm ứng).
@@ -70,7 +71,8 @@ Tọa độ mọi điểm nằm trong `tools/map1/bo-cuc.json` (`x` sang đông,
 - [x] Hình mới của lính, boss nhỏ, Cặp Chó Xích, Kẻ Gác Chuông, Vua, Kỵ Sĩ: đã vào `default.project.json` và đứng trước hình cũ.
 - [x] Tầm đòn Kẻ Gác Chuông khớp lưỡi hái.
 - [x] Code Quạ Chân Sắt; chỗ đặt xem bảng bên dưới.
-- [x] Code Lão Tướng, nhưng chưa cho vào `NightConfig`: số còn tạm, chờ duyệt.
+- [x] Code Lão Tướng, đã vào danh sách boss đêm cuối trong `NightConfig`.
+- [x] Chuông lớn, sáu lọ Mỡ Đổi Chất, Vật Tế. Còn chờ map: đặt một mốc `CoQuan_ChuongLon` ngoài trời, trống quanh 45 stud (chưa đặt thì code tự tìm chỗ); chừa trống 6 x 4 stud ở (-13, 72) so với tâm sân boss cho bàn thờ.
 - [x] `Mobs`, `ChongHack`, `MobView` nhận đất Terrain.
 
 Còn phải làm: mọi mục từ đây tới hết phần 4.
@@ -87,7 +89,7 @@ Mỗi điểm thành một Part tàng hình, neo, không va chạm:
 - `Trai` và `BossNho` phải có thêm thuộc tính `O` (mã riêng từng mốc, ví dụ `T27`). Có `O` thì `CanhGac` thả quái dần khi có người tới. Thiếu `O` thì `Mobs` thả mọi trại ngay đầu ngày, chạm trần 60 con (`MAX_TOTAL`), và boss nhỏ không ra. `O` hiện do `BoCuc.addMark` gắn, mà phần đó phải tắt cho map này.
 - `CanhGac` đang bốc ngẫu nhiên boss nhỏ. Muốn Vua ở nóc tháp và Kỵ Sĩ ở sân tập đứng đúng chỗ thì phải sửa chỗ chọn (`BossMapLogic.small`).
 
-**Quạ Chân Sắt**: đã ghi `Qua` vào sáu trại ngoài thành trong `bo-cuc.json`, tổng 12 con. **Số tạm, chờ duyệt.** File map không đổi, không phải tải lại.
+**Quạ Chân Sắt**: đã ghi `Qua` vào sáu trại ngoài thành trong `bo-cuc.json`, tổng 12 con. Số đã duyệt 28/12/2026. File map không đổi, không phải tải lại.
 
 | Mốc | Chỗ | Lính, chó, quạ |
 |---|---|---|
