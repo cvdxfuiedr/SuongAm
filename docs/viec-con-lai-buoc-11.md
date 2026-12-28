@@ -1,15 +1,16 @@
 # Bước 11, nối Map 1: việc còn lại (28/12/2026)
 
-Bản lưu: `buoc-11`, commit 0177acc. Trận 1 người đi trọn từ ngày 1 tới tổng kết.
+Đã ghép `map1-ban-cuoi` tới 2a89371. Trận 1 người và 2 người đi trọn từ ngày 1 tới tổng kết.
 
-## Làm tiếp theo thứ tự
-1. Chạy lại `chayHack`, `chayM1`: `DiChuyenMap.luau` (`Di.step`) vừa sửa để người tự nhảy ra ngoài map bị kéo về chỗ cũ, chưa chạy lại. Mục "đường dò quá dài" nhiều khả năng cùng nguyên nhân.
-2. `chayMo`, mục "chân chạm đất": bài so với `mid.Y`, mà `TamBanDo` giờ nằm trên nền tháp (39). Đổi sang so với độ cao từng mốc.
-3. Ghép `origin/map1-ban-cuoi` (tới 3616be0). Đụng ở `src/server/` `Run`, `Loot`, `CanhGac`.
-4. Chạy bài đã sửa mà chưa có kết quả trên Map 1: chayA2, chayDo9, chayCoQuan, chayTui, chayCanh, chayMap1CQ, chayPhongAn, chayDuong, chayNap, xemDo9.
-5. Chạy bài chưa xem lại: chayGacChuong, chayLinh2, chayLinhMoi, chayDoLang, chayChat, chayTN, chayDoN2, tranB, tranC, danh0, don0LT, chayBaMon, các bài 2 người.
-6. `chayMap`, mục khựng khung (7 khung trên 0,1 giây): đo lại lúc máy không chơi game.
-7. Nhìn bằng mắt trong Studio: ánh sáng, đêm boss, màu sương, sảnh, dấu tiếng Việt. Rồi điện thoại thật.
+## Kết quả thử ngày 28/12 (Studio chạy ẩn, trên bản đã ghép)
+- Đạt hết: chayM1 77, chayBaMon 42, chayHack 40, chayMo 90, chayMap1CQ 74, chayPhongAn 31, chayMap 32, don0LT 58, chaySK 39, chayDo9 96, chayCoQuan 38, chayTui 20, chayCanh 45, chayLinh2 68, chayLinhMoi 42, chayGacChuong 17, chayDoLang 18, chayChat 39, chayTN 12, chayUi 35, chayBD 35, chayC 18, danh 43, tranB 46, tranC 15, chayDuong 9, anhM1 3, chayA2 12.
+- 2 người: chayN1 26, chayN2 19, chayDoN2 10, chayN5 21, tranN 28. Máy 16 GB không gánh nổi 4 Studio với Map 1 đủ hình nên `autotest.ps1 -Nguoi 2` tự bỏ cảnh trang trí (giữ đất, mốc, luật). **Chưa thử 2 người trên Map 1 đủ hình.**
+- Tính toán: 74 bài, chỉ `dong-tac` hỏng 2 mục, thiếu động tác bên hình (xem cuối trang).
+
+## Còn lại
+1. `chayNap`: lúc vào trận máy khách có 1 khung 116-132 ms (ngưỡng 100). Đo trong Studio ẩn chỉ 15 khung/giây nên cần đo lại trên máy thật.
+2. Nhìn bằng mắt trong Studio: ánh sáng, đêm boss, màu sương, sảnh. Rồi điện thoại thật.
+3. Map 2 của người vẽ ở `origin/map2-ban-cuoi`: chưa đụng tới.
 
 ## Khi ghép, giữ các ý này
 **Run.luau**

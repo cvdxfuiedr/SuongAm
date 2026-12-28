@@ -14,6 +14,8 @@ $j = Get-Content "$proj\default.project.json" -Raw -Encoding UTF8 | ConvertFrom-
 $j.name = 'SuongAmAutoTest'
 $thuoc = [ordered]@{ Phan = $Phan }; if ($Nguoi -gt 0) { $thuoc.SoNguoi = $Nguoi }
 if ($Phan -cmatch 'CT$') { $thuoc.Boss = 'CoThuTro' } elseif ($Phan -cmatch 'NH$') { $thuoc.Boss = 'NuHoangGuong' } elseif ($Phan -cmatch 'CX$') { $thuoc.Boss = 'CapChoXich' } elseif ($Phan -cmatch 'DL$') { $thuoc.Boss = 'MeDamLay' } elseif ($Phan -cmatch 'QB$') { $thuoc.Boss = 'QuyDaBao' } elseif ($Phan -cmatch 'VS$') { $thuoc.Boss = 'VuaSuong' } elseif ($Phan -cmatch 'LT$') { $thuoc.Boss = 'LaoTuong' } # don0CT, don150NH: tran rieng voi boss moi. anhCX, anhDL: chi dung canh chup hinh
+# Nhieu nguoi = 4 Studio mot luc, may 16 GB khong ganh noi Map 1 day du: bo canh trang tri (Map1_Canh), giu Terrain, moc, luat.
+if ($Nguoi -gt 0) { $j.tree.Workspace.Map1 = [ordered]@{ '$className' = 'Folder' } }
 $req = [ordered]@{ '$className' = 'StringValue'; '$attributes' = $thuoc; '$properties' = [ordered]@{ Value = [string](Get-Date).Ticks } }
 $j.tree | Add-Member -NotePropertyName ServerStorage -NotePropertyValue ([ordered]@{ AutoTestRequest = $req }) -Force
 $j.tree.StarterPlayer.StarterPlayerScripts | Add-Member -NotePropertyName AutotestMute -NotePropertyValue ([ordered]@{ '$path' = 'tools/AutotestMute.client.luau' }) -Force

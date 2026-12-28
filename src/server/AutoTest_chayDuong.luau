@@ -23,7 +23,7 @@ return function(t)
 			if d > 500 and d < far then goal, far = b, d end
 		end
 		if i == 0 then
-			goal = Run.site.Position + Vector3.new(0, 0, 50)
+			goal = Run.site.Position
 			far = flat(goal, s)
 		end
 		pcall(p.RequestStreamAroundAsync, p, s, 6)
@@ -32,25 +32,53 @@ return function(t)
 		Mobs.clear()
 		Fight.refill(p)
 		table.clear(pulls)
-		local path = game:GetService("PathfindingService"):CreatePath({ AgentRadius = 1.8, AgentHeight = 5, AgentCanJump = true, WaypointSpacing = 10 })
-		local list, e = {}, nil
-		local stops = { at() - Vector3.new(0, 2.5, 0), goal + Vector3.new(0, 0.5, 0) }
-		if far > 1700 then -- bộ tìm đường của Roblox không nhận chặng quá dài: ghé trụ chuông ở khoảng giữa
-			local mid, best = nil, 1e9
+		local path = game:GetService("PathfindingService"):CreatePath({ AgentRadius = 2.6, AgentHeight = 5, AgentCanJump = true, WaypointSpacing = 10 })
+		-- bộ tìm đường của Roblox không nhận chặng quá dài: đi nối qua các trụ chuông, chặng nào không có đường thì tìm lối khác
+		local from, to = at() - Vector3.new(0, 2.5, 0), goal + Vector3.new(0, 0.5, 0)
+		local nodes, legs, banned, list, e = { from, to }, {}, {}, {}, nil
+		if far > 1700 then
 			for _, m in moc:GetChildren() do
-				local d = m.Name:match("^TruChuong") and m.Position.Y < 20 and math.max(flat(m.Position, s), flat(m.Position, goal)) or 1e9
-				if d < best then mid, best = m, d end
+				if m.Name:match("^TruChuong") and m.Position.Y < 20 then table.insert(nodes, (m.CFrame * CFrame.new(0, 0.5, -9)).Position) end
 			end
-			table.insert(stops, 2, (mid.CFrame * CFrame.new(0, 0.5, -9)).Position)
 		end
-		for k = 2, #stops do
-			local ok, err = pcall(path.ComputeAsync, path, stops[k - 1], stops[k])
-			local points = ok and path:GetWaypoints() or {}
-			if #points == 0 then
-				e = ("chặng %d: %s"):format(k - 1, ok and path.Status.Name or err)
+		local function route() -- Dijkstra từ nút 1 tới nút 2
+			local dist, prev, done = { 0 }, {}, {}
+			while true do
+				local u
+				for k = 1, #nodes do if dist[k] and not done[k] and (not u or dist[k] < dist[u]) then u = k end end
+				if not u then return nil end
+				if u == 2 then break end
+				done[u] = true
+				for v = 1, #nodes do
+					local d = flat(nodes[u], nodes[v])
+					if v ~= u and (#nodes == 2 or d < 1000) and not banned[u .. ">" .. v] and dist[u] + d < (dist[v] or 1e9) then dist[v], prev[v] = dist[u] + d, u end
+				end
+			end
+			local out, k = {}, 2
+			while k do table.insert(out, 1, k) k = prev[k] end
+			return out
+		end
+		for _ = 1, 12 do
+			local way = route()
+			if not way then e = e or "không có lối" break end
+			local good = true
+			for k = 2, #way do
+				local key = way[k - 1] .. ">" .. way[k]
+				if not legs[key] then
+					local ok, err = pcall(path.ComputeAsync, path, nodes[way[k - 1]], nodes[way[k]])
+					local points = ok and path:GetWaypoints() or {}
+					if #points == 0 then
+						banned[key], good, e = true, false, ("chặng %s: %s"):format(key, ok and path.Status.Name or err)
+						break
+					end
+					legs[key] = points
+				end
+			end
+			if good then
+				e = nil
+				for k = 2, #way do for _, w in legs[way[k - 1] .. ">" .. way[k]] do table.insert(list, w.Position) end end
 				break
 			end
-			for _, w in points do table.insert(list, w.Position) end
 		end
 		if e then
 			check(("đường từ XuatPhat%d"):format(i), false, e)

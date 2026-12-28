@@ -437,18 +437,32 @@ function T.full(x, h)
 	Run.startMatch(7)
 	check("vào ngày 1", stage("day", 2) and Run.day == 1)
 	task.wait(1)
-	local sites, bac1 = {}, 0
-	for _, m in Mobs.list() do bac1 = math.max(bac1, m.bac) end
-	local low = 9
-	for _, m in Mobs.list() do low = math.min(low, m.bac) end
+	local sites = {}
+	-- bậc thấp nhất của quái ở trại bậc 1 đầu tiên: quái chỉ ra khi có người tới gần, nên ghé qua rồi quay về chỗ cũ
+	local function lowest(): number
+		local mark
+		for _, m in workspace.BanDo.Moc:GetChildren() do
+			if m.Name:match("^Trai") and m:GetAttribute("Bac") == 1 and not m:GetAttribute("Doi") and (not mark or m.Name < mark.Name) then mark = m end
+		end
+		local home, at = p.Character:GetPivot(), require(script.Parent.DatDung).gan(mark.Position.X + 130, mark.Position.Z)
+		pcall(p.RequestStreamAroundAsync, p, at, 5)
+		p.Character:PivotTo(CFrame.new(at + Vector3.new(0, 3.2, 0)))
+		until_(function() return #Mobs.list() > 0 end, 4)
+		local n = 9
+		for _, m in Mobs.list() do
+			if (m.x - mark.Position.X) ^ 2 + (m.z - mark.Position.Z) ^ 2 < 60 ^ 2 then n = math.min(n, m.bac) end
+		end
+		p.Character:PivotTo(home)
+		return n
+	end
+	local low = lowest()
 	Loot.give(p, 3000, { id = "GiaoDai", tier = 1, fx = "satthuong", val = 0.05 })
 	for n = 1, 3 do
 		sites[n] = Run.site
 		if n == 2 then
 			check("ngày 2: giữ cấp và đồ", Loot.summary(p).level == h.level and #Loot.summary(p).weapons >= 2, Loot.summary(p).level)
-			local low2 = 9
-			for _, m in Mobs.list() do low2 = math.min(low2, m.bac) end
-			check("ngày 2: quái lên bậc", low2 == math.min(3, low + 1), ("%d -> %d"):format(low, low2))
+			local low2 = lowest()
+			check("ngày 2: quái lên bậc", low == 1 and low2 == 2, ("%d -> %d"):format(low, low2))
 			check("ngày 2: rương đóng lại", (function()
 				local r = workspace.DoTranDau:FindFirstChild("Ruong1")
 				return r ~= nil and r:GetAttribute("Bac") >= 2
