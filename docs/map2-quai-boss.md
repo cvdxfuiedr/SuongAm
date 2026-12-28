@@ -1,9 +1,9 @@
 # Map 2 "Rừng Tro Tàn": hình quái và boss
 
-Hình xem ở `docs/anh-map2/05-quai.jpg`, `06-boss.jpg` và `08-quai-them.jpg` (bốn con vẽ thêm). Luật chơi của từng con ở `docs/map2-net-rieng.md`.
+Hình xem ở `docs/anh-map2/05-quai.jpg`, `06-boss.jpg` `08-quai-them.jpg` (bốn con vẽ thêm) và `09-boss-ve-lai.jpg` (hai boss vẽ lại, hai bộ phận đánh gãy được). Luật chơi của từng con ở `docs/map2-net-rieng.md`.
 
 - `art/Map2_Quai.rbxm`: thư mục `Map2_Quai` có `GocCayRinh`, `NaiSo`, `ThoDotThan`, `KeGaiBay`, `ThoNemRiu`, `GauThan`, `RetRe`, đồ rời `BaySat`, `RiuNem`.
-- `art/Map2_Trum.rbxm`: thư mục `Map2_Trum` có `LonThan`, `ThoSanCutSung`, `NguoiGanhThan`, `BaMoiToQua`, `ChuaNaiBaBong`, `BongNai`, đồ rời `TenGac`.
+- `art/Map2_Trum.rbxm`: thư mục `Map2_Trum` có `LonThan`, `ThoSanCutSung`, `NguoiGanhThan`, `BaMoiToQua`, `PhuThuyTro`, `SoiXam`, `ChuaNaiBaBong`, `BongNai`, đồ rời `TenGac`.
 
 ## Cách ráp (giống bộ quái Map 1)
 
@@ -15,10 +15,12 @@ Hình xem ở `docs/anh-map2/05-quai.jpg`, `06-boss.jpg` và `08-quai-them.jpg` 
 - Mọi khối đã neo, không va chạm. Vùng trúng đòn do code tự đặt.
 - Góc mẫu cho từng dáng nằm ở `tools/map2/quai-dang.luau`, chép sang bảng dáng của game được.
 
-**Bên code cần thêm:** `MobView` hiện xóa mọi bộ phận không có tên trong bộ xương chuẩn. Ba con có phần riêng nên phải khai thêm:
+**Bên code cần thêm:** `MobView` hiện xóa mọi bộ phận không có tên trong bộ xương chuẩn. Năm con có phần riêng nên phải khai thêm:
 
 | Con | Phần riêng | Gắn vào |
 |---|---|---|
+| `LonThan` | `NanhTrai` | `Dau` |
+| `ThoSanCutSung` | `GacTrai` | `Dau` |
 | `NguoiGanhThan` | `SotTrai`, `SotPhai` | `Than` |
 | `ChuaNaiBaBong` | `Ao`, `Gay`, `MatTrai`, `MatPhai` | `Than`, `TayPhai`, `Dau`, `Dau` |
 | `BongNai` | `Ao`, `Gay`, không có chân | `Than`, `TayPhai` |
@@ -67,12 +69,26 @@ Hình xem ở `docs/anh-map2/05-quai.jpg`, `06-boss.jpg` và `08-quai-them.jpg` 
 - **Vai trò:** quái nhỏ đi bầy, máu ít, chui từ khe rễ lên.
 - **Đòn gợi ý:** ngóc đầu (`Phong`) rồi phóng cắn một đoạn ngắn. Đừng cho cả bầy cắn cùng lúc.
 
-## Bốn boss nhỏ
+## Đánh gãy bộ phận
+
+Học từ dòng Monster Hunter: gãy thì boss yếu đi và rơi thêm đồ. Hình đã tách sẵn, luật và số là gợi ý, chưa có code.
+
+| Boss | Bộ phận | Khớp | Gãy thì |
+|---|---|---|---|
+| `LonThan` | `NanhTrai` | -0,5; 2,5; -6 | Mất đòn hất nanh, rơi một món. Dáng khựng: `GayNanh` |
+| `ThoSanCutSung` | `GacTrai` | -0,28; 9,94; -0,14 | Bắn ba tên hình quạt chỉ còn một tên, rơi một món. Dáng khựng: `GayGac` |
+| `NguoiGanhThan` | `SotTrai`, `SotPhai` | xem dưới | Mất đòn quật bên đó, sân thêm lửa |
+
+- Lúc gãy: ẩn bộ phận rồi thả một bản sao rơi xuống đất. Trong `Dau` đã có sẵn gốc mẻ nên không lòi lỗ.
+- Gợi ý máu riêng của bộ phận khoảng 15% máu boss, chỉ tính đòn trúng phía trước đầu. Gãy một lần mỗi trận, boss khựng 2 giây.
+- Chưa khai hai tên này thì `MobView` xóa mất nanh, gạc: boss vẫn chạy nhưng nhìn như đã gãy sẵn.
+
+## Sáu boss nhỏ
 
 ### Lợn Than (`LonThan`)
 - **Hình:** lợn lòi khổng lồ, mào than vỡ dọc lưng, lửa ở kẽ. Nanh trái cong quá mắt, nanh phải gãy, lưng cắm ba ngọn giáo gãy. Dài khoảng 13, mào cao khoảng 9.
 - **Khớp:** Than (0; 4,2; 0), Dau (0; 4,7; -3,4), chân trước (±1,2; 4,4; -2,35), chân sau (±1,05; 4,1; 2,6), Duoi (0; 4,6; 4,2).
-- **Đòn gợi ý:** húc thẳng đường dài, trúng tường nứt thì mở phòng, trúng võng thì vướng; hất nanh trái (né sang bên nanh gãy là an toàn); rùng mình văng than quanh người.
+- **Đòn gợi ý:** húc thẳng đường dài, trúng tường nứt thì mở phòng, trúng võng thì vướng; hất nanh trái (né sang bên nanh gãy là an toàn; đánh gãy `NanhTrai` thì hết đòn này); rùng mình văng than quanh người.
 
 ### Thợ Săn Cụt Sừng (`ThoSanCutSung`)
 - **Hình:** thợ săn cao gầy đội sọ nai, một gạc còn nguyên, một gạc cưa cụt bịt sắt, áo choàng đuôi én, cung ghép từ hai nhánh gạc. Đầu cao khoảng 9,8, đỉnh gạc khoảng 12,8.
@@ -93,6 +109,18 @@ Hình xem ở `docs/anh-map2/05-quai.jpg`, `06-boss.jpg` và `08-quai-them.jpg` 
 - **Chỗ:** lưng Rễ Đông (770, 42, -536), là lý do để trèo lên rễ.
 - **Đòn gợi ý:** dang cánh gọi quạ (`Goi`), quạ lao từng con một; quật lồng chim; buộc tơ hồng vào một người, đứng xa bà thì tơ đứt.
 - Đứng trên cao nên đừng cho đòn nào hất người văng quá 20 stud.
+
+### Mụ Phù Thủy Tro (`PhuThuyTro`, vẽ lại)
+- **Hình:** người đã bị thiêu mà không chết. Lưng còn xích vào cọc thiêu gãy ngọn có ván tội, váy là bó củi cháy dở, tóc tro dựng ngược như khói, tay cầm cây đuốc sắt đã đốt mình. Đầu cao khoảng 8,3, ngọn cọc khoảng 11.
+- **Khớp:** Than (0; 3,6; 0,06), Dau (0; 6,6; -0,12), tay (±0,89; 6,12; -0,06), chân (±0,41; 3,54; 0), VuKhi (1,55; 2,94; -0,56).
+- Giữ tên và bộ xương cũ nên đòn đang có (`TroChum`, `TroMua`, `TroDay`) chạy được luôn.
+
+### Sói Đầu Đàn Ba Sẹo (`SoiXam`, vẽ lại)
+- **Hình:** sói gầy săn, bờm tro dựng cao, sườn phải ba vết chém còn đỏ, mắt phải mù, tai phải cụt, chân sau trái còn kẹp bẫy sắt đứt xích. Đầu cao khoảng 7, đỉnh bờm 8,5.
+- **Khớp:** Than (0; 4; 0), Dau (0; 4,9; -2,7), chân trước (±0,95; 4,4; -2), chân sau (±0,85; 4,1; 2,2), Duoi (0; 4,6; 3,4).
+- Giữ tên và bộ xương cũ nên đòn đang có (`SoiVo`, `SoiVay`, `SoiGam`) chạy được luôn.
+
+**Thứ tự tìm hình:** hai tên này cũng có trong `QuaiMoi` (hình cũ). `MobView` phải tìm `Map2_Trum` trước `QuaiMoi`, không thì ra hình cũ.
 
 ## Trùm: Chúa Nai Ba Bóng
 
@@ -143,8 +171,10 @@ Cùng cách ghi với `radius`, `height` trong `MobConfig` (lính thường 1,5 
 | `GauThan` | 29 | 5.508 |
 | `RetRe` | 14 | 4.408 |
 | `BaMoiToQua` | 23 | 8.932 |
-| `LonThan` | 29 | 5.028 |
-| `ThoSanCutSung` | 33 | 5.310 |
+| `PhuThuyTro` | 43 | 6.924 |
+| `SoiXam` | 31 | 7.520 |
+| `LonThan` | 29 | 5.242 |
+| `ThoSanCutSung` | 34 | 5.556 |
 | `TenGac` | 3 | 406 |
 | `NguoiGanhThan` | 35 | 10.626 |
 | `ChuaNaiBaBong` | 41 | 9.040 |
@@ -158,7 +188,7 @@ Mức của sổ phong cách: quái dưới 50 khối, trùm không quá 50.000 
 rojo build tools/map2/quai-xem.project.json -o XemQuaiMap2.rbxlx
 node tools/map1/dung.mjs XemQuaiMap2 giap
 node tools/map2/dung.mjs XemQuaiMap2 quai-san,quai-goc-cay,quai-nai-so,quai-tho-dot-than,quai-ke-gai-bay,quai-tho-nem-riu,quai-gau-than,quai-ret-re
-node tools/map2/dung.mjs XemQuaiMap2 boss-lon-than,boss-tho-san,boss-ganh-than,boss-ba-moi,boss-chua-nai
+node tools/map2/dung.mjs XemQuaiMap2 boss-lon-than,boss-tho-san,boss-ganh-than,boss-ba-moi,boss-phu-thuy-tro,boss-soi-dau-dan,boss-chua-nai
 node tools/tach-quai.mjs XemQuaiMap2.rbxlx Map2_Quai art/Map2_Quai.rbxm
 node tools/tach-quai.mjs XemQuaiMap2.rbxlx Map2_Trum art/Map2_Trum.rbxm
 ```
@@ -167,6 +197,7 @@ Mở file place bằng Studio trước lệnh thứ hai. Trước khi xuất ph�
 
 ## Chưa thử
 
-- Chưa chạy với code game: mới ráp khớp trong place xem riêng, theo cùng công thức.
+- `PhuThuyTro`, `SoiXam` đã chạy trong game (bài `chayLinh2`, map cũ): đứng, đi, đánh trúng, ngã đều đúng, khớp không hở.
+- Các con còn lại chưa chạy với code game: mới ráp khớp trong place xem riêng, theo cùng công thức. Luật đánh gãy bộ phận chưa có code.
 - Chưa đo trên điện thoại thật.
 - Chưa có hoạt ảnh, chỉ có góc mẫu của vài dáng.

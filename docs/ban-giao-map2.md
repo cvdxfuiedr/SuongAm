@@ -22,7 +22,7 @@ Các file này do lệnh ở mục 5 tạo ra.
 | `art/Map2_Dat.rbxm` | `Terrain`: đất, đường, nước, mây | 3,5 MB |
 | `art/Map2_ThoiTiet.rbxm`, `Map2_XaGan.rbxm`, `Map2_Tieng.rbxm` | Ba LocalScript của map | dưới 10 KB |
 | `art/Map2_Quai.rbxm` | Bảy quái, bẫy sắt, rìu ném, xem `docs/map2-quai-boss.md` | 1,9 MB |
-| `art/Map2_Trum.rbxm` | Bốn boss nhỏ, Chúa Nai Ba Bóng, bản bóng | 2,1 MB |
+| `art/Map2_Trum.rbxm` | Sáu boss nhỏ, Chúa Nai Ba Bóng, bản bóng | 2,8 MB |
 | `map/Map2.rbxl` | Place đủ cả map, chỉ để mở ra xem | chưa có |
 | `tools/map2/map2.project.json` | Mẫu Rojo, có sẵn Streaming và ánh sáng | |
 | `tools/map2/moc-game.json` | 143 điểm mốc cho code đọc, đủ `x`, `cao`, `z` | |
@@ -113,8 +113,8 @@ Code đọc `workspace.BanDo.Moc`. Map chưa có thư mục đó, phải sinh t�
 
 | Mốc | Chỗ (x, cao, z) | Boss định đặt |
 |---|---|---|
-| `BossNho1` | 760, 0, 455 | Mụ Phù Thủy Tro |
-| `BossNho2` | -500, -45, 620 | Sói Đầu Đàn Ba Sẹo |
+| `BossNho1` | 760, 0, 455 | Mụ Phù Thủy Tro (`PhuThuyTro`, hình mới trong `Map2_Trum`) |
+| `BossNho2` | -500, -45, 620 | Sói Đầu Đàn Ba Sẹo (`SoiXam`, hình mới trong `Map2_Trum`) |
 | `BossNho3` | -760, 0, -30 | Lợn Than (`LonThan`) |
 | `BossNho4` | 1190, 0, 960 | Thợ Săn Cụt Sừng (`ThoSanCutSung`) |
 | `BossNho5` | -1050, 0, 1010 | Người Gánh Than (`NguoiGanhThan`) |

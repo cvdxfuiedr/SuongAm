@@ -61,8 +61,8 @@ Trụ chuông: 20 xuống **16**, gạc sừng như hình đã duyệt, dồn v�
 ## 5. Boss
 | Chỗ | Boss | Nét riêng |
 |---|---|---|
-| Nhà Cưa | Mụ Phù Thủy Tro | đã có |
-| Khe Than | Sói Đầu Đàn Ba Sẹo | đã có |
+| Nhà Cưa | Mụ Phù Thủy Tro | đã có code, hình vẽ lại |
+| Khe Than | Sói Đầu Đàn Ba Sẹo | đã có code, hình vẽ lại |
 | Lưng Rễ Đông | **Bà Mối Tổ Quạ** (thêm) | gọi quạ, buộc tơ hồng; muốn đánh phải trèo lên rễ |
 | Bãi Cây Đổ | **Lợn Than** | Húc thẳng, dụ húc tường nứt để mở phòng, húc võng thì vướng |
 | Vòng Rễ Trời | **Thợ Săn Cụt Sừng** (mới, thay chỗ mượn) | Bắn cung gạc, đổi chỗ giữa các chân vòm, tự gài bẫy. Dụ hắn lùi vào bẫy của chính hắn |
