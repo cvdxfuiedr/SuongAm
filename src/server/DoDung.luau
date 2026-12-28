@@ -78,6 +78,9 @@ local function throw(p: Player, d, id: string, yaw: number)
 		tz += foe.ref.vz * secs * 0.6
 	end
 	Loot.fx({ kind = "nem", id = id, userId = p.UserId, x = x, y = y + HAND, z = z, tx = tx, ty = ty + (id == "dao" and 3 or 0.4), tz = tz, secs = secs })
+	if Fight.onThrow and Fight.stage() == "roam" then
+		Fight.onThrow(p, { x = x, y = y, z = z }, { x = tx, z = tz }, secs * 0.6)
+	end
 	task.delay(secs, land, p, id, tx, ty, tz, d.f.mods.dmg)
 end
 

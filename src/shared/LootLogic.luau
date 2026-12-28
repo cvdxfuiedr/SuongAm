@@ -6,6 +6,7 @@ local Hero = script and require(script.Parent.NhanVat) or require("./NhanVat")
 local Dung = script and require(script.Parent.DoDungLogic) or require("./DoDungLogic")
 local Chat = script and require(script.Parent.ChatLogic) or require("./ChatLogic")
 local Luat = script and require(script.Parent.BuaLuat) or require("./BuaLuat")
+local Rung = script and require(script.Parent.RungLogic) or require("./RungLogic")
 local Loot = {}
 
 Loot.ORDER = { "ChuyDai", "GuomDai", "RiuLon", "GiaoDai", "DaoGam", "KiemBan", "BuaTa", "LuoiHai" }
@@ -28,7 +29,7 @@ Loot.FX = {
 Loot.FX_ORDER = { "mau", "satthuong", "phathe", "theluc", "nere", "giap", "hutmau", "domsang", "chanhanh" }
 
 -- Đốm Sáng mỗi con (mỗi người trong đội đều nhận đủ), nhân theo Bac của trại
-Loot.MOB_SOULS = { LinhDaoNgu = 30, LinhCanh = 30, ChoTro = 18, XaThu = 28, QuaChanSat = 26, HiepSiSat = 60, KeNemVac = 70, VeBinhLe = 55 }
+Loot.MOB_SOULS = { LinhDaoNgu = 30, LinhCanh = 30, ChoTro = 18, XaThu = 28, QuaChanSat = 26, HiepSiSat = 60, KeNemVac = 70, VeBinhLe = 55, GocCayRinh = 36, NaiSo = 44, ThoDotThan = 40, KeGaiBay = 34 }
 Loot.MOB_OTHER = 25
 Loot.ELITE_SOULS = 120
 Loot.CHEST_SOULS = { 40, 60, 85 }
@@ -363,10 +364,11 @@ function Loot.mods(s)
 	local t, w = Loot.totals(s), s.weapons[s.equip]
 	local h = Hero.get(s.hero)
 	local own = h and h.mods or {}
+	local mau, dau, binh = Rung.nhua(s.nhua) -- phúc lành Nhựa Sống của cả đội
 	return {
 		hero = s.hero,
-		hpMax = math.floor(C.HP * Level.hpMult(s.level) * (1 + t.mau) * (own.hpMax or 1) + 0.5),
-		dmg = Loot.TIER_DMG[Loot.tierNow(w, s.level)] * Level.dmgMult(s.level) * (1 + t.satthuong) * Luat.dmg(s.luat),
+		hpMax = math.floor(C.HP * Level.hpMult(s.level) * (1 + t.mau) * (own.hpMax or 1) * mau + 0.5),
+		dmg = Loot.TIER_DMG[Loot.tierNow(w, s.level)] * Level.dmgMult(s.level) * (1 + t.satthuong) * Luat.dmg(s.luat) * dau,
 		poise = 1 + t.phathe,
 		stamina = 1 + t.theluc,
 		dodge = (1 - t.nere) * (own.dodge or 1),
@@ -374,7 +376,7 @@ function Loot.mods(s)
 		heal = t.hutmau,
 		speed = (1 + t.chanhanh) * (own.speed or 1),
 		souls = 1 + t.domsang,
-		flasks = math.min(Loot.MAX_FLASKS, C.FLASKS + s.prayed),
+		flasks = math.min(Loot.MAX_FLASKS, C.FLASKS + s.prayed) + binh,
 		weapon = w.id,
 		chat = w.chat, -- nil = không có chất
 		luat = s.luat, -- nil = không đeo bùa có luật riêng

@@ -5,9 +5,12 @@ local Lighting = game:GetService("Lighting")
 local ArtNames = require(ReplicatedStorage.Shared.ArtNames)
 local Fight = require(script.Parent.Fight)
 
+local MAP2 = require(ReplicatedStorage.Shared.RunConfig).MAP == 2
+require(script.Parent.BoCuc).prepare() -- Map 2: dựng mốc trước khi ai đọc
+
 -- ánh sáng lấy từ art/AnhSang.rbxm
 local light = ReplicatedStorage.DoHoa:FindFirstChild("AnhSang")
-if light then
+if light and not MAP2 then -- Map 2 có ánh sáng riêng trong file place
 	Lighting.ClockTime = light:GetAttribute("GioTrongNgay") or 0.6
 	Lighting.Brightness = light:GetAttribute("DoSang") or 1.4
 	Lighting.Ambient = light:GetAttribute("MauMoiTruong") or Color3.fromRGB(86, 84, 108)
@@ -21,15 +24,16 @@ end
 local art = ReplicatedStorage.DoHoa
 for file, names in { SanDau = ArtNames.SAN, KeGacChuong = ArtNames.BO_PHAN, VuKhi = ArtNames.VU_KHI, HieuUng = ArtNames.HIEU_UNG, VuKhiMoi = ArtNames.VU_KHI_MOI, NhanVat = ArtNames.NHAN_VAT, HieuUngNhanVat = ArtNames.HIEU_UNG_NHAN_VAT, HieuUngBoss = ArtNames.HIEU_UNG_BOSS, Quai = ArtNames.QUAI, DoVat = ArtNames.DO_VAT, DoVatMoi = ArtNames.DO_VAT_MOI, HieuUngMoi = ArtNames.HIEU_UNG_MOI, BanDo = ArtNames.MOC } do
 	local folder = (file == "SanDau" or file == "BanDo") and workspace:FindFirstChild(file) or art:FindFirstChild(file)
-	local miss = ArtNames.missing(folder, names)
+	local miss = MAP2 and file == "BanDo" and {} or ArtNames.missing(folder, names)
 	if #miss > 0 then
 		warn(("[DO HOA] art/%s.rbxm thiếu: %s"):format(file, table.concat(miss, ", ")))
 	end
 end
 
 -- boss mới: bộ phận khai ở ArtNames.BOSS
-for _, id in { "CapChoXich", "CoThuTro", "QuyDaBao", "NuHoangGuong", "MeDamLay", "VuaSuong", "LaoTuong" } do
-	local folder = art:FindFirstChild(id)
+for _, id in { "CapChoXich", "CoThuTro", "QuyDaBao", "NuHoangGuong", "MeDamLay", "VuaSuong", "LaoTuong", "ChuaNaiBaBong" } do
+	local kho = art:FindFirstChild("Map2_Trum")
+	local folder = art:FindFirstChild(id) or kho and kho:FindFirstChild(id)
 	local miss = ArtNames.missing(folder, ArtNames.BOSS[id].BO_PHAN)
 	if not folder then
 		warn(("[DO HOA] thiếu art/%s.rbxm"):format(id))

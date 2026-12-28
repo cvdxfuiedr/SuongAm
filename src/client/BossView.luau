@@ -96,10 +96,25 @@ end
 
 function V.build()
 	unbuild()
-	local moi = ReplicatedStorage.DoHoa:FindFirstChild("Map1_Trum") -- bản vẽ lại thắng bản cũ
-	local src = moi and moi:FindFirstChild(V.id) or ReplicatedStorage.DoHoa:FindFirstChild(V.id)
-	for i = 1, 1 + (V.cfg.SPLIT and V.cfg.SPLIT.count or V.cfg.PAIR and 1 or 0) do
-		bodies[i] = newBody(i, src)
+	local function tim(name: string): Instance? -- bản vẽ lại thắng bản cũ
+		for _, kho in { "Map1_Trum", "Map2_Trum" } do
+			local moi = ReplicatedStorage.DoHoa:FindFirstChild(kho)
+			local m = moi and moi:FindFirstChild(name)
+			if m then
+				return m
+			end
+		end
+		return ReplicatedStorage.DoHoa:FindFirstChild(name)
+	end
+	local src = tim(V.id)
+	local bong = V.cfg.BONG and (tim(art.BONG) or src)
+	for i = 1, 1 + (V.cfg.SPLIT and V.cfg.SPLIT.count or V.cfg.BONG and V.cfg.BONG.count or V.cfg.PAIR and 1 or 0) do
+		bodies[i] = newBody(i, i > 1 and bong or src)
+		if i > 1 and bong then -- bóng hơi trong: cùng với tim đỏ là dấu nhận ra con thật
+			for _, p in bodies[i].parts do
+				p.Transparency = math.max(p.Transparency, 0.22)
+			end
+		end
 		park(bodies[i])
 	end
 	V.built += #bodies[1].parts
@@ -131,8 +146,8 @@ local function lead()
 	return bodies[1].fallen and bodies[2] or bodies[1]
 end
 
-local function dropFakes()
-	if V.cfg.PAIR then
+local function dropFakes(het: boolean?)
+	if V.cfg.PAIR or V.cfg.BONG and not het then -- bóng của Chúa Nai ở lại tới hết trận
 		return
 	end
 	for i = 2, #bodies do
@@ -205,7 +220,7 @@ function V.beat(t, x, z, yaw, st, hp, poise, finished, figs)
 	for i = 2, #bodies do
 		local at = figs and (i - 2) * 3
 		if at and figs[at + 3] then
-			if first and V.cfg.PAIR then
+			if first and (V.cfg.PAIR or V.cfg.BONG) then
 				put(bodies[i], figs[at + 1], figs[at + 2], figs[at + 3])
 			end
 			bodies[i].tx, bodies[i].tz, bodies[i].tyaw = figs[at + 1], figs[at + 2], figs[at + 3]
@@ -375,6 +390,19 @@ local function tellEcho(e)
 		line = a.shape == "ring" and {} or some(m, "VienBao", 2, true)
 		rim, wave = some(m, "VienBao", 12, true), some(m, "VienBao", 12, true)
 	end
+end
+
+-- một con khác lao tới hay nổi gạc cùng lúc với đòn chính: vạch nằm yên, đầy dần tới lúc ra đòn
+local function tellPhu(e)
+	local a = V.cfg.ATTACKS[e.name]
+	local m, back, fill
+	m = draw("phu", function(now)
+		local at = ground(e.x, e.z, 0.2 + (e.by or 0) * 0.07)
+		strip(back[1], at, e.yaw, 0, a.range, a.half * 2)
+		strip(fill[1], at + Vector3.new(0, 0.03, 0), e.yaw, 0, a.range * grow(e, now), a.half * 1.4)
+		return now < e.hitAt + 0.1
+	end)
+	back, fill = some(m, "VachBao", 1, true), some(m, "VachDay", 1, true)
 end
 
 -- chỗ boss sắp hiện ra: vòng tròn khép dần, dấu thập ở giữa. Đòn bổ xuống trúng cả vòng thì vẽ đúng cỡ vùng trúng, giữ tới lúc chạm đất
@@ -629,6 +657,18 @@ function V.event(e)
 		strike(e)
 	elseif e.type == "echo" then
 		tellEcho(e)
+	elseif e.type == "phu" then
+		bodies[(e.by or 0) + 1].phu = e
+		tellPhu(e)
+	elseif e.type == "bong" then -- hai bóng bước ra (hoặc vào giữa trận)
+		V.pha = math.max(V.pha, V.cfg.BONG.tu)
+		for i, k in e.figs do
+			local b = bodies[i + 1]
+			b.on = true
+			put(b, k.x, k.z, k.yaw)
+			table.clear(b.cur)
+			puff(b)
+		end
 	elseif e.type == "fire" then
 		burn(e)
 	elseif e.type == "mark" then
@@ -697,12 +737,19 @@ function V.event(e)
 		dropFakes()
 	elseif e.type == "calm" then -- hết trận giữa chừng: dọn sạch, boss đứng lại một mình
 		attack = nil
+		for _, b in bodies do
+			b.phu = nil
+		end
 		wipe()
 		dropFakes()
 	elseif e.type == "stagger" or e.type == "reveal" then
 		attack = nil
 		wipe("don")
 		wipe("vong")
+		wipe("phu")
+		for _, b in bodies do
+			b.phu = nil
+		end
 		dropFakes()
 		Fx.play("Choang", V.pos + Vector3.new(0, V.cfg.DOT + 3, 0))
 		Fx.kick(0.6)
@@ -716,7 +763,7 @@ function V.event(e)
 		attack = nil
 		V.state = "dead"
 		wipe()
-		dropFakes()
+		dropFakes(true)
 		Fx.play("BossChet", V.pos + Vector3.new(0, 5, 0))
 		Fx.kick(1.2)
 	end
@@ -736,6 +783,16 @@ local function wantPose(b, now: number)
 	if b.fallen then
 		return held(b, "Nga", now), 5
 	end
+	local phu = b.phu
+	if phu and now > phu.endAt then
+		b.phu, phu = nil, nil
+	end
+	if phu then
+		b.heldName = nil
+		local u = now < phu.hitAt and (now - phu.startAt) / (phu.hitAt - phu.startAt) or 1 + (now - phu.hitAt) / math.max(0.01, phu.endAt - phu.hitAt)
+		local clip = DT.lay(V.id, phu.name)
+		return clip and DT.theoU(clip, math.clamp(u, 0, 2)) or Poses.eval(set[phu.name], math.clamp(u, 0, 2)), 34
+	end
 	if attack and ((attack.by or 0) + 1 == b.id or attack.len) and now <= attack.endAt then -- giật xích: cả hai con cùng ghì
 		local u
 		if now < attack.hitAt then
@@ -747,7 +804,7 @@ local function wantPose(b, now: number)
 		local clip = DT.lay(V.id, attack.name)
 		return clip and DT.theoU(clip, math.clamp(u, 0, 2)) or Poses.eval(set[attack.name], math.clamp(u, 0, 2)), 34
 	end
-	if b.id == 1 or V.cfg.PAIR then
+	if b.id == 1 or V.cfg.PAIR or V.cfg.BONG then
 		if V.state == "stagger" then
 			return held(b, "Choang", now), 9
 		elseif V.state == "daze" then

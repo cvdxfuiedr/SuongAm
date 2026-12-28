@@ -4,8 +4,10 @@
 -- đổi CFrame trên server chỉ bắn khi script của SERVER gán, máy người chơi tự dời thì không bắn (AutoTest_chayHack kiểm việc này).
 local Shared = game:GetService("ReplicatedStorage").Shared
 local M = require(Shared.DiChuyenLogic)
+local Nen = require(Shared.Nen)
 local BL = require(Shared.BossLogic)
 local L = require(Shared.CombatLogic)
+local Rung = require(Shared.RungLogic)
 
 local ChongHack = { on = true, onPull = nil } -- onPull(player, lý do): cho bài test đếm
 local MANY, WITHIN = 3, 10 -- bị kéo chừng này lần trong chừng này giây thì server giữ luôn nhân vật một lúc
@@ -27,6 +29,7 @@ end
 
 local NARROW, WIDE = Vector3.new(0.9, 3, 0.9), Vector3.new(4, 3, 4)
 local DOWN = Vector3.new(0, -M.JUMP - 3, 0)
+local TUA = { Vector3.new(1.8, 0, 0), Vector3.new(-1.8, 0, 0), Vector3.new(0, 0, 1.8), Vector3.new(0, 0, -1.8) }
 -- xem i.ground của DiChuyenLogic.step. Trả thêm khoảng cách từ chân tới đất khi "gan"
 local function ground(w, pos: Vector3): (string?, number?)
 	local up = w.d.restY
@@ -37,6 +40,16 @@ local function ground(w, pos: Vector3): (string?, number?)
 		return "tua", nil
 	end
 	local hit = workspace:Raycast(pos, DOWN, wall)
+	-- đất Terrain không phải khối nên hai phép dò hộp ở trên không thấy: dò bằng tia
+	if hit and hit.Instance == workspace.Terrain and hit.Distance <= up + 1.2 then
+		return "dat", nil
+	end
+	for _, v in TUA do
+		local h = workspace:Raycast(pos + v, DOWN, wall)
+		if h and h.Instance == workspace.Terrain and h.Distance <= up + 0.8 then
+			return "tua", nil
+		end
+	end
 	if hit and hit.Distance <= up + M.JUMP then
 		return "gan", hit.Distance - up
 	end
@@ -142,7 +155,7 @@ local function check(p: Player, w, now: number)
 		L.setSprint(d.f, true, workspace:GetServerTimeNow())
 	end
 	local why = M.step(w.r, now, pos.X, pos.Y, pos.Z, {
-		cap = M.cap({ f = d.f, crawl = d.down ~= nil, fighting = p:GetAttribute("GiaoTranh") == true }, workspace:GetServerTimeNow()),
+		cap = M.cap({ f = d.f, crawl = d.down ~= nil, cham = workspace:GetServerTimeNow() < (d.chamTill or 0) and Rung.HO.k or nil, fighting = p:GetAttribute("GiaoTranh") == true }, workspace:GetServerTimeNow()),
 		push = pushed(pos), late = math.clamp(p:GetNetworkPing() * 2 + d.lag, 0, 0.6),
 		ground = kind, gap = gap, clear = clear,
 	})
@@ -225,11 +238,7 @@ end
 
 function ChongHack.init(fight)
 	Fight = fight
-	local list = {}
-	for _, name in { "BanDo", "SanDau", "Sanh", "NenSanh", "GiaAo", "DoTranDau", "DiaDiem", "Terrain" } do
-		table.insert(list, workspace:FindFirstChild(name))
-	end
-	wall.FilterDescendantsInstances = list
+	wall.FilterDescendantsInstances = Nen.list({ "Sanh", "NenSanh", "GiaAo", "DoTranDau", "DiaDiem" })
 end
 
 return ChongHack

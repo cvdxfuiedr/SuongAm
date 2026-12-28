@@ -112,6 +112,85 @@ M.KINDS = {
 		attacks = { QuaBo = 1 },
 	},
 
+	-- ===== bốn quái Rừng Tro Tàn (Map 2), SỐ TẠM chưa duyệt. Luật: docs/map2-net-rieng.md. own: bản đội trưởng vẫn dùng đòn của mình =====
+	-- Gốc Cây Rình: đứng im như gốc cây, ai lại gần sight stud mới vồ. rinh: không đi dạo, không nghe đồng bọn gọi
+	GocCayRinh = {
+		own = true, rinh = true, hp = 105, dmg = 1.1, poise = 24, radius = 1.8, height = 7,
+		walk = 3, run = 13, strafe = 4, turn = math.rad(300),
+		sight = 13, ring = 11, close = 5, startAt = 14,
+		cool = { 1.5, 2.8 },
+		flinch = 0.4, flinchEvery = 1.8, armor = 9,
+		attacks = { GocVo = 3, GocQuet = 2 },
+	},
+	-- Nai Sọ: húc từ xa, đâm vào cây hay tường thì choáng (truCay ở đòn NaiHuc). Đứng sau lưng thì bị đá hậu
+	NaiSo = {
+		own = true, hp = 125, dmg = 1.15, poise = 28, radius = 2.2, height = 7,
+		walk = 6, run = 19, strafe = 7, turn = math.rad(230),
+		sight = 64, ring = 21, close = 5.5, startAt = 34,
+		cool = { 1.8, 3.2 },
+		flinch = 0.35, flinchEvery = 2.2, armor = 11,
+		attacks = { NaiHuc = 4, NaiHat = 2, NaiDa = 6 },
+	},
+	-- Thợ Đốt Than: chậm. no: gục xuống thì nổ sau secs giây, có vòng báo, dính cả quái. Mắt Than vùng đó dập rồi thì không nổ
+	ThoDotThan = {
+		own = true, hp = 120, dmg = 1.15, poise = 28, radius = 1.8, height = 7,
+		walk = 4, run = 10, strafe = 4, turn = math.rad(240),
+		sight = 48, ring = 12, close = 6, startAt = 18,
+		cool = { 1.6, 3.0 },
+		flinch = 0.35, flinchEvery = 2.2, armor = 10,
+		no = { secs = 1.3, range = 8.5, damage = 30, quai = 60 },
+		attacks = { ThanBo = 3, ThanHat = 3 },
+	},
+	-- Kẻ Gài Bẫy: bị áp sát thì vừa lùi vừa thả bẫy. bay: every giây một cái, nhiều nhất max cái, len giây mới há răng, song giây thì rỉ mất, r tầm sập,
+	-- damage + chân người chậm cham giây, quái dính thì kẹt quai giây
+	KeGaiBay = {
+		own = true, hp = 80, dmg = 1, poise = 18, radius = 1.5, height = 6, ranged = true,
+		walk = 5, run = 13, strafe = 6, back = 11, turn = math.rad(300),
+		sight = 56, ring = 14, near = 8, far = 12, close = 6, startAt = 11.5,
+		backFor = 1.5,
+		cool = { 2.0, 3.4 },
+		flinch = 0.45, flinchEvery = 1.2, armor = 6,
+		bay = { every = 2.6, max = 3, len = 0.8, song = 22, r = 1.7, damage = 18, cham = 2.5, quai = 3 },
+		attacks = { BayMoc = 3, BayQuet = 2 },
+	},
+
+	-- ===== ba boss nhỏ Rừng Tro Tàn, SỐ TẠM =====
+	-- Lợn Than: húc rất xa, đâm vào tường hay cây thì choáng 3 giây. Hất nanh chỉ bên trái, đứng bên nanh gãy (phải nó) thì không trúng
+	LonThan = {
+		big = true, thu = true, ten = "Q_LonThan", hp = 1550, dmg = 1.55, poise = 90, radius = 3.2, height = 8.5, team = { 1, 1.95, 2.75 },
+		walk = 5, run = 17, strafe = 6, turn = math.rad(190),
+		sight = 58, ring = 16, close = 8, startAt = 40,
+		cool = { 0.9, 1.7 },
+		flinch = 0.3, flinchEvery = 8, armor = 60,
+		sot = { phan = { "NanhTrai" }, truoc = true, mau = 0.15, khuyu = 2, bot = 1, dom = 0 }, -- đánh vào đầu đủ 15% máu thì gãy nanh, hết đòn hất nanh
+		attacks = { LonHuc = 4, LonHat = 4, LonRung = 3 },
+	},
+	-- Thợ Săn Cụt Sừng: bắn từ xa, bị áp sát thì thả bẫy rồi nhảy sang chỗ khác (doi: every giây một lần, khi người vào trong gan, nhảy cách chỗ canh xa stud).
+	-- bay.chu: bẫy của mình mình cũng dính, nên dụ được nó lùi vào
+	ThoSanCutSung = {
+		big = true, ten = "Q_ThoSanCutSung", hp = 1600, dmg = 1.5, poise = 76, radius = 2, height = 9.8, team = { 1, 2, 2.8 }, ranged = true,
+		walk = 6, run = 16, strafe = 8, back = 11, turn = math.rad(320),
+		sight = 70, ring = 26, near = 13, far = 40, close = 6, startAt = 54,
+		backFor = 1.8,
+		cool = { 0.9, 1.7 },
+		flinch = 0.35, flinchEvery = 6, armor = 18,
+		bay = { every = 3, max = 4, len = 0.8, song = 26, r = 1.8, damage = 20, cham = 2.5, quai = 3, chu = true },
+		doi = { every = 11, gan = 10, xa = 24 },
+		sot = { phan = { "GacTrai" }, truoc = true, mau = 0.15, khuyu = 2, bot = 1, dom = 0 }, -- gãy gạc thì hết bắn ba tên
+		attacks = { CungManh = 4, CungBa = 3, CungQuet = 6 },
+	},
+	-- Người Gánh Than: chậm, đòn nặng. sot: đánh vào lưng đủ mau phần máu thì vỡ một sọt: nó khuỵu xuống, bớt đau, nhưng than cháy trên sân.
+	-- Hết sọt thì hết đòn quật (can = "sot" ở đòn)
+	NguoiGanhThan = {
+		big = true, ten = "Q_NguoiGanhThan", hp = 2000, dmg = 1.45, poise = 105, radius = 3, height = 12.5, team = { 1, 1.9, 2.65 },
+		walk = 4, run = 11, strafe = 3, turn = math.rad(135),
+		sight = 56, ring = 14, close = 8, startAt = 26,
+		cool = { 0.9, 1.7 },
+		flinch = 0.3, flinchEvery = 9, armor = 99,
+		sot = { phan = { "SotPhai", "SotTrai" }, mau = 0.1, khuyu = 2.5, bot = 0.85, dom = 3, r = 5, xa = 9, nhip = 1.2, lan = 7, damage = 18 },
+		attacks = { GanhBo = 4, GanhXuc = 3, GanhQuat = 4 },
+	},
+
 	-- ===== boss ngoài map: đứng giữa đồng, đánh một mình được. Mỗi con một kiểu đòn phải đọc =====
 	-- Khổng lồ đá: rất chậm, nện đất ra sóng phải NHẢY hoặc né qua, quăng đá khi đứng xa
 	KhongLoDa = {
@@ -205,6 +284,7 @@ M.KINDS.LinhCanh = table.clone(M.KINDS.LinhDaoNgu) -- lính canh báo động (s
 M.ORDER = {
 	"LinhDaoNgu", "ChoTro", "XaThu", "CanhMoBua", "CanhMoKiem", "CanhMoDen", "KeSan",
 	"HiepSiSat", "KeNemVac", "VeBinhLe", "KhongLoDa", "SoiXam", "PhuThuyTro", "KySiGiao", "DoTe", "CaiNgucXich", "VuaGiaSat", "DaiTuTe", "BoDeoBua", "LinhCanh", "QuaChanSat",
+	"GocCayRinh", "NaiSo", "ThoDotThan", "KeGaiBay", "LonThan", "ThoSanCutSung", "NguoiGanhThan",
 } -- thứ tự gửi qua mạng
 
 -- shape: cone chém quạt (half = pi là cả vòng quanh mình, có vòng báo) | dash lao cả thân | arrow bay thẳng | lua thả lửa xuống đất.
@@ -248,6 +328,27 @@ M.ATTACKS = {
 	LeQuet = { damage = 22, windup = 0.72, recover = 0.8, shape = "cone", range = 10, half = math.rad(80), step = 4, to = 9 },
 
 	QuaBo = { damage = 20, windup = 0.95, recover = 1.1, shape = "dash", range = 23, half = 1.8, speed = 46, front = 2.8, tail = 1.2 },
+
+	-- Rừng Tro Tàn. truCay: lao trúng vật cản thì choáng chừng ấy giây | sau: đánh ra sau lưng, chỉ khi có người đứng đó | hang (đòn lua): các chỗ cháy xếp thành hàng trước mặt
+	GocVo = { damage = 24, windup = 0.62, recover = 1.1, shape = "dash", range = 13, half = 1.9, speed = 38, front = 2.8, tail = 1.2 },
+	GocQuet = { damage = 22, windup = 0.7, recover = 0.8, shape = "cone", range = 9.4, half = math.rad(85), step = 3, to = 9 },
+	NaiHuc = { damage = 28, windup = 0.95, recover = 1.2, shape = "dash", range = 38, half = 2.1, speed = 46, front = 3.6, tail = 1.6, from = 11, to = 34, every = 4.5, truCay = 2 },
+	NaiHat = { damage = 22, windup = 0.65, recover = 0.9, shape = "cone", range = 9, half = math.rad(50), step = 4, to = 9 },
+	NaiDa = { damage = 26, windup = 0.6, recover = 0.9, shape = "cone", range = 9, half = math.rad(40), to = 8.5, every = 2.5, sau = true },
+	ThanBo = { damage = 28, windup = 0.9, recover = 1.1, shape = "cone", range = 10.5, half = math.rad(36), step = 4, to = 10 },
+	ThanHat = { damage = 22, windup = 0.8, recover = 1.1, shape = "lua", range = 4.6, spots = 3, fall = 0.7, gap = 0.22, hang = 6, from = 5, every = 4 },
+	BayMoc = { damage = 22, windup = 0.72, recover = 0.9, shape = "cone", range = 12, half = math.rad(20), step = 2 },
+	BayQuet = { damage = 20, windup = 0.65, recover = 0.8, shape = "cone", range = 10, half = math.rad(70), to = 9 },
+	-- lech: tâm quạt lệch khỏi hướng mặt (dương là bên trái) | quat (đòn lua): các chỗ cháy xòe hình quạt trước mặt | can: chỉ khi còn sọt than
+	LonHuc = { damage = 30, windup = 1.05, recover = 1.4, shape = "dash", range = 42, half = 2.9, speed = 48, front = 4.4, tail = 1.8, from = 13, to = 40, every = 6.5, truCay = 3 },
+	LonHat = { can = "sot", damage = 28, windup = 0.85, recover = 1.1, shape = "cone", range = 12.5, half = math.rad(62), lech = math.rad(48), step = 3, to = 12 },
+	LonRung = { damage = 24, windup = 1.0, recover = 1.0, shape = "cone", range = 12, half = math.pi, to = 12, every = 4 },
+	CungManh = { damage = 34, windup = 1.15, recover = 0.8, shape = "arrow", range = 80, half = 1.5, speed = 84, front = 1.6, tail = 1.6, from = 8 },
+	CungBa = { can = "sot", damage = 24, windup = 0.9, recover = 0.8, shape = "arrow", range = 60, half = 1.4, speed = 62, front = 1.4, tail = 1.4, fan = 3, spread = math.rad(18), from = 6 },
+	CungQuet = { damage = 24, windup = 0.7, recover = 0.8, shape = "cone", range = 10.5, half = math.rad(85), step = 3, to = 9, every = 2.5 },
+	GanhBo = { damage = 36, windup = 1.05, recover = 1.4, shape = "cone", range = 14, half = math.rad(30), step = 4, to = 13 },
+	GanhXuc = { damage = 26, windup = 0.95, recover = 1.0, shape = "lua", range = 5, spots = 5, fall = 0.8, gap = 0.1, quat = 14, from = 8, every = 4 },
+	GanhQuat = { damage = 30, windup = 1.1, recover = 1.3, shape = "cone", range = 13.5, half = math.pi, to = 13, every = 3, can = "sot" },
 
 	-- boss ngoài map
 	DaNen = { damage = 34, windup = 1.3, recover = 1.6, shape = "ring", range = 30, speed = 24, every = 5, to = 24 },
@@ -348,5 +449,8 @@ M.GAP = 0.8 -- khoảng hở giữa 2 thân quái
 M.SEND_EVERY = 1 / 12
 M.SEND_RANGE = 200
 M.TIN, M.NHIP = "QuaiTin", "QuaiNhip" -- tên remote trong ReplicatedStorage.Mang
+
+-- map đã đặt mà code chưa có con đó: tạm cho con này đứng thay
+M.THAY = { ThoNemRiu = "KeGaiBay", RetRe = "GocCayRinh", GauThan = "ThoDotThan", BaMoiToQua = "PhuThuyTro" }
 
 return M

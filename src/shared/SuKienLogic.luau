@@ -10,7 +10,7 @@ local N = R.NHANH -- bài test cho ngày trôi nhanh thì giờ của sự kiệ
 S.TIN = "SuKienTin" -- tên remote trong ReplicatedStorage.Mang
 S.CHANCE = 0.7
 S.DAYS = 2 -- rơi vào ngày 1 hoặc 2
-S.ORDER = { "xetang", "tanlua", "kesan" }
+S.ORDER = R.MAP == 2 and { "tanlua", "kesan" } or { "xetang", "tanlua", "kesan" } -- Map 2 chưa có đường xe tang
 
 -- Đoàn xe tang: đi từ đầu ngày, trước khi vòng 1 khép xong. Đang bị đánh thì xe đứng lại
 S.XE = {

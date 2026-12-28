@@ -3,6 +3,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BoCucLogic = require(ReplicatedStorage.Shared.BoCucLogic)
 
+local R = require(ReplicatedStorage.Shared.RunConfig)
+
 local BoCuc = {}
 BoCuc.plan = nil :: any -- bố cục đang dựng
 
@@ -76,6 +78,76 @@ local function tiles(hinh: Instance?): Instance?
 	return nil
 end
 
+-- ===== Map 2: cảnh đứng yên trong workspace.Map2, ở đây chỉ dựng mốc =====
+local function rungMarks(map: Instance)
+	local moc = Instance.new("Folder")
+	moc.Name = "Moc"
+	for _, m in require(ReplicatedStorage.Shared.RungMap).moc() do
+		local p = Instance.new("Part")
+		p.Name, p.Size = m.ten, Vector3.one
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency = true, false, false, false, 1
+		local at = Vector3.new(m.x, m.y, m.z)
+		p.CFrame = at.Magnitude < 1 and CFrame.new(at) or CFrame.lookAt(at, Vector3.new(0, m.y, 0)) -- file map chưa ghi hướng: quay về giữa map
+		for k, v in m.at do
+			p:SetAttribute(k, v)
+		end
+		p:SetAttribute("O", m.o)
+		p.Parent = moc
+	end
+	moc.Parent = map
+end
+
+-- Main gọi trước mọi thứ. Map 2 chưa có thư mục BanDo thì tạo, cất cảnh của sân boss cũ (map đã vẽ sân), dời sảnh ra ngoài map
+function BoCuc.prepare()
+	if R.MAP ~= 2 or workspace:FindFirstChild("BanDo") then
+		return
+	end
+	local map = Instance.new("Folder")
+	map.Name = "BanDo"
+	rungMarks(map)
+	map.Parent = workspace
+	local san, sanh = workspace:FindFirstChild("SanDau"), workspace:FindFirstChild("Sanh")
+	for _, d in san and san:GetDescendants() or {} do
+		if d:IsA("BasePart") and not d.Name:match("^RaoVoHinh") then
+			d.Transparency, d.CanCollide, d.CanQuery, d.CanTouch = 1, false, false, false
+		elseif d:IsA("Light") or d:IsA("ParticleEmitter") or d:IsA("Fire") or d:IsA("Smoke") then
+			d.Enabled = false
+		elseif d:IsA("Decal") then
+			d.Transparency = 1
+		end
+	end
+	if sanh then
+		sanh:PivotTo(sanh:GetPivot() + Vector3.new(0, 0, -2600))
+	end
+	local spawn = workspace:FindFirstChild("Map2")
+	spawn = spawn and spawn:FindFirstChildWhichIsA("SpawnLocation", true)
+	if spawn then
+		spawn:Destroy()
+	end
+end
+
+local watched = false
+local function buildRung(map: Instance, moc: Instance, seed: number): Instance
+	BoCuc.plan = BoCucLogic.plan(seed)
+	for _, o in BoCuc.plan.o do
+		local m = moc:FindFirstChild(o.id)
+		slots[o.id] = { o = o, marks = { m } }
+		if o.loai ~= "LaiBuon" then
+			note(m)
+			if not watched then
+				m.AttributeChanged:Connect(function(key)
+					if key == "Xong" or key == "Lo" then
+						note(m)
+					end
+				end)
+			end
+		end
+	end
+	watched = true
+	workspace:SetAttribute("BoCuc", seed)
+	return moc
+end
+
 -- Dựng lại từ đầu. Trả về thư mục mốc (nil nếu map không có Moc)
 -- pause: gọi giữa chừng để nghỉ một nhịp, chia nhỏ việc dựng (Run.startMatch)
 function BoCuc.build(seed: number, pause: (() -> ())?): Instance?
@@ -93,6 +165,9 @@ function BoCuc.build(seed: number, pause: (() -> ())?): Instance?
 		local book = Instance.new("Folder")
 		book.Name = "TrangThai"
 		book.Parent = map
+	end
+	if R.MAP == 2 then
+		return buildRung(map, moc, seed)
 	end
 	local plan = BoCucLogic.plan(seed)
 	BoCuc.plan = plan
@@ -178,7 +253,9 @@ function BoCuc.clear()
 		old:Destroy()
 	end
 	for _, m in map:FindFirstChild("Moc") and map.Moc:GetChildren() or {} do
-		if not COUNTED[kind(m.Name)] then
+		if R.MAP == 2 then
+			m:SetAttribute("Xong", nil)
+		elseif not COUNTED[kind(m.Name)] then
 			m:Destroy()
 		end
 	end
