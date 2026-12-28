@@ -1,5 +1,5 @@
 -- khuôn của các khu ngoài phố: thuyền, nhà sàn, kho, nấm, muối, bánh xe nước, đập. Nạp sau kho.luau
-local MUOI, NAM1, NAM2, NAM3, TANG, RA1, RA2 = C3(196, 194, 184), C3(82, 64, 68), C3(96, 84, 66), C3(112, 106, 94), C3(140, 184, 150), C3(100, 93, 76), C3(92, 86, 71)
+local MUOI, NAM1, NAM2, NAM3, TANG, RA1, RA2 = C3(158, 155, 144), C3(82, 64, 68), C3(96, 84, 66), C3(112, 106, 94), C3(140, 184, 150), C3(100, 93, 76), C3(92, 86, 71)
 -- vỏ thuyền dọc trục Z: dài L, rộng B, cao H; mat(q, hàng, đoạn) = ván mất
 local function VOTHUYEN(m, L, B, H, mat, san) local function D(q, h, t) local w = B / 2 * (1 - math.abs(t) ^ 2.6) ^ 0.75 * (0.42 + 0.58 * (h / 4) ^ 0.6) return V(q * w, H * h / 4 * (1 + 0.3 * t * t) + 0.4 * t * t, t * L / 2) end
 	for q = -1, 1, 2 do for h = 0, 3 do for i = 0, 6 do if mat and mat(q, h, i) then continue end local a, b = (D(q, h, -1 + i * 2 / 7) + D(q, h + 1, -1 + i * 2 / 7)) / 2, (D(q, h, -1 + (i + 1) * 2 / 7) + D(q, h + 1, -1 + (i + 1) * 2 / 7)) / 2 local len = V(D(q, h + 1, 0).X - D(q, h, 0).X, H / 4, 0) P(m, V(0.5, len.Magnitude + 0.3, (b - a).Magnitude + 0.35), CFrame.lookAt((a + b) / 2, b, V(len.X, len.Y, 0)), GO(h + i // 3), WD) end end
