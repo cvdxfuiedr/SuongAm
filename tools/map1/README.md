@@ -66,6 +66,23 @@ Chế độ chơi làm chỗ kín tối hơn nhiều so với lúc dựng, nên 
 - Vua và Kỵ Sĩ giữ đúng từng điểm xoay của `art/QuaiMoi.rbxm`.
 - Chưa nối vào game, chưa thử với code game.
 
+**Trùm cuối** (`art/LaoTuong.rbxm`: Model `LaoTuong`; ảnh `docs/anh-map1/60-lao-tuong.jpg`), làm lại:
+
+    LUU=1 node tools/map1/dung.mjs XemMap1 trum-cuoi
+    node tools/tach-quai.mjs XemMap1.rbxlx LaoTuong art/LaoTuong.rbxm
+
+Lão Tướng Ba Binh Khí: người cao 10,3, tính cả mào khoảng 11,4 stud, 22.572 tam giác tính mọi bộ phận. Thân, đầu, tay, chân luôn hiện; bộ phận còn lại hiện theo pha:
+
+| Pha | Hiện | Ẩn |
+|---|---|---|
+| 1 gươm | `Guom`, `GiaoLung` (giáo đeo lưng), `Choang` | `Giao`, `GangTrai`, `GangPhai` |
+| 2 giáo | `Giao`, `Choang` | `Guom`, `GiaoLung`, hai găng |
+| 3 tay không | `GangTrai`, `GangPhai` (găng cháy than) | `Guom`, `Giao`, `GiaoLung`, `Choang` |
+
+- Cha của khớp: `Choang`, `GiaoLung` theo `Than`; `Guom`, `Giao`, `GangPhai` theo `TayPhai`; `GangTrai` theo `TayTrai`.
+- `xem-trum-cuoi` bày ra `workspace.XemLinh` (`XemTrum` = "hang" | "don" | "san"). Bảng `DANG` trong đó có chín dáng đề xuất, chép được sang `Poses.luau`.
+- Chưa nối vào game, chưa có chiêu, chưa thử với code game.
+
 `node tools/tao-co-quan.mjs` sinh `art/CoQuan.rbxm` (`LinhCanh` cầm tù và, `SuongCua`) và thêm `Du_sanh`, `Du_keo`, `Du_dau` vào `art/DoVat9.rbxm`. `CoQuan.rbxm` chưa nối vào game.
 - Nhà trong phố: mỗi nhà là một Model `Nha` có `Gan` (đủ chi tiết) và `Xa` (chỉ mảng lớn, khung gỗ, cửa sổ; mặc định trong suốt). Quá 200 stud thì đổi bản.
 - Tháp chuông: quá 450 stud thì mờ dần rồi ẩn, còn `ThapXa` và các tấm lấp ô cửa.
