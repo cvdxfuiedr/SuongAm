@@ -44,7 +44,7 @@ Loot.TOMB_SOULS = { CanhMoBua = 170, CanhMoKiem = 170, CanhMoDen = 170 }
 Loot.PICK_RANGE = 80 -- đội trưởng chết: ai ở trong khoảng này thì được chọn thưởng
 
 -- boss nhỏ, boss ngoài map, boss hầm, boss nóc, bọ đeo bùa: mỗi người nhận đủ chừng này, nhân theo BAC_MULT
-Loot.BOSS_SOULS = { nho = 170, ngoai = 330, ham = 600, noc = 1500, bo = 60 }
+Loot.BOSS_SOULS = { nho = 150, ngoai = 330, ham = 600, noc = 1500, bo = 60 }
 
 -- thưởng hạ boss đêm 1, 2: Đốm Sáng + chọn 1 trong 3
 Loot.NIGHT_SOULS = { 100, 2300 }
@@ -56,9 +56,9 @@ Loot.PRICE = { mai = { 0, 250, 450, 700 }, bua = 450, binh = 500 }
 -- Đá mài: đồ cả trận của riêng từng người, rèn 1 bậc ở Lò Rèn. FORGE: số viên theo bậc SAU khi rèn
 Loot.MAX_STONES = 5
 Loot.FORGE = { 0, 1, 2, 3 }
-Loot.STONE_ELITE = 0.16 -- đội trưởng đầu tiên trong ngày chắc chắn cho 1 viên, từ con thứ hai thì chừng này khả năng
-Loot.STONE_MINE = 0.2 -- boss hầm mỏ: hầm đầu tiên trong trận chắc chắn cho 1 viên, từ hầm thứ hai thì chừng này khả năng
-Loot.STONE_CHEST = { 0, 0.07, 0.1 } -- rương theo Bac có chừng này khả năng kèm 1 viên
+Loot.STONE_ELITE = 0.2 -- đội trưởng đầu tiên trong ngày chắc chắn cho 1 viên, từ con thứ hai thì chừng này khả năng
+Loot.STONE_MINE = 0.2 -- boss ở mỏ đá: lần đầu trong trận chắc chắn cho 1 viên, lần sau (con mới của ngày 2) thì chừng này khả năng
+Loot.STONE_CHEST = { 0, 0.09, 0.13 } -- rương theo Bac có chừng này khả năng kèm 1 viên
 Loot.STONE_SOULS = 60 -- túi đủ đá rồi: mỗi viên thừa đổi ra chừng này Đốm Sáng
 -- Chìa khóa: tính theo cả đội
 Loot.MAX_KEYS = 3
@@ -68,12 +68,12 @@ Loot.GIFT_ODDS = { 0, 0, 55, 45 } -- vũ khí trong phần thưởng bậc 4 (h�
 -- ===== bước 9 =====
 -- 4 kiểu rương. odds: tỉ lệ bậc món theo Bac 1..3 của rương | souls | chia: khả năng có chìa bên trong (cả đội 1 chìa) | da: khả năng kèm đá mài | dung: khả năng kèm đồ dùng
 Loot.CHEST = {
-	go = { odds = Loot.TIER_ODDS, souls = { 40, 60, 85 }, chia = 0.04, da = Loot.STONE_CHEST, dung = 0.35 },
-	quy = { odds = { { 0, 70, 30, 0 }, { 0, 45, 45, 10 }, { 0, 15, 60, 25 } }, souls = { 90, 120, 160 }, chia = 0.45, da = { 0.12, 0.17, 0.22 }, dung = 0.6 },
-	laudai = { odds = { { 0, 40, 50, 10 }, { 0, 20, 60, 20 }, { 0, 0, 60, 40 } }, souls = { 130, 170, 220 }, chia = 0.2, da = { 0.3, 0.35, 0.4 }, dung = 0.6 },
+	go = { odds = Loot.TIER_ODDS, souls = { 40, 60, 85 }, chia = 0, da = Loot.STONE_CHEST, dung = 0.35 },
+	quy = { odds = { { 0, 70, 30, 0 }, { 0, 45, 45, 10 }, { 0, 15, 60, 25 } }, souls = { 90, 120, 160 }, chia = 0.08, da = { 0.12, 0.17, 0.22 }, dung = 0.6 },
+	laudai = { odds = { { 0, 40, 50, 10 }, { 0, 20, 60, 20 }, { 0, 0, 60, 40 } }, souls = { 130, 170, 220 }, chia = 0.1, da = { 0.3, 0.35, 0.4 }, dung = 0.6 },
 	kho = { odds = { { 0, 50, 45, 5 }, { 0, 20, 60, 20 }, { 0, 0, 65, 35 } }, souls = { 110, 150, 200 }, chia = 0.2, da = { 0.2, 0.28, 0.33 }, dung = 0.5 },
 }
-Loot.CHOI_KEY = 0.2 -- rương gỗ ở chòi, xe hỏng: hay có chìa hơn rương gỗ trong trại
+-- Map 1 chỉ có 2 cửa lối tắt cần chìa: đội trưởng đầu tiên mỗi ngày chắc chắn rơi 1, rương thêm chừng 1 chiếc nữa cả trận
 -- quái thường rơi đồ, mỗi người bốc riêng
 Loot.DROP_WEAPON = 0.05
 Loot.DROP_ITEM = 0.14
@@ -185,12 +185,8 @@ function Loot.chestItem(seed: any, name: string, userId: number, kieu: any, alon
 end
 
 -- rương này có giấu chìa không: tính cho cả đội, ai mở đầu tiên thì lấy
-function Loot.chestKey(seed: any, name: string, kieu: any, choi: boolean?): boolean
-	local odds = (Loot.CHEST[kieu] or Loot.CHEST.go).chia
-	if choi and odds < Loot.CHOI_KEY then
-		odds = Loot.CHOI_KEY
-	end
-	return Loot.rng(seed, "chia", name)() < odds
+function Loot.chestKey(seed: any, name: string, kieu: any): boolean
+	return Loot.rng(seed, "chia", name)() < (Loot.CHEST[kieu] or Loot.CHEST.go).chia
 end
 
 -- 1 con quái thường vừa chết: phần của người này. nil | { kind = "vukhi", item } | { kind = "do", id, n }

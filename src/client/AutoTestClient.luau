@@ -1309,6 +1309,19 @@ function T.start(c)
 				end
 			end
 		end
+		-- đất Terrain: lát ô vuông quanh máy quay cho ảnh dựng lại có nền
+		local soi = RaycastParams.new()
+		soi.FilterType, soi.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
+		local cx, cz = math.floor(cam.CFrame.X / 12) * 12, math.floor(cam.CFrame.Z / 12) * 12
+		for x = cx - 216, cx + 216, 12 do
+			for z = cz - 216, cz + 216, 12 do
+				local hit = workspace:Raycast(Vector3.new(x, cam.CFrame.Y + 120, z), Vector3.new(0, -420, 0), soi)
+				if hit then
+					local ok, mau = pcall(workspace.Terrain.GetMaterialColor, workspace.Terrain, hit.Material)
+					table.insert(out.parts, { "Part", cf(CFrame.new(x, hit.Position.Y - 0.5, z)), { 12, 1, 12 }, col(ok and mau or Color3.fromRGB(90, 86, 78)), 0, 1, 0, 0 })
+				end
+			end
+		end
 		local inset = game:GetService("GuiService"):GetGuiInset()
 		local function walk(o, off: Vector2)
 			local list = {}

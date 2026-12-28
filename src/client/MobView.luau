@@ -28,9 +28,7 @@ local WAVE = 26 -- số mảnh của một vòng sóng
 local fires = {} -- vòng lửa đang chờ nổ: { at, r, from, t, ring }
 local frame = 0
 local moveParts, moveCFs = {}, {}
-local shotRay = RaycastParams.new()
-shotRay.FilterType = Enum.RaycastFilterType.Include
-shotRay.RespectCanCollide = true
+local shotRay = require(script.Parent.DatNen).ray(true) -- hình của map không chặn tia, khối va chạm tàng hình mới chặn
 
 local folder = Instance.new("Folder")
 folder.Name = "QuaiTam"
@@ -950,11 +948,6 @@ function V.start(theCtx)
 		return
 	end
 	ctx = theCtx
-	local solid = {}
-	for _, name in { "BanDo", "SanDau", "DiaDiem", "Terrain" } do -- lấy cả thư mục cha: công trình bên trong dựng lại mỗi trận, vào lại theo khoảng cách
-		table.insert(solid, workspace:FindFirstChild(name))
-	end
-	shotRay.FilterDescendantsInstances = solid
 	for _, kind in M.ORDER do -- dựng sẵn mẫu để lúc gặp quái không khựng
 		protoOf(kind, false)
 	end

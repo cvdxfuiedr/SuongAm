@@ -2,7 +2,7 @@
 
 Game Roblox gốc: co-op chạy sương, đánh boss theo ván, bối cảnh trung cổ u tối. Thiết kế: [docs/thiet-ke.md](docs/thiet-ke.md).
 
-**Đang làm bước 10 (nhánh `buoc-10`).** Mỗi bước một nhánh, nhánh sau có đủ mọi thứ của nhánh trước:
+**Đang làm bước 11 (nhánh `buoc-11`): đưa Map 1 vào game.** Mỗi bước một nhánh, nhánh sau có đủ mọi thứ của nhánh trước:
 
 | Nhánh | Thêm gì |
 |---|---|
@@ -13,6 +13,7 @@ Game Roblox gốc: co-op chạy sương, đánh boss theo ván, bối cảnh tru
 | `buoc-8` | Gợi ý cho người mới, cài đặt (phím N), độ khó Sương Đặc bậc 1-5 |
 | `buoc-9` | Map 2.400 stud có lâu đài 3 khu, địa điểm xáo mỗi trận, ngày 15 phút, boss ngoài map, đồ dùng (phím 1-4), chạy bứt, cột gió, dây gió, bản đồ to (phím M) |
 | `buoc-10` | Giao diện và động tác tách ra `art/GiaoDien.rbxm`, `art/DongTac.rbxm` để sửa không cần code. Thêm 4 vũ khí, chất vũ khí (lửa, sét, thánh, máu, băng, độc) và điểm yếu của địch, 2 trùm: Quỷ Đá Gọi Bão, Vua Trong Sương |
+| `buoc-11` | Map 1 "Thành Chuông Câm" 3.600 stud thay map cũ: đất Terrain, cơ quan, phòng ẩn, 6 sân boss, 6 chỗ xuất phát, bản đồ vẽ lại, máy quay không xuyên tường, quái và trùm mới của người vẽ |
 
 Một trận (khoảng 45 phút): đứng vào vòng cổng ở sảnh → ngày 1 dọn trại, mở rương, lên cấp, sương thu về sân boss → đêm 1 Kẻ Gác Chuông hoặc Cặp Chó Xích → bình minh chọn thưởng → ngày 2, đêm 2 Cổ Thụ Tro → trại nghỉ (trụ chuông, lái buôn) → đêm 3 Nữ Hoàng Gương hoặc Mẹ Đầm Lầy (chọn ở bia đá trong sảnh) → tổng kết, nhận Xu Cổ và Mảnh Kính → về sảnh thổi, đeo, nấu mảnh ở lò kính.
 
@@ -22,7 +23,8 @@ Một trận (khoảng 45 phút): đứng vào vòng cổng ở sảnh → ngày
 - Dựng và mở game: bấm đúp `dung-game.cmd` (chỉ cần Rojo). Máy viết code: `tools/build.ps1`, có chạy test trước.
 - Sửa đồ họa: [docs/huong-dan-do-hoa.md](docs/huong-dan-do-hoa.md). Hình ở `art/`, không nằm trong code. Giao diện: [docs/moc-giao-dien.md](docs/moc-giao-dien.md), động tác: [docs/moc-dong-tac.md](docs/moc-dong-tac.md).
 - Chữ trong game (Việt + Anh): `src/shared/Lang.luau` và `src/shared/Chu/`.
-- Cách các phần nối với nhau: [docs/hop-dong-buoc-2.md](docs/hop-dong-buoc-2.md), gục và cứu: [docs/hop-dong-buoc-3.md](docs/hop-dong-buoc-3.md), sảnh + 3 đêm + phần thưởng: [docs/hop-dong-buoc-4.md](docs/hop-dong-buoc-4.md), nhân vật + boss bước 5: [docs/hop-dong-buoc-5.md](docs/hop-dong-buoc-5.md), map lớn: [docs/hop-dong-buoc-9.md](docs/hop-dong-buoc-9.md) và danh sách mốc [docs/moc-buoc-9.md](docs/moc-buoc-9.md).
+- Cách các phần nối với nhau: [docs/hop-dong-buoc-2.md](docs/hop-dong-buoc-2.md), gục và cứu: [docs/hop-dong-buoc-3.md](docs/hop-dong-buoc-3.md), sảnh + 3 đêm + phần thưởng: [docs/hop-dong-buoc-4.md](docs/hop-dong-buoc-4.md), nhân vật + boss bước 5: [docs/hop-dong-buoc-5.md](docs/hop-dong-buoc-5.md), Map 1: [docs/hop-dong-map1.md](docs/hop-dong-map1.md), [docs/ban-giao-map1.md](docs/ban-giao-map1.md), cơ quan: [docs/hop-dong-co-quan.md](docs/hop-dong-co-quan.md). Map cũ: [docs/hop-dong-buoc-9.md](docs/hop-dong-buoc-9.md).
+- Tia dò đất, dò vách: server lấy danh sách ở `Shared/MatDat`, client gọi `DatNen.ray`. Đừng liệt kê tên thư mục bằng tay. Khối nhìn thấy của Map 1 không va chạm, khối va chạm thì tàng hình.
 - Số người mỗi server chỉnh trên trang Creator Dashboard (để 3), không nằm trong file game.
 - Nút DEV (trễ giả, trận mới, tới boss luôn): trong Studio ai cũng thấy, ngoài Studio chỉ chủ game thấy, server kiểm từng người (`Fight.canDev`). Muốn tắt hẳn thì đặt `Fight.DEV = false` trong `src/server/Fight.luau`.
 - Dữ liệu người chơi (`KinhLogic`, `Kho`): thêm trường mới thì tăng `K.VERSION`, đọc ở `K.clean` (dữ liệu cũ thiếu thì lấy mặc định), ghi ở `pack`, và thêm test vào `tests/kinh.spec.luau`. Quên `pack` là mất dữ liệu mỗi lần lưu.
@@ -37,6 +39,7 @@ Một trận (khoảng 45 phút): đứng vào vòng cổng ở sảnh → ngày
 | Độ khó Sương Đặc: máu, sát thương, luật từng bậc | `DoKhoLogic.luau` (chữ ở `Chu/DoKho.luau`) |
 | Hầm mộ, lò rèn, đá mài | `DiaDiemLogic.luau` |
 | Sự kiện trong ngày | `SuKienLogic.luau` |
+| Bản đồ: nét, dấu, tên khu | `BanDoLogic.luau` (chữ ở `Chu/BanDo.luau`, màu ở `client/BanDoView.luau`) |
 | Cài đặt mặc định; thưởng theo bậc Sương Đặc | `KinhLogic.luau` (`K.CAI_DAT`, `K.KHO`) |
 | Người chơi: đòn, né, đỡ, tốc độ | `CombatConfig.luau` |
 | 4 nhân vật: máu, kỹ năng, chiêu cuối, giờ hồi | `NhanVat.luau` (chữ ở `Chu/NhanVat.luau`) |
@@ -57,6 +60,7 @@ Một trận (khoảng 45 phút): đứng vào vòng cổng ở sảnh → ngày
 | `chayB` | Quái, rương, cấp, túi |
 | `chayC` | Giao diện điện thoại, đêm, tổng kết |
 | `chayD` | Chạy bộ khắp map |
+| `chayBD`, `anhM1` | Map 1: ánh sáng, bản đồ, tường sương, máy quay, nặng nhẹ ở 6 chỗ; 17 cảnh để xem, chạy xong thì `node tools/xem-canh.mjs anhM1` (ảnh ở `tmp/canh/`) |
 | `chayHack` | Giả làm máy khách bị hack; chơi thường thì không bị kéo oan |
 | `chayNang` | Đo tải: thời gian mỗi khung, số tin, khối tạo ra, rò bộ nhớ qua 9 trận |
 | `danh`, `don0`, `don150`, `lapA/B/C` | Trận boss, né và đỡ khi mạng trễ |

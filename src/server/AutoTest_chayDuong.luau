@@ -14,7 +14,7 @@ return function(t)
 	ChongHack.onPull = function(_, w) table.insert(pulls, w) end
 	local function at() return (Fight.debug())[p].root.Position end
 	local function flat(a, b) return ((a - b) * Vector3.new(1, 0, 1)).Magnitude end
-	for i = 0, 8 do -- 0: đúng chặng của trận này, từ chỗ bắt đầu tới sân đã dựng của đêm 1
+	for i = 0, 6 do -- 0: đúng chặng của trận này, từ chỗ bắt đầu tới sân đã dựng của đêm 1
 		local s = moc["XuatPhat" .. (i > 0 and i or require(script.Parent.BoCuc).plan.xuatPhat.i)].Position
 		local goal, far = nil, 1e9
 		for k = 1, 6 do -- sân boss gần nhất mà vẫn cách từ 500 stud

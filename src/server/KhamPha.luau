@@ -1,10 +1,9 @@
--- Thứ để bấm, để đập trên map lớn: thùng, bình, quặng, giá vũ khí, lái buôn, bản đồ kho báu, kho báu, tháp ấn, tường giả, kho bùa của lâu đài.
--- Chỗ đặt đọc từ mốc trong workspace.BanDo.Moc (docs/moc-buoc-9.md), thiếu mốc nào thì thôi thứ đó. Cái đã vỡ, đã mở, đã lấy thì nhớ suốt trận.
+-- Thứ để bấm, để đập trên map: lái buôn, và khi nào map có mốc thì cả thùng, bình, quặng, giá vũ khí, tháp ấn, tường giả.
+-- Chỗ đặt đọc từ mốc trong workspace.BanDo.Moc, thiếu mốc nào thì thôi thứ đó (Map 1 chỉ có LaiBuon; phòng ẩn, cửa, bẫy là phần của CoQuan). Cái đã vỡ, đã mở, đã lấy thì nhớ suốt trận.
 -- DiaDiem gọi start / stop. Fight.onSwing báo mỗi cú vung, bắn, nổ để tính vỡ.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local K = require(Shared.LootLogic)
 local BoCuc = require(script.Parent.BoCuc)
-local CanhGac = require(script.Parent.CanhGac)
 local Fight = require(script.Parent.Fight)
 local Loot = require(script.Parent.Loot)
 
@@ -16,7 +15,6 @@ local world
 local things = {} -- đập được: [tên] = { model, what, x, y, z, r, hits, o }
 local gone = {} -- [tên mốc] = true: đã vỡ, đã mở
 local used = {} -- [tên mốc] = { [UserId] = true }: đã lấy phần
-local read = {} -- [id ô pháo đài] = true: đã đọc bản đồ trong đó
 local doors = {} -- [tên cửa] = model
 local lastSeed = nil
 
@@ -59,7 +57,6 @@ end
 -- tấm chắn kín đúng kích thước mốc, đứng trên sàn. Có hình cùng tên trong DoVat9 thì dùng hình, khối vẫn giữ để chặn đường
 local LOOK = {
 	CuaThap = { Color3.fromRGB(58, 62, 78), Enum.Material.Slate },
-	CuaKho = { Color3.fromRGB(66, 54, 46), Enum.Material.Wood },
 	TuongGia = { Color3.fromRGB(80, 80, 88), Enum.Material.Brick },
 }
 local function wall(kind: string, mark: BasePart)
@@ -189,21 +186,8 @@ local function onSwing(p: Player, s, now: number)
 end
 
 -- ===== bấm để dùng =====
-local function mound(mark: BasePart)
-	local name = mark.Name
-	local model, neo = put("KhoBau", mark, { Loai = "khobau" })
-	_ = model
-	Loot.prompt(neo, 1.2, 10, function(p)
-		if once(name, p) then
-			mark:SetAttribute("Xong", true)
-			local _, seed = Loot.seed()
-			Loot.offer(p, K.prize(seed, "khoBau", name, p.UserId, 2, nil, alone(), (Loot.state(p) or {}).luat), "D9_CHON_KHOBAU")
-			Loot.fx({ kind = "dao", x = neo.Position.X, y = neo.Position.Y - 3, z = neo.Position.Z })
-		end
-	end, true)
-end
-
 local MAKE = {}
+local SAP = 8.5
 function MAKE.Thung(mark: BasePart, i: number)
 	local model, _, at = put(i % 3 == 0 and "BinhDat" or "ThungGo", mark, { Loai = "thung" })
 	smashable(mark.Name, "thung", model, at, 1.5)
@@ -228,92 +212,26 @@ function MAKE.CuaThap(mark: BasePart)
 		Loot.say(p, "D9_AN_CON", (sealsLeft(mark:GetAttribute("O"))))
 	end)
 end
-function MAKE.CuaKho(mark: BasePart)
-	local _, neo = wall("CuaKho", mark)
-	Loot.prompt(neo, 0, 12, function(p)
-		Loot.say(p, "D9_KHO_KHOA")
-	end)
-end
 function MAKE.GiaVuKhi(mark: BasePart)
 	local name = mark.Name
 	local _, neo = put("GiaVuKhi", mark, { Loai = "gia" }, CFrame.new(0, 3, -2))
 	Loot.prompt(neo, 0.4, 10, function(p)
 		if once(name, p) then
 			local _, seed = Loot.seed()
-			local bac = mark:GetAttribute("DiaDiem") == "LauDai" and 3 or 2
-			Loot.offer(p, K.rack(seed, name, p.UserId, bac, mark:GetAttribute("Chat")), "D9_CHON_GIA")
+			Loot.offer(p, K.rack(seed, name, p.UserId, 2, mark:GetAttribute("Chat")), "D9_CHON_GIA")
 		end
 	end, true)
 end
 function MAKE.LaiBuon(mark: BasePart)
 	local name, hiem = mark.Name, mark:GetAttribute("Hiem") == true
-	local _, neo, at = put("LaiBuon", mark, { Loai = "cho", Hiem = hiem or nil }, CFrame.new(0, 3, -3))
+	-- mốc nằm giữa sạp dựng sẵn trong map: người bán ngồi trên thảm trước quầy
+	local cf = mark.CFrame * CFrame.new(0, 0, -SAP)
+	local p0 = cf.Position
+	local _, neo, at = Loot.place(world, "LaiBuon", name, p0.X, p0.Y, p0.Z, yawOf(mark), { Loai = "cho", Hiem = hiem or nil }, CFrame.new(0, 3, -3))
 	Loot.prompt(neo, 0, 12, function(p)
 		Loot.market(p, name, hiem, at.X, at.Y, at.Z)
 	end, true)
 end
-function MAKE.BanDoKho(mark: BasePart)
-	local o = mark:GetAttribute("O")
-	local model, neo = put("BanDoKho", mark, { Loai = "bando", Doc = read[o] or nil }, CFrame.new(0, 3, -2))
-	Loot.prompt(neo, 0.6, 10, function(p)
-		if read[o] then
-			Loot.say(p, "D9_BANDO_ROI")
-			return
-		end
-		read[o] = true
-		model:SetAttribute("Doc", true)
-		BoCuc.reveal(o)
-		for _, m in Loot.team() do
-			Loot.say(m.player, "D9_BANDO_DOC")
-		end
-		for _, m in workspace.BanDo.Moc:GetChildren() do
-			if m.Name:match("^KhoBau%d+$") and m:GetAttribute("O") == o then
-				mound(m)
-			end
-		end
-	end, true)
-end
-function MAKE.KhoBau(mark: BasePart)
-	if read[mark:GetAttribute("O")] then
-		mound(mark)
-	end
-end
-function MAKE.KhoBua(mark: BasePart)
-	local name = mark.Name
-	local gate = workspace.BanDo.Moc:FindFirstChild("CuaKho" .. (name:match("%d+$") or "1"))
-	if gate and not gone[gate.Name] then
-		return -- cửa còn khóa: chưa bày, không thì lời nhắc lấy bùa hiện xuyên qua cửa
-	end
-	local _, neo = put("BanThuong", mark, { Loai = "khobua" }, CFrame.new(0, 3, 0))
-	Loot.prompt(neo, 0.5, 11, function(p)
-		if not CanhGac.beaten(mark:GetAttribute("O"), "ham") then
-			Loot.say(p, "D9_KHO_KHOA")
-		elseif once(name, p) then
-			local _, seed = Loot.seed()
-			Loot.offer(p, K.charmPick(seed, "khoBua", name, p.UserId, alone(), (Loot.state(p) or {}).luat), "D9_CHON_KHOBUA")
-		end
-	end, true)
-end
-
--- boss hầm ngã thì cửa kho bùa mở
-function CanhGac.onBoss(g)
-	if g.what ~= "ham" then
-		return
-	end
-	for name in doors do
-		if name:match("^CuaKho%d+$") then
-			openDoor(name, "xich")
-			local mark = workspace.BanDo.Moc:FindFirstChild("KhoBua" .. (name:match("%d+$") or "1"))
-			if mark then
-				MAKE.KhoBua(mark)
-			end
-		end
-	end
-	for _, p in around(g.x, g.z, 120) do
-		Loot.say(p, "D9_KHO_MO")
-	end
-end
-
 function KhamPha.init(parent: Instance)
 	world = Instance.new("Folder")
 	world.Name, world.Parent = "KhamPha", parent
@@ -333,7 +251,6 @@ function KhamPha.start(day: number)
 	if day <= 1 or seed ~= lastSeed then
 		table.clear(gone)
 		table.clear(used)
-		table.clear(read)
 	end
 	lastSeed = seed
 	local moc = workspace.BanDo:FindFirstChild("Moc")
@@ -357,7 +274,7 @@ function KhamPha.taken(p: Player): { string }
 end
 
 function KhamPha.debug()
-	return things, doors, gone, used, read
+	return things, doors, gone, used
 end
 
 return KhamPha

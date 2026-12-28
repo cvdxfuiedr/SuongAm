@@ -1,122 +1,135 @@
--- Bố cục map: 200 seed đủ số địa điểm, không đè nhau, cùng loại không sát nhau, chỗ bắt đầu có việc làm.
--- Chạy: luau tests/bo-cuc.spec.luau
+-- Bố cục một trận trên Map 1 (BoCucLogic.plan): đủ địa điểm, không đè nhau, cùng seed ra y như nhau, trận này khác trận kia.
+-- Chỗ có thật sự trống, có đứng được không thì bài Studio chayM1 đo.
 local B = require("../src/shared/BoCucLogic")
+local D = require("../src/shared/Map1Data")
 local pass, fail = 0, 0
-local function check(name, ok, got)
+local function check(name, ok, d)
 	if ok then pass += 1 else fail += 1 end
-	if not ok then print("FAIL", name, got) end
+	print(("%s | %s%s"):format(ok and "PASS" or "FAIL", name, d ~= nil and (" | " .. tostring(d)) or ""))
 end
 local function dist(a, b) return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2) end
-local LIM = {
-	LauDai = { 1, 1 }, Trai = { 8, 10 }, TraiChinh = { 2, 2 }, NhaNguyen = { 3, 4 }, NhaThoLon = { 2, 2 }, PhaoDai = { 2, 2 }, PheTich = { 4, 4 },
-	HamMo = { 2, 3 }, Thap = { 3, 3 }, ThiTran = { 0, 1 }, Choi = { 4, 6 }, Nguc = { 5, 5 }, LoRen = { 2, 2 }, TruChuong = { 10, 12 }, BossMap = { 7, 8 },
-}
--- bảng ô: không đè nhau, nằm trong map
-local all = {}
-for kind, list in B.O do
-	for i, p in list do table.insert(all, { id = kind .. i, x = p[1], z = p[2], h = B.NUA[kind] }) end
+local function dump(v)
+	if type(v) ~= "table" then return tostring(v) end
+	local keys, out = {}, {}
+	for k in v do table.insert(keys, k) end
+	table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+	for _, k in keys do table.insert(out, tostring(k) .. "=" .. dump(v[k])) end
+	return "{" .. table.concat(out, ",") .. "}"
 end
-for i, p in B.SAN_BOSS do table.insert(all, { id = "SB" .. i, x = p[1], z = p[2], h = B.NUA.SB }) end
-for i, p in B.XUAT_PHAT do table.insert(all, { id = "XP" .. i, x = p[1], z = p[2], h = B.NUA.XP }) end
-for i, p in B.KHO do table.insert(all, { id = "K" .. i, x = p[1], z = p[2], h = B.NUA.K }) end
-local over = {}
-for i, a in all do
-	if math.max(math.abs(a.x), math.abs(a.z)) + a.h > 1130 then table.insert(over, a.id .. " ra rìa") end
-	if math.max(math.abs(a.x), math.abs(a.z)) - a.h < 240 then table.insert(over, a.id .. " sát lâu đài") end
-	for j = i + 1, #all do
-		local b = all[j]
-		if math.max(math.abs(a.x - b.x), math.abs(a.z - b.z)) < a.h + b.h then table.insert(over, a.id .. "-" .. b.id) end
+-- điểm có nằm trong viền map không, cách viền bao xa
+local function inside(x, z)
+	local ok, near, j = false, math.huge, #D.VIEN
+	for i = 1, #D.VIEN do
+		local a, b = D.VIEN[i], D.VIEN[j]
+		if (a[2] > z) ~= (b[2] > z) and x < (b[1] - a[1]) * (z - a[2]) / (b[2] - a[2]) + a[1] then ok = not ok end
+		local ux, uz = b[1] - a[1], b[2] - a[2]
+		local t = math.clamp(((x - a[1]) * ux + (z - a[2]) * uz) / (ux * ux + uz * uz), 0, 1)
+		near = math.min(near, math.sqrt((x - a[1] - ux * t) ^ 2 + (z - a[2] - uz * t) ^ 2))
+		j = i
 	end
+	return ok, near
 end
-check("các ô không đè nhau", #over == 0, table.concat(over, ", "))
-local function seg(p, a)
-	local dx, dz = a[3] - a[1], a[4] - a[2]
-	local t = math.clamp(((p.x - a[1]) * dx + (p.z - a[2]) * dz) / (dx * dx + dz * dz), 0, 1)
-	return math.sqrt((p.x - a[1] - t * dx) ^ 2 + (p.z - a[2] - t * dz) ^ 2)
-end
-local hit = {}
-for _, o in all do
-	if not o.id:match("^XP") then
-		for _, d in B.DUONG do
-			if seg(o, d) < o.h then table.insert(hit, o.id) end
-		end
-	end
-end
-check("đường mòn không cắt qua ô nào", #hit == 0, table.concat(hit, ", "))
 
-local seen, starts, count, worst = {}, {}, {}, { trai = math.huge, v = math.huge }
-local kinds, sites = {}, {}
-for seed = 1, 200 do
+-- ===== bảng chỗ cố định =====
+check("nửa cạnh map 1800, lấy từ Map1Data", B.HALF == 1800 and B.HALF == D.HALF)
+check("bảng của map cũ để rỗng cho chỗ nào còn đọc", #B.VUC == 0 and #B.CAU == 0 and #B.COT_GIO == 0 and #B.DAY_GIO == 0)
+do
+	local bad, near = {}, math.huge
+	for i, p in B.BAI do
+		local ok, edge = inside(p.x, p.z)
+		if not ok or edge < 60 then table.insert(bad, i .. " sát viền") end
+		for _, t in D.DIEM.Trai do
+			near = math.min(near, dist(p, t))
+			if dist(p, t) < 110 then table.insert(bad, ("%d cách trại %d có %.0f"):format(i, t.i, dist(p, t))) end
+		end
+		for _, t in D.DIEM.BossNho do if dist(p, t) < 200 then table.insert(bad, i .. " sát boss nhỏ " .. t.i) end end
+		for _, t in D.DIEM.LaiBuon do if dist(p, t) < 90 then table.insert(bad, i .. " sát lái buôn " .. t.i) end end
+	end
+	check("bãi của boss ngoài map: trong viền, cách trại từ 110, xa boss nhỏ, lái buôn", #bad == 0, #bad == 0 and ("%d bãi, gần trại nhất %.0f"):format(#B.BAI, near) or table.concat(bad, "; "))
+end
+do
+	local n, all = {}, true
+	for x = -1700, 1700, 50 do for z = -1700, 1700, 50 do local v = B.vung(x, z); n[v] = (n[v] or 0) + 1 end end
+	for _, v in { "thanh", "dong", "nui", "rung", "lang" } do all = all and (n[v] or 0) > 100 end
+	check("năm vùng, vùng nào cũng có đất", all, dump(n))
+	check("đúng vùng: tháp, mỏ đá, làng cháy, rừng cây khô, vườn quả", B.vung(0, 0) == "thanh" and B.vung(930, -640) == "nui" and B.vung(-970, 1485) == "lang" and B.vung(-1575, 720) == "rung" and B.vung(928, 328) == "dong")
+end
+do -- hướng nhìn ra đường: quay mặt trước theo góc đó thì đi về phía đường gần nhất
+	local yaw = math.rad(B.raDuong(1524, -204))
+	check("góc quay ra đường là số thật", yaw == yaw and math.abs(yaw) <= math.pi)
+	check("huong: nhìn về bắc là 0, về đông là -90", math.abs(B.huong(0, 0, 0, -5)) < 1e-6 and math.abs(B.huong(0, 0, 5, 0) + 90) < 1e-6)
+end
+
+-- ===== từng trận =====
+local N = 400
+local bad, first = {}, nil
+local start, sites, order, chat, camp = {}, {}, {}, {}, {}
+local lo, hi, near1, elite = 99, 0, math.huge, 0
+local function no(seed, why) if #bad < 6 then table.insert(bad, seed .. ": " .. why) end end
+for seed = 1, N do
 	local p = B.plan(seed)
-	local n, ids, camps = {}, {}, {}
+	if dump(p) ~= dump(B.plan(seed)) then no(seed, "cùng seed mà khác") end
+	local s = dump(p.o)
+	if s == first then no(seed, "giống trận trước") end
+	first = s
+	start[p.xuatPhat.i] = (start[p.xuatPhat.i] or 0) + 1
+	local real = D.DIEM.XuatPhat[p.xuatPhat.i]
+	if real.x ~= p.xuatPhat.x or real.z ~= p.xuatPhat.z then no(seed, "chỗ bắt đầu lệch Map1Data") end
+	local a, b, c = p.sanBoss[1], p.sanBoss[2], p.sanBoss[3]
+	if #p.sanBoss ~= 3 or a.i == b.i or b.i == c.i or a.i == c.i then no(seed, "sân boss trùng") end
+	order[a.i .. b.i .. c.i] = true
+	for _, x in p.sanBoss do
+		sites[x.i] = (sites[x.i] or 0) + 1
+		if D.DIEM.SanBoss[x.i].x ~= x.x or x.yaw % 90 ~= 0 then no(seed, "sân boss lệch") end
+	end
+	local n, ids, d1, seen = {}, {}, 0, {}
 	for _, o in p.o do
 		n[o.loai] = (n[o.loai] or 0) + 1
-		check("ô không dùng hai lần", not ids[o.id], seed .. " " .. o.id)
-		ids[o.id] = true
-		check("kiểu hợp lệ", o.loai == "LauDai" or o.kieu >= 1 and o.kieu <= B.KIEU[o.loai], o.id)
-		check("góc vuông", o.yaw % 90 == 0, o.yaw)
-		kinds[o.id] = kinds[o.id] or {}
-		kinds[o.id][o.loai] = true
-		if o.loai == "Trai" then table.insert(camps, o) end
-	end
-	for loai, lim in LIM do
-		local c = n[loai] or 0
-		check("đủ số " .. loai, c >= lim[1] and c <= lim[2], seed .. ": " .. c)
-		count[loai] = count[loai] or { 99, 0 }
-		count[loai][1], count[loai][2] = math.min(count[loai][1], c), math.max(count[loai][2], c)
-	end
-	-- cùng loại không sát nhau
-	for i, a in p.o do
-		for j = i + 1, #p.o do
-			local b = p.o[j]
-			if a.loai == b.loai then
-				local d = dist(a, b)
-				if a.loai == "Trai" then worst.trai = math.min(worst.trai, d) end
-				if a.loai == "PheTich" or a.loai == "NhaThoLon" or a.loai == "TraiChinh" or a.loai == "Thap" or a.loai == "NhaNguyen" then worst.v = math.min(worst.v, d) end
-				check("cùng loại không sát nhau", d > 230, `{seed} {a.loai} {a.id}-{b.id} {d // 1}`)
-			end
+		if ids[o.id] then no(seed, "trùng id " .. o.id) end
+		ids[o.id] = o
+		if type(o.y) ~= "number" or type(o.yaw) ~= "number" or o.yaw ~= o.yaw or type(o.ten) ~= "string" or o.vung ~= B.vung(o.x, o.z) then no(seed, "thiếu trường ở " .. o.id) end
+		if (o.chat ~= nil) ~= (B.CHAT[o.loai] == true) then no(seed, "chất đặt sai ở " .. o.id) end
+		if o.chat then seen[o.chat] = true; chat[o.id .. o.chat] = true end
+		if o.loai == "Trai" then
+			local q, src = o.quan, D.DIEM.Trai[o.i]
+			if o.id ~= "T" .. o.i or q.Linh + q.Cho + q.Xa + (q.Qua or 0) < 2 or q.Linh + q.Cho + q.Xa + (q.Qua or 0) > 9 then no(seed, "quân lạ ở " .. o.id) end
+			if src.Linh and (q.Linh ~= src.Linh or q.Qua ~= src.Qua or q.Cho ~= src.Cho) then no(seed, "đổi quân người vẽ đã ghi " .. o.id) end
+			camp[o.id .. q.Linh .. q.Cho .. q.Xa] = true
+			elite += q.TinhNhue and 1 or 0
+		elseif o.loai == "BossMap" then
+			d1 += o.ngay == 1 and 1 or 0
+			if dist(o, p.xuatPhat) < B.XA_XUAT_PHAT then no(seed, "boss ngoài map sát chỗ bắt đầu") end
+			for _, x in p.sanBoss do if dist(o, x) < B.XA_SAN then no(seed, "boss ngoài map sát sân đêm") end end
+			for _, q in p.o do if q ~= o and q.loai == "BossMap" then near1 = math.min(near1, dist(o, q)) end end
+			local bai = B.BAI[o.i]
+			if not bai or bai.x ~= o.x or bai.y ~= o.y then no(seed, "boss ngoài map đứng lạ chỗ") end
 		end
 	end
-	-- quanh chỗ bắt đầu
-	local s = p.xuatPhat
-	local easy, bell = math.huge, math.huge
-	for _, o in p.o do
-		local d = dist(o, s)
-		if o.loai == "Trai" and o.quan.Bac == 1 and not o.quan.TinhNhue then easy = math.min(easy, d) end
-		if o.loai == "NhaNguyen" or o.loai == "TruChuong" then bell = math.min(bell, d) end
-	end
-	check("chỗ bắt đầu có trại dễ trong 10 giây chạy", easy <= 280, seed .. ": " .. easy)
-	check("chỗ bắt đầu có nhà nguyện hoặc trụ trong 11 giây chạy", bell <= 300, seed .. ": " .. bell)
-	starts[s.i] = true
-	check("3 sân boss khác nhau", p.sanBoss[1].i ~= p.sanBoss[2].i and p.sanBoss[2].i ~= p.sanBoss[3].i and p.sanBoss[1].i ~= p.sanBoss[3].i)
-	sites[p.sanBoss[1].i] = true
-	local day1 = 0
-	for _, o in p.o do if o.ngay == 1 then day1 += 1 end end
-	check("ngày 1 có 2-3 boss ngoài map", day1 == 2 or day1 == 3, day1)
-	check("bọ 2-3 con, kho báu 2", #p.bo >= 2 and #p.bo <= 3 and #p.khoBau == 2, #p.bo)
-	-- cùng seed ra y như nhau, seed khác ra khác
-	local key = {}
-	for _, o in p.o do table.insert(key, o.id .. o.loai .. o.yaw .. o.kieu) end
-	local q, key2 = B.plan(seed), {}
-	for _, o in q.o do table.insert(key2, o.id .. o.loai .. o.yaw .. o.kieu) end
-	local k = table.concat(key, ",")
-	check("cùng seed ra y như nhau", k == table.concat(key2, ","), seed)
-	check("seed khác ra bố cục khác", not seen[k], seed)
-	seen[k] = true
+	for _, loai in B.THU_TU do local need = loai == "NhaNguyen" and B.NHA_NGUYEN or #D.DIEM[loai]; if n[loai] ~= need then no(seed, ("%s: %s/%d"):format(loai, tostring(n[loai]), need)) end end
+	if n.Ruong then no(seed, "rương không được nằm trong o") end
+	if d1 < 2 or d1 > 3 or n.BossMap < 7 or n.BossMap > 8 then no(seed, ("boss ngoài map %d rồi %d"):format(d1, n.BossMap)) end
+	lo, hi = math.min(lo, n.BossMap), math.max(hi, n.BossMap)
+	local k = 0
+	for _ in seen do k += 1 end
+	if k ~= 6 then no(seed, "không đủ 6 chất") end
+	if #p.khoBau ~= 0 or #p.bo ~= 0 then no(seed, "Map 1 không có kho báu, bọ") end
+	-- trại gần chỗ bắt đầu nhất (không ghi sẵn quân) phải dễ
+	local easy
+	for _, o in p.o do if o.loai == "Trai" and not D.DIEM.Trai[o.i].Linh and (not easy or dist(o, p.xuatPhat) < dist(easy, p.xuatPhat)) then easy = o end end
+	if easy.quan.Bac ~= 1 or easy.quan.TinhNhue or easy.quan.Linh ~= 3 then no(seed, "trại đầu tiên không dễ") end
 end
-local function size(t) local c = 0 for _ in t do c += 1 end return c end
-check("chỗ bắt đầu nào cũng có lúc được chọn", size(starts) == #B.XUAT_PHAT, size(starts))
-check("sân boss nào cũng có lúc được chọn", size(sites) == #B.SAN_BOSS, size(sites))
-local same = 0
-for id, list in kinds do if id:match("^[NV]") and size(list) < 3 then same += 1 end end
-check("ô nhỏ, ô vừa đều đổi loại giữa các trận", same == 0, same)
-for _, bad in { 0 / 0, math.huge, -5, 1.5, 2 ^ 60 } do
-	check("seed lạ không làm hỏng", pcall(B.plan, bad), tostring(bad))
+check(("%d trận: đủ địa điểm, đúng chỗ, đúng luật"):format(N), #bad == 0, table.concat(bad, "; "))
+local function count(t) local n = 0 for _ in t do n += 1 end return n end
+local function even(t, want) for i = 1, 6 do if (t[i] or 0) < want * 0.6 or (t[i] or 0) > want * 1.4 then return false end end return true end
+check("6 chỗ bắt đầu chia đều", even(start, N / 6), dump(start))
+check("6 sân boss chia đều", even(sites, N / 2), dump(sites))
+check("thứ tự 3 sân trận này khác trận kia", count(order) > 90, count(order) .. "/120 kiểu")
+check("chỗ boss nhỏ đổi chất, trại đổi quân theo trận", count(chat) == 36 and count(camp) >= 100, count(chat) .. " / " .. count(camp))
+check("có đội trưởng, không quá nhiều", elite / N > 6 and elite / N < 20, ("%.1f mỗi trận"):format(elite / N))
+check("hai boss ngoài map không đứng sát nhau", near1 > 300, ("%.0f"):format(near1))
+for _, x in { 0 / 0, math.huge, -3.5, "x" } do
+	if not pcall(B.plan, x) then no(0, "seed lạ") end
 end
-local txt = {}
-for loai, c in count do table.insert(txt, `{loai} {c[1]}-{c[2]}`) end
-table.sort(txt)
-print("số lượng qua 200 seed:", table.concat(txt, ", "))
-print("gần nhất: trại-trại", worst.trai // 1, "| cùng loại khác", worst.v // 1)
-print(`KẾT QUẢ: {pass} PASS, {fail} FAIL`)
-assert(fail == 0)
+check("seed lạ vẫn ra bố cục", #bad == 0)
+print(("KẾT QUẢ: %d PASS, %d FAIL"):format(pass, fail))
+if fail > 0 then error("có test FAIL") end

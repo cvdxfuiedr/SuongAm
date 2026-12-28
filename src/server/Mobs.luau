@@ -6,6 +6,7 @@ local M = require(Shared.MobConfig)
 local L = require(Shared.MobLogic)
 local DoKho = require(Shared.DoKhoLogic)
 local Chat = require(Shared.ChatLogic)
+local MatDat = require(Shared.MatDat)
 
 local Mobs = { onDead = nil, onHit = nil } -- onHit(tin "mobHit"): Fight gán, để báo độc ăn dần
 local api = nil
@@ -77,31 +78,11 @@ function env.clear(x: number, y: number, z: number, r: number): boolean
 	return flat or #workspace:GetPartBoundsInRadius(Vector3.new(x, y + r + 1, z), r, overlap) == 0
 end
 
-local function readMap(moc: Instance)
-	local list = {}
-	local map = moc.Parent
-	local shape = map and map:FindFirstChild("Hinh")
-	if shape then
-		table.insert(list, shape)
-	end
-	local built = map and map:FindFirstChild("CongTrinh") -- công trình của trận (server/BoCuc)
-	if built then
-		table.insert(list, built)
-	end
-	local arena = workspace:FindFirstChild("SanDau")
-	if arena then
-		table.insert(list, arena)
-	end
-	for _, name in { "DiaDiem", "KhamPha" } do -- hầm mộ, lò rèn, cửa khóa dựng sau trong mấy thư mục này vẫn tính là tường
-		local made = workspace:FindFirstChild(name)
-		if made then
-			table.insert(list, made)
-		end
-	end
-	table.insert(list, workspace.Terrain) -- map mới dùng đất Terrain
+local function readMap()
+	local list = MatDat.list({ "KhamPha" }) -- lò rèn, cửa cơ quan dựng sau trong thư mục DiaDiem vẫn tính là tường
 	solid.FilterDescendantsInstances = list
 	overlap.FilterDescendantsInstances = list
-	flat = shape == nil
+	flat = workspace:FindFirstChild("Map1") == nil
 end
 
 -- ===== mạng =====
@@ -304,7 +285,7 @@ end
 
 -- kho: bậc Sương Đặc của trận
 function Mobs.start(seed: number, moc: Folder, teamSize: number, day: number?, kho: number?)
-	readMap(moc)
+	readMap()
 	local rng = Random.new(seed + 4242)
 	local list = camps(moc, day or 1, kho or 0)
 	if #list == 0 and not warned and not moc:FindFirstChild("Trai1") then

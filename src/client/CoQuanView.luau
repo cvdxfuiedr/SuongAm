@@ -417,6 +417,27 @@ function V.step(now: number, dt: number)
 	end
 end
 
+-- có cơ quan loại này còn hoạt động trong tầm không (HuongDan hỏi). Cửa lối tắt đã mở, bẫy đã khóa thì không tính
+function V.near(kind: string, pos: Vector3, tam: number): boolean
+	for m, r in items do
+		if r.kind == kind and r.home and not m:GetAttribute("Mo") and not m:GetAttribute("Tat") and (r.home.Position - pos).Magnitude < tam then
+			return true
+		end
+	end
+	return false
+end
+
+-- có lính canh đang thấy mình, dấu nghi ngờ đang đầy lên
+function V.spied(pos: Vector3): boolean
+	for id, e in eyes do
+		local m = e.up and MobView.get(id)
+		if m and (m.pos - pos).Magnitude < 70 then
+			return true
+		end
+	end
+	return false
+end
+
 -- cho autotest
 function V.debug()
 	return items, arrows, eyes, marks, sky, hums

@@ -110,10 +110,9 @@ T.ICON = {
 	{ "Bua_mau", "bùa máu tối đa" }, { "Bua_satthuong", "bùa sát thương" }, { "Bua_phathe", "bùa phá thế" }, { "Bua_theluc", "bùa thể lực" }, { "Bua_nere", "bùa né" },
 	{ "Bua_giap", "bùa giáp" }, { "Bua_hutmau", "bùa hút máu" }, { "Bua_domsang", "bùa Đốm Sáng" }, { "Bua_chanhanh", "bùa chân nhanh" },
 	{ "Do_da", "đá rèn" }, { "Do_chia", "chìa khóa" }, { "Do_binh", "bình máu" },
-	{ "DiaDiem_TruChuong", "trụ chuông" }, { "DiaDiem_LauDai", "lâu đài" }, { "DiaDiem_PhaoDai", "pháo đài" }, { "DiaDiem_ThiTran", "thị trấn" }, { "DiaDiem_NhaThoLon", "nhà thờ lớn" },
-	{ "DiaDiem_NhaNguyen", "nhà nguyện" }, { "DiaDiem_PheTich", "phế tích" }, { "DiaDiem_TraiChinh", "trại chính" }, { "DiaDiem_HamMo", "hầm mỏ" }, { "DiaDiem_Thap", "tháp ấn" },
-	{ "DiaDiem_Nguc", "hầm mộ khóa" }, { "DiaDiem_LoRen", "lò rèn" }, { "DiaDiem_BossMap", "boss ngoài map" }, { "DiaDiem_KhoBau", "kho báu" }, { "DiaDiem_Bo", "bọ đeo bùa" },
-	{ "DiaDiem_CotGio", "cột gió" }, { "DiaDiem_Dau", "dấu người chơi cắm (vẽ màu trắng, game tô màu từng người)" },
+	{ "DiaDiem_TruChuong", "trụ chuông" }, { "DiaDiem_NhaNguyen", "nhà nguyện" }, { "DiaDiem_LoRen", "lò rèn" }, { "DiaDiem_BossMap", "boss ngoài map" },
+	{ "DiaDiem_Trai", "trại địch", moi = true }, { "DiaDiem_BossNho", "boss nhỏ", moi = true }, { "DiaDiem_LaiBuon", "lái buôn", moi = true },
+	{ "DiaDiem_Dau", "dấu người chơi cắm (vẽ màu trắng, game tô màu từng người)" },
 }
 
 return T

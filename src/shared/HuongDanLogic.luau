@@ -1,8 +1,9 @@
 -- Gợi ý cho người mới: lúc nào hiện câu nào, làm được thì thôi. Hàm thuần, client/HuongDan vẽ, KinhLogic lưu những câu đã học.
 -- s (tình hình lúc này, HuongDan đo) = { stage, busy = đang có thứ khác che, dead, foe = khoảng cách địch gần nhất, boss = boss còn sống,
 --   threat = có đòn đang nhắm vào mình, hp = phần máu còn, flasks, stagger = boss đang choáng, fogOut = đang ở ngoài vòng sắp tới (nil = chưa có vòng),
---   mate = có đồng đội đang gục, skill, ult = dùng được ngay, level = đủ Đốm Sáng lên cấp, forge = đủ đá rèn, key = có chìa mà còn hầm,
---   item = có món đồ dùng bấm được, crate = có thùng gần mình, castle = đang trong lâu đài mà cấp còn thấp (nil = không ở đó) }
+--   mate = có đồng đội đang gục, skill, ult = dùng được ngay, level = đủ Đốm Sáng lên cấp, forge = đủ đá rèn, key = có chìa và cửa lối tắt gần đó còn cài then,
+--   item = có món đồ dùng bấm được, crate = có thùng gần mình, castle = đang trên nền tháp chuông mà cấp còn thấp (nil = không ở đó),
+--   spied = lính canh đang nghi ngờ mình, trap = có bàn đạp bẫy tên chưa tắt ngay gần }
 -- st (trí nhớ) = xem H.new
 local H = {}
 
@@ -29,6 +30,7 @@ H.TIPS = {
 	{ id = "ketlieu", nut = { "Danh" }, gap = true, stage = FIGHT, when = function(s) return s.stagger end },
 	{ id = "suong", nut = {}, gap = true, auto = true, stage = FARM, when = function(s) return s.fogOut end },
 	{ id = "laudai", nut = {}, gap = true, auto = true, stage = FARM, when = function(s) return s.castle end },
+	{ id = "canh", nut = {}, gap = true, stage = FARM, when = function(s) return s.spied end },
 	{ id = "ne", nut = { "Ne" }, gap = true, stage = FIGHT, when = function(s) return s.threat end },
 	{ id = "do", nut = { "Do" }, after = "ne", stage = FIGHT, when = function(s) return s.threat end },
 	{ id = "chieucuoi", nut = { "ChieuCuoi" }, after = "danh", stage = TRY, when = function(s) return s.ult and close(s) end },
@@ -39,7 +41,8 @@ H.TIPS = {
 	{ id = "thung", nut = { "Danh" }, stage = FARM, when = function(s) return s.crate and not close(s) end },
 	{ id = "tru", nut = { "Mo" }, stage = REST, when = function(s) return s.level and not close(s) end },
 	{ id = "lo", nut = { "Mo" }, stage = FARM, when = function(s) return s.forge and not close(s) end },
-	{ id = "ham", nut = { "Mo" }, stage = FARM, when = function(s) return s.key and not close(s) end },
+	{ id = "chia", nut = { "Mo" }, stage = FARM, when = function(s) return s.key and not close(s) end },
+	{ id = "bay", nut = {}, stage = FARM, when = function(s) return s.trap and not close(s) end },
 	{ id = "cong", nut = {}, stage = { lobby = true }, when = function() return true end },
 }
 H.BY = {}

@@ -27,12 +27,12 @@ Sảnh → **Ngày 1** (15 phút) → **Đêm 1** → chọn thưởng → **Ng�
 |---|---|
 | 0:00 | Map mở hết |
 | 4:00 | Chuông báo, bản đồ hiện vòng 1 |
-| 4:30 - 7:30 | Sương thu về vòng 1 (bán kính 660 stud) |
+| 4:30 - 7:30 | Sương thu về vòng 1 (bán kính 990 stud) |
 | 10:30 | Chuông báo, hiện sân boss |
-| 11:00 - 14:00 | Thu về quanh sân boss (bán kính 140 stud) |
+| 11:00 - 14:00 | Thu về quanh sân boss (bán kính 170 stud) |
 | 15:00 | Đêm xuống, cả đội vào sân boss |
 
-Đứng trong sương mất máu, càng lâu càng đau: đầy máu thì sống khoảng 70 giây. Vào lại vòng sáng thì tính lại từ đầu.
+Đứng trong sương mất máu, càng lâu càng đau: đầy máu thì sống khoảng 97 giây. Vào lại vòng sáng thì tính lại từ đầu.
 
 ## 3. Đánh nhau
 Máu gốc 300, thể lực 100. Đánh, né, đỡ đều tốn thể lực.
@@ -94,7 +94,7 @@ Vũ khí nhặt được có thể mang **một** chất. Chất có màu riêng
 | Độc | xanh lá | Đầy thanh thì địch mất máu dần 12 giây |
 
 - Trùm yếu gì thì ghi ở bia chọn trùm trong sảnh và dưới thanh máu trùm.
-- Trại chính, nhà thờ lớn, pháo đài, phế tích mỗi nơi mang một chất, có chấm màu trên bản đồ. Đồ ở đó hay ra đúng chất đó. Vậy nên xem trùm yếu gì rồi mới chọn đường đi.
+- Sáu chỗ có boss nhỏ mỗi nơi mang một chất, có chấm màu trên bản đồ. Đồ ở đó hay ra đúng chất đó. Vậy nên xem trùm yếu gì rồi mới chọn đường đi.
 - Yếu, kháng của từng con: `src/shared/ChatLogic.luau`, bảng `DICH`. Vẽ boss thì nhìn bảng đó cho hợp (con yếu lửa đừng vẽ đang cháy).
 
 ## 6. Boss đêm
@@ -152,29 +152,29 @@ Máu là số gốc với 1 người. "Cao" là số code đang dùng (stud): v�
 | `BoDeoBua` | Bọ Đeo Bùa | 2-3 con, trốn trong map | 3 | 70 | Không đánh, thấy người là chạy |
 
 ## 8. Map
-2.400 x 2.400 stud. Địa hình, đường, suối, vực, lâu đài thì **cố định** (`art/BanDoLon.rbxm`). Địa điểm nào nằm ở ô nào, xoay mặt nào thì **xáo mỗi trận** (`art/CongTrinh.rbxm`, mỗi kiểu 1 Model). 5 vùng: rừng, đầm, núi, đồng, thành.
+Map 1 "Thành Chuông Câm", 3.600 x 3.600 stud (đi được tới khoảng 1.717 từ tâm). Cả map **cố định**: đất là Terrain, nhà cửa ở `art/Map1_*.rbxm`, tọa độ mọi mốc ở `tools/map1/bo-cuc.json` (sinh ra `src/shared/Map1Data.luau`). Mỗi trận chỉ bốc: chỗ xuất phát (1 trong 6), 3 sân boss (trong 6), boss ngoài map đứng đâu.
+
+Đất cao thấp: phố 0, nền tháp 39, nóc tháp 198, gò giá treo cổ 24, đáy mỏ đá -28.
 
 | Địa điểm | Số lượng | Trong đó có gì |
 |---|---|---|
-| Lâu đài | 1, giữa map | Sân (1 trong 3 đội quân), hầm (boss, kho bùa), nóc (boss lớn). Khuyên cấp 5+ / 6+ / 8+ |
-| Trại nhỏ | 8-10 | Quái yếu, rương gỗ |
-| Trại chính | 2 | Đông quái, 1 đội trưởng, giá vũ khí, lái buôn gần đó |
-| Nhà nguyện | 3-4 | Thêm 1 bình máu |
-| Nhà thờ lớn | 2 | Boss nhỏ, rương |
-| Pháo đài | 2 | Cổng khóa phải vòng hoặc trèo, boss nhỏ trên nóc, rương quý, bản đồ kho báu |
-| Phế tích | 4 | Hầm có boss nhỏ gác kho, một phòng giấu sau tường giả |
-| Hầm mỏ | 2-3 | Boss nhỏ giữ đá mài, quặng đập được |
-| Tháp ấn | 3 | Tìm và đập 3 ấn quanh tháp thì cửa mở, chọn 1 trong 3 |
-| Thị trấn | 0-1 | Lái buôn bán đồ hiếm |
-| Chòi, xe hỏng | 4-6 | Rương lẻ, hay có chìa |
-| Hầm mộ khóa | 5 | Tốn 1 chìa, hạ kẻ canh rồi chọn thưởng |
-| Lò rèn | 3 | Dùng đá mài nâng bậc vũ khí |
-| Trụ Chuông | 10-12 | Lên cấp, hồi máu, đầy bình |
-| Boss ngoài map | ngày 1: 2-3, ngày 2: 7-8 | Đốm Sáng nhiều, chọn 1 trong 3 |
+| Tháp Chuông Gãy | 1, giữa map | Nền tháp trên phố, boss Vị Vua Rỗng trên nóc. Khuyên cấp 5 trở lên |
+| Khu lớn có tên | 12 | Phố Dưới, Sân Duyệt Binh, Nghĩa Địa, Đồi Tro, Làng Cháy, Đồn Canh, Mỏ Đá Dang Dở, Gò Giá Treo Cổ, Trại Vây Thành, Cầu Dẫn Nước Gãy, Cầu Thu Phí |
+| Chỗ nhỏ có tên | 29 | Miếu, trạm gác đổ, vòng đá, giếng khô... phóng to bản đồ mới hiện tên |
+| Trại địch | 37 | Lính, chó, quạ; rương quanh đó |
+| Boss nhỏ | 6 | Chọn 1 trong 3, mỗi chỗ mang một chất |
+| Trụ Chuông | 20 | Lên cấp, hồi máu, đầy bình |
+| Lái buôn | 8 | Bán đồ bằng Đốm Sáng |
+| Nhà nguyện | 7, mỗi trận 4 cái dùng được (có trên bản đồ) | Thêm 1 bình máu, mỗi người 1 lần |
+| Lò rèn | 1 | Dùng đá mài nâng bậc vũ khí |
+| Rương | 64 | Không hiện trên bản đồ |
 
-- **Đi lại:** cột gió hất lên cao, dây gió bay sang vùng khác, bật tường trèo gờ cao tới khoảng 12 stud. Rơi không mất máu, rơi vực thì về mép và mất 15% máu.
+- **Lối tắt vào thành:** 3 chỗ, trong đó 2 cửa cài then: vòng vào trong rút then, hoặc tốn 1 chìa mở từ ngoài.
+- **Cơ quan** ([hop-dong-co-quan.md](hop-dong-co-quan.md)): bẫy tên dưới phiến đá, cần gạt mở cổng Đồn Canh, tường nứt đập được, đèn trụ soi ra bẫy, lính canh thấy lâu là báo động, phòng ẩn sau tường giả.
+- **Đi lại:** chạy, chạy bứt, bật tường trèo gờ cao tới khoảng 12 stud. Rơi không mất máu. Map này không có cột gió, dây gió, vực, hầm mộ khóa.
+- **Trời:** chiều âm u, đặt ở mục `Lighting` của `default.project.json`. Vào khu, vào sương, đêm boss thì chồng thêm một lớp màu, không đổi giờ.
 - Quái mạnh dần: chỗ chưa dọn trong ngày 1 thì ngày 2 mạnh lên một bậc.
-- Vẽ lại map phải giữ mốc và chỗ trống: [moc-buoc-9.md](moc-buoc-9.md).
+- Ghép map, đổi mốc: [hop-dong-map1.md](hop-dong-map1.md), [ban-giao-map1.md](ban-giao-map1.md).
 
 **Sự kiện** (70% số trận có 1 cái, hình ở `art/SuKien.rbxm`): đoàn xe tang có lính hộ tống, mưa tàn lửa vừa né vừa nhặt đốm sáng, kẻ săn nhắm 1 người trong 60 giây.
 
@@ -185,7 +185,7 @@ Máu là số gốc với 1 người. "Cao" là số code đang dùng (stud): v�
 | Đốm Sáng | Lên cấp ở Trụ Chuông (tối đa cấp 15), mua đồ | Mọi thứ hạ được, rương |
 | Bùa | Tăng chỉ số tới hết trận | Boss, bọ, kho bùa |
 | Đá mài (tối đa 5) | Rèn vũ khí | Hầm mỏ, đội trưởng, lái buôn |
-| Chìa (cả đội, tối đa 3) | Mở hầm mộ | Rương quý, chòi, đội trưởng |
+| Chìa (cả đội, tối đa 3) | Mở cửa lối tắt từ phía ngoài, rương khóa | Rương quý, đội trưởng |
 | Đồ dùng (4 loại) | Xem dưới | Quái, thùng, rương, lái buôn |
 
 - **Rương:** gỗ (`DoVat`), quý, lâu đài, kho (`DoVat9`: `RuongQuy`, `RuongLauDai`, `RuongKho`). Nhìn từ xa phải phân biệt được.

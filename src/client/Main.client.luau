@@ -24,6 +24,7 @@ local MateView = require(script.Parent.MateView)
 local SanhView = require(script.Parent.SanhView)
 local SuKienView = require(script.Parent.SuKienView)
 local CoQuanView = require(script.Parent.CoQuanView)
+local MayQuay = require(script.Parent.MayQuay)
 local NhanVatView = require(script.Parent.NhanVatView)
 local Controls = require(script.Parent.Controls)
 local AmThanh = require(script.Parent.AmThanh)
@@ -455,7 +456,7 @@ end
 do
 	local c = table.clone(ctx)
 	c.Boss, c.RunView, c.FogView, c.BagUi, c.roaming = Boss, RunView, FogView, BagUi, roaming
-	c.MobView, c.MateView, c.SanhView, c.Controls = MobView, MateView, SanhView, Controls
+	c.MobView, c.MateView, c.SanhView, c.CoQuanView, c.Controls = MobView, MateView, SanhView, CoQuanView, Controls
 	AmThanh.start(c)
 	if roaming then
 		c.f = function()
@@ -717,19 +718,8 @@ Net.onEvent(function(name, d)
 end)
 Net.onBeat(Boss.beat)
 
--- người khác đang đỡ / đã gục. Máy quay khóa mục tiêu cũng bỏ qua thân đồng đội
-local ray = RaycastParams.new()
-ray.FilterType = Enum.RaycastFilterType.Exclude
-local function refilter()
-	local list = {}
-	for _, p in Players:GetPlayers() do
-		table.insert(list, p.Character)
-	end
-	ray.FilterDescendantsInstances = list
-end
+-- người khác đang đỡ / đã gục
 local function watch(p: Player)
-	p.CharacterAdded:Connect(refilter)
-	refilter()
 	if p ~= me then
 		local function show()
 			View.hold(p, p:GetAttribute("Guc") and (p:GetAttribute("ChoCuu") and "guc" or "dead") or p:GetAttribute("Do") and "guard" or nil)
@@ -741,9 +731,6 @@ local function watch(p: Player)
 		show()
 	end
 end
-Players.PlayerRemoving:Connect(function()
-	task.defer(refilter)
-end)
 Players.PlayerAdded:Connect(watch)
 for _, p in Players:GetPlayers() do
 	watch(p)
@@ -902,8 +889,7 @@ RunService:BindToRenderStep("SuongAmMay", Enum.RenderPriority.Camera.Value + 1, 
 			local head = root.Position + Vector3.new(0, 2.5, 0)
 			wide = foe.boss and #Boss.targets() > 1
 			local want = -dir * (wide and 24 or 13) + side * 2.2 + Vector3.new(0, wide and 10.5 or 4.5, 0)
-			local hit = workspace:Raycast(head, want, ray)
-			local at = hit and head + want.Unit * math.max(3, hit.Distance - 0.8) or head + want
+			local at = head + want -- vướng tường thì MayQuay lo
 			local goal = CFrame.lookAt(at, root.Position:Lerp(foe.pos + Vector3.new(0, foe.boss and Boss.cfg.LOOK or 1.5, 0), foe.boss and 0.55 or 0.45))
 			if wide then
 				farCam = (farCam or cam.CFrame):Lerp(goal, 1 - math.exp(-8 * dt))
@@ -916,6 +902,9 @@ RunService:BindToRenderStep("SuongAmMay", Enum.RenderPriority.Camera.Value + 1, 
 		cam.CFrame = cam.CFrame:Lerp(farCam, pull * pull * (3 - 2 * pull))
 	else
 		farCam = nil
+	end
+	if root then
+		MayQuay.block(cam, root, dt)
 	end
 	if Fx.shake > 0.01 then
 		local s = Fx.shake * Fx.shake * 0.6
@@ -930,7 +919,7 @@ if ReplicatedStorage:WaitForChild("Mang"):GetAttribute("AutoTest") then
 			onDown(name, true)
 		end, release = onUp, Net = Net, Boss = Boss, Hud = Hud, Controls = Controls, View = View, Fx = Fx,
 		f = function() return f end,
-		RunView = RunView, FogView = FogView, MobView = MobView, LootView = LootView, BagUi = BagUi, MateView = MateView, SanhView = SanhView, SuKienView = SuKienView, CoQuanView = CoQuanView, NhanVatView = NhanVatView, AmThanh = AmThanh, CaiDat = CaiDat, HuongDan = HuongDan, roaming = roaming,
+		RunView = RunView, FogView = FogView, MobView = MobView, LootView = LootView, BagUi = BagUi, MateView = MateView, SanhView = SanhView, SuKienView = SuKienView, CoQuanView = CoQuanView, MayQuay = MayQuay, NhanVatView = NhanVatView, AmThanh = AmThanh, CaiDat = CaiDat, HuongDan = HuongDan, roaming = roaming,
 		mob = function() return mobId end,
 		lock = function(v) locked = v end,
 		locked = function() return locked end,

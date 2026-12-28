@@ -2,7 +2,7 @@
 local S = require("../src/shared/SuKienLogic")
 local F = require("../src/shared/FogLogic")
 local R = require("../src/shared/RunConfig")
-local B = require("../src/shared/BoCucLogic")
+local D = require("../src/shared/Map1Data")
 local M = require("../src/shared/MobConfig")
 local L = require("../src/shared/MobLogic")
 local Q = require("./lib/sim-quai")
@@ -80,12 +80,12 @@ do
 	check("xe quay từ từ ở khúc cua", math.deg(turn) < 25, ("%.0f độ mỗi nửa stud"):format(math.deg(turn)))
 	check("xe đi hết đường trước khi sương vòng 1 khép", S.XE.at + worst / S.XE.speed < 450, ("%.0f giây, đường %.0f-%.0f stud"):format(S.XE.at + worst / S.XE.speed, short, worst))
 	-- xe chọn chiều theo vòng sương: tính xem được bao lâu trong vùng sáng
-	local SAN = B.SAN_BOSS
+	local SAN = D.DIEM.SanBoss
 	local lit, seenAt, low = 0, 0, 1e9
 	local N = 600
 	for seed = 1, N do
 		local site = SAN[seed % #SAN + 1]
-		local plan = F.plan(R.daySeed(seed, 1), { x = 0, z = 0 }, { x = site[1], z = site[2] })
+		local plan = F.plan(R.daySeed(seed, 1), { x = 0, z = 0 }, { x = site.x, z = site.z })
 		local route = S.route(seed, plan.rings[2])
 		local out = nil
 		for t = S.XE.at, 445 do

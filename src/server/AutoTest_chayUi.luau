@@ -11,6 +11,7 @@ return function(t)
 	check("vào ngày 1", until_(function() return Run.stage == "day" end, 40), Run.stage)
 	t.Mobs.clear()
 	task.wait(4) -- hết dòng báo đầu trận
+	p.Character.HumanoidRootPart.Anchored = true -- đất Map 1 dốc, người trôi một chút là dấu trên bản đồ nhỏ nhích 1 điểm ảnh, so hình ra khác
 	local moi = game:GetService("StarterPlayer").StarterPlayerScripts.Client:FindFirstChild("GiaoDien") ~= nil
 
 	-- ảnh chụp bằng chữ
@@ -70,6 +71,7 @@ return function(t)
 	for _, m in MAN do
 		local s = ui("soi", table.unpack(m))
 		nen[m[1] .. m[4]] = s.xau
+		print(("[AUTOTEST] cỡ thử %dx%d, khung nhìn của Studio %s"):format(m[1], m[2], s.nhin))
 		if m[1] > 568 then
 			check(("mẫu gốc %dx%d %s: bấm được, chữ vừa, nút từ 44"):format(m[1], m[2], m[4]), #s.xau == 0, #s.xau .. " chỗ. " .. table.concat(s.xau, " || "):sub(1, 900))
 		else

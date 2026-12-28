@@ -1,5 +1,6 @@
 -- Boss và đội quân của map lớn: chia chỗ, số lượng theo ngày, độ khó cho đội 1, 2, 3 người. Đánh giả lập: lib/sim-canh (1 con to), lib/sim-quai (đám lính)
 local B = require("../src/shared/BossMapLogic")
+local BC = require("../src/shared/BoCucLogic")
 local M = require("../src/shared/MobConfig")
 local ML = require("../src/shared/MobLogic")
 local K = require("../src/shared/LootLogic")
@@ -14,32 +15,39 @@ end
 -- ===== chia chỗ =====
 do
 	local bad = ""
-	for _, list in { B.NGOAI, B.HAM, B.NOC, B.NHO_CHUNG, B.NHO.NhaThoLon, B.NHO.PhaoDai, B.NHO.PheTich, B.NHO.HamMo } do
+	for _, list in { B.NGOAI, B.NHO_CHUNG, { B.RIENG.noc, B.RIENG.san } } do
 		for _, id in list do if not (M.KINDS[id] and M.KINDS[id].ten) then bad ..= id .. " " end end
 	end
 	for name, q in B.QUAN do for _, k in { "Linh", "Xa", "Cho", "truong" } do if not M.KINDS[q[k]] then bad ..= name .. "." .. k .. " " end end end
 	check("boss nào cũng có thật và có tên", bad == "", bad)
-	local one, two, ok, seen = { 9, 0 }, { 9, 0 }, true, {}
+	local ok, seen, first, share = true, {}, true, 0
 	for seed = 1, 400 do
-		local f, a, b = B.field(seed, 10), 0, 0
+		local days, early = {}, {}
+		for _, o in BC.plan(seed).o do if o.loai == "BossMap" then days[o.i] = o.ngay end end
+		local f, count = B.field(seed, days), {}
 		for i, x in f do
 			seen[x.kind] = true
-			if x.ngay == 1 then a += 1 else b += 1 end
-			ok = ok and i >= 1 and i <= 10
+			count[x.kind] = (count[x.kind] or 0) + 1
+			ok = ok and days[i] == x.ngay
+			if x.ngay == 1 then first = first and not early[x.kind]; early[x.kind] = true end
 		end
-		one = { math.min(one[1], a), math.max(one[2], a) }
-		two = { math.min(two[1], a + b), math.max(two[2], a + b) }
+		for i in days do ok = ok and f[i] ~= nil end
+		for _, c in count do share = math.max(share, c) end
 	end
-	check("mốc không ghi ngày: ngày 1 có 2-3 con, ngày 2 tổng 7-8 con", one[1] == 2 and one[2] == 3 and two[1] == 7 and two[2] == 8 and ok, ("%d-%d / %d-%d"):format(one[1], one[2], two[1], two[2]))
-	local g = B.field(5, 4, { 1, 2, nil, 1 })
-	check("mốc có ghi ngày thì theo mốc", g[1].ngay == 1 and g[2].ngay == 2 and g[3] == nil and g[4].ngay == 1)
+	check("boss ngoài map: chỗ nào plan chọn cũng có con, đúng ngày; ngày 1 không trùng loại; mỗi loại nhiều nhất 2 con", ok and first and share == 2, share)
 	local n = 0
 	for _ in seen do n += 1 end
 	check("đủ 4 kiểu boss ngoài map", n == 4)
-	local army, roof, cellar = {}, {}, {}
-	for seed = 1, 200 do army[B.army(seed)] = true; roof[B.roof(seed)] = true; cellar[B.cellar(seed)] = true end
-	check("lâu đài đổi theo trận: 3 đội quân, 2 boss nóc, 2 boss hầm", army.sat and army.vac and army.le and roof.VuaGiaSat and roof.DaiTuTe and cellar.DoTe and cellar.CaiNgucXich)
-	check("bậc: ngày 2 lên 1, lâu đài không dưới 2, không quá 3", B.tier(1, 1) == 1 and B.tier(1, 2) == 2 and B.tier(3, 2) == 3 and B.tier(1, 1, "san") == 2 and B.tier(1, 2, "noc") == 3 and B.tier(nil, 1) == 1)
+	local army, use, dup = {}, {}, false
+	for seed = 1, 400 do
+		army[B.army(seed)] = true
+		local had = {}
+		for i = 3, 6 do local k = B.small(seed, i, ({ [4] = "mo", [5] = "go", [6] = "vay" })[i]); dup = dup or had[k] ~= nil; had[k] = true; use[k] = (use[k] or 0) + 1 end
+	end
+	local least = 1e9
+	for _, k in B.NHO_CHUNG do least = math.min(least, use[k] or 0) end
+	check("đủ 3 đội quân của thành; vua ở nóc tháp, kỵ sĩ ở sân duyệt binh; 4 boss nhỏ kia không trùng nhau, loại nào cũng hay gặp", army.sat and army.vac and army.le and B.small(9, 1, "noc") == "VuaGiaSat" and B.small(9, 2, "san") == "KySiGiao" and not dup and least > 250, least)
+	check("bậc: ngày 2 lên 1, không quá 3", B.tier(1, 1) == 1 and B.tier(1, 2) == 2 and B.tier(3, 2) == 3 and B.tier(nil, 1) == 1 and B.tier(B.BAC_NHO, 1) == 2)
 	check("trại ghi Qua thì có Quạ Chân Sắt, không ghi thì không", #B.troops({ linh = 1, cho = 0, xa = 0, qua = 2 }, nil, 0) == 3 and B.troops({ linh = 0, cho = 0, xa = 0, qua = 1 }, nil, 0)[1][1] == "QuaChanSat" and #B.troops({ linh = 1, cho = 0, xa = 0 }, nil, 0) == 1)
 	check("trại: đội trưởng + đủ lính", #B.troops({ linh = 3, cho = 1, xa = 2, captain = true }, nil, 1) == 8 and B.troops({ linh = 1, cho = 0, xa = 0 }, "le")[1][1] == "VeBinhLe")
 end
@@ -83,24 +91,26 @@ for _, id in B.NGOAI do
 	local w2, s2 = row(id, 2, 2, 9, 3, 2, 0.5)
 	check(id .. ": một mình thắng được mà phải tốn máu, đội thì chắc hơn", w1 >= 0.7 and l1 >= 0.4 and w3 >= 0.9 and w2 >= 0.85 and s1 >= 30 and s1 <= 90 and s2 <= 90, ("%.0f%% / %.0f%%"):format(w1 * 100, w3 * 100))
 end
--- hầm lâu đài: mạnh thêm B.HAM_MANH. Cùng con đó ở phế tích, hầm mỏ (nho) thì không, đi ngày 1 cấp 5 vẫn dễ chịu
-for _, id in B.HAM do
-	local w0 = row(id, 1, 2, 1, 1, 1, 0.5, B.HAM_MANH, 15)
-	local w1, _, l1 = row(id, 1, 2, 6, 3, 1, 0.6, B.HAM_MANH, 20)
-	local w3 = row(id, 1, 2, 6, 3, 3, 0.6, B.HAM_MANH)
-	check(id .. " (hầm, khuyên 6+): cấp 1 thắng dưới 10%, cấp 6 thắng 60-80%", w0 < 0.1 and w1 >= 0.6 and w1 <= 0.8 and l1 >= 0.45 and w3 >= 0.9, ("cấp 1 %.0f%%, cấp 6 %.0f%%, đội 3 %.0f%%"):format(w0 * 100, w1 * 100, w3 * 100))
-	local n1 = row(id, 1, 2, 5, 2, 1, 0.5)
-	check(id .. " ở phế tích, hầm mỏ: không khó theo", n1 >= 0.75, ("cấp 5 %.0f%%"):format(n1 * 100))
+-- boss nhỏ của Map 1 đứng bậc 2 ngay ngày 1: cấp 4-5 một mình thắng được
+for _, id in B.NHO_CHUNG do
+	local w1 = row(id, 1, 2, 5, 2, 1, 0.5)
+	check(id .. " (boss nhỏ): cấp 5 một mình thắng được", w1 >= 0.7, ("cấp 5 %.0f%%"):format(w1 * 100))
 end
-for _, id in B.NOC do
+do -- Kỵ Sĩ ở sân duyệt binh: cùng con ngoài map mà bậc 2, khuyên cấp 5+
+	local w1 = row("KySiGiao", 1, 2, 6, 3, 1, 0.55)
+	local w3 = row("KySiGiao", 1, 2, 6, 3, 3, 0.55)
+	check("KySiGiao (sân duyệt binh, khuyên 5+)", w1 >= 0.55 and w3 >= 0.9, ("cấp 6 %.0f%%, đội 3 %.0f%%"):format(w1 * 100, w3 * 100))
+end
+do
+	local id = B.RIENG.noc
 	local w0 = row(id, 1, 2, 1, 1, 1, 0.5)
 	local w1 = row(id, 1, 2, 8, 3, 1, 0.6)
 	local w3, _, l3 = row(id, 1, 2, 8, 3, 3, 0.6)
 	local w2 = row(id, 2, 3, 12, 4, 2, 0.6)
-	check(id .. " (nóc, khuyên 8+): cấp 1 chết, cấp 8 khó mà được", w0 <= 0.1 and w1 >= 0.4 and w1 <= 0.9 and w3 >= 0.85 and l3 >= 0.4 and w2 >= 0.7, ("cấp 1 %.0f%%, cấp 8 %.0f%%, đội 3 %.0f%%"):format(w0 * 100, w1 * 100, w3 * 100))
+	check(id .. " (nóc tháp, khuyên 8+): cấp 1 chết, cấp 8 khó mà được", w0 <= 0.1 and w1 >= 0.4 and w1 <= 0.9 and w3 >= 0.85 and l3 >= 0.4 and w2 >= 0.7, ("cấp 1 %.0f%%, cấp 8 %.0f%%, đội 3 %.0f%%"):format(w0 * 100, w1 * 100, w3 * 100))
 end
 
--- đội quân sân lâu đài: 1 người đánh cả tốp 4 con, bậc 2
+-- quân của thành (sân duyệt binh, nền tháp): 1 người đánh cả tốp 4 con, bậc 2
 local function man(level, tier) local s = K.new("KichSi"); s.weapons[1] = { id = "ChuyDai", tier = tier }; s.level = level; return K.mods(s) end
 for _, q in B.QUAN_ORDER do
 	local camp = { list = B.troops({ linh = 3, cho = 0, xa = 1 }, q), manh = B.QUAN[q].manh }

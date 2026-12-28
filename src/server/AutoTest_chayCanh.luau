@@ -40,8 +40,8 @@ return function(t)
 	check("Mobs.remove: biến mất ở cả server và client", not Mobs.has(extra[#extra]) and until_(function() return ask("skMob", extra[#extra].id, "LinhDaoNgu") == nil end, 4))
 	-- gọi vào giữa tường: phải đứng ra chỗ trống
 	local stuck, tried = 0, 0
-	for _, d in workspace.BanDo.Hinh:GetDescendants() do
-		if tried < 12 and d:IsA("BasePart") and d.CanCollide and d.Size.X > 2 and d.Size.Y > 7 and d.Size.Y < 30 and math.abs(d.Position.X) < 200 and d.Position.Y < 16 then
+	for _, d in workspace.Map1:GetDescendants() do -- mấy khối nhà ở nửa nam thành
+		if tried < 12 and d:IsA("BasePart") and d.CanCollide and d.Size.X > 2 and d.Size.Y > 7 and d.Size.Y < 30 and d.Size.X < 30 and d.Size.Z < 30 and math.abs(d.Position.X) < 300 and d.Position.Z > 330 and d.Position.Z < 620 and d.Position.Y < 16 then
 			tried += 1
 			local m = Mobs.spawn("CanhMoBua", d.Position.X, site.Y, d.Position.Z, { bac = 1, quiet = true })
 			if m then

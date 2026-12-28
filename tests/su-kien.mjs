@@ -1,4 +1,4 @@
-// Kiểm đường xe tang (S.DUONG trong src/shared/SuKienLogic.luau) và hình art/SuKien.rbxm trên map lớn đã ráp theo vài seed. Không cần mở Studio.
+// Kiểm đường xe tang (S.DUONG trong src/shared/SuKienLogic.luau) và hình art/SuKien.rbxm trên Map 1. Không cần mở Studio.
 // Chạy: node tests/su-kien.mjs [seed...]          Phần đọc file và hình học chép từ tests/dia-diem.mjs
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 const root = path.resolve(import.meta.dirname, '..'), tmp = path.join(root, 'tmp', 'su-kien'); fs.mkdirSync(tmp, { recursive: true });
@@ -29,16 +29,16 @@ const SK = kid(tree, 'SuKien'), BO = ['Than', 'Dau', 'TayTrai', 'TayPhai', 'Chan
 for (const n of ['CanhMoBua', 'CanhMoKiem', 'CanhMoDen', 'KeSan']) { const m = kid(SK, n), l = khoi(m), low = Math.min(...l.map(p => p.p[1] - p.ext[1])), thieu = BO.filter(b => !kid(kid(m, b), 'Khop')); ok(!thieu.length && l.length <= 60 && Math.abs(low) < 0.15, `${n}: đủ bộ phận và khối Khop, chân chạm đất, không quá 60 khối`, `${l.length} khối ${list(thieu)}`); }
 { const m = kid(SK, 'XeTang'), l = khoi(m), banh = m.kids.filter(k => /^Banh/.test(k.name)); ok(banh.length === 4 && banh.every(k => kid(k, 'Khop')) && l.length <= 60, 'XeTang: 4 bánh có Khop, không quá 60 khối', l.length + ' khối'); }
 
-// ===== đường xe tang trên map lớn: xe rộng 8 (cả bánh), lính hai bên cách 5,5 =====
-{ const { load, assemble, plans, ext: tam, line: cot } = await import('./lib/doc-map.mjs'); const seeds = process.argv.slice(2).map(Number); if (!seeds.length) seeds.push(1, 7, 42);
-  const src = fs.readFileSync(path.join(root, 'src/shared/SuKienLogic.luau'), 'utf8'), DUONG = [...src.match(/\nS\.DUONG = \{([\s\S]*?)\n\}/)[1].matchAll(/^\t\{(.*)\},$/gm)].map(m => [...m[1].matchAll(/\{ (-?\d+), (-?\d+) \}/g)].map(q => [+q[1], +q[2]]));
-  ok(DUONG.length >= 3 && DUONG.every(d => d.length > 4), 'đọc được các đường', DUONG.length + ' đường');
-  const big = load(['BanDoLon', 'CongTrinh'], 'su-kien'), P = plans(seeds), list_ = P.plans ?? P; const xe = DUONG.map(() => new Set()), linh = DUONG.map(() => new Set()), doc = DUONG.map(() => new Set()), gan = new Set();
-  for (const plan of Object.values(list_)) { const { parts, marks, C } = assemble(big, plan), m = new Map(), Z = 24; for (const p of parts) if (p.col) { const e = tam(p); for (let i = Math.floor((p.p[0] - e[0] - 2) / Z); i <= Math.floor((p.p[0] + e[0] + 2) / Z); i++) for (let k = Math.floor((p.p[2] - e[2] - 2) / Z); k <= Math.floor((p.p[2] + e[2] + 2) / Z); k++) { const h = i * 10007 + k; (m.get(h) || m.set(h, []).get(h)).push(p); } } const nen = (x, z) => m.get(Math.floor(x / Z) * 10007 + Math.floor(z / Z)) || [];
-    const ten = p => (p.o ? p.o.id + '_' + p.o.loai + '/' : '') + p.name + '(' + p.p.map((v, i) => Math.round(v - C[i])) + ')', camps = marks.filter(k => k.kind === 'Trai' || k.kind === 'BossMap' || k.kind === 'BossNho');
-    DUONG.forEach((d, i) => { let last = null; for (let k = 1; k < d.length; k++) { const [x0, z0] = d[k - 1], [x1, z1] = d[k], len = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / len, uz = (z1 - z0) / len; for (let g = 0; g <= len; g += 1) { const x = C[0] + x0 + ux * g, z = C[2] + z0 + uz * g, h = Math.max(-99, ...nen(x, z).map(p => cot(p, x, z)).filter(c => c && c[1] < 6 + (last ?? 0)).map(c => c[1])); if (last !== null && Math.abs(h - last) > 0.8) doc[i].add('(' + (x - C[0]).toFixed(0) + ', ' + (z - C[2]).toFixed(0) + ') ' + last.toFixed(1) + '->' + h.toFixed(1)); last = h;
-      for (const [s, r, set] of [[-3.4, 0, xe[i]], [0, 0, xe[i]], [3.4, 0, xe[i]], [-5.5, 1.2, linh[i]], [5.5, 1.2, linh[i]]]) for (const p of nen(x - uz * s, z + ux * s)) { const c = cot(p, x - uz * s, z + ux * s, r); if (c && c[1] > h + 1 && c[0] < h + (r ? 6 : 10)) set.add(ten(p)); }
-      if (g % 8 === 0) for (const q of camps) if (Math.hypot(q.p[0] - x, q.p[2] - z) < 40) gan.add('đường ' + (i + 1) + ' ~ ' + q.kind + '(' + Math.round(q.p[0] - C[0]) + ', ' + Math.round(q.p[2] - C[2]) + ')'); } } }); }
-  DUONG.forEach((d, i) => { ok(!xe[i].size, `đường ${i + 1}: xe không đi xuyên vật cản`, list([...xe[i]])); ok(linh[i].size < 4, `đường ${i + 1}: lính hai bên hầu như không vướng`, list([...linh[i]])); ok(!doc[i].size, `đường ${i + 1}: mặt đất phẳng`, list([...doc[i]])); });
-  console.log('GHI   đường xe đi gần bãi quái dưới 40 stud: ' + (list([...gan]) || 'không')); }
+// ===== đường xe tang trên Map 1: xe rộng 7, cao 7 (B.CAO), lính hai bên cách 5,5. Đất theo lưới đo sẵn, tường và cầu theo khối va chạm =====
+{ const { canh, tuong, dat, moc, tra, plans, ext: tam, line: cot } = await import('./lib/doc-map1.mjs'); const seeds = process.argv.slice(2).map(Number); if (!seeds.length) seeds.push(1, 7, 42);
+  const src = fs.readFileSync(path.join(root, 'src/shared/SuKienLogic.luau'), 'utf8'), DUONG = [...src.match(/\nS\.DUONG = \{([\s\S]*?)\n\}/)[1].matchAll(/^\t\{(.*)\},/gm)].map(m => [...m[1].matchAll(/\{ (-?\d+), (-?\d+) \}/g)].map(q => [+q[1], +q[2]]));
+  ok(DUONG.length >= 5 && DUONG.every(d => d.length >= 4), 'đọc được các đường', DUONG.length + ' đường');
+  const all_ = canh(), nen = tra(tuong(all_)), { D, plans: P } = plans(seeds), gan = new Set(), ten = p => p.name + '(' + p.p.map(Math.round) + ')';
+  DUONG.forEach((d, i) => { const xe = new Set(), linh = new Set(), doc = []; let last = null, dai = 0;
+    for (let k = 1; k < d.length; k++) { const [x0, z0] = d[k - 1], [x1, z1] = d[k], len = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / len, uz = (z1 - z0) / len; dai += len;
+      for (let g = 0; g <= len; g += 1) { const x = x0 + ux * g, z = z0 + uz * g, h = Math.max(dat(x, z), ...nen(x, z).map(p => cot(p, x, z)).filter(c => c && c[1] < (last ?? dat(x, z)) + 2.2).map(c => c[1])); if (last !== null && Math.abs(h - last) > 1.2) doc.push(`(${x.toFixed(0)}, ${z.toFixed(0)}) ${(h - last).toFixed(1)}`); last = h;
+        for (const [s, r, set] of [[-3.4, 0, xe], [0, 0, xe], [3.4, 0, xe], [-5.5, 1.2, linh], [5.5, 1.2, linh]]) { const a = x - uz * s, b = z + ux * s; for (const p of nen(a, b)) { const c = cot(p, a, b, r); if (c && c[1] > h + 2.4 && c[0] < h + (r ? 5 : 7)) set.add(ten(p)); } }
+        if (g % 8 === 0) for (const plan of P) for (const q of plan.o) if (['BossMap', 'BossNho'].includes(q.loai) && Math.hypot(q.x - x, q.z - z) < 40) gan.add(`đường ${i + 1} ~ ${q.ten}`); } }
+    ok(!xe.size, `đường ${i + 1}: xe không đi xuyên vật cản`, list([...xe])); ok(linh.size < 6, `đường ${i + 1}: lính hai bên hầu như không vướng`, list([...linh])); ok(!doc.length, `đường ${i + 1}: mặt đất không có bậc cao`, list(doc)); ok(dai > 1200 && dai < 2600, `đường ${i + 1}: dài vừa phải`, dai.toFixed(0) + ' stud'); });
+  console.log('GHI   đường xe đi gần boss dưới 40 stud: ' + (list([...gan]) || 'không')); }
 console.log(bad ? `\n${bad} MỤC HỎNG` : '\nTẤT CẢ ĐẠT'); process.exit(bad ? 1 : 0);

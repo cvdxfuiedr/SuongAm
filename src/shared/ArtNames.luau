@@ -13,12 +13,11 @@ A.CAM = "Cam"
 A.QUAI = { "LinhDaoNgu", "ChoTro", "XaThu" }
 -- art/DoVat.rbxm: đồ đặt ra map lúc chạy, chân ở y = 0
 A.DO_VAT = { "TruChuong", "Ruong", "TuiSang", "DoRoi", "NhaNguyen" }
--- art/BanDoLon.rbxm: Model BanDo gồm Moc (khối tàng hình đánh dấu chỗ) + Hinh (cảnh, lâu đài). Mốc trong công trình do server/BoCuc thêm vào đầu trận, xem docs/moc-buoc-9.md
+-- mốc của map trong workspace.BanDo.Moc có ngay từ lúc nạp (server/BoCuc tự gắn theo Map1Data), mốc khác thêm vào đầu trận. Cảnh là workspace.Map1
 A.MOC = {
 	"TamBanDo", "SanBoss1", "SanBoss2", "SanBoss3", "SanBoss4", "SanBoss5", "SanBoss6",
-	"XuatPhat1", "XuatPhat2", "XuatPhat3", "XuatPhat4", "XuatPhat5", "XuatPhat6", "XuatPhat7", "XuatPhat8",
+	"XuatPhat1", "XuatPhat2", "XuatPhat3", "XuatPhat4", "XuatPhat5", "XuatPhat6",
 }
--- art/CongTrinh.rbxm: mỗi địa điểm vài kiểu, tên <loại>_<kiểu> (BoCucLogic.KIEU). Trong mỗi Model có khối Goc (giữa ô, mặt đất) và thư mục Moc
 
 -- art/DoVatMoi.rbxm: luật như DoVat. art/Sanh.rbxm: Model Sanh gồm Moc + Hinh như BanDo
 A.DO_VAT_MOI = { "XeHang" }

@@ -1,4 +1,4 @@
--- Autotest cơ quan đã gắn trong Map 1. Place test phải ghép Map 1 vào trước: tools/map1/ghep-thu.mjs. Đi thử từng món đúng chỗ của nó trên map thật.
+-- Autotest cơ quan đã gắn trong Map 1. Đi thử từng món đúng chỗ của nó trên map thật.
 local C = require(game:GetService("ReplicatedStorage").Shared.CoQuanLogic)
 local CoQuan = require(script.Parent.CoQuan)
 local Fog = require(script.Parent.Fog)
@@ -16,10 +16,7 @@ return function(t)
 	task.wait(1.5)
 	Fog.stop()
 	Mobs.clear()
-	local hinh = workspace.BanDo.Hinh -- cất map cũ, cho Map 1 vào đúng chỗ code coi là đất
-	hinh:ClearAllChildren()
-	workspace.BanDo.CongTrinh:ClearAllChildren()
-	map1.Parent = hinh
+	require(script.Parent.CanhGac).NEAR = 0 -- quái canh trại đừng chen vào
 	CoQuan.start(1)
 	local _, by, mem = CoQuan.debug()
 	local n = {}

@@ -36,13 +36,15 @@ return function(t)
 	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
-	params.FilterDescendantsInstances = { workspace.BanDo, workspace.SanDau }
+	params.FilterDescendantsInstances = require(game:GetService("ReplicatedStorage").Shared.MatDat).list()
 	params.RespectCanCollide = true
 	-- PivotTo thẳng, cố ý không báo ChongHack: như các bài test cũ
-	-- top: dò đất từ độ cao này xuống. Trong sân boss thì dò từ thấp, kẻo đứng nhầm lên nóc tường
+	-- top: dò đất từ độ cao này xuống, đúng chỗ (x, z). Bỏ trống: chỗ trống gần đó nhất trên mặt đất
 	local function put(x, z, top)
-		local hit = workspace:Raycast(Vector3.new(x, top or 200, z), Vector3.new(0, -400, 0), params)
-		p.Character:PivotTo(CFrame.new(x, (hit and hit.Position.Y or 0) + 3.2, z))
+		local hit = top and workspace:Raycast(Vector3.new(x, top, z), Vector3.new(0, -400, 0), params)
+		local spot = hit and hit.Position or require(script.Parent.DatDung).gan(x, z) or Vector3.new(x, 0, z)
+		pcall(p.RequestStreamAroundAsync, p, spot, 5)
+		p.Character:PivotTo(CFrame.new(spot + Vector3.new(0, 3.2, 0)))
 		task.wait(0.4)
 	end
 	local fired = 0
@@ -54,7 +56,7 @@ return function(t)
 	print(("[AUTOTEST] độ trễ đo được %.3f giây"):format(p:GetNetworkPing()))
 
 	-- ===== chơi thường: không được kéo lần nào =====
-	local mid = moc.TamBanDo.Position
+	local mid = moc["XuatPhat" .. require(script.Parent.BoCuc).plan.xuatPhat.i].Position -- giữa map là tháp chuông, không chạy xuyên được
 	local site = Run.site.Position
 	local con = listen()
 	put(mid.X, mid.Z)
@@ -144,23 +146,19 @@ return function(t)
 	home = base()
 	hack("climb", 30, 1.5)
 	check("bay lên: bị kéo xuống", (why.bay or 0) > 0, said())
-	-- tường sân boss
-	local inside, dir, wall = workspace.SanDau.TamSan.Position + Vector3.new(0, 4, 0), nil, nil
-	for _, d in { Vector3.xAxis, -Vector3.xAxis, -Vector3.zAxis } do
-		local go = workspace.SanDau.TamSan.CFrame:VectorToWorldSpace(d)
-		local from = inside + go * 20
-		for _ = 1, 8 do -- bỏ qua lò lửa, tượng đứng trước tường
-			local hit = workspace:Raycast(from, go * 70, params)
-			if not hit then break end
-			if hit.Instance.Name:find("^RaoVoHinh") then dir, wall = go, hit.Position break end
-			from = hit.Position + go * 0.5
+	-- tường thành cạnh cổng nam: ban ngày sân boss không có tường nào
+	local out, dir, wall = require(script.Parent.DatDung).gan(-111, 610, nil, 0, 10) or Vector3.new(-111, 0, 610), -Vector3.zAxis, nil
+	for x = -12, 36, 6 do
+		local hit = workspace:Raycast(out + Vector3.new(-x, 5, 0), dir * 60, params)
+		if hit and hit.Instance:IsA("BasePart") and hit.Instance.Size.Y > 14 and math.abs(hit.Normal.Y) < 0.1 then
+			wall = hit.Position
+			break
 		end
-		if wall then break end
 	end
-	check("tìm được tường sân boss", wall ~= nil, wall)
+	check("tìm được tường thành", wall ~= nil, wall)
 	if wall then
 		local near = wall - dir * 12
-		put(near.X, near.Z, site.Y + 25)
+		put(near.X, near.Z, out.Y + 8)
 		reset()
 		hack("noclip", dir * 16, 1.6)
 		check("đi xuyên tường: bị kéo về", until_(function() return (why.tuong or 0) > 0 and (at() - wall):Dot(dir) < 0 end, 3), ("%s, lệch %.0f"):format(said(), (at() - wall):Dot(dir)))
@@ -213,7 +211,7 @@ return function(t)
 	local g0 = guns()
 	local box -- một rương ngoài trời
 	for _, m in moc:GetChildren() do
-		if not box and m.Name:match("^Ruong%d+$") and m:GetAttribute("DiaDiem") == "Trai" then box = world:FindFirstChild(m.Name) end
+		if not box and m.Name:match("^Ruong%d+$") and math.abs(m.Position.X) > 700 and m.Position.Y > -5 then box = world:FindFirstChild(m.Name) end
 	end
 	hack("prompt", box)
 	task.wait(0.6)

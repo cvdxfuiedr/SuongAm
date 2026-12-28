@@ -10,9 +10,12 @@ local Loot = require(script.Parent.Loot)
 local BoCuc = require(script.Parent.BoCuc)
 local Sanh = require(script.Parent.Sanh)
 local Kho = require(script.Parent.Kho)
+local Dat = require(script.Parent.DatDung)
+local VongSan = require(script.Parent.VongSan)
 local Night = require(Shared.NightConfig)
 local K = require(Shared.KinhLogic)
 local DoKho = require(Shared.DoKhoLogic)
+local MatDat = require(Shared.MatDat)
 -- hầm mộ, lò rèn (DiaDiem), sự kiện trong ngày (SuKien), cột gió và trèo gờ (DiChuyenMap), cơ quan trong map (CoQuan): file nào chưa có thì ngày vẫn chạy, chỉ thiếu phần đó
 local EXTRA = {}
 for _, name in { "DiaDiem", "SuKien", "DiChuyenMap", "CoQuan" } do
@@ -46,9 +49,11 @@ local CALM = 1.5 -- sảnh, trại: mất nhân vật thì chừng này giây sa
 
 local down = RaycastParams.new()
 down.FilterType = Enum.RaycastFilterType.Include
+down.RespectCanCollide, down.IgnoreWater = true, true
+-- from: dò từ độ cao này xuống. Bỏ trống thì từ trên ngọn tháp, coi chừng trúng mái nhà
 local function ground(x: number, z: number, from: number?): CFrame
-	down.FilterDescendantsInstances = { workspace.BanDo, workspace.SanDau }
-	local hit = workspace:Raycast(Vector3.new(x, from or 250, z), Vector3.new(0, -400, 0), down)
+	down.FilterDescendantsInstances = MatDat.list()
+	local hit = workspace:Raycast(Vector3.new(x, from or Dat.CAO, z), Vector3.new(0, -Dat.SAU, 0), down)
 	return CFrame.new(x, hit and hit.Position.Y or 0, z)
 end
 
@@ -70,8 +75,9 @@ local function team(): { any }
 	return api.players()
 end
 
--- ban ngày cổng sân boss mở toang, đêm xuống thì đóng lại
+-- ban ngày sân boss mở toang, đêm xuống thì vòng sương khép lại (VongSan). gate: song sắt của SanDau cũ, map có sân dựng sẵn thì không còn
 local function setGate(open: boolean)
+	VongSan.set(not open)
 	for _, g in gate do
 		g[1].CanCollide = not open and g[3]
 		g[1].Transparency = open and 1 or g[2]
@@ -85,8 +91,8 @@ local function setGate(open: boolean)
 	end
 end
 
--- dời sân tới mốc, xoay cổng (phía +Z của sân) về giữa map để ai cũng tới thẳng được cửa.
--- Xoay theo góc vuông cho vừa nền. tests/ban-do.mjs tính y như vậy
+-- dời các mốc luật của sân (TamSan, DiemBoss, DiemNguoi, vòng sương) tới sân của đêm đó, xoay phía +Z của sân về giữa map theo góc vuông:
+-- người đứng phía giữa map, trại nghỉ cũng ở phía đó
 local function moveArena(site: BasePart)
 	local san = workspace.SanDau
 	local to = moc.TamBanDo.Position - site.Position
@@ -96,9 +102,25 @@ local function moveArena(site: BasePart)
 	Fight.setArena()
 end
 
+-- Map 1 dựng sẵn cảnh 6 sân: bỏ hết hình và khối chặn của SanDau cũ, chỉ giữ ba mốc luật, thêm vòng sương
+local RULE = { TamSan = true, DiemBoss = true, DiemNguoi = true }
 local function findGate()
 	local san = workspace.SanDau
 	local at = san.TamSan.Position
+	if workspace:FindFirstChild("Map1") then
+		for _, p in san:GetDescendants() do
+			if RULE[p.Name] and p:IsA("BasePart") then
+				p.Parent = san
+				p.Transparency, p.CanCollide, p.CanQuery, p.CanTouch = 1, false, false, false
+			end
+		end
+		for _, p in san:GetChildren() do
+			if not RULE[p.Name] then
+				p:Destroy()
+			end
+		end
+		VongSan.build(san, san.TamSan)
+	end
 	for _, p in san:GetDescendants() do
 		if p:IsA("BasePart") then
 			local d = p.Position - at
@@ -109,11 +131,11 @@ local function findGate()
 	end
 end
 
--- ngày 1: chỗ bắt đầu của bố cục. Các ngày sau: ngay sân vừa hạ boss đêm trước (sân thật đã dời đi, còn lại nền đá trống)
+-- ngày 1: chỗ bắt đầu của bố cục. Các ngày sau: ngay sân vừa hạ boss đêm trước
 local function startCF(i: number): CFrame
 	local last = Run.day > 1 and Run.sites[Run.day - 1]
 	local mark = last or BoCuc.plan and moc:FindFirstChild("XuatPhat" .. BoCuc.plan.xuatPhat.i) or moc:FindFirstChild("XuatPhat1") or moc.TamBanDo
-	local at = ground(mark.Position.X + (i - 1) * 5, mark.Position.Z, mark.Position.Y + 20).Position
+	local at = ground(mark.Position.X + (i % 3 - 1) * 5, mark.Position.Z, mark.Position.Y + 12).Position
 	local mid = moc.TamBanDo.Position
 	if math.abs(mid.X - at.X) + math.abs(mid.Z - at.Z) < 1 then
 		return CFrame.new(at) -- nhìn vào đúng chỗ đang đứng thì hướng thành NaN, engine xóa luôn nhân vật
@@ -121,42 +143,26 @@ local function startCF(i: number): CFrame
 	return CFrame.lookAt(at, Vector3.new(mid.X, at.Y, mid.Z))
 end
 
--- túi của người chết: mặt sàn ngay dưới chân, đúng tầng đang đứng (hầm, lầu, nóc). Dò từ chỗ chết xuống, đừng dò từ trên trời: sẽ trúng mái
+-- túi của người chết: mặt sàn ngay dưới chân, đúng tầng đang đứng (đáy mỏ, lầu, nóc tháp). Dò từ chỗ chết xuống, đừng dò từ trên trời: sẽ trúng mái
 local function bagAt(pos: Vector3): Vector3
 	local mid = moc.TamBanDo.Position
-	local rim = EXTRA.DiChuyenMap and pos.Y < mid.Y - 3 and EXTRA.DiChuyenMap.edge(pos.X - mid.X, pos.Z - mid.Z)
-	if rim then -- đang rơi xuống vực: để trên mép, xuống đáy thì không ai nhặt được
-		return ground(mid.X + rim.X, mid.Z + rim.Z, mid.Y + 8).Position
-	end
-	-- hầm sâu nhất là 20: dưới nữa là đã lọt khỏi map, đưa về mặt đất
-	return ground(pos.X, pos.Z, pos.Y < mid.Y - 45 and mid.Y + 5 or pos.Y).Position
-end
-
--- chỗ đứng ngoài trời, ngang mặt đất, trong vòng sáng, gần tâm vòng nhất. Tránh lâu đài, mái nhà, sườn gò, vực, chỗ vướng cây đá
-local CASTLE = 190 -- nửa cạnh khu lâu đài
-local function outdoor(s): CFrame?
-	local mid, solid = moc.TamBanDo.Position, {}
-	for _, name in { "BanDo", "SanDau", "DiaDiem", "DoTranDau" } do
-		table.insert(solid, workspace:FindFirstChild(name))
-	end
-	local sky, near = RaycastParams.new(), OverlapParams.new()
-	sky.FilterType, near.FilterType = Enum.RaycastFilterType.Include, Enum.RaycastFilterType.Include
-	sky.FilterDescendantsInstances, near.FilterDescendantsInstances = solid, solid
-	near.RespectCanCollide = true
-	for far = 0, 480, 12 do
-		for i = 1, far == 0 and 1 or 12 do
-			local a = (i + far / 24) * math.pi / 6
-			local x, z = s.x + math.cos(a) * far, s.z + math.sin(a) * far
-			local dx, dz = math.abs(x - mid.X), math.abs(z - mid.Z)
-			if math.max(dx, dz) > CASTLE and math.max(dx, dz) < R.HALF - 60 and FogLogic.outside(s, x, z) < -6 then
-				local hit = workspace:Raycast(Vector3.new(x, mid.Y + 250, z), Vector3.new(0, -400, 0), sky)
-				if hit and math.abs(hit.Position.Y - mid.Y) < 1.5 and hit.Normal.Y > 0.95 and #workspace:GetPartBoundsInBox(CFrame.new(x, hit.Position.Y + 4, z), Vector3.new(6, 6.5, 6), near) == 0 then
-					return CFrame.new(hit.Position)
-				end
-			end
+	if pos.Y > mid.Y + Dat.DAY and Dat.vien(pos.X, pos.Z) > 0 then
+		local y = Dat.duoi(pos.X, pos.Y, pos.Z, 420)
+		if y then
+			return Vector3.new(pos.X, y, pos.Z)
 		end
 	end
-	return nil
+	return Dat.gan(pos.X, pos.Z) or ground(mid.X, mid.Z).Position -- lọt khỏi map: để ở chỗ gần nhất nhặt được
+end
+
+-- chỗ đứng ngoài trời trong vòng sáng, gần tâm vòng nhất. Tránh trong thành (quái khó), mái nhà, vách, chỗ vướng cây đá
+local CASTLE = 640 -- tường thành xa tâm nhất khoảng 600
+local function outdoor(s): CFrame?
+	local mid = moc.TamBanDo.Position
+	local at = Dat.gan(s.x, s.z, function(x, z)
+		return (x - mid.X) ^ 2 + (z - mid.Z) ^ 2 > CASTLE ^ 2 and FogLogic.outside(s, x, z) < -6
+	end, 0, 1300)
+	return at and CFrame.new(at)
 end
 Run.outdoor = outdoor -- cho autotest
 
@@ -166,8 +172,11 @@ local function wakeCF(x: number, z: number): CFrame
 	local bell = Loot.nearestBell(x, z, function(bx, bz)
 		return not s or FogLogic.outside(s, bx, bz) < -12
 	end)
-	if bell then
-		return ground(bell.x + 7, bell.z, bell.y + 8)
+	if bell then -- cạnh trụ, ngoài bệ đá
+		local at = Dat.gan(bell.x, bell.z, nil, 14, 60)
+		if at then
+			return CFrame.lookAt(at, Vector3.new(bell.x, at.Y, bell.z))
+		end
 	end
 	return s and outdoor(s) or startCF(1)
 end
@@ -175,7 +184,7 @@ end
 -- chỗ trong trại nghỉ, đo theo sân boss (R.CAMP), chân chạm mặt đất
 local function campCF(at, yaw: number): CFrame
 	local p = workspace.SanDau.TamSan.CFrame * CFrame.new(at.x, 0, at.z)
-	return ground(p.X, p.Z, p.Y + 9) * p.Rotation * CFrame.Angles(0, math.rad(yaw), 0)
+	return ground(p.X, p.Z, p.Y + 12) * p.Rotation * CFrame.Angles(0, math.rad(yaw), 0)
 end
 
 local function campSpawn(i: number): CFrame

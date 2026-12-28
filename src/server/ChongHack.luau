@@ -4,6 +4,7 @@
 -- đổi CFrame trên server chỉ bắn khi script của SERVER gán, máy người chơi tự dời thì không bắn (AutoTest_chayHack kiểm việc này).
 local Shared = game:GetService("ReplicatedStorage").Shared
 local M = require(Shared.DiChuyenLogic)
+local MatDat = require(Shared.MatDat)
 local BL = require(Shared.BossLogic)
 local L = require(Shared.CombatLogic)
 
@@ -27,6 +28,7 @@ end
 
 local NARROW, WIDE = Vector3.new(0.9, 3, 0.9), Vector3.new(4, 3, 4)
 local DOWN = Vector3.new(0, -M.JUMP - 3, 0)
+local DAT, SIDES = 1.8, { Vector3.new(2, 0, 0), Vector3.new(-2, 0, 0), Vector3.new(0, 0, 2), Vector3.new(0, 0, -2) }
 -- xem i.ground của DiChuyenLogic.step. Trả thêm khoảng cách từ chân tới đất khi "gan"
 local function ground(w, pos: Vector3): (string?, number?)
 	local up = w.d.restY
@@ -36,9 +38,20 @@ local function ground(w, pos: Vector3): (string?, number?)
 	elseif #workspace:GetPartBoundsInBox(feet, WIDE, w.overlap) > 0 then
 		return "tua", nil
 	end
+	-- hộp dò ở trên chỉ thấy khối, không thấy Terrain: đất Terrain dò bằng tia, cũng tính tới 1,8 stud dưới chân như hộp
 	local hit = workspace:Raycast(pos, DOWN, wall)
-	if hit and hit.Distance <= up + M.JUMP then
-		return "gan", hit.Distance - up
+	local gap = hit and hit.Distance - up or math.huge
+	if hit and hit.Instance == workspace.Terrain and gap <= DAT then
+		return "dat", nil
+	end
+	for _, side in SIDES do
+		local by = workspace:Raycast(pos + side, DOWN, wall)
+		if by and by.Instance == workspace.Terrain and by.Distance - up <= DAT then
+			return "tua", nil
+		end
+	end
+	if gap <= M.JUMP then
+		return "gan", gap
 	end
 	return nil, nil
 end
@@ -225,11 +238,7 @@ end
 
 function ChongHack.init(fight)
 	Fight = fight
-	local list = {}
-	for _, name in { "BanDo", "SanDau", "Sanh", "NenSanh", "GiaAo", "DoTranDau", "DiaDiem", "Terrain" } do
-		table.insert(list, workspace:FindFirstChild(name))
-	end
-	wall.FilterDescendantsInstances = list
+	wall.FilterDescendantsInstances = MatDat.list({ "Sanh", "NenSanh", "GiaAo", "DoTranDau" })
 end
 
 return ChongHack

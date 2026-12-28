@@ -24,7 +24,8 @@ return function(t)
 
 	local site = Run.site.Position
 	local function put(x, z, look)
-		local at = Vector3.new(x, site.Y + 3.2, z)
+		local at = Vector3.new(x, (Mobs.env.ground(x, z, site.Y + 6) or site.Y) + 3.2, z)
+		pcall(p.RequestStreamAroundAsync, p, at, 5)
 		p.Character:PivotTo(CFrame.lookAt(at, look and Vector3.new(look.X, at.Y, look.Z) or at + Vector3.new(0, 0, -1)))
 		task.wait(0.3)
 	end

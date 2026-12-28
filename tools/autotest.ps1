@@ -1,7 +1,8 @@
 ﻿# Autotest trong Studio, chay tren desktop an + tat tieng. Chi dong dung Studio do script nay mo.
 # -Phan don0 | don150 | danh: chay 1 phan. Cac phan chay song song duoc (moi phan 1 place, 1 log rieng).
 # -Nguoi 2: test nhieu nguoi that (them 1 server + 2 may khach, ton RAM: chi chay 1 cai, dung mo Studio khac).
-param([int]$TimeoutSec = 150, [string]$Phan = '', [int]$ChoSec = 0, [switch]$Chup, [int]$Nguoi = 0)
+param([int]$TimeoutSec = 150, [string]$Phan = '', [int]$ChoSec = 0, [switch]$Chup, [int]$Nguoi = 0, [switch]$Hien)
+$man = if ($Hien) { 'Default' } else { "suongam-autotest$Phan" } # -Hien: mo Studio ngay tren man hinh cho nguoi dung ngoi xem, mac dinh la desktop an
 Start-Sleep -Seconds $ChoSec # mo lech nhau khi chay nhieu phan
 $ErrorActionPreference = 'Stop'
 $proj = Split-Path $PSScriptRoot -Parent
@@ -27,7 +28,7 @@ $khoa = New-Object Threading.Mutex $false, 'SuongAmMoStudio'
 try { $giu = $khoa.WaitOne(90000) } catch [Threading.AbandonedMutexException] { $giu = $true }
 if (-not $giu) { throw 'Studio truoc chua dang nhap xong sau 90 giay, khong mo them' }
 $start = Get-Date
-$id = [HbttDesk.Hidden]::Start($studio, "`"$proj\AutoTest$Phan.rbxl`"", "suongam-autotest$Phan")
+$id = [HbttDesk.Hidden]::Start($studio, "`"$proj\AutoTest$Phan.rbxl`"", $man)
 $p = Get-Process -Id $id
 $con = @{}; $itRam = 99; $can = 0; $nhip = 0 # tien trinh con (server + may khach) cua dung Studio nay
 function Get-Con {
@@ -49,7 +50,7 @@ try {
         }
         if (-not $log) { $log = Get-ChildItem 'D:\Roblox\logs' -Filter '*Studio*.log' | Where-Object CreationTime -gt $start.AddSeconds(-2) | Where-Object { (Get-Content $_.FullName -Raw -Encoding UTF8) -match "AutoTest$Phan\.rbxl" } | Select-Object -First 1; if (-not $log -and ((Get-Date) - $start).TotalSeconds -gt 45) { break }; continue }
         $txt = Get-Content $log.FullName -Raw -Encoding UTF8
-        if ($Chup) { foreach ($m in [regex]::Matches($txt, '\[AUTOTEST\] CHUP (\S+)')) { $ten = $m.Groups[1].Value; if (-not $daChup[$ten]) { $daChup[$ten] = 1; $kq = [HbttGrab.G]::Shot("suongam-autotest$Phan", $id, "$anh\$ten.jpg"); Write-Host "$ten $kq" } } }
+        if ($Chup) { foreach ($m in [regex]::Matches($txt, '\[AUTOTEST\] CHUP (\S+)')) { $ten = $m.Groups[1].Value; if (-not $daChup[$ten]) { $daChup[$ten] = 1; $kq = [HbttGrab.G]::Shot($man, $id, "$anh\$ten.jpg"); Write-Host "$ten $kq" } } }
         if ($giu -and $txt -match 'login \[end\]\[success\]') { $khoa.ReleaseMutex(); $giu = $false }
         if ($txt -match 'login \[end\]\[failure\]|show login dialog \[start\]') { Write-Host 'FAIL: Studio chua dang nhap Roblox. Mo Studio, dang nhap roi chay lai'; break }
         if ($txt -match '\[AUTOTEST\] Plugin: Play test k') { $done = $true; break }

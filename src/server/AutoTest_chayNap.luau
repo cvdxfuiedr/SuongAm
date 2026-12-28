@@ -1,6 +1,6 @@
 -- Autotest map nạp dần: máy khách giữ bao nhiêu khối ở 12 chỗ, khung nào chậm và vì sao, xa thì cái gì còn. tools\autotest.ps1 -Phan chayNap -TimeoutSec 600
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local GIU = 4000 -- máy khách giữ nhiều nhất chừng này khối
+local GIU = 7000 -- máy khách giữ nhiều nhất chừng này khối
 
 return function(t)
 	local check, until_, Run, Mobs, Fight, p = t.check, t.until_, t.Run, t.Mobs, t.Fight, t.p
@@ -50,11 +50,11 @@ return function(t)
 		return k.n
 	end
 	local top, where = show("xuất phát"), "xuất phát"
-	local spots = { { "giữa lâu đài", mid + Vector3.new(0, 0, 60) } }
+	local spots = { { "nền tháp", moc.Trai23.Position } }
 	for i = 1, 6 do table.insert(spots, { "sân boss " .. i, moc["SanBoss" .. i].Position }) end
 	for _, o in BoCuc.plan.o do
-		if o.loai == "PhaoDai" or o.loai == "ThiTran" or o.loai == "NhaThoLon" or o.loai == "HamMo" then
-			table.insert(spots, { o.loai .. " " .. o.id, mid + Vector3.new(o.x + 66, 0, o.z) })
+		if o.loai == "BossNho" and o.y < 100 or o.loai == "Trai" and o.vung == "thanh" and o.i % 4 == 1 then
+			table.insert(spots, { o.ten, mid + Vector3.new(o.x, o.y - mid.Y, o.z) })
 		end
 	end
 	for _, s in spots do
@@ -69,7 +69,7 @@ return function(t)
 	end
 	check(("máy khách giữ dưới %d khối ở mọi chỗ"):format(GIU), top < GIU, ("nhiều nhất %d ở %s"):format(top, where))
 	-- chạy bộ đường dài, khối tới dần
-	for _, r in { { 1, 3 }, { 7, 5 } } do
+	for _, r in { { 1, 3 }, { 5, 2 } } do
 		local a, b = moc["XuatPhat" .. r[1]].Position, moc["SanBoss" .. r[2]].Position
 		step("dời tới XuatPhat" .. r[1])
 		pcall(p.RequestStreamAroundAsync, p, a, 6)

@@ -14,7 +14,7 @@ local Loot = require(script.Parent.Loot)
 local Sanh = { mode = nil }
 local FORGE_RANGE = 22
 local PER_SEC = 6
-local ORIGIN = Vector3.new(0, 0, -900)
+local ORIGIN = Vector3.new(0, 0, -5000) -- Map 1 nằm ở giữa thế giới, cảnh xa ra tới 2.525: sảnh phải dời hẳn ra ngoài
 -- tâm từng bộ phận của người đứng thẳng, chân ở y = 0
 local STAND = {
 	Head = Vector3.new(0, 4.6, 0), UpperTorso = Vector3.new(0, 3.2, 0), LowerTorso = Vector3.new(0, 2.2, 0),
@@ -38,6 +38,10 @@ end
 local function findMarks()
 	local model = workspace:FindFirstChild("Sanh")
 	local moc = model and model:FindFirstChild("Moc")
+	local mid0 = moc and moc:FindFirstChild("TamSanh")
+	if model and model:IsA("PVInstance") and mid0 and mid0:IsA("BasePart") then -- file vẽ đặt sảnh ở (0, 0, -900), giữa map mới
+		model:PivotTo(model:GetPivot() + (ORIGIN - mid0.Position))
+	end
 	for name, at in SPARE do
 		local p = moc and moc:FindFirstChild(name)
 		marks[name] = p and p:IsA("BasePart") and p.CFrame or CFrame.new(ORIGIN + at)

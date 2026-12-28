@@ -4,6 +4,7 @@ local Lighting = game:GetService("Lighting")
 local SoundService = game:GetService("SoundService")
 local Logic = require(game:GetService("ReplicatedStorage").Shared.FogLogic)
 local BanDoView = require(script.Parent.BanDoView)
+local BanDo = require(game:GetService("ReplicatedStorage").Shared.BanDoLogic)
 
 local V = {}
 
@@ -11,7 +12,8 @@ local V = {}
 local COLD = { 158, 186, 204 } -- mép sương, vòng hiện tại
 local DEEP = { 34, 52, 66 } -- viền màn hình
 
-local WALL_H = 70 -- tường sương cao bao nhiêu
+local WALL_H = 70 -- tường sương cao bao nhiêu, tính từ chỗ đất cao nhất dưới tấm đó
+local FOOT = 8 -- chân khói cắm xuống dưới chỗ đất thấp nhất chừng này
 local SLOW = 1 / 15 -- việc không cần chạy mỗi khung
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 
@@ -50,7 +52,7 @@ local function defaultPanel(): BasePart
 	} do
 		local a, b = Instance.new("Attachment"), Instance.new("Attachment")
 		a.Name, b.Name = "Chan" .. i, "Dinh" .. i
-		a.Position, b.Position = Vector3.new(0, -3, o.out), Vector3.new(0, o.top, o.out)
+		a.Position, b.Position = Vector3.new(0, -FOOT, o.out), Vector3.new(0, o.top, o.out)
 		a.Parent, b.Parent = p, p
 		local beam = Instance.new("Beam")
 		beam.Name = "Khoi" .. i
@@ -72,7 +74,7 @@ local function buildWall()
 	local src: BasePart = own and defaultPanel() or base
 	local folder = Instance.new("Folder")
 	folder.Name = "TuongSuong"
-	wall = { folder = folder, parts = {}, beams = {}, rots = {}, dirs = {}, cfs = {}, chord = 0, src = src.Size, half = math.tan(math.pi / n) }
+	wall = { folder = folder, parts = {}, beams = {}, rots = {}, dirs = {}, cfs = {}, feet = {}, tops = {}, chord = 0, src = src.Size, half = math.tan(math.pi / n) }
 	for i = 1, n do
 		local a = (i - 1) / n * math.pi * 2
 		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
@@ -81,7 +83,8 @@ local function buildWall()
 		local list = {}
 		for _, d in p:GetDescendants() do
 			if d:IsA("Beam") then
-				table.insert(list, { beam = d, w0 = d.Width0, w1 = d.Width1, hide = 0 })
+				local a, b = d.Attachment0, d.Attachment1
+				table.insert(list, { beam = d, w0 = d.Width0, w1 = d.Width1, hide = 0, a = a, b = b, low = a and a.Position or Vector3.zero, top = b and b.Position or Vector3.zero })
 				if own then -- lệch nhịp nhau cho khỏi thấy lặp
 					d.TextureSpeed = 0.035 + (i * 7 % 5) * 0.012
 				end
@@ -89,7 +92,7 @@ local function buildWall()
 		end
 		wall.parts[i], wall.beams[i], wall.dirs[i] = p, list, dir
 		wall.rots[i] = CFrame.lookAt(Vector3.zero, -dir) -- mặt trước quay vào vùng sáng
-		wall.cfs[i] = CFrame.identity
+		wall.cfs[i], wall.feet[i], wall.tops[i] = CFrame.identity, 0, 0
 		p.Parent = folder
 	end
 	if own then
@@ -109,9 +112,27 @@ local function setWall(st)
 			end
 		end
 	end
-	local mid = Vector3.new(st.x, wall.src.Y / 2, st.z)
+	-- đất cao thấp: tấm đặt theo đất ở giữa, chân khói thả tới chỗ thấp nhất dưới tấm, đỉnh kéo lên theo chỗ cao nhất
 	for i, dir in wall.dirs do
-		wall.cfs[i] = wall.rots[i] + (mid + dir * st.r)
+		local x, z = st.x + dir.X * st.r, st.z + dir.Z * st.r
+		local y = BanDo.cao(x, z)
+		local low, top = y, y
+		for k = -2, 2 do
+			if k ~= 0 then
+				local h = BanDo.cao(x - dir.Z * chord * k / 4, z + dir.X * chord * k / 4)
+				low, top = math.min(low, h), math.max(top, h)
+			end
+		end
+		low, top = low - y, top - y
+		if math.abs(low - wall.feet[i]) > 0.5 or math.abs(top - wall.tops[i]) > 0.5 then
+			wall.feet[i], wall.tops[i] = low, top
+			for _, b in wall.beams[i] do
+				if b.a and b.b then
+					b.a.Position, b.b.Position = b.low + Vector3.new(0, low, 0), b.top + Vector3.new(0, top, 0)
+				end
+			end
+		end
+		wall.cfs[i] = wall.rots[i] + Vector3.new(x, y + wall.src.Y / 2, z)
 	end
 	workspace:BulkMoveTo(wall.parts, wall.cfs, Enum.BulkMoveMode.FireCFrameChanged)
 end
@@ -165,7 +186,7 @@ local function moveWisp(st, pos: Vector3?)
 	end
 	local dir = Vector3.new(pos.X - st.x, 0, pos.Z - st.z)
 	dir = dir.Magnitude > 0.1 and dir.Unit or Vector3.xAxis
-	wisp.CFrame = CFrame.lookAt(Vector3.zero, -dir) + Vector3.new(st.x, 6, st.z) + dir * (st.r + 6)
+	wisp.CFrame = CFrame.lookAt(Vector3.zero, -dir) + Vector3.new(st.x, pos.Y + 3, st.z) + dir * (st.r + 6)
 end
 
 ---------------------------------------------------------------- sương dày + đổi màu khi đứng trong sương
@@ -216,6 +237,25 @@ local function setHaze(k: number)
 	tint.Enabled = true
 	tint.TintColor = Color3.new(1, 1, 1):Lerp(rgb({ 160, 194, 214 }), k)
 	tint.Saturation, tint.Brightness = -0.4 * k, -0.05 * k
+end
+
+---------------------------------------------------------------- màu đêm boss
+-- Trời Map 1 là chiều âm u. Đêm boss chỉ ngả xanh lạnh, tối đi rất ít: phải đọc được đòn đánh và vòng báo dưới đất
+local demMau, dem = nil, 0
+local function stepNight(on: boolean, dt: number)
+	local goal = on and 1 or 0
+	if dem == goal then
+		return
+	end
+	dem = math.clamp(dem + (on and dt or -dt) / 3, 0, 1)
+	if not demMau then
+		demMau = Instance.new("ColorCorrectionEffect")
+		demMau.Name = "DemMau"
+		demMau.Parent = Lighting
+	end
+	demMau.Enabled = dem > 0
+	demMau.TintColor = Color3.new(1, 1, 1):Lerp(rgb({ 196, 212, 246 }), dem)
+	demMau.Contrast, demMau.Brightness = 0.06 * dem, -0.02 * dem
 end
 
 ---------------------------------------------------------------- chuông
@@ -308,7 +348,7 @@ local function buildUi()
 	BanDoView.start(ctx, ui.box)
 end
 
--- trên bản đồ có hầm mộ ("ham") hay lò rèn ("lo") còn dùng được không
+-- trên bản đồ có lò rèn ("lo") còn dùng được không
 function V.spot(kind: string): boolean
 	return BanDoView.spot(kind)
 end
@@ -431,6 +471,7 @@ function V.step(now: number, dt: number)
 	if not ui then
 		return
 	end
+	stepNight(workspace:GetAttribute("CoBoss") == true, dt)
 	local cam = workspace.CurrentCamera
 	if not plan or not cam or workspace:GetAttribute("CoBoss") then
 		if shown then
@@ -486,6 +527,27 @@ function V.step(now: number, dt: number)
 		slowAt = now + SLOW
 		stepSlow(st, pos, cam, now)
 	end
+end
+
+-- cho autotest: ép tường sương về vòng st, trả về từng tấm { x, y, z, chân, đỉnh } và mất mấy ms
+function V.thuTuong(st)
+	if not wall then
+		buildWall()
+		buildWisp()
+	end
+	local t0 = os.clock()
+	setWall(st)
+	local ms, out = (os.clock() - t0) * 1000, {}
+	for i, cf in wall.cfs do
+		local low, top = math.huge, -math.huge
+		for _, b in wall.beams[i] do
+			if b.a and b.b then
+				low, top = math.min(low, b.a.Position.Y), math.max(top, b.b.Position.Y)
+			end
+		end
+		out[i] = { x = cf.X, z = cf.Z, low = cf.Y + low, top = cf.Y + top, dx = -wall.dirs[i].Z, dz = wall.dirs[i].X, wide = 2 * st.r * wall.half }
+	end
+	return out, ms
 end
 
 -- cho autotest và các phần khác xem

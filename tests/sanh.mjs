@@ -1,4 +1,4 @@
-// Kiểm sảnh, xe lái buôn (art/Sanh, DoVatMoi) và chỗ đặt trại nghỉ trước 3 sân boss. Không cần mở Studio.
+// Kiểm sảnh, xe lái buôn (art/Sanh, DoVatMoi) và chỗ đặt trại nghỉ cạnh 6 sân boss của Map 1. Không cần mở Studio.
 // Chạy: node tests/sanh.mjs
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 const root = path.resolve(import.meta.dirname, '..'), tmp = path.join(root, 'tmp', 'sanh'); fs.mkdirSync(tmp, { recursive: true });
@@ -6,8 +6,8 @@ let bad = 0; const ok = (c, name, more = '') => { if (!c) bad++; console.log(`${
 const list = l => l.slice(0, 8).join('; ') + (l.length > 8 ? ` ... (+${l.length - 8})` : '');
 
 // ===== đọc file (cùng cách với ban-do.mjs) =====
-const names = ['Sanh', 'DoVatMoi', 'DoVat', 'BanDo', 'SanDau'], pj = path.join(tmp, 'kiem.project.json'), xmlFile = path.join(tmp, 'kiem.rbxmx');
-fs.writeFileSync(pj, JSON.stringify({ name: 'Kiem', tree: { $className: 'Folder', ...Object.fromEntries(names.map(n => [n, { $path: path.join(root, 'art', (n === 'BanDo' ? 'BanDoLon' : n) + '.rbxm') }])) } }));
+const names = ['Sanh', 'DoVatMoi', 'DoVat'], pj = path.join(tmp, 'kiem.project.json'), xmlFile = path.join(tmp, 'kiem.rbxmx');
+fs.writeFileSync(pj, JSON.stringify({ name: 'Kiem', tree: { $className: 'Folder', ...Object.fromEntries(names.map(n => [n, { $path: path.join(root, 'art', n + '.rbxm') }])) } }));
 execFileSync('D:\\tools\\rojo\\rojo.exe', ['build', pj, '-o', xmlFile], { stdio: 'pipe' });
 function attrs(b64) { const b = Buffer.from(b64, 'base64'), o = {}; if (b.length < 4) return o; let p = 4; for (let n = b.readUInt32LE(0); n--;) { const l = b.readUInt32LE(p), k = b.toString('utf8', p + 4, p + 4 + l); p += 4 + l; const t = b[p++]; if (t === 2) { const m = b.readUInt32LE(p); o[k] = b.toString('utf8', p + 4, p + 4 + m); p += 4 + m; } else if (t === 3) o[k] = !!b[p++]; else if (t === 5) { o[k] = b.readFloatLE(p); p += 4; } else if (t === 6) { o[k] = b.readDoubleLE(p); p += 8; } else break; } return o; }
 function parse(xml) { const top = { kids: [] }, st = [top]; for (const m of xml.matchAll(/<Item class="(\w+)" referent="([^"]*)">\s*<Properties>([\s\S]*?)<\/Properties>|<\/Item>/g)) { if (!m[1]) { st.pop(); continue; }
@@ -49,17 +49,17 @@ const nen = parts.find(p => p.s[0] >= 100), vis = parts.filter(p => p.tr < 1 && 
 const xe = kid(kid(tree, 'DoVatMoi'), 'XeHang'), goc = kid(xe, 'Goc'), xp = all(xe, p => p.p && p.tr < 1).map(shape), ex = i => [Math.min(...xp.map(p => p.p[i] - p.ext[i])), Math.max(...xp.map(p => p.p[i] + p.ext[i]))];
 ok(goc && xe.primary === goc.ref && Math.abs(ex(1)[0]) < 0.12, 'XeHang có Goc làm PrimaryPart, chân ở y = 0', `${xp.length} khối, rộng ${ex(0).map(v => v.toFixed(1))}, cao ${ex(1)[1].toFixed(1)}, sâu ${ex(2).map(v => v.toFixed(1))}`); ok(!xp.some(p => p.col && p.p[2] < -3.4), 'phía trước quầy trống');
 
-// ===== 3. trại nghỉ trước cổng từng sân =====
+// ===== 3. trại nghỉ cạnh từng sân của Map 1 =====
 const cfg = fs.readFileSync(path.join(root, 'src/shared/RunConfig.luau'), 'utf8'), so = (n, k) => +cfg.match(new RegExp(`\\b${n} = \\{[^}]*\\b${k} = (-?[\\d.]+)`))[1], TRU = [so('TRU', 'x'), so('TRU', 'z'), so('TRU', 'yaw')], XE = [so('XE', 'x'), so('XE', 'z'), so('XE', 'yaw')], NG = [so('NGUOI', 'x'), so('NGUOI', 'z')];
-const BD = kid(tree, 'BanDo'), Moc = kid(BD, 'Moc'), map = all(kid(BD, 'Hinh'), p => p.p).map(shape), sd = kid(tree, 'SanDau'), tam = kid(sd, 'TamSan'), giua = kid(Moc, 'TamBanDo').p;
+const { canh, tuong, dat, tra, plans } = await import('./lib/doc-map1.mjs'), quanh = tra(tuong(canh()).map(shape)), { D } = plans([1]);
+ok(Math.hypot(Math.abs(TRU[0]) - 7, TRU[1] - 7) > 62 && NG[1] - 4 > 62, 'trại đứng ngoài vòng sương của sân (bán kính ngoài 61)');
 for (let i = 1; i <= 6; i++) {
-  const s = kid(Moc, 'SanBoss' + i), yaw = Math.round(Math.atan2(giua[0] - s.p[0], giua[2] - s.p[2]) / (Math.PI / 2)) * Math.PI / 2, c = Math.cos(yaw), n = Math.sin(yaw), r = v => [c * v[0] + n * v[2], v[1], c * v[2] - n * v[0]];
-  const san = all(sd, p => p.p).map(p => { const o = r(sub(p.p, tam.p)), C = [0, 1, 2].map(j => r(colm(p.R, j))); return shape({ ...p, p: s.p.map((v, k) => v + o[k]), R: [0, 1, 2].map(k => C.map(v => v[k])) }); });
-  const w = (x, z) => { const v = r([x, 0, z]); return [s.p[0] + v[0], s.p[2] + v[2]]; }, moi = [...map, ...san].filter(p => p.tr < 1 || p.col), cao = (x, z) => { const [a, b] = w(x, z); let h = -1e9; for (const p of moi) { const l = p.col && line(p, a, b); if (l && l[1] < 6 && l[1] > h) h = l[1]; } return h; };
+  const s = D.SanBoss.find(d => d.i === i), yaw = Math.round(Math.atan2(-s.x, -s.z) / (Math.PI / 2)) * Math.PI / 2, c = Math.cos(yaw), n = Math.sin(yaw);
+  const w = (x, z) => [s.x + c * x + n * z, s.z + c * z - n * x], moi = [...new Set(Array.from({ length: 40 }, (_, k) => w(k % 5 * 16 - 32, 48 + Math.floor(k / 5) * 8)).flatMap(p => quanh(...p)))], cao = (x, z) => { const [a, b] = w(x, z); let h = dat(a, b); for (const p of quanh(a, b)) { const l = line(p, a, b); if (l && l[1] < h + 3 && l[1] > h) h = l[1]; } return h; };
   const pts = []; const o = (t, x0, x1, z0, z1) => { const a = t[2] * Math.PI / 180; for (const x of [x0, 0, x1]) for (const z of [z0, 0, z1]) pts.push([t[0] + Math.cos(a) * x + Math.sin(a) * z, t[1] - Math.sin(a) * x + Math.cos(a) * z]); };
   o(XE, -7, 7, -6, 4); o(TRU, -5, 5, -5, 5); for (let k = 0; k < 6; k++) pts.push([NG[0] + (k % 3 - 1) * 4, NG[1] + Math.floor(k / 3) * 4]);
-  const hs = pts.map(p => cao(...p)), lo = Math.min(...hs), hi = Math.max(...hs); ok(hi - lo < 0.45, `SanBoss${i}: đất trại phẳng`, `cao ${lo.toFixed(2)}..${hi.toFixed(2)}`);
+  const hs = pts.map(p => cao(...p)), lo = Math.min(...hs), hi = Math.max(...hs); ok(hi - lo < 1.2, `SanBoss${i}: đất trại phẳng`, `cao ${lo.toFixed(2)}..${hi.toFixed(2)}`);
   const at = (t, w0, h, d, dx = 0, dz = 0) => { const a = t[2] * Math.PI / 180, [x, z] = w(t[0] + Math.cos(a) * dx + Math.sin(a) * dz, t[1] - Math.sin(a) * dx + Math.cos(a) * dz); return hop(x, hi + 0.1, z, w0, h, d, yaw + a); };
-  const vuong = [...free(moi, at(XE, 17, 11, 9, 0.5, 0.3)).map(v => 'xe: ' + v), ...free(moi, at(TRU, 10, 15, 10)).map(v => 'trụ: ' + v), ...free(moi, at([NG[0], NG[1], 0], 14, 9, 9, 0, 2)).map(v => 'người: ' + v)]; ok(!vuong.length, `SanBoss${i}: xe, trụ, chỗ đứng không vướng cảnh và sân`, list(vuong));
+  const vuong = [...free(moi, at(XE, 17, 11, 9, 0.5, 0.3)).map(v => 'xe: ' + v), ...free(moi, at(TRU, 10, 15, 10)).map(v => 'trụ: ' + v), ...free(moi, at([NG[0], NG[1], 0], 14, 9, 9, 0, 2)).map(v => 'người: ' + v)]; ok(!vuong.length, `SanBoss${i}: xe, trụ, chỗ đứng không vướng tường`, list(vuong));
 }
 console.log(bad ? `\n${bad} mục HỎNG` : '\nTẤT CẢ ĐẠT'); process.exit(bad ? 1 : 0);

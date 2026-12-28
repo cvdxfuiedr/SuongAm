@@ -4,7 +4,9 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 const LUAU = process.env.LUAU_COMPILE || 'D:/tools/luau/luau-compile.exe';
 const CO = new Set(`game script workspace task math table string os Vector3 Vector2 CFrame Color3 UDim2 UDim Enum Instance print warn error pcall xpcall require ipairs pairs next select type typeof tostring tonumber setmetatable getmetatable assert debug coroutine bit32 buffer utf8 Random Ray RaycastParams OverlapParams TweenInfo NumberSequence NumberSequenceKeypoint ColorSequence ColorSequenceKeypoint NumberRange Rect Font tick time rawget rawset rawequal unpack _G shared Region3 DateTime PhysicalProperties BrickColor vector gcinfo UserSettings`.split(' '));
-const files = ['src', 'tools'].flatMap(d => readdirSync(d, { recursive: true }).filter(f => f.endsWith('.luau')).map(f => `${d}/${f}`.replaceAll('\\', '/')));
+// tools/map1, tools/mau-d là mẩu lệnh dựng map, được dán chung với thư viện rồi mới chạy: đứng một mình thì chắc chắn thiếu biến, không phải code game
+const MAU = /^tools\/(map1|mau-d)\//;
+const files = ['src', 'tools'].flatMap(d => readdirSync(d, { recursive: true }).filter(f => f.endsWith('.luau')).map(f => `${d}/${f}`.replaceAll('\\', '/')).filter(f => !MAU.test(f)));
 let hong = 0, dem = 0;
 for (const f of files) {
 	const out = execFileSync(LUAU, ['--text', '-O0', f], { encoding: 'utf8', maxBuffer: 1 << 28 });

@@ -1,4 +1,4 @@
--- Địa điểm trong ngày: hầm mộ khóa, lò rèn ở các mốc Nguc<n>, LoRen<n>. Kèm luôn phần quái canh (CanhGac), đồ để bấm để đập (KhamPha), đồ dùng (DoDung).
+-- Địa điểm trong ngày: lò rèn ở mốc LoRen<n>, hầm mộ khóa ở mốc Nguc<n> (Map 1 không có hầm nào). Kèm luôn phần quái canh (CanhGac), đồ để bấm để đập (KhamPha), đồ dùng (DoDung).
 -- Đá mài, chìa khóa, hình trên map do Loot giữ. Run gọi start SAU Loot.start và Mobs.start, với đúng seed của ngày (R.daySeed).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
@@ -181,7 +181,7 @@ function DiaDiem.start(seed: number, day: number, _teamSize: number?)
 		end
 		if forgeAt then
 			local look, p = forgeAt.CFrame.LookVector, forgeAt.Position
-			local model, neo, at = Loot.place(world, "LoRen", "LoRen" .. i, p.X, p.Y, p.Z, math.deg(math.atan2(-look.X, -look.Z)), { Loai = "lo" }, CFrame.new(1.4, 3, -5))
+			local model, neo, at = Loot.place(world, "LoRen", "LoRen" .. i, p.X, p.Y, p.Z, math.deg(math.atan2(-look.X, -look.Z)), { Loai = "lo" }, CFrame.new(-1, 3, 4), true) -- lò có sẵn trong map, đe ở sau mốc
 			table.insert(forges, { model = model, x = neo.Position.X, y = at.Y, z = neo.Position.Z })
 			Loot.prompt(neo, 0.2, 11, function(who)
 				Loot.sync(who)

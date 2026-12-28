@@ -18,7 +18,7 @@ return function(t)
 	end
 	local function stand(mark: BasePart, back: number, side: number?)
 		local solid = RaycastParams.new()
-		solid.FilterType, solid.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.BanDo }
+		solid.FilterType, solid.FilterDescendantsInstances = Enum.RaycastFilterType.Include, require(game:GetService("ReplicatedStorage").Shared.MatDat).list()
 		if workspace:Raycast(mark.Position + Vector3.yAxis * 5, mark.CFrame.LookVector * (back + 2), solid) then
 			back = -back -- phía trước là vách: đứng phía bên kia
 		end
@@ -36,8 +36,11 @@ return function(t)
 	end
 	local function first(kind, n) for i = n or 1, 120 do local m = moc:FindFirstChild(kind .. i); if m then return m end end end
 	for _, r in { { "Thung", 7, 1 }, { "Quang", 9, 1 }, { "GiaVuKhi", 9, 3 }, { "BanDoKho", 9, 1 }, { "CuaThap", 13, 1 }, { "An", 9, 1 }, { "TuongGia", 12, 1 }, { "CuaKho", 14, 1 }, { "LaiBuon", 9, 1 } } do
-		stand(first(r[1], r[3]), r[2], 2)
-		chup("do-" .. r[1])
+		local m = first(r[1], r[3]) or first(r[1])
+		if m then -- Map 1 chưa có thùng, quặng, ấn, tường giả...
+			stand(m, r[2], 2)
+			chup("do-" .. r[1])
+		end
 	end
 	tay("press", first("LaiBuon").Name)
 	until_(function() return tay("showing") == "cho" end, 3)

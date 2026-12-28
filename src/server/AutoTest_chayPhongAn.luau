@@ -1,4 +1,4 @@
--- Autotest phòng ẩn của Map 1: tường giả, rương, quái canh, thử đúng chỗ trên map thật. Place test phải ghép Map 1 trước như chayMap1CQ.
+-- Autotest phòng ẩn của Map 1: tường giả, rương, quái canh, thử đúng chỗ trên map thật.
 local CoQuan = require(script.Parent.CoQuan)
 local Fog = require(script.Parent.Fog)
 
@@ -15,10 +15,7 @@ return function(t)
 	task.wait(1.5)
 	Fog.stop()
 	Mobs.clear()
-	local hinh = workspace.BanDo.Hinh -- cất map cũ, cho Map 1 vào đúng chỗ code coi là đất
-	hinh:ClearAllChildren()
-	workspace.BanDo.CongTrinh:ClearAllChildren()
-	map1.Parent = hinh
+	require(script.Parent.CanhGac).NEAR = 0 -- quái canh trại đừng chen vào
 	CoQuan.start(1)
 	local _, by, mem = CoQuan.debug()
 	local n = {}

@@ -10,6 +10,9 @@ const names = Object.keys(got).filter(n => !only.length || only.some(o => n.star
 for (const n of names) { data[n] = JSON.parse(got[n].join('')); fs.writeFileSync(file(n, '.json'), JSON.stringify(data[n])); }
 const go = promisify(execFile), half = Math.ceil(names.length / 2), t0 = Date.now();
 await Promise.all([names.slice(0, half), names.slice(half)].filter(l => l.length).map(l => go('D:\\tools\\Blender\\blender.exe', ['-b', '-P', path.join(root, 'tools/xem-anh-map.py'), '--', 'canh', ...l.map(n => file(n, '.json'))], { maxBuffer: 1e8 })));
+// chữ: đúng font Nunito của game, lấy trong thư mục Roblox (Georgia, Edge thiếu chữ hai dấu nên "CẤP" ra rời dấu)
+const phienBan = 'D:/Roblox/Versions', ttf = fs.existsSync(phienBan) && fs.readdirSync(phienBan).map(v => `${phienBan}/${v}/content/fonts/Nunito-Regular.ttf`).find(p => fs.existsSync(p));
+const font = ttf ? `<style>@font-face{font-family:Nunito;src:url(data:font/ttf;base64,${fs.readFileSync(ttf).toString('base64')})}</style>` : '';
 const rgba = (c, t) => `rgba(${c},${1 - t})`, esc = s => s.replace(/<[^>]+>/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 for (const n of names) {
   const d = data[n], [w, h] = d.view; let html = '', base = [[0, 0]];
@@ -22,7 +25,7 @@ for (const n of names) {
     if (g.clip) base.push([g.x, g.y]); else html += '</div>';
   }
   const img = fs.readFileSync(file(n, '-3d.png')).toString('base64');
-  fs.writeFileSync(file(n, '.html'), `<meta charset=utf8><body style="margin:0;overflow:hidden;font-family:Georgia,serif;font-weight:600"><div style="position:relative;width:${w}px;height:${h}px;background:url(data:image/png;base64,${img}) 0 0/100% 100%;overflow:hidden">${html}</div>`);
+  fs.writeFileSync(file(n, '.html'), `<meta charset=utf8>${font}<body style="margin:0;overflow:hidden;font-family:Nunito,'Segoe UI',sans-serif;font-weight:800"><div style="position:relative;width:${w}px;height:${h}px;background:url(data:image/png;base64,${img}) 0 0/100% 100%;overflow:hidden">${html}</div>`);
 }
 for (let i = 0; i < names.length; i += 3) await Promise.all(names.slice(i, i + 3).map((n, k) => { const [w, h] = data[n].view; return go('C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', ['--headless=new', '--disable-gpu', '--mute-audio', '--no-first-run', '--hide-scrollbars', `--user-data-dir=D:\\tools\\tmp\\edge-an${k}`, `--window-size=${Math.ceil(w)},${Math.ceil(h)}`, `--screenshot=${file(n, '.png')}`, 'file:///' + file(n, '.html').replace(/\\/g, '/')]); }));
 for (const n of names) for (const e of ['.html', '-3d.png']) fs.rmSync(file(n, e));

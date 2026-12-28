@@ -22,6 +22,15 @@ Bàn giao gốc của người vẽ: `docs/ban-giao-map1.md`. File này là ph�
 - Bản đồ vẽ địa hình, đường, tường, nước thẳng từ `Map1Data`, còn dấu địa điểm thì từ `plan`.
 - `BanDo.TrangThai`: như cũ (tên mốc = `id`, thêm `|x` là đã dọn).
 
+- Mỗi trận chỉ 4 trong 7 `NhaNguyen` còn đèn (có trong `plan`, có mốc, cầu nguyện được); 3 cái kia chỉ là cảnh. `BoCucLogic.NHA_NGUYEN`.
+- Ô có thêm: `i` (số trong `Map1Data.DIEM`), `yaw`, `chat` (6 boss nhỏ mang 6 chất). `quan.Doi` = quân của thành (T1, T2, T23, T24).
+- `BossMap` chọn trong `BoCucLogic.BAI` (21 chỗ đã đo trống trong Studio), tránh 3 sân boss của trận và chỗ xuất phát.
+
+## Sân boss, sảnh
+- `workspace.SanDau` lúc chạy chỉ còn `TamSan`, `DiemBoss`, `DiemNguoi` và `VongSuong` (server/VongSan: vòng chặn bán kính 56, thuộc tính `Dong`). Cảnh sân là của Map 1.
+- Sảnh dời tới (0, 0, -5000) lúc nạp (server/Sanh), file art vẫn để nguyên.
+- Mốc `TruChuong`, `NhaNguyen`, `LoRen` dùng hình có sẵn của map, code chỉ gắn lời nhắc.
+
 ## Chia việc
 | Bên A (máy chủ, luật) | Bên B (máy khách, hình) |
 |---|---|

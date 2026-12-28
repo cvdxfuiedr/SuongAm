@@ -25,7 +25,7 @@ do
 		{ "cong", { stage = "lobby" } }, { "danh", { foe = 12 } }, { "ne", { foe = 8, threat = true } }, { "do", { foe = 8, threat = true }, { "ne" } }, { "binh", { hp = 0.3, foe = 5 } },
 		{ "phathe", { stage = "night", foe = 9, boss = true }, { "ne", "danh" } }, { "ketlieu", { stage = "night", boss = true, stagger = true, threat = true } }, { "suong", { fogOut = true } },
 		{ "cuu", { mate = true, hp = 0.2 } }, { "kynang", { foe = 9, skill = true }, { "danh" } }, { "chieucuoi", { foe = 9, skill = true, ult = true }, { "danh" } },
-		{ "tru", { level = true } }, { "lo", { forge = true } }, { "ham", { key = true } }, { "dodung", { item = true, foe = 9 }, { "ne", "danh" } }, { "thung", { crate = true } }, { "laudai", { castle = true } }, { "kynang", { stage = "lobby", foe = 9, skill = true }, { "danh" } },
+		{ "tru", { level = true } }, { "lo", { forge = true } }, { "chia", { key = true } }, { "bay", { trap = true } }, { "canh", { spied = true, foe = 14 } }, { "dodung", { item = true, foe = 9 }, { "ne", "danh" } }, { "thung", { crate = true } }, { "laudai", { castle = true } }, { "kynang", { stage = "lobby", foe = 9, skill = true }, { "danh" } },
 	}
 	local had = {}
 	for _, c in cases do
@@ -45,7 +45,7 @@ do
 	check("câu nào cũng có chữ, có lúc hiện", miss == "", miss)
 	check("đủ 12 việc trong hợp đồng", #H.TIPS >= 12, #H.TIPS)
 	check("ngày yên ổn, không có gì để nhắc: im", H.step(H.new(), s(), 5) == nil)
-	check("đứng cạnh địch thì không nhắc đi lên cấp, rèn, hầm", H.step(H.new({ danh = true }), s({ foe = 5, level = true, forge = true, key = true }), 5) == nil)
+	check("đứng cạnh địch thì không nhắc đi lên cấp, rèn, mở cửa, coi chừng bẫy", H.step(H.new({ danh = true }), s({ foe = 5, level = true, forge = true, key = true, trap = true }), 5) == nil)
 	check("tổng kết, bình minh: im", H.step(H.new(), s({ stage = "result", foe = 3, hp = 0.1 }), 5) == nil and H.step(H.new(), s({ stage = "dawn", level = true }), 5) == nil)
 	check("hết bình thì không bảo uống", H.step(H.new({ danh = true }), s({ hp = 0.1, flasks = 0, foe = 5 }), 5) == nil)
 end

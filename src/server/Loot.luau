@@ -6,6 +6,7 @@ local K = require(Shared.LootLogic)
 local C = require(Shared.CombatConfig)
 local Hero = require(Shared.NhanVat)
 local Dung = require(Shared.DoDungLogic)
+local MatDat = require(Shared.MatDat)
 
 local Loot = { onWeapon = nil, onBell = nil, taken = nil } -- gán từ ngoài: onWeapon(player, weaponId), onBell(player) = vừa dùng trụ chuông, taken(player) = tên những chỗ người đó lấy phần rồi (KhamPha)
 
@@ -198,13 +199,13 @@ for _, k in { "RuongQuy", "RuongLauDai", "RuongKho", "ThungGo", "BinhDat", "Quan
 end
 local ray = RaycastParams.new()
 ray.FilterType = Enum.RaycastFilterType.Include
+ray.RespectCanCollide, ray.IgnoreWater = true, true
 
 local function groundY(x: number, z: number, from: number): number -- from: độ cao áng chừng của chỗ đứng
-	local list = {}
-	local map = workspace:FindFirstChild("BanDo")
-	-- pairs: thiếu một thư mục ở giữa thì mấy cái sau vẫn được tính
-	for _, f in pairs({ map and (map:FindFirstChild("Hinh") or map), map and map:FindFirstChild("CongTrinh"), workspace:FindFirstChild("SanDau"), workspace:FindFirstChild("Terrain") }) do
-		table.insert(list, f)
+	local list = MatDat.list()
+	local made = table.find(list, workspace:FindFirstChild("DiaDiem") :: any)
+	if made then
+		table.remove(list, made) -- đồ vật dựng lúc chạy không phải mặt đất
 	end
 	ray.FilterDescendantsInstances = list
 	local hit = workspace:Raycast(Vector3.new(x, from + 3, z), Vector3.new(0, -60, 0), ray)
@@ -218,12 +219,18 @@ local function artOf(kind: string): Instance?
 	return art and art:FindFirstChild(kind)
 end
 
-local function build(kind: string, name: string, at: CFrame, attrs, neoAt: CFrame?)
+-- bare = true: map đã có sẵn hình của món này, chỉ cần chỗ gắn lời nhắc. Hinh vẫn có (client đọc) nhưng tàng hình, không chặn
+local function build(kind: string, name: string, at: CFrame, attrs, neoAt: CFrame?, bare: boolean?)
 	local src = artOf(kind)
 	local m = Instance.new("Model")
 	m.Name = name
 	m.ModelStreamingMode = Enum.ModelStreamingMode.Atomic -- map nạp dần: tới máy khách thì tới đủ cả món, khỏi có món rỗng không lời nhắc
-	if src and src:IsA("PVInstance") then
+	if bare then
+		local b = Instance.new("Part")
+		b.Name, b.Size, b.Transparency, b.CastShadow = "Hinh", Vector3.one, 1, false
+		b.CanCollide, b.CanQuery, b.CFrame = false, false, at
+		b.Parent = m
+	elseif src and src:IsA("PVInstance") then
 		local c = src:Clone()
 		c:PivotTo(at * c:GetPivot())
 		c.Name = "Hinh"
@@ -766,8 +773,9 @@ local function refresh(gain: boolean?)
 	end
 end
 
-local function bell(name: string, at: CFrame)
-	local model, neo = build("TruChuong", name, at, { Loai = "tru" })
+-- co: tháp chuông có sẵn trong map
+local function bell(name: string, at: CFrame, co: boolean?)
+	local model, neo = build("TruChuong", name, at, { Loai = "tru" }, nil, co)
 	table.insert(bells, { name = name, x = at.X, y = at.Y, z = at.Z })
 	prompt(neo, 0.2, 13, function(p, st)
 		onBell(name, p, st)
@@ -804,17 +812,17 @@ function Loot.start(newSeed: number, moc: Folder, n: number?)
 		local name = part.Name
 		if part:IsA("BasePart") then
 			if name:match("^TruChuong%d+$") then
-				bell(name, upright(part))
+				bell(name, upright(part), true)
 			elseif name:match("^Ruong%d+$") then
 				local bac = part:GetAttribute("Bac")
 				bac = math.min(3, (type(bac) == "number" and bac or 1) + day - 1)
-				local kieu, dd = part:GetAttribute("Kieu"), part:GetAttribute("DiaDiem")
+				local kieu = part:GetAttribute("Kieu")
 				kieu = K.CHEST[kieu] and kieu or "go"
-				local key = dd ~= nil and not keyGone[name] and K.chestKey(matchSeed, name, kieu, dd == "Choi")
-				chest(name, upright(part), bac, kieu, key, dd == "Thap" and part:GetAttribute("O") or nil, part:GetAttribute("Chat"))
+				local key = not keyGone[name] and K.chestKey(matchSeed, name, kieu)
+				chest(name, upright(part), bac, kieu, key, nil, part:GetAttribute("Chat"))
 			elseif name:match("^NhaNguyen%d+$") then
 				-- lời nhắc nằm trước bàn thờ: phải đi vào trong mới cầu nguyện được
-				local model, neo = build("NhaNguyen", name, upright(part), { Loai = "nha" }, CFrame.new(0, 3, 4))
+				local model, neo = build("NhaNguyen", name, upright(part), { Loai = "nha" }, CFrame.new(0, 3, 11), true) -- bàn thờ của nhà nguyện trong map ở sâu 16
 				prompt(neo, 0.6, 8.5, function(p, st)
 					onChapel(name, p, st)
 				end)
@@ -990,13 +998,13 @@ end
 -- rương phòng ẩn, đứng đúng chỗ at (chân rương). Mỗi người mở 1 lần cả trận như rương trên map. ok(người) = false thì không mở: đang đứng bên kia vách
 function Loot.hidden(name: string, at: CFrame, bac: number, kieu: string, ok: (any) -> boolean): Model
 	kieu = K.CHEST[kieu] and kieu or "go"
-	return chest(name, at, bac, kieu, not keyGone[name] and K.chestKey(matchSeed, name, kieu, false), nil, nil, ok)
+	return chest(name, at, bac, kieu, not keyGone[name] and K.chestKey(matchSeed, name, kieu), nil, nil, ok)
 end
 
 -- dựng 1 đồ vật lớn trong thư mục into, mặt trước quay theo yaw (độ). Trả về hình, chỗ gắn lời nhắc, chỗ chân chạm đất
-function Loot.place(into: Instance, kind: string, name: string, x: number, y: number, z: number, yaw: number, attrs, neoAt: CFrame): (Model, BasePart, Vector3)
+function Loot.place(into: Instance, kind: string, name: string, x: number, y: number, z: number, yaw: number, attrs, neoAt: CFrame, bare: boolean?): (Model, BasePart, Vector3)
 	local at = Vector3.new(x, groundY(x, z, y), z)
-	local model, neo = build(kind, name, CFrame.new(at) * CFrame.Angles(0, math.rad(yaw), 0), attrs, neoAt)
+	local model, neo = build(kind, name, CFrame.new(at) * CFrame.Angles(0, math.rad(yaw), 0), attrs, neoAt, bare)
 	model.Parent = into
 	return model, neo, at
 end

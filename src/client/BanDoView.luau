@@ -1,5 +1,6 @@
 -- Bản đồ: nhỏ ở góc (quanh mình), to thì thấy cả map, kéo, phóng, chạm để cắm dấu. FogView gọi, luật ở Shared/BanDoLogic.
--- Mọi thứ vẽ một lần rồi chỉ dời: hai tờ "giấy" (nền, dấu) to đúng bằng cả map, khung nhìn cắt bớt. Đường đi phải tự cắt vì Roblox không cắt khung xoay.
+-- Mọi thứ vẽ một lần rồi chỉ dời: ba tờ "giấy" (nền, đường, dấu) to đúng bằng cả map, khung nhìn cắt bớt.
+-- Nét nằm trọn trong khung thì đi theo tờ giấy, khỏi đụng tới. Nét bị mép khung cắt ngang phải tự cắt vì Roblox không cắt khung xoay.
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local Shared = game:GetService("ReplicatedStorage").Shared
@@ -11,28 +12,37 @@ local Theme = require(Shared.Theme)
 local Touch = require(Shared.TouchLayout)
 local SuKienView = require(script.Parent.SuKienView)
 local LootView = require(script.Parent.LootView)
+local MayQuay = require(script.Parent.MayQuay)
 local RunView = require(script.Parent.RunView)
 
 local V = { zoomed = false }
 
 local GAP = 8
 local COLD = { 158, 186, 204 }
-local LIT = { 92, 88, 78 } -- trong vòng sáng
+local LIT = { 98, 96, 88 } -- trong vòng sáng
 local FOG = { 38, 47, 56 } -- ngoài vòng
-local VUNG = { rung = { 52, 70, 50 }, dam = { 40, 74, 70 }, nui = { 96, 100, 110 }, dong = { 104, 82, 54 }, thanh = { 92, 76, 90 } }
-local LINE = { suoi = { 72, 112, 136 }, duong = { 150, 134, 104 }, gio = { 190, 214, 220 } }
+-- màu vùng, nửa trong nửa đục để còn thấy vòng sáng ở dưới. { màu, độ trong }
+local VUNG = {
+	thanh = { { 96, 84, 92 }, 0.3 }, dong = { { 84, 80, 66 }, 0.5 }, nui = { { 88, 94, 106 }, 0.5 }, rung = { { 54, 68, 52 }, 0.45 }, lang = { { 112, 80, 56 }, 0.5 },
+	ngoai = { { 16, 17, 22 }, 0 },
+}
+-- nét trên bản đồ: màu, độ trong, dày ít nhất (px), lớp
+local LINE = {
+	nuoc = { { 72, 112, 136 }, 0.1, 2, 1 }, mon = { { 146, 130, 102 }, 0.5, 1, 2 }, lat = { { 170, 156, 126 }, 0.3, 1.5, 3 },
+	cau = { { 150, 158, 176 }, 0.15, 2, 4 }, tuong = { { 206, 196, 180 }, 0, 2, 5 }, vien = { { 138, 134, 126 }, 0.35, 1.5, 6 },
+}
 local COLOR = {
-	TruChuong = { 236, 196, 108 }, NhaNguyen = { 240, 238, 230 }, LauDai = { 226, 178, 214 }, PhaoDai = { 240, 150, 104 }, ThiTran = { 150, 206, 150 },
-	NhaThoLon = { 196, 206, 236 }, PheTich = { 186, 176, 156 }, TraiChinh = { 226, 112, 96 }, HamMo = { 160, 200, 214 }, Thap = { 176, 150, 236 },
-	Nguc = { 134, 224, 186 }, LoRen = { 255, 142, 74 }, BossMap = { 246, 84, 74 }, KhoBau = { 255, 216, 92 }, Bo = { 122, 232, 240 }, CotGio = { 196, 220, 226 },
+	TruChuong = { 236, 196, 108 }, NhaNguyen = { 240, 238, 230 }, Trai = { 226, 128, 108 }, BossNho = { 255, 148, 92 }, LaiBuon = { 150, 206, 150 },
+	LoRen = { 255, 142, 74 }, BossMap = { 246, 84, 74 },
 }
 local CART = { 190, 140, 255 }
 local MATE = { { 126, 190, 140 }, { 122, 176, 240 }, { 222, 150, 220 } } -- màu dấu của đồng đội
 
 local ctx, net, ui
 local plan, center = nil, nil -- plan: kế hoạch sương, center: tâm map
-local seed, bo = nil, nil -- seed của bố cục đang vẽ
+local seed = nil -- seed của bố cục đang vẽ
 local icons = {} -- [id] = { f, loai, x, z, done, show }
+local names = nil -- tên khu, tên chỗ nhỏ: { list, wide, f, s, code }
 local view = { cx = 0, cz = 0, s = 0.1, w = 100, h = 100 }
 local fresh = true -- khung nhìn vừa đổi, phải đặt lại
 local doneAt = 0
@@ -146,7 +156,7 @@ function V.set(on: boolean)
 	local me = Players.LocalPlayer
 	if on then
 		local cam = workspace.CurrentCamera
-		local far = cam and (cam.CFrame.Position - cam.Focus.Position).Magnitude or 12
+		local far = MayQuay.near and MayQuay.far or cam and (cam.CFrame.Position - cam.Focus.Position).Magnitude or 12 -- đang bị tường ép vào thì lấy khoảng cách thật
 		V.camera = V.camera or { me.CameraMinZoomDistance, me.CameraMaxZoomDistance }
 		far = math.clamp(far, V.camera[1], V.camera[2])
 		me.CameraMaxZoomDistance, me.CameraMinZoomDistance = far, far
@@ -286,23 +296,39 @@ function V.start(c, parent)
 	-- nút phủ cả khung nhìn: nhỏ thì chạm để mở, to thì giữ cho cú chạm không lọt xuống game
 	ui.view = Hud.new("TextButton", { Name = "KhungNhin", Text = "", AutoButtonColor = false, BackgroundColor3 = rgb(FOG), BorderSizePixel = 0, ClipsDescendants = true }, ui.map)
 	ui.base = Hud.new("Frame", { Name = "Nen", AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 1 }, ui.view)
-	ui.roads = Hud.new("Frame", { Name = "Duong", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 2 }, ui.view)
+	ui.roads = Hud.new("Frame", { Name = "Duong", AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 2 }, ui.view)
 	ui.top = Hud.new("Frame", { Name = "Dau", AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 3 }, ui.view)
 
 	ui.now = circle(1, COLD, true)
-	for _, r in M.bands(40) do
-		Hud.new("Frame", { Position = at(r.x, r.z), Size = UDim2.fromScale(r.w / (2 * M.HALF), r.h / (2 * M.HALF)), BackgroundColor3 = rgb(VUNG[r.vung]), BackgroundTransparency = 0.5, BorderSizePixel = 0, ZIndex = 2 }, ui.base)
+	local function mang(r, v, z: number)
+		return Hud.new("Frame", { Name = "Vung", Position = at(r.x, r.z), Size = UDim2.fromScale(r.w / (2 * M.HALF), r.h / (2 * M.HALF)), BackgroundColor3 = rgb(v[1]), BackgroundTransparency = v[2], BorderSizePixel = 0, ZIndex = z }, ui.base)
 	end
-	for _, r in B.VUC do
-		Hud.new("Frame", { Position = at(r[1], r[2]), Size = UDim2.fromScale((r[3] - r[1]) / (2 * M.HALF), (r[4] - r[2]) / (2 * M.HALF)), BackgroundColor3 = rgb({ 14, 16, 22 }), BorderSizePixel = 0, ZIndex = 3 }, ui.base)
+	for _, r in M.bands(60) do
+		mang(r, VUNG[r.vung] or VUNG.dong, 2)
 	end
-	local castle = Hud.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = at(0, 0), Size = UDim2.fromScale(300 / (2 * M.HALF), 300 / (2 * M.HALF)), BackgroundColor3 = rgb({ 62, 54, 66 }), BackgroundTransparency = 0.2, BorderSizePixel = 0, ZIndex = 3 }, ui.base)
-	Hud.new("UIStroke", { Color = rgb(COLOR.LauDai), Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, castle)
+	Hud.new("UICorner", { CornerRadius = UDim.new(1, 0) }, mang({ x = -M.THANH, z = -M.THANH, w = 2 * M.THANH, h = 2 * M.THANH }, VUNG.thanh, 2))
+	for _, r in M.ngoai(45) do
+		r.h += 10 -- chờm lên dải dưới cho khỏi hở một vạch khi làm tròn điểm ảnh
+		mang(r, VUNG.ngoai, 3)
+	end
+	local H = M.HALF
+	for _, r in { { -4 * H, -4 * H, 8 * H, 3 * H }, { -4 * H, H, 8 * H, 3 * H }, { -4 * H, -H, 3 * H, 2 * H }, { H, -H, 3 * H, 2 * H } } do -- ngoài hẳn tờ giấy
+		mang({ x = r[1], z = r[2], w = r[3], h = r[4] }, VUNG.ngoai, 3)
+	end
+	for _, r in M.nen() do -- chỗ cao sáng lên, chỗ trũng tối đi
+		local f = Hud.new("Frame", { Name = "Nen", AnchorPoint = Vector2.new(0.5, 0.5), Position = at(r.x, r.z), Size = UDim2.fromScale(r.w / (2 * M.HALF), r.h / (2 * M.HALF)), BackgroundColor3 = rgb(r.cao > 0 and { 150, 142, 140 } or { 20, 22, 28 }), BackgroundTransparency = 0.55, BorderSizePixel = 0, ZIndex = 3 }, ui.base)
+		Hud.new("UICorner", { CornerRadius = UDim.new(1, 0) }, f)
+	end
 	ui.ring = circle(2, COLD, false)
 	ui.nextRing = circle(3, Theme.KET_LIEU, false)
 	for _, l in M.lines() do
-		local f = Hud.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = rgb(LINE[l[6]]), BackgroundTransparency = l[6] == "gio" and 0.45 or 0.25, BorderSizePixel = 0, Visible = false, ZIndex = l[6] == "suoi" and 1 or l[6] == "duong" and 2 or 3 }, ui.roads)
-		table.insert(ui.lines, { f = f, l = l, on = false })
+		local k = LINE[l[6]]
+		local f = Hud.new("Frame", { Name = l[6], AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = rgb(k[1]), BackgroundTransparency = k[2], BorderSizePixel = 0, Visible = false, ZIndex = k[4], Rotation = math.deg(math.atan2(l[4] - l[2], l[3] - l[1])) }, ui.roads)
+		table.insert(ui.lines, { f = f, l = l, thin = k[3], at = 0 }) -- at: tỉ lệ lúc đặt cỡ trọn nét, 0 = đang bị cắt hoặc ẩn
+	end
+	names = { list = M.names(), wide = {}, f = {}, s = 0, code = nil }
+	for i, n in names.list do
+		names.f[i] = Hud.text({ Name = "Ten", AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(150, 16), Text = "", TextSize = n.to and 13 or 11, TextColor3 = rgb(n.to and Theme.CHU or { 188, 186, 178 }), TextStrokeTransparency = 0.25, Visible = false, ZIndex = 7 }, ui.top)
 	end
 
 	ui.cart = Hud.new("Frame", { Name = "DauXeTang", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(11, 11), Visible = false, ZIndex = 7 }, ui.top)
@@ -422,40 +448,34 @@ local function build(newSeed: number)
 		r.f:Destroy()
 	end
 	table.clear(icons)
-	bo = B.plan(newSeed)
-	for _, s in M.sites(bo) do
-		icons[s.id] = { f = icon(ui.top, s.loai, COLOR[s.loai], s.loai == "CotGio" and 3 or 4, s.loai ~= "CotGio"), loai = s.loai, x = s.x, z = s.z, show = true }
+	local sites = M.sites(B.plan(newSeed))
+	M.canh(names.list, sites)
+	names.s = names.s ~= 0 and -1 or 0
+	for i, n in names.list do
+		names.f[i].Position = at(n.x, n.z) - UDim2.fromOffset(0, n.to and 14 or 8) -- nằm trên hình dấu
+	end
+	for _, s in sites do
+		icons[s.id] = { f = icon(ui.top, s.loai, COLOR[s.loai], M.CO[s.loai] and 4 or 5, not M.CO[s.loai]), loai = s.loai, x = s.x, z = s.z, show = true }
 		icons[s.id].f.Position = at(s.x, s.z)
 		if s.chat then
-			icons[s.id].chu = chatDot(icons[s.id].f, s.chat)
+			icons[s.id].chu, icons[s.id].chat = chatDot(icons[s.id].f, s.chat), s.chat
 		end
 	end
 	fresh, doneAt = true, 0
 end
 
--- mốc nào đã dọn, kho báu nào đã lộ (server/BoCuc ghi ở BanDo.TrangThai), nhà nguyện nào mình đã dùng
+-- mốc nào đã dọn (server/BoCuc ghi ở BanDo.TrangThai), nhà nguyện nào mình đã dùng
 local function readMarks()
 	local map = workspace:FindFirstChild("BanDo")
 	local book = map and map:FindFirstChild("TrangThai")
-	if not book or not bo then
+	if not book or not seed then
 		return
 	end
 	local left, any = {}, {}
 	for mark, v in book:GetAttributes() do
-		local name, i = mark:match("^(%a+)(%d+)$")
 		local o, xong = v:match("^[^|]+"), v:find("|x", 1, true) ~= nil
-		if name == "KhoBau" or name == "Bo" then
-			local p = (name == "Bo" and bo.bo or bo.khoBau)[tonumber(i)] -- mốc đánh số theo đúng thứ tự trong bố cục
-			if p and v:find("|l", 1, true) and not icons[mark] then
-				icons[mark] = { f = icon(ui.top, name, COLOR[name], 5, true), loai = name, x = p.x, z = p.z, show = true }
-				icons[mark].f.Position = at(p.x, p.z)
-				fresh = true
-			end
-			any[mark], left[mark] = true, not xong
-		else
-			any[o] = true
-			left[o] = left[o] or not (xong or name == "NhaNguyen" and LootView.usedChapel(mark))
-		end
+		any[o] = true
+		left[o] = left[o] or not (xong or mark:match("^NhaNguyen") and LootView.usedChapel(mark))
 	end
 	for id, r in icons do
 		local done = any[id] == true and not left[id]
@@ -482,9 +502,9 @@ local function readMarks()
 	listRows()
 end
 
--- còn hầm mộ ("ham") hay lò rèn ("lo") dùng được không
+-- còn lò rèn ("lo") dùng được không
 function V.spot(kind: string): boolean
-	local loai = kind == "ham" and "Nguc" or "LoRen"
+	local loai = kind == "lo" and "LoRen"
 	for _, r in icons do
 		if r.loai == loai and not r.done then
 			return true
@@ -493,33 +513,74 @@ function V.spot(kind: string): boolean
 	return false
 end
 
+-- tên khu: chỉ trên bản đồ to, tên nào đè tên đã xếp thì ẩn. Chỉ tính lại khi đổi tỉ lệ, đổi tiếng, bật tắt bản đồ to
+local function stepNames()
+	if not V.zoomed then
+		if names.s ~= 0 then
+			names.s = 0
+			for _, f in names.f do
+				f.Visible = false
+			end
+		end
+		return
+	end
+	if names.code ~= Lang.code then
+		names.code, names.s = Lang.code, 0
+		for i, n in names.list do
+			names.f[i].Text = Lang.get(n.chu)
+			names.wide[i] = names.f[i].TextBounds.X
+		end
+		for _, r in icons do
+			if r.chu then
+				r.chu.Text = Lang.get("CH_" .. r.chat)
+			end
+		end
+	end
+	if math.abs(names.s - view.s) > 1e-6 then
+		names.s = view.s
+		for i, on in M.fit(names.list, names.wide, 14, view.s, view.s >= M.base(view.w, view.h) * M.TEN_NHO) do
+			names.f[i].Visible = on
+		end
+	end
+end
+
 -- đặt lại tờ giấy, đường, cỡ biểu tượng theo khung nhìn
 local function redraw()
 	fresh = false
 	local px, py = M.toView(view, 0, 0)
 	local side = 2 * M.HALF * view.s
-	for _, f in { ui.base, ui.top } do
+	for _, f in { ui.base, ui.roads, ui.top } do
 		f.Position, f.Size = UDim2.fromOffset(px, py), UDim2.fromOffset(side, side)
 	end
 	for _, r in ui.lines do
 		local l = r.l
-		local wide = math.max(l[6] == "gio" and 1 or 1.5, l[5] * view.s)
 		local x0, y0 = M.toView(view, l[1], l[2])
 		local x1, y1 = M.toView(view, l[3], l[4])
+		if math.min(x0, x1) > 3 and math.max(x0, x1) < view.w - 3 and math.min(y0, y1) > 3 and math.max(y0, y1) < view.h - 3 then
+			if r.at ~= view.s then
+				r.at = view.s
+				local wide = math.max(r.thin, l[5] * view.s)
+				r.f.Position = at((l[1] + l[3]) / 2, (l[2] + l[4]) / 2)
+				r.f.Size = UDim2.fromOffset(math.sqrt((x1 - x0) ^ 2 + (y1 - y0) ^ 2) + wide * 0.6, wide)
+				r.f.Visible = true
+			end
+			continue
+		end
 		local a, b, c, d = M.clip(x0, y0, x1, y1, view.w, view.h)
 		if a then
-			r.f.Position = UDim2.fromOffset((a + c) / 2, (b + d) / 2)
-			r.f.Size = UDim2.fromOffset(math.sqrt((c - a) ^ 2 + (d - b) ^ 2) + wide * 0.4, wide)
-			r.f.Rotation = math.deg(math.atan2(d - b, c - a))
+			local wide = math.max(r.thin, l[5] * view.s)
+			local x, z = M.toWorld(view, (a + c) / 2, (b + d) / 2)
+			r.f.Position = at(x, z)
+			r.f.Size = UDim2.fromOffset(math.sqrt((c - a) ^ 2 + (d - b) ^ 2), wide)
+			r.f.Visible = true
+		elseif r.at ~= -1 then
+			r.f.Visible = false
 		end
-		if r.on ~= (a ~= nil) then
-			r.on = a ~= nil
-			r.f.Visible = r.on
-		end
+		r.at = a and 0 or -1
 	end
-	local size = V.zoomed and math.clamp(13 + 5 * view.s / M.base(view.w, view.h), 17, 26) or 14
+	local size = V.zoomed and math.clamp(10 + 5 * view.s / M.base(view.w, view.h), 15, 26) or 14
 	for _, r in icons do
-		local s = r.loai == "CotGio" and size * 0.75 or size
+		local s = size * (M.CO[r.loai] or 1)
 		local x, y = M.toView(view, r.x, r.z)
 		r.f.Size = UDim2.fromOffset(s, s)
 		r.f.Visible = r.show and x > -20 and y > -20 and x < view.w + 20 and y < view.h + 20
@@ -527,6 +588,7 @@ local function redraw()
 			r.chu.Visible = V.zoomed and not r.done
 		end
 	end
+	stepNames()
 end
 
 -- thứ biết đi: đặt theo khung nhìn, ra ngoài khung thì dính vào mép
@@ -682,7 +744,7 @@ end
 
 -- cho bài test
 function V.debug()
-	return { view = view, icons = icons, ui = ui, flags = flags, seed = seed }
+	return { view = view, icons = icons, ui = ui, flags = flags, seed = seed, zoom = zoom }
 end
 
 return V
