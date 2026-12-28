@@ -11,7 +11,7 @@ local function TIM(x, z, r, xa, bo)
 		if ok and tg and tg.loai == "re" and dt < 0 then for _, q in TREN do if (u - q[1]) ^ 2 + (w - q[2]) ^ 2 < (r + 9) ^ 2 then ok = false break end end end
 		if ok and #W:GetPartBoundsInRadius(V(u, H(u, w) + 3, w), r, VATDA) > 0 then ok = false end
 		if ok then TRONG[#TRONG + 1] = {u, w, r} return u, H(u, w), w end
-	end end boqua += 1 print("chật", x // 1, z // 1, r) return nil end
+	end end boqua += 1 if boqua <= 12 then print("chật", x // 1, z // 1, r) end return nil end
 local function goc(x, z, u, w) return math.atan2(u - x, w - z) end -- quay mặt +Z về (u, w)
 -- đặt khuôn ở chỗ trống gần (x, z), quay mặt về (u0, w0) hoặc góc g
 local function CHO(cha, ten, x, z, r, xa, u0, w0, tl, ha) local u, y, w = TIM(x, z, r, xa) if not u then return end local c = CF(u, y - (ha or 0), w) * CFrame.Angles(0, if w0 then goc(u, w, u0, w0) else u0 or 0, 0) DAT(cha, ten, c, tl) return c end

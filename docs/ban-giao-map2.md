@@ -59,7 +59,7 @@ Bật, tắt lúc chơi bằng thuộc tính trên `workspace`:
 | `XaGanNhe` | `true`: thử bản điện thoại trên máy tính, đặt trước khi vào chơi |
 | `TiengMap` | `false`: tắt tiếng map |
 
-**Đụng nhau với sương của game, phải sửa trước khi ghép:** `ThoiTiet` ghi `Atmosphere.Density` mỗi 0,1 giây, còn `client/FogView` cũng ghi đúng chỗ đó khi người chơi đứng trong sương. Để nguyên thì sương sẽ nháy hoặc mỏng đi. `ThoiTiet` của Map 1 không đụng `Atmosphere` nên không bị. Bên nào nhường: **chưa chốt**.
+**Sương của game:** `ThoiTiet` không đụng `Atmosphere` nữa, để riêng cho `client/FogView`. Phần mù của tro là một lớp màu tên `TroMau` nằm trong Camera, cộng hơi là là. Chưa chạy chung với `FogView` thật.
 
 Còn một `SpawnLocation` tàng hình ở `Map2.Diem` (-280, 1580), đúng chỗ xuất phát 4, để bấm Play là đứng được. Game tự đặt chỗ sinh thì xóa nó.
 
@@ -136,9 +136,9 @@ Bảy rương này nằm ngoài con số 64.
 
 ### Vùng tro
 
-Không có khối hay thẻ đánh dấu vùng. Tro có ở cả map, độ mù tính theo độ cao camera:
+Không có khối hay thẻ đánh dấu vùng. Tro có ở cả map, độ mù tính theo độ cao nhân vật (`HumanoidRootPart`), chết rồi thì theo camera:
 
-| Camera ở độ cao | Người chơi thấy |
+| Nhân vật ở độ cao | Người chơi thấy |
 |---|---|
 | dưới 16 | mù nhất |
 | 16 tới 32 | bớt dần |
@@ -186,9 +186,17 @@ Dữ liệu đất cũng dài bằng nhau ở hai bản. Độ cao tính trong `
 
 Cần sửa hoặc duyệt trong map:
 
-- Lái buôn 3 từng đứng trên sườn núi dốc: đã dời về đất bằng (-1369, -754).
+- Lái buôn 3 đứng ở đất bằng (-1371, -755). Cả tám mốc lái buôn nằm trước xe, không kẹt trong khối chặn xe.
 - **Miếu Rêu**, **lò rèn**: lúc dựng bị xê 32 và 28 stud so với `bo-cuc.json`. `moc-game.json` đã ghi đúng chỗ đang đứng: (282, 700) và (718, -190). Dựng lại hai chỗ này thì đo lại, sửa bảng `SUA` trong `xuat-moc.mjs`.
 
-Bản xuất ngay trước lần dời Lái buôn 3 đã mở trong Studio, so với bản gốc khớp hết (khối, tam giác, thẻ, đất, ánh sáng), không khối gộp nào mất lưới. Bản cuối chỉ đếm trong file. Trên bản cuối: đi bộ tới được 348/348 chỗ, người máy 189/189 đoạn, 6/6 phòng ẩn.
+Bảng trên là số của bản xuất trước. Bản hiện tại chỉ đếm trong file (27.029 khối gộp, 16.533 khối thường), chưa mở lại trong Studio.
+
+**Bài kiểm mới (các số 348/348, 189/189 cũ bỏ, vì bài cũ quá lỏng):**
+
+| Bài | Kết quả |
+|---|---|
+| `kiem`: ô 4 stud, dốc tối đa 46 độ, quét khối giữa hai ô, đếm số lượng, đứng được trên đỉnh, mốc không kẹt, tường giả và hầm kín | 1.147/1.147 mục |
+| `chay-thu`: người máy đi 16 stud/giây, so cả độ cao, đường đi hai chiều và năm lối xoắn lên, xuống | 199/199 đoạn mỗi chiều |
+| `chay-an`: húc, lách, nhảy khi tường còn; phá tường rồi đi vào | 6/6 phòng |
 
 Chưa kiểm: chạy với code game, điện thoại, nhiều người chơi, đánh nhau trên lưng rễ, sương của game cùng lúc với tro.

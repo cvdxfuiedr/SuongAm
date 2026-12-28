@@ -173,6 +173,27 @@ Mọi góc dưới mức 720/585. Đây là bật tay chế độ nhẹ trên m�
 - Cách ghép vào game, mốc cho code, cách xuất lại: `docs/ban-giao-map2.md`. Dựng từ đầu thì thêm `xa-gan,tieng` vào cuối lệnh dựng.
 - Còn một `SpawnLocation` để đi thử; game tự đặt chỗ sinh thì xóa nó.
 
+## Soát lại Map 2 (28/12/2026)
+Siết bài kiểm trước, chạy trên map cũ để bắt lỗi, rồi mới sửa. Kết quả: `kiem` 1.147/1.147, người máy 199/199 đoạn mỗi chiều, phòng ẩn 6/6. Các số 348/348 và 189/189 ở trên là của bài cũ, không dùng nữa.
+
+| Lỗi | Đã sửa |
+|---|---|
+| Lối xoắn Sọ Nai hụt gần 12 stud | Thêm sàn nối vào đỉnh sọ |
+| Ván chảng ba chui gầm sàn, cụng đầu, không lên được | Lối ván dừng đúng mép sàn |
+| Kho dưới nhà cưa không có đáy, người rơi khỏi map | Đổ thêm đất rồi mới đục hầm |
+| Hốc Sọ Nai: nhảy lên đá rồi chui lọt từ nóc | Bịt kín nóc, hai bên, lưng |
+| Vỏ Cổ Thụ thủng ở hướng tây nam | Phần dọn chỗ dừng trong lòng cây |
+| Tường giả Bụng Rễ Nam trồi ra ngoài rễ | Lùi vào sườn rễ |
+| Chân vòm rễ đứng ngay giữa bãi boss Vòng Rễ | Xoay ba vòm 30 độ |
+| Cửa lò thứ ba quay ngược | Quay vào giữa khu |
+| Mù theo camera, ghi đè `Atmosphere` | Theo độ cao nhân vật, dùng lớp màu `TroMau` riêng |
+| Mốc lái buôn trong khối chặn xe; một trụ chuông trên bờ dốc | Dời ra trước xe; chọn chỗ bằng |
+| Ba trại tên tạm | Trại Tuyết Tro, Trại Còi Xương, Trại Da Nai |
+
+Đường leo xuống từ miệng hai lò phải nhảy qua gờ cao 4 stud. Độ nặng đo lại tám góc: cao nhất 485 nghìn tam giác, 441 lượt vẽ (rừng rêu đông nam).
+
+Dựng lại: `phong-an` đổ thêm đất dưới nhà cưa, nên vẫn chạy sau `dat` như cũ. Muốn soi chỗ kẹt thì đặt `SOI` ở đầu `kiem.luau`.
+
 ## Cần vẽ và viết thêm
 - Quái chưa có: Gốc Cây Rình, Thợ Đốt Than, Nai Sọ, Kẻ Gài Bẫy. Boss chưa có: Lợn Than, Chúa Nai Ba Bóng. Chúa Nai đánh ở sân riêng, không nằm trên ảnh này.
 - Bên code: quái biết đường đi hai tầng, và luật tro rơi theo lựa chọn 3.
