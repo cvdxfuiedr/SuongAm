@@ -34,6 +34,36 @@ function cmd.bam(name, neo)
 	on:Disconnect()
 	view = old
 end
+local function ruong(name)
+	return workspace.DoTranDau:WaitForChild(name, 5)
+end
+function cmd.ruong(name) -- lời nhắc của rương ẩn có hiện không, có cột sáng làm lộ không
+	task.wait(0.7)
+	local m = ruong(name)
+	local pr = m and m:FindFirstChildWhichIsA("ProximityPrompt", true)
+	local n, cot = {}, false
+	for _, d in m and m:GetChildren() or {} do
+		if d.Name ~= "Hinh" and d.Name ~= "Neo" then table.insert(n, d.Name) end
+		cot = cot or d.Name == "CotSang"
+	end
+	return { hien = pr ~= nil and pr.Enabled, them = table.concat(n, " "), cot = cot }
+end
+function cmd.moruong(name) -- bấm mở, ép lời nhắc bật và với xa như máy đã bị sửa
+	local pr = ruong(name):FindFirstChildWhichIsA("ProximityPrompt", true)
+	local old = view
+	view = CFrame.lookAt(me.Character.HumanoidRootPart.Position + Vector3.new(0, 5, 0.1), pr.Parent.Position)
+	pr.MaxActivationDistance = 60
+	local on = RunService.RenderStepped:Connect(function()
+		pr.Enabled = true
+	end)
+	task.wait(0.3)
+	pr:InputHoldBegin()
+	task.wait(pr.HoldDuration + 0.2)
+	pr:InputHoldEnd()
+	task.wait(0.3)
+	on:Disconnect()
+	view = old
+end
 function cmd.nhac(name)
 	task.wait(0.4)
 	local out = {}

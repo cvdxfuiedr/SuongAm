@@ -1,4 +1,4 @@
--- Cơ quan trong map: cửa lối tắt, cần gạt, bàn đạp bắn tên, tường nứt, đèn trụ, kẻ báo động, sương cửa sân boss, trời theo khu.
+-- Cơ quan trong map: cửa lối tắt, cần gạt, bàn đạp bắn tên, tường nứt, đèn trụ, kẻ báo động, sương cửa sân boss, trời theo khu, phòng ẩn (tường giả, rương, quái canh).
 -- Map tự khai bằng thẻ CollectionService, file này đọc thẻ rồi dựng (docs/hop-dong-co-quan.md). Luật ở shared/CoQuanLogic, hình động ở client/CoQuanView.
 -- Run gọi init / start / step / stop / gate. Đã mở, đã vỡ, đã thắp, đã hạ thì nhớ suốt trận.
 local CollectionService = game:GetService("CollectionService")
@@ -86,6 +86,9 @@ function DRAW.TuongNut(m, cf, s)
 			part(m, "Nut", "toi", cf * CFrame.new((i - 2.5) * s.X * 0.12, (2.5 - i) * s.Y * 0.18, side * (s.Z / 2 + 0.02)) * CFrame.Angles(0, 0, a), Vector3.new(0.22, s.Y * 0.28, 0.08))
 		end
 	end
+end
+function DRAW.TuongGia(m, cf, s)
+	part(m, "Tuong", "gach", cf, s)
 end
 function DRAW.DenTru(m, cf, s)
 	local foot = cf * CFrame.new(0, -s.Y / 2, 0)
@@ -287,16 +290,23 @@ end
 
 -- ===== tường nứt =====
 local function breakWall(e, p: Player?)
+	local list = by[e.kind]
 	mem[e.key], all[e.key] = true, nil
-	table.remove(by.TuongNut, table.find(by.TuongNut, e))
+	table.remove(list, table.find(list, e))
 	Loot.fx({ kind = "vo", what = "tuong", name = e.model.Name, x = e.box.x, y = e.box.y - 1.6, z = e.box.z })
 	e.model:Destroy()
 	if p then
-		Loot.say(p, "CQ_NUT_VO")
+		Loot.say(p, e.kind == "TuongGia" and "D9_TUONG" or "CQ_NUT_VO")
 	end
 end
 
 local function onSwing(p: Player, s, now: number)
+	for _, e in table.clone(by.TuongGia or {}) do -- tường giả: đòn nào trúng cũng tan
+		local far = s.kind == "shot" and C.shotAt(e.box, s)
+		if far and Mobs.env.shot(s.x, s.y, s.z, s.lx, 0, s.lz, far + 1) >= far - 0.5 or s.kind ~= "shot" and C.struck(e.box, s) then
+			breakWall(e, p)
+		end
+	end
 	for _, e in table.clone(by.TuongNut or {}) do
 		if s.kind ~= "shot" and C.struck(e.box, s) then
 			local left, ok = C.crack(e.left, s.kind)
@@ -396,8 +406,36 @@ local function watcher(e)
 	end
 end
 
+-- quái canh phòng ẩn: quái thường, có người tới gần thì hiện, hạ rồi thì hết cả trận
+local function hidden(people)
+	for _, e in by.QuaiAn or {} do
+		local best = math.huge
+		for _, p in people do
+			best = math.min(best, (p.x - e.box.x) ^ 2 + (p.z - e.box.z) ^ 2)
+		end
+		if e.mob and not Mobs.has(e.mob) then
+			e.mob = nil
+		end
+		if e.mob and best > CanhGac.FAR ^ 2 and e.mob.state == "idle" then
+			Mobs.remove(e.mob)
+			e.mob = nil
+		elseif not e.mob and not mem[e.key] and best < CanhGac.NEAR ^ 2 then
+			local mine = turn
+			e.mob = Mobs.spawn(e.o.quai, e.box.x, e.box.y - e.box.sy / 2, e.box.z, {
+				bac = math.min(3, e.o.bac + day - 1), thuong = true, quiet = true, yaw = math.atan2(-e.box.lx, -e.box.lz), khoa = e.key, giu = 4,
+				onDead = function()
+					if mine == turn then
+						mem[e.key], e.mob = true, nil
+					end
+				end,
+			})
+		end
+	end
+end
+
 local function posts()
 	local people = Loot.team()
+	hidden(people)
 	for _, e in by.BaoDong or {} do
 		local best = math.huge
 		for _, p in people do
@@ -530,10 +568,19 @@ function MAKE.DenTru(e)
 	end, true)
 end
 
-local SOLID = { CuaTat = true, Cua = true, TuongNut = true, LoTen = true } -- có khối Chan chặn người
+-- rương phòng ẩn: đúng loại rương của Loot, tên cố định nên ai mở rồi thì hết cả trận. Đứng bên kia vách thì không mở được
+function MAKE.RuongAn(e)
+	local at = e.cf * CFrame.new(0, -e.size.Y / 2, 0)
+	local c = at.Position
+	e.model = Loot.hidden("RuongAn_" .. e.key:gsub("/", "_"), at, math.min(3, e.o.bac + day - 1), e.o.kieu, function(m)
+		return Mobs.env.see(m.x, m.y, m.z, c.X, c.Y, c.Z)
+	end)
+end
+
+local SOLID = { CuaTat = true, Cua = true, TuongNut = true, LoTen = true, TuongGia = true } -- có khối Chan chặn người
 local BARE = { BaoDong = true } -- chỉ là một chỗ đứng, không có hình
 
-local ONLY_PART = { BaoDong = true, Khu = true, SuongCua = true } -- chỉ đánh dấu chỗ, không nhận Model
+local ONLY_PART = { BaoDong = true, Khu = true, SuongCua = true, RuongAn = true, QuaiAn = true } -- chỉ đánh dấu chỗ, không nhận Model
 
 -- mọi mốc mang thẻ trong map, đọc ra danh sách
 local function scan()
@@ -547,7 +594,12 @@ local function scan()
 			if src:IsA("BasePart") then
 				cf, size = src.CFrame, src.Size
 			elseif src:IsA("Model") and not ONLY_PART[kind] then
-				cf, size = src:GetBoundingBox()
+				local chan = kind == "TuongGia" and src.PrimaryPart -- hình trang trí nhô ra ngoài, lấy đúng khối chặn
+				if chan then
+					cf, size = chan.CFrame, chan.Size
+				else
+					cf, size = src:GetBoundingBox()
+				end
 			else
 				table.insert(bad, src:GetFullName() .. (ONLY_PART[kind] and ": thẻ này phải gắn trên một khối (Part)" or ": thẻ phải gắn trên khối hoặc Model"))
 				continue
@@ -603,6 +655,14 @@ function CoQuan.stop()
 			Mobs.remove(e.mob)
 		end
 	end
+	for _, e in by.QuaiAn or {} do
+		if e.mob then
+			Mobs.remove(e.mob)
+		end
+	end
+	for _, e in by.RuongAn or {} do
+		e.model:Destroy()
+	end
 	for _, t in { away, all, by, arrows, hintAt } do
 		table.clear(t)
 	end
@@ -636,7 +696,7 @@ function CoQuan.start(n: number)
 			if e.src:IsA("BasePart") then
 				e.src.Transparency, e.src.CanCollide, e.src.CanQuery = 1, false, false
 			end
-		elseif e.kind == "TuongNut" and mem[e.key] then -- đã vỡ từ hôm trước
+		elseif (e.kind == "TuongNut" or e.kind == "TuongGia") and mem[e.key] then -- đã vỡ từ hôm trước
 			if e.src:IsA("Model") then
 				away[e.src] = e.src.Parent
 				e.src.Parent = nil
@@ -645,6 +705,11 @@ function CoQuan.start(n: number)
 			end
 			all[e.key] = nil
 			continue
+		elseif e.kind == "RuongAn" or e.kind == "QuaiAn" then
+			e.src.Transparency, e.src.CanCollide, e.src.CanQuery = 1, false, false
+			if e.kind == "RuongAn" then
+				MAKE.RuongAn(e)
+			end
 		elseif BARE[e.kind] then
 			if e.src:IsA("BasePart") then
 				e.src.Transparency, e.src.CanCollide, e.src.CanQuery = 1, false, false

@@ -776,11 +776,15 @@ local function bell(name: string, at: CFrame)
 end
 
 -- rương ở chỗ đứng at. private = tên riêng, không lấy từ mốc trên map
-local function chest(name: string, at: CFrame, bac: number, kieu: string?, key: boolean?, thap: string?, noi: string?): Model
+local function chest(name: string, at: CFrame, bac: number, kieu: string?, key: boolean?, thap: string?, noi: string?, ok: ((any) -> boolean)?): Model
 	local look = kieu and RUONG[kieu]
-	local model, neo = build(look and artOf(look) and look or "Ruong", name, at, { Loai = "ruong", Bac = bac, Kieu = kieu, Chia = key or nil })
+	local model, neo = build(look and artOf(look) and look or "Ruong", name, at, { Loai = "ruong", Bac = bac, Kieu = kieu, Chia = key or nil, An = ok and true or nil })
 	keyChests[name] = key or nil
-	prompt(neo, 0.35, 9, function(p, st)
+	prompt(neo, 0.35, 9, function(p, st, m)
+		if ok and not ok(m) then
+			say(p, "DD_XA")
+			return
+		end
 		onChest(name, bac, p, st, kieu, thap, noi)
 	end)
 	model.Parent = world
@@ -981,6 +985,12 @@ end
 -- đặt 1 rương ở đây, mỗi người mở được 1 lần, hết ngày tự mất
 function Loot.chest(x: number, y: number, z: number, bac: number): Model
 	return chest("RuongRieng" .. uid(), CFrame.new(x, groundY(x, z, y), z), math.clamp(bac, 1, 3))
+end
+
+-- rương phòng ẩn, đứng đúng chỗ at (chân rương). Mỗi người mở 1 lần cả trận như rương trên map. ok(người) = false thì không mở: đang đứng bên kia vách
+function Loot.hidden(name: string, at: CFrame, bac: number, kieu: string, ok: (any) -> boolean): Model
+	kieu = K.CHEST[kieu] and kieu or "go"
+	return chest(name, at, bac, kieu, not keyGone[name] and K.chestKey(matchSeed, name, kieu, false), nil, nil, ok)
 end
 
 -- dựng 1 đồ vật lớn trong thư mục into, mặt trước quay theo yaw (độ). Trả về hình, chỗ gắn lời nhắc, chỗ chân chạm đất

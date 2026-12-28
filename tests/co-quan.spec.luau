@@ -27,6 +27,18 @@ do
 	check("thẻ nào cũng có trong thứ tự dựng", out)
 end
 
+-- ===== phòng ẩn =====
+do
+	check("rương ẩn: đọc bậc, kiểu, ghi bậy thì về mặc định", C.read("RuongAn", { Bac = 3, Kieu = "quy" }).kieu == "quy" and C.read("RuongAn", { Bac = 9 }).bac == 3 and C.read("RuongAn", { Kieu = 5 }).kieu == "go")
+	check("quái canh phòng ẩn là loại có thật", MC.KINDS[C.read("QuaiAn", {}).quai] ~= nil)
+	local b = { x = 0, y = 5, z = -20, lx = 0, lz = 1, sx = 9, sy = 10, sz = 2 }
+	local function s(x, lx, lz, reach) return { x = x, y = 0, z = 0, lx = lx, lz = lz, reach = reach or 60 } end
+	check("tên bắn thẳng trúng tường giả, đúng quãng", math.abs((C.shotAt(b, s(0, 0, -1)) or 0) - 19) < 0.01)
+	check("bắn lệch, bắn ngược, ngoài tầm thì không trúng", not C.shotAt(b, s(6, 0, -1)) and not C.shotAt(b, s(0, 0, 1)) and not C.shotAt(b, s(0, 0, -1, 15)))
+	check("bắn chéo vào mép vẫn trúng", C.shotAt(b, s(-19, 0.7, -0.7)) ~= nil)
+	check("bắn từ tầng khác thì không", not C.shotAt(b, { x = 0, y = 30, z = 0, lx = 0, lz = -1, reach = 60 }))
+end
+
 -- ===== nối =====
 do
 	local list = {

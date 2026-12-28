@@ -9,8 +9,9 @@ C.arrow = M.testStrike -- tên của bẫy bay đúng như tên của quái
 C.THE = {
 	CuaTat = "CoQuan_CuaTat", Cua = "CoQuan_Cua", CanGat = "CoQuan_CanGat", BanDap = "CoQuan_BanDap", LoTen = "CoQuan_LoTen",
 	TuongNut = "CoQuan_TuongNut", DenTru = "CoQuan_DenTru", BaoDong = "CoQuan_BaoDong", SuongCua = "CoQuan_SuongCua", Khu = "CoQuan_Khu",
+	TuongGia = "PhongAn_TuongGia", RuongAn = "PhongAn_Ruong", QuaiAn = "PhongAn_Quai", -- phòng ẩn
 }
-C.THU_TU = { "Khu", "SuongCua", "CuaTat", "Cua", "CanGat", "LoTen", "BanDap", "TuongNut", "DenTru", "BaoDong" }
+C.THU_TU = { "Khu", "SuongCua", "CuaTat", "Cua", "CanGat", "LoTen", "BanDap", "TuongNut", "DenTru", "BaoDong", "TuongGia", "RuongAn", "QuaiAn" }
 
 C.BAO_TRUOC = 0.5 -- bẫy nào cũng báo trước ít nhất chừng này giây
 C.CUA = { hold = 0.8, chia = 1, dong = 0.9, ho = 5 } -- giữ nút | mở từ ngoài tốn mấy chìa | báo trước khi đóng lại | có ai cách cửa chừng này stud thì chưa đóng
@@ -20,6 +21,7 @@ C.NUT = { ben = 2, don = { heavy = 1, finish = 1, skill = 1, bom = 2 }, huc = 60
 C.DEN = { hold = 0.8, soi = 70, sang = 46 } -- soi: đèn cháy thì lộ bẫy, tường nứt, kẻ báo động trong khoảng này
 C.BAO = { secs = 1.5, quen = 0.6, thay = 50, nghe = 15, nua = math.rad(70), tam = 90, quet = math.rad(45), nhip = 5, lai = 20 }
 -- secs: thấy người liền chừng này giây thì báo | quen: khuất mắt thì nguôi mỗi giây chừng này | nghe: gần thế này thì quay lưng cũng biết | quet: ngó sang hai bên | lai: báo xong chừng này giây mới canh lại
+C.QUAI_AN = "HiepSiSat" -- con canh phòng ẩn khi mốc không ghi Quai
 C.KHU = { secs = 3 } -- đổi màu trời, tiếng nền trong chừng này giây
 
 local DAY_DMG = { 1, 1.3, 1.6 }
@@ -63,6 +65,12 @@ function C.read(kind: string, a)
 	elseif kind == "BaoDong" then
 		o.tam = num(a.Tam, C.BAO.tam, 30, 140)
 		o.quai = type(a.Quai) == "string" and a.Quai or "LinhCanh"
+		o.bac = math.floor(num(a.Bac, 1, 1, 3))
+	elseif kind == "RuongAn" then
+		o.bac = math.floor(num(a.Bac, 1, 1, 3))
+		o.kieu = type(a.Kieu) == "string" and a.Kieu or "go"
+	elseif kind == "QuaiAn" then
+		o.quai = type(a.Quai) == "string" and a.Quai or C.QUAI_AN
 		o.bac = math.floor(num(a.Bac, 1, 1, 3))
 	elseif kind == "Khu" then
 		local tim = C.TIM[a.Mau]
@@ -175,6 +183,28 @@ function C.struck(b, s): boolean
 end
 
 -- ===== bàn đạp =====
+-- phát bắn s đi thẳng có chạm hộp b không: trả về quãng tới chỗ chạm, không chạm thì nil
+function C.shotAt(b, s): number?
+	local len = math.sqrt(s.lx * s.lx + s.lz * s.lz)
+	if len < 0.01 or math.abs(s.y + 3.4 - b.y) > b.sy / 2 + 0.5 then
+		return nil
+	end
+	local a, _, c = C.inBox(b, s.x, b.y, s.z)
+	local da, _, dc = C.inBox(b, b.x + s.lx / len, b.y, b.z + s.lz / len)
+	local lo, hi = 0, s.reach
+	for _, v in { { a, da, b.sx / 2 }, { c, dc, b.sz / 2 } } do
+		if math.abs(v[2]) < 1e-4 then
+			if math.abs(v[1]) > v[3] then
+				return nil
+			end
+		else
+			local t1, t2 = (-v[3] - v[1]) / v[2], (v[3] - v[1]) / v[2]
+			lo, hi = math.max(lo, math.min(t1, t2)), math.min(hi, math.max(t1, t2))
+		end
+	end
+	return lo <= hi and lo or nil
+end
+
 function C.trap(o)
 	return { state = "san", tat = o.tat == true, tre = o.tre, nghi = o.nghi, till = 0 }
 end

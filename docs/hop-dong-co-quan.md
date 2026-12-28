@@ -23,6 +23,9 @@ Luật: `src/shared/CoQuanLogic.luau`, `src/shared/BuaLuat.luau`, `src/shared/Do
 | `CoQuan_BaoDong` | Lính canh 1 máu. Thấy người liền 1,5 giây thì hú, lính quanh đó kéo tới. Mặt trước = hướng nó canh | `Tam` hú xa 30 tới 140 (mặc định 90), `Quai` tên loại lính, `Bac` 1 tới 3 |
 | `CoQuan_SuongCua` | Màn sương che cổng sân boss lúc đang đánh. Mốc này chặn người thật, nên đặt vừa khít cổng. Tính các mốc trong 80 stud quanh sân; không có mốc nào thì sương phủ vừa khung `SongSat` của cổng, không chặn thêm | không có |
 | `CoQuan_Khu` | Khối bao quanh một vùng: vào trong thì trời đổi màu, có tiếng riêng, chuyển trong 3 giây. Chỉ ở máy người chơi | `Mau` = `pho`, `thap`, `tro`, `ham`; hoặc tự pha `MauTroi` (Color3), `Suong` 0 tới 0,6. `Tieng` (mã âm thanh), `ToTieng` 0 tới 1, `Ten` |
+| `PhongAn_TuongGia` | Tường giả. Đòn nào trúng cũng tan (đánh thường, tên bắn, bom), tan thì cả đội cùng thấy và mở suốt trận. Không có lời nhắc, đèn trụ cũng không soi ra | Model có PrimaryPart `Chan` thì lấy đúng khối đó làm chỗ chặn |
+| `PhongAn_Ruong` | Rương phòng ẩn. Đáy mốc = sàn, mặt trước = mặt rương. Chỉ nhận Part | `Bac` 1 tới 3 (mặc định 1), `Kieu` = `go`, `quy`, `laudai`, `kho` (mặc định `go`) |
+| `PhongAn_Quai` | Quái canh, có người tới gần thì hiện, hạ rồi thì thôi suốt trận. Chỉ nhận Part | `Bac` 1 tới 3, `Quai` tên loại (mặc định `HiepSiSat`) |
 
 Gợi ý đặt:
 - Cửa, tường nứt phải **lấp kín lỗ**, dày ít nhất 1 stud. Kho sau tường nứt chỉ để thưởng, đừng để đường bắt buộc đi qua.
@@ -87,15 +90,21 @@ Mỗi người đeo 1 lá, lấy lá mới thì lá cũ mất. Là lựa chọn 
 - **Tiếng nền khu**: 4 tiếng công khai của ProSoundEffects trong bảng `NEN` ở `CoQuanView` (`gio`, `Nen_Chuong`, `Nen_Tro`, `Nen_Ham`), chọn theo mô tả chứ chưa có người nghe. Đổi thì sửa mã ở đó, hoặc ghi thẳng mã vào thuộc tính `Tieng` trên mốc khu.
 
 ## 8. Kiểm
-- `tests/co-quan.spec.luau`; Studio: `tools\autotest.ps1 -Phan chayCoQuan -TimeoutSec 200`, `-Phan chayDoLang -TimeoutSec 200`.
+- `tests/co-quan.spec.luau`; Studio: `tools\autotest.ps1 -Phan chayCoQuan -TimeoutSec 200`, `-Phan chayDoLang -TimeoutSec 200`. Hai bài trên Map 1 (`chayMap1CQ`, `chayPhongAn`) dùng chung `tools/Autotest_chayCoQuan.client.luau`. Chạy `chayMap1CQ` một mình: có Studio nặng khác chạy cùng thì cần gạt Đồn Canh hỏng oan.
 - **Màn hình máy phải đang mở khóa.** Khóa màn hình thì Studio ngừng vẽ khung, mọi bài cần bấm lời nhắc hay nhìn hình đều hỏng oan.
 
 ## 9. Đã gắn vào Map 1
 - `tools/map1/co-quan.luau` là một phần dựng như các phần khác của Map 1, chạy SAU CÙNG (sau `cay-da`). Nó tự dò chỗ trống nên sửa nhà cửa rồi thì chạy lại. Chỗ nào không đặt được thì in ra `CHƯA ĐẶT ĐƯỢC`.
-- Đang có: 2 cửa lối tắt (cửa bắc tháp chuông, cổng phụ tây bắc), cổng Đồn Canh và cần gạt, 10 bẫy tên kèm 10 đèn trụ, 8 tường nứt bịt ngõ, 9 lính canh báo động, 6 khu trời.
+- Đang có: 2 cửa lối tắt (cửa bắc tháp chuông, cổng phụ tây bắc), cổng Đồn Canh và cần gạt, 10 bẫy tên kèm 10 đèn trụ, 12 tường nứt (8 bịt ngõ, 4 của phòng ẩn), 9 lính canh báo động, 6 khu trời.
 - Sân boss của Map 1 hở nhiều lối nên chưa đặt `SuongCua`; ghép game mà vẫn dùng cổng của `SanDau` thì sương tự phủ cổng đó.
 - Chơi thử với code game: `tools/map1/ghep-thu.mjs` ghép Map 1 vào place test, bài `chayMap1CQ` đi qua từng món. Lính vẽ lại là khối Union nên place test có sẵn `SharedStrings`; script tự gộp.
 - Map 1 dùng đất Terrain: `Mobs`, `ChongHack`, `MobView` đã nhận Terrain là đất. `Run`, `DiChuyenMap`, `SuKienView` thì chưa, làm lúc ghép Map 1 vào game.
+
+### Phòng ẩn
+- 2 tường giả, 7 rương, 1 quái canh, 4 tường nứt thêm; mốc do `tools/map1/phong-an.luau` (nhánh `do-hoa`) đặt. Bài thử: `chayPhongAn`, place cũng phải ghép Map 1 trước.
+- Rương dùng thẳng hệ rương của `Loot` (`Loot.hidden`): bảng `CHEST` theo `Kieu` và `Bac`, mỗi người mở một lần cả trận và nhận đồ riêng, ngày sau bậc tăng 1 như rương trên map.
+- Máy chủ kiểm khoảng cách và kiểm có vách chắn không, nên không mở được từ xa hay từ phòng bên. Rương ẩn không có cột sáng, lời nhắc chỉ hiện khi nhìn thấy rương.
+- **Bạn của sếp quyết giúp** (đang tạm chọn): quái canh là một Hiệp Sĩ Sắt thường, không phải tinh nhuệ; không cần hạ nó mới mở được rương; rương ẩn cũng có thể có chìa như rương cùng loại (`quy` 45%, `go` 4%), nên mỗi trận có thể dư thêm chìa; tường giả một cái là tan, bắn trúng cũng tan.
 
 ## 10. Chạy chung với thời tiết của map (`tools/map1/thoi-tiet.luau`, nhánh `do-hoa`)
 Hai bên chạy cùng lúc được, không phải sửa script nào. Đã thử trên Map 1 bằng `chayMap1CQ`.
@@ -118,4 +127,5 @@ Hai bên chạy cùng lúc được, không phải sửa script nào. Đã thử
 ## 11. Còn thiếu
 - Chưa thử nhiều người thật: chia bình máu của Dây Buộc Đôi, Cục Đỏ cứu lâu hơn mới chỉ có luật và code.
 - Chưa có người thật ngồi chơi để chỉnh số (sát thương tên, tầm nhìn lính canh, giá, tỉ lệ rơi).
-- Map 1 đã gắn thẻ nhưng chưa ghép vào game chính, và rương sau tường nứt chưa có.
+- Map 1 đã gắn thẻ nhưng chưa ghép vào game chính.
+- Lão Tướng Ba Binh Khí (`art/LaoTuong.rbxm`, nhánh `do-hoa`) có hình rồi, chưa có chiêu, máu, luật đổi pha.
