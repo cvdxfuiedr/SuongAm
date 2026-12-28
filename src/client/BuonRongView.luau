@@ -44,7 +44,7 @@ local function dung()
 	local den = o.phan.Den and o.phan.Den.parts[1]
 	if den then
 		local a = Instance.new("PointLight")
-		a.Color, a.Range, a.Brightness, a.Shadows, a.Parent = Color3.fromRGB(255, 190, 112), 20, 1.6, false, den
+		a.Color, a.Range, a.Brightness, a.Shadows, a.Parent = Color3.fromRGB(255, 190, 112), 14, 0.6, false, den
 	end
 	m.Name = "LaiBuonRong"
 	return o
