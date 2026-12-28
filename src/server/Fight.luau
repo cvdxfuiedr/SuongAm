@@ -1184,14 +1184,16 @@ local function forget(p: Player)
 	if not d then
 		return
 	end
-	if d.down and state == "roam" then
+	local phat = Fight.onGone and Fight.onGone(p, d) -- VaoLai: rời ra để né chết quá nhiều lần
+	if (d.down or phat) and state == "roam" then
+		d.f.dead = true
 		kill(p, d) -- bỏ đi lúc đang chờ cứu ban ngày: tính là chết hẳn
 	end
 	if not Fight.auto then
 		-- đã chết hẳn ban ngày thì vào lại là dậy luôn, chỉ nhớ số lần gục
 		local keep = state == "fight" or (state == "roam" and not d.f.dead)
 		d.f.act, d.f.guard, d.f.sprint = nil, false, false
-		away[p.UserId] = { f = keep and d.f or nil, down = d.down, downs = d.downs, selfUsed = d.selfUsed }
+		away[p.UserId] = { f = keep and d.f or nil, down = d.down, downs = d.downs, selfUsed = d.selfUsed, selfAt = d.selfAt }
 	end
 	fighters[p], devs[p] = nil, nil
 	ChongHack.leave(p)
@@ -1199,10 +1201,41 @@ local function forget(p: Player)
 		Fight.onLeave(p)
 	end
 	if not next(fighters) then
+		if Fight.onEmpty and Fight.onEmpty() then
+			Fight.paused = true -- VaoLai giữ trận chờ họ vào lại
+			return
+		end
 		state, boss = "wait", nil
 		table.clear(away)
 	end
 	rescale()
+end
+
+-- VaoLai: thôi giữ trận
+function Fight.drop()
+	state, boss, Fight.paused = "wait", nil, false
+	table.clear(away)
+end
+
+-- VaoLai: có người trong đội vào lại, trận chạy tiếp sau dt giây đứng yên. Mọi giờ hồi dời theo để rời ra không được lợi
+function Fight.resume(_p: Player, dt: number, secs: number)
+	Fight.paused = false
+	table.clear(strikes)
+	stateAt += dt
+	local function doi(f)
+		if f then
+			f.skillAt += dt
+		end
+	end
+	for _, d in fighters do
+		doi(d.f)
+	end
+	for _, o in away do
+		doi(o.f)
+	end
+	if boss then
+		Fight.calm(boss, clock(), secs)
+	end
 end
 
 local function onPlayer(p: Player)
@@ -1214,7 +1247,7 @@ local function onPlayer(p: Player)
 	local now, old = clock(), away[p.UserId] or {}
 	away[p.UserId] = nil
 	fighters[p] = {
-		f = old.f or L.new(now), mods = old.f and old.f.mods or C.MODS, back = old.f ~= nil, down = old.down, downs = old.downs or 0, selfUsed = old.selfUsed,
+		f = old.f or L.new(now), mods = old.f and old.f.mods or C.MODS, back = old.f ~= nil, down = old.down, downs = old.downs or 0, selfUsed = old.selfUsed, selfAt = old.selfAt and now + D.SELF_WAKE or nil,
 		root = nil, hum = nil, restY = 3, lag = 0, tokens = C.ACTIONS_PER_SEC, tokenAt = now, seen = now,
 	}
 	if old.f then
@@ -1232,6 +1265,8 @@ local function onPlayer(p: Player)
 		Fight.onJoin(p)
 	end
 end
+
+Fight.leave, Fight.enter = forget, onPlayer -- bài test giả làm rớt mạng
 
 function Fight.inCombat(p: Player): boolean
 	local d = fighters[p]

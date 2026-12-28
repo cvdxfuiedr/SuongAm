@@ -17,6 +17,7 @@ local DoKho = require(Shared.DoKhoLogic)
 local CQ = require(Shared.CoQuanLogic)
 local Ngan = require(Shared.TranNganLogic)
 local ChonTran = require(script.Parent.ChonTran)
+local VaoLai = require(script.Parent.VaoLai)
 -- hầm mộ, lò rèn (DiaDiem), sự kiện trong ngày (SuKien), cột gió và trèo gờ (DiChuyenMap), cơ quan trong map (CoQuan): file nào chưa có thì ngày vẫn chạy, chỉ thiếu phần đó
 local EXTRA = {}
 for _, name in { "DiaDiem", "SuKien", "DiChuyenMap", "CoQuan" } do
@@ -339,6 +340,7 @@ function Run.startMatch(seed: number?)
 	Loot.dom, Loot.ruong = Run.ngan and Ngan.DOM or 1, Run.ngan and Ngan.RUONG or 0
 	Fight.setCharge(0)
 	table.clear(nights)
+	VaoLai.moi()
 	-- cả trận một bố cục, 3 ngày 3 sân khác nhau
 	if Run.loading then
 		endDay() -- mốc cũ sắp bị dọn, đừng để thứ gì của ngày trước còn chạy
@@ -397,16 +399,20 @@ end
 
 local function result(won: boolean)
 	local rows, now = {}, api.clock()
-	for _, p in Players:GetPlayers() do
-		local s = Loot.summary(p)
-		local a = K.award(Run.seed, p.UserId, nights[p.UserId] or 0, Run.bac, won and Run.te and CQ.TE.kinh or 0)
+	local function thuong(uid: number)
+		local dem = nights[uid] or 0
 		if Run.ngan then
-			a = Ngan.award(Run.seed, p.UserId, won and ChonTran.du(p, now - Run.beganAt), Run.bac, Run.te)
+			return Ngan.award(Run.seed, uid, won and dem > 0 and ChonTran.du(uid, now - Run.beganAt), Run.bac, Run.te)
 		end
+		return K.award(Run.seed, uid, dem, Run.bac, won and Run.te and CQ.TE.kinh or 0)
+	end
+	for _, p in Players:GetPlayers() do
+		local s, a = Loot.summary(p), thuong(p.UserId)
 		a.trum = won and not Run.ngan -- trận ngắn không tính là hạ trùm cuối: không mở bậc Sương Đặc
 		Kho.award(p, a)
 		table.insert(rows, { name = p.DisplayName, userId = p.UserId, level = s.level, kills = s.kills, xu = a.xu, kinh = a.kinh })
 	end
+	VaoLai.cat(thuong) -- người đang rớt mạng: cất lại, vào lại thì nhận
 	nextAt = now + R.RESULT_SECS
 	preload(Sanh.spawnCF(1).Position) -- lát nữa về sảnh
 	setStage("result", { won = won, night = won and Run.day or Run.day - 1, secs = math.floor(now - Run.beganAt), rows = rows, nextAt = nextAt })
@@ -453,6 +459,34 @@ local function again()
 	end
 end
 
+-- xóa trận: không còn ai, hoặc trận đang giữ cho người khác
+local function xoa(now: number)
+	endDay()
+	Loot.clear()
+	Sanh.setMode(nil)
+	table.clear(nights)
+	Run.stage, Run.day, stageAt = "wait", 1, now
+end
+
+-- VaoLai: trận vừa đứng yên (cả đội vắng), dời mọi mốc giờ. vang(stageAt) = đứng yên mấy giây. Trả về số giây đó
+function Run.doi(vang: (number) -> number): number
+	local dt = vang(stageAt)
+	Run.startAt += dt
+	Run.beganAt += dt
+	stageAt += dt
+	nextAt += dt
+	if lastMsg and lastMsg.nextAt then
+		lastMsg.nextAt += dt
+	end
+	if Run.stage == "day" then
+		Fog.start(Run.plan, Run.startAt)
+		if EXTRA.SuKien then
+			EXTRA.SuKien.doi(dt)
+		end
+	end
+	return dt
+end
+
 function Run.step(dt: number)
 	if Run.loading then
 		return
@@ -460,17 +494,16 @@ function Run.step(dt: number)
 	local now = api.clock()
 	local list = team()
 	if #list == 0 then
+		if VaoLai.giu(now) then
+			return -- cả đội rớt mạng: trận đứng yên chờ họ
+		end
 		-- cả đội đang nạp lại nhân vật ở chặng có giờ: chờ có người rồi mới đi tiếp
 		if #Players:GetPlayers() > 0 and Run.stage ~= "wait" and not Fight.idle() then
 			return -- vẫn còn người, chỉ là đang nạp lại nhân vật: đừng xóa trận
 		end
 		stageAt = now -- phòng chờ tính giờ từ lúc có người
 		if Run.stage ~= "wait" then
-			endDay()
-			Loot.clear()
-			Sanh.setMode(nil)
-			table.clear(nights)
-			Run.stage, Run.day, stageAt = "wait", 1, now
+			xoa(now)
 		end
 		return
 	end
@@ -537,9 +570,14 @@ function Run.init(fight)
 	findGate()
 	Fight.auto, Fight.mobs = false, Mobs
 	Fight.onEnd = finish
+	VaoLai.init(Fight, Run)
 	Fight.onJoin = function(p)
+		if VaoLai.vao(p) then
+			xoa(api.clock())
+		end
 		Loot.join(p)
 		Sanh.join(p)
+		VaoLai.nhan(p)
 		ChonTran.join(p)
 		if Run.stage == "day" then
 			Mobs.setTeam(Fight.count())
@@ -592,6 +630,10 @@ function Run.init(fight)
 		elseif Run.stage == "camp" then
 			return campSpawn(math.max(1, #team()))
 		elseif Run.stage == "day" then
+			local x, z = VaoLai.choCu(p)
+			if x then -- vừa vào lại: chỗ an toàn gần nơi đã rời đi
+				return wakeCF(x, z)
+			end
 			local mates, mate = team(), nil
 			for _, m in mates do
 				if m.player ~= p and not m.dead then

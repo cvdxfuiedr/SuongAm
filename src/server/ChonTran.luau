@@ -43,8 +43,8 @@ function ChonTran.join(p: Player)
 end
 
 -- có mặt đủ lâu để nhận thưởng thắng không. secs = trận dài bao lâu
-function ChonTran.du(p: Player, secs: number): boolean
-	return api.clock() - (vao[p.UserId] or math.huge) >= secs * T.CO_MAT
+function ChonTran.du(uid: number, secs: number): boolean
+	return api.clock() - (vao[uid] or math.huge) >= secs * T.CO_MAT
 end
 
 function ChonTran.init(a, r)

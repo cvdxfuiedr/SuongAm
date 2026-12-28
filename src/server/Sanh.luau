@@ -29,6 +29,7 @@ local marks = {} -- [tên mốc] = CFrame
 local dummy = nil
 local gate = {} -- xem R.gate
 local tokens = {} -- [player] = { n, at }
+local given = {} -- [player] = đã gắn mảnh kính lúc đọc xong dữ liệu
 local stands
 
 local function flat(cf: CFrame): Vector3
@@ -322,7 +323,7 @@ end
 
 function Sanh.leave(p: Player)
 	Kho.leave(p)
-	tokens[p] = nil
+	tokens[p], given[p] = nil, nil
 	refreshKho()
 end
 
@@ -342,19 +343,17 @@ function Sanh.init(a)
 	workspace:SetAttribute("BacKho", 0)
 	workspace:SetAttribute("BacKhoMo", 0)
 	stands()
-	local given = {} -- [player] = đã gắn mảnh kính lúc đọc xong dữ liệu
 	Kho.onChange = function(p)
 		if not given[p] then
 			given[p] = true
-			wear(p) -- vào giữa trận cũng được dùng mảnh đang đeo
-			Loot.setHero(p, (Kho.get(p)).nv)
+			if Sanh.mode == "lobby" or not Loot.back(p) then
+				wear(p) -- vào giữa trận cũng được dùng mảnh đang đeo
+				Loot.setHero(p, (Kho.get(p)).nv)
+			end
 		end
 		refreshKho()
 		sync(p)
 	end
-	game:GetService("Players").PlayerRemoving:Connect(function(p)
-		given[p] = nil
-	end)
 	Kho.init()
 end
 

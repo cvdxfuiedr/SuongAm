@@ -473,6 +473,11 @@ function SuKien.start(seed: number, day: number, _teamSize: number?, fogPlan, kh
 	end
 end
 
+-- VaoLai: trận vừa đứng yên dt giây
+function SuKien.doi(dt: number)
+	startAt += dt
+end
+
 function SuKien.step(now: number, dt: number)
 	local e = cur
 	if e and e.stage ~= "xong" and (e.stage ~= "cho" or now - startAt >= e.at) then

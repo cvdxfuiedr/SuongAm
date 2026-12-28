@@ -703,7 +703,7 @@ local function fresh(st)
 	st.s, st.pending = K.new(st.s and st.s.hero or Hero.DEFAULT), {}
 	st.s.kinh = worn
 	st.weapon, st.mods = nil, K.mods(st.s)
-	st.opened, st.prayed = {}, {}
+	st.opened, st.prayed, st.back = {}, {}, nil
 	newDay(st)
 end
 
@@ -714,6 +714,7 @@ function Loot.join(p: Player)
 	local st = away[p.UserId]
 	if st then
 		away[p.UserId] = nil
+		st.back = true -- còn đồ của trận này: đọc xong kho thì đừng đổi nhân vật, đổi là mất hết đồ
 		st.weapon = nil -- người mới dựng lại: báo vũ khí đang cầm lần nữa
 	else
 		st = {}
@@ -722,6 +723,10 @@ function Loot.join(p: Player)
 	st.tokens, st.tokenAt, st.dirty = PER_SEC, api.clock(), false
 	states[p] = st
 	apply(p, st)
+end
+
+function Loot.back(p: Player): boolean
+	return states[p] ~= nil and states[p].back == true
 end
 
 function Loot.leave(p: Player)

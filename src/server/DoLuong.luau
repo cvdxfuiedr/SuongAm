@@ -6,6 +6,7 @@ local HttpService = game:GetService("HttpService")
 local D = require(script.Parent.DoLuongLogic)
 local Loot = require(script.Parent.Loot)
 local Mobs = require(script.Parent.Mobs)
+local VaoLai = require(script.Parent.VaoLai)
 
 local F1, F2, F3 = Enum.AnalyticsCustomFieldKeys.CustomField01.Name, Enum.AnalyticsCustomFieldKeys.CustomField02.Name, Enum.AnalyticsCustomFieldKeys.CustomField03.Name
 
@@ -127,6 +128,11 @@ function DoLuong.init(fight, run)
 		DoLuong.gui.suKien(p, "RoiGame", phut(), o)
 	end)
 	nghe(Run, "onStage", chang)
+	nghe(VaoLai, "onBack", function(p, secs: number, caDoi: boolean) -- vắng mấy giây, có phải cả đội cùng vắng không
+		local o = truong()
+		o[3] = caDoi and "Ca doi vang" or "Con dong doi"
+		DoLuong.gui.suKien(p, "VaoLai", math.floor(secs), o)
+	end)
 	nghe(Loot, "onOpen", function(p)
 		lam(p, "ruong")
 	end)
