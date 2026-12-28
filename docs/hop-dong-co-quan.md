@@ -88,7 +88,14 @@ Mỗi người đeo 1 lá, lấy lá mới thì lá cũ mất. Là lựa chọn 
 - `tests/co-quan.spec.luau`; Studio: `tools\autotest.ps1 -Phan chayCoQuan -TimeoutSec 200`, `-Phan chayDoLang -TimeoutSec 200`.
 - **Màn hình máy phải đang mở khóa.** Khóa màn hình thì Studio ngừng vẽ khung, mọi bài cần bấm lời nhắc hay nhìn hình đều hỏng oan.
 
-## 9. Còn thiếu
+## 9. Đã gắn vào Map 1
+- `tools/map1/co-quan.luau` là một phần dựng như các phần khác của Map 1, chạy SAU CÙNG (sau `cay-da`). Nó tự dò chỗ trống nên sửa nhà cửa rồi thì chạy lại. Chỗ nào không đặt được thì in ra `CHƯA ĐẶT ĐƯỢC`.
+- Đang có: 2 cửa lối tắt (cửa bắc tháp chuông, cổng phụ tây bắc), cổng Đồn Canh và cần gạt, 10 bẫy tên kèm 10 đèn trụ, 8 tường nứt bịt ngõ, 9 lính canh báo động, 6 khu trời.
+- Sân boss của Map 1 hở nhiều lối nên chưa đặt `SuongCua`; ghép game mà vẫn dùng cổng của `SanDau` thì sương tự phủ cổng đó.
+- Chơi thử với code game: `tools/map1/ghep-thu.mjs` ghép Map 1 vào place test, bài `chayMap1CQ` đi qua từng món.
+- Map 1 dùng đất Terrain: `Mobs`, `ChongHack`, `MobView` đã nhận Terrain là đất. `Run`, `DiChuyenMap`, `SuKienView` thì chưa, làm lúc ghép Map 1 vào game.
+
+## 10. Còn thiếu
 - Chưa thử nhiều người thật: chia bình máu của Dây Buộc Đôi, Cục Đỏ cứu lâu hơn mới chỉ có luật và code.
 - Chưa có người thật ngồi chơi để chỉnh số (sát thương tên, tầm nhìn lính canh, giá, tỉ lệ rơi).
-- Map 1 chưa gắn thẻ nào. Chưa gắn thì game chạy như cũ, chỉ có đồ dùng, bùa và sương phủ cửa sân boss là khác.
+- Map 1 đã gắn thẻ nhưng chưa ghép vào game chính, và rương sau tường nứt chưa có.

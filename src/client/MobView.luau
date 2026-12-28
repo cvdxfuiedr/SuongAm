@@ -937,7 +937,7 @@ function V.start(theCtx)
 	end
 	ctx = theCtx
 	local solid = {}
-	for _, name in { "BanDo", "SanDau", "DiaDiem" } do -- lấy cả thư mục cha: công trình bên trong dựng lại mỗi trận, vào lại theo khoảng cách
+	for _, name in { "BanDo", "SanDau", "DiaDiem", "Terrain" } do -- lấy cả thư mục cha: công trình bên trong dựng lại mỗi trận, vào lại theo khoảng cách
 		table.insert(solid, workspace:FindFirstChild(name))
 	end
 	shotRay.FilterDescendantsInstances = solid

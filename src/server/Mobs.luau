@@ -98,6 +98,7 @@ local function readMap(moc: Instance)
 			table.insert(list, made)
 		end
 	end
+	table.insert(list, workspace.Terrain) -- map mới dùng đất Terrain
 	solid.FilterDescendantsInstances = list
 	overlap.FilterDescendantsInstances = list
 	flat = shape == nil

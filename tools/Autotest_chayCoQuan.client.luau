@@ -73,6 +73,9 @@ function cmd.tieng()
 	end
 	return nil
 end
+function cmd.khu()
+	return V.khu and V.khu.ten
+end
 function cmd.troi()
 	local e = game:GetService("Lighting"):FindFirstChild("KhuMau")
 	return e ~= nil and e.Enabled
