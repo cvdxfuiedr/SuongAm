@@ -19,7 +19,7 @@ Sảnh → **Ngày 1** (15 phút) → **Đêm 1** → chọn thưởng → **Ng�
 |---|---|
 | 1 | Kẻ Gác Chuông hoặc Cặp Chó Xích |
 | 2 | Cổ Thụ Tro |
-| 3 | Nữ Hoàng Gương hoặc Mẹ Đầm Lầy (cả đội chọn ở bia đá trong sảnh, hoặc để ngẫu nhiên) |
+| 3 | Nữ Hoàng Gương, Mẹ Đầm Lầy, Vua Trong Sương hoặc Lão Tướng Ba Binh Khí (cả đội chọn ở bia đá trong sảnh, hoặc để ngẫu nhiên) |
 
 **Sương trong một ngày**
 

@@ -132,7 +132,6 @@ Hai bên chạy cùng lúc được, không phải sửa script nào. Đã thử
 - Chưa thử nhiều người thật: chia bình máu của Dây Buộc Đôi, Cục Đỏ cứu lâu hơn mới chỉ có luật và code.
 - Chưa có người thật ngồi chơi để chỉnh số (sát thương tên, tầm nhìn lính canh, giá, tỉ lệ rơi).
 - Map 1 đã gắn thẻ nhưng chưa ghép vào game chính.
-- Số của Quạ Chân Sắt và Lão Tướng còn tạm (mục 12).
 
 ## 12. Lính đợt ba, Quạ Chân Sắt, Lão Tướng (Map 1)
 **Hình**
@@ -145,7 +144,7 @@ Hai bên chạy cùng lúc được, không phải sửa script nào. Đã thử
 - Bay chỉ là hình. Với luật nó vẫn đi trên mặt đất: đậu trên tường thành thì chỉ đánh người trên tường, không lao từ tường xuống phố.
 - Dùng chung lượt đánh với xạ thủ, nên quạ và tên không vào cùng một người cùng lúc.
 
-| Số tạm, bạn của sếp duyệt | |
+| Số đã duyệt 28/12/2026 | |
 |---|---|
 | Máu, trụ | 55, 12 (xạ thủ 60, 14) |
 | Bổ nhào | 20 sát thương, báo trước 0,95 giây, đáp xuống nghỉ 1,1 giây, dài 23 stud |
@@ -154,7 +153,7 @@ Hai bên chạy cùng lúc được, không phải sửa script nào. Đã thử
 | Chất | yếu sét, dễ chảy máu |
 
 **Lão Tướng Ba Binh Khí** (`LaoTuong`): số ở `src/shared/Boss/LaoTuong.luau`, dáng ở `Poses.luau`, bộ phận hiện theo pha ở `ArtNames.BOSS.LaoTuong.HIEN`.
-- Chưa có trong `NightConfig`, nên trận thật chưa gặp. Chốt số xong thì thêm tên vào `list` của đêm cuối.
+- Có trong `list` đêm cuối của `NightConfig`: cả đội chọn được ở bia đá trong sảnh, hoặc gặp ngẫu nhiên.
 - Đòn ghi `pha = n` thì chỉ dùng ở pha đó (`BossLogic.choose`).
 
 | Pha | Đòn |
@@ -163,7 +162,7 @@ Hai bên chạy cùng lúc được, không phải sửa script nào. Đã thử
 | 2 giáo (66% tới 33%) | đâm lao, quét rồi nối cắm giáo ra sóng đất |
 | 3 tay không (dưới 33%) | đấm rồi nối vật, vật, nện đất |
 
-| Số tạm, bạn của sếp duyệt | |
+| Số đã duyệt 28/12/2026 | |
 |---|---|
 | Máu | 7.700 một người; nhân 2,25 khi hai người, 3,65 khi ba người |
 | Trụ | 110 (các trùm cuối khác 130), để đỡ chuẩn liên tục phá được thế |
@@ -175,7 +174,7 @@ Mô phỏng (người né đúng 70%, chỉ số đêm 3, `tests/boss-tuong-*.sp
 
 ## 13. Chuông lớn, Vật Tế
 
-Số ở `CoQuanLogic.CHUONG` và `CoQuanLogic.TE`, đều là số tạm chờ duyệt.
+Số ở `CoQuanLogic.CHUONG` và `CoQuanLogic.TE`, đã duyệt 28/12/2026.
 
 **Chuông lớn**
 - Rung xong 3 giây thì đợt đầu ra; đợt 2, 3 ở giây 20, 40. Giờ chỉ chạy khi có người đứng trong vòng cọc sáng.
