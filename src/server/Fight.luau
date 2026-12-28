@@ -9,6 +9,7 @@ local B = require(Shared.BossConfig)
 local BL = require(Shared.BossLogic)
 local D = require(Shared.DownLogic)
 local DoKho = require(Shared.DoKhoLogic)
+local CoQuan = require(Shared.CoQuanLogic)
 local Dung = require(Shared.DoDungLogic)
 local Luat = require(Shared.BuaLuat)
 local Chat = require(Shared.ChatLogic)
@@ -130,9 +131,8 @@ local function sync(p: Player, d, extra)
 end
 
 -- đồ dùng đang có tác dụng: thuộc tính Dung_<món> = lúc hết, máy ai cũng thấy (hào quang, đồng hồ)
-local BUFFS = { "theluc", "mo", "suong", "keo" }
 local function showBuffs(p: Player, d)
-	for _, id in BUFFS do
+	for _, id in Dung.BUFFS do
 		p:SetAttribute("Dung_" .. id, d.dung and d.dung[id] or nil)
 	end
 end
@@ -356,7 +356,8 @@ local function rescale()
 end
 
 -- bossId: tên trong BossConfig.LIST, không truyền thì Kẻ Gác Chuông
-function Fight.start(hpMult: number?, bossId: string?)
+-- te: đội đã dâng Vật Tế, boss trâu và đau hơn
+function Fight.start(hpMult: number?, bossId: string?, te: boolean?)
 	local n, now = 0, clock()
 	if not Fight.auto then
 		cleanSlate()
@@ -376,9 +377,10 @@ function Fight.start(hpMult: number?, bossId: string?)
 	n = math.max(1, n) -- cả đội đang nạp lại nhân vật: boss vẫn ra, đứng chờ
 	table.clear(strikes)
 	local m = bossMark.Position - origin
-	boss = BL.new(m.X, m.Z, math.pi, n, now, DoKho.boss(B.get(bossId or Fight.auto and Fight.autoBoss or nil), Fight.bac))
+	local cfg = DoKho.boss(B.get(bossId or Fight.auto and Fight.autoBoss or nil), Fight.bac)
+	boss = BL.new(m.X, m.Z, math.pi, n, now, te and CoQuan.offered(cfg) or cfg)
 	boss.team = n
-	BL.scale(boss, (hpMult or 1) * DoKho.at(Fight.bac).bossMau)
+	BL.scale(boss, (hpMult or 1) * DoKho.at(Fight.bac).bossMau * (te and CoQuan.TE.mau or 1))
 	workspace:SetAttribute("CoBoss", true)
 	state, stateAt = "fight", now
 	toAll("fight", { maxHp = boss.maxHp, boss = boss.cfg.id })
@@ -555,10 +557,10 @@ local function poison(now: number)
 	end
 end
 
--- chất của đòn: theo món đang cầm, món trơn mà đang bôi mỡ thì là lửa. Điểm tích theo đòn dài hay ngắn
+-- chất của đòn: đang bôi mỡ thì theo lọ mỡ, không thì theo món đang cầm. Điểm tích theo đòn dài hay ngắn
 function Fight.chatOf(d, a, now: number)
-	local chat = a.chat or Dung.grease(d.dung and d.dung.mo, now) > 1 and "lua" or nil
-	return { chat = chat, diem = Chat.points(a.freeAt - a.startAt, a.kit and a.kit.tich, Fight.count()), dmg = d.f.mods.dmg }
+	local _, mo = Dung.grease(d.dung, now)
+	return { chat = mo or a.chat, diem = Chat.points(a.freeAt - a.startAt, a.kit and a.kit.tich, Fight.count()), dmg = d.f.mods.dmg }
 end
 
 -- h = { foe, damage, poise, kind, slow, stun, chat, diem, dmg }. Trả về true (boss), bảng trúng (quái), nil (trượt)
@@ -786,6 +788,9 @@ function Fight.buff(p: Player, id: string)
 		return
 	end
 	d.dung = d.dung or {}
+	for _, old in k.chat and Dung.MO or {} do
+		d.dung[old] = nil
+	end
 	if k.secs then
 		d.dung[id] = now + k.secs
 	end
@@ -835,7 +840,7 @@ end
 
 -- đang có mỡ bôi vũ khí thì đòn đánh thường mạnh thêm
 local function greased(d, now: number): number
-	return Dung.grease(d.dung and d.dung.mo, now)
+	return (Dung.grease(d.dung, now))
 end
 
 local function swung(p: Player, d, a, reach: number, dot: number, now: number)

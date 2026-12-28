@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage.Shared
 local D = require(Shared.DoDungLogic)
+local Chat = require(Shared.ChatLogic)
 local Touch = require(Shared.TouchLayout)
 local RunView = require(script.Parent.RunView)
 
@@ -18,12 +19,14 @@ local flying = {} -- { model, from, to, t0, secs, arc }
 local COLOR = { theluc = { 120, 190, 110 }, bom = { 236, 120, 60 }, dao = { 186, 196, 210 }, mo = { 240, 170, 70 }, bui = { 170, 150, 255 }, suong = { 130, 200, 220 }, hoisinh = { 255, 226, 150 }, sanh = { 200, 150, 110 }, keo = { 150, 170, 200 }, dau = { 230, 225, 205 } }
 V.COLOR = COLOR
 local KEYS = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four }
-local BUFFS = { "theluc", "mo", "suong", "keo" }
+for _, id in D.MO do
+	COLOR[id] = Chat.MAU[D.KINDS[id].chat]
+end
 
 local function art(id: string): Model?
 	local lib = ReplicatedStorage:FindFirstChild("DoHoa")
 	lib = lib and lib:FindFirstChild("DoVat9")
-	local m = lib and lib:FindFirstChild("Du_" .. id)
+	local m = lib and (lib:FindFirstChild("Du_" .. id) or lib:FindFirstChild("Du_" .. id:gsub("_.*", "")))
 	return m and m:IsA("Model") and m or nil
 end
 
@@ -41,6 +44,11 @@ function V.icon(parent: Instance, id: string, x: number, y: number, size: number
 	end
 	local f = Hud.new("ViewportFrame", { Name = "Hinh", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1, Ambient = Color3.fromRGB(150, 150, 165), LightColor = Color3.fromRGB(255, 240, 220), LightDirection = Vector3.new(-1, -1.4, -0.8) }, parent)
 	local m, cam = src:Clone(), Instance.new("Camera")
+	for _, d in D.KINDS[id].chat and m:GetDescendants() or {} do -- 6 lọ mỡ chung một hình, khác màu mỡ
+		if d:IsA("BasePart") and d.Material == Enum.Material.Neon then
+			d.Color = Hud.rgb(COLOR[id])
+		end
+	end
 	m.Parent = f
 	local cf, box = m:GetBoundingBox()
 	local r = math.max(box.X, box.Y, box.Z)
@@ -205,7 +213,7 @@ end
 -- đồng hồ của món đang có tác dụng: chấm màu + số giây
 local function buffs()
 	local now, n = ctx.now(), 0
-	for _, id in BUFFS do
+	for _, id in D.BUFFS do
 		local till = ctx.me:GetAttribute("Dung_" .. id)
 		local left = till and till - now or 0
 		local t = buffBox:FindFirstChild(id)

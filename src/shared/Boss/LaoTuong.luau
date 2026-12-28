@@ -1,6 +1,6 @@
 -- Lão Tướng Ba Binh Khí (trùm Map 1): đấu tay đôi, mỗi pha một binh khí: gươm, giáo, tay không. Kiểu bảng như BossConfig. Thêm:
 --   pha: đòn chỉ dùng ở pha này (BossLogic.choose). Binh khí hiện theo pha khai ở ArtNames.BOSS.LaoTuong.HIEN.
--- SỐ TẠM, CHƯA CHỐT: máu, sát thương, nhịp đòn là đề xuất, dựa theo Vua Trong Sương. Chưa có trong NightConfig nên trận thật chưa gặp.
+-- Máu, sát thương, nhịp đòn dựa theo Vua Trong Sương, duyệt 28/12/2026. Ra ở đêm cuối (NightConfig).
 -- Tầm đòn chém, quét, vật đo theo mép binh khí của hình (gươm bổ 13,6, giáo 15, tay 6,4 stud).
 local B = { id = "LaoTuong" }
 

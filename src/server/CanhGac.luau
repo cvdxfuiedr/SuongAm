@@ -85,6 +85,9 @@ local function fallen(g, i: number, info)
 	dead[g.id][i] = true
 	if g.what ~= "trai" then
 		rewardBoss(g, info)
+		if g.what == "ngoai" then
+			Loot.gainTe(info.x, info.y or g.y, info.z)
+		end
 		if g.what == "ngoai" or g.what == "bo" then
 			g.mark:SetAttribute("Xong", true)
 		end

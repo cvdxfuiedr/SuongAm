@@ -253,9 +253,21 @@ function Loot.reward(seed: any, id: any, userId: number, bac: any)
 	return offer(Loot.rng(seed, "thuong", id, userId), Loot.TIER_ODDS[bacOf(bac)], bacOf(bac) + 1)
 end
 
--- 3 phần thưởng sau khi hạ boss đêm: cùng kiểu, bậc cao hơn
-function Loot.nightReward(seed: any, night: number, userId: number)
-	return offer(Loot.rng(seed, "dem", night, userId), Loot.NIGHT_ODDS[math.clamp(night, 1, #Loot.NIGHT_ODDS)], Loot.NIGHT_CHARM)
+-- 3 phần thưởng sau khi hạ boss đêm: cùng kiểu, bậc cao hơn. them: đã dâng Vật Tế thì có món thứ 4, vũ khí bậc như hầm mộ ngày 2, khác loại với các món kia
+function Loot.nightReward(seed: any, night: number, userId: number, them: boolean?)
+	local out = offer(Loot.rng(seed, "dem", night, userId), Loot.NIGHT_ODDS[math.clamp(night, 1, #Loot.NIGHT_ODDS)], Loot.NIGHT_CHARM)
+	if them then
+		local rand, used = Loot.rng(seed, "te", night, userId), {}
+		for _, o in out do
+			used[o.item and o.item.id or ""] = true
+		end
+		local w = roll(rand, Loot.GIFT_ODDS)
+		while used[w.id] do
+			w = roll(rand, Loot.GIFT_ODDS)
+		end
+		table.insert(out, { kind = "vukhi", item = w })
+	end
+	return out
 end
 
 -- 3 phần thưởng của hầm mộ, sự kiện. bac 1..3 như đội trưởng, 4 thì hơn hẳn. id phải khác nhau trong cùng một ngày
@@ -545,10 +557,12 @@ function Loot.market(seed: any, name: string, userId: number, hiem: boolean, day
 		local w = Loot.rollWeapon(rand, day)
 		table.insert(out, { what = "vukhi", item = w, gia = Loot.MARKET.vukhi[w.tier], left = 1 })
 		item("theluc", 1)
+		item(Dung.jar(rand), 1) -- quầy thường luôn có một lọ mỡ
 	end
 	local pool = { "bom", "dao", "mo", "bui", "suong", "keo", "dau" }
 	while #out < 6 do
 		local id = pool[math.min(#pool, math.floor(rand() * #pool) + 1)]
+		id = id == "mo" and Dung.jar(rand) or id
 		if not used[id] then
 			item(id, id == "dao" and 3 or 1)
 		end

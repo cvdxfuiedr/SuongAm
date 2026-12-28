@@ -19,7 +19,7 @@ Sảnh → **Ngày 1** (15 phút) → **Đêm 1** → chọn thưởng → **Ng�
 |---|---|
 | 1 | Kẻ Gác Chuông hoặc Cặp Chó Xích |
 | 2 | Cổ Thụ Tro |
-| 3 | Nữ Hoàng Gương hoặc Mẹ Đầm Lầy (cả đội chọn ở bia đá trong sảnh, hoặc để ngẫu nhiên) |
+| 3 | Nữ Hoàng Gương, Mẹ Đầm Lầy, Vua Trong Sương hoặc Lão Tướng Ba Binh Khí (cả đội chọn ở bia đá trong sảnh, hoặc để ngẫu nhiên) |
 
 **Sương trong một ngày**
 
@@ -176,6 +176,8 @@ Máu là số gốc với 1 người. "Cao" là số code đang dùng (stud): v�
 - Quái mạnh dần: chỗ chưa dọn trong ngày 1 thì ngày 2 mạnh lên một bậc.
 - Vẽ lại map phải giữ mốc và chỗ trống: [moc-buoc-9.md](moc-buoc-9.md).
 
+**Chuông lớn** (1 mỗi trận): đội tự rung, giữ 60 giây qua 3 đợt quái mạnh thì cả đội được bảng thưởng bậc cao, Đốm Sáng và đá mài.
+
 **Sự kiện** (70% số trận có 1 cái, hình ở `art/SuKien.rbxm`): đoàn xe tang có lính hộ tống, mưa tàn lửa vừa né vừa nhặt đốm sáng, kẻ săn nhắm 1 người trong 60 giây.
 
 ## 9. Đồ và tiền
@@ -189,7 +191,8 @@ Máu là số gốc với 1 người. "Cao" là số code đang dùng (stud): v�
 | Đồ dùng (4 loại) | Xem dưới | Quái, thùng, rương, lái buôn |
 
 - **Rương:** gỗ (`DoVat`), quý, lâu đài, kho (`DoVat9`: `RuongQuy`, `RuongLauDai`, `RuongKho`). Nhìn từ xa phải phân biệt được.
-- **7 đồ dùng** (`DoVat9`, tên `Du_...`): `theluc` Thuốc Thể Lực, `bom` Bom Lửa, `dao` Dao Ném, `mo` Mỡ Lửa, `bui` Bụi Sao, `suong` Bùa Trốn Sương, `hoisinh` Bùa Hồi Sinh. Hình này hiện luôn trong ô đồ trên màn hình.
+- **Đồ dùng** (`DoVat9`, tên `Du_...`): `theluc` Thuốc Thể Lực, `bom` Bom Lửa, `dao` Dao Ném, sáu lọ mỡ bôi vũ khí 30 giây, mỗi lọ một chất (`mo` lửa, `mo_set`, `mo_thanh`, `mo_mau`, `mo_bang`, `mo_doc`, dùng chung hình `Du_mo`), `bui` Bụi Sao, `suong` Bùa Trốn Sương, `hoisinh` Bùa Hồi Sinh. Hình này hiện luôn trong ô đồ trên màn hình.
+- **Vật Tế** (đội giữ 1): boss ngoài map ngày 2 rơi. Dâng ở bàn thờ cạnh sân boss thì đêm đó boss mạnh hơn, thắng được thêm một món thưởng.
 - Nhịp thường: hết ngày 1 khoảng cấp 7, hết ngày 2 khoảng cấp 12-13.
 
 ## 10. Sảnh và ngoài trận

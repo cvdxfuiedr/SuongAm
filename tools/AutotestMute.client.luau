@@ -44,6 +44,28 @@ end)
 pcall(function()
 	UserSettings():GetService("UserGameSettings").MasterVolume = 0
 end)
+-- Có người chơi game khác bằng tay cầm trên máy này thì cửa sổ ẩn cũng nhận nút: nhân vật tự chạy, tự chọn thẻ. Nuốt hết.
+local pad = Instance.new("InputContext")
+pad.Name, pad.Priority, pad.Sink = "ChanTayCam", 1000000, true
+local keys = {}
+for _, k in Enum.KeyCode:GetEnumItems() do
+	if k.Name:match("^Button") or k.Name:match("^DPad") or k.Name:match("^Thumbstick%d$") then
+		table.insert(keys, k)
+		local a, b = Instance.new("InputAction"), Instance.new("InputBinding")
+		a.Name = k.Name
+		if pcall(function()
+			a.Type = k.Name:match("^Thumb") and Enum.InputActionType.Direction2D or Enum.InputActionType.Bool
+			b.KeyCode = k
+		end) then
+			b.Parent, a.Parent = a, pad
+		end
+	end
+end
+pad.Parent = script
+game:GetService("ContextActionService"):BindActionAtPriority("ChanTayCam", function()
+	return Enum.ContextActionResult.Sink
+end, false, 1000000, table.unpack(keys))
+game:GetService("GuiService").GuiNavigationEnabled = false
 print("[AUTOTEST] AutotestMute: da tat tieng place test")
 task.delay(20, function()
 	local n, on = 0, 0

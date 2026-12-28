@@ -38,7 +38,7 @@ B.CHOICES = {
 B.CLOSE = 9 -- áp sát tới khoảng này. Không quá tầm đòn nhẹ của người chơi (CombatConfig.RANGE.light), xa hơn thì đứng yên đánh không tới
 B.LOOK, B.DOT = 7, 11 -- máy quay nhìn vào / chấm khóa nằm cao chừng này
 -- cơ chế ẩn, game không nhắc: chuông treo trên lưỡi hái. Bổ xuống (BoChuy) xong lưỡi còn cắm đất, đánh trúng chuông đủ số lần thì chuông ngân, boss choáng một nhịp.
--- SỐ TẠM, chưa chốt. phai, truoc: chỗ quả chuông lúc đó tính từ tâm boss; r: bề dày chuông | mo: giây chuông còn ở thấp sau lúc trúng | can: số lần đánh | choang: giây | lan: mỗi trận ngân được mấy lần
+-- Số duyệt 28/12/2026. phai, truoc: chỗ quả chuông lúc đó tính từ tâm boss; r: bề dày chuông | mo: giây chuông còn ở thấp sau lúc trúng | can: số lần đánh | choang: giây | lan: mỗi trận ngân được mấy lần
 B.CHUONG = { don = "BoChuy", phai = 5.8, truoc = 8.7, r = 1.5, mo = 0.6, can = 3, choang = 2, lan = 2 }
 B.MARK = { 255, 96, 50 } -- màu dấu báo dưới đất
 

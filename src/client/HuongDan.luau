@@ -207,7 +207,7 @@ function V.step(now: number)
 		show(sentence(V.force))
 		return
 	end
-	if not CaiDat.to.goiY then
+	if not CaiDat.to.goiY or ctx.Hud.giuChuong then -- đang giữ chuông thì chừa chỗ cho dòng đếm
 		V.cur = nil
 		show(nil)
 		return

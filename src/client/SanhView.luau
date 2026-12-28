@@ -259,26 +259,36 @@ local function drawStele(panel, w: number, h: number, isDemo: boolean?)
 	local top, tall = 50, h - 50 - 8
 	local lw = math.floor((w - 24) * 0.46)
 	-- trái: kỷ lục và trùm cuối
-	local rh = math.min(50, math.floor((tall - 88) / 3))
+	local list = { "" }
+	table.move(Night[3].list, 1, #Night[3].list, 2, list)
+	-- màn hẹp mà nhiều trùm: nút chọn xếp 2 hàng, kỷ lục dồn lại 1 hàng 3 ô để nhường chỗ
+	local hep = (lw - (#list - 1) * 6) / #list < 72
+	local cot = hep and math.ceil(#list / 2) or #list
+	local rh = hep and math.min(54, tall - 140) or math.min(50, math.floor((tall - 88) / 3))
 	for i, r in records(isDemo and FAKE or kho) do
+		if hep then
+			local rw = (lw - 8) / 3
+			local f = BagUi.box(panel, 8 + (i - 1) * (rw + 4), top, rw, rh - 4)
+			BagUi.lab(f, 4, 1, rw - 8, rh - 24, r[1], 12, nil, Enum.TextXAlignment.Center)
+			BagUi.lab(f, 4, rh - 23, rw - 8, 17, r[2], 15, Theme.DIEM_TRU, Enum.TextXAlignment.Center)
+			continue
+		end
 		local f = BagUi.box(panel, 8, top + (i - 1) * rh, lw, rh - 4)
 		BagUi.lab(f, 8, 0, lw * 0.6 - 8, rh - 4, r[1], 16)
 		BagUi.lab(f, lw * 0.6 + 4, 0, lw * 0.4 - 12, rh - 4, r[2], 18, Theme.DIEM_TRU, Enum.TextXAlignment.Right)
 	end
-	local y = top + rh * 3
+	local y = top + rh * (hep and 1 or 3)
 	BagUi.lab(panel, 8, y, lw, 20, Lang.get("TRUM_CHON"), 14, Theme.KET_LIEU)
-	local list = { "" }
-	table.move(Night[3].list, 1, #Night[3].list, 2, list)
-	local bw = (lw - (#list - 1) * 6) / #list
+	local bw = (lw - (cot - 1) * 6) / cot
 	local now = workspace:GetAttribute("TrumCuoi") or ""
 	for i, id in list do
-		BagUi.btn(panel, "Trum" .. i, 8 + (i - 1) * (bw + 6), y + 22, bw, 48, Lang.get(id == "" and "TRUM_NGAU" or "BOSS_" .. id), id == now and "chinh" or "thuong", function()
+		BagUi.btn(panel, "Trum" .. i, 8 + (i - 1) % cot * (bw + 6), y + 22 + (i - 1) // cot * 51, bw, 48, Lang.get(id == "" and "TRUM_NGAU" or "BOSS_" .. id), id == now and "chinh" or "thuong", function()
 			if not isDemo then
 				channel.send("trum", id)
 			end
 		end)
 	end
-	local weak = BagUi.lab(panel, 8, y + 71, lw, 17, "", 13, nil, Enum.TextXAlignment.Center) -- điểm yếu của trùm đang chọn
+	local weak = BagUi.lab(panel, 8, y + (hep and 121 or 71), lw, 17, "", 13, nil, Enum.TextXAlignment.Center) -- điểm yếu của trùm đang chọn
 	weak.Name, weak.RichText = "ChuDiemYeu", true
 	weak.Text = now == "" and Lang.get("CH_NGAU") or Hud.traits(now)
 	drawTier(panel, lw + 16, top, w - lw - 24, tall, isDemo)

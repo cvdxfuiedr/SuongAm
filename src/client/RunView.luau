@@ -96,6 +96,13 @@ function V.event(d)
 		fade(0, 0.5)
 	elseif d.stage == "night" then
 		task.delay(0.35, fade, 1, 0.7)
+		if d.te then
+			task.delay(1.6, function()
+				if V.stage == "night" then
+					Hud.banner(Lang.get("B_TE_DEM"), 2.6, Theme.GUC)
+				end
+			end)
+		end
 	elseif d.stage == "day" or d.stage == "camp" or d.stage == "lobby" then
 		veil.BackgroundTransparency = 0.2 -- vừa bị dời chỗ: tối rồi sáng dần
 		fade(1, 0.6)
