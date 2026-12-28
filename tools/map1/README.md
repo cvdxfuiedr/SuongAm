@@ -76,7 +76,7 @@ Chế độ chơi làm chỗ kín tối hơn nhiều so với lúc dựng, nên 
 **Lính và boss nhỏ đợt ba** (`art/Map1_Quai2.rbxm`, `art/Map1_CapCho.rbxm`; ảnh `docs/anh-map1/62-linh-dot-3.jpg`), làm lại:
 
     LUU=1 node tools/map1/dung.mjs XemMap1 linh-2
-    node tools/tach-quai.mjs XemMap1.rbxlx Map1_Quai2 art/Map1_Quai2.rbxm
+    node tools/tach-quai.mjs XemMap1.rbxlx Map1_Quai2 tmp/Map1_Quai2_bay-con.rbxm     # ĐỪNG xuất đè art/Map1_Quai2.rbxm: file đó còn bốn con vẽ ở place khác, cách gộp ở docs/map1-quai-boss.md (nhánh map1-ban-cuoi)
     node tools/tach-quai.mjs XemMap1.rbxlx CapChoXich art/Map1_CapCho.rbxm
 
 | Con | Tam giác | Khối |
