@@ -452,6 +452,7 @@ local LON = { u = 0 }
 local veLon = rest(LON)
 P.LON = borrow(P.CHO, {
 	Dung = { LON },
+	Gay = { { u = 0, Than = { -5, 0, 4 }, Dau = { -16, -16, -8 }, ChanTT = { 18, 0, 0 }, ChanTP = { -16, 0, 0 } } }, -- vừa gãy nanh
 	LonHuc = {
 		LON,
 		{ u = 0.3, cao = -0.5, Than = { -7, 0, 0 }, Dau = { -14, 18, 0 }, ChanTT = { 16, 0, 0 }, ChanTP = { -22, 0, 0 }, ChanST = { -10, 0, 0 }, ChanSP = { 12, 0, 0 } },
@@ -493,6 +494,7 @@ local function giuong()
 	}
 end
 P.CUNG = borrow(P.NGUOI, {
+	Gay = { { u = 0, Than = { -14, 8, 0 }, Dau = { -12, 14, 10 }, TayPhai = { 20, 0, 10 }, VuKhi = { -8, 0, -10 }, TayTrai = { 118, 0, 36 }, ChanTrai = { 22, 0, 0 }, ChanPhai = { -18, 0, 0 } } }, -- vừa gãy gạc, tay ôm đầu
 	Dung = { CUNG }, CungManh = giuong(), CungBa = giuong(),
 	CungQuet = {
 		CUNG,
