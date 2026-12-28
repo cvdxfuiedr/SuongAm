@@ -1,6 +1,6 @@
 # Map 3: ý tưởng, ba hướng
 
-Ngày 2026-12-29. **Tạm lấy hướng A** để vẽ mặt bằng ([map3-mat-bang.md](map3-mat-bang.md)), chờ sếp xác nhận. Chưa có code. Mọi con số là tạm.
+Ngày 2026-12-29. **Sếp đã chọn hướng A**, mặt bằng ở [map3-mat-bang.md](map3-mat-bang.md). Chưa có code. Mọi con số là tạm.
 
 Map 1 là công thành. Map 2 là đi săn trong rừng hai tầng. Map 3 phải cho cảm giác thứ ba.
 
@@ -32,13 +32,13 @@ Map 1 là công thành. Map 2 là đi săn trong rừng hai tầng. Map 3 phải
 Bốn điều để nước không gây bực:
 - Nước nông chỉ tới mắt cá, **không làm chậm, không gây độc**. Độc chỉ có ở đòn của quái và vài vũng nhìn rõ.
 - Nước sâu không phải bơi. Rơi xuống thì về bờ gần nhất và mất 15% máu, đúng luật rơi vực đang có.
-- Mọi khu luôn có đường khô ở cả hai mức nước. Sáu sân boss và vòng 140 stud quanh sân luôn khô.
+- Mọi khu trừ Nhà Thờ Chìm và Hố Chuông có đường khô ở cả hai mức nước. Sáu sân boss và vòng 140 stud quanh sân luôn khô.
 - Nước chạy theo giờ, không có công tắc phải nhớ. Bản đồ hiện mức nước và giờ đổi.
 
 ### 12 khu
 | Khu | Có gì | Nước cao | Độ khó |
 |---|---|---|---|
-| **Nhà Thờ Chìm** | Mốc lớn nhất, nghiêng, lệch đông nam | Vào từ mái | Khó |
+| **Nhà Thờ Chìm** | Mốc lớn nhất, nghiêng, lệch đông nam | Ngập hẳn, ngày 2 mới vào được | Khó |
 | **Phố Chìm** | Phố lát đá dưới đáy, đồ tốt nhất | Chỉ còn mái nhà | Khó |
 | **Đê Lớn** | Con đê cong, xương sống đường đi | Khô | Dễ |
 | **Bến Phà** | Cầu tàu, thuyền mục, lái buôn | Khô | Dễ |

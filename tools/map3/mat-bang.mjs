@@ -1,4 +1,4 @@
-// Mặt bằng Map 3 trên giấy: node tools/map3/mat-bang.mjs [--hong=cau|doc|san|sanngap|trai|dungdoc|trong]
+// Mặt bằng Map 3 trên giấy: node tools/map3/mat-bang.mjs [--hong=cau|doc|san|sanngap|trai|dungdoc|trong|cua|nhathokho]
 // Sinh bo-cuc.json và tmp/map3/mat-bang.svg. Còn lỗi thì mã thoát 1. --hong cố tình làm hỏng để thử máy kiểm, không ghi bo-cuc.json.
 import fs from 'node:fs'; import path from 'node:path'; import { boTri } from './bo-tri.mjs'; import { kiem } from './kiem.mjs';
 const DAY = import.meta.dirname, RA = path.join(DAY, '../../tmp/map3'), HONG = (process.argv.find(a => a.startsWith('--hong=')) || '').slice(7), b = boTri(HONG), { loi, so } = kiem(b);
