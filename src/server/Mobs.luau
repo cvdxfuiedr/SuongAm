@@ -8,7 +8,7 @@ local L = require(Shared.MobLogic)
 local DoKho = require(Shared.DoKhoLogic)
 local Chat = require(Shared.ChatLogic)
 
-local Mobs = { onDead = nil, onHit = nil, onBay = nil, onGay = nil, onTo = nil, tat = nil } -- onBay(người, giây chậm): giẫm bẫy. tat(x, z): vùng này Mắt Than đã dập. onHit(tin "mobHit"): Fight gán, để báo độc ăn dần
+local Mobs = { onDead = nil, onHit = nil, onBay = nil, onGay = nil, onTo = nil, tat = nil, mu = nil } -- onBay(người, giây chậm): giẫm bẫy. tat(x, z): vùng này Mắt Than đã dập. onHit(tin "mobHit"): Fight gán, để báo độc ăn dần
 local api = nil
 local world = L.world(1)
 local evTin: RemoteEvent, evNhip: UnreliableRemoteEvent
@@ -39,6 +39,10 @@ local env = {
 }
 function env.tat(x: number, z: number): boolean
 	return Mobs.tat ~= nil and Mobs.tat(x, z)
+end
+-- trời mù: người đứng đây thì quái nhìn được mấy phần tầm (CoQuanRung gán lúc Gió Đổi Chiều)
+function env.mu(p): number
+	return Mobs.mu and Mobs.mu(p) or 1
 end
 function env.ground(x: number, z: number, y: number): number?
 	if flat then

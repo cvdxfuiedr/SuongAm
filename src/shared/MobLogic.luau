@@ -545,7 +545,7 @@ function think.idle(w, m, players, by, now, dt, env, ev)
 			local dx, dz = p.x - m.x, p.z - m.z
 			local d = math.sqrt(dx * dx + dz * dz)
 			local kin = p.kin -- đang ngậm kẹo lặng
-			if not p.dead and d <= m.k.sight * (kin and kin.thay or 1) and math.abs(p.y - m.y) <= M.EYE_UP and fooled(m, p) then
+			if not p.dead and d <= m.k.sight * (kin and kin.thay or 1) * (env.mu and env.mu(p) or 1) and math.abs(p.y - m.y) <= M.EYE_UP and fooled(m, p) then
 				if d <= (kin and kin.nghe or M.HEAR) or (math.abs(angleDiff(m.yaw, yawTo(dx, dz))) <= M.VIEW and env.see(m.x, m.y, m.z, p.x, p.y, p.z)) then
 					engage(w, m, p.player, now, env, ev)
 					return

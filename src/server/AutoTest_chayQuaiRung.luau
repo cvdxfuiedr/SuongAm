@@ -192,7 +192,7 @@ return function(t)
 		go(0, 4)
 		local than = Mobs.spawn("ThoDotThan", at.X, at.Y, at.Z, { quiet = true })
 		local cho = Mobs.spawn("ChoTro", at.X + 5, at.Y, at.Z, { quiet = true })
-		cho.senseAt = math.huge
+		cho.senseAt, cho.untilT = math.huge, math.huge -- đừng đi dạo ra khỏi vòng nổ
 		local hp, mau = f().hp, cho.hp
 		kill(than)
 		task.wait(0.6)

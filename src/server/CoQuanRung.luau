@@ -5,6 +5,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local C = require(Shared.CoQuanLogic)
 local R = require(Shared.RungLogic)
 local M = require(Shared.MobConfig)
+local RunConfig = require(Shared.RunConfig)
 local ChongHack = require(script.Parent.ChongHack)
 local Fight = require(script.Parent.Fight)
 local Loot = require(script.Parent.Loot)
@@ -135,6 +136,7 @@ local function snuff(e, p: Player)
 	mem[e.key] = true
 	local now, b, team = kit.api.clock(), e.box, Loot.team()
 	e.model:SetAttribute("Tat", true)
+	e.model:SetAttribute("DaDap", true) -- script thời tiết đọc
 	local h = hinh(e)
 	drop(h:FindFirstChild("Lua"))
 	paint(h:FindFirstChild("Loi"), TRO, Enum.Material.Slate)
@@ -194,6 +196,7 @@ local function nets(now: number, foes)
 					Mobs.snare(m, e.o.giu, now)
 					drop(hinh(e):FindFirstChild("Luoi"))
 					e.model:SetAttribute("Roi", true)
+					e.model:SetAttribute("DaDung", true)
 					kit.fx("vong", e, { id = m.id, secs = e.o.giu })
 					break
 				end
@@ -379,6 +382,7 @@ local function nest(e, p: Player, now: number)
 	end
 	mem[e.key] = true
 	e.model:SetAttribute("Roi", now)
+	e.model:SetAttribute("DaDung", true)
 	kit.fx("to", e, { t = now })
 	local mine, b = kit.turn(), e.box
 	task.delay(R.TO.roi, function()
@@ -469,6 +473,63 @@ local function crows(now: number, dt: number)
 			end
 		end
 	end
+end
+
+-- ===== Gió Đổi Chiều: hình và tiếng do script ThoiTiet của map tự chạy theo thuộc tính GioDoi =====
+local gio = { at = nil, pha = nil, quaAt = 0, qua = {} }
+local LOI = { bao = "R_GIO", gio = "R_GIO_DO", quang = "R_GIO_QUANG" }
+local function wind(now: number)
+	if not gio.at then
+		return
+	end
+	local pha = R.gioPha(now - gio.at)
+	if pha ~= gio.pha then
+		gio.pha = pha
+		if pha == "bao" then
+			workspace:SetAttribute("GioDoi", workspace:GetServerTimeNow())
+		elseif not pha then
+			gio.at = nil
+		end
+		for _, m in LOI[pha] and Loot.team() or {} do
+			Loot.say(m.player, LOI[pha])
+		end
+	end
+	if pha ~= "gio" or now < gio.quaAt then
+		return
+	end
+	gio.quaAt = now + 1
+	-- quạ kéo tới người đang đứng trên lưng rễ
+	local song = {}
+	for _, m in gio.qua do
+		if Mobs.has(m) then
+			table.insert(song, m)
+		end
+	end
+	gio.qua = song
+	if #song >= R.GIO.maxQua then
+		return
+	end
+	local cao = {}
+	for _, p in Loot.team() do
+		if not p.dead and p.y > R.GIO.cao then
+			table.insert(cao, p)
+		end
+	end
+	local p = cao[math.random(1, math.max(1, #cao))]
+	if p then
+		local a = math.random() * 2 * math.pi
+		local m = Mobs.spawn("QuaChanSat", p.x + math.cos(a) * 14, p.y, p.z + math.sin(a) * 14, { bac = math.min(3, kit.day()), target = p.player, leash = 110, thuong = true })
+		if m then
+			table.insert(gio.qua, m)
+			gio.quaAt = now + R.GIO.qua
+		end
+	end
+end
+function Rung.gio(at: number?) -- bài thử ép giờ
+	if at then
+		gio.at, gio.pha = at, nil
+	end
+	return gio
 end
 
 -- ===== mỗi loại lúc bày ra =====
@@ -608,6 +669,9 @@ function Rung.init(theKit)
 	kit = theKit
 	by, mem = kit.by, kit.mem
 	Fight.onThrow = Rung.onThrow
+	Mobs.mu = function(p)
+		return R.gioNhin(gio.pha, p.y)
+	end
 	Mobs.tat = function(x, z) -- vùng này Mắt Than dập rồi thì xác Thợ Đốt Than thôi nổ
 		local list = {}
 		for _, e in by.MatThan or {} do
@@ -621,10 +685,18 @@ end
 function Rung.start() -- mọi món đã bày xong
 	birdAt = 0
 	sap()
+	gio = { at = nil, pha = nil, quaAt = 0, qua = {} }
+	workspace:SetAttribute("GioDoi", nil)
+	if RunConfig.MAP == 2 then
+		local _, seed = Loot.seed()
+		gio.at = kit.api.clock() + R.gioLuc(seed, kit.day(), RunConfig.NHANH)
+	end
 end
 
 function Rung.stop()
 	table.clear(waves)
+	gio.at, gio.pha = nil, nil
+	workspace:SetAttribute("GioDoi", nil)
 	kit.world:SetAttribute("MatThan", nil)
 end
 
@@ -635,6 +707,7 @@ function Rung.step(now: number, dt: number)
 		return list
 	end
 	pour(now)
+	wind(now)
 	nets(now, foes)
 	trees(now, foes)
 	pits(now, foes)

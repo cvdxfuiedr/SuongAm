@@ -267,7 +267,7 @@ end
 -- tro mỏng đi quanh Mắt Than đã dập. Script thời tiết của map đọc thuộc tính Tro, đặt ở máy nào chỉ máy đó thấy
 local function ash()
 	local root = ctx.root()
-	local want = root and R.tro(R.vung(eyes, root.Position.X, root.Position.Z), workspace:GetAttribute("GioDoi") == true)
+	local want = root and R.tro(R.vung(eyes, root.Position.X, root.Position.Z), typeof(workspace:GetAttribute("GioDoi")) == "number")
 	if want then
 		if not troDat then
 			troCu, troDat = workspace:GetAttribute("Tro"), true

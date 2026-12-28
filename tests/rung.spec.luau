@@ -25,7 +25,19 @@ do -- vùng
 	local list = { { x = 0, z = 0, tat = true }, { x = 1000, z = 0, tat = false } }
 	check("chỗ nào thuộc mắt gần nhất", R.vung(list, 300, 0) == list[1] and R.vung(list, 700, 50) == list[2] and R.vung({}, 0, 0) == nil)
 	check("dập rồi thì tro mỏng, chưa dập thì để thời tiết", (R.tro(list[1], false) or 9) < 0.4 and R.tro(list[2], false) == nil and R.tro(nil, false) == nil)
-	check("Gió Đổi Chiều thì tro dày kể cả chỗ đã dập", R.tro(list[1], true) == 1)
+	check("đang Gió Đổi Chiều thì nhường script thời tiết", R.tro(list[1], true) == nil)
+	local som, muon, khac = math.huge, 0, {}
+	for seed = 1, 400 do
+		for day = 1, 2 do
+			local at = R.gioLuc(seed, day)
+			som, muon, khac[math.floor(at)] = math.min(som, at), math.max(muon, at), true
+		end
+	end
+	local n = 0
+	for _ in khac do n += 1 end
+	check("Gió Đổi Chiều: sau mưa tàn lửa và kẻ săn, xong trước khi trời tối", som >= 535 and muon + R.GIO.het <= 860 and n > 60, ("%.0f tới %.0f"):format(som, muon))
+	check("Gió Đổi Chiều: bốn pha đúng giờ của script thời tiết", R.gioPha(-1) == nil and R.gioPha(5) == "bao" and R.gioPha(30) == "gio" and R.gioPha(70) == "mua" and R.gioPha(120) == "quang" and R.gioPha(185) == nil and R.gioPha(nil) == nil)
+	check("tro dồn: dưới rừng quái nhìn gần hơn, trên rễ thì thường", R.gioNhin("gio", 5) < 1 and R.gioNhin("gio", 42) == 1 and R.gioNhin(nil, 5) == 1)
 end
 
 do -- thân cây
