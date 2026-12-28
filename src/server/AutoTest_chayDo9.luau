@@ -99,7 +99,7 @@ return function(t)
 			if not workspace.DiaDiem:FindFirstChild(name .. i) then table.insert(bad, "thiếu " .. name .. i) end
 		end
 	end
-	check("mốc nào cũng có đồ, hình thật, đứng đúng sàn", #bad == 0 and total == 5 + 8 + 64 + 20 + 4 + 1, total .. " món. " .. table.concat(bad, "; ", 1, math.min(#bad, 8)))
+	check("mốc nào cũng có đồ, hình thật, đứng đúng sàn", #bad == 0 and total == 5 + 8 + 64 + 20 + require(game:GetService("ReplicatedStorage").Shared.BoCucLogic).NHA_NGUYEN + 1, total .. " món. " .. table.concat(bad, "; ", 1, math.min(#bad, 8)))
 
 	-- ===== quái canh sinh, cất, nhớ =====
 	local groups, dead = CanhGac.debug()
@@ -220,7 +220,7 @@ return function(t)
 	-- ===== lái buôn =====
 	local shop = list("LaiBuon")[1]
 	stand(shop, 6)
-	st().s.souls = 0
+	st().s.souls, st().s.stones = 0, 0 -- đánh quái ở trên có thể đã được đá mài
 	tay("press", shop.Name)
 	check("lái buôn mở bảng", until_(function() return tay("showing") == "cho" end, 3), tay("showing"))
 	local goods = st().cho and st().cho.list

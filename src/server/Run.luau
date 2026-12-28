@@ -169,9 +169,12 @@ end
 local CASTLE = 640 -- tường thành xa tâm nhất khoảng 600
 local function outdoor(s, wide: number?): CFrame? -- wide: chỗ trống phải rộng chừng này
 	local mid = moc.TamBanDo.Position
-	local at = Dat.gan(s.x, s.z, function(x, z)
-		return (x - mid.X) ^ 2 + (z - mid.Z) ^ 2 > CASTLE ^ 2 and FogLogic.outside(s, x, z) < -6
-	end, 0, 1300, wide)
+	local function find(far: number)
+		return Dat.gan(s.x, s.z, function(x, z)
+			return (x - mid.X) ^ 2 + (z - mid.Z) ^ 2 > far ^ 2 and FogLogic.outside(s, x, z) < -6
+		end, 0, 1300, wide)
+	end
+	local at = find(CASTLE) or find(0) -- cả vòng sáng nằm gọn trong thành thì đành đứng trong đó, còn hơn ra giữa sương
 	return at and CFrame.new(at)
 end
 Run.outdoor = outdoor -- cho autotest

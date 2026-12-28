@@ -1,5 +1,5 @@
 -- Autotest cơ quan trong map. Chạy: tools\autotest.ps1 -Phan chayCoQuan -TimeoutSec 300 (thêm -Chup để chụp hình).
--- Map đang chạy chưa đặt thẻ nào nên bài này dựng một sân thử trên cao, gắn đủ thẻ như bên vẽ map sẽ làm, rồi gọi CoQuan đọc lại.
+-- Dựng một sân thử trên cao, gắn đủ thẻ như bên vẽ map, rồi gọi CoQuan đọc lại. Cơ quan có thật trên Map 1 thì bài chayMap1CQ lo, ở đây gỡ thẻ của chúng ra.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local C = require(ReplicatedStorage.Shared.CoQuanLogic)
@@ -56,12 +56,16 @@ local function run(t)
 	check("thẻ có sẵn trong map: không mốc nào sai", #CoQuan.bad == 0, table.concat(CoQuan.bad, "; "))
 	task.wait(1.5)
 	local at = p.Character.HumanoidRootPart.Position + Vector3.new(0, 90, 0)
-	local _, had = CoQuan.debug()
-	local n0 = { CuaTat = #(had.CuaTat or {}), BanDap = #(had.BanDap or {}), Khu = #(had.Khu or {}) }
+	CoQuan.stop() -- trả các Model đang bị cất tạm về map, không thì thẻ của chúng còn sót
+	for _, tag in C.THE do
+		for _, x in CollectionService:GetTagged(tag) do
+			CollectionService:RemoveTag(x, tag)
+		end
+	end
 	local san = San.build(at)
 	CoQuan.start(1)
 	local all, by, mem = CoQuan.debug()
-	check("đọc đủ thẻ của sân thử, không mốc nào sai", #CoQuan.bad == 0 and #by.CuaTat == n0.CuaTat + 1 and #by.BanDap == n0.BanDap + 1 and #by.Khu == n0.Khu + 1, table.concat(CoQuan.bad, "; "))
+	check("đọc đủ thẻ của sân thử, không mốc nào sai", #CoQuan.bad == 0 and #by.CuaTat == 1 and #by.BanDap == 1 and #by.Khu == 1, table.concat(CoQuan.bad, "; "))
 	local function go(x, z, lx, lz)
 		local pos = at + Vector3.new(x, 3.2, z)
 		Fight.revive(p, CFrame.lookAt(pos - Vector3.new(0, 3.2, 0), at + Vector3.new(lx or x, 0, lz or z - 5)))

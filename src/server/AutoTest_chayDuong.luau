@@ -33,11 +33,27 @@ return function(t)
 		Fight.refill(p)
 		table.clear(pulls)
 		local path = game:GetService("PathfindingService"):CreatePath({ AgentRadius = 1.8, AgentHeight = 5, AgentCanJump = true, WaypointSpacing = 10 })
-		local ok, e = pcall(path.ComputeAsync, path, at() - Vector3.new(0, 2.5, 0), goal + Vector3.new(0, 0.5, 0))
-		local list = {}
-		for _, w in ok and path:GetWaypoints() or {} do table.insert(list, w.Position) end
-		if #list == 0 then
-			check(("đường từ XuatPhat%d"):format(i), false, ok and path.Status.Name or e)
+		local list, e = {}, nil
+		local stops = { at() - Vector3.new(0, 2.5, 0), goal + Vector3.new(0, 0.5, 0) }
+		if far > 1700 then -- bộ tìm đường của Roblox không nhận chặng quá dài: ghé trụ chuông ở khoảng giữa
+			local mid, best = nil, 1e9
+			for _, m in moc:GetChildren() do
+				local d = m.Name:match("^TruChuong") and m.Position.Y < 20 and math.max(flat(m.Position, s), flat(m.Position, goal)) or 1e9
+				if d < best then mid, best = m, d end
+			end
+			table.insert(stops, 2, (mid.CFrame * CFrame.new(0, 0.5, -9)).Position)
+		end
+		for k = 2, #stops do
+			local ok, err = pcall(path.ComputeAsync, path, stops[k - 1], stops[k])
+			local points = ok and path:GetWaypoints() or {}
+			if #points == 0 then
+				e = ("chặng %d: %s"):format(k - 1, ok and path.Status.Name or err)
+				break
+			end
+			for _, w in points do table.insert(list, w.Position) end
+		end
+		if e then
+			check(("đường từ XuatPhat%d"):format(i), false, e)
 			continue
 		end
 		local r = rf:InvokeClient(p, list, far / 28 * 2 + 5)

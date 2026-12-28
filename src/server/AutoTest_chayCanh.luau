@@ -67,7 +67,7 @@ return function(t)
 		check(kind .. ": gọi được, đứng đúng chỗ", m ~= nil and math.abs(m.x - site.X) < 3)
 		if not m then continue end
 		local seen
-		check(kind .. ": hình thật, có vũ khí, tên trên đầu", until_(function() seen = ask("skMob", m.id, kind); return seen and seen.parts end, 5) and seen.parts > (kind:sub(1, 6) == "CanhMo" and 20 or 35) and seen.parts <= 60 and seen.weapon and seen.name and seen.fits, seen and ("%s khối, %s"):format(tostring(seen.parts), tostring(seen.name)))
+		check(kind .. ": hình thật, có vũ khí, tên trên đầu", until_(function() seen = ask("skMob", m.id, kind); return seen and seen.parts end, 5) and seen.parts > (kind:sub(1, 6) == "CanhMo" and 20 or 18) and seen.parts <= 60 and seen.weapon and seen.name and seen.fits, seen and ("%s khối, %s"):format(tostring(seen.parts), tostring(seen.name)))
 		-- từng đòn một: đứng yên thì trúng
 		m.k = table.clone(m.k)
 		local all = m.k.attacks

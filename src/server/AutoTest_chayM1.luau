@@ -126,7 +126,7 @@ return function(t)
 				end
 			end
 		end
-		check("rương, trụ chuông, nhà nguyện, lò rèn, lái buôn: chỗ nào cũng đứng bấm được", #far == 0 and count >= 64 + 20 + 4 + 1 + 8, count .. " món. " .. join(far))
+		check("rương, trụ chuông, nhà nguyện, lò rèn, lái buôn: chỗ nào cũng đứng bấm được", #far == 0 and count >= 64 + 20 + B.NHA_NGUYEN + 1 + 8, count .. " món. " .. join(far))
 	end
 
 	-- ===== chỗ xuất phát, sân boss =====
@@ -217,7 +217,7 @@ return function(t)
 		end
 		check("đường xe tang: có đất suốt đường, xe không đâm vào gì", #bad == 0, join(bad, 14))
 	end
-	-- đi từ ngoài vào tới chỗ bấm: cả 7 nhà nguyện (trận này chỉ 4 cái có đèn) và 8 lái buôn
+	-- đi từ ngoài vào tới chỗ bấm: cả 7 nhà nguyện (trận này chỉ B.NHA_NGUYEN cái có đèn) và 8 lái buôn
 	do
 		local goal, closed = {}, {}
 		for seed = 1, 60 do

@@ -165,7 +165,7 @@ Map 1 "Thành Chuông Câm", 3.600 x 3.600 stud (đi được tới khoảng 1.7
 | Boss nhỏ | 6 | Chọn 1 trong 3, mỗi chỗ mang một chất |
 | Trụ Chuông | 20 | Lên cấp, hồi máu, đầy bình |
 | Lái buôn | 8 | Bán đồ bằng Đốm Sáng |
-| Nhà nguyện | 7, mỗi trận 4 cái dùng được (có trên bản đồ) | Thêm 1 bình máu, mỗi người 1 lần |
+| Nhà nguyện | 7, mỗi trận 3 cái dùng được (có trên bản đồ) | Thêm 1 bình máu, mỗi người 1 lần |
 | Lò rèn | 1 | Dùng đá mài nâng bậc vũ khí |
 | Rương | 64 | Không hiện trên bản đồ |
 
