@@ -24,7 +24,9 @@ const i0 = khach.indexOf('local KHU = {'), i1 = khach.indexOf('\n}\n', i0) + 3; 
 	{ "Cổng phụ tây bắc", V(-409, 9, -357), V(-433, 16, -381) }, { "Tường vỡ phía đông", V(480, 9, -17), V(560, 16, -17) },
 	{ "Sân boss 1", V(-1236, 9, -1178), V(-1264, 12, -1264) }, { "Sân boss 2", V(1270, 9, -1178), V(1294, 12, -1264) }, { "Sân boss 3", V(1202, 9, 1261), V(1264, 12, 1323) },
 	{ "Sân boss 4", V(-1201, 9, 83), V(-1289, 12, 86) }, { "Sân boss 5", V(164, 9, -1440), V(88, 12, -1484) },
-	{ "Đồi Tro, đầu map", V(-176, 80, 1640), V(0, 60, 0) },
+	{ "Đồi Tro, đầu map", V(-176, 80, 1640), V(0, 60, 0) }, { "Làng Cháy", V(-900, 12, 1430), V(-970, 14, 1485) }, { "Đồn Canh", V(1014, 12, -1400), V(1014, 30, -1520) }, { "Mỏ Đá", V(905, 8, -470), V(930, -20, -640) },
+	{ "Gò Giá Treo Cổ", V(-905, 40, -90), V(-905, 30, -150) }, { "Trại Vây Thành", V(-720, 12, 770), V(-800, 12, 760) }, { "Cầu Dẫn Nước", V(-160, 12, -940), V(-250, 20, -960) }, { "Cầu Thu Phí", V(715, 12, 1305), V(835, 14, 1287) },
+	{ "Vườn Quả Chết", V(905, 12, 170), V(928, 8, 328) }, { "Cối Xay Đông", V(1330, 12, 976), V(1420, 40, 976) }, { "Vòng Đá Cổ", V(-1230, 12, -530), V(-1165, 8, -560) }, { "Nhà Nguyện Nam", V(1000, 12, 1440), V(1010, 14, 1535) },
 }
 ` + khach.slice(i1); khach = khach.replace("Chỉ để đi thử mẫu C", "Chỉ để đi thử Map 1").replace('workspace:Raycast(k[2] + V(0, 6, 0), V(0, -40, 0))', 'workspace:Raycast(k[2] + V(0, 6, 0), V(0, -200, 0))');
 khach = khach.replace('	local c, k = me.Character, KHU[i]\n', '	local c, k = me.Character, KHU[i]\n	if k then pcall(function() me:RequestStreamAroundAsync(k[2], 5) end) end\n');
