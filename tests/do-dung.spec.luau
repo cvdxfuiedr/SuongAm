@@ -42,7 +42,8 @@ do
 	check("bùa tự hồi sinh không bấm được", id == nil and no == "tu")
 	id, no = D.check(s, 4, "bui", { ult = 100, hero = true })
 	check("chiêu cuối đầy rồi thì không phí bụi", id == nil and no == "day" and D.check(s, 4, "bui", { ult = 60, hero = true }) == "bui")
-	check("mỡ, bùa trốn sương chỉ ăn trong hạn", D.grease(10, 5) == 1 + D.KINDS.mo.dmg and D.grease(10, 11) == 1 and D.grease(nil, 0) == 1 and near(D.fogCut(10, 5), 0.35, 1e-6) and D.fogCut(10, 11) == 1)
+	local function mo(dung, now) return table.concat({ tostring((D.grease(dung, now))), tostring(select(2, D.grease(dung, now))) }, "/") end
+	check("mỡ, bùa trốn sương chỉ ăn trong hạn", mo({ mo = 10 }, 5) == "1.2/lua" and mo({ mo = 10 }, 11) == "1/nil" and mo(nil, 0) == "1/nil" and mo({ mo_bang = 10 }, 5) == "1.2/bang" and near(D.fogCut(10, 5), 0.35, 1e-6) and D.fogCut(10, 11) == 1)
 end
 
 -- ===== ném =====
@@ -110,6 +111,30 @@ do
 		stone += da2
 	end
 	check("thùng ra Đốm Sáng lẻ và đồ dùng, quặng ra đá mài", not wrong and souls > 5 and souls < 9 and near(dung / 5000, K.BREAK.thung.dung, 0.02) and near(stone / 5000, K.BREAK.quang.da, 0.03), ("%.1f"):format(souls))
+end
+
+-- ===== sáu lọ mỡ =====
+do
+	local seen, n = {}, 0
+	for i = 1, 6000 do
+		local id = D.roll(K.rng(i, "mo"), "ruong", true)
+		if D.KINDS[id].chat then seen[id] = (seen[id] or 0) + 1; n += 1 end
+	end
+	local ok = #D.MO == 6
+	for _, id in D.MO do ok = ok and near((seen[id] or 0) / n, 1 / 6, 0.05) end
+	check("mỡ: đủ 6 lọ, rơi đều nhau, tổng phần không đổi", ok and near(n / 6000, 3 / 16, 0.02), ("%.3f"):format(n / 6000))
+	local chat = {}
+	for _, id in D.MO do chat[D.KINDS[id].chat] = true end
+	ok = true
+	for _, c in require("../src/shared/ChatLogic").ORDER do ok = ok and chat[c] == true end
+	check("mỡ: mỗi chất đúng một lọ", ok)
+	ok = true
+	for i = 1, 400 do
+		local jar = false
+		for _, g in K.market(i, "LaiBuon1", 8, false, i % 2 + 1, false) do jar = jar or g.id ~= nil and D.KINDS[g.id].chat ~= nil end
+		ok = ok and jar
+	end
+	check("mỡ: quầy thường nào cũng có bán", ok)
 end
 
 -- ===== bảng chọn =====

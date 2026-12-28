@@ -11,7 +11,7 @@ D.KINDS = {
 	theluc = { max = 3, gia = 70, secs = 15, regen = 22 }, -- đầy thể lực ngay, rồi hồi thêm regen mỗi giây trong secs
 	bom = { max = 4, gia = 90, nem = true, far = 30, r = 9, damage = 85, poise = 16, speed = 42 }, -- nổ quanh r stud
 	dao = { max = 8, gia = 30, nem = true, far = 52, half = 1.7, damage = 34, poise = 5, speed = 110 }, -- bay thẳng, trúng con đầu tiên
-	mo = { max = 3, gia = 110, secs = 30, dmg = 0.2 },
+	mo = { max = 3, gia = 110, secs = 30, dmg = 0.2, chat = "lua" }, -- Mỡ Đổi Chất: bôi vào thì đòn mang chất in trên lọ, đè lên chất sẵn có. 5 lọ còn lại (mo_<chất>) thêm ở dưới
 	bui = { max = 2, gia = 130, ult = 45 },
 	suong = { max = 2, gia = 100, secs = 60, cut = 0.65 },
 	sanh = { max = 4, gia = 25, nem = true, thang = true, ngay = true, far = 28, speed = 46, r = 34 }, -- vỡ kêu: quái đang rảnh trong r stud đi tới xem
@@ -20,8 +20,19 @@ D.KINDS = {
 	hoisinh = { max = 1, gia = 400, tu = true, motMinh = true },
 }
 D.ORDER = { "theluc", "bom", "dao", "mo", "bui", "suong", "sanh", "keo", "dau", "hoisinh" }
+D.MO = { "mo" } -- 6 lọ mỡ, bôi lọ mới thì lọ cũ hết
+for _, chat in { "set", "thanh", "mau", "bang", "doc" } do
+	local id = "mo_" .. chat
+	D.KINDS[id] = table.clone(D.KINDS.mo)
+	D.KINDS[id].chat = chat
+	table.insert(D.MO, id)
+	table.insert(D.ORDER, id)
+end
 
--- tỉ lệ từng món theo chỗ rơi: { món, phần, số cái mỗi lần }
+-- món dùng xong còn tác dụng một lúc: thuộc tính Dung_<món> trên người và đồng hồ trên màn hình
+D.BUFFS = { "theluc", "suong", "keo", table.unpack(D.MO) }
+
+-- tỉ lệ từng món theo chỗ rơi: { món, phần, số cái mỗi lần }. "mo" = một trong 6 lọ, đều nhau
 D.ODDS = {
 	quai = { { "theluc", 3, 1 }, { "dao", 4, 2 }, { "bom", 2, 1 }, { "mo", 1, 1 }, { "sanh", 2, 2 } },
 	thung = { { "theluc", 3, 1 }, { "dao", 4, 2 }, { "bom", 3, 1 }, { "mo", 2, 1 }, { "suong", 1, 1 }, { "sanh", 3, 2 }, { "keo", 1, 1 } },
@@ -121,13 +132,18 @@ local function pick(rand, rows): (string, number)
 	return rows[1][1], rows[1][3]
 end
 
+-- lọ mỡ bất kỳ
+function D.jar(rand): string
+	return D.MO[math.min(#D.MO, math.floor(rand() * #D.MO) + 1)]
+end
+
 -- bốc 1 món theo chỗ rơi. alone = đội chỉ có 1 người: không thì đừng cho bùa tự hồi sinh
 function D.roll(rand, from: string, alone: boolean): (string, number)
 	local id, n = pick(rand, D.ODDS[from])
 	if D.KINDS[id].motMinh and not alone then
 		return "bui", 1
 	end
-	return id, n
+	return id == "mo" and D.jar(rand) or id, n
 end
 
 -- hệ số sát thương sương khi đang có bùa trốn sương
@@ -135,8 +151,14 @@ function D.fogCut(till: number?, now: number): number
 	return till and now < till and 1 - D.KINDS.suong.cut or 1
 end
 
-function D.grease(till: number?, now: number): number
-	return till and now < till and 1 + D.KINDS.mo.dmg or 1
+-- lọ mỡ đang bôi: hệ số sát thương và chất của nó. dung = { [món] = lúc hết }
+function D.grease(dung, now: number): (number, string?)
+	for _, id in dung and D.MO or {} do
+		if dung[id] and now < dung[id] then
+			return 1 + D.KINDS[id].dmg, D.KINDS[id].chat
+		end
+	end
+	return 1, nil
 end
 
 -- quái nhìn người này kém đi bao nhiêu khi đang ngậm kẹo lặng: { thay, nghe }, nil = như thường (MobLogic, CoQuanLogic đọc p.kin)

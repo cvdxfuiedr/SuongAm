@@ -22,7 +22,7 @@ do
 	check("khu có màu sẵn, màu lạ thì để nguyên trời", C.read("Khu", { Mau = "tro" }).troi[3] < 1 and C.read("Khu", { Mau = "???" }).troi[3] == 1)
 	local out = true
 	for k in C.THE do
-		out = out and table.find(C.THU_TU, k) ~= nil
+		out = out and (k == "BanTho" or table.find(C.THU_TU, k) ~= nil) -- bàn thờ dựng riêng, theo sân boss
 	end
 	check("thẻ nào cũng có trong thứ tự dựng", out)
 end
@@ -306,6 +306,70 @@ do
 		t += 1 / 60
 	end
 	check("đổi khu mất chừng 3 giây, không giật", math.abs(t - C.KHU.secs) < 0.1, t)
+end
+
+-- ===== chuông lớn =====
+do
+	local k = C.CHUONG
+	-- inside(t): lúc t có người trong vòng không. Trả về nhật ký "dot@giây"
+	local function run(inside)
+		local b, t, log = C.bell(), 0, {}
+		while t < 200 do
+			t += 0.1
+			local e = C.bellStep(b, 0.1, inside(t))
+			if e then
+				table.insert(log, ("%s@%d"):format(e, math.floor(t + 0.05)))
+				if e ~= "dot" then break end
+			end
+		end
+		return table.concat(log, " ")
+	end
+	local r = run(function() return true end)
+	check("chuông: đứng yên trong vòng thì đủ 3 đợt rồi xong", r == "dot@3 dot@23 dot@43 xong@63" or r == "dot@3 dot@23 dot@43 xong@62", r)
+	r = run(function(t) return t < 12 end)
+	check("chuông: bỏ đi 10 giây liền thì hỏng", r == "dot@3 hong@22" or r == "dot@3 hong@21", r)
+	r = run(function(t) return t % 14 < 6 end)
+	check("chuông: ra vào thì vẫn giữ được, nhưng giờ ở ngoài không tính", r:find("xong") ~= nil and tonumber(r:match("xong@(%d+)")) > 110, r)
+	local ok, more = #k.luc == 3 and k.secs == 60 and k.cho >= C.BAO_TRUOC, true
+	for n = 1, 4 do
+		for i = 1, #k.luc do
+			local l = C.bellTroops(n, i)
+			local boss = 0
+			for _, q in l do ok = ok and MC.KINDS[q[1]] ~= nil; boss += q[2] and 1 or 0 end
+			ok = ok and boss >= 1 -- đợt nào cũng có đội trưởng
+			more = more and (n == 1 or #l >= #C.bellTroops(n - 1, i))
+		end
+	end
+	check("chuông: quái có thật, đợt nào cũng có đội trưởng, đông người thì quái không ít đi", ok and more)
+	check("chuông: vòng giữ map ghi bậy thì kéo về", C.read("ChuongLon", {}).tam == k.tam and C.read("ChuongLon", { Tam = 3 }).tam == 18 and C.read("ChuongLon", { Tam = 0 / 0 }).tam == k.tam)
+end
+
+-- ===== Vật Tế =====
+do
+	local B = require("../src/shared/BossConfig")
+	local BL = require("../src/shared/BossLogic")
+	local goc = B.get("QuyDaBao")
+	local dau = goc.DAU
+	local c = C.offered(goc)
+	local name = next(goc.ATTACKS)
+	local a, b = BL.damageOf({ cfg = goc }, { name = name }), BL.damageOf({ cfg = c }, { name = name })
+	check("Vật Tế: boss đánh đau thêm đúng hệ số, bảng gốc không đổi", math.abs(b / a - C.TE.dau) < 1e-6 and goc.DAU == dau and c.id == goc.id)
+	local K = require("../src/shared/LootLogic")
+	local bad = ""
+	for i = 1, 800 do
+		for n = 1, 2 do
+			local x, y = K.nightReward(i, n, 9), K.nightReward(i, n, 9, true)
+			if #x ~= 3 or #y ~= 4 or y[4].kind ~= "vukhi" then bad = "số món" end
+			for j = 1, 3 do
+				if x[j].kind ~= y[j].kind or x[j].fx ~= y[j].fx or (x[j].item and x[j].item.id) ~= (y[j].item and y[j].item.id) then bad = "3 món đầu bị đổi" end
+				if y[j].item and y[j].item.id == y[4].item.id then bad = "trùng vũ khí" end
+			end
+			if y[4].item.tier < 3 then bad = "bậc thấp" end
+		end
+	end
+	check("Vật Tế: 3 món cũ y nguyên, thêm món thứ 4 là vũ khí bậc cao khác loại", bad == "", bad)
+	local Kinh = require("../src/shared/KinhLogic")
+	check("Vật Tế ở đêm trùm cuối: thêm 1 mảnh kính, chỉ khi có mặt đủ 3 đêm", #Kinh.award(5, 9, 3, 0, 1).kinh == #Kinh.award(5, 9, 3, 0).kinh + 1 and #Kinh.award(5, 9, 2, 0, 1).kinh == #Kinh.award(5, 9, 2, 0).kinh)
 end
 
 do

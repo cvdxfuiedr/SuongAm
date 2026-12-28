@@ -10,6 +10,7 @@ return {
 	-- bảng rèn
 	T_REN = { vi = "LÒ RÈN", en = "THE FORGE" },
 	DD_DA = { vi = "Đá mài %d/%d", en = "Whetstones %d/%d" },
+	DD_TE = { vi = "Vật Tế %d", en = "Tribute %d" },
 	DD_DO = { vi = "Đá mài %d/%d  ·  Chìa của đội %d/%d", en = "Whetstones %d/%d  ·  Team keys %d/%d" },
 	N_REN = { vi = "RÈN (%d đá)", en = "FORGE (stones: %d)" },
 	N_REN_THIEU = { vi = "Cần %d đá, thiếu %d", en = "Costs %d, need %d more" },

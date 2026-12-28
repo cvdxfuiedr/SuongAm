@@ -35,7 +35,7 @@ local loose = {} -- bảng mở lúc nào cũng được, kể cả đang gục 
 
 -- dữ liệu giả dài nhất cho autotest
 local FAKE = {
-	match = 0, level = 9, souls = 99999, kills = 120, equip = 1, prayed = 2, opened = {}, chapels = {}, stones = 1, keys = 2,
+	match = 0, level = 9, souls = 99999, kills = 120, equip = 1, prayed = 2, opened = {}, chapels = {}, stones = 1, keys = 2, te = 1,
 	shop = { flask = false, charms = { { fx = "giap", val = 0.09, sold = false }, { fx = "theluc", val = 0.18, sold = true }, { fx = "nere", val = 0.13, sold = false } } },
 	weapons = {
 		{ id = "KiemBan", tier = 4, fx = "giap", val = 0.09, chat = "thanh" }, { id = "GuomDai", tier = 4, fx = "theluc", val = 0.18, chat = "doc" },
@@ -149,7 +149,8 @@ end
 
 -- chỗ đặt 4 ô vũ khí xếp 2 hàng. Màn thấp quá (điện thoại nhỏ) thì cho cuộn, không bóp ô tới mức nút đè lên chữ
 local CARD = 110
-local function cards(x: number, top: number, w: number, bh: number): (GuiObject, number, number, number)
+local function cards(x: number, top: number, w: number, bh: number, low: number?): (GuiObject, number, number, number) -- low: ô thấp nhất chừng này
+	local CARD = low or CARD
 	local ch = math.floor((bh - 8) / 2)
 	if ch >= CARD then
 		return panel, x, top, ch
@@ -167,7 +168,7 @@ local draw = {}
 function draw.tui(w: number, h: number)
 	local v = view()
 	local n = #v.pending
-	lab(panel, 134, 6, w - 134 - (n > 0 and 198 or 60), 40, Lang.get("DD_DO", v.stones or 0, K.MAX_STONES, v.keys or 0, K.MAX_KEYS), 14, Theme.DIEM_TRU).Name = "DoDem"
+	lab(panel, 134, 6, w - 134 - (n > 0 and 198 or 60), 40, Lang.get("DD_DO", v.stones or 0, K.MAX_STONES, v.keys or 0, K.MAX_KEYS) .. ((v.te or 0) > 0 and "  ·  " .. Lang.get("DD_TE", v.te) or ""), 14, Theme.DIEM_TRU).Name = "DoDem"
 	if n > 0 then
 		btn(panel, "Cho", w - 52 - 138, 4, 130, 44, Lang.get("N_CHO", n), "chinh", function()
 			local p = firstPending()
@@ -296,9 +297,14 @@ function draw.thuong(w: number, h: number)
 	bagButton(w)
 	local n = #p.options
 	local cw, ch = math.floor((w - 8 - 8 * n) / n), h - 62
+	local host, x0, y0, cot = panel, 8, 54, n
+	if n > 3 and cw < 165 then -- 4 món (đã dâng Vật Tế) trên màn hẹp: xếp 2 hàng, thấp quá thì cuộn
+		cw, cot = math.floor((w - 32) / 2), 2
+		host, x0, y0, ch = cards(8, 54, cw * 2 + 8, h - 62, 160)
+	end
 	for i, o in p.options do
 		local item = o.item
-		local f = box(panel, 8 + (i - 1) * (cw + 8), 54, cw, ch, item and TIER[item.tier] or Theme.DIEM_TRU)
+		local f = box(host, x0 + (i - 1) % cot * (cw + 8), y0 + (i - 1) // cot * (ch + 8), cw, ch, item and TIER[item.tier] or Theme.DIEM_TRU)
 		if item then
 			weaponLines(f, cw, item)
 			lab(f, 10, 62, cw - 20, 34, moTa(item), 13, MO)
@@ -474,7 +480,7 @@ local function signature(): string
 		return table.concat({ cur.name, Lang.code, Hud.root.AbsoluteSize.X, Hud.root.AbsoluteSize.Y, more.sign(cur.demo) }, "|")
 	end
 	local v = view()
-	local t = { cur.name, Lang.code, Hud.root.AbsoluteSize.X, Hud.root.AbsoluteSize.Y, v.level, v.equip, #v.charms, v.luat or "", #v.pending, v.prayed, v.stones or 0, v.keys or 0 }
+	local t = { cur.name, Lang.code, Hud.root.AbsoluteSize.X, Hud.root.AbsoluteSize.Y, v.level, v.equip, #v.charms, v.luat or "", #v.pending, v.prayed, v.stones or 0, v.keys or 0, v.te or 0 }
 	if SPOT[cur.name] then
 		table.insert(t, v.souls)
 	end

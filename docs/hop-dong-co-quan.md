@@ -22,6 +22,8 @@ Luật: `src/shared/CoQuanLogic.luau`, `src/shared/BuaLuat.luau`, `src/shared/Do
 | `CoQuan_DenTru` | Đèn trụ. Thắp lên thì sáng suốt trận, viền sáng hiện quanh bẫy, tường nứt, kẻ báo động trong 70 stud | không có |
 | `CoQuan_BaoDong` | Lính canh 1 máu. Thấy người liền 1,5 giây thì hú, lính quanh đó kéo tới. Mặt trước = hướng nó canh | `Tam` hú xa 30 tới 140 (mặc định 90), `Quai` tên loại lính, `Bac` 1 tới 3 |
 | `CoQuan_SuongCua` | Màn sương che cổng sân boss lúc đang đánh. Mốc này chặn người thật, nên đặt vừa khít cổng. Tính các mốc trong 80 stud quanh sân; không có mốc nào thì sương phủ vừa khung `SongSat` của cổng, không chặn thêm | không có |
+| `CoQuan_ChuongLon` | Chuông lớn, ai tới cũng rung được: giữ chuông 60 giây qua 3 đợt quái mạnh thì cả đội được thưởng (mục 13). Đáy mốc = mặt đất, nên cao 10 trở lên, rộng 8 trở lên | `Tam` bán kính vòng giữ, 18 tới 70 (mặc định 45). Gắn lên Model thì quả chuông là Model con tên `Chuong`, pivot ở chỗ treo |
+| `CoQuan_BanTho` | Bàn thờ dâng Vật Tế (mục 13). **Không cần đặt**: code tự dựng cạnh sân boss mỗi trận | |
 | `CoQuan_Khu` | Khối bao quanh một vùng: vào trong thì trời đổi màu, có tiếng riêng, chuyển trong 3 giây. Chỉ ở máy người chơi | `Mau` = `pho`, `thap`, `tro`, `ham`; hoặc tự pha `MauTroi` (Color3), `Suong` 0 tới 0,6. `Tieng` (mã âm thanh), `ToTieng` 0 tới 1, `Ten` |
 | `PhongAn_TuongGia` | Tường giả. Đòn nào trúng cũng tan (đánh thường, tên bắn, bom), tan thì cả đội cùng thấy và mở suốt trận. Không có lời nhắc, đèn trụ cũng không soi ra | Model có PrimaryPart `Chan` thì lấy đúng khối đó làm chỗ chặn |
 | `PhongAn_Ruong` | Rương phòng ẩn. Đáy mốc = sàn, mặt trước = mặt rương. Chỉ nhận Part | `Bac` 1 tới 3 (mặc định 1), `Kieu` = `go`, `quy`, `laudai`, `kho` (mặc định `go`) |
@@ -45,7 +47,9 @@ Gợi ý đặt:
 | Kẹo Lặng (2) | 20 giây: quái chỉ thấy từ 40% tầm nhìn, chỉ nghe trong 5 stud. Ra đòn, ném bom hay dao là hết | thùng, rương, lái buôn |
 | Đầu Lâu Mồi (2) | 6 giây lính thường trong 40 stud bỏ người, vây lấy nó. Boss, đội trưởng, hiệp sĩ sắt không mắc | rương, lái buôn |
 
-Ba món này không dùng được trong trận boss đêm (bấm thì báo, không mất món).
+| Sáu lọ mỡ (mỗi loại 3) | Bôi vũ khí 30 giây: đòn mang chất của lọ thay cho chất vũ khí, đau thêm 20%. Bôi lọ mới thì thay lọ cũ. Loại: `mo` lửa, `mo_set` sét, `mo_thanh` thánh, `mo_mau` chảy máu, `mo_bang` băng, `mo_doc` độc | rương, quái; quầy lái buôn nào cũng luôn có 1 lọ, giá 110 |
+
+Mảnh Sành, Kẹo Lặng, Đầu Lâu Mồi không dùng được trong trận boss đêm (bấm thì báo, không mất món).
 
 ## 4. Bùa có luật riêng
 Mỗi người đeo 1 lá, lấy lá mới thì lá cũ mất. Là lựa chọn thứ 3 ở kho bùa (luôn có), tháp ấn và kho báu (35%).
@@ -168,3 +172,23 @@ Hai bên chạy cùng lúc được, không phải sửa script nào. Đã thử
 Mô phỏng (người né đúng 70%, chỉ số đêm 3, `tests/boss-tuong-*.spec.luau`): một người thắng 58%, trận 161 giây; hai người 63–66%; ba người 72–77%.
 
 **Bài thử**: `chayLinh2` (từng con lính và quạ), `don0CX` (Cặp Chó Xích), `don0LT` (Lão Tướng). Cả ba đo khớp từng khung hình, hở quá 0,05 stud là hỏng.
+
+## 13. Chuông lớn, Vật Tế
+
+Số ở `CoQuanLogic.CHUONG` và `CoQuanLogic.TE`, đều là số tạm chờ duyệt.
+
+**Chuông lớn**
+- Rung xong 3 giây thì đợt đầu ra; đợt 2, 3 ở giây 20, 40. Giờ chỉ chạy khi có người đứng trong vòng cọc sáng.
+- Bỏ trống vòng 10 giây liền thì hỏng, quái tan, 30 giây sau rung lại được. Giữ xong thì hết, mỗi chuông một lần một trận.
+- Thưởng cả đội: bảng chọn bậc 4, 200 Đốm Sáng, 1 đá mài.
+- **Người dựng map cần làm:** đặt 1 mốc `CoQuan_ChuongLon` ngoài trời, chỗ bằng, trống bán kính khoảng 45 stud, không sát vực hay cửa nhà. Map chưa có mốc nào thì code tự đặt một cái ở chỗ trống trong vòng 1.
+- Mô phỏng một người, né đúng 50%: ngày 1 thắng 93%, ngày 2 thắng 77%.
+
+**Vật Tế**
+- Boss ngoài map (từ ngày 2) ngã thì đội được 1 Vật Tế, giữ tối đa 1, có thêm thì đổi ra 150 Đốm Sáng.
+- Dâng ở bàn thờ cạnh sân boss, ban ngày hoặc trong trại nghỉ. Đêm đó boss thêm 12% máu, đau thêm 8%. Thua cũng mất.
+- Thắng đêm 2 thì bảng thưởng có món thứ tư: một vũ khí bậc 3 hoặc 4. Thắng đêm 3 thì thêm 1 mảnh kính.
+- Bàn thờ ở (-13, 72) so với tâm sân, phía ngoài cổng. Map vẽ sân boss xin chừa trống 6 x 4 stud chỗ đó.
+- Mô phỏng một người, né đúng 70%: tỉ lệ thắng từ 58–71% xuống 24–43%; né đúng 80% thì 71–81% (`tests/vat-te.spec.luau`).
+
+**Bài thử**: `chayBaMon` (mỡ, chuông lớn, Vật Tế).
