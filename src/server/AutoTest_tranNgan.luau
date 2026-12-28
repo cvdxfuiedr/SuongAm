@@ -80,7 +80,7 @@ return function(t)
 	check("còn 1,5 giây: vẫn là ngày", Run.stage == "day")
 	check("đúng giờ thì tối", stage("night", 5), Run.stage)
 	until_(function() return boss() ~= nil end, 3)
-	check("trùm thuộc trận ngắn, đúng máu", T.HP[Run.boss] ~= nil and Run.boss == T.pick(7) and math.abs(boss().maxHp - B.get(Run.boss).HP * T.HP[Run.boss] * B.get(Run.boss).HP_MULT[1]) < 2, ("%s %s"):format(Run.boss, tostring(boss().maxHp)))
+	check("trùm thuộc trận ngắn, đúng máu", T.HP[Run.boss] ~= nil and Run.boss == T.pick(7, ChonTran.map()) and math.abs(boss().maxHp - B.get(Run.boss).HP * T.HP[Run.boss] * B.get(Run.boss).HP_MULT[1]) < 2, ("%s %s"):format(Run.boss, tostring(boss().maxHp)))
 	local d = Kho.get(p)
 	local truoc = { xu = d.xu, manh = #d.kinh, trum = d.kl.trum, kho = d.kho, tran = d.kl.tran }
 	Run.te = false
@@ -104,6 +104,23 @@ return function(t)
 	win()
 	check("mới vào lúc cuối: chỉ nhận mức thua", stage("result", 6) and d.xu == xu + T.THUA, d.xu - xu)
 	stage("lobby", 25)
+
+	-- ===== cấu hình map thứ hai: cỡ 3.600, trùm và vòng sương khai riêng =====
+	local map, goc = workspace.BanDo, { R.HALF, R.R0, R.R1 }
+	R.HALF, R.R0, R.R1 = 1800, 2580, 990
+	map:SetAttribute("TenMap", "Map 2")
+	map:SetAttribute("NganBoss", "LaoTuong=0.9")
+	map:SetAttribute("NganR1", 800)
+	Run.startMatch(7)
+	check("map 2: vào ngày, sương theo số map khai", stage("day", 5) and Run.plan.map.half == 1800 and Run.plan.rings[1].r == 2580 and Run.plan.rings[2].r == 800, Run.plan.rings[2].r)
+	Run.toNight()
+	until_(function() return Run.stage == "night" and boss() ~= nil end, 6)
+	check("map 2: đúng trùm, đúng máu map khai", Run.boss == "LaoTuong" and math.abs(boss().maxHp - B.get("LaoTuong").HP * 0.9 * B.get("LaoTuong").HP_MULT[1]) < 2, Run.boss)
+	win()
+	check("map 2: thắng thì tổng kết", stage("result", 6), Run.stage)
+	stage("lobby", 25)
+	R.HALF, R.R0, R.R1 = table.unpack(goc)
+	for _, ten in { "TenMap", "NganBoss", "NganR1" } do map:SetAttribute(ten, nil) end
 
 	-- ===== trận đủ còn như cũ =====
 	task.wait(0.4)

@@ -17,7 +17,7 @@ Nhánh `tran-ngan`, cắt từ `co-quan` (57d8810). Ba món, mỗi món một co
 | `RoiGame` | Thoát ở phút mấy, chặng nào |
 | `VaoLai` | Vắng mấy giây, cả đội cùng vắng hay còn đồng đội |
 
-Kèm theo: loại trận, cỡ đội, bậc Sương Đặc. Không gửi tên, mã người chơi hay chữ người chơi gõ. Gửi hỏng thì chỉ in một dòng cảnh báo, trận chạy tiếp.
+Kèm theo: loại trận và tên map (ví dụ `Tran ngan - Map 2`), cỡ đội, bậc Sương Đặc. Không gửi tên, mã người chơi hay chữ người chơi gõ. Gửi hỏng thì chỉ in một dòng cảnh báo, trận chạy tiếp.
 
 ## 2. Trận ngắn
 
@@ -56,7 +56,7 @@ Chỉ trong **cùng một server**. Luật ở `src/shared/VaoLaiLogic.luau`, se
 
 - Còn đồng đội: trận chạy tiếp, vào lại có đủ cấp, đồ, Đốm Sáng, máu, bình như lúc rời.
 - Cả đội vắng: trận đứng yên tối đa 300 giây. Vào lại thì giờ của ngày, chiêu, trại nghỉ dời theo. Đang đánh boss thì boss giữ nguyên máu, đứng yên 4 giây.
-- Đứng ở trụ chuông gần chỗ cũ, trong vòng sáng. Ban đêm thì trong sân boss.
+- Đứng ở trụ chuông gần chỗ cũ, cùng tầng, trong vòng sáng. Trụ cùng tầng không đứng được thì trụ tầng khác, rồi tới đúng chỗ cũ. Mặt đất dò từ độ cao cũ xuống, không dò từ trên trời. Ban đêm thì trong sân boss.
 - Trận xong lúc đang vắng: thưởng của những đêm đã qua được cất, vào lại trong 300 giây thì nhận.
 - Quá hạn, hoặc người ngoài đội vào lúc trận đang giữ: bỏ trận cũ, về sảnh.
 
@@ -72,6 +72,28 @@ Roblox tự chọn server khi bấm Chơi lại, và có thể tắt server tr�
 
 Chỉ thử được trên game đã đăng, Studio không dịch chuyển được.
 
+## Map mới phải khai gì
+
+Cả ba món đọc map đang nạp (`workspace.BanDo`), không gắn với Map 1 hay Map 2. Khai bằng thuộc tính (Attributes) ngay trên `workspace.BanDo`. Không khai gì thì vẫn chạy bằng số mặc định. Khai sai thì in một dòng cảnh báo rồi lấy mặc định.
+
+| Thuộc tính | Kiểu | Ý nghĩa | Không khai thì |
+|---|---|---|---|
+| `TenMap` | chữ | Tên map trên bảng thống kê. Viết không dấu, ví dụ `Map 2`; ký tự khác bị bỏ | `Chua dat ten` |
+| `NganBoss` | chữ | Trùm trận ngắn, cách nhau bằng dấu phẩy, thêm `=số` nếu muốn ép hệ số máu: `CoThuTro, QuyDaBao=1.3` | Boss đêm 1 và đêm 2 trong `NightConfig` |
+| `NganR0`, `NganR1`, `NganR2` | số | Bán kính sương trận ngắn: lúc mở, vòng 1, vòng cuối. Phải nhỏ dần, `NganR0` phải trùm góc map (từ 1,42 lần `HALF`). Sai một số thì bỏ cả ba | `R0`, `R1`, `R2` của trận đủ (`RunConfig`) |
+
+Nên khai `TenMap` cho mọi map trước khi đăng, vì đổi tên sau thì số cũ và số mới tách làm hai.
+
+Hệ số máu của boss không ép: bốn boss ở bảng mục 2 dùng số đã cân. Boss khác lấy máu theo đêm nó thuộc về nhân 1,5, 0,77 hoặc 0,75 (đêm 1, 2, 3); không thuộc đêm nào thì 1,2. Đó là số ước chừng, **boss mới phải chạy `tests/tran-ngan-boss.spec.luau` rồi chỉnh**.
+
+Map vẫn cần thư mục mốc `BanDo.Moc` như trận đủ (`TamBanDo`, `SanBoss`, `TruChuong`...). `TruChuong` phải đặt đúng độ cao mặt đất của tầng nó đứng.
+
+Phần chung của trận đủ còn số cứng, chưa đụng vì ngoài ba món này:
+
+- `RunConfig.HALF`, `R0`, `R1`, `R2` và `BoCucLogic.HALF` là số chung cho cả game, đang theo map 2.400. Map 3.600 phải đổi ở đó.
+- `CASTLE` (cỡ khu lâu đài giữa map) trong `Run.luau` và `HuongDan.luau`.
+- Chỗ dậy bình thường (`Run.wakeCF`) dò đất từ trên xuống. Vào lại chỉ rơi về đó khi không còn trụ hay chỗ cũ nào đứng được, ở map hai tầng có thể lên nhầm tầng trên.
+
 ## File cũ đã sửa, nhờ bạn code duyệt
 
 Xem từng dòng: `git diff 57d8810 tran-ngan -- <file>`.
@@ -80,7 +102,7 @@ Xem từng dòng: `git diff 57d8810 tran-ngan -- <file>`.
 |---|---|
 | `src/server/Run.luau` | `setStage` báo cho DoLuong và gửi cờ `ngan`; `startDay` đổi nhịp sương; `startMatch` chốt loại trận; `night` chọn trùm; `result` tách hàm `thuong`; `finish` thắng sau đêm 1; thêm `xoa`, `Run.doi`; `step` lấy giờ tối từ kế hoạch sương và giữ trận khi vắng người; `onJoin`, `spawnAt` gọi VaoLai |
 | `src/server/Fight.luau` | `forget` hỏi VaoLai trước khi cất người và khi hết người; thêm `Fight.drop`, `Fight.resume`; `onPlayer` nhớ `selfAt`; mở `Fight.leave`, `Fight.enter` cho bài thử |
-| `src/server/Loot.luau` | `Loot.dom`, `Loot.ruong` (trận đủ là 1 và 0); `Loot.onOpen`; cờ `back` và `Loot.back` |
+| `src/server/Loot.luau` | `Loot.dom`, `Loot.ruong` (trận đủ là 1 và 0); `Loot.onOpen`; cờ `back` và `Loot.back`; `Loot.doi`; `nearestBell` đưa thêm độ cao trụ cho hàm lọc |
 | `src/server/Sanh.luau` | Đọc xong kho thì không đổi nhân vật của người vừa vào lại (đổi là mất đồ); `given` đưa ra ngoài hàm |
 | `src/server/SuKien.luau` | Giờ tối lấy từ kế hoạch sương; lọc sự kiện cho trận ngắn; thêm `SuKien.doi` |
 | `src/server/Main.server.luau` | 1 dòng bật DoLuong |
@@ -94,10 +116,13 @@ Xem từng dòng: `git diff 57d8810 tran-ngan -- <file>`.
 - Luật: `tests/do-luong`, `tran-ngan`, `tran-ngan-boss`, `vao-lai` (`.spec.luau`), hoặc chạy hết bằng `tools\build.ps1`.
 - Studio: `tools\autotest.ps1 -Phan tranDoLuong`, `-Phan tranNgan`, `-Phan tranVaoLai`, đều `-TimeoutSec 240`.
 
-Đã chạy trên bản cuối: 70 bài luật đều qua; `tranDoLuong` 18/18, `tranNgan` 40/40, `tranVaoLai` 29/29. Bài cũ `tranKho`, `tranB`, `tranC`, `tranMoi`, `chaySK`, `chayNap`, `chayDo9` đều qua ở bản gần cuối, trước lần sửa sự kiện, trụ chuông và giờ có mặt.
+Đã chạy trên bản cuối: 70 bài luật đều qua; `tranNgan` 43/43, `tranVaoLai` 34/34. Chạy trước vài chỗ sửa nhỏ cuối ở `VaoLai` và `T.khai`: `tranDoLuong` 18/18 và bài cũ `tranKho`, `tranB`, `tranC`, `tranMoi`, `chaySK`, `chayNap`, `chayDo9` đều qua.
+
+Hai cấu hình map đã thử: map 2.400 không khai gì, và cấu hình giả cỡ 3.600 khai trùm, vòng sương riêng (chạy trên hình Map 1). Hai tầng thử bằng một sàn đặt cao 42 stud.
 
 Chưa thử được:
 
+- **Map 2 thật**: chưa chạy lần nào. Nhánh `map2-ban-cuoi` chưa nối vào code trận (xem `docs/ban-giao-map2.md` ở nhánh đó). Trần thấp và tán lá trên đất Terrain thật cũng chưa thử.
 - **Hai người thật** (`-Nguoi 2`): máy khách thứ hai không vào được trên máy này, bản gốc `co-quan` cũng vậy. Phần còn đồng đội trong trận lúc mình rớt mạng mới chỉ soi code.
 - Điện thoại thật, rớt mạng thật, và số đo trên Creator Hub (cần game đã đăng).
 - `chayUi` có 2 mục hỏng, bản gốc `co-quan` hỏng y hệt.

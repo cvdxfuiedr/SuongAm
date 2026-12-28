@@ -1,7 +1,9 @@
 -- Chọn trận đủ hay trận ngắn ở sảnh, và nhớ ai vào trận lúc nào. Run cầm nhịp, số ở shared/TranNganLogic.
 -- Lựa chọn nằm ở thuộc tính workspace TranNgan (server đặt, client đọc), chung cả đội, giữ nguyên qua các trận tới lúc có người đổi.
 local Players = game:GetService("Players")
-local T = require(game:GetService("ReplicatedStorage").Shared.TranNganLogic)
+local Shared = game:GetService("ReplicatedStorage").Shared
+local T = require(Shared.TranNganLogic)
+local B = require(Shared.BossConfig)
 
 local ChonTran = {}
 local NGHI = 0.25 -- mỗi người đổi cách nhau ít nhất chừng này giây
@@ -9,6 +11,20 @@ local api, run
 local luc = setmetatable({}, { __mode = "k" }) -- [player] = lần đổi gần nhất
 local vao = {} -- [UserId] = lúc vào trận này. Rời ra vào lại vẫn tính từ lần đầu
 local tu = 0
+
+-- map đang nạp khai gì cho trận ngắn (thuộc tính trên workspace.BanDo, xem docs/tran-ngan.md). Đọc lại mỗi lần gọi: đổi map là đổi theo
+local daNhac = {}
+function ChonTran.map()
+	local m = workspace:FindFirstChild("BanDo")
+	local k = T.khai(m and m:GetAttributes() or {}, B.LIST)
+	for _, loi in k.loi do
+		if not daNhac[loi] then
+			daNhac[loi] = true
+			warn("[TRAN NGAN] " .. loi .. ". Lấy số mặc định")
+		end
+	end
+	return k
+end
 
 -- cổng sắp mở: thôi nhận, để cả đội khỏi bị đổi trận vào giây chót
 function ChonTran.khoa(now: number): boolean

@@ -4,6 +4,8 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local V = require(Shared.VaoLaiLogic)
 local BL = require(Shared.BossLogic)
+local FogLogic = require(Shared.FogLogic)
+local Fog = require(script.Parent.Fog)
 local Kho = require(script.Parent.Kho)
 local Loot = require(script.Parent.Loot)
 local SuKien = require(script.Parent.SuKien)
@@ -16,7 +18,7 @@ local vang = {} -- [UserId] = { luc, x, z, phat } của người đang vắng tr
 local lan = {} -- [UserId] = số lần rời lúc nguy hiểm trong trận này
 local cho = {} -- [UserId] = { luc, a }: thưởng của trận xong lúc họ đang vắng
 local dung = nil -- lúc trận bắt đầu đứng yên, nil = trận đang chạy
-local ve = {} -- [player] = { x, z }: vừa vào lại, nhân vật chưa đặt chỗ
+local ve = {} -- [player] = { x, y, z }: vừa vào lại, nhân vật chưa đặt chỗ
 
 local function bao(p: Player, key: string, ...: any)
 	local a = table.pack(...)
@@ -46,11 +48,13 @@ local function roi(p: Player, d): boolean
 	local pos = root and root.Position
 	if not pos or pos ~= pos then
 		pos = nil
+	else
+		pos -= Vector3.yAxis * (d.restY or 3) -- chân
 	end
 	local nguy = Run.stage == "day" and not d.f.dead and (Fight.inCombat(p) or pos ~= nil and Fight.inFog(pos.X, pos.Z))
 	local n, phat = V.roi(lan[uid], nguy)
 	lan[uid] = n
-	vang[uid] = { luc = Fight.clock(), x = pos and pos.X, z = pos and pos.Z, nguy = nguy, phat = phat }
+	vang[uid] = { luc = Fight.clock(), x = pos and pos.X, y = pos and pos.Y, z = pos and pos.Z, nguy = nguy, phat = phat }
 	return phat
 end
 
@@ -99,7 +103,7 @@ function VaoLai.vao(p: Player): boolean
 		SuKien.doi(dt)
 		ChonTran.doi(dt)
 	end
-	ve[p] = Run.stage == "day" and v.x and { x = v.x, z = v.z } or nil
+	ve[p] = Run.stage == "day" and v.x and { x = v.x, y = v.y, z = v.z } or nil
 	if v.phat then
 		bao(p, "TB_VAO_LAI_PHAT")
 	elseif v.nguy then
@@ -139,14 +143,62 @@ function VaoLai.cat(thuong: (number) -> any)
 	table.clear(vang)
 end
 
--- chỗ vừa rời đi, chỉ dùng một lần. Run tìm chỗ an toàn gần đó
-function VaoLai.choCu(p: Player): (number?, number?)
+-- ===== chỗ đứng lúc vào lại =====
+-- Map có thể nhiều tầng: luôn dò mặt đất từ độ cao đã biết xuống một đoạn ngắn, không dò từ trên trời (trúng mái, cầu, tầng trên)
+local TANG = 14 -- lệch cao hơn chừng này thì coi là tầng khác
+local dat, vuong = RaycastParams.new(), OverlapParams.new()
+dat.FilterType, vuong.FilterType, vuong.RespectCanCollide = Enum.RaycastFilterType.Include, Enum.RaycastFilterType.Include, true
+dat.RespectCanCollide = true -- tán lá, vùng vô hình không phải mặt đất
+
+local function doDat(x: number, y: number, z: number, lech: number): CFrame? -- y: độ cao chân áng chừng, lech: được phép thấp hơn mấy stud
+	local hit = workspace:Raycast(Vector3.new(x, y + 3, z), Vector3.new(0, -3 - lech, 0), dat)
+	if not hit or hit.Normal.Y < 0.7 or #workspace:GetPartBoundsInBox(CFrame.new(x, hit.Position.Y + 3.75, z), Vector3.new(3, 5, 3), vuong) > 0 then
+		return nil
+	end
+	if workspace:Raycast(hit.Position + Vector3.yAxis * 0.5, Vector3.yAxis * 6, dat) then -- trần thấp, kể cả Terrain (GetPartBoundsInBox không thấy Terrain)
+		return nil
+	end
+	return CFrame.new(hit.Position)
+end
+
+-- các trụ chuông cùng tầng từ gần tới xa, rồi trụ bất kỳ tầng nào, không có trụ thì đúng chỗ cũ. nil = không chỗ nào đứng được
+local function anToan(c): CFrame?
+	local solid = { workspace.Terrain }
+	for _, ten in { "BanDo", "SanDau", "DiaDiem", "DoTranDau" } do
+		table.insert(solid, workspace:FindFirstChild(ten))
+	end
+	dat.FilterDescendantsInstances, vuong.FilterDescendantsInstances = solid, solid
+	local s = Fog.state(Fight.clock())
+	for _, cungTang in { true, false } do
+		local daThu = {}
+		while true do
+			local tru = Loot.nearestBell(c.x, c.z, function(bx, bz, by)
+				return not daThu[Vector3.new(bx, by, bz)] and (not cungTang or math.abs(by - c.y) < TANG) and (not s or FogLogic.outside(s, bx, bz) < -12)
+			end)
+			if not tru then
+				break
+			end
+			daThu[Vector3.new(tru.x, tru.y, tru.z)] = true
+			for i = 0, 7 do
+				local a = i * math.pi / 4
+				local cf = doDat(tru.x + math.cos(a) * 7, tru.y, tru.z + math.sin(a) * 7, 5)
+				if cf then
+					return cf
+				end
+			end
+		end
+	end
+	return (not s or FogLogic.outside(s, c.x, c.z) < -6) and doDat(c.x, c.y, c.z, 40) or nil
+end
+
+-- vừa vào lại: chỗ đứng (nil = Run tự tìm), rồi x, z của chỗ vừa rời đi (nil = không phải vừa vào lại). Chỉ dùng một lần
+function VaoLai.choCu(p: Player): (CFrame?, number?, number?)
 	local c = ve[p]
 	ve[p] = nil
 	if c then
-		return c.x, c.z
+		return anToan(c), c.x, c.z
 	end
-	return nil, nil
+	return nil, nil, nil
 end
 
 function VaoLai.init(fight, run)

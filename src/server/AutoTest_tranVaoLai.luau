@@ -84,6 +84,43 @@ return function(t)
 	check("trận chạy tiếp", not Fight.paused and Fight.stage() == "roam" and Run.stage == "day")
 	check("có ghi số đo vào lại", table.concat(ghi, " "):find("VaoLai|10%d|Ngay 1|Ca doi vang") ~= nil, ghi[#ghi])
 
+	-- ===== map hai tầng: sàn thật ở dưới, sàn trên cao 42 stud như lưng rễ Map 2 =====
+	local nen = Run.outdoor(FogLogic.at(Run.plan, 0), 60).Position
+	local san = Instance.new("Part")
+	san.Name, san.Anchored, san.Size, san.Position, san.Parent = "TangTren", true, Vector3.new(60, 2, 60), nen + Vector3.new(0, 41, 0), workspace.BanDo
+	local _, truList = Loot.debug()
+	local giuTru = table.clone(truList)
+	local function dungO(y, bells)
+		table.clear(truList)
+		for _, b in bells do table.insert(truList, b) end
+		p.Character:PivotTo(CFrame.new(nen + Vector3.new(0, y + 3.2, 0)))
+		task.wait(0.4)
+		roi()
+		vao()
+		return p.Character.PrimaryPart.Position - nen
+	end
+	local d = dungO(0, {})
+	check("hai tầng, không có trụ: ở tầng dưới thì về đúng tầng dưới", d.Y < 8 and (d * Vector3.new(1, 0, 1)).Magnitude < 8, d)
+	d = dungO(42, {})
+	check("ở tầng trên thì về tầng trên", d.Y > 40 and d.Y < 50, d)
+	local tren, duoi = { name = "a", x = nen.X + 12, y = nen.Y + 42, z = nen.Z }, { name = "b", x = nen.X - 18, y = nen.Y, z = nen.Z }
+	d = dungO(0, { tren, duoi })
+	check("trụ tầng trên gần hơn nhưng khác tầng: chọn trụ cùng tầng", d.Y < 8 and d.X < 0, d)
+	d = dungO(42, { { name = "c", x = nen.X + 26, y = nen.Y + 42, z = nen.Z } })
+	check("trụ sát mép tầng trên: không bị thả xuống dưới", d.Y > 40, d)
+	local function khoi(size, at)
+		local k = Instance.new("Part")
+		k.Name, k.Anchored, k.Size, k.Position, k.Parent = "KhoiThu", true, size, nen + at, workspace.BanDo
+		return k
+	end
+	local bit = khoi(Vector3.new(22, 12, 22), Vector3.new(-24, 5, 0))
+	d = dungO(0, { tren, { name = "b", x = nen.X - 24, y = nen.Y, z = nen.Z }, { name = "e", x = nen.X, y = nen.Y, z = nen.Z + 32 } })
+	check("trụ gần nhất cùng tầng bị bịt: sang trụ cùng tầng kế tiếp", d.Y < 8 and d.Z > 15, d)
+	bit:Destroy()
+	san:Destroy()
+	table.clear(truList)
+	for _, b in giuTru do table.insert(truList, b) end
+
 	-- ===== lợi dụng rời ra để né chết =====
 	local trongTran = Fight.inCombat
 	Fight.inCombat = function() return true end

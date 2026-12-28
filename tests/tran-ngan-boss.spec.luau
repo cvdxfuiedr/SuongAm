@@ -4,8 +4,9 @@ local N = require("../src/shared/NightConfig")
 local T = require("../src/shared/TranNganLogic")
 local fail, pass = 0, 0
 local H = { "TienPhong", "ThoKhacAn", "KichSi" }
-for _, id in T.BOSS do
-	N[4] = { boss = id, hp = T.HP[id], who = T.who }
+local khai = T.khai({}, require("../src/shared/BossConfig").LIST)
+for _, id in khai.boss do
+	N[4] = { boss = id, hp = khai.hp[id], who = T.who }
 	for n = 1, 3 do
 		local w, t = S.rate(4, 0.7, n, { heroes = table.move(H, 1, n, 1, {}), runs = 40, boss = id, selfWake = true })
 		local w2 = S.rate(4, 0.5, n, { heroes = table.move(H, 1, n, 1, {}), runs = 40, boss = id, selfWake = true })

@@ -304,7 +304,7 @@ local function startDay(n: number)
 	Mobs.start(seed, moc, Fight.count(), n, Run.bac)
 	local mid = moc.TamBanDo.Position
 	local plan = FogLogic.plan(seed, { x = mid.X, z = mid.Z }, { x = Run.site.Position.X, z = Run.site.Position.Z })
-	Run.plan = DoKho.fog(Run.ngan and Ngan.plan(plan) or plan, Run.bac)
+	Run.plan = DoKho.fog(Run.ngan and Ngan.plan(plan, ChonTran.map()) or plan, Run.bac)
 	Fog.start(Run.plan, Run.startAt)
 	if EXTRA.DiaDiem then
 		breathe()
@@ -393,8 +393,9 @@ local function night()
 	setGate(false)
 	Run.te = EXTRA.CoQuan ~= nil and EXTRA.CoQuan.te
 	setStage("night", { te = Run.te or nil })
-	Run.boss = Run.ngan and Ngan.pick(Run.seed, Run.forceBoss) or Night.pick(Run.day, Run.seed, Run.forceBoss or workspace:GetAttribute("TrumCuoi"))
-	Fight.start(Run.ngan and Ngan.HP[Run.boss] or Night[Run.day].hp, Run.boss, Run.te)
+	local khai = Run.ngan and ChonTran.map()
+	Run.boss = khai and Ngan.pick(Run.seed, khai, Run.forceBoss) or Night.pick(Run.day, Run.seed, Run.forceBoss or workspace:GetAttribute("TrumCuoi"))
+	Fight.start(khai and khai.hp[Run.boss] or Night[Run.day].hp, Run.boss, Run.te)
 end
 
 local function result(won: boolean)
@@ -627,9 +628,9 @@ function Run.init(fight)
 		elseif Run.stage == "camp" then
 			return campSpawn(math.max(1, #team()))
 		elseif Run.stage == "day" then
-			local x, z = VaoLai.choCu(p)
-			if x then -- vừa vào lại: chỗ an toàn gần nơi đã rời đi
-				return wakeCF(x, z)
+			local cu, x, z = VaoLai.choCu(p)
+			if x then -- vừa vào lại: chỗ an toàn gần nơi đã rời đi, đúng tầng
+				return cu or wakeCF(x, z)
 			end
 			local mates, mate = team(), nil
 			for _, m in mates do

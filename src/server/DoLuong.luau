@@ -7,14 +7,15 @@ local D = require(script.Parent.DoLuongLogic)
 local Loot = require(script.Parent.Loot)
 local Mobs = require(script.Parent.Mobs)
 local VaoLai = require(script.Parent.VaoLai)
+local ChonTran = require(script.Parent.ChonTran)
 
 local F1, F2, F3 = Enum.AnalyticsCustomFieldKeys.CustomField01.Name, Enum.AnalyticsCustomFieldKeys.CustomField02.Name, Enum.AnalyticsCustomFieldKeys.CustomField03.Name
 
 local DoLuong = {}
 -- ba kiểu gửi. Bài test thay bằng hàm ghi lại
 DoLuong.gui = {
-	nguoiMoi = function(p: Player, i: number, ten: string)
-		AnalyticsService:LogOnboardingFunnelStepEvent(p, i, ten)
+	nguoiMoi = function(p: Player, i: number, ten: string, map: string)
+		AnalyticsService:LogOnboardingFunnelStepEvent(p, i, ten, { [F1] = map })
 	end,
 	pheu = function(p: Player, pheu: string, ma: string, i: number, ten: string, o)
 		AnalyticsService:LogFunnelStepEvent(p, pheu, ma, i, ten, { [F1] = o[1], [F2] = o[2], [F3] = o[3] })
@@ -42,7 +43,7 @@ local function kieu(): string
 end
 
 local function truong(): { string }
-	return { kieu() == "ngan" and "Tran ngan" or "Tran du", D.cho(Run.stage, Run.day, Run.boss), D.doi(Fight.count(), Run.bac) }
+	return { (kieu() == "ngan" and "Tran ngan" or "Tran du") .. " - " .. ChonTran.map().ten, D.cho(Run.stage, Run.day, Run.boss), D.doi(Fight.count(), Run.bac) }
 end
 
 local function phut(): number
@@ -55,7 +56,7 @@ local function lam(p: Player, viec: string)
 	if m then
 		local v = (viec == "dem1" or viec == "trum") and "dem" or viec
 		for _, i in D.lam(m, v) do
-			DoLuong.gui.nguoiMoi(p, i, m.buoc[i].ten)
+			DoLuong.gui.nguoiMoi(p, i, m.buoc[i].ten, ChonTran.map().ten)
 		end
 	end
 	local t = tran[p.UserId]

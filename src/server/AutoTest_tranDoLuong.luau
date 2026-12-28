@@ -6,9 +6,10 @@ return function(t)
 	local log = {}
 	local that = table.clone(DoLuong.gui)
 	-- lúc tới đây thì người chơi đã vào từ lâu: đo lại từ lúc vào
-	DoLuong.gui.nguoiMoi = function(_, i) table.insert(log, "M" .. i) end
+	DoLuong.gui.nguoiMoi = function(_, i, _, map) table.insert(log, "M" .. i .. (map == "Map thu" and "" or " thiếu map")) end
 	DoLuong.gui.pheu = function(_, ten, ma, i, _, o) table.insert(log, ("%s%d|%s|%s|%s|%s"):format(ten, i, ma, o[1], o[2], o[3])) end
 	DoLuong.gui.suKien = function(_, ten, so, o) table.insert(log, ("%s|%s|%s|%s|%s"):format(ten, tostring(so), o[1], o[2], o[3])) end
+	workspace.BanDo:SetAttribute("TenMap", "Map thu")
 	local function dem(mau: string): number
 		local n = 0
 		for _, s in log do n += s:match(mau) and 1 or 0 end
@@ -23,7 +24,7 @@ return function(t)
 	end
 	check("vào game thì ở sảnh", stage("lobby", 15), Run.stage)
 	Fight.onLeave(p)
-	check("rời lúc ở sảnh: ghi chỗ và 0 phút", dem("^RoiGame|0|Tran du|Sanh|Doi %d %- Bac 0$") == 1, log[1])
+	check("rời lúc ở sảnh: ghi chỗ và 0 phút", dem("^RoiGame|0|Tran du %- Map thu|Sanh|Doi %d %- Bac 0$") == 1, log[1])
 	Fight.onJoin(p)
 	check("vào sảnh: bước 1 của người mới, chưa có phễu trận", dem("^M1$") == 1 and dem("^Tran") == 0, table.concat(log, "  "))
 	task.wait(1)
@@ -54,7 +55,7 @@ return function(t)
 	check("tới trại nghỉ", stage("camp", 25), Run.stage)
 	Run.toNight()
 	win()
-	check("hạ trùm, ghi kết trận một lần", stage("result", 6) and dem("^TranDu6|") == 1 and dem("^KetTran|[%d%.]+|Tran du|Thang|") == 1, log[#log])
+	check("hạ trùm, ghi kết trận một lần", stage("result", 6) and dem("^TranDu6|") == 1 and dem("^KetTran|[%d%.]+|Tran du %- Map thu|Thang|") == 1, log[#log])
 	check("về sảnh", stage("lobby", 25))
 	Run.startMatch(8)
 	stage("day", 5)
@@ -64,7 +65,7 @@ return function(t)
 	local toi = (Fight.debug())[p]
 	toi.selfUsed = true
 	Fight.knock(p)
-	check("thua: ghi đúng đêm, đúng boss", stage("result", 10) and dem("^KetTran|[%d%.]+|Tran du|Thua Dem 1 %- " .. Run.boss .. "|") == 1, log[#log])
+	check("thua: ghi đúng đêm, đúng boss", stage("result", 10) and dem("^KetTran|[%d%.]+|Tran du %- Map thu|Thua Dem 1 %- " .. Run.boss .. "|") == 1, log[#log])
 	local ma, lan = {}, 0
 	for _, s in log do
 		local x = s:match("^TranDu1|([^|]+)")
@@ -77,7 +78,7 @@ return function(t)
 	-- gọi thật một lượt: chữ và kiểu dữ liệu Roblox phải nhận
 	for k, f in that do DoLuong.gui[k] = f end
 	local ok, err = pcall(function()
-		that.nguoiMoi(p, 1, "Vao sanh")
+		that.nguoiMoi(p, 1, "Vao sanh", "Map thu")
 		that.pheu(p, "TranDu", "thu", 1, "Bat dau tran", { "Tran du", "Ngay 1", "Doi 1 - Bac 0" })
 		that.suKien(p, "KetTran", 1.5, { "Tran du", "Thang", "Doi 1 - Bac 0" })
 	end)

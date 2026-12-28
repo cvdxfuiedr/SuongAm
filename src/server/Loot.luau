@@ -1156,11 +1156,11 @@ function Loot.summary(p: Player)
 	return { level = st.s.level, souls = st.s.souls, kills = st.s.kills, weapons = table.clone(st.s.weapons) }
 end
 
-function Loot.nearestBell(x: number, z: number, ok: ((number, number) -> boolean)?)
+function Loot.nearestBell(x: number, z: number, ok: ((number, number, number) -> boolean)?)
 	local best, dist = nil, math.huge
 	for _, b in bells do
 		local d = (b.x - x) ^ 2 + (b.z - z) ^ 2
-		if d < dist and (not ok or ok(b.x, b.z)) then
+		if d < dist and (not ok or ok(b.x, b.z, b.y)) then
 			best, dist = { x = b.x, y = b.y, z = b.z }, d
 		end
 	end
