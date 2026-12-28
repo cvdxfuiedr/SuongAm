@@ -1,0 +1,30 @@
+{
+  "name": "Map2",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": { "StreamingEnabled": true, "ModelStreamingBehavior": "Improved", "StreamingMinRadius": 192, "StreamingTargetRadius": 400, "StreamOutBehavior": "Opportunistic" },
+      "Terrain": { "$path": "../../art/Map2_Dat.rbxm" },
+      "Map2": { "$path": "../../art/Map2_Canh.rbxm" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "ThoiTiet": { "$path": "../../art/Map2_ThoiTiet.rbxm" },
+        "XaGan": { "$path": "../../art/Map2_XaGan.rbxm" },
+        "TiengMap": { "$path": { "optional": "../../art/Map2_Tieng.rbxm" } }
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "Future", "LightingStyle": "Realistic", "PrioritizeLightingQuality": true, "GlobalShadows": true, "ClockTime": 15.4, "GeographicLatitude": -4, "Brightness": 6,
+        "ColorShift_Top": [0.0941176, 0.0470588, 0], "Ambient": [0.345098, 0.329412, 0.329412], "OutdoorAmbient": [0.360784, 0.345098, 0.352941],
+        "EnvironmentDiffuseScale": 0.5, "EnvironmentSpecularScale": 0.4, "ExposureCompensation": -0.2, "ShadowSoftness": 0.3, "FogStart": 0, "FogEnd": 100000
+      },
+      "Sky": { "$className": "Sky", "$properties": {
+        "SkyboxBk": "rbxasset://textures/AvatarEditorImages/LightPixel.png", "SkyboxDn": "rbxasset://textures/AvatarEditorImages/LightPixel.png", "SkyboxFt": "rbxasset://textures/AvatarEditorImages/LightPixel.png",
+        "SkyboxLf": "rbxasset://textures/AvatarEditorImages/LightPixel.png", "SkyboxRt": "rbxasset://textures/AvatarEditorImages/LightPixel.png", "SkyboxUp": "rbxasset://textures/AvatarEditorImages/LightPixel.png", "CelestialBodiesShown": false } },
+      "Atmosphere": { "$className": "Atmosphere", "$properties": { "Density": 0.27, "Offset": 0.15, "Color": [0.572549, 0.541176, 0.509804], "Decay": [0.384314, 0.345098, 0.321569], "Glare": 0.1, "Haze": 1.7 } },
+      "ColorCorrectionEffect": { "$className": "ColorCorrectionEffect", "$properties": { "Contrast": 0.12, "Saturation": -0.1, "TintColor": [1, 0.976471, 0.945098] } }
+    }
+  }
+}

@@ -1,9 +1,11 @@
 // Dựng một hay nhiều phần của Map 1 trong Studio rồi chụp:
 //   node tools/map1/dung.mjs <cửa sổ> <phần,phần|-> [tên ảnh] [góc máy.json]        ví dụ: node tools/map1/dung.mjs XemMap1 troi,cong tmp/map1/cong tools/map1/cong.json
 // Phần là tools/map1/<phần>.luau, chạy sau thư viện (thu-vien.mjs). "-" = chỉ chụp. LUU=1: lưu file place. Góc máy: [{"mat":[x,y,z],"nhin":[x,y,z]}]
-import { spawn, execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { thuVien } from './thu-vien.mjs';
+import { spawn, execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
+// THU_MUC: thư mục phần của map khác (tools/map2/dung.mjs đặt sẵn), có thu-vien.mjs riêng
+const GOC = process.env.THU_MUC || import.meta.dirname, { thuVien } = await import(pathToFileURL(path.join(GOC, 'thu-vien.mjs')).href);
 // Trong một phần: "--@chep tệp | từ đâu | tới trước đâu" chép đoạn mã của phần khác; "--@json tệp | tên biến" đọc bảng số; "--@nap tệp" chèn cả tệp
-const tep = f => fs.readFileSync(path.join(import.meta.dirname, f), 'utf8').replace(/\r\n/g, '\n');
+const tep = f => fs.readFileSync(path.join(GOC, f), 'utf8').replace(/\r\n/g, '\n');
 const docPhan = f => tep(f).replace(/^--@(chep|json|nap) (.+)$/gm, (_, k, t) => { if (k === 'nap') return docPhan(t.trim()); const [a, b, c] = t.split(' | ').map(x => x.trim()), s = tep(a);
   if (k === 'json') return 'local ' + b + ' = game:GetService("HttpService"):JSONDecode([==[' + JSON.stringify(JSON.parse(s)) + ']==])'; const i = s.indexOf(b), j = s.indexOf(c, i); if (i < 0 || j < 0) throw Error('không thấy đoạn ' + t); return s.slice(i, j); });
 const D = import.meta.dirname, [CUA, phan, anh, may] = process.argv.slice(2), ngu = s => new Promise(r => setTimeout(r, s)), KHOA = path.join(D, '.khoa-' + CUA);
