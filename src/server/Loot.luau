@@ -386,6 +386,9 @@ local function onChest(name: string, bac: any, p: Player, st, kieu: string?, tha
 		return
 	end
 	st.opened[name] = true
+	if Loot.onOpen then -- DoLuong nghe
+		Loot.onOpen(p)
+	end
 	local item, n = K.chest(seed, name, p.UserId, bac, kieu, noi)
 	say(p, "TB_DOM", gainSouls(p, st, n))
 	remote:FireClient(p, "fx", { kind = "ruong", name = name, tier = item.tier })

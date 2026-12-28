@@ -66,6 +66,9 @@ local function setStage(s: string, info)
 	msg.stage, msg.day = s, Run.day
 	lastMsg = msg
 	Fight.toAll("run", msg)
+	if Run.onStage then -- DoLuong nghe
+		Run.onStage(s, msg)
+	end
 end
 
 local function team(): { any }

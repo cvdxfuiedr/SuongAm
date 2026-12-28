@@ -51,6 +51,7 @@ if workspace:FindFirstChild("BanDo") and (full or phan:sub(1, 4) == "chay" or ph
 		require(script.Parent.Kho).memory = true -- test không ghi vào kho thật
 	end
 	Run.init(Fight)
+	require(script.Parent.DoLuong).init(Fight, Run) -- đo người chơi, sau Run.init
 end
 Fight.init()
 if Run then
