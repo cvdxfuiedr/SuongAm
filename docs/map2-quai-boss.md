@@ -103,10 +103,31 @@ Hình xem ở `docs/anh-map2/05-quai.jpg`, `06-boss.jpg` và `08-quai-them.jpg` 
 
 ### Bản bóng (`BongNai`)
 - **Hình:** cùng dáng và cùng khớp với bản chính nhưng không có tim than, mặt phụ và chân; dưới là vạt khói rách. Nhẹ hơn nhiều nên hai bóng cùng lúc vẫn ổn.
-- **Cách phân biệt trong lúc đánh:** con nào có tim đỏ là con thật.
+- **Cách phân biệt trong lúc đánh:** con nào có tim đỏ là con thật. Nhìn từ sau thì con thật có vạt áo giữa đỏ sẫm.
 - Muốn bóng mờ thì code đặt độ trong khoảng 0,2 đến 0,3. File để đặc cho nhẹ máy.
 
 **Đòn gợi ý:** chém đao vòng rộng; giậm móng nổi gạc nhọn thành hàng; ba con cùng lao chéo qua giữa sân. Đánh một mình thì hai bóng đứng ngoài, thay phiên vào.
+
+## Cỡ vùng trúng đòn (gợi ý)
+
+Cùng cách ghi với `radius`, `height` trong `MobConfig` (lính thường 1,5 và 6). `height` tính tới đỉnh đầu, không tính gạc, mũ nhô hay vũ khí. Số ước theo hình, chưa đánh thử.
+
+| Tên | radius | height |
+|---|---|---|
+| `GocCayRinh` | 1,8 | 7 |
+| `NaiSo` | 2,2 | 7 |
+| `ThoDotThan` | 1,8 | 7 |
+| `KeGaiBay` | 1,5 | 6,5 |
+| `ThoNemRiu` | 1,6 | 7 |
+| `GauThan` | 2,8 | 8 |
+| `RetRe` | 1,8 | 2,5 |
+| `LonThan` | 3,4 | 8,5 |
+| `ThoSanCutSung` | 2 | 9,8 |
+| `NguoiGanhThan` | 3 | 12,5 |
+| `BaMoiToQua` | 2,3 | 11 |
+| `ChuaNaiBaBong`, `BongNai` | 2,6 | 14 |
+
+`NaiSo`, `GauThan`, `LonThan`, `RetRe` dài hơn nhiều so với bề ngang. Một vòng tròn không phủ hết đầu và đuôi: nếu đánh vào đầu mà trượt thì dời tâm ra trước hoặc dùng hai vòng.
 
 ## Độ nặng
 
