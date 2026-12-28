@@ -6,6 +6,8 @@ local V = require(Shared.VaoLaiLogic)
 local BL = require(Shared.BossLogic)
 local Kho = require(script.Parent.Kho)
 local Loot = require(script.Parent.Loot)
+local SuKien = require(script.Parent.SuKien)
+local ChonTran = require(script.Parent.ChonTran)
 
 -- onBack(player, số giây vắng, cả đội cùng vắng): DoLuong nghe
 local VaoLai = { onBack = nil }
@@ -93,8 +95,11 @@ function VaoLai.vao(p: Player): boolean
 	if dung then
 		dung = nil
 		Fight.resume(p, dt, V.BOSS_CHO)
+		Loot.doi(dt)
+		SuKien.doi(dt)
+		ChonTran.doi(dt)
 	end
-	ve[p] = v.x and { x = v.x, z = v.z } or nil
+	ve[p] = Run.stage == "day" and v.x and { x = v.x, z = v.z } or nil
 	if v.phat then
 		bao(p, "TB_VAO_LAI_PHAT")
 	elseif v.nguy then
@@ -159,7 +164,7 @@ end
 function VaoLai.debug()
 	return { vang = vang, lan = lan, cho = cho, dung = dung }
 end
-function VaoLai.luiGio(secs: number) -- coi như đã vắng thêm chừng này giây
+function VaoLai.luiGio(secs: number) -- coi như đã vắng thêm chừng này giây. Chỉ lùi giờ của Run: chiêu, trụ chuông, sự kiện, giờ có mặt thì bài thử tự lùi
 	if dung then
 		dung -= secs
 		Run.doi(function()

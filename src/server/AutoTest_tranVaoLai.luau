@@ -5,6 +5,8 @@ local FogLogic = require(game:GetService("ReplicatedStorage").Shared.FogLogic)
 local DoLuong = require(script.Parent.DoLuong)
 local VaoLai = require(script.Parent.VaoLai)
 local Kho = require(script.Parent.Kho)
+local SuKien = require(script.Parent.SuKien)
+local ChonTran = require(script.Parent.ChonTran)
 
 return function(t)
 	local check, until_, Fight, Run, Loot, p = t.check, t.until_, t.Fight, t.Run, t.Loot, t.p
@@ -53,10 +55,19 @@ return function(t)
 	local f = me().f
 	f.hp, f.flasks, f.skillAt = 37, 1, Fight.clock() + 50
 	Run.startAt -= 60
+	local so = st() -- Loot cất đúng bảng này lúc vắng
+	so.bell.TruChuong1 = Fight.clock() + 15
+	SuKien.force = { kind = "kesan", day = 1, at = 9999 }
+	SuKien.start(Run.seed, 1, 1, Run.plan)
+	SuKien.debug().till = Fight.clock() + 40 -- như đang bị kẻ săn đuổi, còn 40 giây
+	local coMat = Fight.clock() - Run.beganAt
 	local truoc, con, hoi = tui(), Run.plan.day[#Run.plan.day].at - (Fight.clock() - Run.startAt), f.skillAt - Fight.clock()
 	Kho.get(p).nv = "KichSi" -- kho nói khác nhân vật đang chơi (kho hỏng, dùng dữ liệu tạm): vào lại không được mất đồ
 	roi(100)
 	f.skillAt -= 100
+	so.bell.TruChuong1 -= 100
+	SuKien.debug().till -= 100
+	ChonTran.doi(-100)
 	check("cả đội vắng: trận đứng yên, chưa bị xóa", Run.stage == "day" and Fight.paused and VaoLai.debug().dung ~= nil, Run.stage)
 	local dang = Run.startAt
 	check("vào lại được", vao())
@@ -66,6 +77,10 @@ return function(t)
 	check("chiêu không hồi trong lúc vắng", gan(me().f.skillAt - Fight.clock(), hoi, 4), ("%.0f / %.0f"):format(me().f.skillAt - Fight.clock(), hoi))
 	local pos = p.Character.PrimaryPart.Position
 	check("đứng cạnh trụ chuông gần chỗ cũ, trong vòng sáng", (pos - tru).Magnitude < 40 and FogLogic.outside(FogLogic.at(Run.plan, Fight.clock() - Run.startAt), pos.X, pos.Z) < 0, ("cách %.0f stud"):format((pos - tru).Magnitude))
+	check("trụ chuông, sự kiện cũng đứng yên", gan(st().bell.TruChuong1 - Fight.clock(), 15, 4) and gan(SuKien.debug().till - Fight.clock(), 40, 4), ("%.0f, %.0f"):format(st().bell.TruChuong1 - Fight.clock(), SuKien.debug().till - Fight.clock()))
+	check("lúc vắng không tính là có mặt", ChonTran.du(p.UserId, 2 * coMat) and not ChonTran.du(p.UserId, 2 * coMat + 60), coMat)
+	SuKien.stop()
+	SuKien.force = nil
 	check("trận chạy tiếp", not Fight.paused and Fight.stage() == "roam" and Run.stage == "day")
 	check("có ghi số đo vào lại", table.concat(ghi, " "):find("VaoLai|10%d|Ngay 1|Ca doi vang") ~= nil, ghi[#ghi])
 

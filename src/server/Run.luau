@@ -480,9 +480,6 @@ function Run.doi(vang: (number) -> number): number
 	end
 	if Run.stage == "day" then
 		Fog.start(Run.plan, Run.startAt)
-		if EXTRA.SuKien then
-			EXTRA.SuKien.doi(dt)
-		end
 	end
 	return dt
 end

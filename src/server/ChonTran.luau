@@ -42,6 +42,13 @@ function ChonTran.join(p: Player)
 	vao[p.UserId] = vao[p.UserId] or api.clock()
 end
 
+-- VaoLai: trận vừa đứng yên dt giây, lúc đó không tính là có mặt
+function ChonTran.doi(dt: number)
+	for uid in vao do
+		vao[uid] += dt
+	end
+end
+
 -- có mặt đủ lâu để nhận thưởng thắng không. secs = trận dài bao lâu
 function ChonTran.du(uid: number, secs: number): boolean
 	return api.clock() - (vao[uid] or math.huge) >= secs * T.CO_MAT

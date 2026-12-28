@@ -476,6 +476,12 @@ end
 -- VaoLai: trận vừa đứng yên dt giây
 function SuKien.doi(dt: number)
 	startAt += dt
+	for _, k in cur and { "from", "till", "next", "payAt", "tryAt", "overAt", "lostAt", "movedAt" } or {} do
+		cur[k] = cur[k] and cur[k] + dt
+	end
+	for _, o in cur and cur.fires or {} do
+		o.t += dt
+	end
 end
 
 function SuKien.step(now: number, dt: number)

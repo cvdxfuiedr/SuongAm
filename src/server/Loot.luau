@@ -725,6 +725,17 @@ function Loot.join(p: Player)
 	apply(p, st)
 end
 
+-- VaoLai: trận vừa đứng yên dt giây, trụ chuông không được hồi trong lúc đó
+function Loot.doi(dt: number)
+	for _, all in { states, away } do
+		for _, st in all do
+			for name in st.bell do
+				st.bell[name] += dt
+			end
+		end
+	end
+end
+
 function Loot.back(p: Player): boolean
 	return states[p] ~= nil and states[p].back == true
 end
