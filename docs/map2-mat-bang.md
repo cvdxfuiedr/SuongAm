@@ -1,6 +1,6 @@
-# Map 2: Rừng Tro Tàn, mặt bằng để duyệt
+# Map 2: Rừng Tro Tàn, mặt bằng
 
-Bản trên giấy, ngày 2026-12-28. **Chưa dựng gì trong Studio, chờ duyệt.** Cỡ 3.600 stud như kế hoạch.
+**Đã duyệt ngày 2026-12-28, chọn A cả ba chỗ.** Đã dựng khối thô trong Studio, chưa vẽ chi tiết. Cỡ 3.600 stud như kế hoạch.
 
 ![Mặt bằng Map 2](anh-map2/01-mat-bang.png)
 
@@ -39,7 +39,7 @@ Ngoài ra có 6 sân boss đêm, 40 trại, 7 nhà nguyện, 30 chỗ nhỏ có 
 
 **6 phòng ẩn:** bụng Rễ Nam, hàm Sọ Nai, buồng dưới hốc cây, lò thứ ba bị lấp, hang sau vách nứt Khe Than, kho dưới sàn nhà cưa.
 
-## Ba chỗ cần chọn
+## Ba chỗ đã chọn (A hết)
 1. **Cây đứng đâu?**
    - **A (đề xuất):** lệch tây bắc như ảnh. Khác hẳn Map 1, đứng góc nào cũng đoán được hướng.
    - B: giữa map. Đi khu nào cũng gần cây, nhưng giống cách xếp của Map 1.
@@ -58,6 +58,22 @@ Chạy `node tools/map2/mat-bang.mjs`, kết quả đạt:
 - Chỗ xa mọi thứ nhất là 244 stud.
 
 Chưa kiểm được trên giấy: cảm giác đánh trên lưng rễ, độ nặng trên điện thoại của rừng nhiều cây. Hai việc này thử ở bước khối thô, trước khi vẽ chi tiết.
+
+## Khối thô
+![Khối thô Map 2](anh-map2/02-khoi-tho.jpg)
+
+    rojo build tools/map2/xem.project.json -o XemMap2.rbxlx
+    node tools/map2/dung.mjs XemMap2 troi,dat,khoi,rung,kiem
+
+Chạy đúng thứ tự. `dat` xóa sạch Terrain. Đặt `LUU=1` ở trước để lưu file.
+
+- `kiem` dò bằng khối thật, dốc tối đa 45 độ, tính cả hai tầng: 256/256 mục đạt (khu, trại, sân, dốc, cầu, chỗ chui, chỗ ngắm cảnh).
+- `chay-thu.mjs` thả người máy chạy tốc độ 28 trên mọi con đường: 189/189 đoạn đi thông.
+- Độ nặng lúc chơi trên máy tính, sáu góc: 62 tới 88 nghìn tam giác, 235 tới 412 lượt vẽ. Đây mới là khối thô, vẽ chi tiết sẽ nặng thêm nhiều.
+- Tán rừng rêu nằm dưới mức lưng rễ (42) để đứng trên rễ nhìn được xa.
+- Sọ nai dời sang phía tây gò vì chỗ cũ nằm trên đường.
+
+Chưa có: tro rơi, 6 phòng ẩn, rương, trụ chuông, lái buôn. Chưa thử đánh nhau trên lưng rễ, chưa thử điện thoại.
 
 ## Cần vẽ và viết thêm
 - Quái chưa có: Gốc Cây Rình, Thợ Đốt Than, Nai Sọ, Kẻ Gài Bẫy. Boss chưa có: Lợn Than, Chúa Nai Ba Bóng. Chúa Nai đánh ở sân riêng, không nằm trên ảnh này.
