@@ -93,8 +93,8 @@ local DM = C3(88,78,62)
 SAN(1, "đấu trường xích", function() local C = 252 -- cửa thú đối diện lối vào phía nam
 	DAT("cuathu", CUC(C,150)) for i = 1, 3 do DAT("khandai", CUC(C+3.4+i*10.1,147)) DAT("khandai", CUC(C-3.4-i*10.1,147)) end for _, a in {C+43.8,C-43.8,C+53.9} do DAT("khandaivo", CUC(a,147)) end
 	for i, a in {-25.6,-15.5,-5.4,4.7,14.8} do DAT(i%2 == 0 and "khandai" or "khandaivo", CUC(a,147)) end for i, a in {147.2,157.3,167.4} do DAT(i == 2 and "khandai" or "khandaivo", CUC(a,147)) end
-	for _, a in {47,97,184,328} do DAT("cotxich", CUC(a,150)) end for _, q in {{61,20},{84,200},{108,160},{130,10}} do DAT("longtreo", CUC(q[1],156)*G(0,q[2],0)) end
-	for i, a in {C-9.4,C+9.4,62.5,81.5,24,190.5} do DAT("chauthan", CUC(a,143.6)) if i < 5 then DENS(a,141,9,LUA,30,0.65) end end for _, s in {-1,1} do DAT("co", CUC(C,150)*CF(s*11.8,25.4,-3.6), 1.1) end for _, a in {56,88} do DAT("cophuon", CUC(a,146)) end
+	for _, a in {47,97,184,328} do DAT("cotxich", CUC(a,150)) end for _, q in {{52,20},{94,200},{108,160},{130,10}} do DAT("longtreo", CUC(q[1],156)*G(0,q[2],0)) end
+	for i, a in {C-9.4,C+9.4,57,87,24,190.5} do DAT("chauthan", CUC(a,143.6)) if i < 5 then DENS(a,141,9,LUA,30,0.65) end end for _, s in {-1,1} do DAT("co", CUC(C,150)*CF(s*11.8,25.4,-3.6), 1.1) end for _, a in {52.6,91.4} do DAT("cophuon", CUC(a,146)) end
 	VUN{{202,143},{300,142},{309,144},{334,143},{354,142},{142,143},{172,142},{20,144},{35,146}} NENSAN("nena") RAI{{72,96},{72,118},{72,138},{118,100},{118,122},{252,100},{252,122},{252,140},{0,100},{160,104},{210,100},{300,104}}
 	VACHDONG(15.6, 24, 1.4, DM) for i = 0, 3 do local a = rad(45+i*90) for k = 0, 4 do VACHTHANG(cos(a)*(18+k*12.4),sin(a)*(18+k*12.4),cos(a)*(18+k*12.4+9),sin(a)*(18+k*12.4+9),k%2==0 and 1.8 or 0.9,DM) end end end)
 
