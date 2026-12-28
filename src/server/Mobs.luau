@@ -14,6 +14,7 @@ local evTin: RemoteEvent, evNhip: UnreliableRemoteEvent
 local sendAt, slowBeat = 0, 0
 local askedAt = {} -- [player] = lần xin danh sách gần nhất
 local warned = false
+local baits = {} -- đầu lâu mồi đang nằm dưới đất: { key, x, y, z, tam, till }
 
 local KIND = {}
 for i, k in M.ORDER do
@@ -97,6 +98,7 @@ local function readMap(moc: Instance)
 			table.insert(list, made)
 		end
 	end
+	table.insert(list, workspace.Terrain) -- map mới dùng đất Terrain
 	solid.FilterDescendantsInstances = list
 	overlap.FilterDescendantsInstances = list
 	flat = shape == nil
@@ -285,14 +287,14 @@ local function camps(moc: Instance, day: number, kho: number)
 				local v = p:GetAttribute(name)
 				return type(v) == "number" and math.clamp(math.floor(v), 0, 12) or nil
 			end
-			local linh, cho, xa = num("Linh"), num("Cho"), num("Xa")
-			if not linh and not cho and not xa then
+			local linh, cho, xa, qua = num("Linh"), num("Cho"), num("Xa"), num("Qua")
+			if not linh and not cho and not xa and not qua then
 				linh, cho = 2, 1 -- mốc chưa ghi số con
 			end
 			local pos = p.Position
 			table.insert(list, {
 				x = pos.X, y = env.ground(pos.X, pos.Z, pos.Y) or pos.Y, z = pos.Z,
-				bac = math.clamp((num("Bac") or 1) + day - 1, 1, 3), linh = linh or 0, cho = cho or 0, xa = xa or 0,
+				bac = math.clamp((num("Bac") or 1) + day - 1, 1, 3), linh = linh or 0, cho = cho or 0, xa = xa or 0, qua = qua or 0,
 				captain = p:GetAttribute("TinhNhue") == true, them = DoKho.captains(kho),
 			})
 		end
@@ -372,6 +374,11 @@ function Mobs.remove(m)
 	end
 end
 
+-- thả đầu lâu mồi: lính thường trong tam stud vây lấy nó trong secs giây
+function Mobs.bait(x: number, y: number, z: number, tam: number, secs: number, now: number)
+	table.insert(baits, { key = { UserId = 0 }, x = x, y = y, z = z, tam = tam, till = now + secs })
+end
+
 -- con march: chỗ của nó lúc này
 function Mobs.lead(m, x: number, y: number, z: number, yaw: number)
 	m.hx, m.hy, m.hz, m.hyaw = x, y, z, yaw
@@ -399,6 +406,7 @@ function Mobs.setTeam(n: number)
 end
 
 function Mobs.clear()
+	table.clear(baits)
 	for _, m in world.mobs do
 		if m.strike and m.strike.cfg.shape ~= "arrow" then
 			m.strike.gone = true
@@ -444,6 +452,14 @@ function Mobs.step(now: number, dt: number)
 	local people = api.players()
 	for _, z in api.decoys(now) do
 		table.insert(people, { player = z.key, x = z.x, y = z.y, z = z.z, dead = false, decoy = true })
+	end
+	for i = #baits, 1, -1 do
+		local b = baits[i]
+		if now >= b.till then
+			table.remove(baits, i)
+		else
+			table.insert(people, { player = b.key, x = b.x, y = b.y, z = b.z, dead = false, decoy = true, xuong = true, tam = b.tam })
+		end
 	end
 	handle(L.step(world, people, now, dt, env))
 	poison(now)

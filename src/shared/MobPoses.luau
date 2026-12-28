@@ -4,13 +4,26 @@
 local P = {}
 
 P.BO = { LinhDaoNgu = "NGUOI", XaThu = "NO", ChoTro = "CHO", CanhMoBua = "BUA", CanhMoKiem = "KIEM", CanhMoDen = "DEN", KeSan = "SAN",
-	HiepSiSat = "GIAP", KeNemVac = "VAC", VeBinhLe = "LE", KhongLoDa = "DA", SoiXam = "SOI", PhuThuyTro = "TRO", KySiGiao = "GIAO", DoTe = "TE", CaiNgucXich = "XICH", VuaGiaSat = "VUA", DaiTuTe = "TUTE", BoDeoBua = "BODEO",
+	HiepSiSat = "GIAP", KeNemVac = "VAC", VeBinhLe = "LE", KhongLoDa = "DA", SoiXam = "SOI", PhuThuyTro = "TRO", KySiGiao = "GIAO", DoTe = "TE", CaiNgucXich = "XICH", VuaGiaSat = "VUA", DaiTuTe = "TUTE", QuaChanSat = "QUA", BoDeoBua = "BODEO", LinhCanh = "CANH",
 }
 P.THU = { CHO = true, SOI = true, BODEO = true } -- bộ dáng 4 chân, bộ phận theo PHAN_CHO
 P.PHAN_NGUOI = { "Than", "Dau", "TayTrai", "TayPhai", "VuKhi", "ChanTrai", "ChanPhai" } -- cha đứng trước con
 P.PHAN_CHO = { "Than", "Dau", "ChanTT", "ChanTP", "ChanST", "ChanSP", "Duoi" }
 P.CHA_NGUOI = { Dau = "Than", TayTrai = "Than", TayPhai = "Than", VuKhi = "TayPhai" }
 P.CHA_CHO = { Dau = "Than", ChanTT = "Than", ChanTP = "Than", ChanST = "Than", ChanSP = "Than", Duoi = "Than" }
+
+-- Quạ Chân Sắt: chân gắn vào gốc như người, cánh hai đốt
+P.PHAN_QUA = { "Than", "Dau", "Duoi", "CanhTrai", "CanhPhai", "CanhTraiNgoai", "CanhPhaiNgoai", "ChanTrai", "ChanPhai" }
+P.CHA_QUA = { Dau = "Than", Duoi = "Than", CanhTrai = "Than", CanhPhai = "Than", CanhTraiNgoai = "CanhTrai", CanhPhaiNgoai = "CanhPhai" }
+-- tên bộ phận (cha trước con) và cha của từng bộ phận theo bộ dáng
+function P.boPhan(set: string?)
+	if set == "QUA" then
+		return P.PHAN_QUA, P.CHA_QUA
+	elseif P.THU[set] then
+		return P.PHAN_CHO, P.CHA_CHO
+	end
+	return P.PHAN_NGUOI, P.CHA_NGUOI
+end
 
 local DUNG = { u = 0, TayPhai = { 28, 0, 8 }, TayTrai = { 30, 0, -10 }, VuKhi = { -78, 0, 0 } }
 local function ve() -- về thế đứng
@@ -55,6 +68,11 @@ P.NGUOI = {
 	Choang = { { u = 0, cao = -1.1, Than = { -34, 0, 8 }, Dau = { -28, 0, 12 }, TayPhai = { 24, 0, 6 }, TayTrai = { 20, 0, -6 }, ChanTrai = { 66, 0, 0 }, ChanPhai = { -34, 0, 0 }, VuKhi = { -130, 0, 0 } } },
 	Chet = { { u = 0, cao = -1.9, Than = { -78, 0, 10 }, Dau = { -20, 0, 0 }, TayPhai = { 110, 0, 30 }, TayTrai = { 110, 0, -30 }, ChanTrai = { -60, 0, 0 }, ChanPhai = { -66, 0, 0 }, VuKhi = { -120, 0, 0 } } },
 }
+
+P.CANH = table.clone(P.NGUOI) -- lính canh: như lính đao, thêm dáng đưa tù và lên miệng
+P.CANH.ThoiTu = { { u = 0, Than = { 6, 0, 0 }, TayPhai = { 118, 0, -11 }, TayTrai = { 40, 0, -10 }, VuKhi = { 170, -4, -28 } } }
+-- tay thẳng không khuỷu dài hơn quãng vai tới miệng, xoay không thì tù và không tới miệng được: dời nó dọc bàn tay (stud), đầu nhỏ ở miệng, tay đỡ gần loe
+P.DOI_THOI_TU = { VuKhi = { -0.55, 0.82, -0.03 } }
 
 local CAM_NO = { u = 0, TayPhai = { 38, 0, 0 }, TayTrai = { 50, 0, 14 }, VuKhi = { -62, 0, 0 } }
 P.NO = {
@@ -315,6 +333,26 @@ P.SOI = borrow(P.CHO, {
 })
 P.BODEO = borrow(P.CHO, {})
 
+-- Quạ Chân Sắt. Cánh vẽ dang ngang; cánh trái: z âm = vẫy lên, cánh phải ngược lại. Đứng thì gập cánh đậu dưới đất, đi là bay (xem P.gait)
+local DAU_CANH = { u = 0, CanhTrai = { 74, 0, -80 }, CanhPhai = { 74, 0, 80 }, CanhTraiNgoai = { 0, 34, 0 }, CanhPhaiNgoai = { 0, -34, 0 } }
+P.QUA = {
+	Dung = { DAU_CANH },
+	QuaBo = { -- vọt lên cao, khựng trên đó một nhịp rồi bổ chéo xuống, vuốt chìa ra trước. u = 1 là lúc bắt đầu lao, chạm người chừng u = 1,2
+		DAU_CANH,
+		{ u = 0.18, cao = -0.3, Than = { -12, 0, 0 }, Dau = { 10, 0, 0 }, CanhTrai = { 0, 10, -20 }, CanhPhai = { 0, -10, 20 }, ChanTrai = { 24, 0, 0 }, ChanPhai = { 24, 0, 0 } },
+		{ u = 0.5, cao = 3.6, Than = { 16, 0, 0 }, Dau = { -10, 0, 0 }, CanhTrai = { 0, 0, 30 }, CanhPhai = { 0, 0, -30 }, CanhTraiNgoai = { 0, 0, 16 }, CanhPhaiNgoai = { 0, 0, -16 }, ChanTrai = { -20, 0, 0 }, ChanPhai = { -26, 0, 0 }, Duoi = { -20, 0, 0 } },
+		{ u = 0.88, cao = 5.6, Than = { 22, 0, 0 }, Dau = { -30, 0, 0 }, CanhTrai = { 0, 8, -52 }, CanhPhai = { 0, -8, 52 }, CanhTraiNgoai = { 0, 10, -14 }, CanhPhaiNgoai = { 0, -10, 14 }, ChanTrai = { 20, 0, 0 }, ChanPhai = { 12, 0, 0 }, Duoi = { -24, 0, 0 } },
+		{ u = 1, cao = 4.4, Than = { -34, 0, 0 }, Dau = { 16, 0, 0 }, CanhTrai = { 0, 16, -34 }, CanhPhai = { 0, -16, 34 }, CanhTraiNgoai = { 0, 10, 22 }, CanhPhaiNgoai = { 0, -10, -22 }, ChanTrai = { 58, 0, 0 }, ChanPhai = { 48, 0, 0 }, Duoi = { -14, 0, 0 } },
+		{ u = 1.16, cao = 1, Than = { -26, 0, 0 }, Dau = { 14, 0, 0 }, CanhTrai = { 0, 26, -40 }, CanhPhai = { 0, -26, 40 }, CanhTraiNgoai = { 0, 20, 20 }, CanhPhaiNgoai = { 0, -20, -20 }, ChanTrai = { 78, 0, 0 }, ChanPhai = { 66, 0, 0 }, Duoi = { -10, 0, 0 } },
+		{ u = 1.4, cao = 0.5, Than = { 18, 0, 0 }, Dau = { -12, 0, 0 }, CanhTrai = { 0, -10, -30 }, CanhPhai = { 0, 10, 30 }, ChanTrai = { 30, 0, 0 }, ChanPhai = { 20, 0, 0 }, Duoi = { -26, 0, 0 } },
+		{ u = 1.6, cao = -0.5, Than = { -14, 0, 0 }, Dau = { -8, 0, 0 }, CanhTrai = { 10, 0, 14 }, CanhPhai = { 10, 0, -14 }, CanhTraiNgoai = { 0, 20, 10 }, CanhPhaiNgoai = { 0, -20, -10 }, ChanTrai = { 20, 0, 0 }, ChanPhai = { -10, 0, 0 } },
+		{ u = 2, CanhTrai = { 74, 0, -80 }, CanhPhai = { 74, 0, 80 }, CanhTraiNgoai = { 0, 34, 0 }, CanhPhaiNgoai = { 0, -34, 0 } },
+	},
+	Khung = { { u = 0, cao = 0.3, Than = { 24, 14, 0 }, Dau = { 18, 0, 0 }, CanhTrai = { 0, 0, -36 }, CanhPhai = { 0, 0, 20 }, CanhTraiNgoai = { 0, 24, 0 }, CanhPhaiNgoai = { 0, -24, 0 }, ChanTrai = { 20, 0, 0 }, ChanPhai = { -10, 0, 0 } } },
+	Choang = { { u = 0, cao = -1, Than = { -18, 0, 8 }, Dau = { -34, 0, 12 }, CanhTrai = { 0, 10, 22 }, CanhPhai = { 0, -10, -26 }, CanhTraiNgoai = { 0, 16, 8 }, CanhPhaiNgoai = { 0, -16, -8 }, ChanTrai = { 50, 0, 0 }, ChanPhai = { -40, 0, 0 } } },
+	Chet = { { u = 0, cao = -1.9, Than = { -14, 0, 14 }, Dau = { -40, 20, 0 }, CanhTrai = { 0, 24, 8 }, CanhPhai = { 0, -30, 2 }, CanhTraiNgoai = { 0, 20, 4 }, CanhPhaiNgoai = { 0, -20, 0 }, ChanTrai = { -78, 0, 0 }, ChanPhai = { -70, 0, 0 }, Duoi = { 6, 0, 0 } } },
+}
+
 -- thêm nhịp chân vào dáng. phase tăng theo quãng đường, run 0..1 = chậm..chạy hết tốc
 function P.gait(set: string, pose, phase: number, run: number)
 	local function plus(name: string, x: number)
@@ -322,6 +360,14 @@ function P.gait(set: string, pose, phase: number, run: number)
 		pose[name] = { c[1] + x, c[2], c[3] }
 	end
 	local s = math.sin(phase)
+	if set == "QUA" then -- bay: rời đất, đập cánh, đốt ngoài trễ hơn đốt trong
+		local a, tre = s * (34 + 10 * run), math.sin(phase - 0.9) * 24
+		return {
+			cao = 2.6 + 1.2 * run - s * 0.35, Than = { -8 - 12 * run, 0, 0 }, Dau = { 6 + 8 * run, 0, 0 }, Duoi = { s * 6, 0, 0 },
+			CanhTrai = { 0, 6, -a }, CanhPhai = { 0, -6, a }, CanhTraiNgoai = { 0, 10, -tre }, CanhPhaiNgoai = { 0, -10, tre },
+			ChanTrai = { -34 - 16 * run, 0, 0 }, ChanPhai = { -40 - 16 * run, 0, 0 },
+		}
+	end
 	if P.THU[set] then
 		local a = 20 + 32 * run
 		local lag = 0.6 + run * 0.5 -- chạy nhanh thì chân trước, chân sau gom thành cặp

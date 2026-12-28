@@ -101,6 +101,22 @@ for _, cfg in B.LIST do
 	ok(cfg.id .. ": không còn ai đứng thì đòn nào cũng chạy êm", b.x == b.x and b.state ~= "dead")
 end
 
+-- ===== Lão Tướng: đòn theo pha =====
+do
+	local cfg, sai, trong = B.get("LaoTuong"), 0, 0
+	for pha = 1, 3 do
+		local b = fresh(cfg, pha)
+		for d = 2, 32, 2 do
+			for _ = 1, 40 do
+				b.last = nil
+				local n = L.choose(b, d, math.random)
+				if not n then trong += 1 elseif cfg.ATTACKS[n].pha ~= pha then sai += 1 end
+			end
+		end
+	end
+	ok("Lão Tướng: pha nào chỉ dùng binh khí pha đó, cách 32 stud trở lại lúc nào cũng có đòn", sai == 0 and trong == 0, sai .. " sai, " .. trong .. " trống")
+end
+
 -- ===== Cổ Thụ Tro =====
 do
 	local b = fresh(CAY)
@@ -567,6 +583,61 @@ do -- các đòn khác
 	run(b, { { x = 0, z = -8 } }, 0, 2)
 	L.hurt(b, 1e9, 0, 2)
 	ok("hạ được mụ là nước rút hết", b.state == "dead" and #b.zones == 0 and L.burning(b, 0, -8, 3) == 0)
+end
+
+-- ===== Kẻ Gác Chuông: tầm lưỡi hái mới, gõ chuông =====
+do
+	local C = require("../src/shared/CombatConfig")
+	local g, bo, quet = B.CHUONG, B.ATTACKS.BoChuy, B.ATTACKS.QuetVong
+	local function at(name, r, deg) local a = math.rad(deg or 0) return L.testStrike({ name = name, cfg = B.ATTACKS[name], t = 10, x = 0, z = 0, yaw = 0 }, 10, math.sin(a) * r, -math.cos(a) * r, false) end
+	ok("bổ, quét: mũi lưỡi chạm tới đâu trúng tới đó, quá là trượt", at("BoChuy", 15.8) == "hit" and at("BoChuy", 16.3) == "miss" and at("QuetVong", 16.8, 60) == "hit" and at("QuetVong", 17.3, 60) == "miss")
+	-- đang đứng ở tầm đánh nhẹ, thấy báo đòn 0,3 giây sau mới chạy: ra kịp ở cả hai pha
+	for phase, k in B.PHASE_SPEED do
+		local b = L.new(0, 0, 0, 1, 0, B)
+		b.phase = phase
+		for _, name in { "BoChuy", "QuetVong" } do
+			local a, secs = B.ATTACKS[name], L.windupOf(b, name)
+			ok(("pha %d, %s: chạy lùi từ %.0f stud ra kịp"):format(phase, name, C.RANGE.light), (secs - 0.3) * C.RUN_SPEED > a.range - C.RANGE.light, ("%.2f giây, cần %.1f stud, chạy được %.1f"):format(secs, a.range - C.RANGE.light, (secs - 0.3) * C.RUN_SPEED))
+			ok(("pha %d, %s: áp sát mà lăn thì có khung né"):format(phase, name), secs > C.DODGE.iframe)
+		end
+	end
+	ok("mức chọn đòn không xa hơn tầm lưỡi", B.CHOICES[1].upTo <= math.min(bo.range, quet.range))
+	ok("boss đứng lại trong tầm đánh nhẹ", B.CLOSE <= C.RANGE.light)
+	local function slam()
+		local b = L.new(0, 0, 0, 1, 0, B)
+		b.state = "chase"
+		L.begin(b, "BoChuy", 0, nil, {}, function() return 0.9 end)
+		return b
+	end
+	local none = function() return 0.9 end
+	local b = slam()
+	ok("chuông: đang giơ thì đánh không tới", L.bell(b, 0.1) == nil)
+	local hitAt = b.atk.hitAt
+	L.step(b, {}, hitAt, DT, none)
+	local x, z = L.bell(b, hitAt + 0.1)
+	ok("chuông nằm trước mặt, lệch tay phải", x and math.abs(x - g.phai) < 1e-6 and math.abs(z + g.truoc) < 1e-6, ("%s %s"):format(tostring(x), tostring(z)))
+	ok("chuông: lưỡi nhấc lên rồi thì hết", L.bell(b, hitAt + g.mo + 0.05) == nil)
+	for i = 1, g.can - 1 do
+		local e = L.ringBell(b, hitAt + 0.1)[1]
+		ok("gõ lần " .. i .. ": chưa ngân, boss chưa sao", e.n == i and not e.vang and b.state == "recover")
+	end
+	local e = L.ringBell(b, hitAt + 0.2)[1]
+	ok("gõ đủ thì ngân, boss choáng", e.vang and b.state == "daze" and b.atk == nil and L.bell(b, hitAt + 0.3) == nil)
+	L.step(b, {}, hitAt + 0.2 + g.choang - 0.05, DT, none)
+	local still = b.state == "daze"
+	L.step(b, {}, hitAt + 0.2 + g.choang + 0.05, DT, none)
+	ok("choáng đúng số giây rồi đánh tiếp", still and b.state == "chase", b.state)
+	b.bellRung = g.lan
+	L.begin(b, "BoChuy", 100, nil, {}, none)
+	L.step(b, {}, b.atk.hitAt, DT, none)
+	ok("hết lượt ngân thì gõ không ăn nữa", L.bell(b, b.atk.hitAt + 0.1) == nil)
+	b = slam()
+	b.bellHits, b.roarDue = g.can - 1, true
+	L.step(b, {}, b.atk.hitAt, DT, none)
+	L.ringBell(b, b.atk.hitAt)
+	L.step(b, {}, b.untilT + 0.01, DT, none)
+	ok("choáng vì chuông lúc vừa nửa máu: tỉnh dậy vẫn gầm sang pha 2", b.phase == 2 and b.state == "roar", b.state)
+	for id, cfg in B.LIST do ok("chỉ Kẻ Gác Chuông có chuông: " .. id, (cfg.CHUONG ~= nil) == (id == "KeGacChuong")) end
 end
 
 print(bad == 0 and "BOSS: 0 lỗi" or "BOSS: " .. bad .. " lỗi")

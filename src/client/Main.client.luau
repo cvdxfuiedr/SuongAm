@@ -23,6 +23,7 @@ local BagUi = require(script.Parent.BagUi)
 local MateView = require(script.Parent.MateView)
 local SanhView = require(script.Parent.SanhView)
 local SuKienView = require(script.Parent.SuKienView)
+local CoQuanView = require(script.Parent.CoQuanView)
 local NhanVatView = require(script.Parent.NhanVatView)
 local Controls = require(script.Parent.Controls)
 local AmThanh = require(script.Parent.AmThanh)
@@ -445,7 +446,7 @@ if roaming then
 		[LootView] = { other = false }, -- AmThanh tự nghe kênh DoCap
 		[SuKienView] = { HienRa = "SK_KeSan" },
 	}
-	for _, v in { FogView, MobView, LootView, BagUi, SanhView, SuKienView, DiChuyenMap } do
+	for _, v in { FogView, MobView, LootView, BagUi, SanhView, SuKienView, DiChuyenMap, CoQuanView } do
 		local c = table.clone(ctx)
 		c.Fx = own[v] and AmThanh.fx(Fx, own[v]) or Fx
 		v.start(c)
@@ -871,6 +872,7 @@ local function step(dt: number)
 		LootView.step(now, dt)
 		SanhView.step(now, dt)
 		SuKienView.step(now, dt)
+		CoQuanView.step(now, dt)
 		HuongDan.step(now)
 	end
 	RunView.step()
@@ -928,7 +930,7 @@ if ReplicatedStorage:WaitForChild("Mang"):GetAttribute("AutoTest") then
 			onDown(name, true)
 		end, release = onUp, Net = Net, Boss = Boss, Hud = Hud, Controls = Controls, View = View, Fx = Fx,
 		f = function() return f end,
-		RunView = RunView, FogView = FogView, MobView = MobView, LootView = LootView, BagUi = BagUi, MateView = MateView, SanhView = SanhView, SuKienView = SuKienView, NhanVatView = NhanVatView, AmThanh = AmThanh, CaiDat = CaiDat, HuongDan = HuongDan, roaming = roaming,
+		RunView = RunView, FogView = FogView, MobView = MobView, LootView = LootView, BagUi = BagUi, MateView = MateView, SanhView = SanhView, SuKienView = SuKienView, CoQuanView = CoQuanView, NhanVatView = NhanVatView, AmThanh = AmThanh, CaiDat = CaiDat, HuongDan = HuongDan, roaming = roaming,
 		mob = function() return mobId end,
 		lock = function(v) locked = v end,
 		locked = function() return locked end,

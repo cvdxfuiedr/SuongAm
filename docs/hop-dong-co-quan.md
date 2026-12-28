@@ -1,0 +1,170 @@
+# Cơ quan trong map, đồ dùng mới, bùa có luật riêng (đợt A)
+
+Map nào cũng dùng được: người dựng map chỉ gắn **thẻ** (CollectionService) và **thuộc tính** lên mốc, không sửa code.
+Luật: `src/shared/CoQuanLogic.luau`, `src/shared/BuaLuat.luau`, `src/shared/DoDungLogic.luau`. Server: `src/server/CoQuan.luau`. Hình động: `src/client/CoQuanView.luau`. Chữ: `src/shared/Chu/CoQuan.luau`.
+
+## 1. Cách đặt vào map
+
+- Mốc là **một Part** neo sẵn (`Anchored`). Cỡ của Part = cỡ cơ quan. Mặt trước của Part (hướng nhìn, -Z) = mặt trước cơ quan. Vào trận Part này tàng hình, code dựng hình tạm đúng chỗ đó.
+- Có hình đẹp rồi thì gắn thẻ lên **Model** thay cho Part: game dùng chính hình đó. Riêng `BaoDong`, `SuongCua`, `Khu` chỉ nhận Part. Muốn chỗ nào nhúc nhích thì đặt tên con: `Can` (Model, tay gạt, xoay quanh pivot), `Lua` (Part, ngọn đèn).
+- Đặt ở đâu trong `workspace` cũng được. Mốc nằm trong mẫu công trình (thư mục `Moc`) thì phải là Part, công trình xuất hiện mấy lần thì cơ quan có mấy bộ. Model thì để ngoài thư mục `Moc`.
+- Nối hai thứ với nhau: bên được nối ghi `Id`, bên kia ghi `Noi = "id1, id2"`. `Id` chỉ cần khác nhau trong cùng một công trình.
+- Đặt sai (nối tới Id không có, trùng Id, cần gạt không nối gì...) thì cửa sổ Output có dòng nhắc lúc vào ngày. Trận vẫn chạy.
+
+| Thẻ | Là gì | Thuộc tính (đều không bắt buộc, trừ chỗ ghi rõ) |
+|---|---|---|
+| `CoQuan_CuaTat` | Cửa lối tắt. Mặt trước = phía bị khóa. Người ở mặt sau mở không mất gì, đứng phía trước thì tốn 1 chìa của đội. Mở rồi thì mở suốt trận | `KhongChia` = true: phía trước không mở được bằng chìa |
+| `CoQuan_Cua` | Song sắt, cần gạt mới mở được | `Id` (bắt buộc), `MoSan` = true: lúc đầu đang mở |
+| `CoQuan_CanGat` | Cần gạt: mở hoặc đóng cửa, bật hoặc tắt bẫy được nối | `Noi` (bắt buộc): Id của `Cua` hoặc `BanDap` |
+| `CoQuan_BanDap` | Phiến đá giẫm lên thì lỗ tên bắn. Quái giẫm cũng bắn | `Noi` (bắt buộc): Id của `LoTen`. `Id`. `TreMs` báo trước, 500 tới 3000. `NghiMs` lên lại, mặc định 4000. `TatSan` = true: chờ cần gạt mới sống |
+| `CoQuan_LoTen` | Khối đá bắn tên ra mặt trước. Đặt tâm cao khoảng 3 tới 4 stud | `Id` (bắt buộc), `SoTen` 1 tới 6 (mặc định 3), `Tam` 10 tới 160 (mặc định 90) |
+| `CoQuan_TuongNut` | Tường chém vỡ: đòn nặng, kết liễu, kỹ năng 1 điểm, bom 2 điểm. Boss húc trúng thì vỡ ngay và boss lảo đảo | `DoBen` 1 tới 6 (mặc định 2) |
+| `CoQuan_DenTru` | Đèn trụ. Thắp lên thì sáng suốt trận, viền sáng hiện quanh bẫy, tường nứt, kẻ báo động trong 70 stud | không có |
+| `CoQuan_BaoDong` | Lính canh 1 máu. Thấy người liền 1,5 giây thì hú, lính quanh đó kéo tới. Mặt trước = hướng nó canh | `Tam` hú xa 30 tới 140 (mặc định 90), `Quai` tên loại lính, `Bac` 1 tới 3 |
+| `CoQuan_SuongCua` | Màn sương che cổng sân boss lúc đang đánh. Mốc này chặn người thật, nên đặt vừa khít cổng. Tính các mốc trong 80 stud quanh sân; không có mốc nào thì sương phủ vừa khung `SongSat` của cổng, không chặn thêm | không có |
+| `CoQuan_Khu` | Khối bao quanh một vùng: vào trong thì trời đổi màu, có tiếng riêng, chuyển trong 3 giây. Chỉ ở máy người chơi | `Mau` = `pho`, `thap`, `tro`, `ham`; hoặc tự pha `MauTroi` (Color3), `Suong` 0 tới 0,6. `Tieng` (mã âm thanh), `ToTieng` 0 tới 1, `Ten` |
+| `PhongAn_TuongGia` | Tường giả. Đòn nào trúng cũng tan (đánh thường, tên bắn, bom), tan thì cả đội cùng thấy và mở suốt trận. Không có lời nhắc, đèn trụ cũng không soi ra | Model có PrimaryPart `Chan` thì lấy đúng khối đó làm chỗ chặn |
+| `PhongAn_Ruong` | Rương phòng ẩn. Đáy mốc = sàn, mặt trước = mặt rương. Chỉ nhận Part | `Bac` 1 tới 3 (mặc định 1), `Kieu` = `go`, `quy`, `laudai`, `kho` (mặc định `go`) |
+| `PhongAn_Quai` | Quái canh, có người tới gần thì hiện, hạ rồi thì thôi suốt trận. Chỉ nhận Part | `Bac` 1 tới 3, `Quai` tên loại (mặc định `HiepSiSat`) |
+
+Gợi ý đặt:
+- Cửa, tường nứt phải **lấp kín lỗ**, dày ít nhất 1 stud. Kho sau tường nứt chỉ để thưởng, đừng để đường bắt buộc đi qua.
+- Bẫy tên đặt ở chỗ hay đánh nhau, để người chơi dụ quái vào. Đừng đặt ở chỗ hẹp không có đường né ngang.
+- Kẻ báo động đặt chỗ cao hoặc đầu ngõ, có đường vòng ra sau lưng.
+
+## 2. Luật giữ công bằng
+- Bẫy nào cũng báo trước ít nhất 0,5 giây (ghi thấp hơn cũng bị kéo lên). Kẻ báo động có thanh vàng đầy dần trên đầu. Lăn né được tên. Trúng 1 mũi ngày 1 mất 45 máu.
+- Cửa không sập khi có người hay quái đứng dưới. Không cơ quan nào đẩy người, nên `ChongHack` không phải sửa.
+- Một người chơi vẫn dùng được hết.
+- Server giữ trạng thái và kiểm mọi yêu cầu (khoảng cách, chìa, còn đóng hay không). Đã mở, đã vỡ, đã thắp, đã hạ thì nhớ suốt trận.
+
+## 3. Đồ dùng mới
+| Món | Tác dụng | Có ở |
+|---|---|---|
+| Mảnh Sành (tối đa 4) | Ném xa 28 stud, vỡ kêu. Quái đang rảnh trong 34 stud đi tới xem, kẻ báo động quay mặt sang | quái, thùng |
+| Kẹo Lặng (2) | 20 giây: quái chỉ thấy từ 40% tầm nhìn, chỉ nghe trong 5 stud. Ra đòn, ném bom hay dao là hết | thùng, rương, lái buôn |
+| Đầu Lâu Mồi (2) | 6 giây lính thường trong 40 stud bỏ người, vây lấy nó. Boss, đội trưởng, hiệp sĩ sắt không mắc | rương, lái buôn |
+
+Ba món này không dùng được trong trận boss đêm (bấm thì báo, không mất món).
+
+## 4. Bùa có luật riêng
+Mỗi người đeo 1 lá, lấy lá mới thì lá cũ mất. Là lựa chọn thứ 3 ở kho bùa (luôn có), tháp ấn và kho báu (35%).
+
+| Lá | Được | Mất |
+|---|---|---|
+| Cục Đỏ | Đánh mạnh thêm 12%, đang vung không bị ngắt | Bùa Hồi Sinh không cháy, đồng đội cứu lâu gấp rưỡi |
+| Dây Buộc Đôi | Uống bình thì đồng đội trong 20 stud hồi 25% | Mình hồi 40% thay vì 50%. Chơi một mình không ra lá này |
+| Vỏ Kiếm Rỗng | Đỡ chuẩn trả 15 thể lực | Đỡ thường tốn thêm 20% thể lực |
+
+## 5. Món đã bỏ hoặc gộp
+| Món | Xử lý | Lý do |
+|---|---|---|
+| Chìa Lối Tắt | gộp vào chìa của đội | Đỡ thêm một loại chìa, và thành lựa chọn thật: mở lối tắt hay để dành mở hầm mộ |
+| Nắm Tro | bỏ | Trùng Bom Lửa và Đầu Lâu Mồi. Túi chỉ có 4 ô |
+| Đá Màu | bỏ | Đã có dấu cắm trên bản đồ và đèn trụ |
+| Mắt Đèn | gộp vào đèn trụ | Đeo bùa để thấy bẫy thì nhạt, chạy đi thắp đèn hay hơn |
+| Dây Buộc Đôi bản "giảm 10% đòn" | đổi luật | Cộng chỉ số thì không đổi cách chơi. Chia bình máu khiến hai người muốn đứng gần nhau |
+
+## 6. Dòng đã thêm vào file cũ
+| File | Thêm gì |
+|---|---|
+| `server/Run` | `CoQuan` trong danh sách `EXTRA`, gọi `CoQuan.start` lúc vào ngày, `CoQuan.gate` trong `setGate` |
+| `server/Fight` | `unveil` (ra đòn là hết kẹo), `share` (chia bình máu), `kin` trong `api.players`, Cục Đỏ trong `die` |
+| `server/Mobs` | `Mobs.bait`, ghép mồi vào danh sách người trong bước tính quái |
+| `server/DoDung` | ba món mới trong `land`, `throw`, `use`; Cục Đỏ chặn Bùa Hồi Sinh |
+| `server/Loot`, `server/KhamPha` | chọn được lá bùa có luật, gửi `luat` cho máy người chơi |
+| `shared/MobLogic` | móc `m.gac` trong `think.idle`, tầm thấy theo `p.kin`, `fooled` (ai mắc mồi) |
+| `shared/CombatLogic` | 4 chỗ đọc `mods.luat`: hồi máu, đỡ chuẩn, đỡ thường, không bị ngắt |
+| `shared/LootLogic` | `withLuat`, `mods.luat`, hai món mới trong hàng lái buôn |
+| `shared/DoDungLogic` | số liệu 3 món, tỉ lệ rơi, `hidden` |
+| `shared/Lang`, `ArtNames`, `Theme`, `Chu/DoDung` | chữ, tiếng mượn tạm, 3 icon chờ vẽ |
+| `client/Main`, `MobView`, `BagUi`, `DoDungView` | nạp `CoQuanView`; `MobView.model`; thẻ chọn bùa; hình 3 món |
+
+## 7. Hình, tiếng cần làm sau
+- **Hình cơ quan của Map 1**: đã vẽ, `tools/map1/co-quan-hinh.luau` (nhánh `do-hoa`) thay 42 mốc bằng Model, chạy ngay sau `co-quan`. Map khác chưa vẽ thì vẫn hiện khối tạm.
+- **Lính canh, màn sương cổng**: đã nối, lấy từ `art/CoQuan.rbxm` (`LinhCanh`, `SuongCua`). Lính canh là loại quái `LinhCanh`, dáng `CANH` trong `MobPoses`: nghi và thổi thì đưa tù và lên miệng.
+- **Lính vẽ lại cho Map 1** (`LinhDaoNgu`, `XaThu`, `HiepSiSat`): lấy từ `art/Map1_Quai.rbxm`. `MobView` tìm kit này trước `Quai`, nên mẫu trùng tên trong kit này thắng mẫu cũ. Bài thử: `chayLinhMoi` (đứng, đi, đánh, trúng đòn, ngã).
+- **Trùm vẽ lại cho Map 1** (`KeGacChuong`, `VuaGiaSat`, `KySiGiao`): lấy từ `art/Map1_Trum.rbxm`, cũng thắng mẫu cũ cùng tên. Kẻ Gác Chuông hông cao gấp đôi bản cũ nên có bộ dáng riêng `Poses.KeGacChuong`. Bài thử: `chayGacChuong`.
+- **Đồ dùng** `Du_sanh`, `Du_keo`, `Du_dau`: đã vẽ trong `art/DoVat9.rbxm` của nhánh `do-hoa`, ghép nhánh đó vào là có. Icon thì game tự chụp từ hình 3D, nên giữ `moi = true` ở `Theme.ICON`.
+- **Tiếng** đang mượn: xem dòng `CQ_...`, `VoSanh`, `DauLau` trong `ArtNames`.
+- **Tiếng nền khu**: 4 tiếng công khai của ProSoundEffects trong bảng `NEN` ở `CoQuanView` (`gio`, `Nen_Chuong`, `Nen_Tro`, `Nen_Ham`), chọn theo mô tả chứ chưa có người nghe. Đổi thì sửa mã ở đó, hoặc ghi thẳng mã vào thuộc tính `Tieng` trên mốc khu.
+
+## 8. Kiểm
+- `tests/co-quan.spec.luau`; Studio: `tools\autotest.ps1 -Phan chayCoQuan -TimeoutSec 200`, `-Phan chayDoLang -TimeoutSec 200`. Hai bài trên Map 1 (`chayMap1CQ`, `chayPhongAn`) dùng chung `tools/Autotest_chayCoQuan.client.luau`. Chạy `chayMap1CQ` một mình: có Studio nặng khác chạy cùng thì cần gạt Đồn Canh hỏng oan.
+- **Màn hình máy phải đang mở khóa.** Khóa màn hình thì Studio ngừng vẽ khung, mọi bài cần bấm lời nhắc hay nhìn hình đều hỏng oan.
+
+## 9. Đã gắn vào Map 1
+- `tools/map1/co-quan.luau` là một phần dựng như các phần khác của Map 1, chạy SAU CÙNG (sau `cay-da`). Nó tự dò chỗ trống nên sửa nhà cửa rồi thì chạy lại. Chỗ nào không đặt được thì in ra `CHƯA ĐẶT ĐƯỢC`.
+- Đang có: 2 cửa lối tắt (cửa bắc tháp chuông, cổng phụ tây bắc), cổng Đồn Canh và cần gạt, 10 bẫy tên kèm 10 đèn trụ, 12 tường nứt (8 bịt ngõ, 4 của phòng ẩn), 9 lính canh báo động, 6 khu trời.
+- Sân boss của Map 1 hở nhiều lối nên chưa đặt `SuongCua`; ghép game mà vẫn dùng cổng của `SanDau` thì sương tự phủ cổng đó.
+- Chơi thử với code game: `tools/map1/ghep-thu.mjs` ghép Map 1 vào place test, bài `chayMap1CQ` đi qua từng món. Lính vẽ lại là khối Union nên place test có sẵn `SharedStrings`; script tự gộp.
+- Map 1 dùng đất Terrain: `Mobs`, `ChongHack`, `MobView` đã nhận Terrain là đất. `Run`, `DiChuyenMap`, `SuKienView` thì chưa, làm lúc ghép Map 1 vào game.
+
+### Phòng ẩn
+- 2 tường giả, 7 rương, 1 quái canh, 4 tường nứt thêm; mốc do `tools/map1/phong-an.luau` (nhánh `do-hoa`) đặt. Bài thử: `chayPhongAn`, place cũng phải ghép Map 1 trước.
+- Rương dùng thẳng hệ rương của `Loot` (`Loot.hidden`): bảng `CHEST` theo `Kieu` và `Bac`, mỗi người mở một lần cả trận và nhận đồ riêng, ngày sau bậc tăng 1 như rương trên map.
+- Máy chủ kiểm khoảng cách và kiểm có vách chắn không, nên không mở được từ xa hay từ phòng bên. Rương ẩn không có cột sáng, lời nhắc chỉ hiện khi nhìn thấy rương.
+- **Bạn của sếp quyết giúp** (đang tạm chọn): quái canh là một Hiệp Sĩ Sắt thường, không phải tinh nhuệ; không cần hạ nó mới mở được rương; rương ẩn cũng có thể có chìa như rương cùng loại (`quy` 45%, `go` 4%), nên mỗi trận có thể dư thêm chìa; tường giả một cái là tan, bắn trúng cũng tan.
+
+## 10. Chạy chung với thời tiết của map (`tools/map1/thoi-tiet.luau`, nhánh `do-hoa`)
+Hai bên chạy cùng lúc được, không phải sửa script nào. Đã thử trên Map 1 bằng `chayMap1CQ`.
+
+| Việc | Ai lo |
+|---|---|
+| `Lighting` (giờ, độ sáng, màu nền) | Không bên nào đụng. Lúc chơi do `server/Main` đặt theo cấu hình của game, đè lên số mà phần `troi` của map đã đặt. Muốn giữ trời của `troi` thì sửa cấu hình đó lúc ghép map |
+| Màu theo khu | `CoQuanView`, lớp `KhuMau` trong `Lighting` |
+| Màu sương dâng | `FogView`, lớp `SuongMau` và `Atmosphere` |
+| Nháy chớp | `ThoiTiet`, lớp `ChopSang` trong Camera |
+| Mưa, tro, gió (`GlobalWind`), tiếng mưa và sấm | `ThoiTiet` |
+| Tiếng nền khu | `CoQuanView`, bảng `NEN` |
+
+- Các lớp màu chồng lên nhau, không ghi đè nhau. Đừng đổi tên bốn thứ trên, đừng dùng chung một lớp.
+- Tiếng khu là tiếng gió, tiếng vang, tiếng ù; đừng gắn tiếng mưa vào thuộc tính `Tieng` của khu, vì mưa đã có `ThoiTiet`. Cả hai đi chung nhóm âm lượng `Tieng`, nút chỉnh âm lượng ăn cả hai.
+- Tiếng khu để nhỏ hơn mưa. Thêm tiếng mới thì chạy `chayMap1CQ` và xem dòng `DO TIENG`: khu nên bằng khoảng một phần tư tới một nửa mưa.
+- Khu nào muốn tạnh mưa thì phải làm trong `ThoiTiet`: `workspace:SetAttribute("Mua", 0)` ở server là tạnh cả map, không riêng một khu.
+- Ghép vào game: chép script `ThoiTiet` vào `StarterPlayerScripts`. `ghep-thu.mjs` tự chép script này nếu place Map 1 có.
+
+## 11. Còn thiếu
+- Chưa thử nhiều người thật: chia bình máu của Dây Buộc Đôi, Cục Đỏ cứu lâu hơn mới chỉ có luật và code.
+- Chưa có người thật ngồi chơi để chỉnh số (sát thương tên, tầm nhìn lính canh, giá, tỉ lệ rơi).
+- Map 1 đã gắn thẻ nhưng chưa ghép vào game chính.
+- Số của Quạ Chân Sắt và Lão Tướng còn tạm (mục 12).
+
+## 12. Lính đợt ba, Quạ Chân Sắt, Lão Tướng (Map 1)
+**Hình**
+- `art/Map1_Quai2.rbxm`: `VeBinhLe`, `KeNemVac`, `ChoTro`, `CanhMoBua`, `CanhMoKiem`, `CanhMoDen`. `MobView` tìm kit này trước `Quai`, `SuKien`, `QuaiMoi`. Máu, sát thương, nhịp đòn giữ nguyên.
+- Cặp Chó Xích: `default.project.json` trỏ `DoHoa.CapChoXich` sang `art/Map1_CapCho.rbxm`. Muốn về hình cũ thì trỏ lại `art/CapChoXich.rbxm`.
+- Hình mới thắng ở mọi map, không riêng Map 1.
+
+**Quạ Chân Sắt** (`QuaChanSat`): quái thường, vọt lên cao, bổ nhào xuyên qua người, đáp xuống hở khoảng 1 giây, rồi bay lùi ra xa.
+- Đặt vào trại: ghi thuộc tính `Qua` (số con) trên mốc `Trai`, cạnh `Linh`, `Cho`, `Xa`. Chưa mốc nào ghi, nên chưa có con nào trên map.
+- Bay chỉ là hình. Với luật nó vẫn đi trên mặt đất: đậu trên tường thành thì chỉ đánh người trên tường, không lao từ tường xuống phố.
+- Dùng chung lượt đánh với xạ thủ, nên quạ và tên không vào cùng một người cùng lúc.
+
+| Số tạm, bạn của sếp duyệt | |
+|---|---|
+| Máu, trụ | 55, 12 (xạ thủ 60, 14) |
+| Bổ nhào | 20 sát thương, báo trước 0,95 giây, đáp xuống nghỉ 1,1 giây, dài 23 stud |
+| Nghỉ giữa hai lượt | 2,0 tới 3,4 giây |
+| Đốm Sáng rơi | 26 |
+| Chất | yếu sét, dễ chảy máu |
+
+**Lão Tướng Ba Binh Khí** (`LaoTuong`): số ở `src/shared/Boss/LaoTuong.luau`, dáng ở `Poses.luau`, bộ phận hiện theo pha ở `ArtNames.BOSS.LaoTuong.HIEN`.
+- Chưa có trong `NightConfig`, nên trận thật chưa gặp. Chốt số xong thì thêm tên vào `list` của đêm cuối.
+- Đòn ghi `pha = n` thì chỉ dùng ở pha đó (`BossLogic.choose`).
+
+| Pha | Đòn |
+|---|---|
+| 1 gươm (trên 66% máu) | bổ, quét rồi nối bổ, lao gươm |
+| 2 giáo (66% tới 33%) | đâm lao, quét rồi nối cắm giáo ra sóng đất |
+| 3 tay không (dưới 33%) | đấm rồi nối vật, vật, nện đất |
+
+| Số tạm, bạn của sếp duyệt | |
+|---|---|
+| Máu | 7.700 một người; nhân 2,25 khi hai người, 3,65 khi ba người |
+| Trụ | 110 (các trùm cuối khác 130), để đỡ chuẩn liên tục phá được thế |
+| Sát thương | 85 tới 133 mỗi đòn |
+
+Mô phỏng (người né đúng 70%, chỉ số đêm 3, `tests/boss-tuong-*.spec.luau`): một người thắng 58%, trận 161 giây; hai người 63–66%; ba người 72–77%.
+
+**Bài thử**: `chayLinh2` (từng con lính và quạ), `don0CX` (Cặp Chó Xích), `don0LT` (Lão Tướng). Cả ba đo khớp từng khung hình, hở quá 0,05 stud là hỏng.

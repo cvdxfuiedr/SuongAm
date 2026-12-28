@@ -193,6 +193,9 @@ Vào thư mục `Icon`, chọn đúng tên, điền `Image`. Để trống thì 
 | `Du_bui` | Bụi Sao |
 | `Du_suong` | Bùa Trốn Sương |
 | `Du_hoisinh` | Bùa Hồi Sinh |
+| `Du_sanh` | Mảnh Sành |
+| `Du_keo` | Kẹo Lặng |
+| `Du_dau` | Đầu Lâu Mồi |
 | `Bua_mau` | bùa máu tối đa |
 | `Bua_satthuong` | bùa sát thương |
 | `Bua_phathe` | bùa phá thế |

@@ -22,20 +22,24 @@ B.REST = { 0.55, 0.3 }
 B.COMBO_CHANCE = 0.6
 B.ARENA_RADIUS = 44
 
+-- tầm BoChuy, QuetVong đo theo mép lưỡi hái của hình trong art/Map1_Trum.rbxm lúc trúng (bản chùy cũ: 13 và 12)
 B.ATTACKS = {
-	BoChuy = { damage = 78, windup = 0.9, recover = 1.0, shape = "cone", range = 13, half = math.rad(32) },
-	QuetVong = { damage = 55, windup = 0.7, recover = 0.85, shape = "cone", range = 12, half = math.rad(115), comboTo = "BoChuy", comboWindup = 0.65 },
+	BoChuy = { damage = 78, windup = 0.9, recover = 1.0, shape = "cone", range = 16, half = math.rad(32) },
+	QuetVong = { damage = 55, windup = 0.7, recover = 0.85, shape = "cone", range = 17, half = math.rad(115), comboTo = "BoChuy", comboWindup = 0.65 },
 	DamChan = { damage = 60, windup = 1.0, recover = 0.9, shape = "ring", speed = 30, range = 32 },
 	LaoVai = { damage = 95, windup = 1.1, recover = 1.5, shape = "lane", speed = 56, range = 28, half = 4 },
 }
 -- chọn đòn theo khoảng cách tới mục tiêu
 B.CHOICES = {
-	{ upTo = 12, BoChuy = 3, QuetVong = 3, DamChan = 2 },
-	{ upTo = 17, DamChan = 2, LaoVai = 2 },
+	{ upTo = 16, BoChuy = 3, QuetVong = 3, DamChan = 2 },
+	{ upTo = 21, DamChan = 2, LaoVai = 2 },
 	{ upTo = 34, LaoVai = 1 },
 }
-B.CLOSE = 9 -- áp sát tới khoảng này
-B.LOOK, B.DOT = 4.5, 7 -- máy quay nhìn vào / chấm khóa nằm cao chừng này
+B.CLOSE = 9 -- áp sát tới khoảng này. Không quá tầm đòn nhẹ của người chơi (CombatConfig.RANGE.light), xa hơn thì đứng yên đánh không tới
+B.LOOK, B.DOT = 7, 11 -- máy quay nhìn vào / chấm khóa nằm cao chừng này
+-- cơ chế ẩn, game không nhắc: chuông treo trên lưỡi hái. Bổ xuống (BoChuy) xong lưỡi còn cắm đất, đánh trúng chuông đủ số lần thì chuông ngân, boss choáng một nhịp.
+-- SỐ TẠM, chưa chốt. phai, truoc: chỗ quả chuông lúc đó tính từ tâm boss; r: bề dày chuông | mo: giây chuông còn ở thấp sau lúc trúng | can: số lần đánh | choang: giây | lan: mỗi trận ngân được mấy lần
+B.CHUONG = { don = "BoChuy", phai = 5.8, truoc = 8.7, r = 1.5, mo = 0.6, can = 3, choang = 2, lan = 2 }
 B.MARK = { 255, 96, 50 } -- màu dấu báo dưới đất
 
 local LIST = {
@@ -45,6 +49,7 @@ local LIST = {
 	MeDamLay = script and require(script.Parent.Boss.MeDamLay) or require("./Boss/MeDamLay"),
 	QuyDaBao = script and require(script.Parent.Boss.QuyDaBao) or require("./Boss/QuyDaBao"),
 	VuaSuong = script and require(script.Parent.Boss.VuaSuong) or require("./Boss/VuaSuong"),
+	LaoTuong = script and require(script.Parent.Boss.LaoTuong) or require("./Boss/LaoTuong"),
 	NuHoangGuong = script and require(script.Parent.Boss.NuHoangGuong) or require("./Boss/NuHoangGuong"),
 }
 B.LIST = LIST

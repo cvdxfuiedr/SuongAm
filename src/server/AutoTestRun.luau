@@ -362,7 +362,8 @@ function A.loot(check, until_, ask, put, p, Fight, Run, Loot, _Mobs, me)
 	p.Character:PivotTo(CFrame.new(nha))
 	task.wait(0.5)
 	check("nhà nguyện thêm bình", ask("prompt", "NhaNguyen1") and until_(function() return me().f.flasks == 4 end, 3), me().f.flasks)
-	-- chết: tụt cấp, rơi túi, nhặt lại
+	-- chết: tụt cấp, rơi túi, nhặt lại. Bỏ đồ dùng trước, lỡ nhặt được Bùa Hồi Sinh thì không gục
+	table.clear(Loot.state(p).dung)
 	Loot.give(p, 77)
 	souls, lv = Loot.summary(p).souls, Loot.summary(p).level
 	local at = me().root.Position

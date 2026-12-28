@@ -66,6 +66,7 @@ function A.run(Fight)
 			A.album(only, ask, until_, Fight, p, d, boss)
 			return
 		end
+		local soKhoi = only ~= "danh" and ask("khop") or 0
 		if only ~= "danh" then
 		-- từng đòn: đứng yên thì trúng, né thì thoát, đỡ chuẩn thì ăn
 		local DIST = 8
@@ -156,6 +157,9 @@ function A.run(Fight)
 		ask("lag", 0)
 		end
 		if only:sub(1, 3) == "don" then
+			if boss().cfg.id == "LaoTuong" then A.binhKhi(check, until_, ask, Fight, p, d, boss) end
+			local kh = ask("khopXong")
+			check("hình boss liền khớp suốt các đòn: " .. boss().cfg.id, soKhoi > 20 and kh.khung > 300 and kh.khop < 0.05 and kh.khoi < 0.05 and kh.thua == 0, ("%d khối, %d khung, hở khớp %.3f (%s), xô %.3f"):format(soKhoi, kh.khung, kh.khop, kh.dau, kh.khoi))
 			if boss().cfg.id == "NuHoangGuong" then A.split(check, until_, ask, Fight, p, d, boss) end
 			if boss().cfg.PAIR and only:match("^don0") then A.pair(check, until_, ask, Fight, p, d, boss) end
 			if boss().cfg.ECHO and only:match("^don0") then A.echo(check, until_, ask, Fight, p, d, boss) end
@@ -243,6 +247,56 @@ function A.run(Fight)
 	print(("[AUTOTEST] KẾT QUẢ: %d PASS, %d FAIL"):format(pass, fail))
 	task.wait(0.5)
 	StudioTestService:EndTest(("%d PASS, %d FAIL"):format(pass, fail))
+end
+
+-- Lão Tướng: tụt máu thì đổi binh khí, đúng món của pha đó hiện, chỉ ra đòn của pha đó
+function A.binhKhi(check, until_, ask, Fight, p, d, boss)
+	local THAN = { "ChanPhai", "ChanTrai", "Dau", "TayPhai", "TayTrai", "Than" }
+	local CO = { { "Choang", "GiaoLung", "Guom" }, { "Choang", "Giao" }, { "GangPhai", "GangTrai" } }
+	for pha = 1, 3 do
+		local b = boss()
+		if pha > 1 then
+			Fight.refill(p)
+			b.hp = b.maxHp * b.cfg.PHASE_AT[pha - 1] - 1
+			b.roarDue, b.state, b.untilT = true, "recover", 0
+			check(("tụt máu thì sang pha %d"):format(pha), until_(function() return boss().phase == pha end, 4), boss().phase)
+			task.wait(0.4)
+		end
+		local want = table.clone(THAN)
+		for _, n in CO[pha] do table.insert(want, n) end
+		table.sort(want)
+		local got = ask("bossHien")
+		check(("pha %d: đúng binh khí hiện"):format(pha), got == table.concat(want, " "), got)
+		b.state, b.untilT = "chase", 0
+		local seen, sai, n = {}, "", 0
+		until_(function()
+			d.f.hp = d.f.hpMax or d.f.hp
+			local a = boss().atk
+			if a and seen.last ~= a.seq then
+				seen.last, n = a.seq, n + 1
+				if b.cfg.ATTACKS[a.name].pha ~= pha then sai ..= a.name .. " " end
+			end
+			return n >= 4
+		end, 25)
+		check(("pha %d: tự ra đòn, đúng đòn của pha"):format(pha), n >= 4 and sai == "", ("%d đòn, sai: %s"):format(n, sai))
+		Fight.hold()
+	end
+	-- đánh nhát cuối thì ngã, không lơ lửng
+	Fight.refill(p)
+	task.wait(0.8)
+	local b, tam = boss(), workspace.SanDau.TamSan.Position
+	local truoc = ask("bossCao")
+	local pos = d.root.Position - tam
+	Fight.setBoss({ hp = 5, state = "recover", untilT = Fight.clock() + 99, x = pos.X, z = pos.Z - b.cfg.RADIUS - 3 })
+	task.wait(0.8)
+	for _ = 1, 4 do
+		ask("tap", "Danh")
+		if until_(function() return b.state == "dead" end, 1.2) then break end
+	end
+	check("đánh hết máu thì chết", b.state == "dead", b.state)
+	task.wait(2)
+	local sau = ask("bossCao")
+	check("chết thì khuỵu xuống, chạm đất, không lơ lửng", sau.than < truoc.than - 1 and sau.chan - tam.Y < 0.6 and sau.chan - tam.Y > -1.5, ("thân %.1f -> %.1f, thấp nhất %.2f %s"):format(truoc.than - tam.Y, sau.than - tam.Y, sau.chan - tam.Y, sau.ai))
 end
 
 -- dời hình k tới trước mặt người rồi bấm Đánh

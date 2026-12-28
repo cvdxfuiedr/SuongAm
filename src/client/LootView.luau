@@ -34,6 +34,21 @@ local CHEST = { quy = "P_RUONG_QUY", laudai = "P_RUONG_LAUDAI", kho = "P_RUONG_K
 local TAKE = { gia = { "P_GIA", "P_GIA_TEN" }, khobau = { "P_DAO", "P_KHOBAU_TEN" }, khobua = { "P_KHOBUA", "P_KHOBUA_TEN" } } -- mỗi người lấy 1 lần
 local BARE = { thung = true, quang = true, an = true, tuong = true } -- để đập, không có lời nhắc
 
+-- rương phòng ẩn (An): đứng bên kia vách thì không hiện lời nhắc, kẻo lộ chỗ giấu
+local sight = RaycastParams.new()
+sight.RespectCanCollide = true
+local function seen(m: Model, r): boolean
+	local root = m:GetAttribute("An") and ctx.root()
+	if not root then
+		return m:GetAttribute("An") ~= true
+	elseif (root.Position - r.at).Magnitude > 20 then
+		return false
+	end
+	sight.FilterDescendantsInstances = { ctx.me.Character, m }
+	local from = root.Position + Vector3.new(0, 0.6, 0)
+	return workspace:Raycast(from, r.at + Vector3.new(0, 3.4, 0) - from, sight) == nil
+end
+
 local function label(m: Model, r)
 	local pr, L = r.prompt, ctx.Lang
 	if not pr then
@@ -43,7 +58,7 @@ local function label(m: Model, r)
 		pr.ActionText, pr.ObjectText = L.get("P_TRU"), L.get("P_TRU_TEN")
 	elseif r.kind == "ruong" then
 		pr.ActionText, pr.ObjectText = L.get("P_RUONG"), L.get(m:GetAttribute("Chia") and "P_RUONG_CHIA" or CHEST[m:GetAttribute("Kieu")] or "P_RUONG_TEN")
-		pr.Enabled = not opened[m.Name]
+		pr.Enabled = not opened[m.Name] and seen(m, r)
 	elseif r.kind == "nha" then
 		pr.ActionText, pr.ObjectText = L.get("P_NHA"), L.get("P_NHA_TEN")
 		pr.Enabled = not chapels[m.Name]
@@ -147,7 +162,7 @@ local function chestBeam(m: Model, r)
 		r.beam:Destroy()
 		r.beam = nil
 	end
-	if not opened[m.Name] and not r.beam and not r.openAt then
+	if not opened[m.Name] and not r.beam and not r.openAt and not m:GetAttribute("An") then -- rương ẩn: cột sáng thò qua mái thì lộ
 		local bac = math.clamp(m:GetAttribute("Bac") or 1, 1, 3)
 		r.beam = beam(r.at, key and KEY or LootView.TIER[bac + 1], key and 30 or 6 + bac * 5)
 		r.beam.Parent = m
@@ -559,6 +574,9 @@ function LootView.step(now: number, _dt: number)
 		local pos = root and root.Position
 		table.clear(near)
 		for m, r in items do
+			if r.kind == "ruong" and m:GetAttribute("An") then
+				r.prompt.Enabled = not opened[m.Name] and seen(m, r)
+			end
 			local moves = r.float or r.home and (r.kind == "do" or r.kind == "tui") or r.openAt and now - r.openAt < 1 or r.ringAt
 			if pos and moves and (r.at - pos).Magnitude < NEAR then
 				near[m] = r

@@ -40,6 +40,7 @@ do
 	for seed = 1, 200 do army[B.army(seed)] = true; roof[B.roof(seed)] = true; cellar[B.cellar(seed)] = true end
 	check("lâu đài đổi theo trận: 3 đội quân, 2 boss nóc, 2 boss hầm", army.sat and army.vac and army.le and roof.VuaGiaSat and roof.DaiTuTe and cellar.DoTe and cellar.CaiNgucXich)
 	check("bậc: ngày 2 lên 1, lâu đài không dưới 2, không quá 3", B.tier(1, 1) == 1 and B.tier(1, 2) == 2 and B.tier(3, 2) == 3 and B.tier(1, 1, "san") == 2 and B.tier(1, 2, "noc") == 3 and B.tier(nil, 1) == 1)
+	check("trại ghi Qua thì có Quạ Chân Sắt, không ghi thì không", #B.troops({ linh = 1, cho = 0, xa = 0, qua = 2 }, nil, 0) == 3 and B.troops({ linh = 0, cho = 0, xa = 0, qua = 1 }, nil, 0)[1][1] == "QuaChanSat" and #B.troops({ linh = 1, cho = 0, xa = 0 }, nil, 0) == 1)
 	check("trại: đội trưởng + đủ lính", #B.troops({ linh = 3, cho = 1, xa = 2, captain = true }, nil, 1) == 8 and B.troops({ linh = 1, cho = 0, xa = 0 }, "le")[1][1] == "VeBinhLe")
 end
 

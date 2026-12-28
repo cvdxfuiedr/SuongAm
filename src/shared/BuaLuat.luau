@@ -1,0 +1,42 @@
+-- Bùa có luật riêng: không cộng chỉ số như bùa thường mà đổi cách đánh. Mỗi người đeo 1 lá (s.luat), lấy lá mới thì lá cũ mất.
+-- Hàm thuần. LootLogic bốc và đưa vào mods.luat, CombatLogic / Fight đọc từ đó.
+local W = {}
+
+W.ORDER = { "cucdo", "daydoi", "vokiem" }
+W.KINDS = {
+	cucdo = { dmg = 0.12, cuu = 1.5 }, -- mạnh hơn, đang vung không bị ngắt. Đổi lại: Bùa Hồi Sinh không cháy, đồng đội phải đánh lâu hơn mới gọi dậy (cuu: nhân điểm cần)
+	daydoi = { hoi = 0.4, chia = 0.25, tam = 20, doi = true }, -- uống bình: mình hồi hoi (thay cho một nửa), đồng đội trong tam stud hồi chia. doi: chỉ ra khi có đồng đội
+	vokiem = { theluc = 15, do_ = 1.2 }, -- đỡ chuẩn trả thể lực, đỡ thường tốn hơn (nhân do_)
+}
+W.CHANCE = 0.35 -- tháp ấn, kho báu: khả năng lá thứ 3 là bùa có luật. Kho bùa lâu đài thì chắc chắn có
+
+-- lá nào ra được. rand: số ngẫu nhiên 0..1 | co: lá đang đeo, khỏi mời lại
+function W.pick(rand: () -> number, alone: boolean, co: string?): string
+	local list = {}
+	for _, id in W.ORDER do
+		if id ~= co and not (alone and W.KINDS[id].doi) then
+			table.insert(list, id)
+		end
+	end
+	return list[math.min(#list, math.floor(rand() * #list) + 1)]
+end
+
+function W.dmg(luat: string?): number
+	return luat == "cucdo" and 1 + W.KINDS.cucdo.dmg or 1
+end
+
+-- uống bình hồi được mấy phần máu
+function W.heal(luat: string?, base: number): number
+	return luat == "daydoi" and W.KINDS.daydoi.hoi or base
+end
+
+function W.guard(luat: string?): number
+	return luat == "vokiem" and W.KINDS.vokiem.do_ or 1
+end
+
+-- đang vung mà trúng đòn thì có bị ngắt không. act: đòn đang làm của CombatLogic
+function W.firm(luat: string?, act, t: number): boolean
+	return luat == "cucdo" and act ~= nil and act.move.damage ~= nil and t < act.hitAt
+end
+
+return W

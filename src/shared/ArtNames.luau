@@ -58,7 +58,7 @@ A.BO_PHAN = { "Than", "Dau", "TayTrai", "TayPhai", "ChanTrai", "ChanPhai", "Chuy
 A.CHA = { Dau = "Than", TayTrai = "Than", TayPhai = "Than", Chuy = "TayPhai" } -- còn lại gắn vào gốc
 -- mỗi boss 1 file art/<tên>.rbxm. BO_PHAN: cha phải đứng trước con | MAT: { bộ phận, x, y, z } chỗ loé báo đòn, tính từ Khop
 A.BOSS = {
-	KeGacChuong = { BO_PHAN = A.BO_PHAN, CHA = A.CHA, MAT = { "Dau", 0, 1.4, -1.4 } },
+	KeGacChuong = { BO_PHAN = A.BO_PHAN, CHA = A.CHA, MAT = { "Dau", 0, 1.6, -2.5 } },
 	CoThuTro = {
 		BO_PHAN = { "Goc", "Than", "Tan", "TayTrai", "CangTrai", "TayPhai", "CangPhai" },
 		CHA = { Tan = "Than", TayTrai = "Than", CangTrai = "TayTrai", TayPhai = "Than", CangPhai = "TayPhai" },
@@ -87,6 +87,12 @@ A.BOSS = {
 		CHA = { Dau = "Than", Ao = "Than", TayTrai = "Than", TayPhai = "Than", Kiem = "TayPhai" },
 		MAT = { "Dau", 0, 1.3, -1.4 },
 		HINH = { tia = "LuoiSuong", song = "SongGio", no = "TiengVong" },
+	},
+	LaoTuong = {
+		BO_PHAN = { "Than", "Dau", "TayTrai", "TayPhai", "ChanTrai", "ChanPhai", "Choang", "GiaoLung", "Guom", "Giao", "GangTrai", "GangPhai" },
+		CHA = { Dau = "Than", TayTrai = "Than", TayPhai = "Than", Choang = "Than", GiaoLung = "Than", Guom = "TayPhai", Giao = "TayPhai", GangTrai = "TayTrai", GangPhai = "TayPhai" },
+		MAT = { "Dau", 0, 0.7, -1.2 },
+		HIEN = { Guom = { true }, GiaoLung = { true }, Choang = { true, true }, Giao = { false, true }, GangTrai = { false, false, true }, GangPhai = { false, false, true } }, -- bộ phận chỉ hiện ở vài pha: [pha] = true
 	},
 	NuHoangGuong = {
 		BO_PHAN = { "Vay", "Than", "Dau", "Vong", "TayTrai", "TayPhai", "Guom" },
@@ -122,8 +128,10 @@ A.AM_THANH = {
 	-- chưa có tiếng riêng thì mượn tiếng này. Thêm Sound đúng tên vào AmThanh.rbxm hoặc SuKien.rbxm (thư mục Tieng) là thay được
 	MUON = {
 		Gio_QuyDaBao = "Gio_CapChoXich", Gam_QuyDaBao = "Gam_CoThuTro", Gio_VuaSuong = "Gio_NuHoangGuong", Gam_VuaSuong = "Gam_KeGacChuong",
+		Gio_LaoTuong = "Gio_KeGacChuong", Gam_LaoTuong = "Gam_KeGacChuong",
 		SetDanh = "LuaRoi", TiengVong = "BossChem", Chat_mau = "TrungDon", Chat_bang = "GuongVo", Chat_doc = "BunNo",
-		SK_XeTang = "ThapChuong", SK_TanLua = "KN_ThoKhacAn", SK_KeSan = "Gam_CapChoXich", GatDon = "DoThuong", VoThung = "ReNo", NemDo = "Ne", BomNo = "LuaRoi", PhaCua = "TuXich" },
+		SK_XeTang = "ThapChuong", SK_TanLua = "KN_ThoKhacAn", SK_KeSan = "Gam_CapChoXich", GatDon = "DoThuong", VoThung = "ReNo", NemDo = "Ne", BomNo = "LuaRoi", PhaCua = "TuXich",
+		CQ_Lun = "BaoDon", CQ_Ten = "BanCung", CQ_CuaMo = "TuXich", CQ_CuaDong = "TuXich", CQ_Gat = "TuXich", CQ_Den = "CauNguyen", CQ_Nghi = "QuaiGio", CQ_Bao = "Gam_CapChoXich", VoSanh = "GuongVo", DauLau = "TuXich" },
 }
 
 -- trả về danh sách tên bị thiếu

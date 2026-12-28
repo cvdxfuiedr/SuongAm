@@ -53,7 +53,7 @@ function L.choose(b, dist: number, rand: () -> number, rows: any?): string?
 	local alone = b.cfg.PAIR and #L.bodies(b) < 2
 	for name, a in b.cfg.ATTACKS do
 		local w = (row :: any)[name]
-		if a.both and alone or a.alone and not alone then
+		if a.both and alone or a.alone and not alone or a.pha and a.pha ~= b.phase then
 			w = nil
 		end
 		if w and not (name == b.last and b.repeats >= 2) then
@@ -503,6 +503,28 @@ function L.step(b, targets, now: number, dt: number, rand: () -> number)
 		end
 	end
 	return ev
+end
+
+-- chuông của Kẻ Gác Chuông đang nằm ở đâu (toạ độ sân). nil: lúc này đánh không tới, hoặc đã hết lượt ngân
+function L.bell(b, now: number): (number?, number?)
+	local g, a = b.cfg.CHUONG, b.atk
+	if not g or not a or a.name ~= g.don or b.state ~= "recover" or now > a.hitAt + g.mo or (b.bellRung or 0) >= g.lan then
+		return nil, nil
+	end
+	local fx, fz = L.forward(b.yaw)
+	return b.x + fx * g.truoc - fz * g.phai, b.z + fz * g.truoc + fx * g.phai
+end
+-- gõ trúng chuông một cái (người gọi đã xét tầm, hướng). Đủ số lần thì ngân, boss choáng
+function L.ringBell(b, now: number)
+	local g = b.cfg.CHUONG
+	b.bellHits = (b.bellHits or 0) + 1
+	local e = { type = "chuong", n = b.bellHits, vang = b.bellHits >= g.can }
+	if e.vang then
+		b.bellHits, b.bellRung = 0, (b.bellRung or 0) + 1
+		b.state, b.untilT, b.atk = "daze", now + g.choang, nil
+		e.untilT = b.untilT
+	end
+	return { e }
 end
 
 -- đổi máu theo số người giữa trận

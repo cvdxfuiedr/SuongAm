@@ -184,7 +184,7 @@ function L.fill(w, camps, env)
 			for k = 1, (c.captain and 1 or 0) + (c.them or 0) do
 				table.insert(list, { "LinhDaoNgu", true, 0, k == 1 and c.captain and 5 or 7 })
 			end
-			for _, row in { { "LinhDaoNgu", c.linh, 4, 12 }, { "ChoTro", c.cho, 5, 14 }, { "XaThu", c.xa, 9, 16 } } do
+			for _, row in { { "LinhDaoNgu", c.linh, 4, 12 }, { "ChoTro", c.cho, 5, 14 }, { "XaThu", c.xa, 9, 16 }, { "QuaChanSat", c.qua or 0, 8, 16 } } do
 				for _ = 1, row[2] do
 					table.insert(list, { row[1], false, row[3], row[4] })
 				end
@@ -403,15 +403,20 @@ local function chooseAttack(m, d: number, now: number, rand: () -> number): stri
 	return names[#names]
 end
 
+-- đầu lâu mồi (p.xuong) chỉ lừa được lính thường
+local function fooled(m, p): boolean
+	return not p.xuong or not (m.k.big or m.elite or m.only or m.kind == "HiepSiSat")
+end
+
 local function chooseTarget(m, players, now: number)
 	local best, score, lure = nil, nil, false
 	for _, p in players do
 		if m.only and p.player == m.only and not p.dead and not lure then
 			best, score = p, math.huge -- kẻ săn: chỉ người này (hoặc bóng của Kịch Sĩ ở gần)
-		elseif not p.dead and (p.decoy or not lure and not m.only) then
+		elseif not p.dead and (p.decoy or not lure and not m.only) and fooled(m, p) then
 			local d = math.sqrt((p.x - m.x) ^ 2 + (p.z - m.z) ^ 2 + (p.y - m.y) ^ 2)
 			local home = math.sqrt((p.x - m.hx) ^ 2 + (p.z - m.hz) ^ 2)
-			if d <= (m.only and 40 or M.LOSE) and (m.only or home <= (m.leash or M.LEASH) + 12) then
+			if d <= (p.tam or m.only and 40 or M.LOSE) and (m.only or home <= (m.leash or M.LEASH) + 12) then
 				if p.player == m.target then
 					d *= 0.75
 				end
@@ -443,7 +448,7 @@ local function flee(m, players, now: number, dt: number, env)
 	local best, bd
 	for _, p in players do
 		local d = math.sqrt((p.x - m.x) ^ 2 + (p.z - m.z) ^ 2)
-		if not p.dead and not p.decoy and d < (bd or m.k.sight) and math.abs(p.y - m.y) <= M.EYE_UP then
+		if not p.dead and not p.decoy and d < math.min(bd or math.huge, m.k.sight * (p.kin and p.kin.thay or 1)) and math.abs(p.y - m.y) <= M.EYE_UP then
 			best, bd = p, d
 		end
 	end
@@ -487,10 +492,13 @@ function think.idle(w, m, players, by, now, dt, env, ev)
 	if m.wakeAt and now >= m.wakeAt then
 		local t = by[m.wakeKey]
 		m.wakeAt = nil
-		if t and not t.dead then
+		if t and not t.dead and fooled(m, t) then
 			engage(w, m, m.wakeKey, now, env, ev)
 			return
 		end
+	end
+	if m.gac and m.gac(m, players, now, dt, env) then -- kẻ báo động (server/CoQuan): đứng canh theo luật riêng
+		return
 	end
 	if m.march then -- hộ tống: đi theo chỗ của mình bên xe, không ai đánh thì không gây sự
 		local dx, dz = m.hx - m.x, m.hz - m.z
@@ -506,8 +514,9 @@ function think.idle(w, m, players, by, now, dt, env, ev)
 		for _, p in players do
 			local dx, dz = p.x - m.x, p.z - m.z
 			local d = math.sqrt(dx * dx + dz * dz)
-			if not p.dead and d <= m.k.sight and math.abs(p.y - m.y) <= M.EYE_UP then
-				if d <= M.HEAR or (math.abs(angleDiff(m.yaw, yawTo(dx, dz))) <= M.VIEW and env.see(m.x, m.y, m.z, p.x, p.y, p.z)) then
+			local kin = p.kin -- đang ngậm kẹo lặng
+			if not p.dead and d <= m.k.sight * (kin and kin.thay or 1) and math.abs(p.y - m.y) <= M.EYE_UP and fooled(m, p) then
+				if d <= (kin and kin.nghe or M.HEAR) or (math.abs(angleDiff(m.yaw, yawTo(dx, dz))) <= M.VIEW and env.see(m.x, m.y, m.z, p.x, p.y, p.z)) then
 					engage(w, m, p.player, now, env, ev)
 					return
 				end

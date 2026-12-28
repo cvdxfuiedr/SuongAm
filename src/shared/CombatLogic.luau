@@ -1,6 +1,7 @@
 -- Luật của một người chơi: thể lực, nối đòn, né, đỡ, trúng đòn. Hàm thuần, server và client dùng CHUNG
 -- (client chạy trước cho mượt, server chạy lại để quyết định).
 local C = script and require(script.Parent.CombatConfig) or require("./CombatConfig")
+local Luat = script and require(script.Parent.BuaLuat) or require("./BuaLuat") -- bùa có luật riêng (mods.luat)
 -- WEAPONS, HEROES: bảng số vũ khí và nhân vật, Fight và Main nạp từ Weapons.luau, NhanVat.luau. Không nạp thì ai cũng như nhau
 local L = { WEAPONS = {}, HEROES = {} }
 local FULL = 100 -- chiêu cuối đầy
@@ -219,7 +220,7 @@ function L.tickHeal(f, now: number): boolean
 	local a = f.act
 	if a and a.kind == "heal" and not a.done and now >= a.hitAt then
 		a.done = true
-		f.hp = math.min(f.hpMax, f.hp + f.hpMax * C.HEAL.frac)
+		f.hp = math.min(f.hpMax, f.hp + f.hpMax * Luat.heal(f.mods.luat, C.HEAL.frac))
 		return true
 	end
 	return false
@@ -275,9 +276,12 @@ function L.takeHit(f, damage: number, t: number, facing: boolean): (string, numb
 	local result, dealt = "hit", damage
 	if guarding and facing then
 		if f.parryOk and t - f.guardAt <= C.PARRY_WINDOW then
+			if f.mods.luat == "vokiem" then
+				f.stamina = math.min(C.STAMINA, f.stamina + Luat.KINDS.vokiem.theluc)
+			end
 			return "parry", 0
 		end
-		local cost = damage * C.GUARD_COST
+		local cost = damage * C.GUARD_COST * Luat.guard(f.mods.luat)
 		if f.stamina >= cost then
 			result, dealt = "block", damage * (1 - C.GUARD_CUT)
 		else
@@ -293,7 +297,7 @@ function L.takeHit(f, damage: number, t: number, facing: boolean): (string, numb
 	f.hp = math.max(0, f.hp - dealt)
 	-- trong Vòng Khiên, hoặc Tiên Phong đứng giữa đám đông / đang vung đòn nặng: mất máu mà không bị ngắt
 	local heavy = hero and hero.firm and f.act and f.act.kind == "heavy" and t < f.act.freeAt
-	if result == "hit" and f.hp > 0 and (f.shield or f.firm or heavy) then
+	if result == "hit" and f.hp > 0 and (f.shield or f.firm or heavy or Luat.firm(f.mods.luat, f.act, t)) then
 		f.invulnUntil = t + C.HIT_INVULN
 		return "tough", dealt
 	end

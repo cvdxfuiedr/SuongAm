@@ -34,8 +34,8 @@ local out = { bo = {}, cao = {}, vk = {} }
 for id in VK do table.insert(out.vk, id) end
 table.sort(out.vk)
 for id, bo in D.BO do
-	local boss, thu = A.BOSS[id], MP.THU[MP.BO[id]]
-	local b = { ten = id, phan = boss and boss.BO_PHAN or id ~= "NGUOI" and (thu and MP.PHAN_CHO or MP.PHAN_NGUOI) or {}, cha = boss and boss.CHA or id ~= "NGUOI" and (thu and MP.CHA_CHO or MP.CHA_NGUOI) or {}, dang = {} }
+	local boss, phan, cha = A.BOSS[id], MP.boPhan(MP.BO[id])
+	local b = { ten = id, phan = boss and boss.BO_PHAN or id ~= "NGUOI" and phan or {}, cha = boss and boss.CHA or id ~= "NGUOI" and cha or {}, dang = {} }
 	for name, track in bo.dang do
 		b.dang[name] = { moc = track, giu = D.GIU[name] == true, gio = gio(id, name) or false }
 	end

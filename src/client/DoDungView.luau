@@ -15,10 +15,10 @@ local current = nil -- món đang chọn cho nút dùng (theo tên, túi đổi 
 local coolTill, sign = 0, ""
 local flying = {} -- { model, from, to, t0, secs, arc }
 
-local COLOR = { theluc = { 120, 190, 110 }, bom = { 236, 120, 60 }, dao = { 186, 196, 210 }, mo = { 240, 170, 70 }, bui = { 170, 150, 255 }, suong = { 130, 200, 220 }, hoisinh = { 255, 226, 150 } }
+local COLOR = { theluc = { 120, 190, 110 }, bom = { 236, 120, 60 }, dao = { 186, 196, 210 }, mo = { 240, 170, 70 }, bui = { 170, 150, 255 }, suong = { 130, 200, 220 }, hoisinh = { 255, 226, 150 }, sanh = { 200, 150, 110 }, keo = { 150, 170, 200 }, dau = { 230, 225, 205 } }
 V.COLOR = COLOR
 local KEYS = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four }
-local BUFFS = { "theluc", "mo", "suong" }
+local BUFFS = { "theluc", "mo", "suong", "keo" }
 
 local function art(id: string): Model?
 	local lib = ReplicatedStorage:FindFirstChild("DoHoa")
@@ -279,15 +279,39 @@ local function burst(d)
 	end
 end
 
+-- đầu lâu mồi nằm dưới đất: nảy nhẹ, có quầng sáng cho biết còn tác dụng
+local function bait(d)
+	local at = Vector3.new(d.x, d.y + 0.8, d.z)
+	local m = loose("dau")
+	local ring = ctx.Fx.ring(Vector3.new(d.x, d.y, d.z), 3)
+	m.Parent = workspace
+	ctx.Fx.play("DoThuong", at, "DauLau")
+	task.spawn(function()
+		local t0 = os.clock()
+		while os.clock() - t0 < d.secs do
+			local t = os.clock() - t0
+			m:PivotTo(CFrame.new(at + Vector3.new(0, math.abs(math.sin(t * 7)) * 0.7, 0)) * CFrame.Angles(0, t * 3, 0))
+			ctx.Fx.ringAt(ring, Vector3.new(d.x, d.y, d.z), 3, 1 - t / d.secs)
+			task.wait()
+		end
+		ctx.Fx.ringOff(ring)
+		m:Destroy()
+	end)
+end
+
 local function onFx(d)
 	if d.kind == "nem" then
 		local m = loose(d.id)
 		if m then
 			m.Parent = workspace
-			table.insert(flying, { m = m, from = Vector3.new(d.x, d.y, d.z), to = Vector3.new(d.tx, d.ty, d.tz), t0 = os.clock(), secs = d.secs, arc = d.id == "bom" and 5 or 0 })
+			table.insert(flying, { m = m, from = Vector3.new(d.x, d.y, d.z), to = Vector3.new(d.tx, d.ty, d.tz), t0 = os.clock(), secs = d.secs, arc = d.id == "dao" and 0 or 5 })
 		end
 	elseif d.kind == "no" then
 		burst(d)
+	elseif d.kind == "sanh" then
+		ctx.Fx.play("NeBui", Vector3.new(d.x, d.y + 1, d.z), "VoSanh")
+	elseif d.kind == "dau" then
+		bait(d)
 	elseif d.kind == "uong" then
 		local root = bodyOf(d.userId)
 		if root then
