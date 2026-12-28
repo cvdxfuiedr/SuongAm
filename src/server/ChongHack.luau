@@ -27,6 +27,7 @@ end
 
 local NARROW, WIDE = Vector3.new(0.9, 3, 0.9), Vector3.new(4, 3, 4)
 local DOWN = Vector3.new(0, -M.JUMP - 3, 0)
+local TUA = { Vector3.new(1.8, 0, 0), Vector3.new(-1.8, 0, 0), Vector3.new(0, 0, 1.8), Vector3.new(0, 0, -1.8) }
 -- xem i.ground của DiChuyenLogic.step. Trả thêm khoảng cách từ chân tới đất khi "gan"
 local function ground(w, pos: Vector3): (string?, number?)
 	local up = w.d.restY
@@ -37,6 +38,16 @@ local function ground(w, pos: Vector3): (string?, number?)
 		return "tua", nil
 	end
 	local hit = workspace:Raycast(pos, DOWN, wall)
+	-- đất Terrain không phải khối nên hai phép dò hộp ở trên không thấy: dò bằng tia
+	if hit and hit.Instance == workspace.Terrain and hit.Distance <= up + 1.2 then
+		return "dat", nil
+	end
+	for _, v in TUA do
+		local h = workspace:Raycast(pos + v, DOWN, wall)
+		if h and h.Instance == workspace.Terrain and h.Distance <= up + 0.8 then
+			return "tua", nil
+		end
+	end
 	if hit and hit.Distance <= up + M.JUMP then
 		return "gan", hit.Distance - up
 	end
@@ -226,7 +237,7 @@ end
 function ChongHack.init(fight)
 	Fight = fight
 	local list = {}
-	for _, name in { "BanDo", "SanDau", "Sanh", "NenSanh", "GiaAo", "DoTranDau", "DiaDiem", "Terrain" } do
+	for _, name in { "BanDo", "Map1", "SanDau", "Sanh", "NenSanh", "GiaAo", "DoTranDau", "DiaDiem", "Terrain" } do
 		table.insert(list, workspace:FindFirstChild(name))
 	end
 	wall.FilterDescendantsInstances = list
