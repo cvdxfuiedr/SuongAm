@@ -55,6 +55,45 @@ Ba việc này thử ở bước khối thô. Chạy nhanh lấy số 28 stud m�
 2. Ngày 2 nước rút hẳn, giữa ngày dâng lại khoảng 2 phút, chuông báo trước 20 giây.
 3. Nhà Thờ Chìm: ngày 1 ngập, ngày 2 mới vào được. Lúc nước rút cạn 3 phút giữa ngày 1 (luật trong trang ý tưởng), cửa Nhà Thờ vẫn đóng.
 
+## Quy ước cho các phiên làm chung
+Khối thô (đất, cầu, mốc) do phiên Map 3 giữ. Code nước do phiên cơ chế giữ. Quái, boss do phiên quái giữ. Cần đổi tên hay số ở đây thì báo nhau trước.
+
+**Hai độ cao mặt nước** (mặt trên của nước, đơn vị stud): cao **4**, rút **-29**. Số gốc nằm ở `nuoc` trong `tools/map3/bo-cuc.json`.
+
+**Giờ đổi nước** (giây tính từ đầu ngày, ngày dài 900 giây). Số tạm, chờ chơi thử:
+
+| | Ngày 1 | Ngày 2 |
+|---|---|---|
+| Đầu ngày | Cao | Rút |
+| Chuông báo sắp đổi | 420 | 430 |
+| Bắt đầu đổi | 440, xuống trong 20 giây | 450, lên trong 25 giây |
+| Giữ mực mới | 460 tới 630 | 475 tới 570 |
+| Chuông báo sắp về | 610 | 550 |
+| Trở lại | 630, lên trong 25 giây, đầy ở 655 | 570, xuống trong 20 giây, cạn ở 590 |
+
+- Cả hai đợt đều xong trước giây 660, lúc sương bắt đầu thu lần cuối về sân boss.
+- Trại nghỉ và đêm 3: nước rút. Sân boss khô ở cả hai mực nên không phụ thuộc nước.
+- Đứng trong nước sâu quá 3 stud thì về chỗ khô gần nhất, mất 15% máu như rơi vực. Nông hơn thì đi bình thường, không chậm.
+
+**Tên khối và thẻ.** Mọi thứ nằm trong `workspace.Map3`, bật map bằng `workspace.MapSo = 3`.
+
+| Thứ | Tên | Thẻ | Ghi chú |
+|---|---|---|---|
+| Mặt nước | `Map3.Nuoc.MatNuoc1` tới `MatNuoc4` | `Map3_MatNuoc` | Bốn tấm phẳng 1.800 x 1.800, dày 1, không chặn người. Code chỉ đổi độ cao cả bốn cùng lúc. Lúc giao đang ở mực cao |
+| Cửa Nhà Thờ | `Map3.NhaTho.Cua1` tới `Cua4` | `Map3_CuaNhaTho` | Chặn người suốt ngày 1, kể cả lúc nước rút. Mở từ đầu ngày 2 |
+| Chuông báo nước | `Map3.ChuongNuoc` | `Map3_ChuongNuoc` | Khối đánh dấu chỗ phát tiếng, trên tháp Nhà Thờ |
+
+**Mốc** là danh sách, không phải khối trong map, giống Map 2: `tools/map3/moc-game.json`, mỗi dòng có `loai, ten, x, z, cao`. **Tệp này có khi dựng xong khối thô**, vì độ cao phải đo trên đất thật. Trước lúc đó dùng tạm `diem` trong `bo-cuc.json`, đã đủ tên và tọa độ.
+
+| Loại | Số | Trường thêm |
+|---|---|---|
+| `SanBoss` | 6 | |
+| `BossNho` | 5 | `Loai`: `KhongLoDa`, `MuLuoiChim` khô cả hai ngày; `CanhMoDen`, `CaNuotChuong`, `CapThoLan` ở dưới đáy |
+| `Trai` | 48, trong đó 16 ở dưới đáy | `Quai1, So1, Quai2, So2` do phiên quái điền |
+| `XuatPhat`, `NhaNguyen`, `LoRen`, `TamBanDo` | 6, 7, 1, 1 | |
+
+- `ngap: true` là chỗ dưới đáy: chỉ có quái, rương, boss lúc nước rút. Nước dâng thì quái ở đó xử lý ra sao là việc phiên cơ chế và phiên quái chốt với nhau.
+
 ## Tệp
 | Tệp | Là gì |
 |---|---|
