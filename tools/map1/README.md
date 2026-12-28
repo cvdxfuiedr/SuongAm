@@ -8,11 +8,13 @@ Dựng trong Roblox Studio (cần Studio mở file có tên cửa sổ là XemMa
     node tools/map1/kiem-bo-cuc.mjs
     node tools/map1/dung.mjs XemMap1 troi,dat,dat2,cong,pho-cong,thap-xa,thap,bac-nen,pho,tuong,cau-thap,san-tap,nghia-dia,san-boss,san-nam
     node tools/map1/dung.mjs XemMap1 ngoai-khu,cau,cho-nho,cay-da,trum,giap,choi,thoi-tiet,xa-gan
-    node tools/map1/dung.mjs XemMap1 co-quan,phong-an,co-quan-hinh
+    node tools/map1/dung.mjs XemMap1 co-quan,phong-an,co-quan-hinh,chuong-lon
 
 Xuất map để ghép vào game (`xuat.mjs`, `dem.luau`, `map1.project.json`): xem `docs/ban-giao-map1.md`.
 
 Phố: `node tools/map1/xep-pho.mjs` xếp nhà, đèn, đồ vật ra `pho-cho.json` (đừng sửa tay), rồi `pho.luau` dựng theo. Kiểm sau khi dựng: `node tools/map1/dung.mjs XemMap1 kiem-pho`.
+Quét lớn sau mỗi lần sửa map: `kiem-chat` (6 giây, chỉ đọc: đường, mốc, chỗ đánh, phòng ẩn, viền, hố kẹt) rồi `node tools/map1/chay-thu.mjs XemMap1` (90 giây, tự bấm và dừng Play: người máy đi mọi đường hai chiều, thang tháp, tường giả). Sửa chính bài kiểm thì chạy `thu-kiem-chat`, nó cài sáu lỗi tạm và phải bắt đủ sáu.
+
 Kiểm vật lơ lửng, vật đi xuyên được, khối chặn cắn nhau: `kiem-vat` (thêm tên phần mới vào `PHAN`; cụm nến đi xuyên được là cố ý, tường gối vào tường ở đầu nối là bình thường). Xem khuôn nào nặng: `kiem-nang`.
 `tuong` dựng cả khúc 6 của đoạn tường 11, `cong` chừa chỗ đó cho thang. Khuôn dùng lại nhiều nên gộp với `k=4`: bớt khoảng một phần ba tam giác.
 `san-nam` dựng năm sân boss đêm 1 tới 5 bằng khuôn của `san-boss`: 1 đấu trường xích, 2 vòng tượng hiệp sĩ, 3 sân tu viện, 4 xưởng đúc chuông, 5 sân ngai vàng. Lòng sân bán kính 140 trống trên 99%; `CUC(góc, bán kính)` đặt đồ quanh tâm, `CUCD` đặt theo mặt đất thật (dùng cho đồ ngoài bán kính 152).
@@ -32,6 +34,8 @@ Chế độ chơi làm chỗ kín tối hơn nhiều so với lúc dựng, nên 
 `xa-gan` đặt LocalScript `XaGan` vào StarterPlayerScripts. Chạy sau `pho`, `thap`, `thap-xa`; dựng lại một trong ba phần đó thì chạy lại `xa-gan`. Ghép vào game thì chép script này theo, thiếu nó map vẫn đúng hình nhưng nặng như cũ.
 
 `co-quan` đặt mốc cơ quan (bản gốc ở nhánh `co-quan`), `co-quan-hinh` thay mốc bằng Model thật: cửa then, song sắt, cần gạt, tấm bẫy, khối lỗ tên, tường nứt, đèn trụ. Luôn chạy `co-quan,phong-an,co-quan-hinh`, đúng thứ tự, sau cùng. Chạy riêng `co-quan` thì hình thật mất, còn mốc. Khối `Khung` tàng hình trong mỗi Model giữ hộp bao đúng bằng mốc, đừng xóa. Trong place xem thử không có luật game nên cửa đi xuyên được.
+
+`chuong-lon` dựng chuông lớn ở ngã ba tây bắc (-820, -770), nhóm riêng `Map1.ChuongLon`, chạy lại lúc nào cũng được. Quanh nó 45 stud phải trống. Quả chuông là Model con `Chuong`, pivot ở chỗ treo.
 
 ## Phòng ẩn
 
