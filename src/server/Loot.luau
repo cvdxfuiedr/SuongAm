@@ -934,6 +934,16 @@ function Loot.mobDead(info)
 	end
 end
 
+-- boss nhỏ bị đánh gãy nanh, gạc: ai ở gần cũng được một món riêng rơi ngay chỗ nó
+function Loot.gay(info)
+	for _, m in api.players() do
+		local st = states[m.player]
+		if st and not m.dead and (m.x - info.x) ^ 2 + (m.z - info.z) ^ 2 <= K.PICK_RANGE ^ 2 then
+			dropMine(m.player, st, K.gay(seed, info.khoa or info.id, info.con, m.player.UserId, info.bac), info.x, info.y, info.z)
+		end
+	end
+end
+
 -- cả đội được 1 Vật Tế (boss ngoài map ngã ở x, y, z). Đang giữ đủ rồi thì mỗi người nhận Đốm Sáng
 function Loot.gainTe(x: number, y: number, z: number)
 	if te >= TE.max then

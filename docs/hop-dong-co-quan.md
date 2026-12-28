@@ -228,6 +228,10 @@ Code: `server/CoQuanRung`, `client/CoQuanRungView`, luật `shared/RungLogic`, c
 | Thợ Săn Cụt Sừng | Cung và rìu. Đánh trước mặt đủ 15% máu thì gãy gạc, mất cú bắn ba tên |
 | Người Gánh Than | Hai sọt vỡ được, vỡ thì đổ than ra đất |
 
+Gãy nanh hoặc gạc thì mỗi người ở gần được một vũ khí rơi riêng, bậc theo chỗ boss đứng (`Loot.gay`). Vỡ sọt thì không rơi đồ.
+
+**Hình đổi theo trạng thái** (`art/Map1_BossVo.rbxm`, `docs/map1-boss-vo.md` ở nhánh `map1-ban-cuoi`): khối có thuộc tính `Hien` chỉ hiện đúng trạng thái đó. Boss nhỏ còn 50% máu trở xuống thì đổi `lanh` sang `vo`. Kẻ Gác Chuông đổi theo pha và theo số lần gõ chuông: ngân lần đầu xong chuông lành lại, ngân lần cuối thì vỡ tới hết trận. Mẫu tương tự cho boss khác thì chỉ cần gắn `Hien`.
+
 **Chúa Nai Ba Bóng** (đêm cuối, `Boss/ChuaNaiBaBong`): dưới 70% máu có hai bóng bước ra và ở lại tới hết trận, chung máu, chém bóng ăn một nửa. Tim đỏ là con thật. Đánh một mình thì ba con thay phiên; hai người thì thêm một đòn phụ cùng lúc, ba người thêm hai. Dưới 35% có đòn ba con cùng lao lệch nhịp. Phá thế thì cả ba khựng.
 
 **Số tạm, chờ chơi thử**: máu, sát thương mọi con ở mục này. Mô phỏng Chúa Nai, né đúng 70%: một người thắng 63%, trận 171 giây; hai người 68–75%; ba người 80–84%.

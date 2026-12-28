@@ -168,6 +168,11 @@
             "optional": "art/LaoTuong.rbxm"
           }
         },
+        "Map1_BossVo": {
+          "$path": {
+            "optional": "art/Map1_BossVo.rbxm"
+          }
+        },
         "Map1_Trum": {
           "$path": {
             "optional": "art/Map1_Trum.rbxm"

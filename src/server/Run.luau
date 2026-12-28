@@ -596,6 +596,7 @@ function Run.init(fight)
 		return startCF(1)
 	end
 	Mobs.onDead = Loot.mobDead
+	Mobs.onGay = Loot.gay
 	Mobs.onHit = function(d)
 		Fight.toAll("mobHit", d)
 	end

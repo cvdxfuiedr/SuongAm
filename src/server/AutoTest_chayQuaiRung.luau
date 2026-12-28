@@ -77,6 +77,24 @@ return function(t)
 	local hp = f().hp
 	check("gánh than: đứng chỗ than đổ thì bỏng", until_(function() return f().hp < hp end, 4), hp - f().hp)
 
+	-- Lợn Than, Thợ Săn: đánh trước mặt đủ đau thì gãy nanh, gạc và rơi một món
+	local function roi()
+		local n = 0
+		for _, d in workspace.DoTranDau:GetChildren() do n += d:GetAttribute("Chu") == p.UserId and 1 or 0 end
+		return n
+	end
+	for _, kind in { "LonThan", "ThoSanCutSung", "NguoiGanhThan" } do
+		Mobs.clear()
+		go(0, 12)
+		local m = Mobs.spawn(kind, at.X, at.Y, at.Z, { quiet = true, yaw = math.pi })
+		m.senseAt, m.untilT = math.huge, math.huge
+		task.wait(0.3)
+		local n, sot, gay = roi(), m.sot, kind ~= "NguoiGanhThan"
+		Mobs.strike(p, m, { damage = m.maxHp * 0.2, poise = 0 }, Fight.clock(), at.X, at.Z + (gay and 8 or -8))
+		task.wait(0.3)
+		check(kind .. (gay and ": gãy thì rơi đúng một món" or ": vỡ sọt thì không rơi đồ"), m.sot == sot - 1 and roi() - n == (gay and 1 or 0), roi() - n)
+	end
+
 	-- Thợ Săn: áp sát thì đổi chỗ
 	Mobs.clear()
 	go(0, 5)

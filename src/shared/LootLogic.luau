@@ -207,6 +207,11 @@ function Loot.mobDrop(seed: any, id: any, userId: number, bac: any, alone: boole
 	return nil
 end
 
+-- đánh gãy nanh, gạc của boss nhỏ: chắc chắn một vũ khí, bậc theo chỗ của nó. con: còn mấy bộ phận
+function Loot.gay(seed: any, id: any, con: number, userId: number, bac: any)
+	return Loot.rollWeapon(Loot.rng(seed, "gay" .. con, id, userId), bac)
+end
+
 -- đập vỡ 1 thùng / 1 cục quặng. Trả về Đốm Sáng, món đồ dùng?, số cái?, số đá mài
 function Loot.smash(seed: any, name: string, userId: number, what: string, alone: boolean): (number, string?, number?, number)
 	local b, rand = Loot.BREAK[what], Loot.rng(seed, "vo", name, userId)

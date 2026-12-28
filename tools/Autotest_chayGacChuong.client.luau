@@ -7,13 +7,26 @@ local function chan(d: BasePart): (number, number) -- mép thấp, mép cao
 	local h = math.abs(c.RightVector.Y) * s.X + math.abs(c.UpVector.Y) * s.Y + math.abs(c.LookVector.Y) * s.Z
 	return c.Y - h, c.Y + h
 end
+-- khối nào đang hiện theo trạng thái (thuộc tính Hien): "chuong0 pha1"
+function cmd.the(kind)
+	local m, co, out = workspace:FindFirstChild("Boss"), {}, {}
+	for _, d in m and m:GetDescendants() or {} do
+		local h = d:IsA("BasePart") and d:GetAttribute("Hien")
+		if h and d.Position.Y > -100 and not co[h] then
+			co[h] = true
+			table.insert(out, h)
+		end
+	end
+	table.sort(out)
+	return table.concat(out, " ")
+end
 function cmd.hinh()
 	local m = workspace:FindFirstChild("Boss")
 	local out = { phan = 0, union = 0, chan = math.huge, cao = -math.huge, giua = 0 }
 	if not m then return out end
 	for _, name in { "Than", "Dau", "TayTrai", "TayPhai", "ChanTrai", "ChanPhai", "Chuy" } do out.phan += m:FindFirstChild(name) and 1 or 0 end
 	for _, d in m:GetDescendants() do
-		if d:IsA("BasePart") and d.Name ~= "Khop" then
+		if d:IsA("BasePart") and d.Name ~= "Khop" and d.Position.Y > -100 then
 			out.union += d:IsA("PartOperation") and 1 or 0
 			local a, b = chan(d)
 			if d.Parent == m.ChanTrai or d.Parent == m.ChanPhai then out.chan = math.min(out.chan, a - V.pos.Y) end
@@ -49,7 +62,7 @@ function cmd.do_(name)
 			end
 		end
 		for _, d in chuy:GetDescendants() do
-			if d:IsA("BasePart") and d.Name ~= "Khop" then out.thap = math.min(out.thap, (chan(d)) - V.pos.Y) end
+			if d:IsA("BasePart") and d.Name ~= "Khop" and d.Position.Y > -100 then out.thap = math.min(out.thap, (chan(d)) - V.pos.Y) end
 		end
 		if name == "BoChuy" then out.chuong = (goc:ToObjectSpace(chuy.Khop.CFrame * CFrame.new(1.55, 2.3, 0.56))).Position end
 		task.wait()
