@@ -8,6 +8,7 @@ Dựng trong Roblox Studio (cần Studio mở file có tên cửa sổ là XemMa
     node tools/map1/kiem-bo-cuc.mjs
     node tools/map1/dung.mjs XemMap1 troi,dat,dat2,cong,pho-cong,thap-xa,thap,bac-nen,pho,tuong,cau-thap,san-tap,nghia-dia,san-boss,san-nam
     node tools/map1/dung.mjs XemMap1 ngoai-khu,cau,cho-nho,cay-da,trum,giap,choi,thoi-tiet,xa-gan
+    node tools/map1/dung.mjs XemMap1 co-quan,co-quan-hinh
 
 Phố: `node tools/map1/xep-pho.mjs` xếp nhà, đèn, đồ vật ra `pho-cho.json` (đừng sửa tay), rồi `pho.luau` dựng theo. Kiểm sau khi dựng: `node tools/map1/dung.mjs XemMap1 kiem-pho`.
 Kiểm vật lơ lửng, vật đi xuyên được, khối chặn cắn nhau: `kiem-vat` (thêm tên phần mới vào `PHAN`; cụm nến đi xuyên được là cố ý, tường gối vào tường ở đầu nối là bình thường). Xem khuôn nào nặng: `kiem-nang`.
@@ -27,6 +28,10 @@ Chế độ chơi làm chỗ kín tối hơn nhiều so với lúc dựng, nên 
 ## Làm nhẹ khi nhìn xa
 
 `xa-gan` đặt LocalScript `XaGan` vào StarterPlayerScripts. Chạy sau `pho`, `thap`, `thap-xa`; dựng lại một trong ba phần đó thì chạy lại `xa-gan`. Ghép vào game thì chép script này theo, thiếu nó map vẫn đúng hình nhưng nặng như cũ.
+
+`co-quan` đặt mốc cơ quan (bản gốc ở nhánh `co-quan`), `co-quan-hinh` thay mốc bằng Model thật: cửa then, song sắt, cần gạt, tấm bẫy, khối lỗ tên, tường nứt, đèn trụ. Luôn chạy cả hai, đúng thứ tự, sau cùng. Chạy riêng `co-quan` thì hình thật mất, còn mốc. Khối `Khung` tàng hình trong mỗi Model giữ hộp bao đúng bằng mốc, đừng xóa. Trong place xem thử không có luật game nên cửa đi xuyên được.
+
+`node tools/tao-co-quan.mjs` sinh `art/CoQuan.rbxm` (`LinhCanh` cầm tù và, `SuongCua`) và thêm `Du_sanh`, `Du_keo`, `Du_dau` vào `art/DoVat9.rbxm`. `CoQuan.rbxm` chưa nối vào game.
 - Nhà trong phố: mỗi nhà là một Model `Nha` có `Gan` (đủ chi tiết) và `Xa` (chỉ mảng lớn, khung gỗ, cửa sổ; mặc định trong suốt). Quá 200 stud thì đổi bản.
 - Tháp chuông: quá 450 stud thì mờ dần rồi ẩn, còn `ThapXa` và các tấm lấp ô cửa.
 - Đồ có đường chéo dưới 8 stud: ẩn khi quá 230 stud.
