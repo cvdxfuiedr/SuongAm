@@ -216,4 +216,8 @@ Bật bằng `workspace.MapSo = 2`. Chi tiết và số: `docs/hop-dong-co-quan.
 - Map 3.600 x 3.600 stud, không xáo công trình. Ba trong sáu sân boss được dùng mỗi trận, chỗ xuất phát bốc ngẫu nhiên.
 - Quái riêng: Gốc Cây Rình, Nai Sọ, Thợ Đốt Than, Kẻ Gài Bẫy. Boss nhỏ: Lợn Than, Thợ Săn Cụt Sừng, Người Gánh Than. Boss đêm cuối: Chúa Nai Ba Bóng.
 - Cơ quan riêng: Mắt Than, nhựa sống, vòng dây leo, thân cây treo, hố lá, sàn kéo dây, tổ quạ, hình quạ canh.
-- Chưa có: Gió Đổi Chiều, lái buôn đi rong, xe tang.
+- Quái thêm: Thợ Rừng Ném Rìu, Rết Rễ. Boss nhỏ thêm: Gấu Than, Bà Mối Tổ Quạ.
+- Gió Đổi Chiều: mỗi ngày một lần, tro dồn xuống chỗ thấp rồi mưa, rồi trời quang.
+- Lái buôn đi rong trên lưng rễ, bán đồ hiếm. Ngày 1 rễ Nam, ngày 2 rễ Đông hoặc Tây. Lại gần thì ông đứng lại.
+- Đoàn xe tang có hình và lính riêng của rừng.
+- Đánh gãy nanh Lợn Than, gạc Thợ Săn Cụt Sừng thì mảnh văng ra đất.
