@@ -8,7 +8,7 @@ local L = require(Shared.MobLogic)
 local DoKho = require(Shared.DoKhoLogic)
 local Chat = require(Shared.ChatLogic)
 
-local Mobs = { onDead = nil, onHit = nil, onBay = nil, onGay = nil, tat = nil } -- onBay(người, giây chậm): giẫm bẫy. tat(x, z): vùng này Mắt Than đã dập. onHit(tin "mobHit"): Fight gán, để báo độc ăn dần
+local Mobs = { onDead = nil, onHit = nil, onBay = nil, onGay = nil, onTo = nil, tat = nil } -- onBay(người, giây chậm): giẫm bẫy. tat(x, z): vùng này Mắt Than đã dập. onHit(tin "mobHit"): Fight gán, để báo độc ăn dần
 local api = nil
 local world = L.world(1)
 local evTin: RemoteEvent, evNhip: UnreliableRemoteEvent
@@ -239,6 +239,20 @@ local function fire(e, m)
 	tell(m, "lua", spots)
 end
 
+-- tơ siết: trúng đúng người bị buộc, đang lăn né thì thoát
+local function siet(o, at)
+	local now = api.clock()
+	api.addStrike({
+		s = { name = "MoiTo", id = o.id, seq = 2e6 + o.seq, t = now, from = now, x = at.x, y = at.y, z = at.z, yaw = 0, cfg = { shape = "cone", range = 0.8, half = math.pi, anyDir = true } },
+		damage = o.damage, world = true,
+		onHit = function(p)
+			if p == o.key and Mobs.onBay then
+				Mobs.onBay(p, o.cfg.cham)
+			end
+		end,
+	})
+end
+
 -- người giẫm bẫy: một đòn nhỏ ngay chỗ đó, đang lăn né thì thoát, trúng thì chân chậm
 local function bite(o)
 	local now = api.clock()
@@ -265,6 +279,16 @@ function handle(list, m, by: Player?)
 			evTin:FireAllClients("baySap", e.bay.id)
 			if e.player then
 				bite(e.bay)
+			end
+		elseif e.type == "to" then
+			evTin:FireAllClients("to", e.id, e.to.key.UserId, e.to.from, e.to.till)
+			if Mobs.onTo then
+				Mobs.onTo(e.to.key)
+			end
+		elseif e.type == "toTan" then
+			evTin:FireAllClients("toTan", e.id, e.to.from)
+			if e.siet then
+				siet(e.to, e.siet)
 			end
 		elseif who then
 			if e.type == "attack" then
@@ -524,7 +548,7 @@ end
 
 -- ch = { chat, diem = điểm tích, dmg = chỉ số sát thương người đánh }, xem ChatLogic
 local function wound(player: Player, m, damage: number, poise: number, now: number, x: number, z: number, ch)
-	local weak, chat = m.state == "stagger", ch and ch.chat
+	local weak, chat = m.state == "stagger" or L.hong(m, x, z), ch and ch.chat
 	local k = Chat.mult(m.kind, chat) * Chat.extra(m.chat, now)
 	local dealt, ev = L.hurt(world, m, damage * k, poise, now, player, x, z, env)
 	local out: any = { id = m.id, weak = weak, x = m.x, y = m.y, z = m.z, yeu = Chat.sign(m.kind, chat), chat = chat }

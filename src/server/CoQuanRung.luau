@@ -123,7 +123,7 @@ local function kinds(b): (string, string)
 		end
 	end
 	local function ok(v: any, def: string): string
-		return type(v) == "string" and M.KINDS[v] and not M.KINDS[v].big and v or def
+		return type(v) == "string" and M.KINDS[v] and not M.KINDS[v].big and not M.KINDS[v].ruong and v or def -- Gấu Than mỗi trại một con, không kéo tới cả đàn
 	end
 	return ok(best and best:GetAttribute("Quai1"), R.MAT.mac[1]), ok(best and best:GetAttribute("Quai2"), R.MAT.mac[2])
 end

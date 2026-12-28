@@ -38,6 +38,7 @@ T.DICH = {
 	HiepSiSat = { set = Y, mau = H }, KeNemVac = { lua = K, bang = D }, VeBinhLe = { thanh = K, lua = Y },
 	-- quái Rừng Tro Tàn
 	GocCayRinh = { lua = Y, mau = 0, doc = 0 }, NaiSo = { thanh = Y, lua = K, mau = 0 }, ThoDotThan = { lua = K, bang = D, mau = H }, KeGaiBay = { lua = Y, mau = D },
+	ThoNemRiu = { lua = Y, mau = D }, RetRe = { lua = Y, doc = H }, GauThan = { bang = D, lua = K, mau = D }, BaMoiToQua = { lua = Y, bang = D, doc = H },
 	LonThan = { bang = D, lua = K, mau = H }, ThoSanCutSung = { set = Y, mau = D }, NguoiGanhThan = { lua = K, bang = D, thanh = Y, mau = 0 },
 	-- kẻ canh mộ, sự kiện
 	CanhMoBua = { thanh = Y, mau = 0, doc = 0 }, CanhMoKiem = { thanh = Y, mau = 0, doc = 0 }, CanhMoDen = { thanh = Y, lua = K, doc = H }, KeSan = { thanh = Y, bang = H },

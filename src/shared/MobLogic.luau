@@ -47,7 +47,7 @@ end
 
 -- kho: bậc Sương Đặc của trận
 function L.world(team: number, nextId: number?, day: number?, kho: number?)
-	return { mobs = {}, active = {}, bay = {}, bayId = 0, no = {}, team = team, day = day or 1, kho = DoKho.clamp(kho), nextId = nextId or 1, pickAt = -1e9, track = {} }
+	return { mobs = {}, active = {}, bay = {}, bayId = 0, no = {}, to = {}, team = team, day = day or 1, kho = DoKho.clamp(kho), nextId = nextId or 1, pickAt = -1e9, track = {} }
 end
 
 -- máu tối đa và hệ số sát thương theo bậc trại, số người trong đội, ngày thứ mấy, bậc Sương Đặc.
@@ -342,7 +342,7 @@ function L.engage(w, m, key, now: number, env, ev)
 	set(m, "chase", 0)
 	table.insert(ev, { type = "alert", id = m.id })
 	for _, o in w.mobs do
-		if o ~= m and o.camp == m.camp and o.state == "idle" and not o.wakeAt and not o.k.rinh and (o.x - m.x) ^ 2 + (o.z - m.z) ^ 2 <= M.CALL ^ 2 then
+		if o ~= m and o.camp == m.camp and o.state == "idle" and not o.wakeAt and (not o.k.rinh or o.k.nghe) and (o.x - m.x) ^ 2 + (o.z - m.z) ^ 2 <= M.CALL ^ 2 then
 			o.wakeAt, o.wakeKey = now + 0.25 + env.rand() * 0.5, key
 		end
 	end
@@ -635,7 +635,7 @@ function think.chase(w, m, players, by, now, dt, env, ev)
 	end
 
 	if k.ranged then
-		if d < k.near and m.backing < k.backFor then
+		if d < k.near and m.backing < k.backFor and not (k.chem and d <= k.chem and now >= m.cool) then
 			m.backing += dt
 			if k.bay and now >= (m.bayAt or 0) then
 				m.bayAt = now + k.bay.every
@@ -773,6 +773,22 @@ local function stepNo(w, now: number, env, ev)
 	end
 end
 
+-- tơ hồng: chạy ra xa quá dut, bà mối choáng hay gục thì đứt. Hết giờ mà còn buộc thì siết
+local function stepTo(w, by, now: number, ev)
+	for i = #w.to, 1, -1 do
+		local o = w.to[i]
+		local m, p = w.mobs[o.id], by[o.key]
+		local d = m and p and math.sqrt((p.x - m.x) ^ 2 + (p.z - m.z) ^ 2) or math.huge
+		if not m or m.state == "stagger" or m.state == "home" or not p or p.dead or d > o.cfg.dut then
+			table.remove(w.to, i)
+			table.insert(ev, { type = "toTan", id = o.id, to = o })
+		elseif now >= o.till then
+			table.remove(w.to, i)
+			table.insert(ev, { type = "toTan", id = o.id, to = o, siet = { x = p.x, y = p.y, z = p.z } })
+		end
+	end
+end
+
 -- thả lửa: chỗ đầu đón đầu người đang chạy, các chỗ sau rải quanh. Mỗi chỗ là một đòn riêng, đã thả là rơi
 local function dropFire(w, m, t, now: number, env, ev)
 	local a = M.ATTACKS[m.atk.name]
@@ -816,6 +832,15 @@ local function release(w, m, t, now: number, env, ev)
 	local a = M.ATTACKS[name]
 	if a.shape == "lua" then
 		dropFire(w, m, t, now, env, ev)
+		return
+	end
+	if a.shape == "to" then
+		set(m, "recover", m.atk.hitAt + a.recover)
+		if t and not t.decoy and (t.x - m.x) ^ 2 + (t.z - m.z) ^ 2 <= a.range ^ 2 and env.see(m.x, m.y, m.z, t.x, t.y, t.z) then
+			local one = { id = m.id, key = m.target, seq = m.atk.seq, from = now, till = now + a.secs, cfg = a, damage = math.floor(a.damage * m.dmg + 0.5) }
+			table.insert(w.to, one)
+			table.insert(ev, { type = "to", id = m.id, to = one })
+		end
 		return
 	end
 	local reach = m.elite and M.ELITE.reach or 1
@@ -1091,6 +1116,7 @@ function L.step(w, players, now: number, dt: number, env)
 	end
 	stepBay(w, players, now, ev)
 	stepNo(w, now, env, ev)
+	stepTo(w, by, now, ev)
 	spread(list, players)
 	local fade, ease = math.exp(-10 * dt), 1 - math.exp(-12 * dt)
 	for _, m in list do
@@ -1127,6 +1153,16 @@ local function blocks(m, poise: number, now: number, fromX: number?, fromZ: numb
 	return true
 end
 
+-- người đứng bên hông yếu của nó không
+function L.hong(m, fromX: number?, fromZ: number?): boolean
+	local h = m.k.hong
+	if not h or not fromX or not fromZ then
+		return false
+	end
+	local a = angleDiff(m.yaw, yawTo(fromX - m.x, fromZ - m.z))
+	return a >= h.tu and a <= h.den
+end
+
 -- người chơi (key) đánh trúng, đứng ở (fromX, fromZ). Trả về sát thương thật, sự kiện: dead | stagger | flinch | guard | alert
 -- quiet: độc ăn dần, chỉ mất máu chứ không giật mình, không lộ chỗ người đánh
 function L.hurt(w, m, damage: number, poise: number, now: number, key: any, fromX: number?, fromZ: number?, env, quiet: boolean?)
@@ -1137,6 +1173,9 @@ function L.hurt(w, m, damage: number, poise: number, now: number, key: any, from
 	local k = m.k
 	local block = damage > 0 and not quiet and blocks(m, poise, now, fromX, fromZ, env)
 	local mult = m.state == "stagger" and M.STAGGER_MULT or block and 1 - k.block.cut or 1
+	if damage > 0 and not quiet and L.hong(m, fromX, fromZ) then
+		mult *= k.hong.k
+	end
 	local dealt = damage > 0 and math.max(1, math.floor(damage * mult + 0.5)) or 0
 	m.hp = math.max(0, m.hp - dealt)
 	if not quiet then

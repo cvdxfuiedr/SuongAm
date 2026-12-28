@@ -16,5 +16,6 @@ return {
 	Q_LonThan = { vi = "Lợn Than", en = "The Cinderback Boar" },
 	Q_ThoSanCutSung = { vi = "Thợ Săn Cụt Sừng", en = "The Broken-Antler Hunter" },
 	Q_NguoiGanhThan = { vi = "Người Gánh Than", en = "The Coal Bearer" },
+	Q_BaMoiToQua = { vi = "Bà Mối Tổ Quạ", en = "The Crownest Matchmaker" },
 	Q_BoDeoBua = { vi = "Bọ Đeo Bùa", en = "Charm Beetle" },
 }

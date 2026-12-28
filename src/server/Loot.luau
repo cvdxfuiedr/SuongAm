@@ -905,6 +905,9 @@ function Loot.mobDead(info)
 		keyElite = false
 		gainKey(info.x, info.y, info.z)
 	end
+	if require(ReplicatedStorage.Shared.MobConfig).KINDS[info.kind].ruong then -- cõng rương trên lưng
+		Loot.gay({ x = info.x, y = info.y, z = info.z, khoa = info.khoa, id = info.id, bac = info.bac, con = 9 })
+	end
 	if not info.elite then -- quái thường: ai ở gần cũng bốc riêng
 		local mates = api.players()
 		for _, m in mates do

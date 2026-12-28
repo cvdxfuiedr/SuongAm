@@ -25,7 +25,7 @@ return function(t)
 	end
 	local function kill(m) Mobs.strike(p, m, { damage = 1e6, poise = 0 }, Fight.clock(), m.x, m.z) end
 	local tatCu = Mobs.tat
-	for _, kind in { "GocCayRinh", "NaiSo", "ThoDotThan", "KeGaiBay", "LonThan", "ThoSanCutSung", "NguoiGanhThan" } do
+	for _, kind in { "GocCayRinh", "NaiSo", "ThoDotThan", "KeGaiBay", "ThoNemRiu", "RetRe", "GauThan", "BaMoiToQua", "LonThan", "ThoSanCutSung", "NguoiGanhThan" } do
 		local k = M.KINDS[kind]
 		Mobs.clear()
 		go(0, 60)
@@ -36,7 +36,7 @@ return function(t)
 		task.wait(1.2)
 		local a = may("do_", kind)
 		check(kind .. ": hình thật của map 2, đủ bộ phận", a and a.moi and a.phan == ({ GocCayRinh = 6, LonThan = 8, ThoSanCutSung = 8, NguoiGanhThan = 9 })[kind] or 7, a and a.phan)
-		check(kind .. ": chân chạm đất (gốc cây rình thì chìm)", a and (kind == "GocCayRinh" and a.chan < at.Y - 1 or kind ~= "GocCayRinh" and math.abs(a.chan - at.Y - a.mau) < 0.4), a and ("%.2f %s, hình gốc %.2f"):format(a.chan - at.Y, tostring(a.thap), a.mau))
+		check(kind .. ": chân chạm đất (con rình thì chìm)", a and (k.rinh and a.chan < at.Y - 1 or not k.rinh and math.abs(a.chan - at.Y - a.mau) < 0.4), a and ("%.2f %s, hình gốc %.2f"):format(a.chan - at.Y, tostring(a.thap), a.mau))
 		check(kind .. ": mặt nhìn đúng hướng", a and a.huong > 0.9, a and a.huong)
 		-- từng đòn: người đứng trong tầm, không né thì trúng
 		for don in k.attacks do
@@ -63,6 +63,58 @@ return function(t)
 			check(("%s: đòn %s báo trước rồi trúng người đứng yên"):format(kind, don), bao and bao >= 0.5 and mat ~= nil, ("báo %s, mất %s"):format(tostring(bao), tostring(mat)))
 		end
 	end
+
+	-- ném rìu: vật bay đúng hình rìu, tay không một lát rồi có rìu lại
+	Mobs.clear()
+	go(0, 26)
+	local nem = Mobs.spawn("ThoNemRiu", at.X, at.Y, at.Z, { quiet = true, yaw = math.pi })
+	nem.k = table.clone(nem.k)
+	nem.k.attacks, nem.k.back = { RiuNem = 1 }, 0
+	nem.target, nem.state, nem.cool = p, "chase", 0
+	check("ném rìu: có rìu bay, tay đang trống", until_(function() local v = may("vat") return v and v.RiuNem and not may("cam", "ThoNemRiu") end, 6))
+	check("ném rìu: rút cây khác ra", until_(function() return may("cam", "ThoNemRiu") end, 3))
+	-- rết chôn dưới đất, một con thấy người thì cả bầy trồi lên
+	Mobs.clear()
+	go(0, 60)
+	local ret = {}
+	for i = 1, 3 do ret[i] = Mobs.spawn("RetRe", at.X + i * 5, at.Y, at.Z, { quiet = true, thuong = true }) end
+	task.wait(1)
+	local a = may("do_", "RetRe")
+	check("rết rễ: chôn hẳn dưới đất", a and a.cao < at.Y, a and a.cao - at.Y)
+	go(6, 10)
+	check("rết rễ: tới gần thì con vừa thấy trồi lên cắn", until_(function() for _, m in ret do if m.state == "windup" then return true end end return false end, 5))
+	-- gấu: hạ thì rơi một vũ khí
+	Mobs.clear()
+	go(0, 14)
+	local n0 = 0
+	for _, d in workspace.DoTranDau:GetChildren() do n0 += d:GetAttribute("Chu") == p.UserId and 1 or 0 end
+	local gau = Mobs.spawn("GauThan", at.X, at.Y, at.Z, { quiet = true, thuong = true, yaw = math.pi })
+	gau.senseAt = math.huge
+	kill(gau)
+	task.wait(0.4)
+	local n1 = 0
+	for _, d in workspace.DoTranDau:GetChildren() do n1 += d:GetAttribute("Chu") == p.UserId and 1 or 0 end
+	check("gấu than: hạ thì có vũ khí rơi", n1 > n0, n1 - n0)
+	-- bà mối: quạ bay ra, tơ buộc; chạy xa thì đứt, không mất máu
+	Mobs.clear()
+	go(0, 20)
+	local moi = Mobs.spawn("BaMoiToQua", at.X, at.Y, at.Z, { quiet = true, yaw = math.pi })
+	moi.k = table.clone(moi.k)
+	moi.k.attacks, moi.k.back = { MoiGoi = 1 }, 0
+	moi.target, moi.state, moi.cool = p, "chase", 0
+	check("bà mối: quạ bay ra", until_(function() local v = may("vat") return v and v.QuaChanSat end, 6))
+	Mobs.clear()
+	go(0, 18)
+	moi = Mobs.spawn("BaMoiToQua", at.X, at.Y, at.Z, { quiet = true, yaw = math.pi })
+	moi.k = table.clone(moi.k)
+	moi.k.attacks, moi.k.back, moi.k.run, moi.k.strafe = { MoiTo = 1 }, 0, 0, 0
+	moi.target, moi.state, moi.cool = p, "chase", 0
+	check("bà mối: tơ buộc vào người", until_(function() local v = may("vat") return v and v.ToHong end, 6))
+	local mauTo = f().hp
+	p.Character:PivotTo(CFrame.new(at + Vector3.new(0, 3, 40)))
+	check("bà mối: chạy xa thì tơ đứt", until_(function() local v = may("vat") return v and not v.ToHong end, 1.5))
+	task.wait(2.5)
+	check("bà mối: tơ đứt rồi thì không siết", f().hp >= mauTo, mauTo - f().hp)
 
 	-- Người Gánh Than: đánh vào lưng thì vỡ sọt
 	Mobs.clear()

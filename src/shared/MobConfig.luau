@@ -154,7 +154,48 @@ M.KINDS = {
 		attacks = { BayMoc = 3, BayQuet = 2 },
 	},
 
-	-- ===== ba boss nhỏ Rừng Tro Tàn, SỐ TẠM =====
+	-- Thợ Rừng Ném Rìu: đứng xa ném rìu bay thẳng, nấp sau cây là thoát. Áp sát thì nó chém một nhát rồi lùi
+	ThoNemRiu = {
+		own = true, hp = 100, dmg = 1.1, poise = 24, radius = 1.7, height = 7.4, ranged = true,
+		walk = 5, run = 13, strafe = 5, back = 10, turn = math.rad(280),
+		sight = 64, ring = 24, near = 9, far = 38, close = 5, startAt = 44,
+		backFor = 1.1, chem = 8, -- chem: người vào gần chừng này mà đang rảnh tay thì chém trước, chém xong mới lùi
+		cool = { 2.0, 3.4 },
+		flinch = 0.4, flinchEvery = 1.8, armor = 9,
+		attacks = { RiuNem = 3, RiuChem = 5 },
+	},
+	-- Rết Rễ: nhỏ, đi bầy, chôn mình dưới khe rễ. rinh + nghe: nằm im nhưng đồng bọn gọi thì cũng chui lên
+	RetRe = {
+		own = true, thu = true, rinh = true, nghe = true, hp = 42, dmg = 0.85, poise = 8, radius = 1.6, height = 2.6,
+		walk = 5, run = 18, strafe = 9, turn = math.rad(480),
+		sight = 22, ring = 10, close = 5, startAt = 10,
+		cool = { 1.5, 3.0 },
+		flinch = 0.45, flinchEvery = 0.7, armor = 4,
+		attacks = { RetPhong = 1 },
+	},
+	-- Gấu Than: to, trâu, mỗi trại một con. hong: đánh vào hông trái cháy (góc từ tu tới den, tính từ mặt sang trái) thì đau gấp k.
+	-- ruong: hạ được thì ai ở gần cũng có một vũ khí
+	GauThan = {
+		own = true, thu = true, ruong = true, hp = 430, dmg = 1.3, poise = 60, radius = 2.8, height = 8.4,
+		walk = 4, run = 15, strafe = 4, turn = math.rad(170),
+		sight = 50, ring = 13, close = 6.5, startAt = 24,
+		cool = { 1.4, 2.5 },
+		flinch = 0.3, flinchEvery = 5, armor = 24,
+		hong = { tu = math.rad(35), den = math.rad(145), k = 1.4 },
+		attacks = { GauGiang = 4, GauTat = 3, GauLao = 3 },
+	},
+
+	-- ===== boss nhỏ Rừng Tro Tàn, SỐ TẠM =====
+	-- Bà Mối Tổ Quạ: gọi ba con quạ lao lần lượt, quật lồng chim, buộc tơ hồng vào một người. Chạy ra xa quá dut stud thì tơ đứt
+	BaMoiToQua = {
+		big = true, ten = "Q_BaMoiToQua", hp = 1650, dmg = 1.6, poise = 74, radius = 2.1, height = 12.4, team = { 1, 2, 2.75 }, ranged = true,
+		walk = 5, run = 14, strafe = 6, back = 10, turn = math.rad(300),
+		sight = 62, ring = 20, near = 11, far = 32, close = 6, startAt = 44,
+		backFor = 1.3,
+		cool = { 0.9, 1.7 },
+		flinch = 0.35, flinchEvery = 6, armor = 18,
+		attacks = { MoiGoi = 4, MoiTo = 3, MoiLong = 6 },
+	},
 	-- Lợn Than: húc rất xa, đâm vào tường hay cây thì choáng 3 giây. Hất nanh chỉ bên trái, đứng bên nanh gãy (phải nó) thì không trúng
 	LonThan = {
 		big = true, thu = true, ten = "Q_LonThan", hp = 1550, dmg = 1.55, poise = 90, radius = 3.2, height = 8.5, team = { 1, 1.95, 2.75 },
@@ -285,6 +326,7 @@ M.ORDER = {
 	"LinhDaoNgu", "ChoTro", "XaThu", "CanhMoBua", "CanhMoKiem", "CanhMoDen", "KeSan",
 	"HiepSiSat", "KeNemVac", "VeBinhLe", "KhongLoDa", "SoiXam", "PhuThuyTro", "KySiGiao", "DoTe", "CaiNgucXich", "VuaGiaSat", "DaiTuTe", "BoDeoBua", "LinhCanh", "QuaChanSat",
 	"GocCayRinh", "NaiSo", "ThoDotThan", "KeGaiBay", "LonThan", "ThoSanCutSung", "NguoiGanhThan",
+	"ThoNemRiu", "RetRe", "GauThan", "BaMoiToQua",
 } -- thứ tự gửi qua mạng
 
 -- shape: cone chém quạt (half = pi là cả vòng quanh mình, có vòng báo) | dash lao cả thân | arrow bay thẳng | lua thả lửa xuống đất.
@@ -339,6 +381,19 @@ M.ATTACKS = {
 	ThanHat = { damage = 22, windup = 0.8, recover = 1.1, shape = "lua", range = 4.6, spots = 3, fall = 0.7, gap = 0.22, hang = 6, from = 5, every = 4 },
 	BayMoc = { damage = 22, windup = 0.72, recover = 0.9, shape = "cone", range = 12, half = math.rad(20), step = 2 },
 	BayQuet = { damage = 20, windup = 0.65, recover = 0.8, shape = "cone", range = 10, half = math.rad(70), to = 9 },
+	-- hinh (đòn arrow): vật bay là hình này thay cho mũi tên. xoay: vừa bay vừa quay
+	RiuNem = { damage = 26, windup = 0.85, recover = 1.1, shape = "arrow", range = 62, half = 1.5, speed = 54, front = 1.4, tail = 1.4, from = 9, hinh = "RiuNem", xoay = true },
+	RiuChem = { damage = 26, windup = 0.7, recover = 0.9, shape = "cone", range = 9, half = math.rad(55), step = 4, to = 8.5 },
+	RetPhong = { damage = 18, windup = 0.6, recover = 0.9, shape = "dash", range = 12, half = 1.5, speed = 36, front = 2.6, tail = 1.2 },
+	GauGiang = { damage = 34, windup = 1.0, recover = 1.3, shape = "cone", range = 11.5, half = math.rad(42), step = 4, to = 10.5 },
+	GauTat = { damage = 26, windup = 0.75, recover = 0.9, shape = "cone", range = 10.5, half = math.rad(75), step = 3, to = 9.5 },
+	GauLao = { damage = 28, windup = 0.9, recover = 1.3, shape = "dash", range = 22, half = 2.6, speed = 38, front = 3.8, tail = 1.6, from = 10, to = 24, every = 4.5 },
+	MoiGoi = { damage = 22, windup = 0.95, recover = 0.12, shape = "arrow", range = 58, half = 1.5, speed = 50, front = 1.4, tail = 1.4, from = 7, hinh = "QuaChanSat", next = "MoiGoi2" },
+	MoiGoi2 = { damage = 22, windup = 0.6, recover = 0.12, shape = "arrow", range = 58, half = 1.5, speed = 50, front = 1.4, tail = 1.4, hinh = "QuaChanSat", next = "MoiGoi3" },
+	MoiGoi3 = { damage = 24, windup = 0.6, recover = 1.4, shape = "arrow", range = 58, half = 1.5, speed = 54, front = 1.4, tail = 1.4, hinh = "QuaChanSat" },
+	MoiLong = { damage = 28, windup = 0.85, recover = 1.0, shape = "cone", range = 12.5, half = math.rad(80), step = 3, to = 11 },
+	-- shape to: buộc tơ vào người trong range. secs giây sau mà chưa ra xa quá dut stud thì tơ siết: ăn đòn, chân chậm cham giây
+	MoiTo = { damage = 32, windup = 1.0, recover = 0.7, shape = "to", range = 24, secs = 3, dut = 26, cham = 1.5, to = 22, every = 9 },
 	-- lech: tâm quạt lệch khỏi hướng mặt (dương là bên trái) | quat (đòn lua): các chỗ cháy xòe hình quạt trước mặt | can: chỉ khi còn sọt than
 	LonHuc = { damage = 30, windup = 1.05, recover = 1.4, shape = "dash", range = 42, half = 2.9, speed = 48, front = 4.4, tail = 1.8, from = 13, to = 40, every = 6.5, truCay = 3 },
 	LonHat = { can = "sot", damage = 28, windup = 0.85, recover = 1.1, shape = "cone", range = 12.5, half = math.rad(62), lech = math.rad(48), step = 3, to = 12 },
@@ -451,6 +506,6 @@ M.SEND_RANGE = 200
 M.TIN, M.NHIP = "QuaiTin", "QuaiNhip" -- tên remote trong ReplicatedStorage.Mang
 
 -- map đã đặt mà code chưa có con đó: tạm cho con này đứng thay
-M.THAY = { ThoNemRiu = "KeGaiBay", RetRe = "GocCayRinh", GauThan = "ThoDotThan", BaMoiToQua = "PhuThuyTro" }
+M.THAY = {}
 
 return M

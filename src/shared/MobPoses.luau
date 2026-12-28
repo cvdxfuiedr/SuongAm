@@ -6,8 +6,9 @@ local P = {}
 P.BO = { LinhDaoNgu = "NGUOI", XaThu = "NO", ChoTro = "CHO", CanhMoBua = "BUA", CanhMoKiem = "KIEM", CanhMoDen = "DEN", KeSan = "SAN",
 	HiepSiSat = "GIAP", KeNemVac = "VAC", VeBinhLe = "LE", KhongLoDa = "DA", SoiXam = "SOI", PhuThuyTro = "TRO", KySiGiao = "GIAO", DoTe = "TE", CaiNgucXich = "XICH", VuaGiaSat = "VUA", DaiTuTe = "TUTE", QuaChanSat = "QUA", BoDeoBua = "BODEO", LinhCanh = "CANH",
 	GocCayRinh = "GOC", NaiSo = "NAI", ThoDotThan = "DOT", KeGaiBay = "GAI", LonThan = "LON", ThoSanCutSung = "CUNG", NguoiGanhThan = "GANH",
+	ThoNemRiu = "RIU", RetRe = "RET", GauThan = "GAU", BaMoiToQua = "MOI",
 }
-P.THU = { CHO = true, NAI = true, LON = true, SOI = true, BODEO = true } -- bộ dáng 4 chân, bộ phận theo PHAN_CHO
+P.THU = { CHO = true, NAI = true, LON = true, SOI = true, BODEO = true, RET = true, GAU = true } -- bộ dáng 4 chân, bộ phận theo PHAN_CHO
 P.PHAN_NGUOI = { "Than", "Dau", "TayTrai", "TayPhai", "VuKhi", "ChanTrai", "ChanPhai" } -- cha đứng trước con
 P.PHAN_CHO = { "Than", "Dau", "ChanTT", "ChanTP", "ChanST", "ChanSP", "Duoi" }
 P.CHA_NGUOI = { Dau = "Than", TayTrai = "Than", TayPhai = "Than", VuKhi = "TayPhai" }
@@ -527,6 +528,84 @@ P.GANH = borrow(P.NGUOI, {
 		{ u = 1, cao = -0.2, Than = { -4, 90, 0 }, Dau = { 4, -20, 0 }, TayPhai = { 60, 0, 60 }, VuKhi = { -60, 0, 0 }, TayTrai = { 60, 0, -60 }, SotTrai = { 0, 0, -70 }, SotPhai = { 0, 0, 70 } },
 		{ u = 1.3, cao = -0.2, Than = { -4, 165, 0 }, TayPhai = { 50, 0, 50 }, VuKhi = { -50, 0, 0 }, TayTrai = { 50, 0, -50 }, SotTrai = { 0, 0, -56 }, SotPhai = { 0, 0, 56 } },
 		{ u = 2, Than = { -6, 0, 0 }, Dau = { 6, 0, 0 }, TayPhai = { 24, 0, 6 }, VuKhi = { -18, 0, -6 }, TayTrai = { 14, 0, -8 } },
+	},
+})
+
+-- Thợ Rừng Ném Rìu
+local RIU = { u = 0, TayPhai = { 20, 0, 6 }, VuKhi = { -80, 0, -6 }, TayTrai = { 24, 0, -10 } }
+local veRiu = rest(RIU)
+P.RIU = borrow(P.NGUOI, {
+	Dung = { RIU },
+	RiuNem = { -- ngả người giơ rìu qua đầu rồi quăng
+		RIU,
+		{ u = 0.55, Than = { 6, 24, 0 }, Dau = { 0, -20, 0 }, TayPhai = { 176, 0, 12 }, VuKhi = { -128, 0, 0 }, TayTrai = { 74, 0, -10 }, ChanTrai = { 30, 0, 0 }, ChanPhai = { -24, 0, 0 } },
+		{ u = 0.9, cao = 0.1, Than = { 14, 30, 0 }, Dau = { -4, -24, 0 }, TayPhai = { 196, 0, 12 }, VuKhi = { -136, 0, 0 }, TayTrai = { 84, 0, -6 }, ChanTrai = { 36, 0, 0 }, ChanPhai = { -26, 0, 0 } },
+		{ u = 1, cao = -0.3, Than = { -22, -16, 0 }, Dau = { 12, 12, 0 }, TayPhai = { 84, 0, -8 }, VuKhi = { -160, 0, 0 }, TayTrai = { 16, 0, -34 }, ChanTrai = { 26, 0, 0 }, ChanPhai = { -30, 0, 0 } },
+		{ u = 1.35, cao = -0.3, Than = { -24, -26, 0 }, Dau = { 14, 20, 0 }, TayPhai = { 40, 0, -24 }, VuKhi = { -120, 0, 0 }, TayTrai = { 6, 0, -36 }, ChanTrai = { 26, 0, 0 }, ChanPhai = { -30, 0, 0 } },
+		{ u = 1.65, Than = { 2, 20, 0 }, TayPhai = { 150, 0, 30 }, VuKhi = { -60, 0, 0 }, TayTrai = { 24, 0, -10 } }, -- với tay ra sau lưng rút cây khác
+		veRiu(),
+	},
+	RiuChem = P.NGUOI.ChemDon,
+})
+-- Rết Rễ: Rinh là chìm hẳn dưới đất. Đuôi là nửa thân sau, uốn theo nhịp
+P.RET = borrow(P.CHO, {
+	Dung = { { u = 0 } },
+	Rinh = { { u = 0, cao = -3 } },
+	RetPhong = { -- ngóc đầu rồi phóng cắn
+		{ u = 0 },
+		{ u = 0.6, cao = 0.5, Than = { 30, 0, 0 }, Dau = { -14, 0, 0 }, ChanTT = { 10, 0, 0 }, ChanTP = { -12, 0, 0 }, ChanST = { -26, 0, 0 }, ChanSP = { -30, 0, 0 }, Duoi = { -36, 14, 0 } },
+		{ u = 0.92, cao = 0.6, Than = { 36, 0, 0 }, Dau = { -8, 0, 0 }, ChanTT = { 20, 0, 0 }, ChanTP = { 6, 0, 0 }, ChanST = { -30, 0, 0 }, ChanSP = { -34, 0, 0 }, Duoi = { -42, -10, 0 } },
+		{ u = 1, cao = 0.5, Than = { 4, 0, 0 }, Dau = { 10, 0, 0 }, ChanTT = { 40, 0, 0 }, ChanTP = { 34, 0, 0 }, ChanST = { -40, 0, 0 }, ChanSP = { -36, 0, 0 }, Duoi = { 6, 0, 0 } },
+		{ u = 1.4, cao = 0, Than = { -4, 0, 0 }, Dau = { -14, 0, 0 }, ChanTT = { -20, 0, 0 }, ChanTP = { -16, 0, 0 }, Duoi = { 4, 12, 0 } },
+		{ u = 2 },
+	},
+	Choang = { { u = 0, cao = -0.1, Than = { 0, 0, 24 }, Dau = { -14, 30, 0 }, ChanTT = { 50, 0, 0 }, ChanTP = { -40, 0, 0 }, ChanST = { -46, 0, 0 }, ChanSP = { 40, 0, 0 }, Duoi = { 0, 40, 0 } } },
+	Khung = { { u = 0, cao = 0.2, Than = { 12, 16, 0 }, Dau = { 20, 0, 0 }, Duoi = { 0, -20, 0 } } },
+	Chet = { { u = 0, cao = 0.4, Than = { 0, 0, 172 }, Dau = { 24, 20, 0 }, ChanTT = { 30, 0, 0 }, ChanTP = { -30, 0, 0 }, ChanST = { -26, 0, 0 }, ChanSP = { 30, 0, 0 }, Duoi = { 0, 34, 0 } } },
+})
+-- Gấu Than
+P.GAU = borrow(P.CHO, {
+	Dung = { { u = 0 } },
+	GauGiang = { -- chồm đứng hai chân rồi giáng cả hai tay
+		{ u = 0 },
+		{ u = 0.5, cao = 1.1, Than = { 48, 0, 0 }, Dau = { -40, 0, 0 }, ChanTT = { -14, 0, -14 }, ChanTP = { 0, 0, 12 }, ChanST = { -46, 0, -4 }, ChanSP = { -46, 0, 4 } },
+		{ u = 0.88, cao = 1.4, Than = { 60, 0, 0 }, Dau = { -46, 0, 0 }, ChanTT = { 50, 0, -20 }, ChanTP = { 60, 0, 18 }, ChanST = { -56, 0, -4 }, ChanSP = { -56, 0, 4 } },
+		{ u = 1, cao = -0.4, Than = { -8, 0, 0 }, Dau = { 6, 0, 0 }, ChanTT = { 34, 0, -4 }, ChanTP = { 34, 0, 4 }, ChanST = { -6, 0, 0 }, ChanSP = { -6, 0, 0 } },
+		{ u = 1.4, cao = -0.4, Than = { -9, 0, 0 }, Dau = { -4, 0, 0 }, ChanTT = { 28, 0, -4 }, ChanTP = { 28, 0, 4 } },
+		{ u = 2 },
+	},
+	GauTat = { -- nghiêng người lấy đà rồi tát ngang bằng chân phải
+		{ u = 0 },
+		{ u = 0.75, cao = 0.2, Than = { 12, -34, 0 }, Dau = { -6, 26, 0 }, ChanTP = { 60, 0, 56 }, ChanTT = { -10, 0, 0 }, ChanST = { -10, 0, 0 }, ChanSP = { -14, 0, 0 } },
+		{ u = 1, cao = 0, Than = { 8, 14, 0 }, Dau = { 0, -8, 0 }, ChanTP = { 76, 0, -6 }, ChanTT = { -8, 0, 0 }, ChanST = { -8, 0, 0 }, ChanSP = { -8, 0, 0 } },
+		{ u = 1.35, cao = -0.2, Than = { 0, 30, 0 }, Dau = { 0, -20, 0 }, ChanTP = { 40, 0, -40 } },
+		{ u = 2 },
+	},
+	GauLao = P.LON.LonHuc,
+})
+-- Bà Mối Tổ Quạ: tay áo lông như cánh, gậy treo lồng chim ở tay phải
+local MOI = { u = 0, TayPhai = { 16, 0, 6 }, VuKhi = { -16, 0, -6 }, TayTrai = { 20, 0, -14 } }
+local veMoi = rest(MOI)
+local function goi() -- dang hai cánh gọi quạ, u = 1 là lúc con quạ rời tổ
+	return {
+		MOI,
+		{ u = 0.6, cao = 0.2, Than = { 10, 0, 0 }, Dau = { 6, 0, 0 }, TayTrai = { 60, 0, -86 }, TayPhai = { 92, 0, 24 }, VuKhi = { -92, 0, -24 }, ChanTrai = { 8, 0, 0 }, ChanPhai = { -14, 0, 0 } },
+		{ u = 0.9, cao = 0.4, Than = { 14, 0, 0 }, Dau = { 12, 0, 0 }, TayTrai = { 60, 0, -112 }, TayPhai = { 100, 0, 34 }, VuKhi = { -100, 0, -34 }, ChanTrai = { 8, 0, 0 }, ChanPhai = { -14, 0, 0 } },
+		{ u = 1, cao = -0.2, Than = { -14, 0, 0 }, Dau = { -20, 0, 0 }, TayTrai = { 88, 0, -30 }, TayPhai = { 84, 0, 10 }, VuKhi = { -84, 0, -10 }, ChanTrai = { 20, 0, 0 }, ChanPhai = { -16, 0, 0 } },
+		{ u = 1.6, Than = { -4, 0, 0 }, Dau = { -6, 0, 0 }, TayTrai = { 50, 0, -40 }, TayPhai = { 50, 0, 10 }, VuKhi = { -50, 0, -10 } },
+		veMoi(),
+	}
+end
+P.MOI = borrow(P.NGUOI, {
+	Dung = { MOI }, MoiGoi = goi(), MoiGoi2 = goi(), MoiGoi3 = goi(),
+	MoiLong = P.CUNG.CungQuet, -- quét ngang, gậy vẫn dựng đứng cho lồng chim văng theo
+	MoiTo = { -- cuốn tơ trên tay trái rồi vung ra buộc
+		MOI,
+		{ u = 0.45, Than = { 4, 20, 0 }, Dau = { 0, -16, 0 }, TayTrai = { 96, 0, 30 }, TayPhai = { 20, 0, 10 }, VuKhi = { -20, 0, -10 } },
+		{ u = 0.9, cao = -0.3, Than = { 8, 40, 0 }, Dau = { 0, -30, 0 }, TayTrai = { 110, 0, -70 }, TayPhai = { 24, 0, 14 }, VuKhi = { -24, 0, -14 }, ChanTrai = { -14, 0, 0 }, ChanPhai = { 14, 0, 0 } },
+		{ u = 1, cao = -0.2, Than = { -14, -24, 0 }, Dau = { 6, 20, 0 }, TayTrai = { 92, 0, 6 }, TayPhai = { 10, 0, 20 }, VuKhi = { -10, 0, -20 }, ChanTrai = { 24, 0, 0 }, ChanPhai = { -14, 0, 0 } },
+		{ u = 1.5, Than = { -6, -14, 0 }, TayTrai = { 80, 0, 0 }, TayPhai = { 14, 0, 12 }, VuKhi = { -14, 0, -12 } },
+		veMoi(),
 	},
 })
 
