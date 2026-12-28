@@ -39,6 +39,16 @@ Chế độ chơi làm chỗ kín tối hơn nhiều so với lúc dựng, nên 
 
 `linh` dựng vào ServerStorage, `xem-linh` bày ra `workspace.XemLinh` cạnh hiệp sĩ (xóa trước khi lưu). Muốn sinh lại `art/CoQuan.rbxm` thì xóa file cũ trước. `Map1_Quai` chưa nối vào game: phải đứng trước `Quai` trong `MobView.protoOf`.
 
+**Boss** (`art/Map1_Trum.rbxm`: `KeGacChuong`, `VuaGiaSat`, `KySiGiao`; ảnh `docs/anh-map1/58-boss-dot-2.jpg`), làm lại:
+
+    LUU=1 node tools/map1/dung.mjs XemMap1 trum-khop
+    node tools/tach-quai.mjs XemMap1.rbxlx Map1_Trum art/Map1_Trum.rbxm
+
+`xem-trum` ráp khớp như game rồi bày ra `workspace.XemLinh`: `Map1:SetAttribute("XemTrum", "hang" | "san" | "don")`; `don` bày bốn dáng của con `XemTrumCon` (giơ, bổ, quét, ngã). Xóa `XemLinh` trước khi lưu.
+- Kẻ Gác Chuông lật trái phải so với hình đứng yên `Map1.TrumLai`, vì code cầm vũ khí ở tay phải; cán lưỡi hái ngắn hơn, quả tạ treo ngắn. Cao 17,5 (tính cả vương miện), gấp khoảng 1,4 lần bản cũ. `trum` vẫn là hình trưng bày, không dùng cho game.
+- Vua và Kỵ Sĩ giữ đúng từng điểm xoay của `art/QuaiMoi.rbxm`.
+- Chưa nối vào game, chưa thử với code game.
+
 `node tools/tao-co-quan.mjs` sinh `art/CoQuan.rbxm` (`LinhCanh` cầm tù và, `SuongCua`) và thêm `Du_sanh`, `Du_keo`, `Du_dau` vào `art/DoVat9.rbxm`. `CoQuan.rbxm` chưa nối vào game.
 - Nhà trong phố: mỗi nhà là một Model `Nha` có `Gan` (đủ chi tiết) và `Xa` (chỉ mảng lớn, khung gỗ, cửa sổ; mặc định trong suốt). Quá 200 stud thì đổi bản.
 - Tháp chuông: quá 450 stud thì mờ dần rồi ẩn, còn `ThapXa` và các tấm lấp ô cửa.
