@@ -1,0 +1,66 @@
+# Map 2: Rừng Tro Tàn, mặt bằng để duyệt
+
+Bản trên giấy, ngày 2026-12-28. **Chưa dựng gì trong Studio, chờ duyệt.** Cỡ 3.600 stud như kế hoạch.
+
+![Mặt bằng Map 2](anh-map2/01-mat-bang.png)
+
+## Ý chính
+Một cây khổng lồ cháy dở đứng lệch về tây bắc. Ba rễ của nó uốn ra khắp map, cao 42 stud, lưng rộng 80 tới 126 stud, chạy và đánh nhau được ở trên.
+
+- **Trên lưng rễ:** đường nhanh, thoáng, nhìn xa, nhưng quạ dễ thấy mình.
+- **Dưới rừng:** kín, nhiều đồ, nhiều quái rình.
+- **Đổi tầng:** mỗi rễ có 4 dốc bên và 1 dốc ở ngọn. Có 5 chỗ rễ gãy: người đi trên qua cầu thân cây, người đi dưới chui qua.
+
+## Khác Map 1 ở đâu
+| | Map 1 | Map 2 |
+|---|---|---|
+| Hình từ trên cao | Thành có tường bao ở giữa | Ba rễ uốn xoáy, không có tường |
+| Mốc lớn | Tháp đá ở chính giữa | Cây cháy, lệch tây bắc |
+| Màu | Xám đá, cờ đỏ | Ba vùng: tro xám, rêu xanh, than cháy |
+| Đi lại | Phố và cổng | Hai tầng đường: lưng rễ và dưới rừng |
+
+## 12 khu
+| # | Khu | Có gì | Độ khó |
+|---|---|---|---|
+| 1 | Gốc Cổ Thụ | Hốc cây rỗng đi xuyên được, bàn bản đồ, rương tốt nhất, thang lên chảng ba | Khó |
+| 2 | Rừng Sừng | Cây cháy như sừng, có bãi trống để dụ Nai Sọ đâm vào cây | Vừa |
+| 3 | Đỉnh Sọ Nai | Sọ nai đá trên gò cao 60, leo lên ngắm cảnh | Vừa |
+| 4 | Tổ Quạ | Cây cúi đầu treo đầy tổ, sàn gỗ cao 90 | Vừa |
+| 5 | Làng Lò Than | Nhà vỏ cây, lò rèn, Thợ Đốt Than | Vừa |
+| 6 | Nhà Cưa Bên Hồ | Nhà cưa, cần trục, Mụ Phù Thủy Tro | Khó |
+| 7 | Vòng Rễ Trời | Rễ cong thành cổng vòm lớn, chỗ cho một boss mượn | Vừa |
+| 8 | Vườn Tượng Than | Người hóa than quỳ quanh giếng cạn | Dễ |
+| 9 | Hang Sói Khe Than | Lòng khe sâu 45, than còn đỏ, Sói Đầu Đàn Ba Sẹo | Khó |
+| 10 | Lò Đôi Khổng Lồ | Hai lò than cao như tháp, leo lên miệng lò được | Vừa |
+| 11 | Trại Săn Bỏ Hoang | Lều da rách, cũi sắt, Chó Tro | Dễ |
+| 12 | Bãi Cây Đổ | Thân cây chồng chéo, Gốc Cây Rình, Lợn Than | Khó |
+
+Ngoài ra có 6 sân boss đêm, 40 trại, 7 nhà nguyện, 30 chỗ nhỏ có tên, 6 điểm xuất phát, 4 chỗ ngắm cảnh. Rương, trụ chuông và lái buôn sẽ xếp sau khi mặt bằng được duyệt.
+
+**6 phòng ẩn:** bụng Rễ Nam, hàm Sọ Nai, buồng dưới hốc cây, lò thứ ba bị lấp, hang sau vách nứt Khe Than, kho dưới sàn nhà cưa.
+
+## Ba chỗ cần chọn
+1. **Cây đứng đâu?**
+   - **A (đề xuất):** lệch tây bắc như ảnh. Khác hẳn Map 1, đứng góc nào cũng đoán được hướng.
+   - B: giữa map. Đi khu nào cũng gần cây, nhưng giống cách xếp của Map 1.
+2. **Vùng đông nam màu gì?**
+   - **A (đề xuất):** còn rừng rêu xanh, là phần rừng chưa cháy tới. Ba vùng nhìn là phân biệt được ngay.
+   - B: cháy hết cả map. U ám hơn, nhưng ba vùng dễ giống nhau.
+3. **Khi tro rơi thì sao?** Luật đã có trong kế hoạch là tro rơi che tầm nhìn.
+   - **A (đề xuất):** chỉ mù dưới rừng, trên lưng rễ vẫn thấy xa nhưng quạ kéo tới. Người chơi phải chọn đường.
+   - B: mù đều cả map. Đơn giản hơn cho bên code.
+
+## Đã kiểm trên giấy
+Chạy `node tools/map2/mat-bang.mjs`, kết quả đạt:
+- Đi bộ tới được mọi khu, trại, sân boss từ điểm xuất phát.
+- Sáu sân boss phẳng, trống trong bán kính 150; bãi trại bán kính 34, bãi boss nhỏ 45.
+- Quãng đường dài nhất không có gì trong tầm 130 stud là 450 stud; mức cho phép là 560, tương đương 20 giây chạy.
+- Chỗ xa mọi thứ nhất là 244 stud.
+
+Chưa kiểm được trên giấy: cảm giác đánh trên lưng rễ, độ nặng trên điện thoại của rừng nhiều cây. Hai việc này thử ở bước khối thô, trước khi vẽ chi tiết.
+
+## Cần vẽ và viết thêm
+- Quái chưa có: Gốc Cây Rình, Thợ Đốt Than, Nai Sọ, Kẻ Gài Bẫy. Boss chưa có: Lợn Than, Chúa Nai Ba Bóng. Chúa Nai đánh ở sân riêng, không nằm trên ảnh này.
+- Bên code: quái biết đường đi hai tầng, và luật tro rơi theo lựa chọn 3.
+
+Số liệu: `tools/map2/bo-cuc.json` (do `mat-bang.mjs` sinh ra, đừng sửa tay).
