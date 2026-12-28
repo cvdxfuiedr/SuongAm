@@ -146,7 +146,7 @@ local function ringOn(at: Vector3, tam: number)
 	local ray = RaycastParams.new()
 	ray.FilterType, ray.RespectCanCollide = Enum.RaycastFilterType.Include, true
 	local solid = {}
-	for _, n in { "BanDo", "SanDau" } do
+	for _, n in { "BanDo", "SanDau", "Map1", "Terrain" } do
 		table.insert(solid, workspace:FindFirstChild(n))
 	end
 	ray.FilterDescendantsInstances = solid
