@@ -1,6 +1,6 @@
 # Map 2: Rừng Tro Tàn, mặt bằng
 
-**Đã duyệt ngày 2026-12-28, chọn A cả ba chỗ.** Đã dựng khối thô trong Studio, chưa vẽ chi tiết. Cỡ 3.600 stud như kế hoạch.
+**Đã duyệt ngày 2026-12-28, chọn A cả ba chỗ.** Khối thô đã duyệt. Đã vẽ chi tiết đợt 1: cây khổng lồ, ba rễ, rừng ba vùng. Cỡ 3.600 stud như kế hoạch.
 
 ![Mặt bằng Map 2](anh-map2/01-mat-bang.png)
 
@@ -63,7 +63,7 @@ Chưa kiểm được trên giấy: cảm giác đánh trên lưng rễ, độ n
 ![Khối thô Map 2](anh-map2/02-khoi-tho.jpg)
 
     rojo build tools/map2/xem.project.json -o XemMap2.rbxlx
-    node tools/map2/dung.mjs XemMap2 troi,dat,khoi,rung,kiem
+    node tools/map2/dung.mjs XemMap2 troi,dat,khoi,co-thu,re,rung,kiem-vat,kiem
 
 Chạy đúng thứ tự. `dat` xóa sạch Terrain. Đặt `LUU=1` ở trước để lưu file.
 
@@ -74,6 +74,25 @@ Chạy đúng thứ tự. `dat` xóa sạch Terrain. Đặt `LUU=1` ở trước
 - Sọ nai dời sang phía tây gò vì chỗ cũ nằm trên đường.
 
 Chưa có: tro rơi, 6 phòng ẩn, rương, trụ chuông, lái buôn. Chưa thử đánh nhau trên lưng rễ, chưa thử điện thoại.
+
+## Chi tiết đợt 1 (28/12/2026)
+![Chi tiết đợt 1](anh-map2/03-chi-tiet-dot-1.jpg)
+
+| Phần | Có gì |
+|---|---|
+| `co-thu` | 24 thớ vỏ xoắn, ba cửa hốc hình vòm nhọn thông nhau, bàn bản đồ, lối ván lên chảng ba, cành gãy, khe than đỏ |
+| `re` | Thớ rễ bó hai bên, mảnh vỏ và gốc cành trên lưng, dốc bên, dốc ngọn, năm cầu thân cây. Gò gốc cũng nằm ở đây |
+| `rung` | 3.759 cây (15 kiểu), 7.331 cỏ, đá, gốc cụt, than vụn |
+| `ve-chung` | Đồ nghề chung, các phần nạp bằng `--@nap` |
+
+- Đi bộ tới được 256/256 mục, người máy đi thông 189/189 đoạn.
+- `kiem-vat` tìm vật nhìn đặc mà đi xuyên được: 6.888 vật ngang tầm người, còn 4. Ba tảng đá nằm trên núi không tới được, một thớ rễ nhỏ ở chân lối lên chảng ba.
+- Độ nặng lúc chơi trên máy tính, 11 góc: 123 tới 322 nghìn tam giác, 280 tới 588 lượt vẽ. Nặng nhất là rừng rêu đông nam. Mức Map 1 là 515 và 606.
+- Màu cam dưới đất chỉ dành cho báo đòn, nên không đặt khe than trên mặt lưng rễ.
+- Vỏ cây dùng Basalt và Rock. Đừng dùng Cobblestone: nhìn gần thành đá lát.
+- Mười một khu, sân boss, trại vẫn là khối thô. Trong Rừng Sừng còn vài cây khối vuông của khối thô.
+
+Số liệu trong mục "Khối thô" ở trên là của bản trước.
 
 ## Cần vẽ và viết thêm
 - Quái chưa có: Gốc Cây Rình, Thợ Đốt Than, Nai Sọ, Kẻ Gài Bẫy. Boss chưa có: Lợn Than, Chúa Nai Ba Bóng. Chúa Nai đánh ở sân riêng, không nằm trên ảnh này.

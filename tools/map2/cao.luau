@@ -1,6 +1,6 @@
 -- độ cao mặt đất Map 2. Rễ cao 42 (đất thật), khe than -45, gò sọ 60, sàn rừng lượn 0-18, viền là núi.
 -- CACH(x, z): tới mép đường, tới mép bãi trống, tới viền (dương = ngoài), tới mép tang gần nhất, tang đó, tới mép nước, tới dốc
-local MATNUOC, H, CACH, MIEN = -1.2, nil, nil, nil
+local MATNUOC, H, CACH, MIEN, RANH = -1.2, nil, nil, nil, nil
 do
 	local noise, abs, sqrt, min, max, floor = math.noise, math.abs, math.sqrt, math.min, math.max, math.floor
 	local XA = 1e4
@@ -39,6 +39,7 @@ do
 		for _, s in c.r do dr = min(dr, doan(s, x, z) - s[6]) end
 		return dd, db, c.v or dau(VIEN, x, z), dt, tg, dn, dr, vuc
 	end
+	function RANH(x, z, dt) return math.sin(dt * 0.4 + noise(x / 60, z / 60, 2.2) * 5) end -- thớ dọc trên lưng rễ
 	function H(x, z)
 		local dd, db, v, dt, tg, dn, dr, vuc = CACH(x, z)
 		local d = min(dd - 3, db) local y = (noise(x / 210, z / 210, 3.1) + 0.5) * 2 * em(min(db, dn) / 60)
@@ -50,7 +51,7 @@ do
 		if v > -10 then dn += (v + 10) * 3 end
 		if vuc then if dn < 5 then local k = em((dn + 4) / 9) y = -42 * (1 - k) + y * k end elseif dn < 12 then local k = em((dn + 3) / 15) y = -4 * (1 - k) + y * k end
 		if tg then local w = if tg.loai == "go" then 26 elseif tg.loai == "re" then 13 else 9 w += noise(x / 15, z / 15, 4.4) * 4
-			if dt <= 0 then y = tg.cao if tg.loai == "re" then y -= 4 * em(1 + dt / 11) + 0 end elseif dt < w then local k = dt / w if tg.loai == "re" then k = 1 - (1 - k) * em((dd - 1) / 7) end -- chân rễ không lấn ra đường chui dưới
+			if dt <= 0 then y = tg.cao if tg.loai == "re" then y -= 4 * em(1 + dt / 11) - RANH(x, z, dt) * 0.55 * em((-dt - 6) / 8) end elseif dt < w then local k = dt / w if tg.loai == "re" then k = 1 - (1 - k) * em((dd - 1) / 7) end -- chân rễ không lấn ra đường chui dưới
 				y = (if tg.loai == "re" then tg.cao - 4 else tg.cao) * (1 - k) + y * k end end
 		if dr < 6 then local tot, yy = XA, 0 for _, s in o(x, z).r do local q, t = doan(s, x, z) q -= s[6] if q < tot then tot, yy = q, s.y1 + (s.y2 - s.y1) * t end end local k = em(tot / 6) y = yy * (1 - k) + y * k end
 		return y

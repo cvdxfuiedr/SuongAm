@@ -1,0 +1,7 @@
+-- vật nhìn đặc phải chặn người: khối thấy được, không chặn, dày trên 2,2 stud, nằm ngang tầm người mà giữa ruột không có khối chặn nào. Không sửa gì trong map
+-- Bỏ qua dăm gỗ (Wood), que, đống tro thấp dưới gối. Khuôn gộp có tâm lệch khỏi thân nên dò trong hộp 3 stud
+local rp = OverlapParams.new() rp.RespectCanCollide = true local BO = {[M.Neon] = true, [M.Grass] = true, [M.LeafyGrass] = true, [M.Wood] = true} local tong, hong, n = 0, {}, 0
+for _, ten in {"CoThu", "Re", "Rung"} do for _, p in KHO[ten]:GetDescendants() do if not p:IsA("BasePart") or p.Name == "que" or p.Name == "tro" or p.CanCollide or p.Transparency >= 1 or BO[p.Material] or math.min(p.Size.X, p.Size.Y, p.Size.Z) < 2.2 then continue end
+	n += 1 if n % 2000 == 0 then task.wait() end local c = p.Position local san = H(c.X, c.Z) local a, s = p.CFrame, p.Size local hy = (math.abs(a.XVector.Y) * s.X + math.abs(a.YVector.Y) * s.Y + math.abs(a.ZVector.Y) * s.Z) / 2
+	if c.Y - hy > san + 5 or c.Y + hy < san + 2 then continue end tong += 1 local y = math.clamp(c.Y, san + 1, san + 5) if #W:GetPartBoundsInBox(CF(c.X, y, c.Z), V(3, 1, 3), rp) == 0 then local k = ten .. "/" .. p.Name hong[k] = hong[k] or {0, c} hong[k][1] += 1 end end end
+local t = 0 for k, v in hong do t += v[1] print("  ĐI XUYÊN", k, v[1], "vd", math.floor(v[2].X), math.floor(v[2].Y), math.floor(v[2].Z)) end print("vật đặc ngang tầm người", tong, "đi xuyên được", t)

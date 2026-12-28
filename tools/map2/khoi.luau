@@ -1,4 +1,4 @@
--- khối thô: cây khổng lồ, cầu, 12 khu, sân boss, trại. Chỉ để thử tỉ lệ và lối đi, chưa phải hình thật
+-- khối thô: bốn cầu gỗ qua nước, 11 khu còn lại (cây khổng lồ đã vẽ ở co-thu, rễ và cầu thân cây ở re), sân boss, trại. Chỉ để thử tỉ lệ và lối đi, chưa phải hình thật
 local GO, THAN, DA, XUONG, VAI, REU = C3(74, 57, 45), C3(34, 30, 29), C3(98, 94, 90), C3(176, 168, 150), C3(104, 34, 28), C3(52, 64, 38)
 local W1, D1 = M.Wood, M.Slate
 local rnd = Random.new(11) local dat, boqua = {}, 0
@@ -15,24 +15,8 @@ local function TIM(x, z, r, xa)
 	end end boqua += 1 return nil end
 local function goc(x, z, u, w) return math.atan2(u - x, w - z) end -- quay mặt +Z về (u, w)
 
-do local m = MOI("CoThu", "Model") m.ModelStreamingMode = Enum.ModelStreamingMode.Persistent -- cây khổng lồ luôn thấy từ xa
-	local x, z, y = -380, -420, 41
-	local mo = {[-90] = true, [0] = true, [135] = true}
-	for i = 0, 23 do local g = i * 15 - 180 + 0 local hoc = false for q in mo do local e = math.abs((g - q + 180) % 360 - 180) if e < 16 then hoc = true end end
-		local a = math.rad(g) local h, day = 210 + rnd:NextNumber(-12, 12), if hoc then 24 else -4
-		P(m, V(21, h - day, 26), CF(x + math.cos(a) * 66, y + day + (h - day) / 2, z + math.sin(a) * 66) * CFrame.Angles(0, -a + math.pi / 2, 0), if i % 3 == 0 then THAN else GO, W1)
-		if not hoc and i % 2 == 0 then local c = V(math.cos(a), 0, math.sin(a)) THANH(m, V(x, y + 62, z) + c * 72, V(x, y - 6, z) + c * 88, 16, 14, GO, W1) end end
-	for t = 0, 2 do for i = 0, 9 do local a = math.rad(i * 36 + t * 14) local r = 56 - t * 11 P(m, V(r * 0.7, 74, 22), CF(x - t * 6, y + 238 + t * 66, z + t * 5) * CFrame.Angles(0, -a + math.pi / 2, 0) * CF(0, 0, r - 10) * CFrame.Angles(-0.09, 0, 0), if (i + t) % 4 == 0 then THAN else GO, W1) end end
-	for i = 0, 6 do local a = math.rad(i * 51) THANH(m, V(x - 12 + math.cos(a) * 24, y + 390, z + 10 + math.sin(a) * 24), V(x - 12 + math.cos(a) * 34, y + 430 + (i * 37) % 60, z + 10 + math.sin(a) * 34), 14, 12, THAN, W1) end
-	for i, c in {{20, 215, 260, 70, 30}, {110, 260, 210, 90, 26}, {165, 200, 280, 40, 32}, {235, 290, 230, 110, 26}, {310, 240, 250, 60, 28}, {265, 330, 150, 120, 20}} do local a = math.rad(c[1]) local d = V(math.cos(a), 0, math.sin(a))
-		local p0 = V(x, y + c[2], z) + d * 30 local p1 = p0 + d * c[3] * 0.55 + V(0, c[4] * 0.3, 0) local p2 = p0 + d * c[3] + V(0, c[4], 0) THANH(m, p0, p1, c[5], c[5], GO, W1, true) THANH(m, p1, p2, c[5] * 0.6, c[5] * 0.6, THAN, W1, true)
-		for s = -1, 1, 2 do local e = V(math.cos(a + s * 0.7), 0.5, math.sin(a + s * 0.7)) THANH(m, p1, p1 + e * c[3] * 0.45, c[5] * 0.4, c[5] * 0.4, THAN, W1, true) end end
-	for i = 0, 5 do local a = math.rad(i * 60 + 30) P(m, V(3, 60, 3), CF(x + math.cos(a) * 80, y + 130, z + math.sin(a) * 80), C3(255, 110, 40), M.Neon, true) end
-	XOAN(m, x, z, 100, 186, 312, y, 120, 20, GO, M.WoodPlanks) P(m, V(56, 3, 56), CF(-306, 118.5, -494) * CFrame.Angles(0, 0.78, 0), GO, M.WoodPlanks)
-	P(m, V(14, 4, 9), CF(-380, y + 2, -400), DA, D1) m.Parent = KHO end
-
-do local m = MOI("Cau") for _, d in BC.duong do if not d.cau then continue end local a, b = d.diem[1], d.diem[#d.diem] local A, B = V(a[1], d.caoDau, a[2]), V(b[1], d.caoCuoi, b[2]) local u = (B - A).Unit
-	if d.caoDau > 10 then THANH(m, A - u * 12 - V(0, 8, 0), B + u * 12 - V(0, 8, 0), d.rong, 16, GO, W1) else THANH(m, A - u * 8 - V(0, 1.2, 0), B + u * 8 - V(0, 1.2, 0), d.rong, 3, GO, M.WoodPlanks) for s = -1, 1, 2 do local n = V(-u.Z, 0, u.X) * (s * (d.rong / 2 - 0.5)) THANH(m, A + n + V(0, 3.4, 0), B + n + V(0, 3.4, 0), 1, 1, GO, W1) end end end m.Parent = KHO end
+do local m = MOI("Cau") for _, d in BC.duong do if not d.cau or d.caoDau > 10 then continue end local a, b = d.diem[1], d.diem[#d.diem] local A, B = V(a[1], d.caoDau, a[2]), V(b[1], d.caoCuoi, b[2]) local u = (B - A).Unit
+	THANH(m, A - u * 8 - V(0, 1.2, 0), B + u * 8 - V(0, 1.2, 0), d.rong, 3, GO, M.WoodPlanks) for s = -1, 1, 2 do local n = V(-u.Z, 0, u.X) * (s * (d.rong / 2 - 0.5)) THANH(m, A + n + V(0, 3.4, 0), B + n + V(0, 3.4, 0), 1, 1, GO, W1) end end m.Parent = KHO end
 task.wait()
 
 local K = MOI("Khu")
