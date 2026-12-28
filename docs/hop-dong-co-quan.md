@@ -243,4 +243,4 @@ Dựng place chơi thử (cần năm file `Map2_Dat, Canh, ThoiTiet, XaGan, Tien
     node tools/ghep-map2.mjs default.project.json choi-thu.project.json art
     rojo build choi-thu.project.json -o ChoiThuMap2.rbxl
 
-**Bài thử**: `tests/quai-rung, boss-rung, boss-nai*, rung-map`; Studio: `chayQuaiRung`, `chayNai`, `don0CN`, `chayMap2A` tới `chayMap2D`.
+**Bài thử**: `tests/quai-rung, boss-rung, boss-nai*, rung-map`; Studio: `chayQuaiRung`, `chayNai`, `don0CN`, `chayMap2A` tới `chayMap2D`. `chayMap2C` tự cho ngày trôi nhanh gấp 3 (khoảng 350 giây); đặt biến môi trường `NHANH=1` để thử ngày dài thật (khoảng 950 giây).
