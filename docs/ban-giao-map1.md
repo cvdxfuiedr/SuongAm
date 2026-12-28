@@ -2,7 +2,14 @@
 
 Map mới 3.600 × 3.600 stud, thay cho bản đồ 2.400 cũ. Cách dựng lại từ đầu: `tools/map1/README.md`.
 
-**Nhánh bản cuối:** _(chưa chốt)_
+**Nhánh bản cuối:** `map1-ban-cuoi`. Nhánh này gộp đủ `buoc-10`, `do-hoa` (map, hình) và `co-quan` (code), chỉ cần lấy một nhánh này.
+
+Game trên nhánh này **vẫn chạy map cũ**, Map 1 chưa nối: làm theo mục 2 và 4. Các số sau là **số tạm, cần duyệt** trước khi cho người chơi:
+
+- Gõ chuông làm choáng Kẻ Gác Chuông: đánh trúng 3 lần, choáng 2 giây, 2 lượt mỗi trận (`BossConfig.CHUONG`).
+- Quạ Chân Sắt, Lão Tướng: mục 12 của `docs/hop-dong-co-quan.md`.
+- Số quạ ở sáu trại: bảng ở mục 4.
+
 **Bản xuất:** 28/12/2026, từ `XemMap1` sau commit 5741485 (có phòng ẩn, bản nhẹ cho máy cảm ứng).
 
 ## 1. Có những file gì
@@ -56,7 +63,7 @@ Tọa độ mọi điểm nằm trong `tools/map1/bo-cuc.json` (`x` sang đông,
 
 ### Nhánh `co-quan` đã làm xong, đừng làm lại
 
-Tính tới commit `fdda4c2` (chưa gộp với `do-hoa`). Chi tiết: `docs/hop-dong-co-quan.md` trên nhánh đó.
+Đã nằm trong `map1-ban-cuoi`. Chi tiết: `docs/hop-dong-co-quan.md`.
 
 - [x] Code cơ quan: cửa lối tắt, cần gạt, bẫy tên, tường nứt, đèn trụ, lính báo động, trời theo khu.
 - [x] Phòng ẩn: tường giả vỡ được, 7 rương mở được, quái canh.
@@ -131,7 +138,7 @@ Nhiều file còn dùng thẳng tên `workspace.BanDo`: `Run`, `DiChuyenMap`, `B
 
 ### Cơ quan, phòng ẩn, quái
 
-- Phần code đã xong ở nhánh `co-quan`, chỉ cần gộp. Thẻ `CoQuan_*`: tài liệu `docs/hop-dong-co-quan.md`.
+- Phần code đã có sẵn trong nhánh này. Thẻ `CoQuan_*`: tài liệu `docs/hop-dong-co-quan.md`.
 - Thẻ `PhongAn_Ruong` (7), `PhongAn_TuongGia` (2), `PhongAn_Quai` (1): map chỉ có mốc, ý nghĩa ghi ở mục "Phòng ẩn" trong `tools/map1/README.md`.
 - Hình lính, boss mới: README mục "Lính", "Boss".
 
