@@ -1,0 +1,18 @@
+-- Thử thời tiết Map 2 lúc đang Play (Client): đủ pha, đúng vùng, có mái thì ngừng, Mắt Than dập thì mỏng, xong thì về như cũ. Trả về từng mục hỏng
+local W, L = workspace, {} local r = game.Players.LocalPlayer.Character.HumanoidRootPart r.Anchored = true local kho, loa = W.ThoiTiet, game:GetService("SoundService").TiengThoiTiet local dat, tong = 0, 0
+local function K(ten, ok, so) tong += 1 if ok then dat += 1 else table.insert(L, "HỎNG " .. ten .. " " .. tostring(so)) end end
+local function DO() local s = {tro = 0, den = 0, giot = 0, than = 0, dom = 0, bien = 0, beam = 0, qua = 0} for _, e in kho:GetDescendants() do if e:IsA("Beam") then if e.Enabled then s.beam += 1 end elseif e:IsA("WedgePart") then s.qua += 1 elseif e:IsA("ParticleEmitter") then local c = e.Color.Keypoints[1].Value local x = math.round(c.R * 255) .. "_" .. math.round(c.G * 255)
+	if x == "34_32" then s.den += e.Rate elseif x == "150_160" then s.giot += e.Rate elseif x == "255_126" then s.than += e.Rate elseif x == "255_214" then s.dom += e.Rate elseif x == "128_118" then s.bien += e.Rate elseif e.Parent.Size.X == 80 then s.tro += e.Rate end end end return s end
+local function TOI(x, y, z, u, cho) W:SetAttribute("GioDoi", u and W:GetServerTimeNow() - u or nil) r.CFrame = CFrame.new(x, y, z) task.wait(cho or 5) return DO(), W:GetAttribute("TroPha") end
+W:SetAttribute("Tro", 1) W:SetAttribute("GioDoiTu", 0)
+local s, p = TOI(846, 10, 1101) K("thường: pha rỗng", p == "", p) K("rừng rêu nhỏ giọt", s.giot > 5, s.giot) K("thường: không mưa đen, không màn, không đốm", s.den == 0 and s.beam == 0 and s.dom == 0, s.den) local reu = s.tro
+s = TOI(-1290, 8, 345) K("than cháy có đốm than", s.than > 1, s.than) K("than cháy hết giọt", s.giot < 5, s.giot) s = TOI(155, 8, -1172) K("bắc nhiều tro hơn rừng rêu", s.tro > reu * 1.5, s.tro) local gt = W.GlobalWind
+s, p = TOI(846, 10, 1101, 4, 3) K("báo: pha", p == "bao", p) K("báo: gió nín", W.GlobalWind.Magnitude < gt.Magnitude * 0.6, W.GlobalWind) K("báo: có tiếng rít", loa.RungRit.IsPlaying, loa.RungRit.Volume)
+s, p = TOI(846, 10, 1101, 25, 5) K("gió: pha", p == "gio", p) K("gió: có màn tro", s.beam >= 7, s.beam) K("gió: đốm chỉ đồ", s.dom > 0, s.dom) K("gió: quay ngược", W.GlobalWind.X < -8, W.GlobalWind) K("gió: dưới rừng không có quạ", s.qua == 0, s.qua)
+s = TOI(92, 47, -660, 25, 5) K("trên rễ: quạ bay", s.qua >= 15, s.qua) K("trên rễ: không màn tro", s.beam == 0, s.beam) K("trên rễ: biển tro", s.bien > 3, s.bien)
+s, p = TOI(846, 10, 1101, 68, 5) K("mưa: pha", p == "mua", p) K("mưa: rơi", s.den > 300, s.den) K("mưa: có tiếng", loa.MuaDen.IsPlaying, loa.MuaDen.Volume) K("mưa: hết đốm", s.dom == 0, s.dom)
+for _, h in {{"hầm lò ba", -910, 5, 1175}, {"hầm rễ nam", 192, 5.5, 640}} do s = TOI(h[2], h[3], h[4], 68, 5) K(h[1] .. ": không mưa", s.den == 0, s.den) K(h[1] .. ": không tro", s.tro == 0, s.tro) end
+s, p = TOI(846, 10, 1101, 120, 6) K("quang: pha", p == "quang", p) K("quang: tro gần hết", s.tro < reu * 0.3, s.tro) K("quang: hết mưa, hết màn", s.den == 0 and s.beam == 0, s.den)
+s, p = TOI(846, 10, 1101, 206, 3) K("xong: về như cũ", p == "" and s.den == 0 and s.beam == 0 and s.dom == 0 and s.tro > reu * 0.8, s.tro) K("xong: quạ dọn hết", s.qua == 0, s.qua)
+local m = game:GetService("CollectionService"):GetTagged("Map2_MatThan")[1] if m then local q = m:GetPivot().Position s = TOI(q.X + 60, 12, q.Z, nil, 4) local a = s.tro m:SetAttribute("DaDap", true) s = TOI(q.X + 60, 12, q.Z, nil, 3) K("dập Mắt Than thì tro mỏng", a > 0 and s.tro < a * 0.6, a .. " -> " .. s.tro) m:SetAttribute("DaDap", nil) end
+W:SetAttribute("Tro", nil) W:SetAttribute("GioDoiTu", nil) W:SetAttribute("GioDoi", nil) r.Anchored = false table.insert(L, 1, "ĐẠT " .. dat .. "/" .. tong) return table.concat(L, "\n")

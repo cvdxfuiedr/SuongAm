@@ -47,7 +47,7 @@ Ghép vào game giống Map 1, mục 2:
 
 | Thứ | Vì sao cần |
 |---|---|
-| `ThoiTiet` | Tro rơi, mù dưới rừng, gió. Thiếu thì map vẫn chạy, chỉ mất tro |
+| `ThoiTiet` | Thời tiết ba vùng, sự kiện Gió Đổi Chiều, tiếng mưa và gió rít. Thiếu thì map vẫn chạy, chỉ mất thời tiết |
 | `XaGan` | Ẩn đồ nhỏ, tắt đèn và khói ở xa; máy cảm ứng cắt gần hơn. Thiếu thì hình vẫn đúng nhưng nặng hơn |
 | `TiengMap` | Tiếng gió, lửa, gỗ, quạ. Vào nhóm âm lượng `Tieng` nếu có |
 | `StreamingEnabled`, tầm 192/400, `StreamOutBehavior = Opportunistic` | Thiếu thì càng chạy càng nặng |
@@ -59,11 +59,14 @@ Bật, tắt lúc chơi bằng thuộc tính trên `workspace`:
 |---|---|
 | `Tro` | 0 đến 1, độ dày tro. Không đặt thì tự lên xuống từ 0,4 tới 1 |
 | `TroMu` | `false`: tắt phần mù, vẫn có tro bay |
+| `Chop` | `false`: tắt chớp khô |
+| `GioDoi` | Giờ máy chủ lúc sự kiện Gió Đổi Chiều bắt đầu, xem mục 4 |
+| `GioDoiTu` | Số giây nghỉ giữa hai lần tự lặp sự kiện. Chỉ để xem thử trong `XemMap2`, game thật đừng đặt |
 | `XaGan` | `false`: hiện hết, để so sánh |
 | `XaGanNhe` | `true`: thử bản điện thoại trên máy tính, đặt trước khi vào chơi |
 | `TiengMap` | `false`: tắt tiếng map |
 
-**Sương của game:** `ThoiTiet` không đụng `Atmosphere` nữa, để riêng cho `client/FogView`. Phần mù của tro là một lớp màu tên `TroMau` nằm trong Camera, cộng hơi là là. Chưa chạy chung với `FogView` thật.
+**Sương của game:** `ThoiTiet` không đụng `Atmosphere` nữa, để riêng cho `client/FogView`. Phần mù của tro là một lớp màu tên `TroMau` nằm trong Camera, cộng hơi là là và hai, ba vòng khói đứng quanh người lúc gió đổi. Chưa chạy chung với `FogView` thật.
 
 Còn một `SpawnLocation` tàng hình ở `Map2.Diem` (-280, 1580), đúng chỗ xuất phát 4, để bấm Play là đứng được. Game tự đặt chỗ sinh thì xóa nó.
 
@@ -154,6 +157,8 @@ Không có khối hay thẻ đánh dấu vùng. Tro có ở cả map, độ mù 
 
 Script chỉ đổi hình trên máy người chơi. Luật "quái nhìn gần hơn khi có tro" và "quạ kéo tới khi đứng trên rễ" phải viết ở server: **chưa có, số chưa chốt**.
 
+Hình các kiểu trời ở `docs/anh-map2/08-thoi-tiet.jpg`. Bắc: tro trắng, gió mạnh. Đông nam: hơi ẩm, giọt nhỏ từ tán cây, ít tro. Tây nam: tro sẫm, đốm than, thỉnh thoảng có lốc tro ở xa. Tán cây không tính là mái.
+
 ### Cỡ map, vòng sương, mặt đất
 
 - Cỡ và `HALF = 1800`, `R0` trên 2.550: như Map 1. Viền núi chặn người ở khoảng 1.576 tới 1.724 tính từ tâm. Vòng sương phải tính lại, chưa chạy thử.
@@ -182,7 +187,23 @@ Hình ở `docs/anh-map2/07-net-rieng.jpg`, luật ở `docs/map2-net-rieng.md`.
 
 - `CoQuan_BaoDong` hiện gọi lính canh loại `LinhCanh`. Muốn ra quạ thì giấu lính đó, dùng `Map2_HinhQua` cùng `Id`, và khi bị hạ thì bỏ hình quạ.
 - Chưa chạy code cơ quan thì rễ khô không chặn người, đi xuyên qua được.
-- Chưa có mốc cho sự kiện Gió Đổi Chiều.
+
+### Sự kiện Gió Đổi Chiều
+
+Server chỉ cần một dòng: `workspace:SetAttribute("GioDoi", workspace:GetServerTimeNow())`. Mọi máy tự chạy cùng nhịp. Dừng ngang thì đặt lại `nil`.
+
+| Giây | `TroPha` | Người chơi thấy |
+|---|---|---|
+| 0 tới 10 | `bao` | Gió nín, rừng rít |
+| 10 tới 55 | `gio` | Dưới rừng: khói vây từ khoảng 56 stud, đốm vàng bay lên ở chỗ có đồ. Trên rễ: quang, quạ bay, tro phủ kín rừng bên dưới |
+| 55 tới 95 | `mua` | Mưa đen rửa tro |
+| 95 tới 185 | `quang` | Tro gần hết, rừng nhìn xa hơn. Tới giây 205 thì về như cũ |
+
+- `TroPha` là thuộc tính trên `workspace` ở máy người chơi, để giao diện đọc.
+- Đốm vàng đang chỉ 54 chỗ rương ghi sẵn, võng và tổ quạ treo. Muốn chỉ đúng rương chưa mở thì gắn thẻ `Map2_DomThan` lên rương đó, gỡ thẻ khi mở; có thẻ này thì danh sách ghi sẵn bị bỏ. Võng, tổ quạ đã dùng thì đặt `DaDung = true`.
+- Dập Mắt Than thì đặt `DaDap = true` trên Model đó: tro trong vòng 900 stud mỏng đi.
+- Quạ bay chỉ là hình. Quạ đánh người, quái nhìn gần hơn thì server phải làm.
+- Đừng cho trùng giờ với mưa tàn lửa hay lúc đánh boss đêm.
 
 ## 5. Xuất lại khi map đổi
 
@@ -221,6 +242,7 @@ Bản ghép dựng được bằng Rojo nhưng chưa mở lại trong Studio.
 |---|---|
 | `kiem`: ô 4 stud, dốc tối đa 46 độ, quét khối giữa hai ô, đếm số lượng, đứng được trên đỉnh, mốc không kẹt, tường giả và hầm kín | 1.569/1.569 mục |
 | `chay-thu`: người máy đi 16 stud/giây, so cả độ cao, đường đi hai chiều, năm lối xoắn và sáu lối tắt rễ khô | 211/211 đoạn mỗi chiều |
+| `thu-thoi-tiet`: đủ pha, đúng vùng, trong hầm không mưa, xong thì về như cũ | 30/30 |
 | `chay-an`: húc, lách, nhảy khi tường còn; phá tường rồi đi vào | 6/6 phòng |
 
 Chưa kiểm: chạy với code game, điện thoại, nhiều người chơi, đánh nhau trên lưng rễ, sương của game cùng lúc với tro.

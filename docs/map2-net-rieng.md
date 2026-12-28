@@ -72,6 +72,10 @@ Trụ chuông: 20 xuống **16**, gạc sừng như hình đã duyệt, dồn v�
 ## 6. Sự kiện riêng: Gió Đổi Chiều
 Mỗi ngày một lần, báo trước 10 giây bằng tiếng rừng rít. Trong 45 giây, tro dồn xuống rừng: dưới rừng gần như không thấy gì, trên rễ quang nhưng quạ bay đầy. Đốm than quanh rương và võng sáng lên, nên ai dám ở lại dưới rừng thì tìm được đồ.
 
+Hình, tiếng và nhịp đã làm trong script `ThoiTiet`, chờ server bấm giờ. Thêm hai pha nối sau để người ở lại dưới rừng được trả công: **Mưa Đen** 40 giây rửa tro, rồi **Trời Quang** 90 giây nhìn xa hơn.
+
+Ngày thường mỗi vùng một kiểu trời: bắc tro trắng như tuyết, rừng rêu ẩm và nhỏ giọt, vùng than có đốm than và lốc tro. Chớp khô nằm trong mây khói, không có tia sét, khác Map 1.
+
 ## Học từ đâu
 | Ý | Nguồn | Đổi khác thế nào |
 |---|---|---|
@@ -79,6 +83,8 @@ Mỗi ngày một lần, báo trước 10 giây bằng tiếng rừng rít. Tron
 | Leo cây lấy phúc lành | Nightreign, [Rotted Woods](https://www.method.gg/nightreign/elden-ring-nightreign-rotted-woods-shifting-earth-guide) | Phải dập đủ ba mắt |
 | Rừng mù có kẻ rình | Dark Souls 2, [Shaded Woods](https://darksouls2.wiki.fextralife.com/Shaded+Woods) | Không tàng hình, luôn có dấu hiệu nhận ra |
 | Võng dây leo, vật treo | Monster Hunter World ([bẫy môi trường](https://gamingbolt.com/?p=353480)) | Dính cả người lẫn quái |
+| Bão qua thì trời dịu | Monster Hunter Wilds ([thời tiết đổi cuộc săn](https://progameguides.com/monster-hunter-wilds/weather-in-monster-hunter-wilds-will-make-each-hunt-unique/)) | Tro dồn, mưa đen, rồi quang |
+| Chớp khô, lốc tro | [Cháy rừng tự tạo thời tiết](https://www.nationalgeographic.com/environment/article/pyrocumulonimbus-clouds-fire-tornadoes-how-wildfires-spawn-extreme-weather) | Chỉ để nhìn, không gây hại |
 | Bị nhìn thấy là nguy | Elden Ring, [Abyssal Woods](https://escapistmagazine.com/how-to-avoid-being-seen-in-abyssal-woods-in-elden-ring-shadow-of-the-erdtree) | Chỉ là quạ kéo tới, không chết ngay |
 
 Đọc qua tóm tắt tìm kiếm, chưa mở từng trang. Tổ quạ treo, Gió Đổi Chiều, rương theo tầng và hai boss mới là tự nghĩ.
