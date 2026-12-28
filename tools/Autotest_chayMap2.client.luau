@@ -4,6 +4,7 @@ local me = game:GetService("Players").LocalPlayer
 local rf = game:GetService("ReplicatedStorage"):WaitForChild("ThuDuong", 60)
 local function flat(v) return Vector3.new(v.X, 0, v.Z) end
 rf.OnClientInvoke = function(list, secs: number)
+	if list == "co" then return true end -- server hỏi: phần máy khách có được gắn không
 	require(me:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule")):GetControls():Disable()
 	local hum, r = me.Character.Humanoid, me.Character.HumanoidRootPart
 	if type(list) == "number" then -- lơ lửng cao chừng này, đi ngang chậm

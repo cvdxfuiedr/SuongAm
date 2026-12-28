@@ -145,6 +145,14 @@ return function(t)
 			check(("SanBoss%d: bằng phẳng, không vướng gì trong ô 100 stud"):format(i), cao - thap < 1.6 and #vuong == 0, ("đất %.1f tới %.1f | %d vật: %s"):format(thap, cao, #vuong, table.concat(vuong, ",", 1, math.min(6, #vuong))))
 		end
 	elseif phan == "C" then
+		-- thiếu phần máy khách thì InvokeClient chờ mãi: báo hỏng ngay, đừng treo
+		local co = false
+		task.spawn(function() co = rf:InvokeClient(p, "co") end)
+		if not until_(function() return co end, 10) then
+			check("place thử có gắn tools/Autotest_chayMap2.client.luau", false)
+			return
+		end
+		if R.NHANH == 1 then note("ngày dài thật 15 phút: bài này cần khoảng 1.100 giây") end
 		local ds, keo = {}, 0
 		ChongHack.onPull = function(_, w) keo += 1 note("kéo về: " .. tostring(w) .. " ở " .. tostring(at())) end
 		for i = 1, 40 do table.insert(ds, moc["Trai" .. i]) end
