@@ -148,6 +148,16 @@
             "optional": "art/Map1_Quai.rbxm"
           }
         },
+        "Map2_Quai": {
+          "$path": {
+            "optional": "art/Map2_Quai.rbxm"
+          }
+        },
+        "Map2_Trum": {
+          "$path": {
+            "optional": "art/Map2_Trum.rbxm"
+          }
+        },
         "Map1_Quai2": {
           "$path": {
             "optional": "art/Map1_Quai2.rbxm"
@@ -156,6 +166,11 @@
         "LaoTuong": {
           "$path": {
             "optional": "art/LaoTuong.rbxm"
+          }
+        },
+        "Map1_BossVo": {
+          "$path": {
+            "optional": "art/Map1_BossVo.rbxm"
           }
         },
         "Map1_Trum": {

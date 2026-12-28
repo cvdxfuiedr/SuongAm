@@ -10,6 +10,7 @@ local CanhGac = require(script.Parent.CanhGac)
 local Fight = require(script.Parent.Fight)
 local Loot = require(script.Parent.Loot)
 local Mobs = require(script.Parent.Mobs)
+local Rung = require(script.Parent.CoQuanRung) -- cơ quan của rừng
 
 local CoQuan = { te = false, force = nil } -- force: bài test cho Run tự đặt chuông lớn | te: đêm nay đội đã dâng Vật Tế (Run đọc lúc boss ra)
 local NEAR = 160 -- có người trong khoảng này thì bẫy, cửa mới phải canh từng nhịp
@@ -194,6 +195,9 @@ local function build(e, into: Instance): Model
 				if d.Name == "Chuong" or d:FindFirstAncestor("Chuong") and e.kind == "ChuongLon" then
 					d.CanCollide = false -- quả chuông lắc: đừng để nó đẩy người
 				end
+				if d.Name == "Vung" or d.Name == "Khung" or d.Name == "Truc" then -- khối đánh dấu, không ai đụng được
+					d.CanCollide, d.CanQuery = false, false
+				end
 				if e.chan or e.kind == "BanDap" then
 					d.CanCollide, d.CanQuery = false, false -- khối Chan lo việc chặn
 				end
@@ -339,11 +343,12 @@ local function breakWall(e, p: Player?)
 	Loot.fx({ kind = "vo", what = "tuong", name = e.model.Name, x = e.box.x, y = e.box.y - 1.6, z = e.box.z })
 	e.model:Destroy()
 	if p then
-		Loot.say(p, e.kind == "TuongGia" and "D9_TUONG" or "CQ_NUT_VO")
+		Loot.say(p, e.kind == "TuongGia" and "D9_TUONG" or e.re and "R_RE_VO" or "CQ_NUT_VO")
 	end
 end
 
 local function onSwing(p: Player, s, now: number)
+	Rung.onSwing(p, s, now)
 	for _, e in table.clone(by.TuongGia or {}) do -- tường giả: đòn nào trúng cũng tan
 		local far = s.kind == "shot" and C.shotAt(e.box, s)
 		if far and Mobs.env.shot(s.x, s.y, s.z, s.lx, 0, s.lz, far + 1) >= far - 0.5 or s.kind ~= "shot" and C.struck(e.box, s) then
@@ -363,7 +368,7 @@ local function onSwing(p: Player, s, now: number)
 				end
 			elseif now - (hintAt[p] or -99) > 5 then
 				hintAt[p] = now
-				Loot.say(p, "CQ_NUT")
+				Loot.say(p, e.re and "R_RE" or "CQ_NUT")
 			end
 		end
 	end
@@ -593,6 +598,9 @@ local function posts()
 	local people = Loot.team()
 	hidden(people)
 	for _, e in by.BaoDong or {} do
+		if e.qua then
+			continue -- có hình quạ cùng Id: CoQuanRung canh thay
+		end
 		local best = math.huge
 		for _, p in people do
 			best = math.min(best, (p.x - e.box.x) ^ 2 + (p.z - e.box.z) ^ 2)
@@ -755,10 +763,10 @@ local function scan()
 				continue
 			end
 			local cf, size
-			if src:IsA("BasePart") then
+			if src:IsA("BasePart") and not Rung.MAKE[kind] and kind ~= "NhuaSong" then
 				cf, size = src.CFrame, src.Size
 			elseif src:IsA("Model") and not ONLY_PART[kind] then
-				local chan = kind == "TuongGia" and src.PrimaryPart -- hình trang trí nhô ra ngoài, lấy đúng khối chặn
+				local chan = kind == "TuongGia" and src.PrimaryPart or C.HOP[kind] and src:FindFirstChild(C.HOP[kind], true) -- hình trang trí nhô ra ngoài, lấy đúng khối chặn
 				if chan then
 					cf, size = chan.CFrame, chan.Size
 				else
@@ -773,7 +781,7 @@ local function scan()
 			local scope, o = scopeOf(src), C.read(kind, a)
 			local p = cf.Position
 			local key = scope .. "/" .. kind .. "/" .. (id or ("%d_%d_%d"):format(math.round(p.X), math.round(p.Y), math.round(p.Z)))
-			table.insert(list, { key = key, kind = kind, id = id, scope = scope, noi = o.noi, o = o, src = src, cf = cf, size = size, box = boxOf(cf, size), chan = SOLID[kind] })
+			table.insert(list, { key = key, kind = kind, id = id, scope = scope, noi = o.noi, o = o, re = a.Re ~= nil, src = src, cf = cf, size = size, box = boxOf(cf, size), chan = SOLID[kind] })
 		end
 	end
 	return list, bad
@@ -796,6 +804,14 @@ function CoQuan.init(theApi)
 	world, fogs = Instance.new("Folder"), Instance.new("Folder")
 	world.Name, fogs.Name = "CoQuan", "SuongCua"
 	world.Parent, fogs.Parent = home, home
+	Rung.init({
+		api = api, world = world, by = by, mem = mem, neo = neo, fx = fx, tellNear = tellNear, boxOf = boxOf, spot = bellSpot,
+		day = function() return day end,
+		turn = function() return turn end,
+	})
+	for kind, fn in Rung.MAKE do
+		MAKE[kind] = fn
+	end
 	local old = Fight.onSwing
 	Fight.onSwing = function(p, s, now)
 		if old then
@@ -807,6 +823,7 @@ end
 
 function CoQuan.stop()
 	turn += 1
+	Rung.stop()
 	for src, parent in away do
 		if parent == workspace or parent:IsDescendantOf(workspace) then
 			src.Parent = parent
@@ -896,6 +913,7 @@ function CoQuan.start(n: number)
 		by[e.kind] = by[e.kind] or {}
 		table.insert(by[e.kind], e)
 	end
+	Rung.start()
 	zones()
 	for _, s in bad do
 		warn("[CO QUAN] " .. s)
@@ -945,6 +963,7 @@ function CoQuan.step(now: number, dt: number)
 	flyArrows(now)
 	charges(now)
 	bells(now, dt)
+	Rung.step(now, dt)
 	if now >= slowAt or slowAt > now + 2 then
 		slowAt = now + 0.5
 		posts()

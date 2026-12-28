@@ -2,6 +2,7 @@
 -- Mốc do MAP đặt (server/BoCuc), số máu và đòn của từng con ở MobConfig, phần thưởng ở LootLogic.PRIZE.
 local K = script and require(script.Parent.LootLogic) or require("./LootLogic")
 local M = script and require(script.Parent.MobConfig) or require("./MobConfig")
+local ML = script and require(script.Parent.MobLogic) or require("./MobLogic")
 local B = {}
 
 B.NGOAI = { "KhongLoDa", "SoiXam", "PhuThuyTro", "KySiGiao" } -- boss ngoài map
@@ -82,11 +83,16 @@ function B.troops(c, quan: string?, them: number?)
 	local q = quan and B.QUAN[quan] or { Linh = "LinhDaoNgu", Cho = "ChoTro", Xa = "XaThu", truong = "LinhDaoNgu" }
 	local out = {}
 	for i = 1, (c.captain and 1 or 0) + (them or 0) do
-		table.insert(out, { q.truong, true, 0, 4 + i })
+		table.insert(out, { not quan and c.loai and c.loai[1].kind or q.truong, true, 0, 4 + i })
 	end
 	for _, row in { { q.Linh, c.linh, 4, 12 }, { q.Cho, c.cho, 5, 14 }, { q.Xa, c.xa, 9, 16 }, { "QuaChanSat", c.qua or 0, 8, 16 } } do
 		for _ = 1, row[2] do
 			table.insert(out, { row[1], false, row[3], row[4] })
+		end
+	end
+	for _, one in c.loai or {} do -- mốc ghi thẳng loại quái (Quai1, So1...)
+		for _ = 1, one.so do
+			table.insert(out, { one.kind, false, table.unpack(ML.quanh(one.kind)) })
 		end
 	end
 	return out

@@ -5,6 +5,7 @@ local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local C = require(ReplicatedStorage.Shared.CoQuanLogic)
 local AmThanh = require(script.Parent.AmThanh)
+local Nen = require(ReplicatedStorage.Shared.Nen)
 
 local V = {}
 local ctx, world, MobView
@@ -145,11 +146,7 @@ end
 local function ringOn(at: Vector3, tam: number)
 	local ray = RaycastParams.new()
 	ray.FilterType, ray.RespectCanCollide = Enum.RaycastFilterType.Include, true
-	local solid = {}
-	for _, n in { "BanDo", "SanDau", "Map1", "Terrain" } do
-		table.insert(solid, workspace:FindFirstChild(n))
-	end
-	ray.FilterDescendantsInstances = solid
+	ray.FilterDescendantsInstances = Nen.list()
 	for i = 1, COC do
 		local a = i / COC * 2 * math.pi
 		local x, z = at.X + math.cos(a) * tam, at.Z + math.sin(a) * tam
@@ -289,6 +286,8 @@ local function gauge()
 	gui.Adornee = spot
 	return { gui = gui, fill = fill, spot = spot }
 end
+
+V.gauge = gauge -- CoQuanRungView dùng cho quạ canh
 
 local function eyeOff(id)
 	local e = eyes[id]

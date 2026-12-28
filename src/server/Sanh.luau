@@ -246,7 +246,7 @@ local function onRemote(p: Player, what: any, id: any)
 	elseif what == "nv" and Sanh.mode == "lobby" and reach(p, marks.TuAo, FORGE_RANGE) then
 		pickHero(p, id)
 	elseif what == "trum" and Sanh.mode == "lobby" and reach(p, marks.BiaDa, FORGE_RANGE) then
-		if id == "" or table.find(Night[3].list, id) then
+		if id == "" or table.find(Night.listOf(3, workspace:GetAttribute("MapSo")), id) then
 			workspace:SetAttribute("TrumCuoi", id)
 		end
 	elseif what == "bac" and Sanh.mode == "lobby" and reach(p, marks.BiaDa, FORGE_RANGE) then

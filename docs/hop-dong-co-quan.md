@@ -191,3 +191,56 @@ Số ở `CoQuanLogic.CHUONG` và `CoQuanLogic.TE`, đã duyệt 28/12/2026.
 - Mô phỏng một người, né đúng 70%: tỉ lệ thắng từ 58–71% xuống 24–43%; né đúng 80% thì 71–81% (`tests/vat-te.spec.luau`).
 
 **Bài thử**: `chayBaMon` (mỡ, chuông lớn, Vật Tế).
+
+## 14. Cơ quan của rừng (Map 2)
+
+Code: `server/CoQuanRung`, `client/CoQuanRungView`, luật `shared/RungLogic`, chữ `Chu/Rung`. `CoQuan` đọc thẻ và gọi vào, nên map nào gắn thẻ cũng dùng được. Các thẻ `Map2_*` chỉ gắn trên Model, bên trong có khối tàng hình `Vung` (tổ quạ, hình quạ là `Khung`) bằng tầm tác dụng. **Mọi số dưới đây là số tạm, chưa chơi thử, chưa duyệt.** Món nào dùng rồi thì hết cả trận, trừ sàn kéo dây.
+
+| Thẻ | Luật |
+|---|---|
+| `Map2_MatThan` | Giữ nút 3 giây. Quái rảnh trong 140 stud thức dậy, thêm một đợt 3–5 con cùng loại với trại gần nhất. Tro ở vùng đó (chỗ nào gần mắt này nhất) mỏng hẳn. Mỗi người 60 Đốm Sáng |
+| `Map2_NhuaSong` | Dập đủ mọi mắt thì vỏ mở. Ba trụ là ba phúc lành: máu +15%, sát thương +10%, thêm 1 bình. Cả đội chỉ lấy được một, giữ tới hết trận |
+| `Map2_VongDayLeo` | Con to hoặc tinh nhuệ đang rượt mà chạy qua thì đứng im 3 giây (ăn đau thêm như lúc choáng) |
+| `Map2_ThanCayTreo` | Chém hoặc bắn `Day`, 0,8 giây sau thân cây quét. Người 42, quái 150 và 45 điểm trụ. Người lăn né, đỡ được |
+| `Map2_HoLa` | Giẫm vào 0,5 giây thì sụp. Người 18 máu, chậm còn nửa tốc độ 3 giây. Quái đang rượt 30 máu, kẹt 4 giây |
+| `Map2_SanKeoDay` | Bấm ở tay kéo: 1,2 giây sau chạy, 18 stud/giây. Đứng dưới hay trên đều gọi được. Hết người ở trên 8 giây thì tự xuống. Sắp đè ai thì đẩy người đó ra |
+| `Map2_ToQuaTreo` | Bắn, ném trúng, hoặc đòn nặng, bom vào gốc cây thì rơi. Mỗi người trong 70 stud được đồ dùng một lần |
+| `Map2_HinhQua` | Cùng `Id` với mốc `CoQuan_BaoDong` thì quạ này canh thay lính. Thấy người quá 1,5 giây thì kêu: quái trong `Tam` thức, 2–3 Quạ Chân Sắt bay tới. Bắn hay ném một phát là rơi |
+
+- `CoQuan_TuongNut`: Model có khối con `Khung` thì lấy đúng khối đó làm cỡ. Có thuộc tính `Re` thì chữ nhắc là rễ khô.
+- Sàn kéo dây chạy ở máy người chơi, server chỉ dời khối lúc tới nơi và cấp phép cho `ChongHack` trong lúc chạy.
+- Tro: máy người chơi tự đặt `workspace.Tro` cho script thời tiết. `workspace.GioDoi = true` (Gió Đổi Chiều) thì tro dày trở lại ở mọi vùng.
+- Dùng lại được từ code khác: `Mobs.snare(m, giây, giờ)` làm quái đứng im; `Fight.cham(người, tới giờ)` làm người đi chậm; `addStrike{ onHit }` chạy khi đòn trúng thật.
+
+**Bài thử**: `tests/rung.spec.luau`, `chayRung` (dùng mẫu thật trong `art/Map2_Canh.rbxm`).
+
+## 15. Quái, boss và chơi thử Map 2
+
+**Mốc**: `Trai` ghi `Quai1`, `So1`, `Quai2`, `So2`; `BossNho` ghi `Loai`. Tên game chưa có thì báo ở Output rồi dùng con thay trong `MobConfig.THAY` (Thợ Ném Rìu, Rết Rễ, Gấu Than, Bà Mối Tổ Quạ).
+
+| Con | Nét riêng |
+|---|---|
+| Gốc Cây Rình | Nằm lẫn với gốc cây, tới gần mới bật dậy |
+| Nai Sọ | Húc thẳng, hụt thì đứng khựng |
+| Thợ Đốt Than | Hất than, để lại đốm cháy dưới đất |
+| Kẻ Gài Bẫy | Lùi và thả bẫy sắt; quái khác giẫm phải cũng kẹt |
+| Lợn Than | Húc trúng tường thì choáng 3 giây. Đánh trước mặt đủ 15% máu thì gãy nanh, mất đòn hất |
+| Thợ Săn Cụt Sừng | Cung và rìu. Đánh trước mặt đủ 15% máu thì gãy gạc, mất cú bắn ba tên |
+| Người Gánh Than | Hai sọt vỡ được, vỡ thì đổ than ra đất |
+
+Gãy nanh hoặc gạc thì mỗi người ở gần được một vũ khí rơi riêng, bậc theo chỗ boss đứng (`Loot.gay`). Vỡ sọt thì không rơi đồ.
+
+**Hình đổi theo trạng thái** (`art/Map1_BossVo.rbxm`, `docs/map1-boss-vo.md` ở nhánh `map1-ban-cuoi`): khối có thuộc tính `Hien` chỉ hiện đúng trạng thái đó. Boss nhỏ còn 50% máu trở xuống thì đổi `lanh` sang `vo`. Kẻ Gác Chuông đổi theo pha và theo số lần gõ chuông: ngân lần đầu xong chuông lành lại, ngân lần cuối thì vỡ tới hết trận. Mẫu tương tự cho boss khác thì chỉ cần gắn `Hien`.
+
+**Chúa Nai Ba Bóng** (đêm cuối, `Boss/ChuaNaiBaBong`): dưới 70% máu có hai bóng bước ra và ở lại tới hết trận, chung máu, chém bóng ăn một nửa. Tim đỏ là con thật. Đánh một mình thì ba con thay phiên; hai người thì thêm một đòn phụ cùng lúc, ba người thêm hai. Dưới 35% có đòn ba con cùng lao lệch nhịp. Phá thế thì cả ba khựng.
+
+**Số tạm, chờ chơi thử**: máu, sát thương mọi con ở mục này. Mô phỏng Chúa Nai, né đúng 70%: một người thắng 63%, trận 171 giây; hai người 68–75%; ba người 80–84%.
+
+**Bật Map 2**: `workspace.MapSo = 2` trong file place. Khi đó mốc và đường trên bản đồ lấy từ `shared/BanDoRung` (sinh bằng `tools/rung-moc.mjs`), nửa cạnh map 1.800, sương mở 2.560 rồi về 990, không xáo công trình, sân boss cũ giấu hình.
+
+Dựng place chơi thử (cần năm file `Map2_Dat, Canh, ThoiTiet, XaGan, Tieng.rbxm` của nhánh `map2-ban-cuoi` trong `art`):
+
+    node tools/ghep-map2.mjs default.project.json choi-thu.project.json art
+    rojo build choi-thu.project.json -o ChoiThuMap2.rbxl
+
+**Bài thử**: `tests/quai-rung, boss-rung, boss-nai*, rung-map`; Studio: `chayQuaiRung`, `chayNai`, `don0CN`, `chayMap2A` tới `chayMap2D`.

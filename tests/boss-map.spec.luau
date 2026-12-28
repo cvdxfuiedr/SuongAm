@@ -47,7 +47,7 @@ end
 -- ===== mỗi boss phải có đòn đọc được, không chỉ là lính tăng máu =====
 do
 	local bad = ""
-	for _, id in { "KhongLoDa", "SoiXam", "PhuThuyTro", "KySiGiao", "DoTe", "CaiNgucXich", "VuaGiaSat", "DaiTuTe" } do
+	for _, id in { "KhongLoDa", "SoiXam", "PhuThuyTro", "KySiGiao", "DoTe", "CaiNgucXich", "VuaGiaSat", "DaiTuTe", "LonThan", "ThoSanCutSung", "NguoiGanhThan" } do
 		local k, shapes, own = M.KINDS[id], {}, 0
 		local kinds = 0
 		for a in k.attacks do

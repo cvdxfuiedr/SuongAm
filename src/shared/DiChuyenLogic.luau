@@ -55,7 +55,7 @@ function M.windTop(t: number): number
 end
 
 -- tốc độ đi ngang tối đa theo trạng thái server đang giữ (khớp phần WalkSpeed ở Main.client).
--- s = { f = bảng CombatLogic, crawl = đang gục chờ cứu, fighting = thuộc tính GiaoTranh client đang thấy }
+-- cham = đang vướng hố lá, còn mấy phần tốc độ. s = { f = bảng CombatLogic, crawl = đang gục chờ cứu, fighting = thuộc tính GiaoTranh client đang thấy }
 function M.cap(s, now: number): number
 	local f = s.f
 	if f.dead then
@@ -75,7 +75,7 @@ function M.cap(s, now: number): number
 		return C.GUARD_SPEED
 	end
 	local v = s.fighting and (f.sprint and C.RUN_SPEED or C.WALK_SPEED) or (f.sprint and C.BURST_SPEED or C.RUN_SPEED)
-	return v * f.mods.speed
+	return v * f.mods.speed * (s.cham or 1)
 end
 
 function M.new(now: number, x: number, y: number, z: number)
@@ -177,7 +177,7 @@ function M.steady(r): boolean
 	return r.credit > r.full * 0.5
 end
 
--- server cho phép một kiểu đi lại của map. g = { kind = "gio", y = độ cao người lúc đứng ở cột } | { kind = "day", ax, az, bx, bz, y } | { kind = "treo", y = độ cao người khi đứng trên gờ }
+-- server cho phép một kiểu đi lại của map. g = { kind = "gio", y = độ cao người lúc đứng ở cột } | { kind = "day", ax, az, bx, bz, y } | { kind = "treo", y = độ cao người khi đứng trên gờ } | { kind = "san", y = độ cao người đứng trên sàn kéo dây, cấp lại từng nhịp trong lúc sàn chạy }
 function M.grant(r, now: number, g)
 	g.at = now
 	r.grant = g
@@ -295,6 +295,11 @@ function M.step(r, now: number, x: number, y: number, z: number, i): string?
 		if y > top then
 			return "bay"
 		end
+	end
+
+	if g and g.kind == "san" then -- đứng trên sàn đang chạy: khối thật ở server chưa dời, đừng so tường với chỗ cũ
+		r.cx, r.cy, r.cz, r.stuckAt = x, y, z, nil
+		return nil
 	end
 
 	-- tường

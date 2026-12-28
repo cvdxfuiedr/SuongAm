@@ -12,13 +12,15 @@ $daChup = @{} # test in ra '[AUTOTEST] CHUP <ten>' thi chup 1 tam
 $j = Get-Content "$proj\default.project.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 $j.name = 'SuongAmAutoTest'
 $thuoc = [ordered]@{ Phan = $Phan }; if ($Nguoi -gt 0) { $thuoc.SoNguoi = $Nguoi }
-if ($Phan -cmatch 'CT$') { $thuoc.Boss = 'CoThuTro' } elseif ($Phan -cmatch 'NH$') { $thuoc.Boss = 'NuHoangGuong' } elseif ($Phan -cmatch 'CX$') { $thuoc.Boss = 'CapChoXich' } elseif ($Phan -cmatch 'DL$') { $thuoc.Boss = 'MeDamLay' } elseif ($Phan -cmatch 'QB$') { $thuoc.Boss = 'QuyDaBao' } elseif ($Phan -cmatch 'VS$') { $thuoc.Boss = 'VuaSuong' } elseif ($Phan -cmatch 'LT$') { $thuoc.Boss = 'LaoTuong' } # don0CT, don150NH: tran rieng voi boss moi. anhCX, anhDL: chi dung canh chup hinh
+if ($Phan -cmatch 'CT$') { $thuoc.Boss = 'CoThuTro' } elseif ($Phan -cmatch 'NH$') { $thuoc.Boss = 'NuHoangGuong' } elseif ($Phan -cmatch 'CX$') { $thuoc.Boss = 'CapChoXich' } elseif ($Phan -cmatch 'DL$') { $thuoc.Boss = 'MeDamLay' } elseif ($Phan -cmatch 'QB$') { $thuoc.Boss = 'QuyDaBao' } elseif ($Phan -cmatch 'VS$') { $thuoc.Boss = 'VuaSuong' } elseif ($Phan -cmatch 'LT$') { $thuoc.Boss = 'LaoTuong' } elseif ($Phan -cmatch 'CN$') { $thuoc.Boss = 'ChuaNaiBaBong' } # don0CT, don150NH: tran rieng voi boss moi. anhCX, anhDL: chi dung canh chup hinh
 $req = [ordered]@{ '$className' = 'StringValue'; '$attributes' = $thuoc; '$properties' = [ordered]@{ Value = [string](Get-Date).Ticks } }
 $j.tree | Add-Member -NotePropertyName ServerStorage -NotePropertyValue ([ordered]@{ AutoTestRequest = $req }) -Force
 $j.tree.StarterPlayer.StarterPlayerScripts | Add-Member -NotePropertyName AutotestMute -NotePropertyValue ([ordered]@{ '$path' = 'tools/AutotestMute.client.luau' }) -Force
 if (Test-Path "$proj\tools\Autotest_$Phan.client.luau") { $j.tree.StarterPlayer.StarterPlayerScripts | Add-Member -NotePropertyName AutotestRieng -NotePropertyValue ([ordered]@{ '$path' = "tools/Autotest_$Phan.client.luau" }) -Force } # tay chan phia client cua rieng phan nay, chi co trong place test
+if ($Phan -eq 'chayRung') { foreach ($f in 'art/Map2_Canh.rbxm', 'tmp/Map2_Canh.rbxm') { if (Test-Path "$proj\$f") { $j.tree.ServerStorage['DoThu'] = [ordered]@{ '$path' = $f }; break } } } # mau co quan rung lay tu file map 2 (nhanh do-hoa), chi nam trong place test
 [IO.File]::WriteAllText("$proj\autotest$Phan.project.json", ($j | ConvertTo-Json -Depth 20), (New-Object Text.UTF8Encoding $false))
-& 'D:\tools\rojo\rojo.exe' build "$proj\autotest$Phan.project.json" -o "$proj\AutoTest$Phan.rbxlx"
+$duoi = 'rbxlx'; if ($Phan -like 'chayMap2?') { $duoi = 'rbxl'; Push-Location $proj; node tools/ghep-map2.mjs "autotest$Phan.project.json" "autotest$Phan.project.json" $(if (Test-Path art/Map2_Canh.rbxm) { 'art' } else { 'tmp/m2' }); Pop-Location } # choi that tren Map 2, file nang nen dung ban nhi phan
+& 'D:\tools\rojo\rojo.exe' build "$proj\autotest$Phan.project.json" -o "$proj\AutoTest$Phan.$duoi"
 if ($LASTEXITCODE -ne 0) { throw 'rojo build loi' }
 $out = "$proj\tmp\autotest$Phan.txt"; Remove-Item $out -ErrorAction SilentlyContinue
 # Hai Studio cung dang nhap mot luc thi gianh nhau phien, cai thua xoa luon dang nhap cua may (da bi 2026-12-25).
@@ -27,7 +29,7 @@ $khoa = New-Object Threading.Mutex $false, 'SuongAmMoStudio'
 try { $giu = $khoa.WaitOne(90000) } catch [Threading.AbandonedMutexException] { $giu = $true }
 if (-not $giu) { throw 'Studio truoc chua dang nhap xong sau 90 giay, khong mo them' }
 $start = Get-Date
-$id = [HbttDesk.Hidden]::Start($studio, "`"$proj\AutoTest$Phan.rbxlx`"", "suongam-autotest$Phan")
+$id = [HbttDesk.Hidden]::Start($studio, "`"$proj\AutoTest$Phan.$duoi`"", "suongam-autotest$Phan")
 $p = Get-Process -Id $id
 $con = @{}; $itRam = 99; $can = 0; $nhip = 0 # tien trinh con (server + may khach) cua dung Studio nay
 function Get-Con {
@@ -47,7 +49,7 @@ try {
             if ($ram -lt 0.7) { $can++ } else { $can = 0 }
             if ($can -ge 4 -or $ram -lt 0.35) { Write-Host ('HET RAM, dung test: {0:N2}' -f $ram); break }
         }
-        if (-not $log) { $log = Get-ChildItem 'D:\Roblox\logs' -Filter '*Studio*.log' | Where-Object CreationTime -gt $start.AddSeconds(-2) | Where-Object { (Get-Content $_.FullName -Raw -Encoding UTF8) -match "AutoTest$Phan\.rbxlx" } | Select-Object -First 1; if (-not $log -and ((Get-Date) - $start).TotalSeconds -gt 45) { break }; continue }
+        if (-not $log) { $log = Get-ChildItem 'D:\Roblox\logs' -Filter '*Studio*.log' | Where-Object CreationTime -gt $start.AddSeconds(-2) | Where-Object { (Get-Content $_.FullName -Raw -Encoding UTF8) -match "AutoTest$Phan\.rbxl" } | Select-Object -First 1; if (-not $log -and ((Get-Date) - $start).TotalSeconds -gt 45) { break }; continue }
         $txt = Get-Content $log.FullName -Raw -Encoding UTF8
         if ($Chup) { foreach ($m in [regex]::Matches($txt, '\[AUTOTEST\] CHUP (\S+)')) { $ten = $m.Groups[1].Value; if (-not $daChup[$ten]) { $daChup[$ten] = 1; $kq = [HbttGrab.G]::Shot("suongam-autotest$Phan", $id, "$anh\$ten.jpg"); Write-Host "$ten $kq" } } }
         if ($giu -and $txt -match 'login \[end\]\[success\]') { $khoa.ReleaseMutex(); $giu = $false }

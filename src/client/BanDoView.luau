@@ -12,6 +12,7 @@ local Touch = require(Shared.TouchLayout)
 local SuKienView = require(script.Parent.SuKienView)
 local LootView = require(script.Parent.LootView)
 local RunView = require(script.Parent.RunView)
+local MAP = require(Shared.RunConfig).MAP
 
 local V = { zoomed = false }
 
@@ -20,7 +21,7 @@ local COLD = { 158, 186, 204 }
 local LIT = { 92, 88, 78 } -- trong vòng sáng
 local FOG = { 38, 47, 56 } -- ngoài vòng
 local VUNG = { rung = { 52, 70, 50 }, dam = { 40, 74, 70 }, nui = { 96, 100, 110 }, dong = { 104, 82, 54 }, thanh = { 92, 76, 90 } }
-local LINE = { suoi = { 72, 112, 136 }, duong = { 150, 134, 104 }, gio = { 190, 214, 220 } }
+local LINE = { suoi = { 72, 112, 136 }, duong = { 150, 134, 104 }, gio = { 190, 214, 220 }, re = { 176, 116, 72 }, khe = { 30, 24, 24 } }
 local COLOR = {
 	TruChuong = { 236, 196, 108 }, NhaNguyen = { 240, 238, 230 }, LauDai = { 226, 178, 214 }, PhaoDai = { 240, 150, 104 }, ThiTran = { 150, 206, 150 },
 	NhaThoLon = { 196, 206, 236 }, PheTich = { 186, 176, 156 }, TraiChinh = { 226, 112, 96 }, HamMo = { 160, 200, 214 }, Thap = { 176, 150, 236 },
@@ -298,10 +299,11 @@ function V.start(c, parent)
 	end
 	local castle = Hud.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = at(0, 0), Size = UDim2.fromScale(300 / (2 * M.HALF), 300 / (2 * M.HALF)), BackgroundColor3 = rgb({ 62, 54, 66 }), BackgroundTransparency = 0.2, BorderSizePixel = 0, ZIndex = 3 }, ui.base)
 	Hud.new("UIStroke", { Color = rgb(COLOR.LauDai), Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, castle)
+	castle.Visible = MAP == 1
 	ui.ring = circle(2, COLD, false)
 	ui.nextRing = circle(3, Theme.KET_LIEU, false)
 	for _, l in M.lines() do
-		local f = Hud.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = rgb(LINE[l[6]]), BackgroundTransparency = l[6] == "gio" and 0.45 or 0.25, BorderSizePixel = 0, Visible = false, ZIndex = l[6] == "suoi" and 1 or l[6] == "duong" and 2 or 3 }, ui.roads)
+		local f = Hud.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = rgb(LINE[l[6]]), BackgroundTransparency = l[6] == "gio" and 0.45 or 0.25, BorderSizePixel = 0, Visible = false, ZIndex = (l[6] == "suoi" or l[6] == "khe") and 1 or l[6] == "duong" and 2 or 3 }, ui.roads)
 		table.insert(ui.lines, { f = f, l = l, on = false })
 	end
 
@@ -463,7 +465,7 @@ local function readMarks()
 			r.done = done
 			fade(r.f, done)
 		end
-		local show = r.loai ~= "BossMap" or RunView.day >= 2
+		local show = r.loai ~= "BossMap" or MAP == 2 or RunView.day >= 2
 		if r.show ~= show then
 			r.show = show
 			fresh = true

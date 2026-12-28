@@ -26,6 +26,7 @@ return function(t)
 	task.wait(1.2)
 	local h = may("hinh")
 	check("hình mới, đủ bộ phận, chân chạm đất", h.phan == 7 and h.union > 20 and math.abs(h.chan) < 0.6, ("%d bộ phận, %d khối gộp, chân %.2f, cao %.1f"):format(h.phan, h.union, h.chan, h.cao))
+	check("lúc đầu: áo giáp lành, chuông lành", may("the") == "chuong0 pha1", may("the"))
 	if cham then print("[AUTOTEST] CHUP dung") task.wait(cham) end
 
 	-- tầm: đo lưỡi thật ở máy khách, rồi đứng trong / ngoài mép
@@ -68,6 +69,7 @@ return function(t)
 	end
 
 	-- gõ chuông bằng đòn đánh thật
+	local nut = {}
 	Fight.hold()
 	Fight.refill(p)
 	local b, lan, choang = boss(), 0, 0
@@ -82,11 +84,25 @@ return function(t)
 		ask("tap", "Danh")
 		until_(function() return (b.bellHits or 0) ~= n or b.state == "daze" end, 0.8)
 		lan += ((b.bellHits or 0) ~= n or b.state == "daze") and 1 or 0
+		if (b.bellHits or 0) ~= n and not nut[lan] then
+			local mong = "chuong" .. math.min(lan, 3) .. " pha1"
+			nut[lan] = until_(function() return may("the") == mong end, 1) and "đúng" or may("the")
+		end
 		choang += b.state == "daze" and 1 or 0
 	end
 	check("đánh trúng chuông đủ số lần thì boss choáng", choang == 1 and lan == B.CHUONG.can, ("gõ %d lần, trạng thái %s"):format(lan, b.state))
 	check("máy khách thấy boss choáng", until_(function() return may("dang") == "daze" end, 1), may("dang"))
 	check("rồi tỉnh lại đánh tiếp", until_(function() return b.state ~= "daze" end, B.CHUONG.choang + 1), b.state)
+
+	check("gõ cái nào chuông nứt thêm nấc đó", nut[1] == "đúng" and nut[2] == "đúng" and nut[3] == "đúng", ("%s, %s, %s"):format(tostring(nut[1]), tostring(nut[2]), tostring(nut[3])))
+	check("tỉnh lại thì chuông lành", until_(function() return may("the") == "chuong0 pha1" end, 1), may("the"))
+	local BL = require(ReplicatedStorage.Shared.BossLogic)
+	for _ = 1, 3 do Fight.toAll("boss", BL.ringBell(b, Fight.clock())[1]) task.wait(0.1) end
+	task.wait(B.CHUONG.choang + 1)
+	check("ngân lần cuối thì chuông vỡ luôn", may("the") == "chuong3 pha1", may("the"))
+	b.hp, b.roarDue, b.state, b.untilT = b.maxHp * 0.4, true, "recover", 0
+	me().f.invulnUntil = math.huge
+	check("sang pha 2 thì áo rách, giáp toác", until_(function() return b.phase == 2 and may("the") == "chuong3 pha2" end, 6), may("the"))
 
 	-- ngã: nằm xuống đất, không lơ lửng
 	me().f.invulnUntil = math.huge

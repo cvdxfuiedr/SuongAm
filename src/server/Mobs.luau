@@ -3,11 +3,12 @@
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local M = require(Shared.MobConfig)
+local Nen = require(Shared.Nen)
 local L = require(Shared.MobLogic)
 local DoKho = require(Shared.DoKhoLogic)
 local Chat = require(Shared.ChatLogic)
 
-local Mobs = { onDead = nil, onHit = nil } -- onHit(tin "mobHit"): Fight gán, để báo độc ăn dần
+local Mobs = { onDead = nil, onHit = nil, onBay = nil, onGay = nil, tat = nil } -- onBay(người, giây chậm): giẫm bẫy. tat(x, z): vùng này Mắt Than đã dập. onHit(tin "mobHit"): Fight gán, để báo độc ăn dần
 local api = nil
 local world = L.world(1)
 local evTin: RemoteEvent, evNhip: UnreliableRemoteEvent
@@ -36,6 +37,9 @@ local env = {
 		return api.rand()
 	end,
 }
+function env.tat(x: number, z: number): boolean
+	return Mobs.tat ~= nil and Mobs.tat(x, z)
+end
 function env.ground(x: number, z: number, y: number): number?
 	if flat then
 		return y
@@ -98,10 +102,14 @@ local function readMap(moc: Instance)
 			table.insert(list, made)
 		end
 	end
-	table.insert(list, workspace.Terrain) -- map mới dùng đất Terrain
+	for _, x in Nen.list() do -- map mới
+		if x.Name ~= "BanDo" and not table.find(list, x) then
+			table.insert(list, x)
+		end
+	end
 	solid.FilterDescendantsInstances = list
 	overlap.FilterDescendantsInstances = list
-	flat = shape == nil
+	flat = shape == nil and not workspace:FindFirstChild("Map1") and not workspace:FindFirstChild("Map2")
 end
 
 -- ===== mạng =====
@@ -125,7 +133,11 @@ local function cm(v: number): number
 end
 
 local function rowOf(m)
-	return { m.id, KIND[m.kind], m.elite, cm(m.x), cm(m.y), cm(m.z), cm(m.yaw), cm(m.hp / m.maxHp), m.bac }
+	return { m.id, KIND[m.kind], m.elite, cm(m.x), cm(m.y), cm(m.z), cm(m.yaw), cm(m.hp / m.maxHp), m.bac, m.sot }
+end
+
+local function bayRow(o)
+	return { o.id, cm(o.x), cm(o.y), cm(o.z), o.len, o.till }
 end
 
 local function roster()
@@ -139,6 +151,9 @@ end
 -- danh sách đầy đủ: client thay hết những gì đang có
 function Mobs.sync(player: Player)
 	evTin:FireClient(player, "ds", roster())
+	for _, o in world.bay do
+		evTin:FireClient(player, "bay", bayRow(o))
+	end
 end
 
 local function sendBeat(now: number)
@@ -224,16 +239,47 @@ local function fire(e, m)
 	tell(m, "lua", spots)
 end
 
+-- người giẫm bẫy: một đòn nhỏ ngay chỗ đó, đang lăn né thì thoát, trúng thì chân chậm
+local function bite(o)
+	local now = api.clock()
+	api.addStrike({
+		s = { name = "Bay", id = o.chu, seq = 1e6 + o.id, t = now, from = now, x = o.x, y = o.y, z = o.z, yaw = 0, cfg = { shape = "cone", range = o.k.r + 0.6, half = math.pi, anyDir = true } },
+		damage = o.damage, world = true,
+		onHit = function(p)
+			if Mobs.onBay then
+				Mobs.onBay(p, o.k.cham)
+			end
+		end,
+	})
+end
+
 function handle(list, m, by: Player?)
 	for _, e in list do
-		local who = e.id and (world.mobs[e.id] or (m and m.id == e.id and m)) or nil
-		if who then
+		local who = e.who or e.id and (world.mobs[e.id] or (m and m.id == e.id and m)) or nil
+		local by = e.by or by
+		if e.type == "bay" then
+			evTin:FireAllClients("bay", bayRow(e.bay))
+		elseif e.type == "bayTan" then
+			evTin:FireAllClients("bayTan", e.bay)
+		elseif e.type == "baySap" then
+			evTin:FireAllClients("baySap", e.bay.id)
+			if e.player then
+				bite(e.bay)
+			end
+		elseif who then
 			if e.type == "attack" then
 				tell(who, "don", e.name, e.startAt, e.hitAt, e.endAt, who.target and who.target.UserId or 0)
 			elseif e.type == "strike" then
 				strike(e, who)
 			elseif e.type == "fire" then
 				fire(e, who)
+			elseif e.type == "nhay" then
+				evTin:FireAllClients("hien", who.id, cm(who.x), cm(who.y), cm(who.z))
+			elseif e.type == "vo" then
+				evTin:FireAllClients("vo", who.id, e.con)
+				if Mobs.onGay and who.k.sot.truoc then
+					Mobs.onGay({ id = who.id, khoa = who.khoa, bac = who.bac, con = e.con, x = who.x, y = who.y, z = who.z })
+				end
 			elseif e.type == "guard" then
 				tell(who, "gat", e.untilT)
 			elseif e.type == "stagger" then
@@ -288,13 +334,19 @@ local function camps(moc: Instance, day: number, kho: number)
 				return type(v) == "number" and math.clamp(math.floor(v), 0, 12) or nil
 			end
 			local linh, cho, xa, qua = num("Linh"), num("Cho"), num("Xa"), num("Qua")
-			if not linh and not cho and not xa and not qua then
+			local loai, la = L.loai(function(n)
+				return p:GetAttribute(n)
+			end)
+			if la then
+				warn("[QUAI] mốc " .. p.Name .. " ghi loại quái game chưa có: " .. la)
+			end
+			if not linh and not cho and not xa and not qua and not loai then
 				linh, cho = 2, 1 -- mốc chưa ghi số con
 			end
 			local pos = p.Position
 			table.insert(list, {
 				x = pos.X, y = env.ground(pos.X, pos.Z, pos.Y) or pos.Y, z = pos.Z,
-				bac = math.clamp((num("Bac") or 1) + day - 1, 1, 3), linh = linh or 0, cho = cho or 0, xa = xa or 0, qua = qua or 0,
+				bac = math.clamp((num("Bac") or 1) + day - 1, 1, 3), linh = linh or 0, cho = cho or 0, xa = xa or 0, qua = qua or 0, loai = loai,
 				captain = p:GetAttribute("TinhNhue") == true, them = DoKho.captains(kho),
 			})
 		end
@@ -531,6 +583,13 @@ function Mobs.strike(player: Player, m, h, now: number, x: number, z: number)
 		return nil
 	end
 	return wound(player, m, h.damage, h.stun and not m.elite and not m.k.big and 999 or h.poise, now, x, z, h)
+end
+
+-- vướng võng, sụp hố (CoQuanRung): đứng im secs giây
+function Mobs.snare(m, secs: number, now: number)
+	if world.mobs[m.id] == m then
+		handle(L.snare(world, m, secs, now), m, nil)
+	end
 end
 
 -- quái đang nhắm người này và đã tới gần. Mới bị thấy từ xa thì chưa tính, để còn chạy nhanh qua được

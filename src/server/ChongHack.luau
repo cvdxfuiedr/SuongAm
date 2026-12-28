@@ -4,8 +4,10 @@
 -- đổi CFrame trên server chỉ bắn khi script của SERVER gán, máy người chơi tự dời thì không bắn (AutoTest_chayHack kiểm việc này).
 local Shared = game:GetService("ReplicatedStorage").Shared
 local M = require(Shared.DiChuyenLogic)
+local Nen = require(Shared.Nen)
 local BL = require(Shared.BossLogic)
 local L = require(Shared.CombatLogic)
+local Rung = require(Shared.RungLogic)
 
 local ChongHack = { on = true, onPull = nil } -- onPull(player, lý do): cho bài test đếm
 local MANY, WITHIN = 3, 10 -- bị kéo chừng này lần trong chừng này giây thì server giữ luôn nhân vật một lúc
@@ -153,7 +155,7 @@ local function check(p: Player, w, now: number)
 		L.setSprint(d.f, true, workspace:GetServerTimeNow())
 	end
 	local why = M.step(w.r, now, pos.X, pos.Y, pos.Z, {
-		cap = M.cap({ f = d.f, crawl = d.down ~= nil, fighting = p:GetAttribute("GiaoTranh") == true }, workspace:GetServerTimeNow()),
+		cap = M.cap({ f = d.f, crawl = d.down ~= nil, cham = workspace:GetServerTimeNow() < (d.chamTill or 0) and Rung.HO.k or nil, fighting = p:GetAttribute("GiaoTranh") == true }, workspace:GetServerTimeNow()),
 		push = pushed(pos), late = math.clamp(p:GetNetworkPing() * 2 + d.lag, 0, 0.6),
 		ground = kind, gap = gap, clear = clear,
 	})
@@ -236,11 +238,7 @@ end
 
 function ChongHack.init(fight)
 	Fight = fight
-	local list = {}
-	for _, name in { "BanDo", "Map1", "SanDau", "Sanh", "NenSanh", "GiaAo", "DoTranDau", "DiaDiem", "Terrain" } do
-		table.insert(list, workspace:FindFirstChild(name))
-	end
-	wall.FilterDescendantsInstances = list
+	wall.FilterDescendantsInstances = Nen.list({ "Sanh", "NenSanh", "GiaAo", "DoTranDau", "DiaDiem" })
 end
 
 return ChongHack

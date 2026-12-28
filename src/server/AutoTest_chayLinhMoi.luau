@@ -54,5 +54,20 @@ return function(t)
 		check(ten .. ": chết thì ngã xuống", b and b.dau < a.dau - 1.5, b and a and ("đầu %.1f -> %.1f"):format(a.dau - at.Y, b.dau - at.Y))
 		check(ten .. ": rồi biến mất", until_(function() return may("do_", kind) == nil end, 8))
 	end
+	-- sáu boss nhỏ: còn nửa máu thì đổi sang hình vỡ giáp
+	for _, kind in { "VuaGiaSat", "KySiGiao", "CaiNgucXich", "KhongLoDa", "DoTe", "CanhMoBua" } do
+		Mobs.clear()
+		Fight.revive(p, CFrame.lookAt(at + Vector3.new(0, 0, 40), at))
+		task.wait(0.4)
+		local m = Mobs.spawn(kind, at.X, at.Y, at.Z, { quiet = true, yaw = math.pi })
+		m.senseAt, m.untilT = math.huge, math.huge
+		local dau = until_(function() return may("the", kind) == "lanh" end, 2)
+		Mobs.strike(p, m, { damage = m.maxHp * 0.4, poise = 0 }, Fight.clock(), m.x, m.z)
+		task.wait(0.4)
+		local giua = may("the", kind)
+		Mobs.strike(p, m, { damage = m.maxHp * 0.2, poise = 0 }, Fight.clock(), m.x, m.z)
+		local sau = until_(function() return may("the", kind) == "vo" end, 2)
+		check(kind .. ": giáp lành, còn nửa máu thì vỡ", dau and giua == "lanh" and sau, ("%s, %s, %s"):format(tostring(dau), giua, may("the", kind)))
+	end
 	san:Destroy()
 end

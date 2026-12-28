@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local S = require(Shared.SuKienLogic)
 local Lang = require(Shared.Lang)
+local Nen = require(Shared.Nen)
 local ArtNames = require(Shared.ArtNames)
 local V = { state = nil, embers = 0 } -- state: trạng thái đang có (autotest đọc)
 local ctx, line, arrow, mark
@@ -356,14 +357,7 @@ function V.start(theCtx)
 		return
 	end
 	ctx = theCtx
-	local solid = {}
-	local map = workspace:FindFirstChild("BanDo")
-	for _, x in { map or false, workspace:FindFirstChild("SanDau") or false } do
-		if x then
-			table.insert(solid, x)
-		end
-	end
-	ray.FilterDescendantsInstances = solid
+	Nen.gan(ray)
 	local Hud, Theme = ctx.Hud, ctx.Theme
 	line = Hud.text({ Name = "SuKien", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 52), Size = UDim2.new(0.42, 0, 0, 22), TextScaled = true, Text = "", Visible = false }, Hud.root)
 	Hud.new("UITextSizeConstraint", { MaxTextSize = 17, MinTextSize = 9 }, line)

@@ -40,7 +40,7 @@ function A.run(Fight)
 		check("trận bắt đầu", state == "fight" and boss() ~= nil, state)
 		local art = ReplicatedStorage.DoHoa
 		for id, set in ArtNames.BOSS do
-			local miss = ArtNames.missing(art:FindFirstChild(id), set.BO_PHAN)
+			local miss = ArtNames.missing(art:FindFirstChild(id) or art.Map2_Trum:FindFirstChild(id), set.BO_PHAN)
 			check("đủ bộ phận " .. id, #miss == 0, table.concat(miss, ", "))
 		end
 		for file, names in { HieuUngMoi = ArtNames.HIEU_UNG_MOI, HieuUngBoss = ArtNames.HIEU_UNG_BOSS, SanDau = ArtNames.SAN, KeGacChuong = ArtNames.BO_PHAN, VuKhi = ArtNames.VU_KHI, HieuUng = ArtNames.HIEU_UNG } do
