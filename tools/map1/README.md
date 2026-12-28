@@ -67,6 +67,28 @@ Chế độ chơi làm chỗ kín tối hơn nhiều so với lúc dựng, nên 
 - Vua và Kỵ Sĩ giữ đúng từng điểm xoay của `art/QuaiMoi.rbxm`.
 - Chưa nối vào game, chưa thử với code game.
 
+**Lính và boss nhỏ đợt ba** (`art/Map1_Quai2.rbxm`, `art/Map1_CapCho.rbxm`; ảnh `docs/anh-map1/62-linh-dot-3.jpg`), làm lại:
+
+    LUU=1 node tools/map1/dung.mjs XemMap1 linh-2
+    node tools/tach-quai.mjs XemMap1.rbxlx Map1_Quai2 art/Map1_Quai2.rbxm
+    node tools/tach-quai.mjs XemMap1.rbxlx CapChoXich art/Map1_CapCho.rbxm
+
+| Con | Tam giác | Khối |
+|---|---|---|
+| `VeBinhLe` | 9.388 | 26 |
+| `KeNemVac` | 10.880 | 30 |
+| `ChoTro` | 7.832 | 22 |
+| `CanhMoBua` (Kẻ Nện Huyệt) | 8.552 | 29 |
+| `CanhMoKiem` (Kẻ Gác Quan Tài) | 9.326 | 26 |
+| `CanhMoDen` (Kẻ Cầm Đèn Tang) | 8.738 | 27 |
+| `QuaChanSat` (Quạ Chân Sắt) | 10.092 | 22 |
+| `CapChoXich` (một con, code nhân đôi) | 10.536 | 24 |
+
+- Bảy con có sẵn trong code giữ tên, bộ phận và điểm xoay `Khop` của file cũ (`Quai`, `QuaiMoi`, `SuKien`, `CapChoXich`). File mới phải đứng trước file cũ thì game mới lấy hình mới.
+- `QuaChanSat` chưa có trong code, tên và khớp là đề xuất: `Than, Dau, CanhTrai, CanhPhai, CanhTraiNgoai, CanhPhaiNgoai, ChanTrai, ChanPhai, Duoi`. Cha: đầu, đuôi, hai cánh theo `Than`; đốt cánh ngoài theo đốt trong. Cánh vẽ dang ngang; góc gập khi đậu và góc bổ nhào nằm trong bảng `DANG` của `xem-linh-2`.
+- Lính Khiên Tháp trong kế hoạch chính là `HiepSiSat` ở `art/Map1_Quai.rbxm`, không cần vẽ thêm.
+- Chưa nối vào game, chưa thử với code game.
+
 **Trùm cuối** (`art/LaoTuong.rbxm`: Model `LaoTuong`; ảnh `docs/anh-map1/60-lao-tuong.jpg`), làm lại:
 
     LUU=1 node tools/map1/dung.mjs XemMap1 trum-cuoi
