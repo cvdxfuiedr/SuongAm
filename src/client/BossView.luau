@@ -96,7 +96,8 @@ end
 
 function V.build()
 	unbuild()
-	local src = ReplicatedStorage.DoHoa:FindFirstChild(V.id)
+	local moi = ReplicatedStorage.DoHoa:FindFirstChild("Map1_Trum") -- bản vẽ lại thắng bản cũ
+	local src = moi and moi:FindFirstChild(V.id) or ReplicatedStorage.DoHoa:FindFirstChild(V.id)
 	for i = 1, 1 + (V.cfg.SPLIT and V.cfg.SPLIT.count or V.cfg.PAIR and 1 or 0) do
 		bodies[i] = newBody(i, src)
 		park(bodies[i])
@@ -679,6 +680,16 @@ function V.event(e)
 		Fx.kick(0.5)
 		local a = V.cfg.ATTACKS.VoGuong
 		tellBurst("bay", { startAt = e.hitAt - a.windup, hitAt = e.hitAt }, e.x, e.z, a.range, 2, a.range)
+	elseif e.type == "chuong" then -- gõ trúng quả chuông trên lưỡi hái
+		local at = ground(e.x, e.z, 6)
+		Fx.play("DoChuan", at)
+		if e.vang then
+			attack = nil
+			wipe("don")
+			AmThanh.play("Gam_" .. V.id, at)
+			Fx.play("Choang", V.pos + Vector3.new(0, V.cfg.DOT + 3, 0))
+			Fx.kick(0.6)
+		end
 	elseif e.type == "merge" then
 		dropFakes()
 	elseif e.type == "calm" then -- hết trận giữa chừng: dọn sạch, boss đứng lại một mình

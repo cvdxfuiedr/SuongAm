@@ -138,6 +138,21 @@
             "optional": "art/DoVat9.rbxm"
           }
         },
+        "CoQuan": {
+          "$path": {
+            "optional": "art/CoQuan.rbxm"
+          }
+        },
+        "Map1_Quai": {
+          "$path": {
+            "optional": "art/Map1_Quai.rbxm"
+          }
+        },
+        "Map1_Trum": {
+          "$path": {
+            "optional": "art/Map1_Trum.rbxm"
+          }
+        },
         "GiaoDien": {
           "$path": {
             "optional": "art/GiaoDien.rbxm"

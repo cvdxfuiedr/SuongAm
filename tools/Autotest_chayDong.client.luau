@@ -197,7 +197,8 @@ function cmd.rinhQuai(id: number, name: string, secs: number)
 end
 
 local function bossKhop(id: string, tam: CFrame) -- [bộ phận] = khung xoay quanh Khop, và khung thế giới
-	local art, src, model = ArtNames.BOSS[id], ReplicatedStorage.DoHoa[id], workspace:FindFirstChild("Boss")
+	local moi = ReplicatedStorage.DoHoa:FindFirstChild("Map1_Trum")
+	local art, src, model = ArtNames.BOSS[id], moi and moi:FindFirstChild(id) or ReplicatedStorage.DoHoa[id], workspace:FindFirstChild("Boss")
 	local out, world, pivot = {}, {}, {}
 	for _, n in art.BO_PHAN do
 		local g, s = model:FindFirstChild(n), src:FindFirstChild(n)

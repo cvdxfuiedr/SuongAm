@@ -95,7 +95,22 @@ function DRAW.DenTru(m, cf, s)
 	part(m, "Lua", "toi", foot * CFrame.new(0, 8.1, 0), Vector3.new(1, 1.2, 1))
 end
 function DRAW.SuongCua(m, cf, s)
-	part(m, "Man", "suong", cf, s).Transparency = 0.35
+	local kit = game:GetService("ReplicatedStorage").DoHoa:FindFirstChild("CoQuan")
+	local mau = kit and kit:FindFirstChild("SuongCua")
+	local man = mau and mau:FindFirstChild("Man")
+	if not man then
+		part(m, "Man", "suong", cf, s).Transparency = 0.35
+		return
+	end
+	man = man:Clone()
+	man.Anchored, man.CanCollide, man.CanQuery, man.CanTouch = true, false, false, false
+	man.Size, man.CFrame = s, cf
+	for _, d in man:GetChildren() do
+		if d:IsA("ParticleEmitter") then
+			d.Rate = math.min(60, (d:GetAttribute("MatDo") or 0.03) * s.X * s.Y) -- hình vẽ sẵn ghi số hạt trên mỗi stud vuông
+		end
+	end
+	man.Parent = m
 end
 
 local function boxOf(cf: CFrame, s: Vector3)

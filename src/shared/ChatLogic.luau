@@ -32,7 +32,7 @@ T.DICH = {
 	MeDamLay = { set = Y, lua = K, mau = D, doc = 0 },
 	VuaSuong = { thanh = Y, set = K, doc = D, bang = 0 },
 	-- quái ngày
-	LinhDaoNgu = { mau = D }, ChoTro = { lua = K, bang = D }, XaThu = { mau = D },
+	LinhDaoNgu = { mau = D }, LinhCanh = { mau = D }, ChoTro = { lua = K, bang = D }, XaThu = { mau = D },
 	HiepSiSat = { set = Y, mau = H }, KeNemVac = { lua = K, bang = D }, VeBinhLe = { thanh = K, lua = Y },
 	-- kẻ canh mộ, sự kiện
 	CanhMoBua = { thanh = Y, mau = 0, doc = 0 }, CanhMoKiem = { thanh = Y, mau = 0, doc = 0 }, CanhMoDen = { thanh = Y, lua = K, doc = H }, KeSan = { thanh = Y, bang = H },

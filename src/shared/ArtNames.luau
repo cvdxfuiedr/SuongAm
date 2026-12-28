@@ -58,7 +58,7 @@ A.BO_PHAN = { "Than", "Dau", "TayTrai", "TayPhai", "ChanTrai", "ChanPhai", "Chuy
 A.CHA = { Dau = "Than", TayTrai = "Than", TayPhai = "Than", Chuy = "TayPhai" } -- còn lại gắn vào gốc
 -- mỗi boss 1 file art/<tên>.rbxm. BO_PHAN: cha phải đứng trước con | MAT: { bộ phận, x, y, z } chỗ loé báo đòn, tính từ Khop
 A.BOSS = {
-	KeGacChuong = { BO_PHAN = A.BO_PHAN, CHA = A.CHA, MAT = { "Dau", 0, 1.4, -1.4 } },
+	KeGacChuong = { BO_PHAN = A.BO_PHAN, CHA = A.CHA, MAT = { "Dau", 0, 1.6, -2.5 } },
 	CoThuTro = {
 		BO_PHAN = { "Goc", "Than", "Tan", "TayTrai", "CangTrai", "TayPhai", "CangPhai" },
 		CHA = { Tan = "Than", TayTrai = "Than", CangTrai = "TayTrai", TayPhai = "Than", CangPhai = "TayPhai" },

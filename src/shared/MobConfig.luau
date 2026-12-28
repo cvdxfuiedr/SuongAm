@@ -189,9 +189,10 @@ M.KINDS = {
 		attacks = {},
 	},
 }
+M.KINDS.LinhCanh = table.clone(M.KINDS.LinhDaoNgu) -- lính canh báo động (server/CoQuan): đánh như lính đao, khác hình, 1 máu, cầm tù và
 M.ORDER = {
 	"LinhDaoNgu", "ChoTro", "XaThu", "CanhMoBua", "CanhMoKiem", "CanhMoDen", "KeSan",
-	"HiepSiSat", "KeNemVac", "VeBinhLe", "KhongLoDa", "SoiXam", "PhuThuyTro", "KySiGiao", "DoTe", "CaiNgucXich", "VuaGiaSat", "DaiTuTe", "BoDeoBua",
+	"HiepSiSat", "KeNemVac", "VeBinhLe", "KhongLoDa", "SoiXam", "PhuThuyTro", "KySiGiao", "DoTe", "CaiNgucXich", "VuaGiaSat", "DaiTuTe", "BoDeoBua", "LinhCanh",
 } -- thứ tự gửi qua mạng
 
 -- shape: cone chém quạt (half = pi là cả vòng quanh mình, có vòng báo) | dash lao cả thân | arrow bay thẳng | lua thả lửa xuống đất.

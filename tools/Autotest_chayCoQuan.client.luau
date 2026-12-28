@@ -99,6 +99,36 @@ function cmd.chung()
 	out.thoiTiet = workspace:FindFirstChild("ThoiTiet") ~= nil
 	return out
 end
+-- hình thật của lính canh đang nghi: tên mẫu, số khối của tù và, đầu tù và cách miệng bao xa
+function cmd.canh()
+	local MV = require(client:WaitForChild("MobView"))
+	for id in (select(3, V.debug())) do
+		local m = MV.model(id)
+		local tu = m and m:FindFirstChild("VuKhi")
+		local than = m and m:FindFirstChild("Dau")
+		if tu and than then
+			local function to(g) -- khối to nhất của bộ phận
+				local b
+				for _, d in g:GetDescendants() do
+					if d:IsA("BasePart") and (not b or d.Size.Magnitude > b.Size.Magnitude) then b = d end
+				end
+				return b
+			end
+			local mu, ong = to(than), to(tu)
+			local at, best, n = mu.CFrame * Vector3.new(0, -0.5, -0.7), math.huge, 0
+			for _, dau in { -0.5, 0.5 } do
+				best = math.min(best, (ong.CFrame * Vector3.new(0, ong.Size.Y * dau, 0) - at).Magnitude)
+			end
+			for _, d in tu:GetDescendants() do
+				if d:IsA("BasePart") then
+					n += 1
+				end
+			end
+			return m.Name, n, best
+		end
+	end
+	return nil
+end
 function cmd.khu()
 	return V.khu and V.khu.ten
 end

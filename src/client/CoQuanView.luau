@@ -242,6 +242,7 @@ local function onFx(d)
 		eyeOff(d.id)
 	elseif d.kind == "cq_bao" then
 		eyeOff(d.id)
+		MobView.thoiTu(d.id, ctx.now() + 1.4)
 		AmThanh.play("CQ_Bao", at)
 		ctx.Fx.play("SongDat", at, false)
 		local root = ctx.root()
@@ -395,7 +396,10 @@ function V.step(now: number, dt: number)
 			eyeOff(id)
 		else
 			local u = e.muc / C.BAO.secs
-			e.g.spot.WorldPosition = m.pos + Vector3.new(0, 9, 0)
+			if e.up then
+				MobView.thoiTu(id, now + 0.2)
+			end
+			e.g.spot.WorldPosition = m.pos + Vector3.new(0, 10, 0) -- trên đầu lá cờ sau lưng nó
 			e.g.fill.Size, e.g.fill.BackgroundColor3 = UDim2.fromScale(1, u), Color3.fromRGB(255, 210, 90):Lerp(Color3.fromRGB(255, 60, 50), u)
 		end
 	end

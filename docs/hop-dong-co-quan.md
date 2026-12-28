@@ -78,9 +78,11 @@ Mỗi người đeo 1 lá, lấy lá mới thì lá cũ mất. Là lựa chọn 
 | `client/Main`, `MobView`, `BagUi`, `DoDungView` | nạp `CoQuanView`; `MobView.model`; thẻ chọn bùa; hình 3 món |
 
 ## 7. Hình, tiếng cần làm sau
-- **Hình cơ quan** (đang là khối tạm): cửa gỗ có then, song sắt, cần gạt (`Can`), phiến đá, khối lỗ tên, tường nứt, đèn trụ (`Lua`), màn sương cổng.
-- **Lính canh**: đang dùng hình lính đao. Nên có hình riêng cầm tù và hoặc chuông.
-- **Đồ dùng** trong `DoVat9`: `Du_sanh`, `Du_keo`, `Du_dau`. Icon cùng tên trong `GiaoDien`; thiếu thì hiện chữ cái. Vẽ xong thì bỏ `moi = true` ở `Theme.ICON`.
+- **Hình cơ quan của Map 1**: đã vẽ, `tools/map1/co-quan-hinh.luau` (nhánh `do-hoa`) thay 42 mốc bằng Model, chạy ngay sau `co-quan`. Map khác chưa vẽ thì vẫn hiện khối tạm.
+- **Lính canh, màn sương cổng**: đã nối, lấy từ `art/CoQuan.rbxm` (`LinhCanh`, `SuongCua`). Lính canh là loại quái `LinhCanh`, dáng `CANH` trong `MobPoses`: nghi và thổi thì đưa tù và lên miệng.
+- **Lính vẽ lại cho Map 1** (`LinhDaoNgu`, `XaThu`, `HiepSiSat`): lấy từ `art/Map1_Quai.rbxm`. `MobView` tìm kit này trước `Quai`, nên mẫu trùng tên trong kit này thắng mẫu cũ. Bài thử: `chayLinhMoi` (đứng, đi, đánh, trúng đòn, ngã).
+- **Trùm vẽ lại cho Map 1** (`KeGacChuong`, `VuaGiaSat`, `KySiGiao`): lấy từ `art/Map1_Trum.rbxm`, cũng thắng mẫu cũ cùng tên. Kẻ Gác Chuông hông cao gấp đôi bản cũ nên có bộ dáng riêng `Poses.KeGacChuong`. Bài thử: `chayGacChuong`.
+- **Đồ dùng** `Du_sanh`, `Du_keo`, `Du_dau`: đã vẽ trong `art/DoVat9.rbxm` của nhánh `do-hoa`, ghép nhánh đó vào là có. Icon thì game tự chụp từ hình 3D, nên giữ `moi = true` ở `Theme.ICON`.
 - **Tiếng** đang mượn: xem dòng `CQ_...`, `VoSanh`, `DauLau` trong `ArtNames`.
 - **Tiếng nền khu**: 4 tiếng công khai của ProSoundEffects trong bảng `NEN` ở `CoQuanView` (`gio`, `Nen_Chuong`, `Nen_Tro`, `Nen_Ham`), chọn theo mô tả chứ chưa có người nghe. Đổi thì sửa mã ở đó, hoặc ghi thẳng mã vào thuộc tính `Tieng` trên mốc khu.
 
@@ -92,7 +94,7 @@ Mỗi người đeo 1 lá, lấy lá mới thì lá cũ mất. Là lựa chọn 
 - `tools/map1/co-quan.luau` là một phần dựng như các phần khác của Map 1, chạy SAU CÙNG (sau `cay-da`). Nó tự dò chỗ trống nên sửa nhà cửa rồi thì chạy lại. Chỗ nào không đặt được thì in ra `CHƯA ĐẶT ĐƯỢC`.
 - Đang có: 2 cửa lối tắt (cửa bắc tháp chuông, cổng phụ tây bắc), cổng Đồn Canh và cần gạt, 10 bẫy tên kèm 10 đèn trụ, 8 tường nứt bịt ngõ, 9 lính canh báo động, 6 khu trời.
 - Sân boss của Map 1 hở nhiều lối nên chưa đặt `SuongCua`; ghép game mà vẫn dùng cổng của `SanDau` thì sương tự phủ cổng đó.
-- Chơi thử với code game: `tools/map1/ghep-thu.mjs` ghép Map 1 vào place test, bài `chayMap1CQ` đi qua từng món.
+- Chơi thử với code game: `tools/map1/ghep-thu.mjs` ghép Map 1 vào place test, bài `chayMap1CQ` đi qua từng món. Lính vẽ lại là khối Union nên place test có sẵn `SharedStrings`; script tự gộp.
 - Map 1 dùng đất Terrain: `Mobs`, `ChongHack`, `MobView` đã nhận Terrain là đất. `Run`, `DiChuyenMap`, `SuKienView` thì chưa, làm lúc ghép Map 1 vào game.
 
 ## 10. Chạy chung với thời tiết của map (`tools/map1/thoi-tiet.luau`, nhánh `do-hoa`)

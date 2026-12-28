@@ -923,6 +923,16 @@ local function resolveAttacks(now: number)
 				elseif o then
 					bossEvents(BL.shatter(boss, o.id, now))
 				end
+				local bx, bz = BL.bell(boss, now)
+				if bx and state == "fight" then
+					local pos = d.root.Position
+					local reach = (kit.range[a.kind] or C.RANGE[a.kind]) - B.RADIUS + 0.5 + boss.cfg.CHUONG.r
+					if math.sqrt((pos.X - origin.X - bx) ^ 2 + (pos.Z - origin.Z - bz) ^ 2) <= reach and facing(d, bx + origin.X, bz + origin.Z, dot, a.look) then
+						local list = BL.ringBell(boss, now)
+						list[1].x, list[1].z = bx, bz
+						bossEvents(list)
+					end
+				end
 			elseif state == "roam" and Fight.mobs and d.root and d.root.Parent then
 				-- tầm của vũ khí đo tới tâm boss (thân dày 3,5), với quái thì tính từ mép thân
 				local pos, look = d.root.Position, a.look or d.root.CFrame.LookVector

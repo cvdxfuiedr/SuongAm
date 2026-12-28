@@ -68,7 +68,7 @@ local function protoOf(kind: string, elite: boolean)
 		return protos[key]
 	end
 	local src = nil
-	for _, name in { "Quai", "SuKien", "QuaiMoi" } do -- kẻ canh mộ, kẻ săn nằm ở art/SuKien.rbxm. Đội quân lâu đài, boss ngoài map: art/QuaiMoi.rbxm
+	for _, name in { "Map1_Quai", "Map1_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do -- Map1_*: vẽ lại theo phong cách mới, đứng đầu nên thắng bản cũ cùng tên; kẻ canh mộ, kẻ săn nằm ở art/SuKien.rbxm. Đội quân lâu đài, boss ngoài map: art/QuaiMoi.rbxm
 		local kit = ReplicatedStorage.DoHoa:FindFirstChild(name)
 		src = src or kit and kit:FindFirstChild(kind)
 	end
@@ -497,6 +497,14 @@ function V.get(id: number)
 	return r and r.out or nil
 end
 
+-- lính canh đưa tù và lên miệng tới lúc till (CoQuanView gọi khi nó nghi, khi nó thổi)
+function V.thoiTu(id: number, till: number)
+	local r = mobs[id]
+	if r then
+		r.thoiTill = till
+	end
+end
+
 -- hình của con này đang dựng ở máy mình, chưa dựng thì nil (CoQuanView vẽ viền lính canh)
 function V.model(id: number): Model?
 	local r = mobs[id]
@@ -612,6 +620,14 @@ local function wantPose(r, now: number)
 	end
 	if now < r.guardTill and set.Do then
 		return held(r, "Do", now), 30
+	end
+	if r.thoiTill and now < r.thoiTill and set.ThoiTu then
+		local goc, p = held(r, "ThoiTu", now), { dongTac = true }
+		for _, g in r.body.proto.groups do
+			local d = MP.DOI_THOI_TU[g.name]
+			p[g.name] = (d and CFrame.new(d[1], d[2], d[3]) or CFrame.identity) * DT.xoay(goc[g.name] or ZERO)
+		end
+		return p, 12
 	end
 	r.heldName = nil
 	if DT.co(r.kind) then

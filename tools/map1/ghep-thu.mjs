@@ -10,5 +10,12 @@ t = t.slice(0, w) + vat + t.slice(w);
 // script thời tiết của map (phần thoi-tiet) nằm trong StarterPlayerScripts, chép theo để thử chung
 const tt = m.match(/\n\t*<Item class="LocalScript"[^>]*>(?:(?!<\/Item>)[\s\S])*?<string name="Name">ThoiTiet<\/string>[\s\S]*?<\/Item>/);
 if (tt) { const i = t.indexOf('<Item class="StarterPlayerScripts"'), j = t.indexOf('</Properties>', i) + 13; t = t.slice(0, j) + tt[0] + t.slice(j); } console.log('thời tiết:', tt ? 'có' : 'không');
-if (t.includes('<SharedStrings>')) throw Error('place test đã có SharedStrings');
-fs.writeFileSync(test, t.replace(/<\/roblox>\s*$/, () => chuoi + '\n</roblox>\n')); console.log('đã ghép', (t.length / 1e6).toFixed(0), 'MB');
+// khối Union (lính vẽ lại) cũng để hình trong SharedStrings: place test có sẵn thì gộp thêm những mục nó chưa có
+const co = t.indexOf('</SharedStrings>');
+if (co < 0) t = t.replace(/<\/roblox>\s*$/, () => chuoi + '\n</roblox>\n');
+else {
+  const da = new Set([...t.slice(t.indexOf('<SharedStrings>')).matchAll(/<SharedString md5="([^"]+)"/g)].map(x => x[1]));
+  const them = [...chuoi.matchAll(/<SharedString md5="([^"]+)">[^<]*<\/SharedString>/g)].filter(x => !da.has(x[1])).map(x => x[0]);
+  t = t.slice(0, co) + them.join('\n') + '\n' + t.slice(co); console.log('SharedStrings: có sẵn', da.size, 'thêm', them.length);
+}
+fs.writeFileSync(test, t); console.log('đã ghép', (t.length / 1e6).toFixed(0), 'MB');

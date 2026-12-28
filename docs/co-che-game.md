@@ -102,6 +102,8 @@ Mỗi con một file trong `art/`. Máu là lúc chơi 1 người, 2 người nh
 
 **Kẻ Gác Chuông** (`KeGacChuong`, đêm 1, 3.840 máu). Hiệp sĩ giáp sắt, vũ khí là quả chuông nứt. Chậm, rõ, dạy người chơi né. Còn 50% máu thì chuông nứt vang lên, đánh nhanh hơn.
 - `BoChuy` bổ thẳng | `QuetVong` quét rộng, hay nối sang bổ | `DamChan` dậm ra sóng tròn | `LaoVai` húc vai chạy thẳng
+- Hình vẽ lại nằm ở `art/Map1_Trum.rbxm`, cầm lưỡi hái treo chuông. Tầm đo theo mép lưỡi: `BoChuy` 16 stud (cũ 13), `QuetVong` 17 (cũ 12). Sát thương, máu, nhịp đòn giữ nguyên.
+- **Gõ chuông** (game không nhắc, người chơi tự tìm): `BoChuy` vừa bổ xuống, lưỡi còn cắm đất thì đánh được quả chuông bên tay phải nó. Trúng đủ số lần thì chuông ngân, boss choáng. Số nằm ở `BossConfig.CHUONG`, đang là số tạm: 3 lần, choáng 2 giây, mỗi trận 2 lượt. Chỉ tính đòn cận chiến, tên của Thợ Săn chưa gõ được.
 
 **Cặp Chó Xích** (`CapChoXich`, đêm 1, 3.200 máu chia đôi). Hai chó săn xích vào nhau, con đánh con rình. Hạ một con thì con kia nổi điên. Vẽ 1 con, game tự nhân đôi.
 - `Ngoam`, `NgoamNua` đớp liền | `Vo` vồ | `GiatXich` giật căng sợi xích giữa hai con | `QuayXich` quay xích một vòng (chỉ khi còn một con)

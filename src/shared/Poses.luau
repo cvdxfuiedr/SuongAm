@@ -41,7 +41,24 @@ P.BOSS = {
 	Nga = { { u = 0, cao = -3.2, Than = { -82, 0, 0 }, Dau = { -20, 0, 0 }, TayPhai = { 120, 0, 30 }, TayTrai = { 120, 0, -30 }, ChanTrai = { -70, 0, 0 }, ChanPhai = { -70, 0, 0 }, Chuy = { -128, 0, 0 } } },
 }
 
-P.KeGacChuong = P.BOSS
+-- hình vẽ lại (art/Map1_Trum.rbxm) có hông cao gấp đôi bản cũ nên nhún, quỳ, ngã cũng phải sâu gấp đôi
+P.KeGacChuong = {}
+for name, track in P.BOSS do
+	local keys = {}
+	for i, k in track do
+		keys[i] = table.clone(k)
+		keys[i].cao = k.cao and k.cao * 2
+	end
+	P.KeGacChuong[name] = keys
+end
+-- lưỡi hái dài: giữ tay như bản chùy thì nó quét trên đầu người. Hạ tay cho lưỡi đi ngang thân (cách đất 2 tới 5 stud), mép ngoài tới 17 stud
+P.KeGacChuong.QuetVong = {
+	{ u = 0, TayPhai = { 35, 0, 6 }, Chuy = { -20, 0, 0 } },
+	{ u = 0.8, cao = -1, Than = { -8, -72, 0 }, TayPhai = { 54, 0, 40 }, TayTrai = { 60, 0, 10 }, Chuy = { -148, 0, 0 } },
+	{ u = 1, cao = -1, Than = { -10, 10, 0 }, TayPhai = { 58, 0, 20 }, TayTrai = { 20, 0, -30 }, Chuy = { -152, 0, 0 } },
+	{ u = 1.25, cao = -0.8, Than = { -8, 88, 0 }, TayPhai = { 54, 0, 0 }, TayTrai = { 0, 0, -45 }, Chuy = { -150, 0, 0 } },
+	{ u = 2, TayPhai = { 35, 0, 6 }, Chuy = { -20, 0, 0 } },
+}
 
 -- Cổ Thụ Tro. Tay vẽ buông thẳng xuống, Cang là từ khuỷu trở đi. Dung nhiều mốc thì chạy vòng 0 -> 2 (mốc 2 phải giống mốc 0)
 local CAY = { TayPhai = { 34, 0, 34 }, CangPhai = { 40, 0, -14 }, TayTrai = { 28, 0, -38 }, CangTrai = { 46, 0, 14 } }

@@ -62,7 +62,7 @@ function C.read(kind: string, a)
 		o.ben = math.floor(num(a.DoBen, C.NUT.ben, 1, 6))
 	elseif kind == "BaoDong" then
 		o.tam = num(a.Tam, C.BAO.tam, 30, 140)
-		o.quai = type(a.Quai) == "string" and a.Quai or "LinhDaoNgu"
+		o.quai = type(a.Quai) == "string" and a.Quai or "LinhCanh"
 		o.bac = math.floor(num(a.Bac, 1, 1, 3))
 	elseif kind == "Khu" then
 		local tim = C.TIM[a.Mau]
