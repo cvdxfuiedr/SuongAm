@@ -11,7 +11,7 @@ for v = 1, 2 do KHUON("hon" .. v, function(m) for i = 0, 2 do DATME(m, "da" .. (
 KHUON("cocgay", function(m) for i = 0, 2 do TH(m, "deu", H3(i * 2.2, 1.6, -2), H3(i * 2.2 + 0.2, 2, 4 + i * 1.8), 0.8, GO(i), WD) DATME(m, "nhon", CF(H3(i * 2.2 + 0.2, 2, 3.8 + i * 1.8)), V(0.14, 0.2, 0.14), GO(i + 1), WD) end end, {{V(4.4, 7, 4.4), CF(0, 2, 0)}})
 task.wait()
 local m = Instance.new("Model") m.Name = "Cay" local cu = KHO:FindFirstChild("Cay") if cu then cu:Destroy() end
-local vat = OverlapParams.new() vat.FilterType = Enum.RaycastFilterType.Include do local l = {} for _, c in KHO:GetChildren() do if c.Name ~= "Nuoc" and c.Name ~= "Cay" then l[#l + 1] = c end end vat.FilterDescendantsInstances = l end
+local vat = OverlapParams.new() vat.FilterType = Enum.RaycastFilterType.Include do local l = {} for _, c in KHO:GetChildren() do if c.Name:sub(1, 4) ~= "Nuoc" and c.Name ~= "Cay" then l[#l + 1] = c end end vat.FilterDescendantsInstances = l end
 local TR = {} for _, d in BC.diem do TR[#TR + 1] = {d.x, d.z, ({SanBoss = 156, BossNho = 56, Trai = 36, XuatPhat = 34, NhaNguyen = 22})[d.loai] or 24} end for _, d in BC.diemThem do TR[#TR + 1] = {d.x, d.z, 16} end
 local function THOANG(x, z, r) for _, t in TR do if (x - t[1]) ^ 2 + (z - t[2]) ^ 2 < (t[3] + r) ^ 2 then return false end end return true end
 local fo = {} local function OO(x, z) local k = x // 256 .. "_" .. z // 256 if not fo[k] then local f = Instance.new("Folder") f.Name = "O" .. k f.Parent = m fo[k] = f end return fo[k] end

@@ -10,7 +10,7 @@ local function DEN(x, y, z, r, s, mau) local p = P(f, V(1, 1, 1), CF(x, y, z), D
 
 do local k = khu["Hố Chuông"] N("HoChuong") local y = H(k.x - 30, k.z - 62) -- chuông lớn nằm nghiêng, miệng quay ra hố
 	local c = CF(k.x - 34, y + 12, k.z - 66) * CFrame.Angles(0.5, 0.4, 0.2) CHAN(f, V(26, 30, 26), c) for i = 0, 11 do local a = i * pi / 6 local g = c * CFrame.Angles(0, a, 0) P(f, V(8.6, 9, 1.6), g * CF(0, -10.6, 14.6) * CFrame.Angles(-0.34, 0, 0), if i % 3 == 0 then DON1 else DO(DON2, 0.8), ME_, true) P(f, V(6.8, 12, 1.6), g * CF(0, -1.4, 11.8) * CFrame.Angles(-0.1, 0, 0), if i % 4 == 1 then DON1 else DO(DON2, 0.72), ME_, true) P(f, V(5.8, 9, 1.6), g * CF(0, 8, 9.2) * CFrame.Angles(-0.5, 0, 0), if i % 3 == 1 then DON1 else DO(DON2, 0.64), ME_, true) P(f, V(8.8, 1.2, 1), g * CF(0, -6.4, 13.8), DON1, ME_, true) P(f, V(7, 1.2, 1), g * CF(0, 4.6, 11.8), DON1, ME_, true) end P(f, V(12, 2, 12), c * CF(0, 12.8, 0), DO(DON2, 0.6), ME_, true) P(f, V(24, 1, 24), c * CF(0, -13, 0), D4, SL, true) for q = -1, 1, 2 do TN(f, c * V(q * 3, 13, 0), c * V(0, 19, 0), 1.8, DON1, ME_).CanCollide = false end
-	for i = 0, 2 do DAT(f, "vuncu", QUAY(k.x - 34 + (i - 1) * 24, y - 0.4, k.z - 82 + math.abs(i - 1) * 6, i)) end
+	for i = 0, 2 do local x, z = k.x - 34 + (i - 1) * 24, k.z - 82 + math.abs(i - 1) * 6 if CACH(x, z) > 8 then DAT(f, "vuncu", QUAY(x, y - 0.4, z, i)) end end
 	for i = 0, 19 do local a = i * pi / 10 local x, z = k.x + cos(a) * 112, k.z + sin(a) * 112 local dd, _, _, l, dt, dr = CACH(x, z) if l == "long" and dd > 16 and dr > 16 and dt > 12 and xaCau(x, z) > 14 then DAT(f, "tuongho", QUAY(x, H(x, z) - 0.3, z, -a - pi / 2)) end end end
 
 do local k = khu["Rừng Cột Buồm"] N("RungCotBuom") RAI(CHO3.xac, "xac", 3, 0.6) RAI(CHO3.thuyenbac, "xac", 3, 0.6, 0.7)
