@@ -12,8 +12,8 @@ if (!item) throw new Error('Không thấy mẫu ' + kind); fs.writeFileSync(xml,
 const luau = path.join(dir, kind + '.luau');
 fs.writeFileSync(luau, `local P, E = require("../../src/shared/MobPoses"), require("../../src/shared/Poses")
 local set = P.BO["${kind}"]
-print("CHA " .. table.concat(P.THU[set] and P.PHAN_CHO or P.PHAN_NGUOI, " "))
-for a, b in P.THU[set] and P.CHA_CHO or P.CHA_NGUOI do print("NOI " .. a .. " " .. b) end
+print("CHA " .. table.concat((P.boPhan(set)), " "))
+for a, b in select(2, P.boPhan(set)) do print("NOI " .. a .. " " .. b) end
 for name, track in P[set] do
 	for i, u in #track == 1 and { 0 } or { 0, 0.5, 0.9, 1, 1.4 } do
 		local out = {}

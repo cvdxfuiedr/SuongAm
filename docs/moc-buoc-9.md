@@ -31,7 +31,7 @@ BoCuc.state(oId), BoCuc.setState(oId, "xong")   -- đặt "xong" thì mọi mố
 | Tên | Số | Attribute riêng, ghi chú |
 |---|---|---|
 | `BossNho<n>` | 12-13 | boss nhỏ. `Khu`=ham có `Co`=vua, `Khu`=noc có `Co`=lon. Nhà thờ, pháo đài (trên nóc y=22), phế tích, mỏ (con giữ đá mài), lâu đài |
-| `Trai<n>` | 29-32 | bãi quái: `Bac, Linh, Cho, Xa, TinhNhue`. Gồm cả quân gác trong pháo đài, nhà thờ, phế tích, mỏ và 7 nhóm trong lâu đài |
+| `Trai<n>` | 29-32 | bãi quái: `Bac, Linh, Cho, Xa, Qua, TinhNhue` (`Qua`: số Quạ Chân Sắt). Gồm cả quân gác trong pháo đài, nhà thờ, phế tích, mỏ và 7 nhóm trong lâu đài |
 | `Ruong<n>` | 39-46 | `Bac` 1-3, `Kieu` = go / quy / laudai / kho. `Kieu`=kho nằm trong hầm phế tích (sau boss) và trong tháp ấn (sau `CuaThap`) |
 | `Thung<n>` | 80-96 | thùng, bình vỡ được |
 | `GiaVuKhi<n>` | 8 |  |

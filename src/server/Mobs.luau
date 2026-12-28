@@ -287,14 +287,14 @@ local function camps(moc: Instance, day: number, kho: number)
 				local v = p:GetAttribute(name)
 				return type(v) == "number" and math.clamp(math.floor(v), 0, 12) or nil
 			end
-			local linh, cho, xa = num("Linh"), num("Cho"), num("Xa")
-			if not linh and not cho and not xa then
+			local linh, cho, xa, qua = num("Linh"), num("Cho"), num("Xa"), num("Qua")
+			if not linh and not cho and not xa and not qua then
 				linh, cho = 2, 1 -- mốc chưa ghi số con
 			end
 			local pos = p.Position
 			table.insert(list, {
 				x = pos.X, y = env.ground(pos.X, pos.Z, pos.Y) or pos.Y, z = pos.Z,
-				bac = math.clamp((num("Bac") or 1) + day - 1, 1, 3), linh = linh or 0, cho = cho or 0, xa = xa or 0,
+				bac = math.clamp((num("Bac") or 1) + day - 1, 1, 3), linh = linh or 0, cho = cho or 0, xa = xa or 0, qua = qua or 0,
 				captain = p:GetAttribute("TinhNhue") == true, them = DoKho.captains(kho),
 			})
 		end

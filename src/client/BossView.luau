@@ -12,7 +12,7 @@ local Chat = require(Shared.ChatLogic)
 local Fx = require(script.Parent.Fx)
 local AmThanh = require(script.Parent.AmThanh)
 
-local V = { id = B.id, cfg = B, state = "none", hp = 1, maxHp = 1, poise = B.POISE, finished = false, hidden = false, pos = Vector3.zero, yaw = 0, freezeUntil = 0, built = 0 }
+local V = { id = B.id, cfg = B, state = "none", hp = 1, maxHp = 1, poise = B.POISE, finished = false, hidden = false, pha = 1, pos = Vector3.zero, yaw = 0, freezeUntil = 0, built = 0 }
 local art = ArtNames.BOSS[B.id]
 local bodies = {} -- thân 1 = hình thật, 2.. = hình giả { id, on, pos, yaw, tx, tz, tyaw, cur, model, groups, order, parts, cfs }
 local attack, warned = nil, false
@@ -194,6 +194,9 @@ function V.beat(t, x, z, yaw, st, hp, poise, finished, figs)
 	b.tx, b.tz, b.tyaw = x, z, yaw
 	local first = V.state == "none"
 	if first then
+		for _, at in V.cfg.PHASE_AT do -- vào giữa trận: suy pha từ máu
+			V.pha += hp <= at * V.maxHp and st ~= "roar" and 1 or 0
+		end
 		put(b, x, z, yaw)
 		if st == "wake" then
 			AmThanh.play("Gam_" .. V.id, b.pos)
@@ -593,7 +596,7 @@ end
 -- ===== sự kiện từ server =====
 function V.reset(maxHp: number, id: string?)
 	V.cfg = DoKho.boss(B.get(id), workspace:GetAttribute("BacKho")) -- cùng bảng số với server, kể cả mốc đổi pha
-	V.id = V.cfg.id
+	V.id, V.pha = V.cfg.id, 1
 	art = ArtNames.BOSS[V.id]
 	V.maxHp, V.hp, V.poise, V.state, attack, V.freezeUntil, V.hidden, since = maxHp, maxHp, V.cfg.POISE, "none", nil, 0, false, 0
 	table.clear(V.chat)
@@ -704,7 +707,7 @@ function V.event(e)
 		Fx.play("Choang", V.pos + Vector3.new(0, V.cfg.DOT + 3, 0))
 		Fx.kick(0.6)
 	elseif e.type == "roar" then
-		attack = nil
+		attack, V.pha = nil, e.phase
 		wipe("don")
 		dropFakes()
 		Fx.play("SongDat", V.pos + Vector3.new(0, 1, 0), "Gam_" .. V.id)
@@ -774,6 +777,9 @@ local function wantPose(b, now: number)
 			return p, 12
 		end
 	end
+	if set["Dung" .. V.pha] then -- mỗi pha một thế đứng
+		set = { Dung = set["Dung" .. V.pha] }
+	end
 	local p = Poses.eval(set.Dung, #set.Dung > 1 and (now * 0.7 + b.id * 0.6) % 2 or 0)
 	if b.groups.ChanTT then -- bốn chân: chéo nhau từng đôi, đứng yên thì chân thẳng
 		local s = math.sin(b.walk * 0.75) * b.pace
@@ -825,8 +831,10 @@ local function pose(b, now: number, dt: number)
 		local up = dad and world[dad]
 		local cf = (up and up * b.groups[dad].pivot:ToObjectSpace(g.pivot) or (n == "Goc" and foot or base) * g.pivot) * DT.khung(r)
 		world[n] = cf
+		local only = art.HIEN and art.HIEN[n] -- binh khí của pha khác thì cất đi
+		local cat = only and not only[V.pha]
 		for i, off in g.offs do
-			b.cfs[g.from + i] = cf * off
+			b.cfs[g.from + i] = cat and AWAY or cf * off
 		end
 	end
 	workspace:BulkMoveTo(b.parts, b.cfs, Enum.BulkMoveMode.FireCFrameChanged)

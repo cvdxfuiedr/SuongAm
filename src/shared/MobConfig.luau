@@ -100,6 +100,18 @@ M.KINDS = {
 		attacks = { LeDam = 3, LeQuet = 2 },
 	},
 
+	-- Quạ Chân Sắt (Map 1): bổ nhào xuyên qua người, đáp xuống thở một nhịp rồi bay lùi ra xa. Đánh nó lúc vừa đáp. Mốc trại ghi số con ở thuộc tính Qua.
+	-- SỐ TẠM, bên code chưa duyệt. ranged: dùng vé của xạ thủ, nên không bổ cùng lúc với tên bắn. Bay chỉ là hình: vẫn đi trên mặt đất, không bay qua tường
+	QuaChanSat = {
+		hp = 55, poise = 12, radius = 1.5, height = 5, ranged = true,
+		walk = 6, run = 17, strafe = 7, back = 17, turn = math.rad(320),
+		sight = 58, ring = 18, near = 12, far = 21, startAt = 21,
+		backFor = 1.3,
+		cool = { 2.0, 3.4 },
+		flinch = 0.45, flinchEvery = 0.9, armor = 5,
+		attacks = { QuaBo = 1 },
+	},
+
 	-- ===== boss ngoài map: đứng giữa đồng, đánh một mình được. Mỗi con một kiểu đòn phải đọc =====
 	-- Khổng lồ đá: rất chậm, nện đất ra sóng phải NHẢY hoặc né qua, quăng đá khi đứng xa
 	KhongLoDa = {
@@ -192,7 +204,7 @@ M.KINDS = {
 M.KINDS.LinhCanh = table.clone(M.KINDS.LinhDaoNgu) -- lính canh báo động (server/CoQuan): đánh như lính đao, khác hình, 1 máu, cầm tù và
 M.ORDER = {
 	"LinhDaoNgu", "ChoTro", "XaThu", "CanhMoBua", "CanhMoKiem", "CanhMoDen", "KeSan",
-	"HiepSiSat", "KeNemVac", "VeBinhLe", "KhongLoDa", "SoiXam", "PhuThuyTro", "KySiGiao", "DoTe", "CaiNgucXich", "VuaGiaSat", "DaiTuTe", "BoDeoBua", "LinhCanh",
+	"HiepSiSat", "KeNemVac", "VeBinhLe", "KhongLoDa", "SoiXam", "PhuThuyTro", "KySiGiao", "DoTe", "CaiNgucXich", "VuaGiaSat", "DaiTuTe", "BoDeoBua", "LinhCanh", "QuaChanSat",
 } -- thứ tự gửi qua mạng
 
 -- shape: cone chém quạt (half = pi là cả vòng quanh mình, có vòng báo) | dash lao cả thân | arrow bay thẳng | lua thả lửa xuống đất.
@@ -234,6 +246,8 @@ M.ATTACKS = {
 	VacDap = { damage = 32, windup = 1.0, recover = 1.2, shape = "cone", range = 10, half = math.rad(60), step = 2, to = 10 },
 	LeDam = { damage = 24, windup = 0.7, recover = 0.9, shape = "dash", range = 15, half = 1.6, speed = 46, front = 3.2, tail = 1.2 },
 	LeQuet = { damage = 22, windup = 0.72, recover = 0.8, shape = "cone", range = 10, half = math.rad(80), step = 4, to = 9 },
+
+	QuaBo = { damage = 20, windup = 0.95, recover = 1.1, shape = "dash", range = 23, half = 1.8, speed = 46, front = 2.8, tail = 1.2 },
 
 	-- boss ngoài map
 	DaNen = { damage = 34, windup = 1.3, recover = 1.6, shape = "ring", range = 30, speed = 24, every = 5, to = 24 },

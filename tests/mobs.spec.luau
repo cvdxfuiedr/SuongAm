@@ -348,7 +348,7 @@ end
 do
 	local bad = {}
 	local sets = {}
-	for _, set in P.BO do sets[set] = P.THU[set] and P.PHAN_CHO or P.PHAN_NGUOI end
+	for _, set in P.BO do sets[set] = P.boPhan(set) end
 	for set, names in sets do
 		local okName = { u = true, cao = true }
 		for _, n in names do okName[n] = true end

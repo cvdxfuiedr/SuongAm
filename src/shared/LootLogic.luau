@@ -28,7 +28,7 @@ Loot.FX = {
 Loot.FX_ORDER = { "mau", "satthuong", "phathe", "theluc", "nere", "giap", "hutmau", "domsang", "chanhanh" }
 
 -- Đốm Sáng mỗi con (mỗi người trong đội đều nhận đủ), nhân theo Bac của trại
-Loot.MOB_SOULS = { LinhDaoNgu = 30, LinhCanh = 30, ChoTro = 18, XaThu = 28, HiepSiSat = 60, KeNemVac = 70, VeBinhLe = 55 }
+Loot.MOB_SOULS = { LinhDaoNgu = 30, LinhCanh = 30, ChoTro = 18, XaThu = 28, QuaChanSat = 26, HiepSiSat = 60, KeNemVac = 70, VeBinhLe = 55 }
 Loot.MOB_OTHER = 25
 Loot.ELITE_SOULS = 120
 Loot.CHEST_SOULS = { 40, 60, 85 }

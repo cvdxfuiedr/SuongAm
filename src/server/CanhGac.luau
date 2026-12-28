@@ -181,8 +181,8 @@ function CanhGac.start(_seed: number, n: number)
 		local khu, dd = mark:GetAttribute("Khu"), mark:GetAttribute("DiaDiem")
 		local bac = B.tier(mark:GetAttribute("Bac"), n, khu)
 		if kind == "Trai" then
-			local c = { linh = num(mark, "Linh"), cho = num(mark, "Cho"), xa = num(mark, "Xa"), captain = mark:GetAttribute("TinhNhue") == true }
-			if c.linh + c.cho + c.xa == 0 then
+			local c = { linh = num(mark, "Linh"), cho = num(mark, "Cho"), xa = num(mark, "Xa"), qua = num(mark, "Qua"), captain = mark:GetAttribute("TinhNhue") == true }
+			if c.linh + c.cho + c.xa + c.qua == 0 then
 				c.linh, c.cho = 2, 1 -- mốc chưa ghi số con
 			end
 			local men = {}

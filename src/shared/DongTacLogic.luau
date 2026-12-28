@@ -41,7 +41,7 @@ for id, b in A.BOSS do
 	D.BO[id] = { khop = boPhan(b.BO_PHAN), dang = P[id], di = true }
 end
 for kind, set in MP.BO do
-	D.BO[kind] = { khop = boPhan(MP.THU[set] and MP.PHAN_CHO or MP.PHAN_NGUOI), dang = MP[set], di = true }
+	D.BO[kind] = { khop = boPhan((MP.boPhan(set))), dang = MP[set], di = true }
 	if set ~= "NGUOI" then
 		TEN_CU[set] = kind
 	end

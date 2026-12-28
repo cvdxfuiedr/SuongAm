@@ -101,6 +101,22 @@ for _, cfg in B.LIST do
 	ok(cfg.id .. ": không còn ai đứng thì đòn nào cũng chạy êm", b.x == b.x and b.state ~= "dead")
 end
 
+-- ===== Lão Tướng: đòn theo pha =====
+do
+	local cfg, sai, trong = B.get("LaoTuong"), 0, 0
+	for pha = 1, 3 do
+		local b = fresh(cfg, pha)
+		for d = 2, 32, 2 do
+			for _ = 1, 40 do
+				b.last = nil
+				local n = L.choose(b, d, math.random)
+				if not n then trong += 1 elseif cfg.ATTACKS[n].pha ~= pha then sai += 1 end
+			end
+		end
+	end
+	ok("Lão Tướng: pha nào chỉ dùng binh khí pha đó, cách 32 stud trở lại lúc nào cũng có đòn", sai == 0 and trong == 0, sai .. " sai, " .. trong .. " trống")
+end
+
 -- ===== Cổ Thụ Tro =====
 do
 	local b = fresh(CAY)

@@ -184,7 +184,7 @@ function L.fill(w, camps, env)
 			for k = 1, (c.captain and 1 or 0) + (c.them or 0) do
 				table.insert(list, { "LinhDaoNgu", true, 0, k == 1 and c.captain and 5 or 7 })
 			end
-			for _, row in { { "LinhDaoNgu", c.linh, 4, 12 }, { "ChoTro", c.cho, 5, 14 }, { "XaThu", c.xa, 9, 16 } } do
+			for _, row in { { "LinhDaoNgu", c.linh, 4, 12 }, { "ChoTro", c.cho, 5, 14 }, { "XaThu", c.xa, 9, 16 }, { "QuaChanSat", c.qua or 0, 8, 16 } } do
 				for _ = 1, row[2] do
 					table.insert(list, { row[1], false, row[3], row[4] })
 				end

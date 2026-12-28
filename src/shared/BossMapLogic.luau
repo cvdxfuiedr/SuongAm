@@ -84,7 +84,7 @@ function B.troops(c, quan: string?, them: number?)
 	for i = 1, (c.captain and 1 or 0) + (them or 0) do
 		table.insert(out, { q.truong, true, 0, 4 + i })
 	end
-	for _, row in { { q.Linh, c.linh, 4, 12 }, { q.Cho, c.cho, 5, 14 }, { q.Xa, c.xa, 9, 16 } } do
+	for _, row in { { q.Linh, c.linh, 4, 12 }, { q.Cho, c.cho, 5, 14 }, { q.Xa, c.xa, 9, 16 }, { "QuaChanSat", c.qua or 0, 8, 16 } } do
 		for _ = 1, row[2] do
 			table.insert(out, { row[1], false, row[3], row[4] })
 		end

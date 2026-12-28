@@ -75,7 +75,7 @@
         },
         "CapChoXich": {
           "$path": {
-            "optional": "art/CapChoXich.rbxm"
+            "optional": "art/Map1_CapCho.rbxm"
           }
         },
         "MeDamLay": {
@@ -146,6 +146,16 @@
         "Map1_Quai": {
           "$path": {
             "optional": "art/Map1_Quai.rbxm"
+          }
+        },
+        "Map1_Quai2": {
+          "$path": {
+            "optional": "art/Map1_Quai2.rbxm"
+          }
+        },
+        "LaoTuong": {
+          "$path": {
+            "optional": "art/LaoTuong.rbxm"
           }
         },
         "Map1_Trum": {

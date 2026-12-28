@@ -68,14 +68,12 @@ local function protoOf(kind: string, elite: boolean)
 		return protos[key]
 	end
 	local src = nil
-	for _, name in { "Map1_Quai", "Map1_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do -- Map1_*: vẽ lại theo phong cách mới, đứng đầu nên thắng bản cũ cùng tên; kẻ canh mộ, kẻ săn nằm ở art/SuKien.rbxm. Đội quân lâu đài, boss ngoài map: art/QuaiMoi.rbxm
+	for _, name in { "Map1_Quai", "Map1_Quai2", "Map1_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do -- Map1_*: vẽ lại theo phong cách mới, đứng đầu nên thắng bản cũ cùng tên; kẻ canh mộ, kẻ săn nằm ở art/SuKien.rbxm. Đội quân lâu đài, boss ngoài map: art/QuaiMoi.rbxm
 		local kit = ReplicatedStorage.DoHoa:FindFirstChild(name)
 		src = src or kit and kit:FindFirstChild(kind)
 	end
 	local set = MP.BO[kind]
-	local beast = MP.THU[set] == true
-	local names = beast and MP.PHAN_CHO or MP.PHAN_NGUOI
-	local dads = beast and MP.CHA_CHO or MP.CHA_NGUOI
+	local names, dads = MP.boPhan(set)
 	local model: Model
 	if src and src:IsA("Model") and src:FindFirstChild("Than") then
 		model = src:Clone()

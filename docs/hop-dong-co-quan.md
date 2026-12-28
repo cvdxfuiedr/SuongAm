@@ -128,4 +128,43 @@ Hai bên chạy cùng lúc được, không phải sửa script nào. Đã thử
 - Chưa thử nhiều người thật: chia bình máu của Dây Buộc Đôi, Cục Đỏ cứu lâu hơn mới chỉ có luật và code.
 - Chưa có người thật ngồi chơi để chỉnh số (sát thương tên, tầm nhìn lính canh, giá, tỉ lệ rơi).
 - Map 1 đã gắn thẻ nhưng chưa ghép vào game chính.
-- Lão Tướng Ba Binh Khí (`art/LaoTuong.rbxm`, nhánh `do-hoa`) có hình rồi, chưa có chiêu, máu, luật đổi pha.
+- Số của Quạ Chân Sắt và Lão Tướng còn tạm (mục 12).
+
+## 12. Lính đợt ba, Quạ Chân Sắt, Lão Tướng (Map 1)
+**Hình**
+- `art/Map1_Quai2.rbxm`: `VeBinhLe`, `KeNemVac`, `ChoTro`, `CanhMoBua`, `CanhMoKiem`, `CanhMoDen`. `MobView` tìm kit này trước `Quai`, `SuKien`, `QuaiMoi`. Máu, sát thương, nhịp đòn giữ nguyên.
+- Cặp Chó Xích: `default.project.json` trỏ `DoHoa.CapChoXich` sang `art/Map1_CapCho.rbxm`. Muốn về hình cũ thì trỏ lại `art/CapChoXich.rbxm`.
+- Hình mới thắng ở mọi map, không riêng Map 1.
+
+**Quạ Chân Sắt** (`QuaChanSat`): quái thường, vọt lên cao, bổ nhào xuyên qua người, đáp xuống hở khoảng 1 giây, rồi bay lùi ra xa.
+- Đặt vào trại: ghi thuộc tính `Qua` (số con) trên mốc `Trai`, cạnh `Linh`, `Cho`, `Xa`. Chưa mốc nào ghi, nên chưa có con nào trên map.
+- Bay chỉ là hình. Với luật nó vẫn đi trên mặt đất: đậu trên tường thành thì chỉ đánh người trên tường, không lao từ tường xuống phố.
+- Dùng chung lượt đánh với xạ thủ, nên quạ và tên không vào cùng một người cùng lúc.
+
+| Số tạm, bạn của sếp duyệt | |
+|---|---|
+| Máu, trụ | 55, 12 (xạ thủ 60, 14) |
+| Bổ nhào | 20 sát thương, báo trước 0,95 giây, đáp xuống nghỉ 1,1 giây, dài 23 stud |
+| Nghỉ giữa hai lượt | 2,0 tới 3,4 giây |
+| Đốm Sáng rơi | 26 |
+| Chất | yếu sét, dễ chảy máu |
+
+**Lão Tướng Ba Binh Khí** (`LaoTuong`): số ở `src/shared/Boss/LaoTuong.luau`, dáng ở `Poses.luau`, bộ phận hiện theo pha ở `ArtNames.BOSS.LaoTuong.HIEN`.
+- Chưa có trong `NightConfig`, nên trận thật chưa gặp. Chốt số xong thì thêm tên vào `list` của đêm cuối.
+- Đòn ghi `pha = n` thì chỉ dùng ở pha đó (`BossLogic.choose`).
+
+| Pha | Đòn |
+|---|---|
+| 1 gươm (trên 66% máu) | bổ, quét rồi nối bổ, lao gươm |
+| 2 giáo (66% tới 33%) | đâm lao, quét rồi nối cắm giáo ra sóng đất |
+| 3 tay không (dưới 33%) | đấm rồi nối vật, vật, nện đất |
+
+| Số tạm, bạn của sếp duyệt | |
+|---|---|
+| Máu | 7.700 một người; nhân 2,25 khi hai người, 3,65 khi ba người |
+| Trụ | 110 (các trùm cuối khác 130), để đỡ chuẩn liên tục phá được thế |
+| Sát thương | 85 tới 133 mỗi đòn |
+
+Mô phỏng (người né đúng 70%, chỉ số đêm 3, `tests/boss-tuong-*.spec.luau`): một người thắng 58%, trận 161 giây; hai người 63–66%; ba người 72–77%.
+
+**Bài thử**: `chayLinh2` (từng con lính và quạ), `don0CX` (Cặp Chó Xích), `don0LT` (Lão Tướng). Cả ba đo khớp từng khung hình, hở quá 0,05 stud là hỏng.

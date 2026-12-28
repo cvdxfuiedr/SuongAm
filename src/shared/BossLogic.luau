@@ -53,7 +53,7 @@ function L.choose(b, dist: number, rand: () -> number, rows: any?): string?
 	local alone = b.cfg.PAIR and #L.bodies(b) < 2
 	for name, a in b.cfg.ATTACKS do
 		local w = (row :: any)[name]
-		if a.both and alone or a.alone and not alone then
+		if a.both and alone or a.alone and not alone or a.pha and a.pha ~= b.phase then
 			w = nil
 		end
 		if w and not (name == b.last and b.repeats >= 2) then
