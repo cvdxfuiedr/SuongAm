@@ -12,11 +12,14 @@ local luc = setmetatable({}, { __mode = "k" }) -- [player] = lần đổi gần 
 local vao = {} -- [UserId] = lúc vào trận này. Rời ra vào lại vẫn tính từ lần đầu
 local tu = 0
 
--- map đang nạp khai gì cho trận ngắn (thuộc tính trên workspace.BanDo, xem docs/tran-ngan.md). Đọc lại mỗi lần gọi: đổi map là đổi theo
+-- map đang nạp khai gì cho trận ngắn: thuộc tính trên workspace, cạnh MapSo; workspace.BanDo có khai thì đè lên (docs/tran-ngan.md)
 local daNhac = {}
 function ChonTran.map()
-	local m = workspace:FindFirstChild("BanDo")
-	local k = T.khai(m and m:GetAttributes() or {}, B.LIST)
+	local tt, m = workspace:GetAttributes(), workspace:FindFirstChild("BanDo")
+	for ten, v in m and m:GetAttributes() or {} do
+		tt[ten] = v
+	end
+	local k = T.khai(tt, B.LIST)
 	for _, loi in k.loi do
 		if not daNhac[loi] then
 			daNhac[loi] = true

@@ -260,7 +260,8 @@ local function drawStele(panel, w: number, h: number, isDemo: boolean?)
 	local lw = math.floor((w - 24) * 0.46)
 	-- trái: kỷ lục và trùm cuối
 	local list = { "" }
-	table.move(Night[3].list, 1, #Night[3].list, 2, list)
+	local trum = Night.listOf(3, workspace:GetAttribute("MapSo"))
+	table.move(trum, 1, #trum, 2, list)
 	-- màn hẹp mà nhiều trùm: nút chọn xếp 2 hàng, kỷ lục dồn lại 1 hàng 3 ô để nhường chỗ
 	local hep = (lw - (#list - 1) * 6) / #list < 72
 	local cot = hep and math.ceil(#list / 2) or #list

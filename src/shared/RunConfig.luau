@@ -1,7 +1,9 @@
 -- Nhịp một trận: 2 ngày chạy sương + 1 trại nghỉ, 3 đêm boss, map 2.400 stud, mỗi ngày 15 phút. R.DAY tính bằng giây từ đầu ngày.
 local R = {}
 
-R.HALF = 1200 -- nửa cạnh map
+R.MAP = script and tonumber(workspace:GetAttribute("MapSo")) or 1 -- map mấy, đặt thuộc tính MapSo trên workspace trong file place
+local RUNG = R.MAP == 2
+R.HALF = RUNG and 1800 or 1200 -- nửa cạnh map
 -- bài test cho ngày trôi nhanh: đặt Attribute NHANH trên workspace từ trong file place (trước khi script nào chạy). Người chơi thật luôn là 1
 R.NHANH = script and tonumber(workspace:GetAttribute("NHANH")) or 1
 R.DAY = {
@@ -16,8 +18,8 @@ for _, e in R.DAY do
 	e.at /= R.NHANH
 	e.till = e.till and e.till / R.NHANH
 end
-R.R0 = 1720 -- bán kính lúc mở: trùm cả góc map
-R.R1 = 660 -- 55% đường kính map
+R.R0 = RUNG and 2560 or 1720 -- bán kính lúc mở: trùm cả góc map
+R.R1 = RUNG and 990 or 660 -- 55% đường kính map
 R.R2 = 140 -- trùm sân boss và một dải quanh, tới đêm thì cả đội được đưa vào sân
 -- mất máu / giây theo số giây đứng trong sương. Đầy máu thì sống khoảng 70 giây, đủ chạy gần 2.000 stud. Vào lại vòng sáng thì tính lại từ đầu
 R.PAIN = { { upTo = 20, frac = 0.005 }, { upTo = 45, frac = 0.01 }, { upTo = 65, frac = 0.02 }, { upTo = math.huge, frac = 0.04 } }

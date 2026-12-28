@@ -4,6 +4,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local M = require(Shared.DiChuyenLogic)
 local B = require(Shared.BoCucLogic)
 local R = require(Shared.RunConfig)
+local Nen = require(Shared.Nen)
 local ChongHack = require(script.Parent.ChongHack)
 
 local Di = { onFall = nil } -- onFall(player): cho bài test
@@ -38,7 +39,7 @@ local function readMap()
 			ropes[i] = { a = a.Position, b = b.Position }
 		end
 	end
-	solid.FilterDescendantsInstances = { workspace.BanDo, workspace:FindFirstChild("SanDau") }
+	solid.FilterDescendantsInstances = Nen.list()
 end
 
 local function who(p: Player)

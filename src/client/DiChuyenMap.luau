@@ -3,6 +3,7 @@
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local M = require(Shared.DiChuyenLogic)
 local B = require(Shared.BoCucLogic)
+local Nen = require(Shared.Nen)
 
 local Di = {}
 Di.kind = nil :: string? -- "gio" | "day" | "treo" | nil: đang đi kiểu nào
@@ -44,7 +45,8 @@ function Di.start(c)
 		for i, d in B.DAY_GIO do
 			ropes[i] = { a = mid + Vector3.new(d[1][1], 0, d[1][2]), b = mid + Vector3.new(d[2][1], 0, d[2][2]) }
 		end
-		solid.FilterDescendantsInstances = { workspace.BanDo, workspace:WaitForChild("SanDau", 10) }
+		workspace:WaitForChild("SanDau", 10)
+		Nen.gan(solid)
 	end)
 end
 

@@ -69,8 +69,8 @@ end
 function M.sites(plan)
 	local out = {}
 	for _, o in plan.o do
-		if B.LOAI_LON[o.loai] or o.loai == "LauDai" or o.loai == "NhaNguyen" or o.loai == "TruChuong" or o.loai == "Nguc" or o.loai == "LoRen" or o.loai == "BossMap" then
-			table.insert(out, { id = o.id, loai = o.loai, x = o.x, z = o.z, chat = o.chat })
+		if B.LOAI_LON[o.loai] or o.loai == "LauDai" or o.loai == "NhaNguyen" or o.loai == "TruChuong" or o.loai == "Nguc" or o.loai == "LoRen" or o.loai == "BossMap" or R.MAP == 2 and o.loai == "BossNho" then
+			table.insert(out, { id = o.id, loai = o.loai == "BossNho" and "BossMap" or o.loai, x = o.x, z = o.z, chat = o.chat })
 		end
 	end
 	for i, p in B.COT_GIO do
@@ -115,6 +115,9 @@ function M.lines()
 	end
 	for _, d in B.DUONG do
 		table.insert(out, { d[1], d[2], d[3], d[4], 12, "duong" })
+	end
+	for _, d in B.NET or {} do -- map mới ghi sẵn từng đoạn
+		table.insert(out, d)
 	end
 	for _, d in B.DAY_GIO do
 		table.insert(out, { d[1][1], d[1][2], d[2][1], d[2][2], 0, "gio" })

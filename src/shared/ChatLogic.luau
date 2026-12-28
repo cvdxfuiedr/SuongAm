@@ -31,10 +31,14 @@ T.DICH = {
 	NuHoangGuong = { lua = Y, thanh = K, bang = D, doc = H },
 	MeDamLay = { set = Y, lua = K, mau = D, doc = 0 },
 	VuaSuong = { thanh = Y, set = K, doc = D, bang = 0 },
+	ChuaNaiBaBong = { thanh = Y, lua = K, mau = D, doc = 0 },
 	LaoTuong = { set = Y, thanh = K, mau = D, doc = H },
 	-- quái ngày
 	LinhDaoNgu = { mau = D }, LinhCanh = { mau = D }, ChoTro = { lua = K, bang = D }, XaThu = { mau = D }, QuaChanSat = { set = Y, mau = D },
 	HiepSiSat = { set = Y, mau = H }, KeNemVac = { lua = K, bang = D }, VeBinhLe = { thanh = K, lua = Y },
+	-- quái Rừng Tro Tàn
+	GocCayRinh = { lua = Y, mau = 0, doc = 0 }, NaiSo = { thanh = Y, lua = K, mau = 0 }, ThoDotThan = { lua = K, bang = D, mau = H }, KeGaiBay = { lua = Y, mau = D },
+	LonThan = { bang = D, lua = K, mau = H }, ThoSanCutSung = { set = Y, mau = D }, NguoiGanhThan = { lua = K, bang = D, thanh = Y, mau = 0 },
 	-- kẻ canh mộ, sự kiện
 	CanhMoBua = { thanh = Y, mau = 0, doc = 0 }, CanhMoKiem = { thanh = Y, mau = 0, doc = 0 }, CanhMoDen = { thanh = Y, lua = K, doc = H }, KeSan = { thanh = Y, bang = H },
 	-- boss ngoài map, lâu đài

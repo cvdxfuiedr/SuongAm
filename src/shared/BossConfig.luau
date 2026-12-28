@@ -49,6 +49,7 @@ local LIST = {
 	MeDamLay = script and require(script.Parent.Boss.MeDamLay) or require("./Boss/MeDamLay"),
 	QuyDaBao = script and require(script.Parent.Boss.QuyDaBao) or require("./Boss/QuyDaBao"),
 	VuaSuong = script and require(script.Parent.Boss.VuaSuong) or require("./Boss/VuaSuong"),
+	ChuaNaiBaBong = script and require(script.Parent.Boss.ChuaNaiBaBong) or require("./Boss/ChuaNaiBaBong"),
 	LaoTuong = script and require(script.Parent.Boss.LaoTuong) or require("./Boss/LaoTuong"),
 	NuHoangGuong = script and require(script.Parent.Boss.NuHoangGuong) or require("./Boss/NuHoangGuong"),
 }

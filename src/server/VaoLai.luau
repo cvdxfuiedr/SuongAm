@@ -5,6 +5,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local V = require(Shared.VaoLaiLogic)
 local BL = require(Shared.BossLogic)
 local FogLogic = require(Shared.FogLogic)
+local Nen = require(Shared.Nen)
 local Fog = require(script.Parent.Fog)
 local Kho = require(script.Parent.Kho)
 local Loot = require(script.Parent.Loot)
@@ -161,15 +162,17 @@ local function doDat(x: number, y: number, z: number, lech: number): CFrame? -- 
 	return CFrame.new(hit.Position)
 end
 
--- các trụ chuông cùng tầng từ gần tới xa, rồi trụ bất kỳ tầng nào, không có trụ thì đúng chỗ cũ. nil = không chỗ nào đứng được
+-- các trụ chuông cùng tầng từ gần tới xa, rồi đúng chỗ cũ, cuối cùng mới tới trụ tầng khác. nil = không chỗ nào đứng được
 local function anToan(c): CFrame?
-	local solid = { workspace.Terrain }
-	for _, ten in { "BanDo", "SanDau", "DiaDiem", "DoTranDau" } do
-		table.insert(solid, workspace:FindFirstChild(ten))
-	end
+	local solid = Nen.list({ "DiaDiem", "DoTranDau" })
 	dat.FilterDescendantsInstances, vuong.FilterDescendantsInstances = solid, solid
 	local s = Fog.state(Fight.clock())
+	local trongSang = not s or FogLogic.outside(s, c.x, c.z) < -6
 	for _, cungTang in { true, false } do
+		local cu = not cungTang and trongSang and doDat(c.x, c.y, c.z, TANG)
+		if cu then
+			return cu
+		end
 		local daThu = {}
 		while true do
 			local tru = Loot.nearestBell(c.x, c.z, function(bx, bz, by)
@@ -188,7 +191,7 @@ local function anToan(c): CFrame?
 			end
 		end
 	end
-	return (not s or FogLogic.outside(s, c.x, c.z) < -6) and doDat(c.x, c.y, c.z, 40) or nil
+	return trongSang and doDat(c.x, c.y, c.z, 40) or nil
 end
 
 -- vừa vào lại: chỗ đứng (nil = Run tự tìm), rồi x, z của chỗ vừa rời đi (nil = không phải vừa vào lại). Chỉ dùng một lần

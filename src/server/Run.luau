@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local R = require(Shared.RunConfig)
+local Nen = require(Shared.Nen)
 local FogLogic = require(Shared.FogLogic)
 local Fog = require(script.Parent.Fog)
 local Mobs = require(script.Parent.Mobs)
@@ -46,13 +47,14 @@ local respawn = {} -- [player] = { at = lúc dậy, x, z = chỗ chết }
 local nights = {} -- [UserId] = có mặt lúc hạ boss mấy đêm. Rời ra vào lại vẫn còn
 local gateAt = 0
 local gate = {} -- { part, transparency, collide }
+local RUNG = R.MAP == 2
 local DUSK = 0.7 -- màn hình tối đi rồi mới dời người
 local CALM = 1.5 -- sảnh, trại: mất nhân vật thì chừng này giây sau dậy lại, không bị phạt
 
 local down = RaycastParams.new()
 down.FilterType = Enum.RaycastFilterType.Include
 local function ground(x: number, z: number, from: number?): CFrame
-	down.FilterDescendantsInstances = { workspace.BanDo, workspace.SanDau }
+	down.FilterDescendantsInstances = Nen.list()
 	local hit = workspace:Raycast(Vector3.new(x, from or 250, z), Vector3.new(0, -400, 0), down)
 	return CFrame.new(x, hit and hit.Position.Y or 0, z)
 end
@@ -118,7 +120,8 @@ local function findGate()
 	for _, p in san:GetDescendants() do
 		if p:IsA("BasePart") then
 			local d = p.Position - at
-			if p.Name:match("^SongSat") or (p.Name:match("^RaoVoHinh") and d.Z > 40 and math.abs(d.X) < 5) then
+			-- Map 2 đã giấu cảnh sân cũ: cả bốn hàng rào vô hình đều mở lúc ban ngày
+			if RUNG and p.Name:match("^RaoVoHinh") or not RUNG and (p.Name:match("^SongSat") or p.Name:match("^RaoVoHinh") and d.Z > 40 and math.abs(d.X) < 5) then
 				table.insert(gate, { p, p.Transparency, p.CanCollide })
 			end
 		end
@@ -129,7 +132,7 @@ end
 local function startCF(i: number): CFrame
 	local last = Run.day > 1 and Run.sites[Run.day - 1]
 	local mark = last or BoCuc.plan and moc:FindFirstChild("XuatPhat" .. BoCuc.plan.xuatPhat.i) or moc:FindFirstChild("XuatPhat1") or moc.TamBanDo
-	local at = ground(mark.Position.X + (i - 1) * 5, mark.Position.Z, mark.Position.Y + 20).Position
+	local at = ground(mark.Position.X + (i - 1) * 5, mark.Position.Z, mark.Position.Y + (RUNG and 6 or 20)).Position
 	local mid = moc.TamBanDo.Position
 	if math.abs(mid.X - at.X) + math.abs(mid.Z - at.Z) < 1 then
 		return CFrame.new(at) -- nhìn vào đúng chỗ đang đứng thì hướng thành NaN, engine xóa luôn nhân vật
@@ -145,7 +148,7 @@ local function bagAt(pos: Vector3): Vector3
 		return ground(mid.X + rim.X, mid.Z + rim.Z, mid.Y + 8).Position
 	end
 	-- hầm sâu nhất là 20: dưới nữa là đã lọt khỏi map, đưa về mặt đất
-	return ground(pos.X, pos.Z, pos.Y < mid.Y - 45 and mid.Y + 5 or pos.Y).Position
+	return ground(pos.X, pos.Z, pos.Y < mid.Y - (RUNG and 75 or 45) and mid.Y + 5 or pos.Y).Position
 end
 
 -- chỗ đứng ngoài trời, ngang mặt đất, trong vòng sáng, gần tâm vòng nhất. Tránh lâu đài, mái nhà, sườn gò, vực, chỗ vướng cây đá
@@ -153,9 +156,7 @@ local CASTLE = 190 -- nửa cạnh khu lâu đài
 local function outdoor(s, wide: number?): CFrame? -- wide: chỗ trống phải rộng chừng này
 	local room = wide or 6
 	local mid, solid = moc.TamBanDo.Position, {}
-	for _, name in { "BanDo", "SanDau", "DiaDiem", "DoTranDau" } do
-		table.insert(solid, workspace:FindFirstChild(name))
-	end
+	solid = Nen.list({ "DiaDiem", "DoTranDau" })
 	local sky, near = RaycastParams.new(), OverlapParams.new()
 	sky.FilterType, near.FilterType = Enum.RaycastFilterType.Include, Enum.RaycastFilterType.Include
 	sky.FilterDescendantsInstances, near.FilterDescendantsInstances = solid, solid
@@ -165,9 +166,9 @@ local function outdoor(s, wide: number?): CFrame? -- wide: chỗ trống phải 
 			local a = (i + far / 24) * math.pi / 6
 			local x, z = s.x + math.cos(a) * far, s.z + math.sin(a) * far
 			local dx, dz = math.abs(x - mid.X), math.abs(z - mid.Z)
-			if math.max(dx, dz) > CASTLE and math.max(dx, dz) < R.HALF - 60 and FogLogic.outside(s, x, z) < -6 then
-				local hit = workspace:Raycast(Vector3.new(x, mid.Y + 250, z), Vector3.new(0, -400, 0), sky)
-				if hit and math.abs(hit.Position.Y - mid.Y) < 1.5 and hit.Normal.Y > 0.95 and #workspace:GetPartBoundsInBox(CFrame.new(x, hit.Position.Y + 4, z), Vector3.new(room, 6.5, room), near) == 0 then
+			if (RUNG or math.max(dx, dz) > CASTLE) and math.max(dx, dz) < R.HALF - 60 and FogLogic.outside(s, x, z) < -6 then
+				local hit = workspace:Raycast(Vector3.new(x, mid.Y + (RUNG and 30 or 250), z), Vector3.new(0, -400, 0), sky) -- rừng: dò dưới tán cây và lưng rễ
+				if hit and math.abs(hit.Position.Y - mid.Y) < (RUNG and 18 or 1.5) and hit.Normal.Y > 0.95 and #workspace:GetPartBoundsInBox(CFrame.new(x, hit.Position.Y + 4, z), Vector3.new(room, 6.5, room), near) == 0 then
 					return CFrame.new(hit.Position)
 				end
 			end
@@ -394,7 +395,7 @@ local function night()
 	Run.te = EXTRA.CoQuan ~= nil and EXTRA.CoQuan.te
 	setStage("night", { te = Run.te or nil })
 	local khai = Run.ngan and ChonTran.map()
-	Run.boss = khai and Ngan.pick(Run.seed, khai, Run.forceBoss) or Night.pick(Run.day, Run.seed, Run.forceBoss or workspace:GetAttribute("TrumCuoi"))
+	Run.boss = khai and Ngan.pick(Run.seed, khai, Run.forceBoss) or Night.pick(Run.day, Run.seed, Run.forceBoss or workspace:GetAttribute("TrumCuoi"), workspace:GetAttribute("MapSo"))
 	Fight.start(khai and khai.hp[Run.boss] or Night[Run.day].hp, Run.boss, Run.te)
 end
 
@@ -649,6 +650,9 @@ function Run.init(fight)
 	Mobs.onDead = Loot.mobDead
 	Mobs.onHit = function(d)
 		Fight.toAll("mobHit", d)
+	end
+	Mobs.onBay = function(p, secs)
+		Fight.cham(p, api.clock() + secs)
 	end
 	-- remote phải có đủ trước khi client vào
 	Fight.beforePlayers = function(net)

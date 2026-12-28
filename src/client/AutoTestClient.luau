@@ -585,13 +585,14 @@ function T.start(c)
 		cmd.khopXong()
 		local MP, A = require(ReplicatedStorage.Shared.MobPoses), require(ReplicatedStorage.Shared.ArtNames)
 		local id, src = ten or c.Boss.id, nil
-		for _, kit in { "Map1_Quai", "Map1_Quai2", "Map1_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do
+		for _, kit in { "Map1_Quai", "Map1_Quai2", "Map1_Trum", "Map2_Quai", "Map2_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do
 			local k = ReplicatedStorage.DoHoa:FindFirstChild(kit)
 			src = src or k and k:FindFirstChild(id)
 		end
 		src = src or ReplicatedStorage.DoHoa:FindFirstChild(id)
 		local names, cha = nil, nil
 		if ten then names, cha = MP.boPhan(MP.BO[ten]) else names, cha = A.BOSS[id].BO_PHAN, A.BOSS[id].CHA end
+		local function mauCua(src)
 		local goc = {} -- [bộ phận] = { khop, lech = { khung của từng khối tính từ khớp } }
 		for _, n in names do
 			local g = src and src:FindFirstChild(n)
@@ -604,18 +605,26 @@ function T.start(c)
 				goc[n] = o
 			end
 		end
+		return goc
+		end
+		local that = mauCua(src)
+		local bongId = not ten and A.BOSS[id].BONG
+		local bong = bongId and mauCua(src.Parent:FindFirstChild(bongId)) -- hình của bóng thiếu vài bộ phận, đo theo mẫu riêng của nó
 		local out = { khung = 0, khop = 0, dau = "", khoi = 0, thua = 0, so = 0 }
 		local con = RunService.Heartbeat:Connect(function()
 			for _, m in (ten and workspace.QuaiTam or workspace):GetChildren() do
 				if m.Name ~= (ten or "Boss") or not m:IsA("Model") then continue end
 				local w = {}
+				local goc = bong and not m:FindFirstChild("ChanTrai") and bong or that
+				if goc == bong then out.bong = true end
 				for n, o in goc do
 					local g, list = m:FindFirstChild(n), {}
 					for _, p in g and g:GetDescendants() or {} do
 						if p:IsA("BasePart") and p.Name ~= "Khop" then table.insert(list, p) end
 					end
-					if #list ~= #o.lech then out.thua = math.max(out.thua, math.abs(#list - #o.lech)) end
-					if not list[1] or list[1].Position.Y < -100 then continue end -- đang cất đi
+					if list[1] and list[1].Position.Y < -100 then continue end -- đang cất đi
+					if #list ~= #o.lech then out.thua = math.max(out.thua, math.abs(#list - #o.lech)) out.dau = ("%s có %d khối, mẫu %d"):format(n, #list, #o.lech) end
+					if not list[1] then continue end
 					w[n] = list[1].CFrame * o.lech[1]:Inverse()
 					for i = 2, math.min(#list, #o.lech) do
 						out.khoi = math.max(out.khoi, (list[i].Position - (w[n] * o.lech[i]).Position).Magnitude)
@@ -635,7 +644,7 @@ function T.start(c)
 				if w.Than then out.khung += 1 end
 			end
 		end)
-		for _, o in goc do out.so += #o.lech end
+		for _, o in that do out.so += #o.lech end
 		doKhop = { con = con, out = out }
 		return out.so
 	end

@@ -50,7 +50,7 @@ function S.sim(night, seed, skill, n, o)
 		L.HEROES, L.WEAPONS = H.TABLE, require("../../src/shared/Weapons")
 	end
 	local hw = team0 and HL.new()
-	local pair = cfg.PAIR ~= nil
+	local pair, bong = cfg.PAIR ~= nil, cfg.BONG ~= nil
 	local old = base == B and not team0 -- Kẻ Gác Chuông: giữ nguyên cách tính từ bước 3 để so được với số cũ
 	local b, now, dt = BL.new(0, 0, 0, n, 0, cfg), 0, 1 / 60
 	b.maxHp *= te * N[night].hp * (o.mult and o.mult / cfg.HP_MULT[n] or 1)
@@ -127,6 +127,13 @@ function S.sim(night, seed, skill, n, o)
 	end
 	local function pick(m, wait)
 		local all = BL.bodies(b)
+		if bong then -- Chúa Nai: hình thật ở gần thì đánh nó, không thì chém bóng gần nhất
+			m.pick = nil
+			for _, k in all do if not m.pick or gap(m, k) < gap(m, m.pick) then m.pick = k end end
+			if gap(m, b) < 16 then m.pick = b end
+			m.look = now
+			return
+		end
 		if pair then -- cặp chó: đánh con gần nhất
 			m.pick = nil
 			for _, k in all do if not m.pick or gap(m, k) < gap(m, m.pick) then m.pick = k end end
@@ -190,8 +197,9 @@ function S.sim(night, seed, skill, n, o)
 	-- chém trúng một thân của boss. Trả về true nếu boss chết
 	local function strike(foe, damage, poise)
 		local evs
-		if pair then
-			evs = BL.hurt(b, damage, poise, now, foe)
+		if pair or bong then
+			local chiu = BL.chiu(b, foe)
+			evs = BL.hurt(b, damage * chiu, poise * chiu, now, foe)
 		elseif foe ~= b then
 			evs = BL.shatter(b, foe.id, now)
 			for _, e in evs do
@@ -214,7 +222,7 @@ function S.sim(night, seed, skill, n, o)
 		local fed = {}
 		for _, h in hits do
 			local ref, who = h.foe.ref, team[h.by]
-			if b.state == "dead" or b.state == "hidden" or not live(ref) or ref ~= b and not pair and h.kind == "tick" then continue end
+			if b.state == "dead" or b.state == "hidden" or not live(ref) or ref ~= b and not pair and not bong and h.kind == "tick" then continue end
 			if h.slow then b.slowTill = math.max(b.slowTill or 0, now + h.slow) end
 			if h.kind == "skill" and not fed[h.by] then fed[h.by] = true; L.charge(who.f, "skill") end
 			if (h.damage > 0 or h.poise > 0 or ref ~= b) and strike(ref, h.damage, h.poise) then return true end
@@ -258,6 +266,13 @@ function S.sim(night, seed, skill, n, o)
 						m.flee = { from = now + REACT, till = e.hitAt + 0.1, e = e, a = a }
 					end
 				end
+			elseif e.type == "phu" then -- một con khác lao tới hay nổi gạc: bước ra khỏi vạch, đang bận tránh vạch khác thì né
+				for _, m in up do
+					if out(m, e, a) and rand() < 0.3 + 0.7 * skill then
+						if m.flee and now < m.flee.till then plan(m, e.hitAt + math.sqrt((m.x - e.x) ^ 2 + (m.z - e.z) ^ 2) / a.speed)
+						else m.flee = { from = now + REACT, till = e.hitAt + 0.6, e = e, a = a } end
+					end
+				end
 			elseif e.type == "attack" and (a.shape == "spots" or a.shape == "rays" and not a.spread) then
 				for _, m in up do
 					m.busy = nil
@@ -299,7 +314,7 @@ function S.sim(night, seed, skill, n, o)
 						k.done[m] = true
 						if r == "hit" then
 							local res, dealt = L.takeHit(m.f, BL.damageOf(b, k.e), now, true)
-							took(k.e.echo and "TiengVong" or k.e.name, dealt)
+							took(k.e.echo and "TiengVong" or k.e.phu and k.e.name .. "(phu)" or k.e.name, dealt)
 							if res == "dead" then fell(m) end
 						end
 					end
@@ -338,7 +353,7 @@ function S.sim(night, seed, skill, n, o)
 		for _, m in team do
 			local f = m.f
 			if not f.dead then
-				if pair and rand() < 0.03 or pair and not m.pick or m.pick and not live(m.pick) then pick(m, 0.5) end
+				if (pair or bong) and rand() < 0.03 or pair and not m.pick or m.pick and not live(m.pick) then pick(m, 0.5) end
 				if not b.clones then m.pick = nil end
 				local foe = m.pick or b
 				local goal, stop = foe, cfg.RADIUS + 4

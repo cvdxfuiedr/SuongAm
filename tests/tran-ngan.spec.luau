@@ -150,7 +150,7 @@ check("cất thưởng: không mở bậc Sương Đặc, không tính hạ trù
 local mac = T.khai({}, BOSS)
 local gap = {}
 for seed = 1, 400 do local id = T.pick(seed, mac) gap[id] = (gap[id] or 0) + 1 end
-local deu = #mac.boss == 4 and #mac.loi == 0 and mac.ten == "Chua dat ten"
+local deu = #mac.boss == 4 and #mac.loi == 0 and mac.ten == "Map 1" and T.khai({ MapSo = 2 }, BOSS).ten == "Map 2"
 for _, id in mac.boss do deu = deu and (gap[id] or 0) > 60 and mac.hp[id] == T.HP[id] and not table.find(N[3].list, id) end
 check("map không khai: bốn trùm đêm 1, 2 ra đều nhau, không lẫn trùm cuối", deu)
 check("trùm lạ thì bỏ qua, ép đúng tên thì được", T.pick(3, mac, "VuaSuong") == T.pick(3, mac) and T.pick(3, mac, "QuyDaBao") == "QuyDaBao")
@@ -165,6 +165,12 @@ local nCu = N[1].list
 N[1].list = { "MeDamLay" }
 check("map đổi NightConfig thì trận ngắn đổi theo", T.khai({}, BOSS).boss[1] == "MeDamLay" and #T.khai({}, BOSS).boss == 3)
 N[1].list = nCu
+local mapCu = N.MAP
+N.MAP = { [2] = { [1] = { "LaoTuong" }, [3] = { "ChuaNaiBaBong" } } }
+local m2 = T.khai({ MapSo = 2 }, BOSS)
+check("Map 2 có boss đêm riêng thì trận ngắn dùng boss đó, Map 1 không đổi", table.concat(m2.boss, " ") == "LaoTuong CoThuTro QuyDaBao" and #T.khai({}, BOSS).boss == 4, table.concat(m2.boss, " "))
+check("boss riêng của map chưa cân: tính máu theo đêm của nó", math.abs(T.khai({ NganBoss = "ChuaNaiBaBong" }, BOSS).hp.ChuaNaiBaBong - N[3].hp * T.HP_DEM[3]) < 1e-9)
+N.MAP = mapCu
 check("trận đủ còn nguyên nhịp 900 giây", R.DAY[#R.DAY].at == 900 and #N == 3 and F.plan(1, mid, mid).ngan == nil)
 print(("KẾT QUẢ: %d PASS, %d FAIL"):format(pass, fail))
 if fail > 0 then error("có test FAIL") end

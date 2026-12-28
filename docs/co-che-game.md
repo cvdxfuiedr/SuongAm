@@ -208,3 +208,12 @@ Hình: `art/Sanh.rbxm`. Có cổng lên đường, giá áo đổi nhân vật, 
 - Mỗi file `.rbxm` một lúc chỉ một người sửa.
 
 Chưa có trong game (đừng vẽ trước khi chốt): đổi địa hình cả vùng, 4 nhân vật đợt sau.
+
+## Map 2, Rừng Tro Tàn (đang thử, số tạm)
+
+Bật bằng `workspace.MapSo = 2`. Chi tiết và số: `docs/hop-dong-co-quan.md` mục 14, 15.
+
+- Map 3.600 x 3.600 stud, không xáo công trình. Ba trong sáu sân boss được dùng mỗi trận, chỗ xuất phát bốc ngẫu nhiên.
+- Quái riêng: Gốc Cây Rình, Nai Sọ, Thợ Đốt Than, Kẻ Gài Bẫy. Boss nhỏ: Lợn Than, Thợ Săn Cụt Sừng, Người Gánh Than. Boss đêm cuối: Chúa Nai Ba Bóng.
+- Cơ quan riêng: Mắt Than, nhựa sống, vòng dây leo, thân cây treo, hố lá, sàn kéo dây, tổ quạ, hình quạ canh.
+- Chưa có: Gió Đổi Chiều, lái buôn đi rong, xe tang.

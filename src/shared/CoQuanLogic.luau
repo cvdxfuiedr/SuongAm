@@ -2,6 +2,8 @@
 -- Hàm thuần, server và client dùng chung. Map tự khai bằng thẻ CollectionService + thuộc tính (docs/hop-dong-co-quan.md), không map nào phải sửa file này.
 local M = script and require(script.Parent.MobLogic) or require("./MobLogic")
 
+local Rung = script and require(script.Parent.RungLogic) or require("./RungLogic") -- cơ quan của rừng
+
 local C = {}
 C.arrow = M.testStrike -- tên của bẫy bay đúng như tên của quái
 
@@ -13,6 +15,14 @@ C.THE = {
 	TuongGia = "PhongAn_TuongGia", RuongAn = "PhongAn_Ruong", QuaiAn = "PhongAn_Quai", -- phòng ẩn
 }
 C.THU_TU = { "Khu", "SuongCua", "CuaTat", "Cua", "CanGat", "LoTen", "BanDap", "TuongNut", "DenTru", "BaoDong", "ChuongLon", "TuongGia", "RuongAn", "QuaiAn" }
+
+for _, k in Rung.THU_TU do
+	C.THE[k] = Rung.THE[k]
+	table.insert(C.THU_TU, k)
+end
+
+-- Model của bên vẽ: khối con nào là cỡ thật của món. Không ghi thì lấy cả hình
+C.HOP = { TuongNut = "Khung", MatThan = "Vung", NhuaSong = "Vung", Vong = "Vung", CayTreo = "Vung", HoLa = "Vung", SanKeo = "Vung", ToQua = "Khung", HinhQua = "Khung" }
 
 C.BAO_TRUOC = 0.5 -- bẫy nào cũng báo trước ít nhất chừng này giây
 C.CUA = { hold = 0.8, chia = 1, dong = 0.9, ho = 5 } -- giữ nút | mở từ ngoài tốn mấy chìa | báo trước khi đóng lại | có ai cách cửa chừng này stud thì chưa đóng
@@ -63,6 +73,11 @@ end
 
 -- a: bảng thuộc tính của mốc (GetAttributes)
 function C.read(kind: string, a)
+	if Rung.THE[kind] then
+		local r = Rung.read(kind, a)
+		r.noi = {}
+		return r
+	end
 	local o: any = { noi = C.names(a.Noi) }
 	if kind == "Cua" then
 		o.mo = a.MoSan == true
@@ -114,7 +129,7 @@ C.TIM = {
 function C.link(list): ({ [string]: { any } }, { string })
 	local by, out, bad = {}, {}, {}
 	for _, e in list do
-		if e.id then
+		if e.id and e.kind ~= "HinhQua" then -- hình quạ cố ý mang cùng Id với mốc của nó
 			local k = e.scope .. "/" .. e.id
 			if by[k] then
 				table.insert(bad, ("trùng Id %s (%s)"):format(e.id, e.scope))

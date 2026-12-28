@@ -526,8 +526,9 @@ end
 local function hitBoss(p: Player, o, damage: number, poise: number, kind: string, now: number, ch)
 	local id, chat = boss.cfg.id, ch.chat
 	local b = boss
-	local dealt = math.floor(damage * Chat.mult(id, chat) * Chat.extra(o.chat, now) + 0.5)
-	bossEvents(BL.hurt(b, dealt, poise, now, o))
+	local chiu = BL.chiu(b, o) -- chém vào bóng của Chúa Nai thì ăn ít hơn
+	local dealt = math.floor(damage * chiu * Chat.mult(id, chat) * Chat.extra(o.chat, now) + 0.5)
+	bossEvents(BL.hurt(b, dealt, poise * chiu, now, o))
 	toAll("bossHit", { userId = p.UserId, dealt = dealt, kind = kind, by = o.id, yeu = Chat.sign(id, chat), chat = chat })
 	if ch.diem and dealt > 0 and Chat.NO[chat] and boss == b and state == "fight" and b.state ~= "dead" and not o.fallen then
 		o.chat = o.chat or Chat.new()
@@ -573,7 +574,7 @@ function Fight.strikeFoe(p: Player, h, now: number): any
 		if h.slow then
 			boss.slowTill = math.max(boss.slowTill or 0, now + h.slow)
 		end
-		if foe.ref ~= boss and not boss.cfg.PAIR then
+		if foe.ref ~= boss and boss.cfg.SPLIT then
 			if h.kind == "tick" or foe.ref.gone then
 				return nil -- mưa tên, ấn cháy không tự vạch mặt hình giả
 			end
@@ -766,6 +767,9 @@ local function resolveStrikes(now: number)
 						elseif res == "hit" or res == "guardbreak" then
 							p:SetAttribute("Do", false)
 						end
+						if rec.onHit and dealt > 0 then
+							rec.onHit(p, now)
+						end
 						sync(p, d, { result = res, dealt = dealt })
 						toAll("hurt", { userId = p.UserId, result = res, dealt = dealt })
 						Fight.lastResult = { sx = s.x + ox, sz = s.z + oz, look = d.root.CFrame.LookVector, at = d.root.Position, player = p, result = res, attack = s.name, dealt = dealt, lateRaw = d.lateRaw, facing = front, guardAgo = t - d.f.guardAt, waited = now - t, hitch = evalT - t }
@@ -802,6 +806,15 @@ function Fight.buff(p: Player, id: string)
 	end
 	showBuffs(p, d)
 	sync(p, d)
+end
+
+-- đi chậm lại tới lúc till (sụp hố lá)
+function Fight.cham(p: Player, till: number)
+	local d = fighters[p]
+	if d then
+		d.chamTill = math.max(d.chamTill or 0, till)
+		p:SetAttribute("Cham", d.chamTill)
+	end
 end
 
 -- ra đòn thì hết kẹo lặng
@@ -920,7 +933,7 @@ local function resolveAttacks(now: number)
 						o, gap = k, far
 					end
 				end
-				if o and (o == boss or boss.cfg.PAIR) then
+				if o and (o == boss or not boss.cfg.SPLIT) then
 					local dealt = math.floor(a.damage * L.power(d.f, now) * greased(d, now) + 0.5)
 					L.charge(d.f, a.kind)
 					hitBoss(p, o, dealt, a.poise, a.kind, now, Fight.chatOf(d, a, now))

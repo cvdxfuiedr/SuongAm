@@ -3,6 +3,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local K = require(Shared.LootLogic)
+local R = require(Shared.RunConfig)
+local Nen = require(Shared.Nen)
 local C = require(Shared.CombatConfig)
 local Hero = require(Shared.NhanVat)
 local Dung = require(Shared.DoDungLogic)
@@ -27,6 +29,7 @@ local match, seed, nextId = 0, 0, 0
 local day = 1
 local keys = 0 -- chìa khóa của cả đội
 local te = 0 -- Vật Tế của cả đội
+local nhua: string? = nil -- phúc lành Nhựa Sống cả đội đã chọn trong trận này
 local keyElite = false -- hôm nay còn chìa ở đội trưởng không
 local keyChests = {} -- [tên rương] = true: rương này còn giấu chìa
 local keyGone = {} -- [tên rương] = true: chìa trong đó cả trận này đã có người lấy
@@ -52,7 +55,7 @@ local function snapshot(st, p: Player?)
 	end
 	return {
 		match = match, day = day, level = s.level, souls = s.souls, kills = s.kills, weapons = s.weapons, equip = s.equip, hero = s.hero,
-		charms = s.charms, luat = s.luat, kinh = s.kinh, prayed = s.prayed, stones = s.stones, keys = keys, te = te, shop = st.shop, dung = s.dung, cho = st.cho and { name = st.cho.name, hiem = st.cho.hiem, list = st.cho.list } or nil, opened = opened, chapels = prayed, pending = st.pending,
+		charms = s.charms, luat = s.luat, nhua = s.nhua, kinh = s.kinh, prayed = s.prayed, stones = s.stones, keys = keys, te = te, shop = st.shop, dung = s.dung, cho = st.cho and { name = st.cho.name, hiem = st.cho.hiem, list = st.cho.list } or nil, opened = opened, chapels = prayed, pending = st.pending,
 		lay = Loot.taken and p and Loot.taken(p) or {},
 	}
 end
@@ -199,15 +202,19 @@ local FILE = { XeHang = "DoVatMoi", HamMo = "DiaDiem", LoRen = "DiaDiem" } -- c�
 for _, k in { "RuongQuy", "RuongLauDai", "RuongKho", "ThungGo", "BinhDat", "QuangDa", "GiaVuKhi", "LaiBuon", "BanDoKho", "An", "BanThuong", "KhoBau", "CuaThap", "CuaKho", "TuongGia" } do
 	FILE[k] = "DoVat9"
 end
+local CO_SAN = { TruChuong = true, LaiBuon = true, NhaNguyen = true, LoRen = true }
+local campAt: Vector3? = nil -- trụ chuông ở trại nghỉ thì vẫn phải dựng
 local ray = RaycastParams.new()
 ray.FilterType = Enum.RaycastFilterType.Include
 
 local function groundY(x: number, z: number, from: number): number -- from: độ cao áng chừng của chỗ đứng
-	local list = {}
+	local list = Nen.list()
 	local map = workspace:FindFirstChild("BanDo")
-	-- pairs: thiếu một thư mục ở giữa thì mấy cái sau vẫn được tính
-	for _, f in pairs({ map and (map:FindFirstChild("Hinh") or map), map and map:FindFirstChild("CongTrinh"), workspace:FindFirstChild("SanDau"), workspace:FindFirstChild("Terrain") }) do
-		table.insert(list, f)
+	local hinh = map and map:FindFirstChild("Hinh")
+	if hinh then -- map cũ: mốc trong BanDo không tính là đất
+		table.remove(list, table.find(list, map))
+		table.insert(list, hinh)
+		table.insert(list, map:FindFirstChild("CongTrinh"))
 	end
 	ray.FilterDescendantsInstances = list
 	local hit = workspace:Raycast(Vector3.new(x, from + 3, z), Vector3.new(0, -60, 0), ray)
@@ -226,7 +233,11 @@ local function build(kind: string, name: string, at: CFrame, attrs, neoAt: CFram
 	local m = Instance.new("Model")
 	m.Name = name
 	m.ModelStreamingMode = Enum.ModelStreamingMode.Atomic -- map nạp dần: tới máy khách thì tới đủ cả món, khỏi có món rỗng không lời nhắc
-	if src and src:IsA("PVInstance") then
+	if R.MAP == 2 and CO_SAN[kind] and at.Position ~= campAt then -- map đã dựng sẵn trụ, xe, miếu, lò: chỉ cần chỗ bấm
+		local b = Instance.new("Part")
+		b.Name, b.Size, b.CFrame, b.Transparency, b.CanCollide, b.CanQuery = "Hinh", Vector3.one, at * CFrame.new(0, 1, 0), 1, false, false
+		b.Parent = m
+	elseif src and src:IsA("PVInstance") then
 		local c = src:Clone()
 		c:PivotTo(at * c:GetPivot())
 		c.Name = "Hinh"
@@ -720,6 +731,7 @@ function Loot.join(p: Player)
 		st = {}
 		fresh(st)
 	end
+	st.s.nhua = nhua
 	st.tokens, st.tokenAt, st.dirty = PER_SEC, api.clock(), false
 	states[p] = st
 	apply(p, st)
@@ -766,7 +778,7 @@ end
 -- xóa cả trận
 function Loot.clear()
 	match += 1
-	day, keys, te = 1, 0, 0
+	day, keys, te, nhua = 1, 0, 0, nil
 	table.clear(keyGone)
 	table.clear(away) -- túi của họ mất theo world:ClearAllChildren
 	sweep(fresh)
@@ -851,7 +863,9 @@ end
 function Loot.camp(newSeed: number, n: number, tru: CFrame, xe: CFrame)
 	turn(n)
 	seed = newSeed
+	campAt = tru.Position
 	bell("TruChuong1", tru)
+	campAt = nil
 	cart = { x = xe.X, y = xe.Y, z = xe.Z }
 	local model, neo = build("XeHang", "XeHang", xe, { Loai = "buon" }, CFrame.new(0, 3, -4))
 	prompt(neo, 0, 12, onCart)
@@ -965,6 +979,24 @@ function Loot.useTe(): boolean
 		mark(p, st)
 	end
 	return true
+end
+
+-- cả đội nhận một phúc lành (server/CoQuanRung), giữ tới hết trận
+function Loot.sap(id: string)
+	nhua = id
+	for _, st in away do
+		st.s.nhua = id
+	end
+	for p, st in states do
+		local was = st.mods.hpMax
+		st.s.nhua = id
+		apply(p, st, true)
+		api.heal(p, math.max(0, st.mods.hpMax - was))
+		local f = api.fighter(p)
+		if f and id == "am" and not f.dead then
+			api.setFlasks(p, math.min(st.mods.flasks, f.flasks + 1))
+		end
+	end
 end
 
 function Loot.te(): number

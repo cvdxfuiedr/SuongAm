@@ -1,6 +1,7 @@
 -- Bố cục map lớn, hàm thuần: chỗ nào cố định, chỗ nào xáo theo seed của TRẬN. Cùng seed thì lúc nào cũng ra y như nhau.
 -- Mọi toạ độ ở đây đo từ mốc TamBanDo (x sang đông, z xuống nam). tools/tao-map-lon.mjs đọc chính các bảng này để dựng địa hình,
 -- server/BoCuc dựng công trình theo B.plan. Đổi vị trí ô thì phải chạy lại tools/tao-map-lon.mjs rồi tests/map-lon.mjs.
+local R = script and require(script.Parent.RunConfig) or require("./RunConfig")
 local B = {}
 
 B.HALF = 1200
@@ -339,6 +340,10 @@ end
 -- tên Model trong art/CongTrinh.rbxm
 function B.model(o): string
 	return o.loai .. "_" .. o.kieu
+end
+
+if R.MAP == 2 then
+	require(script.Parent.RungMap).apply(B)
 end
 
 return B

@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local M = require(Shared.MobConfig)
+local Nen = require(Shared.Nen)
 local Chat = require(Shared.ChatLogic)
 local ML = require(Shared.MobLogic)
 local MP = require(Shared.MobPoses)
@@ -26,6 +27,7 @@ local arrows, arrowPool, ballPool, stripPool = {}, {}, {}, {}
 local waves = {} -- sóng đất đang loang: { t, at, range, speed, parts }
 local WAVE = 26 -- số mảnh của một vòng sóng
 local fires = {} -- vòng lửa đang chờ nổ: { at, r, from, t, ring }
+local bays = {} -- [id] = { at, len, till, model, ham } bẫy sắt đang gài
 local frame = 0
 local moveParts, moveCFs = {}, {}
 local shotRay = RaycastParams.new()
@@ -68,7 +70,7 @@ local function protoOf(kind: string, elite: boolean)
 		return protos[key]
 	end
 	local src = nil
-	for _, name in { "Map1_Quai", "Map1_Quai2", "Map1_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do -- Map1_*: vẽ lại theo phong cách mới, đứng đầu nên thắng bản cũ cùng tên; kẻ canh mộ, kẻ săn nằm ở art/SuKien.rbxm. Đội quân lâu đài, boss ngoài map: art/QuaiMoi.rbxm
+	for _, name in { "Map1_Quai", "Map1_Quai2", "Map1_Trum", "Map2_Quai", "Map2_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do -- Map1_*: vẽ lại theo phong cách mới, đứng đầu nên thắng bản cũ cùng tên; kẻ canh mộ, kẻ săn nằm ở art/SuKien.rbxm. Đội quân lâu đài, boss ngoài map: art/QuaiMoi.rbxm
 		local kit = ReplicatedStorage.DoHoa:FindFirstChild(name)
 		src = src or kit and kit:FindFirstChild(kind)
 	end
@@ -175,10 +177,32 @@ local function makeBody(kind: string, elite: boolean)
 	return body
 end
 
+-- bộ phận đã bị đánh gãy (sọt, nanh, gạc) thì ẩn. r.sot: còn mấy món
+local function hideSot(r, b)
+	if not r.sot then
+		return
+	end
+	for i, g in b.proto.groups do
+		local thu = r.k.sot and table.find(r.k.sot.phan, g.name)
+		if thu then
+			local mat = r.sot < thu
+			for _, p in b.parts[i] do
+				p.LocalTransparencyModifier = mat and 1 or 0
+				for _, c in p:GetDescendants() do
+					if c:IsA("ParticleEmitter") or c:IsA("Light") or c:IsA("Fire") or c:IsA("Smoke") then
+						c.Enabled = not mat
+					end
+				end
+			end
+		end
+	end
+end
+
 local function takeBody(r)
 	local list = pool[r.key]
 	local b = list and table.remove(list) or makeBody(r.kind, r.elite)
 	b.model.Parent = folder
+	hideSot(r, b)
 	r.body, r.bar, r.fade = b, nil, nil
 end
 
@@ -285,6 +309,7 @@ end
 
 local function add(row)
 	local id, kindNo, elite, x, y, z, yaw, hp = table.unpack(row, 1, 8)
+	local sot = row[10]
 	local kind = M.ORDER[kindNo]
 	if not kind then
 		return
@@ -293,13 +318,14 @@ local function add(row)
 	local pos = Vector3.new(x, y, z)
 	mobs[id] = {
 		id = id, kind = kind, elite = elite, key = elite and kind .. "+" or kind, k = k, set = MP.BO[kind], thu = MP.THU[MP.BO[kind]] == true,
-		pos = pos, goal = pos, vel = Vector3.zero, yaw = yaw, goalYaw = yaw, seenT = 0, state = "idle", hp = hp,
+		pos = pos, goal = pos, vel = Vector3.zero, yaw = yaw, goalYaw = yaw, seenT = 0, state = "idle", hp = hp, sot = sot,
 		phase = id * 1.7, speed = 0, cur = {}, lag = 0, flinchTill = 0, stunTill = 0, freezeTill = 0, guardTill = 0,
 		out = { id = id, pos = pos, radius = k.radius, height = k.height, elite = elite, dead = false },
 	}
 end
 
 local on = {}
+local giveBay -- viết ở dưới, chỗ bẫy sắt
 
 function on.ds(rows)
 	local keep = {}
@@ -332,6 +358,9 @@ function on.ds(rows)
 			end
 		end
 		table.clear(waves)
+		for id in bays do
+			giveBay(id)
+		end
 	end
 end
 
@@ -385,6 +414,110 @@ function on.gat(id, untilT)
 	end
 end
 
+-- ===== bẫy sắt của Kẻ Gài Bẫy =====
+local bayMau = nil
+local function makeBay(): Model
+	if not bayMau then
+		local kit = ReplicatedStorage.DoHoa:FindFirstChild("Map2_Quai")
+		local src = kit and kit:FindFirstChild("BaySat")
+		if src and src:IsA("Model") then
+			bayMau = src:Clone()
+		else
+			bayMau = Instance.new("Model")
+			local p = Instance.new("Part")
+			p.Shape, p.Size, p.CFrame, p.Color, p.Material = Enum.PartType.Cylinder, Vector3.new(0.3, 3, 3), CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(110, 60, 50), Enum.Material.Metal
+			p.Parent = bayMau
+		end
+		for _, p in bayMau:GetDescendants() do
+			if p:IsA("BasePart") then
+				quiet(p)
+			end
+		end
+		bayMau.PrimaryPart = nil
+		bayMau.WorldPivot = CFrame.identity -- khung đo theo hướng của pivot: phải dựng thẳng trước
+		local khung, co = bayMau:GetBoundingBox()
+		bayMau.WorldPivot = CFrame.new(khung.Position - Vector3.new(0, co.Y / 2, 0)) -- tâm ngay dưới đế, mẫu đặt đâu cũng được
+	end
+	return bayMau:Clone()
+end
+
+-- u: 0 há răng, 1 sập
+local function hamBay(o, u: number)
+	for name, goc in o.ham do
+		o.model[name]:PivotTo(goc * CFrame.Angles(0, 0, math.rad(82) * u * (name == "HamTrai" and -1 or 1)))
+	end
+end
+
+function giveBay(id: number)
+	local o = bays[id]
+	if o then
+		bays[id] = nil
+		o.model:Destroy()
+		if o.ring then
+			ctx.Fx.ringOff(o.ring)
+		end
+	end
+end
+
+function on.bay(d)
+	giveBay(d[1])
+	local at = Vector3.new(d[2], d[3], d[4])
+	local model = makeBay()
+	model:PivotTo(CFrame.new(at) * CFrame.Angles(0, d[1] * 1.3, 0))
+	local o = { at = at, len = d[5], till = d[6], model = model, ham = {}, u = 1 }
+	for _, name in { "HamTrai", "HamPhai" } do
+		local h = model:FindFirstChild(name)
+		if h and h:IsA("Model") then
+			local khop = h:FindFirstChild(ArtNames.KHOP)
+			if khop and khop:IsA("BasePart") then
+				h.PrimaryPart = khop -- xoay quanh bản lề
+			end
+			o.ham[name] = h:GetPivot()
+		end
+	end
+	hamBay(o, 1)
+	model.Parent = folder
+	bays[d[1]] = o
+	ctx.Fx.play("NeBui", at + Vector3.new(0, 0.5, 0))
+end
+function on.bayTan(id)
+	giveBay(id)
+end
+function on.baySap(id)
+	local o = bays[id]
+	if o then
+		hamBay(o, 1)
+		o.sap = ctx.now()
+		ctx.Fx.play("BunNo", o.at + Vector3.new(0, 1, 0), "BunNo")
+	end
+end
+
+local function stepBays(now: number)
+	for id, o in bays do
+		if o.sap and now > o.sap + 1.6 or now > o.till + 1 then
+			giveBay(id)
+		elseif not o.sap then
+			local u = 1 - math.clamp((now - o.len + 0.6) / 0.6, 0, 1) -- từ từ há răng, há hết là bắt đầu ăn
+			if u ~= o.u then
+				o.u = u
+				hamBay(o, u)
+			end
+			local root = ctx.root()
+			local gan = root and (root.Position - o.at).Magnitude < 34
+			if gan and not o.ring then
+				o.ring = ctx.Fx.ring(o.at, 1.7)
+				ctx.Fx.ringAt(o.ring, o.at, 1.7, 0.4)
+			elseif not gan and o.ring then
+				ctx.Fx.ringOff(o.ring)
+				o.ring = nil
+			end
+		elseif o.ring then
+			ctx.Fx.ringOff(o.ring)
+			o.ring = nil
+		end
+	end
+end
+
 function on.don(id, name, startAt, hitAt, endAt, userId)
 	local r = mobs[id]
 	if r and not r.dead and M.ATTACKS[name] then
@@ -426,7 +559,7 @@ function on.ban(id, seq, t, d)
 	local key = id .. ":" .. seq
 	giveArrow(key)
 	local fx, fz = BL.forward(d[4])
-	local ball = d[7] ~= nil and d[7] ~= "BanNo"
+	local ball = d[7] ~= nil and d[7] ~= "BanNo" and d[7] ~= "CungManh" and d[7] ~= "CungBa"
 	local cfg = M.ATTACKS[d[7]] or M.ATTACKS.BanNo
 	arrows[key] = { part = ball and takeBall() or takeArrow(), ball = ball, speed = cfg.speed, full = cfg.range, t = t, from = Vector3.new(d[1], d[2] + CHEST, d[3]), dir = Vector3.new(fx, d[5], fz), range = d[6], fresh = true }
 end
@@ -449,6 +582,17 @@ function on.choang(id, untilT)
 		calm(r)
 		r.stunTill = untilT
 		ctx.Fx.play("Choang", r.pos + Vector3.new(0, r.k.height, 0))
+	end
+end
+
+function on.vo(id, con)
+	local r = mobs[id]
+	if r then
+		r.sot = con
+		if r.body then
+			hideSot(r, r.body)
+			ctx.Fx.play(r.k.sot.truoc and "GuongVo" or "BunNo", r.pos + Vector3.new(0, r.k.height * 0.7, 0))
+		end
 	end
 end
 
@@ -509,13 +653,18 @@ function V.model(id: number): Model?
 	return r and r.body and r.body.model or nil
 end
 
+-- đang giả làm gốc cây, chưa ai đánh trúng: khóa mục tiêu không được lộ nó ra
+local function dangRinh(r): boolean
+	return r.k.rinh == true and r.state == "idle" and r.hp > 0.999
+end
+
 -- con gần nhất. Có look: chỉ tính con phía trước mặt, ưu tiên con nằm giữa hướng nhìn
 function V.nearest(pos: Vector3, range: number, look: Vector3?)
 	local best, score
 	local lx, lz = look and look.X or 0, look and look.Z or 0
 	local lm = math.sqrt(lx * lx + lz * lz)
 	for _, r in mobs do
-		if not r.dead then
+		if not r.dead and not dangRinh(r) then
 			local dx, dz = r.pos.X - pos.X, r.pos.Z - pos.Z
 			local d = math.sqrt(dx * dx + dz * dz)
 			if d <= range and math.abs(r.pos.Y - pos.Y) < 16 then
@@ -626,6 +775,9 @@ local function wantPose(r, now: number)
 			p[g.name] = (d and CFrame.new(d[1], d[2], d[3]) or CFrame.identity) * DT.xoay(goc[g.name] or ZERO)
 		end
 		return p, 12
+	end
+	if set.Rinh and dangRinh(r) and r.speed <= 1 then
+		return held(r, "Rinh", now), 14
 	end
 	r.heldName = nil
 	if DT.co(r.kind) then
@@ -936,6 +1088,7 @@ function V.step(now: number, dt: number)
 	count = stepArrows(now, count)
 	count = stepWaves(now, count)
 	stepFires(now)
+	stepBays(now)
 	V.moved = count
 	for i = #moveParts, count + 1, -1 do
 		moveParts[i], moveCFs[i] = nil, nil
@@ -950,11 +1103,7 @@ function V.start(theCtx)
 		return
 	end
 	ctx = theCtx
-	local solid = {}
-	for _, name in { "BanDo", "SanDau", "DiaDiem", "Terrain" } do -- lấy cả thư mục cha: công trình bên trong dựng lại mỗi trận, vào lại theo khoảng cách
-		table.insert(solid, workspace:FindFirstChild(name))
-	end
-	shotRay.FilterDescendantsInstances = solid
+	Nen.gan(shotRay, { "DiaDiem" }) -- lấy cả thư mục cha: công trình bên trong dựng lại mỗi trận, vào lại theo khoảng cách
 	for _, kind in M.ORDER do -- dựng sẵn mẫu để lúc gặp quái không khựng
 		protoOf(kind, false)
 	end

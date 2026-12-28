@@ -52,21 +52,34 @@ local function mauCua(id: string): number
 	if T.HP[id] then
 		return T.HP[id]
 	end
+	local function thuoc(dem: number): boolean
+		if table.find(Night.listOf(dem) or { Night[dem].boss }, id) then
+			return true
+		end
+		for _, m in Night.MAP do
+			if m[dem] and table.find(m[dem], id) then
+				return true
+			end
+		end
+		return false
+	end
 	for dem, n in ipairs(Night) do
-		if n.boss == id or n.list and table.find(n.list, id) then
+		if thuoc(dem) then
 			return n.hp * (T.HP_DEM[dem] or T.HP_DEM[#T.HP_DEM])
 		end
 	end
 	return T.HP_LA
 end
 
--- tt = thuộc tính của workspace.BanDo, coBoss = bảng boss game đang có (BossConfig.LIST). Thiếu hay sai thì lấy mặc định, sai thì ghi vào loi.
+-- tt = thuộc tính của map (MapSo, TenMap, Ngan...), coBoss = bảng boss game đang có (BossConfig.LIST). Thiếu hay sai thì lấy mặc định, sai thì ghi vào loi.
 -- Trả về { ten, boss = { tên }, hp = { [tên] = hệ số }, r0?, r1?, r2?, loi = { chữ } }
 function T.khai(tt: { [string]: any }, coBoss: { [string]: any })
-	local out: any = { ten = "Chua dat ten", boss = {}, hp = {}, loi = {} }
+	local map = tonumber(tt.MapSo) or 1
+	local macDinh = "Map " .. map
+	local out: any = { ten = macDinh, boss = {}, hp = {}, loi = {} }
 	if type(tt.TenMap) == "string" and tt.TenMap:match("%S") then
 		out.ten = tt.TenMap:gsub("[^%w%s%-_]", ""):sub(1, 30) -- lên bảng thống kê: chỉ chữ không dấu, số
-		out.ten = out.ten:match("%S") and out.ten or "Chua dat ten"
+		out.ten = out.ten:match("%S") and out.ten or macDinh
 	end
 	local function them(id: string, hp: number?)
 		if not out.hp[id] then
@@ -90,7 +103,7 @@ function T.khai(tt: { [string]: any }, coBoss: { [string]: any })
 	end
 	if #out.boss == 0 then
 		for dem = 1, 2 do
-			for _, id in Night[dem].list or { Night[dem].boss } do
+			for _, id in Night.listOf(dem, map) or { Night[dem].boss } do
 				them(id)
 			end
 		end

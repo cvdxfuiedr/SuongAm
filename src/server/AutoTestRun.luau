@@ -50,7 +50,7 @@ function A.run(Fight, Run)
 		if only:sub(1, 4) ~= "tran" then
 			Run.forceBoss = "KeGacChuong" -- các phần này ép đòn của Kẻ Gác Chuông, trận sau bốc ra Cặp Chó Xích thì hỏng
 		end
-		local rieng = script.Parent:FindFirstChild("AutoTest_" .. only) -- mỗi phần mới 1 file riêng, khỏi sửa chung file này
+		local rieng = script.Parent:FindFirstChild("AutoTest_" .. only) or script.Parent:FindFirstChild("AutoTest_" .. only:gsub("^(chayMap2)%u$", "%1")) -- mỗi phần mới 1 file riêng, khỏi sửa chung file này
 		if rieng then
 			require(rieng)({ check = check, until_ = until_, ask = ask, Fight = Fight, Run = Run, Mobs = Mobs, Loot = Loot, p = p, rf = rf, shot = shot })
 			return
