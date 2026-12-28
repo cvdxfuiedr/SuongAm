@@ -10,6 +10,8 @@ Dựng trong Roblox Studio (cần Studio mở file có tên cửa sổ là XemMa
     node tools/map1/dung.mjs XemMap1 ngoai-khu,cau,cho-nho,cay-da,trum,giap,choi,thoi-tiet,xa-gan
     node tools/map1/dung.mjs XemMap1 co-quan,phong-an,co-quan-hinh
 
+Xuất map để ghép vào game (`xuat.mjs`, `dem.luau`, `map1.project.json`): xem `docs/ban-giao-map1.md`.
+
 Phố: `node tools/map1/xep-pho.mjs` xếp nhà, đèn, đồ vật ra `pho-cho.json` (đừng sửa tay), rồi `pho.luau` dựng theo. Kiểm sau khi dựng: `node tools/map1/dung.mjs XemMap1 kiem-pho`.
 Kiểm vật lơ lửng, vật đi xuyên được, khối chặn cắn nhau: `kiem-vat` (thêm tên phần mới vào `PHAN`; cụm nến đi xuyên được là cố ý, tường gối vào tường ở đầu nối là bình thường). Xem khuôn nào nặng: `kiem-nang`.
 `tuong` dựng cả khúc 6 của đoạn tường 11, `cong` chừa chỗ đó cho thang. Khuôn dùng lại nhiều nên gộp với `k=4`: bớt khoảng một phần ba tam giác.

@@ -1,0 +1,30 @@
+{
+  "name": "Map1",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": { "StreamingEnabled": true, "ModelStreamingBehavior": "Improved", "StreamingMinRadius": 192, "StreamingTargetRadius": 400, "StreamOutBehavior": "Opportunistic" },
+      "Terrain": { "$path": "../../art/Map1_Dat.rbxm" },
+      "Map1": { "$path": "../../art/Map1_Canh.rbxm" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "ThoiTiet": { "$path": "../../art/Map1_ThoiTiet.rbxm" },
+        "XaGan": { "$path": "../../art/Map1_XaGan.rbxm" }
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "Future", "LightingStyle": "Realistic", "PrioritizeLightingQuality": true, "GlobalShadows": true, "ClockTime": 15.4, "GeographicLatitude": 51, "Brightness": 7,
+        "ColorShift_Top": [0.0784314, 0.0470588, 0], "Ambient": [0.329412, 0.337255, 0.368627], "OutdoorAmbient": [0.321569, 0.337255, 0.384314],
+        "EnvironmentDiffuseScale": 0.5, "EnvironmentSpecularScale": 0.7, "ExposureCompensation": -0.28, "ShadowSoftness": 0.3, "FogStart": 0, "FogEnd": 100000
+      },
+      "Sky": { "$className": "Sky", "$properties": {
+        "SkyboxBk": "rbxasset://textures/AvatarEditorImages/LightPixel.png", "SkyboxDn": "rbxasset://textures/AvatarEditorImages/LightPixel.png", "SkyboxFt": "rbxasset://textures/AvatarEditorImages/LightPixel.png",
+        "SkyboxLf": "rbxasset://textures/AvatarEditorImages/LightPixel.png", "SkyboxRt": "rbxasset://textures/AvatarEditorImages/LightPixel.png", "SkyboxUp": "rbxasset://textures/AvatarEditorImages/LightPixel.png", "CelestialBodiesShown": false } },
+      "Atmosphere": { "$className": "Atmosphere", "$properties": { "Density": 0.27, "Offset": 0.15, "Color": [0.556863, 0.549020, 0.541176], "Decay": [0.360784, 0.360784, 0.380392], "Glare": 0.1, "Haze": 1.65 } },
+      "ColorCorrectionEffect": { "$className": "ColorCorrectionEffect", "$properties": { "Brightness": 0.012, "Contrast": 0.15, "Saturation": -0.16, "TintColor": [1, 0.980392, 0.952941] } },
+      "BloomEffect": { "$className": "BloomEffect", "$properties": { "Intensity": 0.35, "Size": 20, "Threshold": 1.4 } }
+    }
+  }
+}
