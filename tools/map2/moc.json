@@ -1,7 +1,7 @@
 [
   {"loai":"LaiBuon","ten":"Lái buôn 1","x":204,"z":-80,"cao":2.9},
-  {"loai":"LaiBuon","ten":"Lái buôn 2","x":-750,"z":1418,"cao":2},
-  {"loai":"LaiBuon","ten":"Lái buôn 3","x":-1408,"z":-768,"cao":12},
+  {"loai":"LaiBuon","ten":"Lái buôn 2","x":-754,"z":1419,"cao":2},
+  {"loai":"LaiBuon","ten":"Lái buôn 3","x":-1369,"z":-754,"cao":1.5},
   {"loai":"LaiBuon","ten":"Lái buôn 4","x":1006,"z":1206,"cao":1.6},
   {"loai":"LaiBuon","ten":"Lái buôn 5","x":-174,"z":-1370,"cao":2.8},
   {"loai":"LaiBuon","ten":"Lái buôn 6","x":1546,"z":-64,"cao":0.5},

@@ -165,13 +165,12 @@ Mọi góc dưới mức 720/585. Đây là bật tay chế độ nhẹ trên m�
 |---|---|
 | `art/Map2_Canh.rbxm` | Thư mục `Map2`: mọi khối, phòng ẩn, thẻ (6,2 MB) |
 | `art/Map2_Dat.rbxm` | `Terrain` (3,4 MB) |
-| `art/Map2_ThoiTiet.rbxm`, `Map2_XaGan.rbxm`, `Map2_TiengMap.rbxm` | Ba LocalScript, đặt vào `StarterPlayerScripts` |
+| `art/Map2_ThoiTiet.rbxm`, `Map2_XaGan.rbxm`, `Map2_Tieng.rbxm` | Ba LocalScript, đặt vào `StarterPlayerScripts` |
 | `tools/map2/map2.project.json` | Mẫu Rojo, có sẵn ánh sáng và Streaming |
 
 - Xem riêng map: `rojo build tools/map2/map2.project.json -o tmp/Map2.rbxl`.
 - Ba script này trùng tên với script của Map 1. Đổi map trong cùng một place thì chỉ bật bộ của map đang chơi.
-- Map đổi thì lưu `XemMap2.rbxlx` rồi chạy `node tools/map2/xuat.mjs`. Dựng từ đầu thì thêm `xa-gan,tieng` vào cuối lệnh dựng.
-- Đã mở bản ghép bằng Studio và so với bản gốc: 27.028 khối gộp, 16.558 khối thường, 6,03 triệu tam giác, thẻ, đất, ánh sáng đều khớp; không khối gộp nào mất lưới.
+- Cách ghép vào game, mốc cho code, cách xuất lại: `docs/ban-giao-map2.md`. Dựng từ đầu thì thêm `xa-gan,tieng` vào cuối lệnh dựng.
 - Còn một `SpawnLocation` để đi thử; game tự đặt chỗ sinh thì xóa nó.
 
 ## Cần vẽ và viết thêm
