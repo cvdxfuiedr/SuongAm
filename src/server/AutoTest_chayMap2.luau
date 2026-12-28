@@ -199,7 +199,12 @@ return function(t)
 			rf:InvokeClient(p, 6, 3)
 			check("lơ lửng 6 stud trên đất thì bị kéo về", keo > n, keo - n)
 		end
-		check("hết giờ thì trời tối, vào trận đêm", until_(function() return Run.stage == "night" and boss() ~= nil end, 330), Run.stage)
+		-- chờ theo giờ thật còn lại của ngày (ngày thật 900 giây)
+		if not check("hết giờ thì trời tối, vào trận đêm", until_(function() return Run.stage == "night" and boss() ~= nil end, R.DAY[#R.DAY].at + 30), ("%s, giây %.0f của ngày"):format(Run.stage, Fight.clock() - Run.startAt)) and boss() == nil then
+			task.cancel(canh)
+			ChongHack.onPull = nil
+			return
+		end
 		task.wait(2)
 		check("đêm: người và boss đứng trong sân của map", flat(at(), Run.site.Position) < 50 and math.abs(at().Y - 3 - Run.site.Position.Y) < 3, at())
 		boss().hp = 1
