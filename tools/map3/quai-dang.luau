@@ -15,3 +15,6 @@ local DANG = {
 	CuaMangMo = {Dung={}, An={cao=-1.05,Dau={-6,0,0},CangTrai={-10,30,0},CangPhai={-10,-30,0}}, Kep={cao=0.35,Than={10,0,0},Dau={8,0,0},CangTrai={26,-26,0},CangPhai={44,14,0},ChanTT={0,14,8},ChanTP={0,-14,-8}}},
 	LinhCheoThuyen = {Dung={TayPhai={18,0,8},VuKhi={-18,0,-8},TayTrai={14,0,-8}}, Quet={cao=-0.3,Than={-10,-46,0},Dau={4,34,0},TayPhai={70,0,46},VuKhi={-142,0,0},TayTrai={76,0,20},ChanTrai={28,0,0},ChanPhai={-24,0,0}}},
 }
+DANG.KhongLoDa = {Dung={TayTrai={6,0,-4},TayPhai={6,0,4}}, Nen={cao=0.5,Than={26,0,0},Dau={-16,0,0},TayPhai={178,0,-8},TayTrai={178,0,8},ChanTrai={12,0,0}}, Quet={cao=-0.6,Than={-14,10,0},TayPhai={84,0,26},TayTrai={10,0,-30},ChanTrai={24,0,0}}}
+DANG.CanhMoDen = {Dung={TayPhai={20,0,6},TayTrai={14,0,-8},VuKhi={-20,0,-6}}, Roi={cao=0.4,Than={14,0,0},Dau={22,0,0},TayPhai={166,0,14},TayTrai={156,0,-26},VuKhi={-180,0,0}}, Quat={cao=-0.3,Than={-10,10,0},TayPhai={78,0,14},TayTrai={10,0,-30},ChanTrai={22,0,0},ChanPhai={-16,0,0},VuKhi={-162,0,0}}}
+DANG.MuLuoiChim = {Dung={TayPhai={16,0,6},VuKhi={-16,0,-6},TayTrai={20,0,-6}}, Quang={cao=0.2,Than={14,-26,0},Dau={-4,22,0},TayTrai={128,0,-20},TayPhai={50,0,30},VuKhi={-60,0,-20},SaoTrai={-16,0,10},SaoPhai={-16,0,-10},ChanTrai={20,0,0},ChanPhai={-16,0,0}}, GaySao={Than={-18,0,6},Dau={10,0,-8},TayPhai={40,0,10},VuKhi={-20,0,-10},TayTrai={60,0,10},ChanTrai={18,0,0},an={SaoTrai=true}}}
