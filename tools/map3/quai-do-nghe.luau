@@ -21,7 +21,7 @@ local GO1, GO2, GO3, GO4 = C3(88,76,60), C3(64,55,45), C3(116,102,82), C3(144,13
 local DX1, DX2, DX3 = C3(150,156,142), C3(118,128,116), C3(88,98,92)
 local VU1, VU2, VU3, BUOM1, BUOM2, BUOM3 = C3(74,82,80), C3(54,61,62), C3(98,104,98), C3(156,144,118), C3(130,119,97), C3(100,92,77)
 local BUN1, BUN2, BUN3, SAY1, SAY2, SAY3, THUNGD, THUNGT = C3(78,68,54), C3(56,49,41), C3(100,88,68), C3(158,142,96), C3(128,114,76), C3(96,62,42), C3(142,124,92), C3(104,90,68)
-local DEN, RI1, RI2 = C3(104,122,78), C3(104,66,46), C3(82,58,46)
+local DEN, RI1, RI2 = C3(90,97,79), C3(104,66,46), C3(82,58,46)
 
 ---------------------------------------------------------------- khối mẹ
 local KM = SS:FindFirstChild("KhoiMe") if not KM then KM = Instance.new("Folder") KM.Name = "KhoiMe" KM.Parent = SS end

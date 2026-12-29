@@ -10,5 +10,7 @@ local function DAT(ten, dang, goc) if ten == "Nguoi" then NGUOI(goc) return end 
 local DAT0 = (function() local t = W:Raycast(V(0,60,-3), V(0,-90,0)) return t and t.Position.Y or 0 end)() -- mặt đất địa hình không nằm đúng 0
 local ds, cach, x = (KHO:GetAttribute("Xem") or "XaThu:Dung"):split(","), KHO:GetAttribute("Cach") or 9, 0
 for i, q in ds do local a = q:split(":") DAT(a[1], a[2] or "Dung", CF((i-(#ds+1)/2)*cach, DAT0, 0)*G(0, tonumber(a[3] or 0), 0)) end
+-- nối ống thở giữa hai thợ lặn nếu cả hai đang đứng trong sân
+do local noi = {} for _, p in g:GetDescendants() do if p.Name == "NoiOng" then noi[#noi+1] = p.Position end end local k = SS:FindFirstChild("Map3_Trum") if #noi == 2 and k and k:FindFirstChild("OngTho") and not KHO:GetAttribute("DutOng") then local a, b = noi[1], noi[2] local n = math.ceil((b-a).Magnitude*1.25/1) local function Q(t) return a:Lerp(b,t)-V(0,(b-a).Magnitude*0.32*4*t*(1-t),0)+V(0,0,1.5*math.sin(t*math.pi)) end for i = 0, n-1 do local p, q = Q(i/n), Q((i+1)/n) local o = k.OngTho.Than:Clone() for _, c in o:GetChildren() do c.CFrame = CFrame.lookAt((p+q)/2, q)*c.CFrame if c.Name == "Khop" then c:Destroy() end end o.Parent = g end end end
 if not KHO:GetAttribute("KhongNguoi") then NGUOI(CF((-(#ds+1)/2+0.35)*cach, DAT0, -1)) end
 if KHO:GetAttribute("Den") then for _, p in g:GetDescendants() do if p:IsA("BasePart") then if p:IsA("PartOperation") then p.UsePartColor = true end p.Color, p.Material = C3(6,6,7), M.SmoothPlastic end end end -- bóng đen để soi dáng
