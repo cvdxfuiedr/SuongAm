@@ -1,6 +1,6 @@
--- BỐN NHÂN VẬT (mẫu chờ duyệt), cùng bộ giáp với hiệp sĩ đã chốt. Dựng vào Workspace.KhungNhanVat, mỗi người cách nhau 7 stud.
+-- BỐN NHÂN VẬT (đã duyệt 31/12/2026), cùng bộ giáp với hiệp sĩ đã chốt. Dựng vào Workspace.KhungNhanVat, mỗi người cách nhau 7 stud.
 -- Tên bộ phận, khối Khop, chỗ đặt y như art/mau/KhungNhanVat.rbxm nên duyệt xong tách thẳng ra art/NhanVat.rbxm. Người mặc là R15 khối (tay chân 1 x 1), vỏ giáp phải trùm hết khối đó.
-NGAU = Random.new(31) local W0 = workspace local cu = W0:FindFirstChild("KhungNhanVat") if cu then cu:Destroy() end local kho = Instance.new("Folder") kho.Name = "KhungNhanVat"
+NGAU = Random.new(31) local W0 = workspace for _, c in {W0, game:GetService("ServerStorage")} do for _, x in c:GetChildren() do if x.Name == "KhungNhanVat" then x:Destroy() end end end local kho = Instance.new("Folder") kho.Name = "KhungNhanVat"
 local THEP, THEP2, SAT, DONG = C3(156,151,142), C3(104,100,95), C3(66,64,63), C3(158,114,62)
 local TOI, DA, DA2, XUONG = C3(18,17,18), C3(82,62,48), C3(60,46,38), C3(178,168,146)
 local RUOU, RUOU2, REU, REU2, THANN, THANN2, SON, SON2, LANH = C3(90,30,34), C3(64,24,28), C3(68,80,46), C3(50,60,37), C3(66,60,60), C3(48,44,46), C3(142,34,38), C3(98,24,30), C3(120,196,222)
@@ -33,7 +33,7 @@ local function DAU_AN(b, x, y, z, r, c, vl, nghieng) local F = b.B*CF(x,y,z)*G(n
 local bao, KM = {}, {}
 local function NGUOI(ten, stt, ds) local con = Instance.new("Model") con.Name = ten local goc = CF((stt-2.5)*7,0,0) local so, tg = 0, 0 local phan = {} for _, d in ds do for k, f in d do phan[k] = f end end
 	for t, c in TAM do local m = Instance.new("Model") m.Name = t local kh = Instance.new("Part") kh.Name, kh.Size, kh.CFrame, kh.Anchored, kh.CanCollide, kh.CanQuery, kh.CanTouch, kh.CastShadow, kh.Transparency, kh.Parent = "Khop", V(0.3,0.3,0.3), goc*CF(c), true, false, false, false, false, 1, m
-		if phan[t] then for _, u in HA.GOP(m, "nv_"..ten..t, goc, function(g, B) local b = BO(g, B) b.m, b.B = g, B phan[t](b, g, B) end, {va=false, k=(t == "Head" or t == "UpperTorso") and 2 or 1}) do u.Name = u.Material.Name u.CanTouch, u.CanQuery = false, false so += 1 if u:IsA("PartOperation") then tg += u.TriangleCount end end end m.Parent = con end
+		if phan[t] then for i, u in HA.GOP(m, "nv_"..ten..t, goc, function(g, B) local b = BO(g, B) b.m, b.B = g, B phan[t](b, g, B) end, {va=false, k=(t == "Head" or t == "UpperTorso") and 2 or 1}) do u.Name = u.Material.Name..#m:GetChildren()..i u.CanTouch, u.CanQuery = false, false so += 1 if u:IsA("PartOperation") then tg += u.TriangleCount end end end m.Parent = con end
 	con.Parent = kho table.insert(bao, ten.." "..so.." khối "..tg.." tam giác") end
 
 ---------------------------------------------------------------- 1. TIÊN PHONG: to ngang, vai ba lớp rất rộng, mũ trụ chữ thập đồng có mào đỏ dựng, khiên tháp ở cẳng tay trái
@@ -120,7 +120,7 @@ NGUOI("KichSi", 4, {TAY(-1, tayKS(HAC, SON2)), TAY(1, tayKS(SON2, HAC)), CHAN(-1
 		-- cổ xếp nếp: hai tầng nan nhọn xòe
 		for t = 0, 1 do local m0 = 14 for i = 1, m0 do local a = 2*pi*(i-0.5+t*0.5)/m0 local r = (i%2 == 0 and 1.34 or 1.16)-t*0.16 local d = 2*pi/m0*0.56 local y = 4.72+t*0.14 b.t(b.p(cos(a-d)*0.7,y,sin(a-d)*0.68), b.p(cos(a+d)*0.7,y,sin(a+d)*0.68), b.p(cos(a)*r,y-0.16+t*0.1,sin(a)*r*0.94), 0.06, t == 0 and DO(XUONG,0.78) or C3(210,202,182)) end end end,
 	LowerTorso = function(b) LOT(b,0,2.7,3.12,2.03,1.03) b.l({R8(b,3.16,1.09,0.63), R8(b,2.8,1.1,0.65)}, 0.09, C3(52,30,32), LE) b.k(0.42,0.42,0.12,0,2.98,-0.7,DONG,ME,G(0,0,45))
-		for s = -1, 1, 2 do local A = {} for i = 0, 3 do A[i] = {} for j = 0, 3 do local t, u = i/3, j/3 A[i][j] = b.p(s*(0.05+u*1.02+t*(0.2+u*0.62)), 2.98-t*2.15+(i == 3 and ({0,0.5,-0.25,0.65})[j+1] or 0), 0.66-u*0.3+t*(0.75-u*0.2)+(j%2 == 0 and 0.06 or -0.06)*t) end end
+		for s = -1, 1, 2 do local A = {} for i = 0, 3 do A[i] = {} for j = 0, 3 do local t, u = i/3, j/3 A[i][j] = b.p(s*(0.05+u*1.02+t*(0.2+u*0.62)), 2.98-t*1.7+(i == 3 and ({0,0.5,-0.25,0.65})[j+1] or 0), 0.66-u*0.3+t*(0.75-u*0.2)+(j%2 == 0 and 0.06 or -0.06)*t) end end
 			for i = 0, 2 do for j = 0, 2 do local c = j%2 == 0 and (s < 0 and SON or HAC) or (s < 0 and SON2 or j == 1 and DO(XUONG,0.85) or HAC2) if i < 2 then PAN(b.m, A[i][j], A[i][j+1], A[i+1][j], A[i+1][j+1], 0.07, c, FB) else b.t(A[i][j], A[i][j+1], A[i+1][j], 0.07, c) b.t(A[i][j+1], A[i+1][j+1], A[i+1][j], 0.07, c) end end end
 			for i = 0, 2 do local x = s*(0.2+i*0.36) b.t(b.p(x-0.2,2.82,-0.72+i*0.03), b.p(x+0.2,2.82,-0.72+i*0.03), b.p(x,1.9+i*0.12,-0.86+i*0.04), 0.06, i == 1 and XUONG or s < 0 and SON2 or HAC) end end end}})
 kho.Parent = W0 print(table.concat(bao, " | "))

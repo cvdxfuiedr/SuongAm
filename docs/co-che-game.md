@@ -57,7 +57,7 @@ Máu gốc 300, thể lực 100. Đánh, né, đỡ đều tốn thể lực.
 - **Chết ban ngày:** mất 1 cấp, rơi hết Đốm Sáng thành một túi sáng tại chỗ, 4 giây sau sống lại. Quay lại nhặt được túi. Cả đội gục trong đêm thì thua trận.
 
 ## 4. Bốn nhân vật
-Hình: `art/NhanVat.rbxm` (**chưa có, đang chờ vẽ**). Khung mẫu: `art/mau/KhungNhanVat.rbxm`. Hiệu ứng chiêu: `art/HieuUngNhanVat.rbxm`.
+Hình: `art/NhanVat.rbxm` (đủ 4 người). Khung mẫu: `art/mau/KhungNhanVat.rbxm`. Hiệu ứng chiêu: `art/HieuUngNhanVat.rbxm`.
 
 | Tên trong file | Tên, vai | Vũ khí đầu | Nội tại | Kỹ năng (hồi chiêu) | Chiêu cuối |
 |---|---|---|---|---|---|
