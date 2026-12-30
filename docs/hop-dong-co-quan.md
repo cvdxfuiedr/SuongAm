@@ -250,7 +250,7 @@ Gãy nanh hoặc gạc thì mỗi người ở gần được một vũ khí rơ
 
 **Nanh, gạc gãy**: bộ phận vừa gãy văng ra, nằm dưới đất 20 giây rồi lún mất (`MobView`). Con vừa gãy khựng bằng dáng `Gay` trong `MobPoses`.
 
-**Bật Map 2**: `workspace.MapSo = 2` trong file place. Khi đó mốc và đường trên bản đồ lấy từ `shared/BanDoRung` (sinh bằng `tools/rung-moc.mjs`), nửa cạnh map 1.800, sương mở 2.560 rồi về 990, không xáo công trình, sân boss cũ giấu hình.
+**Bật Map 2**: `workspace.MapSo = 2` trong file place. Khi đó mốc và đường trên bản đồ lấy từ `shared/BanDoRung` (sinh bằng `tools/rung-moc.mjs`), nửa cạnh map 1.800, sương mở 2.600 rồi về 990, không xáo công trình, sân boss cũ giấu hình.
 
 Dựng place chơi thử (cần năm file `Map2_Dat, Canh, ThoiTiet, XaGan, Tieng.rbxm` của nhánh `map2-ban-cuoi` trong `art`):
 

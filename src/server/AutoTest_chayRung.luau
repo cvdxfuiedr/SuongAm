@@ -28,7 +28,9 @@ local function run(t)
 	if not net then
 		return
 	end
-	local at = p.Character.HumanoidRootPart.Position + Vector3.new(0, 90, 0)
+	local dau = p.Character.HumanoidRootPart.Position
+	local vao = (workspace.BanDo.Moc.TamBanDo.Position - dau) * Vector3.new(1, 0, 1)
+	local at = dau + vao.Unit * 260 + Vector3.new(0, 260, 0) -- sân rộng 340 stud: phải cao hơn núi viền, và nằm trọn trong viền map kẻo bị kéo về
 	local san = Instance.new("Folder")
 	san.Name = "SanThuRung"
 	local function box(x, y, z, sx, sy, sz)
@@ -38,6 +40,14 @@ local function run(t)
 		return b
 	end
 	box(0, -1, 0, 340, 2, 360)
+	CoQuan.stop() -- cơ quan có thật trên map đang chạy: gỡ thẻ ra, bài này chỉ thử món của rừng
+	for _, tag in C.THE do
+		for _, x in CollectionService:GetTagged(tag) do
+			if x:IsDescendantOf(workspace) then
+				CollectionService:RemoveTag(x, tag)
+			end
+		end
+	end
 	local cu = {}
 	for ten, xz in CHO do
 		local m = net:FindFirstChild(ten)

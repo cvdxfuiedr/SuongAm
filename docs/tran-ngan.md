@@ -1,5 +1,7 @@
 # Đo người chơi, trận ngắn, vào lại sau rớt mạng
 
+Đã ghép vào `buoc-11` ngày 30/12/2026 (số bình lúc vào đêm trên Map 1 trung bình 3,9). Phần dưới viết lúc làm ở nhánh riêng.
+
 Nhánh `tran-ngan`, đã kéo `co-quan` mới nhất (d460563, có Map 2) vào. Ba món, mỗi món một commit. Trận đủ không đổi số nào.
 
 ## 1. Đo người chơi
@@ -93,7 +95,7 @@ Muốn khai `TenMap` thì khai trước khi đăng, vì đổi tên sau thì s�
 
 Hệ số máu của boss không ép: bốn boss ở bảng mục 2 dùng số đã cân. Boss khác lấy máu theo đêm nó thuộc về nhân 1,5, 0,77 hoặc 0,75 (đêm 1, 2, 3); không thuộc đêm nào thì 1,2. Đó là số ước chừng, **boss mới phải chạy `tests/tran-ngan-boss.spec.luau` rồi chỉnh**.
 
-Còn gắn cứng ở phần chung của trận đủ, chưa đụng vì ngoài ba món này: nhiều chỗ trong code hỏi thẳng `R.MAP == 2` (`Run`, `Loot`, `BoCuc`, `BoCucLogic`, `SuKienLogic`, `RunConfig`), nên Map 3 trở đi phải thêm nhánh ở đó.
+Còn gắn cứng ở phần chung của trận đủ, chưa đụng vì ngoài ba món này: nhiều chỗ trong code hỏi thẳng `R.MAP == 2` (`Run`, `Loot`, `BoCuc`, `DatDung`, `BoCucLogic`, `BanDoLogic`, `SuKienLogic`, `RunConfig`), nên Map 3 trở đi phải thêm nhánh ở đó.
 
 ## File cũ đã sửa, nhờ bạn code duyệt
 
