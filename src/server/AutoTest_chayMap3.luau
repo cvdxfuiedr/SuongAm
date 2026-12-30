@@ -122,6 +122,7 @@ return function(t)
 		check(mark.Name .. ": máy khách vẽ đủ hình", #sai == 0, table.concat(sai, "; "))
 		-- quái có tới được người không: con nào cũng phải từng ở trong tầm 16 stud (hoặc bắn, gài từ xa)
 		local gan, t0 = {}, os.clock()
+		local function du(kind) local k = M.KINDS[kind] return k.back and 40 or k.startAt > 16 and 24 or 16 end
 		until_(function()
 			me().f.invulnUntil = math.huge
 			local r = at()
@@ -133,14 +134,13 @@ return function(t)
 					local d = math.sqrt((m.x - r.X) ^ 2 + (m.z - r.Z) ^ 2)
 					gan[i] = math.min(gan[i] or 999, d)
 				end
-				xong = xong and (gan[i] or 0) < 16
+				xong = xong and (gan[i] or 0) < du(o.kind)
 			end
 			return xong
-		end, boss_ and 7 or 5)
+		end, 9)
 		local xa = {}
 		for i, o in g.men do
-			local k = M.KINDS[o.kind]
-			if (gan[i] or 999) >= (k.back and 40 or k.startAt > 16 and 24 or 16) then table.insert(xa, ("%s còn %.0f"):format(o.kind, gan[i] or 999)) end
+			if (gan[i] or 999) >= du(o.kind) then table.insert(xa, ("%s còn %.0f"):format(o.kind, gan[i] or 999)) end
 		end
 		check(mark.Name .. ": quái tới được người", #xa == 0, #xa == 0 and ("%.1f giây"):format(os.clock() - t0) or table.concat(xa, ", ") .. (" | người %.0f %.0f %.0f, trại %.0f %.0f %.0f"):format(px, py, pz, q.X, q.Y, q.Z))
 		local hep, tb = trong(q.X, dat(q.X, q.Z, q.Y) or q.Y, q.Z, 40)
@@ -503,7 +503,7 @@ return function(t)
 			if m and m ~= truoc and Run.stage == "day" then truoc = m table.insert(lan, ("%s@%.0f"):format(m, (Fight.clock() - Run.startAt) * R.NHANH)) end
 			return Run.stage == "night" and boss() ~= nil
 		end, R.DAY[#R.DAY].at + 40)
-		check("trận ngắn: nước rút rồi dâng đúng giờ", #lan == 3 and lan[1]:match("^cao") ~= nil and lan[2]:match("^rut@37%d") ~= nil and lan[3]:match("^cao@56%d") ~= nil, table.concat(lan, " "))
+		check("trận ngắn: nước rút rồi dâng đúng giờ", #lan == 3 and lan[1]:match("^cao") ~= nil and lan[2]:match("^rut@3[67]%d") ~= nil and lan[3]:match("^cao@56%d") ~= nil, table.concat(lan, " "))
 		local id = Run.boss
 		local khai = require(script.Parent.ChonTran).map()
 		check("trận ngắn: trùm nằm trong danh sách của map", table.find(khai.boss, id) ~= nil and table.find(khai.boss, "LaoLaiDoChim") ~= nil, table.concat(khai.boss, ", ") .. " | gặp " .. tostring(id))

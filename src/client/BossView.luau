@@ -1019,7 +1019,7 @@ function V.step(now: number, dt: number)
 			-- sắp trúng: mắt loé + tiếng
 			if b == who and not warned and now < attack.hitAt and attack.hitAt - now < 0.45 then
 				warned = true
-				local mat = art.MAT
+				local mat = MAP == 3 and art.MAT_3 or art.MAT
 				Fx.play("BaoDon", ((world[mat[1]] or base) * CFrame.new(mat[2], mat[3], mat[4])).Position)
 			end
 		end

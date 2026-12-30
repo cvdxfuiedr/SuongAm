@@ -73,6 +73,7 @@ A.BOSS = {
 		BO_PHAN = { "Goc", "Than", "Dau", "TayTrai", "CangTrai", "TayPhai", "CangPhai" },
 		CHA = { Dau = "Than", TayTrai = "Than", CangTrai = "TayTrai", TayPhai = "Than", CangPhai = "TayPhai" },
 		MAT = { "Dau", 0, 0.6, -2 },
+		MAT_3 = { "Dau", 0, 2.4, -3.2 }, -- hình to của Map 3
 	},
 	-- HINH: hiệu ứng riêng (art/HieuUng10.rbxm): tia = miếng bay theo vạch, song = mảnh của vòng sóng, no = nổ ở vòng tròn
 	QuyDaBao = {
