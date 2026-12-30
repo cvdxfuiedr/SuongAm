@@ -1314,7 +1314,7 @@ function Fight.api(net: Folder)
 			if L.drain(d.f, amount) then
 				die(p, d, clock())
 			end
-			sync(p, d, { drain = why or "suong" })
+			sync(p, d, { drain = why or "suong", dealt = why == "nuoc" and amount or nil })
 		end
 	end
 	function api.heal(p, amount: number)

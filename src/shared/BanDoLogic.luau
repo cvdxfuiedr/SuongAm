@@ -2,10 +2,14 @@
 -- Khung nhìn = { cx, cz = chỗ thế giới nằm giữa khung (đo từ tâm map), s = px mỗi stud, w, h = cỡ khung px }
 -- Địa hình, đường, tường, nước, tên lấy từ Map1Data (tự sinh từ tools/map1/bo-cuc.json). Dấu địa điểm lấy từ BoCucLogic.plan.
 local B = script and require(script.Parent.BoCucLogic) or require("./BoCucLogic")
-local D = script and require(script.Parent.Map1Data) or require("./Map1Data")
+local D: any = script and require(script.Parent.Map1Data) or require("./Map1Data")
 local Cao = script and require(script.Parent.Map1Cao) or require("./Map1Cao")
 local R = script and require(script.Parent.RunConfig) or require("./RunConfig")
-local RUNG = R.MAP == 2 -- Map 2: vùng và nét lấy từ BoCucLogic (RungMap), không có tường thành, nền cao, tên khu
+local RIENG = R.RIENG -- Map 2, 3: vùng và nét lấy từ BoCucLogic (RungMap, DamMap), không có tường thành, nền cao
+local DAM = R.MAP == 3 -- Map 3 có thêm viền, tên khu, độ cao từng tầng
+if DAM then
+	D = require(script.Parent.BanDoDam)
+end
 local HALF = D.HALF
 local M = { HALF = HALF }
 
@@ -105,8 +109,8 @@ local function luoi(x: number, z: number): number -- đất ngoài các nền: n
 	return (o(i, j) * (1 - u) + o(i + 1, j) * u) * (1 - v) + (o(i, j + 1) * (1 - u) + o(i + 1, j + 1) * u) * v
 end
 function M.cao(x: number, z: number): number
-	if RUNG then
-		return 0
+	if RIENG then
+		return DAM and B.RIENG.cao(x, z) or 0
 	end
 	for i = #D.TANG, 1, -1 do -- nền sau đè nền trước. Mép nền là vách đứng nên phải xét đúng đa giác, còn sườn dốc thì lưới đã đo sẵn
 		local b = bao[i]
@@ -150,7 +154,7 @@ end
 M.THANH = 640 -- bán kính vùng thành (BoCucLogic.vung): vẽ bằng một hình tròn, nên ở đây chừa trống trong lòng, mép tròn thì lấy màu của vùng bao quanh
 function M.bands(step: number)
 	return gom(step, function(x, z)
-		if RUNG then
+		if RIENG then
 			return B.vung(x, z)
 		end
 		local d = math.sqrt(x * x + z * z)
@@ -163,7 +167,7 @@ function M.bands(step: number)
 end
 -- phần ngoài viền map, phủ tối
 function M.ngoai(step: number)
-	if RUNG then
+	if RIENG and not DAM then
 		return {}
 	end
 	return gom(step, function(x, z)
@@ -201,7 +205,7 @@ end
 
 -- mọi nét trên bản đồ: { x0, z0, x1, z1, rộng (stud), loại }. Loại: nuoc | mon (lối mòn) | lat (đường lát) | tuong | cau (cầu dẫn nước) | vien
 function M.lines()
-	if RUNG then
+	if RIENG then
 		return B.NET
 	end
 	local out = {}
@@ -257,7 +261,7 @@ end
 -- chỗ cao, chỗ trũng: { x, z, rộng, dài, cao }, vẽ thành hình tròn, bầu dục
 function M.nen()
 	local out = {}
-	if RUNG then
+	if RIENG then
 		return out
 	end
 	for _, t in D.TANG do
@@ -273,13 +277,13 @@ end
 -- tên khu, tên chỗ nhỏ: { { chu = tên trong Lang, x, z, to = khu lớn } }. Khu lớn đứng trước nên được giành chỗ trước
 function M.names()
 	local out = {}
-	if RUNG then
+	if RIENG and not DAM then
 		return out
 	end
 	for i, k in D.KHU do
-		table.insert(out, { chu = "KHU_" .. i, x = k.x, z = k.z, x0 = k.x, z0 = k.z, to = true })
+		table.insert(out, { chu = (DAM and "DAM_" or "KHU_") .. i, x = k.x, z = k.z, x0 = k.x, z0 = k.z, to = true })
 	end
-	for i, k in D.NOI do
+	for i, k in D.NOI or {} do
 		table.insert(out, { chu = "NOI_" .. i, x = k.x, z = k.z, x0 = k.x, z0 = k.z, to = false })
 	end
 	return out

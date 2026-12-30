@@ -5,13 +5,13 @@ local Lighting = game:GetService("Lighting")
 local ArtNames = require(ReplicatedStorage.Shared.ArtNames)
 local Fight = require(script.Parent.Fight)
 
-local MAP2 = require(ReplicatedStorage.Shared.RunConfig).MAP == 2
-require(script.Parent.BoCuc).prepare() -- Map 2: dựng mốc trước khi ai đọc
+local RIENG = require(ReplicatedStorage.Shared.RunConfig).RIENG
+require(script.Parent.BoCuc).prepare() -- Map 2, Map 3: dựng mốc trước khi ai đọc
 
--- Map 1, Map 2 mang sẵn trời riêng (mục Lighting của file project): để nguyên. Map không có trời riêng thì lấy từ art/AnhSang.rbxm.
+-- Map 1, 2, 3 mang sẵn trời riêng (mục Lighting của file project): để nguyên. Map không có trời riêng thì lấy từ art/AnhSang.rbxm.
 -- Đừng chép cả hai: hai Atmosphere, hai lớp chỉnh màu chồng nhau là sai màu
 local light = ReplicatedStorage.DoHoa:FindFirstChild("AnhSang")
-if light and not MAP2 and not workspace:FindFirstChild("Map1") then
+if light and not RIENG and not workspace:FindFirstChild("Map1") then
 	Lighting.ClockTime = light:GetAttribute("GioTrongNgay") or 0.6
 	Lighting.Brightness = light:GetAttribute("DoSang") or 1.4
 	Lighting.Ambient = light:GetAttribute("MauMoiTruong") or Color3.fromRGB(86, 84, 108)

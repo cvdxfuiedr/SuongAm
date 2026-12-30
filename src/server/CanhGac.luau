@@ -10,6 +10,7 @@ local DoKho = require(Shared.DoKhoLogic)
 local BoCuc = require(script.Parent.BoCuc)
 local Loot = require(script.Parent.Loot)
 local Mobs = require(script.Parent.Mobs)
+local Nuoc = require(script.Parent.Nuoc)
 
 local CanhGac = {
 	onBoss = nil, -- (nhóm, người hạ): boss vừa ngã, cho bài thử
@@ -91,6 +92,16 @@ local function fallen(g, i: number, info)
 	checkSite(g.o)
 end
 
+-- Map 3, nước ngập: cất con này. Quái thường thì nước rút hiện lại đủ máu, boss thì giữ nguyên máu và chỗ đã gãy
+local function an(g, one)
+	local m = one.m
+	one.m, one.an = nil, true
+	if m and Mobs.has(m) then
+		Mobs.remove(m)
+		one.cat = g.what ~= "trai" and m or nil
+	end
+end
+
 local function spawn(g)
 	local rng = Random.new(#g.id * 7919 + g.x // 1 + g.z // 1 * 31 + day)
 	local env = table.clone(Mobs.env)
@@ -103,7 +114,12 @@ local function spawn(g)
 	end
 	local spots = L.scatter(g, list, env)
 	for i, one in g.men do
-		if not one.dead and not one.m then
+		if one.dead or one.m or one.an then
+			continue
+		elseif one.cat then
+			one.m, one.cat = one.cat, nil
+			Mobs.tra(one.m)
+		else
 			local mine, at = turn, spots[i]
 			one.m = Mobs.spawn(one.kind, at[1], at[2], at[3], {
 				bac = g.bac, elite = one.elite, manh = g.manh, thuong = g.what == "trai", camp = g.camp, quiet = true, khoa = g.id .. "/" .. i,
@@ -120,6 +136,13 @@ local function spawn(g)
 					end
 				end,
 			})
+			if one.m then
+				one.m.onNgap = function() -- lội xuống chỗ sâu
+					if mine == turn then
+						an(g, one)
+					end
+				end
+			end
 		end
 	end
 end
@@ -133,7 +156,7 @@ local function add(mark: BasePart, what: string, men, bac: number, manh: number?
 	local look = mark.CFrame.LookVector
 	local g = {
 		id = mark.Name, mark = mark, o = mark:GetAttribute("O"), khu = mark:GetAttribute("Khu"), what = what, x = x, y = y, z = z,
-		yaw = math.atan2(-look.X, -look.Z), bac = bac, manh = manh, men = men, camp = #groups + 1,
+		ngap = mark:GetAttribute("Ngap") == true, yaw = math.atan2(-look.X, -look.Z), bac = bac, manh = manh, men = men, camp = #groups + 1,
 	}
 	local gone = dead[g.id]
 	local all = gone ~= nil
@@ -222,7 +245,21 @@ function CanhGac.step(now: number)
 		total += 1
 	end
 	local want = {}
+	local ngap = Nuoc.ngap()
 	for _, g in groups do
+		for _, one in Nuoc.co and g.men or {} do
+			if ngap and g.ngap and one.m then -- cả con bị dụ lên bờ cũng ẩn
+				if Mobs.has(one.m) then
+					total -= 1
+				end
+				an(g, one)
+			elseif not ngap then
+				one.an = nil
+			end
+		end
+		if ngap and g.ngap then
+			continue
+		end
 		local best = math.huge
 		for _, p in people do
 			best = math.min(best, (p.x - g.x) ^ 2 + (p.z - g.z) ^ 2)
@@ -234,7 +271,7 @@ function CanhGac.step(now: number)
 				one.m = nil -- bị dọn từ ngoài
 			end
 			out = out or one.m ~= nil
-			miss += not one.dead and not one.m and 1 or 0
+			miss += not one.dead and not one.m and not one.an and 1 or 0
 		end
 		if out and best > CanhGac.FAR then
 			local rest = true

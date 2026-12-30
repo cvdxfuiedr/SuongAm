@@ -230,7 +230,7 @@ local function build(kind: string, name: string, at: CFrame, attrs, neoAt: CFram
 	local m = Instance.new("Model")
 	m.Name = name
 	m.ModelStreamingMode = Enum.ModelStreamingMode.Atomic -- map nạp dần: tới máy khách thì tới đủ cả món, khỏi có món rỗng không lời nhắc
-	if bare or R.MAP == 2 and kind == "LaiBuon" then -- Map 2 dựng sẵn cả xe lái buôn, con đi rong thì máy khách tự vẽ
+	if bare or R.RIENG and kind == "LaiBuon" then -- Map 2, Map 3 dựng sẵn cả xe, thuyền lái buôn, con đi rong thì máy khách tự vẽ
 		local b = Instance.new("Part")
 		b.Name, b.Size, b.Transparency, b.CastShadow = "Hinh", Vector3.one, 1, false
 		b.CanCollide, b.CanQuery, b.CFrame = false, false, at
@@ -297,7 +297,9 @@ local function prompt(neo: BasePart, hold: number, range: number, fn: (Player, a
 			return
 		end
 		local ok, no = Loot.reach(p, at.X, at.Y - 3, at.Z, reach)
-		if ok then
+		if ok and Loot.ngap and Loot.ngap(at.Y - 3) then -- Map 3: rương, đồ rơi đang nằm dưới nước
+			say(p, "TB_NGAP")
+		elseif ok then
 			fn(p, st, alive(p))
 		elseif why then
 			say(p, no :: string)
@@ -525,6 +527,21 @@ local function dropBag(p: Player, st, n: number, x: number, y: number, z: number
 		end
 	end)
 	model.Parent = world
+end
+
+-- Map 3: túi Đốm Sáng nằm chỗ ngập (sau(y) đúng) thì nổi lên bờ gần nhất. bo(x, z) trả về chỗ đó
+function Loot.noiTui(sau: (number) -> boolean, bo: (number, number) -> Vector3?)
+	for p, st in states do
+		local bag = st.bag
+		local neo = bag and bag.model:FindFirstChild("Neo")
+		if neo and sau(neo.Position.Y - 3) then
+			local at = bo(neo.Position.X, neo.Position.Z)
+			if at then
+				dropBag(p, st, bag.souls, at.X, at.Y, at.Z)
+				say(p, "TB_TUI_NOI")
+			end
+		end
+	end
 end
 
 -- ===== lệnh từ client =====
@@ -837,7 +854,7 @@ function Loot.start(newSeed: number, moc: Folder, n: number?)
 		local name = part.Name
 		if part:IsA("BasePart") then
 			if name:match("^TruChuong%d+$") then
-				bell(name, upright(part), true)
+				bell(name, upright(part), R.MAP ~= 3) -- Map 3 chưa vẽ sẵn trụ: dựng trụ của trại nghỉ
 			elseif name:match("^Ruong%d+$") then
 				local bac = part:GetAttribute("Bac")
 				bac = math.min(3, (type(bac) == "number" and bac or 1) + day - 1 + Loot.ruong)
@@ -847,7 +864,7 @@ function Loot.start(newSeed: number, moc: Folder, n: number?)
 				chest(name, upright(part), bac, kieu, key, nil, part:GetAttribute("Chat"))
 			elseif name:match("^NhaNguyen%d+$") then
 				-- lời nhắc nằm trước bàn thờ: phải đi vào trong mới cầu nguyện được
-				local model, neo = build("NhaNguyen", name, upright(part), { Loai = "nha" }, CFrame.new(0, 3, R.MAP == 2 and 4 or 11), true) -- bàn thờ của nhà nguyện Map 1 ở sâu 16, miếu Map 2 thì nông
+				local model, neo = build("NhaNguyen", name, upright(part), { Loai = "nha" }, CFrame.new(0, 3, R.MAP == 3 and 0 or R.MAP == 2 and 4 or 11), true) -- bàn thờ của nhà nguyện Map 1 ở sâu 16, miếu Map 2 thì nông, miếu Map 3 bốn mặt trống
 				prompt(neo, 0.6, 8.5, function(p, st)
 					onChapel(name, p, st)
 				end)

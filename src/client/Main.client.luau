@@ -29,6 +29,7 @@ local MayQuay = require(script.Parent.MayQuay)
 local TranView = require(script.Parent.TranView)
 local CoQuanRungView = require(script.Parent.CoQuanRungView)
 local BuonRongView = require(script.Parent.BuonRongView)
+local NuocView = require(script.Parent.NuocView)
 local NhanVatView = require(script.Parent.NhanVatView)
 local Controls = require(script.Parent.Controls)
 local AmThanh = require(script.Parent.AmThanh)
@@ -451,7 +452,7 @@ if roaming then
 		[LootView] = { other = false }, -- AmThanh tự nghe kênh DoCap
 		[SuKienView] = { HienRa = "SK_KeSan" },
 	}
-	for _, v in { FogView, MobView, LootView, BagUi, SanhView, SuKienView, DiChuyenMap, CoQuanView, CoQuanRungView, BuonRongView, TranView } do
+	for _, v in { FogView, MobView, LootView, BagUi, SanhView, SuKienView, DiChuyenMap, CoQuanView, CoQuanRungView, BuonRongView, NuocView, TranView } do
 		local c = table.clone(ctx)
 		c.Fx = own[v] and AmThanh.fx(Fx, own[v]) or Fx
 		v.start(c)
@@ -644,7 +645,7 @@ Net.onEvent(function(name, d)
 			end
 		elseif d.healed and root then
 			Fx.play("HoiMau", root.Position)
-		elseif d.drain == "lua" and root then
+		elseif (d.drain == "lua" or d.drain == "nuoc") and root then
 			Fx.number(root.Position + Vector3.new(0, 3, 0), "-" .. d.dealt, Theme.MAU_CHU)
 			Fx.kick(0.2)
 		end
@@ -870,6 +871,7 @@ local function step(dt: number)
 		CoQuanView.step(now, dt)
 		CoQuanRungView.step(now, dt)
 		BuonRongView.step(now, dt)
+		NuocView.step(now, dt)
 		HuongDan.step(now)
 	end
 	RunView.step()

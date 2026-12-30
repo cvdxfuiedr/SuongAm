@@ -89,7 +89,7 @@ local function readMap()
 	local list = MatDat.list({ "KhamPha" }) -- lò rèn, cửa cơ quan dựng sau trong thư mục DiaDiem vẫn tính là tường
 	solid.FilterDescendantsInstances = list
 	overlap.FilterDescendantsInstances = list
-	flat = not workspace:FindFirstChild("Map1") and not workspace:FindFirstChild("Map2")
+	flat = not (workspace:FindFirstChild("Map1") or workspace:FindFirstChild("Map2") or workspace:FindFirstChild("Map3"))
 end
 
 -- ===== mạng =====
@@ -427,6 +427,14 @@ end
 function Mobs.remove(m)
 	if m and L.remove(world, m) then
 		evTin:FireAllClients("tan", m.id)
+	end
+end
+
+-- cho con vừa bị Mobs.remove (còn sống) hiện lại ở chỗ canh, giữ nguyên máu và bộ phận đã gãy
+function Mobs.tra(m)
+	if m and m.hp > 0 and world.mobs[m.id] == nil then
+		L.tra(world, m)
+		evTin:FireAllClients("them", rowOf(m), false)
 	end
 end
 

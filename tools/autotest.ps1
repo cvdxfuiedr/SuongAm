@@ -24,6 +24,7 @@ if (Test-Path "$proj\tools\Autotest_$rieng.client.luau") { $j.tree.StarterPlayer
 if ($Phan -eq 'chayRung') { foreach ($f in 'art/Map2_Canh.rbxm', 'tmp/Map2_Canh.rbxm') { if (Test-Path "$proj\$f") { $j.tree.ServerStorage['DoThu'] = [ordered]@{ '$path' = $f }; break } } } # mau co quan rung lay tu file map 2 (nhanh do-hoa), chi nam trong place test
 [IO.File]::WriteAllText("$proj\autotest$Phan.project.json", ($j | ConvertTo-Json -Depth 20), (New-Object Text.UTF8Encoding $false))
 if ($Phan -like 'chayMap2?') { Push-Location $proj; node tools/ghep-map2.mjs "autotest$Phan.project.json" "autotest$Phan.project.json" art; Pop-Location; if ($LASTEXITCODE -ne 0) { throw 'ghep Map 2 loi' } } # choi that tren Map 2
+if ($Phan -clike 'chayMap3*') { $duoi = 'rbxl'; Push-Location $proj; node tools/ghep-map3.mjs "autotest$Phan.project.json" "autotest$Phan.project.json" art; Pop-Location } # choi that tren Map 3
 & 'D:\tools\rojo\rojo.exe' build "$proj\autotest$Phan.project.json" -o "$proj\AutoTest$Phan.rbxl"
 if ($LASTEXITCODE -ne 0) { throw 'rojo build loi' }
 $out = "$proj\tmp\autotest$Phan.txt"; Remove-Item $out -ErrorAction SilentlyContinue

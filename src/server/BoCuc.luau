@@ -52,16 +52,19 @@ local function mark(moc: Instance, name: string, p, yaw: number?): BasePart
 	return m
 end
 
--- ===== Map 2: cảnh đứng yên trong workspace.Map2, ở đây chỉ dựng mốc =====
-local function rungMarks(map: Instance)
+-- ===== Map 2, Map 3: cảnh đứng yên trong workspace.Map2, Map3, ở đây chỉ dựng mốc =====
+local function fixedMarks(map: Instance)
 	local moc = Instance.new("Folder")
 	moc.Name = "Moc"
-	for _, m in require(Shared.RungMap).moc() do
+	for _, m in BoCucLogic.RIENG.moc() do
 		local p = Instance.new("Part")
 		p.Name, p.Size = m.ten, Vector3.one
 		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency = true, false, false, false, 1
 		local at = Vector3.new(m.x, m.y, m.z)
 		p.CFrame = at.Magnitude < 1 and CFrame.new(at) or CFrame.lookAt(at, Vector3.new(0, m.y, 0)) -- file map chưa ghi hướng: quay về giữa map
+		if m.yaw then
+			p.CFrame = CFrame.new(at) * CFrame.Angles(0, math.rad(m.yaw), 0)
+		end
 		for k, v in m.at do
 			p:SetAttribute(k, v)
 		end
@@ -71,14 +74,14 @@ local function rungMarks(map: Instance)
 	moc.Parent = map
 end
 
--- Main gọi trước mọi thứ. Map 2 chưa có thư mục BanDo thì tạo, cất cảnh của sân boss cũ (map đã vẽ sân), dời sảnh ra ngoài map
+-- Main gọi trước mọi thứ. Map 2, Map 3 chưa có thư mục BanDo thì tạo, cất cảnh của sân boss cũ (map đã vẽ sân), dời sảnh ra ngoài map
 function BoCuc.prepare()
-	if R.MAP ~= 2 or workspace:FindFirstChild("BanDo") then
+	if not R.RIENG or workspace:FindFirstChild("BanDo") then
 		return
 	end
 	local map = Instance.new("Folder")
 	map.Name = "BanDo"
-	rungMarks(map)
+	fixedMarks(map)
 	map.Parent = workspace
 	local san, sanh = workspace:FindFirstChild("SanDau"), workspace:FindFirstChild("Sanh")
 	for _, d in san and san:GetDescendants() or {} do
@@ -93,7 +96,7 @@ function BoCuc.prepare()
 	if sanh then
 		sanh:PivotTo(sanh:GetPivot() + Vector3.new(0, 0, -2600))
 	end
-	local spawn = workspace:FindFirstChild("Map2")
+	local spawn = workspace:FindFirstChild("Map" .. R.MAP)
 	spawn = spawn and spawn:FindFirstChildWhichIsA("SpawnLocation", true)
 	if spawn then
 		spawn:Destroy()
@@ -101,7 +104,7 @@ function BoCuc.prepare()
 end
 
 local watched = false
-local function buildRung(map: Instance, moc: Instance, seed: number): Instance
+local function buildFixed(map: Instance, moc: Instance, seed: number): Instance
 	BoCuc.plan = BoCucLogic.plan(seed)
 	for _, o in BoCuc.plan.o do
 		local m = moc:FindFirstChild(o.id)
@@ -130,8 +133,8 @@ function BoCuc.fixed(): Instance?
 	end
 	local moc = folder(map, "Moc")
 	folder(map, "TrangThai")
-	if R.MAP == 2 then
-		return moc -- mốc của Map 2 do prepare dựng một lần
+	if R.RIENG then
+		return moc -- mốc của Map 2, Map 3 do prepare dựng một lần
 	end
 	if not moc:FindFirstChild("TamBanDo") then
 		mark(moc, "TamBanDo", { x = 0, z = 0, cao = 0 })
@@ -175,8 +178,8 @@ function BoCuc.build(seed: number, pause: (() -> ())?): Instance?
 	BoCuc.clear()
 	local rest = pause or function() end
 	rest()
-	if R.MAP == 2 then
-		return buildRung(workspace.BanDo, moc, seed)
+	if R.RIENG then
+		return buildFixed(workspace.BanDo, moc, seed)
 	end
 	local plan = BoCucLogic.plan(seed)
 	BoCuc.plan = plan
@@ -237,7 +240,7 @@ function BoCuc.clear()
 		book:SetAttribute(key, nil)
 	end
 	for _, m in map:FindFirstChild("Moc") and map.Moc:GetChildren() or {} do
-		if R.MAP == 2 then
+		if R.RIENG then
 			m:SetAttribute("Xong", nil)
 		elseif not FIXED[kind(m.Name)] then
 			m:Destroy()

@@ -102,6 +102,21 @@ function L.remove(w, m)
 	return true
 end
 
+-- đưa con vừa bị L.remove (còn sống) trở lại chỗ canh: giữ nguyên máu, thế, bộ phận đã gãy. Nước rút thì boss dưới đáy đầm hiện lại bằng hàm này
+function L.tra(w, m)
+	local frac = m.hp / m.maxHp
+	m.maxHp, m.dmg = might(w, m.k, m.elite, m.bac, m.manh) -- đội có thể vừa thêm, bớt người
+	for _ = 1, m.sot and #m.k.sot.phan - m.sot or 0 do
+		m.dmg *= m.k.sot.bot
+	end
+	m.hp, m.state, m.untilT = m.maxHp * frac, "idle", 0
+	m.x, m.y, m.z, m.ty = m.hx, m.hy, m.hz, m.hy
+	m.kx, m.kz, m.cx, m.cz, m.vx, m.vz, m.free = 0, 0, 0, 0, 0, 0, 0
+	m.wakeAt, m.goX, m.chat, m.grudge, m.victim = nil, nil, nil, nil, nil
+	w.mobs[m.id] = m
+	w.pickAt = -1e9
+end
+
 -- chừa chỗ cho quái gọi riêng: đang đủ M.MAX_TOTAL thì bỏ con thường đang nghỉ, xa người nhất.
 -- Trả về đủ chỗ hay không, và con vừa bỏ
 function L.makeRoom(w, players): (boolean, any)

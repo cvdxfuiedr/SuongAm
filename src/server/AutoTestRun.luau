@@ -54,7 +54,7 @@ function A.run(Fight, Run)
 		if only:sub(1, 4) ~= "tran" then
 			Run.forceBoss = "KeGacChuong" -- các phần này ép đòn của Kẻ Gác Chuông, trận sau bốc ra Cặp Chó Xích thì hỏng
 		end
-		local rieng = script.Parent:FindFirstChild("AutoTest_" .. only) or script.Parent:FindFirstChild("AutoTest_" .. only:gsub("^(chayMap2)%u$", "%1")) -- mỗi phần mới 1 file riêng, khỏi sửa chung file này
+		local rieng = script.Parent:FindFirstChild("AutoTest_" .. only) or script.Parent:FindFirstChild("AutoTest_" .. only:gsub("^(chayMap[23])%u$", "%1")) -- mỗi phần mới 1 file riêng, khỏi sửa chung file này
 		if only == "chayM1do" then
 			rieng = script.Parent:FindFirstChild("AutoTest_chayM1") -- cùng một file, chỉ phần đo mốc
 		end

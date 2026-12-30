@@ -1,4 +1,4 @@
--- CHỈ có trong place test chayMap2A..D: chạy theo các điểm server dò sẵn, ghi lại chỗ kẹt
+-- CHỈ có trong place test chayMap2A..E, chayMap3*: chạy theo các điểm server dò sẵn, ghi lại chỗ kẹt
 local RunService = game:GetService("RunService")
 local me = game:GetService("Players").LocalPlayer
 local rf = game:GetService("ReplicatedStorage"):WaitForChild("ThuDuong", 60)
@@ -11,6 +11,12 @@ rf.OnClientInvoke = function(list, secs: number)
 		ra.xe, ra.xeCo = cho(workspace:FindFirstChild("SuKienTam"), "XeTang")
 		ra.manh, ra.manhCo = cho(workspace:FindFirstChild("QuaiTam"), "ManhGay")
 		return ra
+	end
+	if list == "nuoc" then -- Map 3: mặt nước đang vẽ ở đâu, dòng đếm giờ, đã đổ mấy hồi chuông
+		local V = require(me.PlayerScripts.Client.NuocView)
+		local mat, hud = {}, me.PlayerGui.Hud:FindFirstChild("GioNuoc", true)
+		for _, x in game:GetService("CollectionService"):GetTagged("Map3_MatNuoc") do table.insert(mat, x.Position.Y + 0.5) end
+		return { muc = V.muc, mat = mat, chuong = V.chuong, dat = V.dat, chu = hud and hud.Visible and hud.Text or "" }
 	end
 	if list == "co" then return true end -- server hỏi: phần máy khách có được gắn không
 	require(me:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule")):GetControls():Disable()

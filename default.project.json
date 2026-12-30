@@ -163,6 +163,16 @@
             "optional": "art/Map2_Trum.rbxm"
           }
         },
+        "Map3_Quai": {
+          "$path": {
+            "optional": "art/Map3_Quai.rbxm"
+          }
+        },
+        "Map3_Trum": {
+          "$path": {
+            "optional": "art/Map3_Trum.rbxm"
+          }
+        },
         "Map1_Quai2": {
           "$path": {
             "optional": "art/Map1_Quai2.rbxm"
