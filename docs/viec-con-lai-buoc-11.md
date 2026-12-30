@@ -1,6 +1,18 @@
-# Bước 11, nối Map 1: việc còn lại (28/12/2026)
+# Bước 11, nối Map 1 và Map 2: việc còn lại (30/12/2026)
 
-Đã ghép `map1-ban-cuoi` tới 2a89371. Trận 1 người và 2 người đi trọn từ ngày 1 tới tổng kết.
+Đã ghép `map1-ban-cuoi`, `co-quan`, `map2-ban-cuoi` (0abf661), `tran-ngan` (858f982). Trận 1 người và 2 người trên Map 1 đi trọn từ ngày 1 tới tổng kết.
+
+## Ghép Map 2 và trận ngắn (30/12)
+- Mỗi file game chạy một map. `default.project.json` là Map 1, `tools/ghep-map2.mjs` đổi sang Map 2 (bỏ `Map1`, thêm `Map2`, trời, thời tiết, `MapSo = 2`).
+- Code nào khác nhau giữa hai map thì hỏi `RunConfig.MAP`. **Map 1 giữ nguyên code buoc-11**, nhánh `MAP == 2` là phần thêm.
+- Danh sách đất, tường chỉ còn một chỗ: `Shared/MatDat` (`Nen` chỉ là tên cũ trỏ về đó). Máy khách dùng `DatNen.ray`. Map mới thì thêm tên thư mục vào `MatDat.TEN`.
+- `DatDung` (chỗ đứng, viền, đáy) có số riêng cho Map 2: viền vuông 1.700, dò quanh tầng 0 lệch tối đa 18, đáy -75.
+- `CanhGac`: mốc `BossNho` ghi tên con ở `Con` (Map 1) hoặc `Loai` (Map 2), tên sai thì báo ở Output.
+- Bản đồ (`BanDoLogic`): Map 2 vẽ từ `BoCucLogic.NET` và `vung`, chưa có tên khu, chưa có nền cao thấp.
+- Số trên Map 2 đổi theo Map 1 cho hai map cùng thang: `R0` 2.600 (trước 2.560), sát thương sương. `R2` của Map 2 vẫn 140.
+
+KET_QUA
+
 
 ## Kết quả thử ngày 28/12 (Studio chạy ẩn, trên bản đã ghép)
 - Đạt hết: chayM1 77, chayBaMon 42, chayHack 40, chayMo 90, chayMap1CQ 74, chayPhongAn 31, chayMap 32, don0LT 58, chaySK 39, chayDo9 96, chayCoQuan 38, chayTui 20, chayCanh 45, chayLinh2 68, chayLinhMoi 42, chayGacChuong 17, chayDoLang 18, chayChat 39, chayTN 12, chayUi 35, chayBD 35, chayC 18, danh 43, tranB 46, tranC 15, chayDuong 9, anhM1 3, chayA2 12.
@@ -10,7 +22,8 @@
 ## Còn lại
 1. `chayNap`: lúc vào trận máy khách có 1 khung 116-132 ms (ngưỡng 100). Đo trong Studio ẩn chỉ 15 khung/giây nên cần đo lại trên máy thật.
 2. Nhìn bằng mắt trong Studio: ánh sáng, đêm boss, màu sương, sảnh. Rồi điện thoại thật.
-3. Map 2 của người vẽ ở `origin/map2-ban-cuoi`: chưa đụng tới.
+3. Map 2: chưa thử 2 người, chưa thử điện thoại, trùm trận ngắn mới cân bằng mô phỏng theo Map 1.
+4. Map 3 "Đầm Chuông Chìm" ở `origin/map3-ban-cuoi`: có hình quái và boss, chờ duyệt, chưa nối.
 
 ## Khi ghép, giữ các ý này
 **Run.luau**

@@ -502,7 +502,7 @@ local function poison(now: number)
 end
 
 function Mobs.step(now: number, dt: number)
-	if next(world.mobs) == nil then
+	if next(world.mobs) == nil and next(world.bay) == nil and #world.no == 0 and #world.to == 0 then -- bẫy dưới đất, xác sắp nổ vẫn phải chạy khi đã hết quái
 		return
 	end
 	local people = api.players()
