@@ -83,7 +83,7 @@ Kiểm: `kiem-ham` (cửa kín, hầm không thủng, rương và quái không k
 Dựng lại cả map: `node tools/map3/dung.mjs XemMap3 troi,dat,nuoc,khoi,toc-do`, rồi `nha-tho,pho,cau`, `khu`, `diem`, `cay,xa-gan`, `ham,muc-giao`. Chạy lại `dat` hoặc `khu` thì phải chạy lại `ham`. Dựng lại `khoi` là mất hết phần chi tiết, phải chạy tiếp các phần sau. Đo nặng: `do-nang.mjs`. Kiểm đồ đặc đi xuyên: `kiem-vat`.
 
 ## Quái và boss
-Hình 8 quái và 7 boss, khớp, đòn gợi ý: [map3-quai-boss.md](map3-quai-boss.md). Sếp duyệt tạm, đã điền vào 48 trại (số tạm).
+Hình 8 quái và 7 boss, khớp, đòn gợi ý: [map3-quai-boss.md](map3-quai-boss.md). Sếp đã duyệt (hai con vẽ lại đang chờ xem), đã điền vào 48 trại (số tạm).
 
 ## Chưa kiểm được trên giấy
 - Đánh nhau trên cầu rộng 20 stud và mái nhà có chật không.
