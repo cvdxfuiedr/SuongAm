@@ -383,7 +383,7 @@
  "thuTuVe": ["Khối thô cả map","Tháp chuông và tường thành","Bộ phố và đất","Đồi Tro, làng cháy, đồn canh, cối xay, mỏ đá, gò giá treo, trại vây, cầu dẫn nước, cầu thu phí","Đồ trang trí","Quái và trùm","Ánh sáng và mưa"],
  "canh_map": 3600,
  "dai": [
-  {"ten":"Cầu dẫn nước","loai":"cauDanNuoc","rong":14,"cao":58,"nhip":34,"diem":[[-600,-1717],[-440,-1330],[-250,-960],[-146,-556]],"gay":[[-318,-1092,60],[-205,-785,45]],"moTa":"Hai tầng vòm nhọn, mặt máng rộng 14. \"gay\" = [x, z, nửa dài] đoạn đã sập. Chân trụ phải né đường, chừa vòm qua đường rộng từ 28."}
+  {"ten":"Cầu dẫn nước","loai":"cauDanNuoc","rong":14,"cao":58,"nhip":34,"diem":[[-600,-1717],[-440,-1330],[-247.3,-949.3],[-146,-556]],"gay":[[-318,-1092,60],[-205,-785,45]],"moTa":"Hai tầng vòm nhọn, mặt máng rộng 14. \"gay\" = [x, z, nửa dài] đoạn đã sập. Chân trụ phải né đường, chừa vòm qua đường rộng từ 28."}
  ],
  "noi": [
   {"ten":"Vườn Quả Chết","x":928,"z":328,"r":130,"moTa":"Hàng cây ăn quả trụi lá trồng thẳng lối, cách nhau 34 để chạy len được, tường đá thấp đổ quanh vườn. Chừa trống bán kính 45 quanh trại."},
