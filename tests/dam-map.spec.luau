@@ -16,11 +16,16 @@ for _, m in G.moc() do
 	n[m.loai] = (n[m.loai] or 0) + 1
 	if ten[m.ten] then check("tên mốc không trùng " .. m.ten, false) end
 	ten[m.ten] = true
-	if math.sqrt(m.x ^ 2 + m.z ^ 2) > 1692 then check("mốc nằm trong map: " .. m.ten, false) end
+	local trong, V = false, D.VIEN -- nằm trong viền map
+	for i, a in V do
+		local b = V[i % #V + 1]
+		if (a[2] > m.z) ~= (b[2] > m.z) and m.x < (b[1] - a[1]) * (m.z - a[2]) / (b[2] - a[2]) + a[1] then trong = not trong end
+	end
+	if not trong then check("mốc nằm trong map: " .. m.ten, false) end
 	if m.loai ~= "TamBanDo" and (m.at.Ngap == true) ~= (m.y < 1) then check("mốc dưới đáy phải ghi Ngap: " .. m.ten, false, m.y) end
 	ngap += m.at.Ngap and 1 or 0
 	if m.loai == "BossNho" then
-		local k = M.KINDS[m.at.Loai] or M.KINDS[M.THAY[m.at.Loai]]
+		local k = M.KINDS[M.CAP[m.at.Loai] and M.CAP[m.at.Loai][1] or m.at.Loai] or M.KINDS[M.THAY[m.at.Loai]]
 		check("boss nhỏ có trong game: " .. tostring(m.at.Loai), k ~= nil and k.big == true)
 	elseif m.loai == "Trai" then
 		local loai, la = L.loai(function(k) return m.at[k] end)

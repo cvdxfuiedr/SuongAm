@@ -42,4 +42,14 @@ B.CLOSE = 7.5
 B.LOOK, B.DOT = 6.5, 8.5
 B.MARK = { 120, 214, 150 }
 
+-- hình vẽ lại cho Map 3 to hơn một phần tư: gò bùn rộng 6,8 stud, tay dài hơn (bảng đo trong docs/map3-quai-boss.md). Map 1 giữ bản trên
+function B.toRa()
+	B.RADIUS, B.CLOSE = 6.5, 9.5
+	B.LOOK, B.DOT = 8.5, 11
+	B.HP_MULT = { 1.04, 2.4, 4.1 } -- thân to dễ trúng hơn
+	B.ATTACKS.DapBun.range = 15
+	B.ATTACKS.SongBun.inner = 11.5
+	B.CHOICES[1].upTo = 16
+end
+
 return B

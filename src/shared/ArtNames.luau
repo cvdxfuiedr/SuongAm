@@ -101,6 +101,13 @@ A.BOSS = {
 		HIEN = { MatTrai = { true }, MatPhai = { true } },
 		BONG = "BongNai",
 	},
+	-- art/Map3_Trum.rbxm. Dạng hai: áo rơi mất, thứ sống trong xác chui ra từ sống lưng
+	LaoLaiDoChim = {
+		BO_PHAN = { "Than", "Ao", "Dau", "TayTrai", "TayPhai", "Sao", "ChanTrai", "ChanPhai", "ConThu", "ChiTrai", "ChiPhai" },
+		CHA = { Ao = "Than", Dau = "Than", TayTrai = "Than", TayPhai = "Than", Sao = "TayPhai", ConThu = "Than", ChiTrai = "ConThu", ChiPhai = "ConThu" },
+		MAT = { "Dau", 0, 1.1, -1.6 },
+		HIEN = { Ao = { true }, ConThu = { false, true }, ChiTrai = { false, true }, ChiPhai = { false, true } },
+	},
 	NuHoangGuong = {
 		BO_PHAN = { "Vay", "Than", "Dau", "Vong", "TayTrai", "TayPhai", "Guom" },
 		CHA = { Dau = "Than", Vong = "Than", TayTrai = "Than", TayPhai = "Than", Guom = "TayPhai" },
@@ -136,6 +143,7 @@ A.AM_THANH = {
 	MUON = {
 		Gio_QuyDaBao = "Gio_CapChoXich", Gam_QuyDaBao = "Gam_CoThuTro", Gio_VuaSuong = "Gio_NuHoangGuong", Gam_VuaSuong = "Gam_KeGacChuong",
 		Gio_ChuaNaiBaBong = "Gio_CapChoXich", Gam_ChuaNaiBaBong = "Gam_CoThuTro",
+		Gio_LaoLaiDoChim = "Gio_MeDamLay", Gam_LaoLaiDoChim = "Gam_MeDamLay",
 		Gio_LaoTuong = "Gio_KeGacChuong", Gam_LaoTuong = "Gam_KeGacChuong",
 		SetDanh = "LuaRoi", TiengVong = "BossChem", Chat_mau = "TrungDon", Chat_bang = "GuongVo", Chat_doc = "BunNo",
 		SK_XeTang = "ThapChuong", SK_TanLua = "KN_ThoKhacAn", SK_KeSan = "Gam_CapChoXich", GatDon = "DoThuong", VoThung = "ReNo", NemDo = "Ne", BomNo = "LuaRoi", PhaCua = "TuXich",

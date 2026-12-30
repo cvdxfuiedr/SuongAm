@@ -80,7 +80,7 @@ local function fallen(g, i: number, info)
 	one.dead, one.m = true, nil
 	dead[g.id] = dead[g.id] or {}
 	dead[g.id][i] = true
-	if g.what ~= "trai" then
+	if g.what ~= "trai" and cleared(g) then -- boss đi cặp: hạ đủ hai mới có thưởng
 		rewardBoss(g, info)
 		if g.what == "ngoai" then
 			Loot.gainTe(info.x, info.y or g.y, info.z)
@@ -124,7 +124,7 @@ local function spawn(g)
 			one.m = Mobs.spawn(one.kind, at[1], at[2], at[3], {
 				bac = g.bac, elite = one.elite, manh = g.manh, thuong = g.what == "trai", camp = g.camp, quiet = true, khoa = g.id .. "/" .. i,
 				yaw = g.what == "trai" and rng:NextNumber() * 6.28 or g.yaw, leash = LEASH[g.what],
-				dom = g.what ~= "trai" and K.bossSouls(g.what, g.bac) or nil,
+				dom = g.what ~= "trai" and math.ceil(K.bossSouls(g.what, g.bac) / #g.men) or nil,
 				onDead = function(_, info)
 					if mine == turn then
 						fallen(g, i, info)
@@ -144,6 +144,14 @@ local function spawn(g)
 				end
 			end
 		end
+	end
+end
+
+-- boss đi cặp: hai con biết nhau (ống thở, gọi nhau vào đánh)
+local function noi(g)
+	local a, b = g.men[1], g.men[2]
+	if g.what ~= "trai" and b and a.m and b.m then
+		a.m.ban, b.m.ban = b.m, a.m
 	end
 end
 
@@ -215,11 +223,17 @@ function CanhGac.start(_seed: number, n: number)
 			add(mark, "trai", men, B.tier(mark:GetAttribute("Bac"), n), doi and B.QUAN[army].manh or nil)
 		elseif kind == "BossNho" then
 			local con = mark:GetAttribute("Con") or mark:GetAttribute("Loai") -- người vẽ ghi thẳng tên boss đứng ở mốc này (Map 1: Con, Map 2: Loai)
-			if con ~= nil and not (type(con) == "string" and M.KINDS[con] and M.KINDS[con].big) then
+			local cap = M.CAP[con]
+			if con ~= nil and not cap and not (type(con) == "string" and M.KINDS[con] and M.KINDS[con].big) then
 				warn("[QUAI] mốc " .. mark.Name .. " ghi boss game chưa có: " .. tostring(con))
 				con = M.THAY[con]
 			end
-			add(mark, khu == "noc" and "noc" or "nho", { { kind = B.small(seed, i, khu, con), near = 0, far = 0 } }, B.tier(B.BAC_NHO, n))
+			local men = { { kind = not cap and B.small(seed, i, khu, con) or cap[1], near = 0, far = 0 } }
+			if cap then
+				men[1].near, men[1].far = 4, 7
+				table.insert(men, { kind = cap[2], near = 5, far = 9 })
+			end
+			add(mark, khu == "noc" and "noc" or "nho", men, B.tier(B.BAC_NHO, n))
 		elseif kind == "BossMap" then
 			fields[i], days[i] = mark, mark:GetAttribute("Ngay") or 1
 		end
@@ -298,6 +312,7 @@ function CanhGac.step(now: number)
 			break
 		end
 		spawn(w.g)
+		noi(w.g)
 		made += 1
 		total += w.n
 	end

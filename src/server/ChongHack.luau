@@ -91,6 +91,14 @@ function ChongHack.place(p: Player, cf: CFrame)
 	end
 end
 
+-- quái vừa đẩy (hút) người này nhanh chừng v trong giay giây: cho đi nhanh thêm đúng chừng đó, dư ra một lúc cho đường truyền
+function ChongHack.day(p: Player, v: number, giay: number)
+	local w = watched[p]
+	if w then
+		w.dayV, w.dayTill = v, os.clock() + giay + 0.6
+	end
+end
+
 -- map cho người này một kiểu đi lại riêng (cột gió, dây gió, trèo gờ): xem DiChuyenLogic.grant
 function ChongHack.grant(p: Player, g)
 	local w = watched[p]
@@ -170,7 +178,7 @@ local function check(p: Player, w, now: number)
 	end
 	local why = M.step(w.r, now, pos.X, pos.Y, pos.Z, {
 		cap = M.cap({ f = d.f, crawl = d.down ~= nil, cham = workspace:GetServerTimeNow() < (d.chamTill or 0) and Rung.HO.k or nil, fighting = p:GetAttribute("GiaoTranh") == true }, workspace:GetServerTimeNow()),
-		push = pushed(pos), late = math.clamp(p:GetNetworkPing() * 2 + d.lag, 0, 0.6),
+		push = pushed(pos) + (now < (w.dayTill or 0) and w.dayV or 0), late = math.clamp(p:GetNetworkPing() * 2 + d.lag, 0, 0.6),
 		ground = kind, gap = gap, clear = clear,
 	})
 	if why then

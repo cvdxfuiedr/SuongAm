@@ -32,7 +32,7 @@ T.who = { hpMax = 460, dmg = 2.22, flasks = 4 } -- chỉ số lúc vào đêm, b
 -- Trùm cuối chọn ở bia đá không áp dụng ở đây
 T.HP_DEM = { 1.5, 0.77, 0.75 }
 T.HP_LA = 1.2
-T.HP = { KeGacChuong = 2.4, CapChoXich = 2.4, CoThuTro = 1.15, QuyDaBao = 1.1 }
+T.HP = { KeGacChuong = 2.4, CapChoXich = 2.4, CoThuTro = 1.15, QuyDaBao = 1.1, LaoLaiDoChim = 1.08 }
 
 -- Thưởng: tính theo phút thì không mục nào hơn trận đủ. manh: phần trăm có 1 mảnh kính khi thắng
 T.THANG = { xu = 55, manh = 75 }

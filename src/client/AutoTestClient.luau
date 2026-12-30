@@ -585,7 +585,8 @@ function T.start(c)
 		cmd.khopXong()
 		local MP, A = require(ReplicatedStorage.Shared.MobPoses), require(ReplicatedStorage.Shared.ArtNames)
 		local id, src = ten or c.Boss.id, nil
-		for _, kit in { "Map1_BossVo", "Map1_Quai", "Map1_Quai2", "Map1_Trum", "Map2_Quai", "Map2_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do
+		local dam = require(ReplicatedStorage.Shared.RunConfig).MAP == 3 or id == "LaoLaiDoChim"
+		for _, kit in { dam and "Map3_Quai" or "", dam and "Map3_Trum" or "", "Map1_BossVo", "Map1_Quai", "Map1_Quai2", "Map1_Trum", "Map2_Quai", "Map2_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do
 			local k = ReplicatedStorage.DoHoa:FindFirstChild(kit)
 			src = src or k and k:FindFirstChild(id)
 		end

@@ -94,6 +94,7 @@ end)
 
 -- lực đẩy khi né / nhích tới: dùng LinearVelocity để đi đúng quãng đường ở mọi mức khung hình
 local pusher: LinearVelocity? = nil
+local dayLuc = nil -- quái đang đẩy hay hút mình: { v, till, hut }
 local function push(root: BasePart, v: Vector3?)
 	if not pusher or pusher.Parent ~= root then
 		local lv = Instance.new("LinearVelocity")
@@ -452,6 +453,10 @@ if roaming then
 		[LootView] = { other = false }, -- AmThanh tự nghe kênh DoCap
 		[SuKienView] = { HienRa = "SK_KeSan" },
 	}
+	-- quái đẩy, hút: cộng thêm một lực trong giay giây, đang lăn thì thôi
+	ctx.day = function(dir: Vector3, nhanh: number, giay: number)
+		dayLuc = { v = dir * nhanh, till = Net.now() + giay + 0.06, hut = giay > 0.5 }
+	end
 	for _, v in { FogView, MobView, LootView, BagUi, SanhView, SuKienView, DiChuyenMap, CoQuanView, CoQuanRungView, BuonRongView, NuocView, TranView } do
 		local c = table.clone(ctx)
 		c.Fx = own[v] and AmThanh.fx(Fx, own[v]) or Fx
@@ -645,7 +650,7 @@ Net.onEvent(function(name, d)
 			end
 		elseif d.healed and root then
 			Fx.play("HoiMau", root.Position)
-		elseif (d.drain == "lua" or d.drain == "nuoc") and root then
+		elseif (d.drain == "lua" or d.drain == "nuoc" or d.drain == "doc") and root then
 			Fx.number(root.Position + Vector3.new(0, 3, 0), "-" .. d.dealt, Theme.MAU_CHU)
 			Fx.kick(0.2)
 		end
@@ -842,7 +847,15 @@ local function step(dt: number)
 				dash = nil
 			end
 		end
-		if dash then
+		if dayLuc and (now >= dayLuc.till or rolling or f.dead) then
+			dayLuc = nil
+		end
+		if dayLuc and dayLuc.hut then -- hút: kéo lê từ từ, vẫn đi được
+			root.CFrame += dayLuc.v * dt
+		end
+		if dayLuc and not dayLuc.hut then
+			push(root, dayLuc.v)
+		elseif dash then
 			push(root, dash.dir * dash.speed)
 		elseif pusher and pusher.Enabled then
 			push(root, nil)

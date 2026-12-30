@@ -16,7 +16,7 @@ local L = {}
 local forward, yawTo, angleDiff = BL.forward, BL.yawTo, BL.angleDiff
 
 -- trạng thái: thứ tự này là mã gửi qua mạng
-L.STATES = { "idle", "chase", "windup", "dash", "recover", "flinch", "stagger", "home", "guard" }
+L.STATES = { "idle", "chase", "windup", "dash", "recover", "flinch", "stagger", "home", "guard", "day" }
 local CODE = {}
 for i, s in L.STATES do
 	CODE[s] = i
@@ -67,6 +67,7 @@ function L.setTeam(w, team: number)
 		if m.state ~= "dead" then
 			local frac = m.hp / m.maxHp
 			m.maxHp, m.dmg = might(w, m.k, m.elite, m.bac, m.manh)
+			m.dmg *= m.dut and m.k.ong.dau or 1
 			m.hp = m.maxHp * frac
 		end
 	end
@@ -109,6 +110,10 @@ function L.tra(w, m)
 	for _ = 1, m.sot and #m.k.sot.phan - m.sot or 0 do
 		m.dmg *= m.k.sot.bot
 	end
+	if m.ban and not m.dut and m.ban.hp <= 0 then -- lúc đang bị cất thì người đi cùng gục: ống đã đứt
+		m.dut, m.nhanh = true, m.k.ong.nhanh
+	end
+	m.dmg *= m.dut and m.k.ong.dau or 1
 	m.hp, m.state, m.untilT = m.maxHp * frac, "idle", 0
 	m.x, m.y, m.z, m.ty = m.hx, m.hy, m.hz, m.hy
 	m.kx, m.kz, m.cx, m.cz, m.vx, m.vz, m.free = 0, 0, 0, 0, 0, 0, 0
@@ -316,7 +321,7 @@ local function turn(m, yaw: number, dt: number)
 end
 
 local function go(m, dx: number, dz: number, speed: number)
-	speed *= m.slowK or 1
+	speed *= (m.slowK or 1) * (m.nhanh or 1)
 	m.vx, m.vz = dx * speed, dz * speed
 end
 
@@ -350,12 +355,39 @@ local function settleHome(m, now: number)
 	set(m, "idle", now + 1)
 end
 
+-- ống thở của Cặp Thợ Lặn đứt (đánh vỡ bễ sau lưng người nhẹ, hoặc một người gục): người nặng gục thở dốc rồi yếu hẳn, người nhẹ nhanh hơn
+local function dutOng(w, m, now: number, ev)
+	for _, o in { m, m.ban or m } do
+		local s = o.k.ong
+		if not o.dut and w.mobs[o.id] == o then
+			o.dut = true
+			if s.guc then
+				o.dmg *= s.dau
+				for _, e in L.snare(w, o, s.guc, now) do
+					table.insert(ev, e)
+				end
+			else
+				o.nhanh = s.nhanh
+			end
+		end
+	end
+	table.insert(ev, { type = "ong", id = m.id })
+end
+
 function L.engage(w, m, key, now: number, env, ev)
+	local nam = m.k.day and m.state == "idle"
 	m.target, m.wakeAt, m.goX = key, nil, nil
 	m.cool = math.max(m.cool, now + (m.k.rinh and m.state == "idle" and 0 or 0.3 + env.rand() * 0.9)) -- đang rình thì vồ liền
 	m.retargetAt = now + 1
 	set(m, "chase", 0)
+	if nam then -- đang nằm: đứng dậy đã, chưa đánh được
+		m.cool = now + m.k.day
+		set(m, "day", m.cool)
+	end
 	table.insert(ev, { type = "alert", id = m.id })
+	if m.ban and m.ban.state == "idle" and w.mobs[m.ban.id] == m.ban then -- đi cặp: một người bị đánh thì người kia vào luôn
+		L.engage(w, m.ban, key, now, env, ev)
+	end
 	for _, o in w.mobs do
 		if o ~= m and o.camp == m.camp and o.state == "idle" and not o.wakeAt and (not o.k.rinh or o.k.nghe) and (o.x - m.x) ^ 2 + (o.z - m.z) ^ 2 <= M.CALL ^ 2 then
 			o.wakeAt, o.wakeKey = now + 0.25 + env.rand() * 0.5, key
@@ -370,7 +402,7 @@ local function begin(m, name: string, now: number, ev)
 	m.begunAt, m.victim, m.backing = now, m.target, 0
 	if a.every then
 		m.ready = m.ready or {}
-		m.ready[name] = now + a.every
+		m.ready[name] = now + a.every * (a.gay and (m.sot or 0) < #m.k.sot.phan and a.gay or 1)
 	end
 	m.atk = { name = name, startAt = now, hitAt = now + windup, endAt = now + windup + a.recover, seq = m.seq }
 	if a.shape == "dash" then
@@ -832,7 +864,7 @@ local function dropFire(w, m, t, now: number, env, ev)
 			table.insert(list, { name = m.atk.name, id = m.id, seq = m.atk.seq * 4 + i, t = at, from = now, x = x, y = y, z = z, yaw = 0, cfg = { shape = "cone", range = a.range, half = math.pi, anyDir = true } })
 		end
 	end
-	table.insert(ev, { type = "fire", id = m.id, list = list, damage = math.floor(a.damage * m.dmg + 0.5) })
+	table.insert(ev, { type = "fire", id = m.id, list = list, damage = math.floor(a.damage * m.dmg + 0.5), don = a })
 end
 
 local function cutStrike(m)
@@ -840,6 +872,17 @@ local function cutStrike(m)
 		m.strike.gone = true
 	end
 	m.strike = nil
+end
+
+-- đứng dậy khỏi chỗ nằm
+function think.day(w, m, players, by, now, dt)
+	local t = by[m.target]
+	if t then
+		turn(m, yawTo(t.x - m.x, t.z - m.z), dt * 0.5)
+	end
+	if now >= m.untilT then
+		set(m, "chase", 0)
+	end
 end
 
 local function release(w, m, t, now: number, env, ev)
@@ -1045,7 +1088,7 @@ local function pick(w, players, now: number)
 	w.active = near
 end
 
-local FIXED = { windup = true, dash = true, stagger = true, guard = true }
+local FIXED = { windup = true, dash = true, stagger = true, guard = true, day = true }
 
 -- tản ra: cộng thêm lực đẩy khỏi con bên cạnh và khỏi người
 local function spread(list, players)
@@ -1191,6 +1234,10 @@ function L.hurt(w, m, damage: number, poise: number, now: number, key: any, from
 	if damage > 0 and not quiet and L.hong(m, fromX, fromZ) then
 		mult *= k.hong.k
 	end
+	local goc = fromX and fromZ and math.abs(angleDiff(m.yaw, yawTo(fromX - m.x, fromZ - m.z))) or 0
+	if k.lung and not quiet and goc >= k.lung.tu and m.state ~= "stagger" then -- lưng đeo cánh cửa cống: đỡ bớt
+		mult *= k.lung.k
+	end
 	local dealt = damage > 0 and math.max(1, math.floor(damage * mult + 0.5)) or 0
 	m.hp = math.max(0, m.hp - dealt)
 	if not quiet then
@@ -1202,19 +1249,41 @@ function L.hurt(w, m, damage: number, poise: number, now: number, key: any, from
 		m.state, m.target = "dead", nil
 		w.mobs[m.id] = nil
 		table.insert(ev, { type = "dead", id = m.id })
+		if m.ban and not m.dut then
+			dutOng(w, m, now, ev)
+		end
 		local no = k.no
 		if no and not (env and env.tat and env.tat(m.x, m.z)) then -- gục thì nổ
 			local t = now + no.secs
-			table.insert(w.no, { t = t, x = m.x, y = m.y, z = m.z, r = no.range, damage = no.quai, by = key })
-			table.insert(ev, { type = "fire", id = m.id, damage = math.floor(no.damage * m.dmg + 0.5), list = {
-				{ name = "No", id = m.id, seq = m.seq * 4 + 9, t = t, from = now, x = m.x, y = m.y, z = m.z, yaw = 0, cfg = { shape = "cone", range = no.range, half = math.pi, anyDir = true } },
-			} })
+			local list = {}
+			for i = 0, (no.lan or 1) - 1 do -- lan: đám bào tử còn lơ lửng, hại thêm mấy nhịp nữa
+				local at = t + i * (no.nhip or 0)
+				table.insert(w.no, { t = at, x = m.x, y = m.y, z = m.z, r = no.range, damage = no.quai, by = key })
+				table.insert(list, { name = "No", id = m.id, seq = m.seq * 4 + 9 + i * 1000, t = at, from = i == 0 and now or at - no.nhip, x = m.x, y = m.y, z = m.z, yaw = 0, cfg = { shape = "cone", range = no.range, half = math.pi, anyDir = true } })
+			end
+			table.insert(ev, { type = "fire", id = m.id, damage = math.floor(no.damage * m.dmg + 0.5), list = list, don = no })
 		end
 		return dealt, ev
 	end
+	-- Cá Nuốt Chuông: đánh trúng sườn thì chuông trong bụng kêu, đủ số lần thì nó choáng. Choáng đủ lượt thì chuông rơi ra
+	local ch = k.chuong
+	if ch and m.sot > 0 and dealt > 0 and not quiet and m.state ~= "stagger" and now >= (m.keuAt or 0) and goc >= ch.tu and goc <= ch.den then
+		m.keuAt, m.keu = now + ch.nghi, (m.keu or 0) + 1
+		table.insert(ev, { type = "keu", id = m.id, n = m.keu })
+		if m.keu >= ch.can then
+			m.keu, m.luot = 0, (m.luot or 0) + 1
+			if m.luot >= ch.lan then
+				m.sot = 0
+				table.insert(ev, { type = "vo", id = m.id, con = 0 })
+			end
+			for _, e in L.snare(w, m, ch.choang, now) do
+				table.insert(ev, e)
+			end
+		end
+	end
 	-- vỡ sọt than: đếm máu mất từ những đòn đánh vào lưng
 	local sot = k.sot
-	if sot and m.sot > 0 and fromX and fromZ and dealt > 0 and math.abs(angleDiff(m.yaw, yawTo(fromX - m.x, fromZ - m.z))) * (sot.truoc and -1 or 1) > math.rad(sot.truoc and -70 or 95) then
+	if sot and sot.mau and m.sot > 0 and fromX and fromZ and dealt > 0 and math.abs(angleDiff(m.yaw, yawTo(fromX - m.x, fromZ - m.z))) * (sot.truoc and -1 or 1) > math.rad(sot.truoc and -70 or 95) then
 		m.lung = (m.lung or 0) + dealt
 		if m.lung >= m.maxHp * sot.mau then
 			m.lung, m.sot = 0, m.sot - 1
@@ -1222,6 +1291,9 @@ function L.hurt(w, m, damage: number, poise: number, now: number, key: any, from
 			table.insert(ev, { type = "vo", id = m.id, con = m.sot })
 			for _, e in L.snare(w, m, sot.khuyu, now) do
 				table.insert(ev, e)
+			end
+			if k.ong then
+				dutOng(w, m, now, ev)
 			end
 			local list = {} -- than đổ: mỗi đám cháy theo nhịp, đám nào cũng có vòng báo trước
 			for i = 1, sot.dom do
@@ -1268,7 +1340,7 @@ function L.hurt(w, m, damage: number, poise: number, now: number, key: any, from
 		drop(m)
 		set(m, "stagger", now + (k.big and M.BIG_STAGGER or M.STAGGER))
 		table.insert(ev, { type = "stagger", id = m.id, untilT = m.untilT })
-	elseif damage > 0 and now >= m.flinchAt and (not busy or poise >= k.armor) then
+	elseif damage > 0 and (now >= m.flinchAt and (not busy or poise >= k.armor) or m.state == "windup" and M.ATTACKS[m.atk.name].ngat) then -- ngat: đang quay cống, trúng đòn nào cũng đứt
 		m.flinchAt = now + k.flinchEvery
 		if busy then
 			cutStrike(m)
@@ -1349,6 +1421,11 @@ function L.inReach(mobs, x: number, y: number, z: number, lookX: number, lookZ: 
 	local cone = math.acos(math.clamp(minDot, -1, 1))
 	for _, m in mobs do
 		local dx, dz = m.x - x, m.z - z
+		if m.k.dai then -- thân dài: lấy chỗ gần nhất trên đoạn dọc thân
+			local fx, fz = forward(m.yaw)
+			local u = math.clamp(-(dx * fx + dz * fz), -m.k.dai, m.k.dai)
+			dx, dz = dx + fx * u, dz + fz * u
+		end
 		local d = math.sqrt(dx * dx + dz * dz)
 		local gap = math.sqrt(math.max(0, d - m.radius) ^ 2 + math.max(0, math.abs(m.y - y) - 3) ^ 2)
 		if m.state ~= "dead" and gap <= range then

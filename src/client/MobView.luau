@@ -10,6 +10,7 @@ local Poses = require(Shared.Poses)
 local DT = require(Shared.DongTacLogic) -- động tác trong art/DongTac.rbxm, có thì thắng MobPoses
 local BL = require(Shared.BossLogic)
 local ArtNames = require(Shared.ArtNames)
+local MAP = require(Shared.RunConfig).MAP -- hình đầm chỉ dùng ở Map 3: Xạ Thủ, Khổng Lồ, Kẻ Cầm Đèn trùng tên với hình Map 1
 
 local V = { unseen = 30, moved = 0 } -- unseen: ngoài khung nhìn mà xa hơn chừng này thì diễn thưa. moved: số khối vừa dời khung này (bài đo tải đọc)
 local SHOW, HIDE = 170, 185 -- xa hơn thì cất hình đi
@@ -70,7 +71,7 @@ local function protoOf(kind: string, elite: boolean)
 		return protos[key]
 	end
 	local src = nil
-	for _, name in { "Map1_BossVo", "Map1_Quai", "Map1_Quai2", "Map1_Trum", "Map2_Quai", "Map2_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do -- Map1_*: vẽ lại theo phong cách mới, đứng đầu nên thắng bản cũ cùng tên; kẻ canh mộ, kẻ săn nằm ở art/SuKien.rbxm. Đội quân lâu đài, boss ngoài map: art/QuaiMoi.rbxm
+	for _, name in { MAP == 3 and "Map3_Quai" or "", MAP == 3 and "Map3_Trum" or "", "Map1_BossVo", "Map1_Quai", "Map1_Quai2", "Map1_Trum", "Map2_Quai", "Map2_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do -- Map1_*: vẽ lại theo phong cách mới, đứng đầu nên thắng bản cũ cùng tên; kẻ canh mộ, kẻ săn nằm ở art/SuKien.rbxm. Đội quân lâu đài, boss ngoài map: art/QuaiMoi.rbxm
 		local kit = ReplicatedStorage.DoHoa:FindFirstChild(name)
 		src = src or kit and kit:FindFirstChild(kind)
 	end
@@ -279,7 +280,8 @@ local function takeHinh(name: string)
 		return h
 	end
 	local kit = ReplicatedStorage.DoHoa:FindFirstChild("Map2_Quai")
-	local src = kit and kit:FindFirstChild(name) or M.KINDS[name] and protoOf(name, false).model
+	local trum = ReplicatedStorage.DoHoa:FindFirstChild("Map3_Trum")
+	local src = kit and kit:FindFirstChild(name) or trum and trum:FindFirstChild(name) or M.KINDS[name] and protoOf(name, false).model
 	if not src then
 		return nil
 	end
@@ -372,7 +374,7 @@ local function add(row)
 end
 
 local on = {}
-local giveBay -- viết ở dưới, chỗ bẫy sắt
+local giveBay, boFire, boOng -- viết ở dưới
 
 function on.ds(rows)
 	local keep = {}
@@ -393,12 +395,10 @@ function on.ds(rows)
 		for key in arrows do
 			giveArrow(key)
 		end
-		for _, o in fires do
-			if o.ring then
-				ctx.Fx.ringOff(o.ring)
-			end
+		for i = #fires, 1, -1 do
+			boFire(i)
 		end
-		table.clear(fires)
+		boOng()
 		for _, w in waves do
 			for _, p in w.parts do
 				ctx.Fx.give(p)
@@ -413,6 +413,9 @@ end
 
 -- 1 con gọi riêng vừa hiện ra giữa ngày
 function on.them(row, show)
+	if mobs[row[1]] and mobs[row[1]].dead then -- vừa cất đi đã hiện lại (nước đánh dạt boss về chỗ): bỏ bản đang tan
+		remove(row[1])
+	end
 	if not mobs[row[1]] then
 		add(row)
 		local r = mobs[row[1]]
@@ -446,11 +449,135 @@ function on.hien(id, x, y, z)
 	end
 end
 
--- lửa sắp rơi xuống đất: mỗi chỗ { x, y, z, bán kính, lúc hiện vòng, lúc nổ }
-function on.lua(_, spots)
+-- lửa sắp rơi xuống đất: mỗi chỗ { x, y, z, bán kính, lúc hiện vòng, lúc nổ, hiệu ứng lúc nổ, vật bay tới đó }
+function on.lua(id, spots)
+	local r = mobs[id]
 	for _, s in spots do
-		table.insert(fires, { at = Vector3.new(s[1], s[2], s[3]), r = s[4], from = s[5], t = s[6] })
+		local o = { at = Vector3.new(s[1], s[2], s[3]), r = s[4], from = s[5], t = s[6], hieu = s[7], ten = s[8] }
+		o.hinh = r and o.ten and takeHinh(o.ten) or nil
+		if o.hinh then
+			o.tu = r.pos + Vector3.new(0, r.k.height * 0.8, 0)
+			o.hinh.model.Parent = folder
+		end
+		table.insert(fires, o)
 	end
+end
+function boFire(i: number)
+	local o = table.remove(fires, i)
+	if o.ring then
+		ctx.Fx.ringOff(o.ring)
+	end
+	if o.hinh then
+		o.hinh.model.Parent = nil
+		hinhPool[o.ten] = hinhPool[o.ten] or {}
+		table.insert(hinhPool[o.ten], o.hinh)
+	end
+end
+
+-- bị đẩy lùi hay hút lại
+function on.day(dx, dz, nhanh, giay)
+	if ctx.day then
+		ctx.day(Vector3.new(dx, 0, dz), nhanh, giay)
+	end
+end
+
+-- chuông trong bụng cá kêu
+function on.keu(id)
+	local r = mobs[id]
+	if r then
+		r.keuAt = ctx.now()
+		ctx.Fx.play("ChuongKeu", r.pos + Vector3.new(0, r.k.height * 0.6, 0), "ThapChuong")
+	end
+end
+
+-- ống thở nối hai thợ lặn: mỗi mắt ống một khối, võng giữa hai NoiOng. Chỉ máy mình vẽ
+local ong = nil -- { mat = { { model, parts, offs } }, a = id người nặng, b = id người nhẹ }
+function boOng()
+	for _, h in ong and ong.mat or {} do
+		h.model:Destroy()
+	end
+	ong = nil
+end
+function on.ong(id)
+	if ong and (ong.a == id or ong.b == id) then
+		for _, i in { ong.a, ong.b } do
+			local r = mobs[i]
+			if r then
+				r.dut = true
+				ctx.Fx.play("NeBui", r.pos + Vector3.new(0, r.k.height * 0.7, 0))
+			end
+		end
+		boOng()
+	end
+end
+local MAT_ONG = 14
+local function dau(r): BasePart?
+	local b = r and r.body
+	if b and b.noi == nil then
+		b.noi = b.model:FindFirstChild("NoiOng", true) or false
+	end
+	return b and b.noi or nil
+end
+local function stepOng(count: number): number
+	if not ong then
+		local a, b = nil, nil
+		for _, r in mobs do
+			if r.body and not r.dead and not r.dut then
+				a = r.kind == "ThoLanNang" and r or a
+				b = r.kind == "ThoLanNhe" and (r.sot or 0) > 0 and r or b
+			end
+		end
+		local trum = a and b and dau(a) and dau(b) and ReplicatedStorage.DoHoa:FindFirstChild("Map3_Trum")
+		local mau = trum and trum:FindFirstChild("OngTho")
+		if not mau then
+			return count
+		end
+		ong = { mat = {}, a = a.id, b = b.id }
+		for i = 1, MAT_ONG do
+			local m = mau:Clone()
+			local h = { model = m, parts = {}, offs = {} }
+			local giua = CFrame.new((m:GetBoundingBox()).Position)
+			for _, p in m:GetDescendants() do
+				if p:IsA("BasePart") then
+					quiet(p)
+					p.CastShadow = false
+					if p.Name ~= ArtNames.KHOP then
+						table.insert(h.parts, p)
+						table.insert(h.offs, giua:ToObjectSpace(p.CFrame))
+					end
+				end
+			end
+			m.Parent = folder
+			ong.mat[i] = h
+		end
+	end
+	local a, b = mobs[ong.a], mobs[ong.b]
+	local na, nb = dau(a), dau(b)
+	if not na or not nb or a.dead or b.dead then
+		boOng()
+		return count
+	end
+	local p, q = na.Position, nb.Position
+	local san, vong = math.min(a.pos.Y, b.pos.Y) + 0.4, math.clamp((24 - (p - q).Magnitude) * 0.35, 0.6, 7)
+	local function diem(u: number): Vector3
+		local v = p:Lerp(q, u) - Vector3.new(0, vong * 4 * u * (1 - u), 0)
+		return Vector3.new(v.X, math.max(san, v.Y), v.Z)
+	end
+	for i, h in ong.mat do
+		local x, y = diem((i - 1) / MAT_ONG), diem(i / MAT_ONG)
+		local d = (y - x).Magnitude
+		local cf = d > 0.01 and CFrame.lookAt((x + y) / 2, y) or CFrame.new(x)
+		for j, part in h.parts do
+			local size = part:GetAttribute("DaiGoc") or part.Size.Z
+			part:SetAttribute("DaiGoc", size)
+			if math.abs(part.Size.Z - size * math.max(1, d * 1.1)) > 0.05 then
+				part.Size = Vector3.new(part.Size.X, part.Size.Y, size * math.max(1, d * 1.1))
+			end
+			count += 1
+			moveParts[count], moveCFs[count] = part, cf * h.offs[j]
+		end
+	end
+	return count
 end
 
 -- giơ kiếm gạt đòn
@@ -680,7 +807,7 @@ end
 local manh = {}
 local function roiMon(r)
 	for i, g in r.body.proto.groups do
-		if table.find(r.k.sot.phan, g.name) and #r.body.parts[i] > 0 then
+		if table.find(r.k.sot.phan, g.name) == r.sot + 1 and #r.body.parts[i] > 0 then -- đúng món vừa gãy
 			local m = Instance.new("Model")
 			m.Name = "ManhGay"
 			for _, p in r.body.parts[i] do
@@ -723,7 +850,8 @@ function on.vo(id, con)
 	local r = mobs[id]
 	if r then
 		r.sot = con
-		if r.k.sot.truoc then
+		local roi = r.k.sot.truoc or r.k.sot.roi
+		if roi then
 			r.gayTill = ctx.now() + r.k.sot.khuyu + 0.3
 			if r.body then
 				roiMon(r)
@@ -731,7 +859,7 @@ function on.vo(id, con)
 		end
 		if r.body then
 			hideSot(r, r.body)
-			ctx.Fx.play(r.k.sot.truoc and "GuongVo" or "BunNo", r.pos + Vector3.new(0, r.k.height * 0.7, 0))
+			ctx.Fx.play(roi and "GuongVo" or "BunNo", r.pos + Vector3.new(0, r.k.height * 0.7, 0))
 		end
 	end
 end
@@ -774,6 +902,12 @@ local function onBeat(b: buffer)
 end
 
 -- ===== API cho phần khác =====
+-- hình của một con đang vẽ ở đâu (bài thử)
+function V.hinh(id: number): (Model?, Vector3?)
+	local r = mobs[id]
+	return r and r.body and r.body.model, r and r.pos
+end
+
 function V.get(id: number)
 	local r = mobs[id]
 	return r and r.out or nil
@@ -896,6 +1030,9 @@ local function wantPose(r, now: number)
 		return held(r, set.Gay and now < (r.gayTill or 0) and "Gay" or "Choang", now), 10
 	elseif now < r.flinchTill then
 		return held(r, "Khung", now), 38
+	end
+	if r.state == "day" then -- đang lồm cồm đứng dậy: từ thế nằm về thế đứng, chậm
+		return held(r, "Dung", now), 2.6
 	end
 	local a = r.atk
 	if a then
@@ -1161,14 +1298,25 @@ end
 local function stepFires(now: number)
 	for i = #fires, 1, -1 do
 		local o = fires[i]
+		if o.hinh then -- lưới bay vòng cung tới chỗ rơi, nằm lại một lúc
+			local u = math.clamp((now - o.from) / (o.t - o.from), 0, 1)
+			local cf = CFrame.new(o.tu:Lerp(o.at + Vector3.new(0, 0.4, 0), u) + Vector3.new(0, 16 * u * (1 - u), 0)) * CFrame.Angles(0, u * 4, 0)
+			for j, p in o.hinh.parts do
+				p.CFrame = cf * o.hinh.offs[j]
+			end
+		end
 		if now >= o.t then
+			if now - o.t < 0.5 and not o.xong then
+				ctx.Fx.play(o.hieu or "LuaRoi", o.at + Vector3.new(0, 1, 0))
+			end
 			if o.ring then
 				ctx.Fx.ringOff(o.ring)
+				o.ring = nil
 			end
-			if now - o.t < 0.5 then
-				ctx.Fx.play("LuaRoi", o.at + Vector3.new(0, 1, 0))
+			o.xong = true
+			if not o.hinh or now - o.t > 1.2 then
+				boFire(i)
 			end
-			table.remove(fires, i)
 		elseif now >= o.from then
 			o.ring = o.ring or ctx.Fx.ring(o.at, o.r)
 			ctx.Fx.ringAt(o.ring, o.at, o.r, (now - o.from) / (o.t - o.from))
@@ -1263,6 +1411,7 @@ function V.step(now: number, dt: number)
 	stepBays(now)
 	stepTo(now)
 	stepManh(now)
+	count = stepOng(count)
 	V.moved = count
 	for i = #moveParts, count + 1, -1 do
 		moveParts[i], moveCFs[i] = nil, nil

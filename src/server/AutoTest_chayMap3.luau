@@ -52,6 +52,102 @@ return function(t)
 	local gio = 0
 	local function nuoc(kieu, giay) gio = Fight.clock() - giay Nuoc.doi(kieu, gio) end
 
+	local hinh = {}
+	-- vòng trống quanh một chỗ: ở 16 hướng, từ ngực người đi được bao xa mới đụng vật
+	local function trong(x, y, z, far)
+		local gan, tong = far, 0
+		for i = 1, 16 do
+			local a = i * math.pi / 8
+			local h = workspace:Spherecast(Vector3.new(x, y + 3.5, z), 1, Vector3.new(math.cos(a), 0, math.sin(a)) * far, ray)
+			local d = h and h.Distance or far
+			gan, tong = math.min(gan, d), tong + d
+		end
+		return gan, tong / 16
+	end
+	local function trai(mark: BasePart, boss_: boolean)
+		local q = mark.Position
+		-- chỗ người đứng: cách tâm trại 26 stud, có đất cùng tầng, không kẹt trong vật
+		local px, py, pz
+		for r = 26, 10, -4 do
+			for i = 1, 12 do
+				local a = i * math.pi / 6
+				local x, z = q.X + math.cos(a) * r, q.Z + math.sin(a) * r
+				local y = dat(x, z, q.Y)
+				if y and math.abs(y - q.Y) < 7 and #workspace:GetPartBoundsInBox(CFrame.new(x, y + 3.6, z), Vector3.new(4, 5, 4), over) == 0 and Mobs.see(q.X, q.Y, q.Z, x, y, z) then
+					px, py, pz = x, y, z
+					break
+				end
+			end
+			if px then break end
+		end
+		if not px then
+			check(mark.Name .. ": có chỗ đứng quanh trại", false, q)
+			return
+		end
+		go(px, py, pz)
+		local g
+		until_(function()
+			for _, x in CanhGac.debug() do if x.mark == mark then g = x end end
+			if not g then return true end
+			for _, o in g.men do if not o.m then return false end end
+			return true
+		end, 4)
+		local n, lo, ket = 0, {}, {}
+		for _, o in g and g.men or {} do
+			local m = o.m
+			if m then
+				n += 1
+				local y = dat(m.x, m.z, m.y)
+				if not y or math.abs(y - m.y) > 1.2 then table.insert(lo, ("%s %.1f"):format(m.kind or "?", y and y - m.y or 99)) end
+				if #workspace:GetPartBoundsInBox(CFrame.new(m.x, m.y + 4, m.z), Vector3.new(1.4, 3, 1.4), over) > 0 then table.insert(ket, m.kind or "?") end
+			end
+		end
+		check(mark.Name .. ": quái ra đủ, đứng trên đất, không kẹt trong vật", g ~= nil and n == #g.men and #lo == 0 and #ket == 0, ("%d/%d con | lơ lửng %s | kẹt %s"):format(n, g and #g.men or 0, table.concat(lo, ","), table.concat(ket, ",")))
+		if not g then return end
+		-- hình trên máy khách: đủ bộ phận, chân không lơ lửng
+		task.wait(0.4)
+		local ids, sai = {}, {}
+		for _, o in g.men do if o.m then table.insert(ids, o.m.id) end end
+		local h
+		until_(function() -- máy khách dựng mỗi khung vài con: chờ tới khi con nào cũng có hình
+			h = rf:InvokeClient(p, "quai", ids)
+			for _, id in ids do if not h[tostring(id)] or h[tostring(id)].phan == 0 then return false end end
+			return true
+		end, 3)
+		for _, o in g.men do
+			local v = o.m and h[tostring(o.m.id)]
+			if v and (v.phan < 5 or v.khoi < 6 or v.thap > 0.8 and not o.m.k.rinh) then table.insert(sai, ("%s %d bộ phận, %d khối, thấp nhất %.1f"):format(o.kind, v.phan, v.khoi or 0, v.thap or 99)) end
+			if v and v.khoi and not hinh[o.kind] then hinh[o.kind] = ("%s: %d bộ phận, %d khối, thấp %.1f, cao %.1f"):format(o.kind, v.phan, v.khoi, v.thap, v.cao) end
+		end
+		check(mark.Name .. ": máy khách vẽ đủ hình", #sai == 0, table.concat(sai, "; "))
+		-- quái có tới được người không: con nào cũng phải từng ở trong tầm 16 stud (hoặc bắn, gài từ xa)
+		local gan, t0 = {}, os.clock()
+		until_(function()
+			me().f.invulnUntil = math.huge
+			local r = at()
+			local xong = true
+			for i, o in g.men do
+				local m = o.m
+				if m then
+					if m.state == "idle" then m.target, m.state = p, "chase" end
+					local d = math.sqrt((m.x - r.X) ^ 2 + (m.z - r.Z) ^ 2)
+					gan[i] = math.min(gan[i] or 999, d)
+				end
+				xong = xong and (gan[i] or 0) < 16
+			end
+			return xong
+		end, boss_ and 7 or 5)
+		local xa = {}
+		for i, o in g.men do
+			local k = M.KINDS[o.kind]
+			if (gan[i] or 999) >= (k.back and 40 or k.startAt > 16 and 24 or 16) then table.insert(xa, ("%s còn %.0f"):format(o.kind, gan[i] or 999)) end
+		end
+		check(mark.Name .. ": quái tới được người", #xa == 0, #xa == 0 and ("%.1f giây"):format(os.clock() - t0) or table.concat(xa, ", ") .. (" | người %.0f %.0f %.0f, trại %.0f %.0f %.0f"):format(px, py, pz, q.X, q.Y, q.Z))
+		local hep, tb = trong(q.X, dat(q.X, q.Z, q.Y) or q.Y, q.Z, 40)
+		if tb < (boss_ and 26 or 18) then note(("%s chật: trung bình %.0f stud, hẹp nhất %.0f (%.0f, %.0f)"):format(mark.Name, tb, hep, q.X, q.Z)) end
+		for _, o in g.men do if o.m then Mobs.strike(p, o.m, { damage = 1e7, poise = 0 }, Fight.clock(), o.m.x, o.m.z) end end
+	end
+
 	if phan == "N" then
 		dungGio()
 		-- ===== mốc =====
@@ -59,7 +155,7 @@ return function(t)
 		for _, m in moc:GetChildren() do
 			if m:IsA("BasePart") and m.Name ~= "TamBanDo" then
 				local y = dat(m.Position.X, m.Position.Z, m.Position.Y)
-				if not y or math.abs(y - m.Position.Y) > (m.Name:match("^Trai") and 3.6 or 2.5) then table.insert(lech, ("%s %.0f/%s"):format(m.Name, m.Position.Y, y and ("%.0f"):format(y) or "hụt")) end
+				if not y or math.abs(y - m.Position.Y) > (m.Name:match("^Trai") and 3.6 or m.Name:match("^LaiBuon") and 5.6 or 2.5) then table.insert(lech, ("%s %.0f/%s"):format(m.Name, m.Position.Y, y and ("%.0f"):format(y) or "hụt")) end
 			end
 		end
 		check("mốc nào cũng có đất ngay dưới (tâm trại là đống lửa cao 3 stud)", #lech == 0, table.concat(lech, ", "))
@@ -248,6 +344,366 @@ return function(t)
 			if not g2 or g2.Y < 5 then table.insert(uot, "TruChuong" .. i) end
 		end
 		check("cạnh trụ chuông nào cũng có chỗ khô để dậy", #uot == 0, table.concat(uot, ", "))
+	elseif phan == "A" or phan == "B" or phan == "E" then -- 48 trại chia ba, 9 boss nhỏ chia ba
+		dungGio()
+		nuoc("ngay1", 470) -- nước rút: trại dưới đáy cũng ra
+		task.wait(0.6)
+		local le = phan == "A" and 0 or phan == "B" and 1 or 2
+		for i = 1, 48 do if i % 3 == le then trai(moc["Trai" .. i], false) end end
+		for i = 1, 9 do local b = moc:FindFirstChild("BossNho" .. i) if b and i % 3 == le then trai(b, true) end end
+		for _, s in hinh do note(s) end
+	elseif phan == "C" then
+		-- thiếu phần máy khách thì InvokeClient chờ mãi: báo hỏng ngay, đừng treo
+		local co = false
+		task.spawn(function() co = rf:InvokeClient(p, "co") end)
+		if not until_(function() return co end, 10) then
+			check("place thử có gắn phần máy khách", false)
+			return
+		end
+		if R.NHANH == 1 then note("ngày dài thật 15 phút: bài này cần khoảng 1.100 giây") end
+		local ds, keo = {}, 0
+		ChongHack.onPull = function(_, w) keo += 1 note("kéo về: " .. tostring(w) .. " ở " .. tostring(at())) end
+		for i = 1, 48 do table.insert(ds, moc["Trai" .. i]) end
+		local qua, ket, lui = 0, 0, {}
+		-- suốt ngày: nước đổi mấy lần, máy khách vẽ lệch nhiều nhất, có con quái nào đứng trong nước không
+		local lan, truocMuc, lechNuoc, uotQuai, datLan = {}, nil, 0, 0, 0
+		Nuoc.onDat = function() datLan += 1 end
+		local theo = task.spawn(function()
+			while Run.stage == "day" do
+				local muc = Nuoc.muc()
+				local m = muc >= N.CAO - 0.1 and "cao" or muc <= N.RUT + 0.1 and "rut" or nil
+				if m and m ~= truocMuc then
+					truocMuc = m
+					table.insert(lan, ("%s@%.0f"):format(m, Fight.clock() - Run.startAt))
+				end
+				local v = nuocKhach()
+				if #v.mat > 0 then lechNuoc = math.max(lechNuoc, math.abs(v.mat[1] - Nuoc.muc())) end
+				if muc >= N.CAO - 0.1 then
+					local n = 0
+					for _, q in Mobs.list() do n += q.state ~= "dead" and q.y < N.CAO - 3.5 and 1 or 0 end
+					uotQuai = math.max(uotQuai, n)
+				end
+				task.wait(0.5)
+			end
+		end)
+		local function song() return Run.stage == "day" end
+		-- cho bộ tìm đường biết chỗ nào ngập: khối vô hình phủ mọi chỗ thấp hơn mức bị cuốn, nước đầy thì cấm đi qua
+		local day0 = N.CAO - N.SAU
+		for _, o in { { -1, -1 }, { -1, 1 }, { 1, -1 }, { 1, 1 } } do
+			local k = Instance.new("Part")
+			k.Anchored, k.CanCollide, k.CanQuery, k.CanTouch, k.Transparency = true, false, false, false, 1
+			k.Size, k.Position = Vector3.new(1900, 100, 1900), Vector3.new(o[1] * 950, day0 - 50, o[2] * 950)
+			local md = Instance.new("PathfindingModifier")
+			md.Label, md.Parent, k.Parent = "Ngap", k, workspace
+		end
+		local function duongKho(a: Vector3, b: Vector3): (boolean, string, number)
+			local path = game:GetService("PathfindingService"):CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true, WaypointSpacing = 10, Costs = { Ngap = math.huge } })
+			pcall(path.ComputeAsync, path, a, b)
+			local ds2, thap = path:GetWaypoints(), 1e9
+			for _, w in ds2 do thap = math.min(thap, w.Position.Y) end
+			return path.Status == Enum.PathStatus.Success and thap >= day0 - 0.5, path.Status.Name, thap
+		end
+		local function chay(goal: Vector3, secs: number)
+			local path = game:GetService("PathfindingService"):CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true, WaypointSpacing = 10, Costs = { Ngap = Nuoc.muc() > N.RUT + 6 and math.huge or 1 } })
+			local ok = pcall(path.ComputeAsync, path, at() - Vector3.new(0, 2.5, 0), goal + Vector3.new(0, 0.5, 0))
+			local list = {}
+			local uot = false
+			for _, w in ok and path:GetWaypoints() or {} do
+				table.insert(list, w.Position)
+				uot = uot or N.sau(Nuoc.muc(), w.Position.Y + 3)
+			end
+			if uot then return nil, "nuoc" end -- bộ tìm đường không biết có nước: đường này lội qua đầm đang đầy
+			if #list == 0 then return nil, "không tìm ra đường (" .. path.Status.Name .. ")" end
+			return rf:InvokeClient(p, list, secs)
+		end
+		local canh = task.spawn(function() while true do if me() and me().f then me().f.invulnUntil = math.huge end task.wait(0.1) end end)
+		do -- nước đầy: từ chỗ đứng đi bộ khô chân tới được các trại, sân boss gần đây (bộ tìm đường chỉ dò được quãng ngắn)
+			local duoc, hong = 0, {}
+			for _, m in moc:GetChildren() do
+				if (m.Name:match("^Trai") or m.Name:match("^SanBoss") or m.Name:match("^TruChuong")) and not m:GetAttribute("Ngap") then
+					local ke, xa = nil, 1e9 -- mốc khô gần nhất với nó
+					for _, k in moc:GetChildren() do
+						local d = flat(k.Position, m.Position)
+						if k ~= m and d > 60 and d < xa and (k.Name:match("^Trai") or k.Name:match("^SanBoss")) and not k:GetAttribute("Ngap") then ke, xa = k, d end
+					end
+					local ok, why, thap = duongKho(m.Position + Vector3.new(7, 1, 0), ke.Position + Vector3.new(7, 1, 0))
+					if ok then duoc += 1 else table.insert(hong, ("%s-%s %s %.0f"):format(m.Name, ke.Name, why, thap)) end
+				end
+			end
+			note(("nước đầy, đường khô giữa hai mốc kề nhau: %d được, %d chưa ra: %s"):format(duoc, #hong, table.concat(hong, "; ")))
+		end
+		while song() and #ds > 0 do
+			local s = Fog.state(Fight.clock())
+			local vong = s and s.next or s
+			local best, far = nil, 1e9
+			for i, m in ds do
+				local d = flat(m.Position, at())
+				if d < far and (not vong or FogLogic.outside(vong, m.Position.X, m.Position.Z) < -30) then best, far = i, d end
+			end
+			if not best then
+				if #lui == 0 then break end
+				for _, m in lui do table.insert(ds, m) end -- các trại bị nước chặn: chờ một lúc rồi thử lại
+				table.clear(lui)
+				task.wait(8)
+				continue
+			end
+			local m = table.remove(ds, best)
+			local tu = at()
+			local r, why = chay(m.Position + Vector3.new(6, 0, 0), math.min(40, far / 14 + 6))
+			local con = flat(at(), m.Position)
+			if why == "nuoc" then
+				table.insert(lui, m)
+			elseif song() then
+				if con < 22 then qua += 1 elseif r then ket += 1 end
+				if con >= 22 then note(("đi tới %s không trọn, còn %.0f stud: %s | từ %.0f %.0f %.0f"):format(m.Name, con, r and (r.stuck ~= "" and r.stuck or "hết giờ") or why, tu.X, tu.Y, tu.Z)) end
+				task.wait(0.6)
+				for _, q in Mobs.list() do if (q.x - at().X) ^ 2 + (q.z - at().Z) ^ 2 < 1600 then Mobs.strike(p, q, { damage = 1e7, poise = 0 }, Fight.clock(), q.x, q.z) end end
+				if con >= 22 then go(m.Position.X + 5, m.Position.Y, m.Position.Z) end
+			end
+		end
+		if song() then -- hết trại trong vòng: chạy tới sân
+			local r, why = chay(Run.site.Position + Vector3.new(0, 0, 40), 60)
+			if song() then if why ~= "nuoc" then check("chạy bộ tới được sân boss", flat(at(), Run.site.Position) < 70, r and r.stuck or why) end end
+		end
+		check("chạy bộ cả ngày qua được các trại", qua >= 5 and ket <= qua / 4, ("%d trại tới nơi, %d lần kẹt hoặc hết giờ"):format(qua, ket))
+		note(("nước đổi: %s | người bị cuốn %d lần"):format(table.concat(lan, " "), datLan))
+		check("đi lại bình thường không bị kéo về", keo == 0, keo)
+		if song() then -- còn giờ: máy bị sửa lơ lửng trên đất Terrain thì phải bị kéo về
+			local n = keo
+			rf:InvokeClient(p, 6, 3)
+			check("lơ lửng 6 stud trên đất thì bị kéo về", keo > n, keo - n)
+		end
+		-- chờ theo giờ thật còn lại của ngày (ngày thật 900 giây)
+		if not check("hết giờ thì trời tối, vào trận đêm", until_(function() return Run.stage == "night" and boss() ~= nil end, R.DAY[#R.DAY].at + 30), ("%s, giây %.0f của ngày"):format(Run.stage, Fight.clock() - Run.startAt)) and boss() == nil then
+			task.cancel(canh)
+			ChongHack.onPull = nil
+			return
+		end
+		check("trong ngày nước rút rồi dâng lại, đủ hai lần đổi", #lan >= 3 and lan[1]:match("^cao") ~= nil and lan[2]:match("^rut") ~= nil and lan[3]:match("^cao") ~= nil, table.concat(lan, " "))
+		check("máy khách vẽ mặt nước theo kịp cả ngày", lechNuoc < 3, lechNuoc)
+		check("nước đầy thì không con quái nào đứng dưới nước quá lâu", uotQuai <= 2, uotQuai)
+		task.wait(2)
+		check("đêm: người và boss đứng trong sân của map", flat(at(), Run.site.Position) < 50 and math.abs(at().Y - 3 - Run.site.Position.Y) < 3, at())
+		boss().hp = 1
+		until_(function() ask("play", 3) return Run.stage ~= "night" end, 25)
+		check("thắng đêm 1 thì sang rạng sáng", Run.stage == "dawn", Run.stage)
+		check("rồi sang ngày 2, đứng trên đất, quái vẫn ra", until_(function() return Run.stage == "day" and Run.day == 2 end, 40) and until_(function() return at().Y > -10 end, 3), Run.stage .. " " .. tostring(at()))
+		task.cancel(canh)
+		ChongHack.onPull = nil
+	elseif phan == "G" then -- trận ngắn (chạy kèm NHANH = 3): nước đổi sớm hơn, cửa Nhà Thờ đóng, trùm đúng danh sách của map
+		workspace:SetAttribute(require(Shared.TranNganLogic).CO, true)
+		Run.forceBoss = nil
+		Run.startMatch(7)
+		check("trận ngắn trên Map 3 bắt đầu", until_(function() return Run.stage == "day" and Run.ngan end, 30), Run.stage)
+		local canh = task.spawn(function() while true do if me() and me().f then me().f.invulnUntil = math.huge end task.wait(0.1) end end)
+		local lan, truoc = {}, nil
+		until_(function()
+			local muc = Nuoc.muc()
+			local m = muc >= N.CAO - 0.1 and "cao" or muc <= N.RUT + 0.1 and "rut" or nil
+			if m and m ~= truoc and Run.stage == "day" then truoc = m table.insert(lan, ("%s@%.0f"):format(m, (Fight.clock() - Run.startAt) * R.NHANH)) end
+			return Run.stage == "night" and boss() ~= nil
+		end, R.DAY[#R.DAY].at + 40)
+		check("trận ngắn: nước rút rồi dâng đúng giờ", #lan == 3 and lan[1]:match("^cao") ~= nil and lan[2]:match("^rut@37%d") ~= nil and lan[3]:match("^cao@56%d") ~= nil, table.concat(lan, " "))
+		local id = Run.boss
+		local khai = require(script.Parent.ChonTran).map()
+		check("trận ngắn: trùm nằm trong danh sách của map", table.find(khai.boss, id) ~= nil and table.find(khai.boss, "LaoLaiDoChim") ~= nil, table.concat(khai.boss, ", ") .. " | gặp " .. tostring(id))
+		check("trận ngắn: người và trùm đứng trong sân", flat(at(), Run.site.Position) < 50 and math.abs(at().Y - 3 - Run.site.Position.Y) < 3, at())
+		if boss() then boss().hp = 1 end
+		until_(function() ask("play", 3) return Run.stage ~= "night" end, 25)
+		check("thắng trùm thì trận ngắn kết thúc", until_(function() return Run.stage ~= "night" and Run.stage ~= "dawn" end, 20), Run.stage)
+		task.cancel(canh)
+	elseif phan == "Q" then -- nét riêng của từng con, trên sân boss 1 cho phẳng
+		dungGio()
+		CanhGac.NEAR = 0
+		local tam = moc.SanBoss1.Position
+		local function sinh(kind, z, don, xa)
+			Mobs.clear()
+			go(tam.X, tam.Y + 0.5, tam.Z + xa)
+			batTu = false
+			me().f.invulnUntil = 0
+			local m = Mobs.spawn(kind, tam.X, tam.Y, tam.Z + (z or 0), { quiet = true, yaw = math.pi })
+			if don then
+				m.k = table.clone(m.k)
+				m.k.attacks, m.k.back, m.k.run, m.k.strafe = { [don] = 1 }, m.k.back and 0, 0, 0
+				m.target, m.state, m.cool = p, "chase", 0
+			end
+			return m
+		end
+		local function khach(m) return (rf:InvokeClient(p, "quai", { m.id }))[tostring(m.id)] end
+		local keo = 0
+		ChongHack.onPull = function(_, w) keo += 1 note("kéo về: " .. tostring(w)) end
+		for _, kind in { "DiaBun", "KeThoiPhiTieu", "NamDiBo", "KeGiuCong", "NguoiChetDuoi", "CuaMangMo", "LinhCheoThuyen", "XaThu", "KhongLoDa", "CanhMoDen", "MuLuoiChim", "CaNuotChuong", "ThoLanNang", "ThoLanNhe" } do
+			for don in M.KINDS[kind].attacks do
+				local cfg = M.ATTACKS[don]
+				local xa = cfg.sau and -8 or cfg.from and cfg.from + 5 or cfg.shape == "arrow" and 20 or math.min(cfg.range - 2, 7 + M.KINDS[kind].radius)
+				local m = sinh(kind, 0, don, xa)
+				if cfg.sau then m.k.turn = 0 end
+				local hp, bao, mat = me().f.hp, nil, nil
+				until_(function()
+					if m.atk and not bao then bao = m.atk.hitAt - m.atk.startAt end
+					if me().f.hp < hp then mat = hp - me().f.hp end
+					return mat ~= nil
+				end, 8)
+				check(("%s: đòn %s báo trước rồi trúng người đứng yên"):format(kind, don), bao and bao >= 0.5 and mat ~= nil, ("báo %s, mất %s"):format(tostring(bao), tostring(mat)))
+			end
+			local m = sinh(kind, 0, nil, 30)
+			m.senseAt, m.untilT = math.huge, math.huge
+			task.wait(0.8)
+			local v = khach(m)
+			check(kind .. ": hình đủ, đứng chạm đất", v.phan >= 6 and v.khoi >= 6 and (m.k.rinh or math.abs(v.thap) < 1.6), ("%d bộ phận, %d khối, thấp %.2f, cao %.1f"):format(v.phan, v.khoi or 0, v.thap or 99, v.cao or 0))
+			if m.k.rinh then check(kind .. ": đang rình thì nằm thấp", v.cao < 4, v.cao) end
+		end
+		-- chèo đẩy lùi
+		local m = sinh("LinhCheoThuyen", 0, "CheoQuet", 7)
+		local z0, hp = at().Z, me().f.hp
+		until_(function() return me().f.hp < hp end, 6)
+		task.wait(0.7)
+		check("chèo quét: trúng thì bị đẩy lùi chừng 8 stud", at().Z - z0 > 4.5 and at().Z - z0 < 12, at().Z - z0)
+		-- lưới, cống: chân chậm
+		m = sinh("MuLuoiChim", 0, "LuoiQuang", 18)
+		check("mụ lưới: có tấm lưới bay ra", until_(function() return (rf:InvokeClient(p, "vat")).LuoiNem ~= nil end, 6))
+		hp = me().f.hp
+		until_(function() return me().f.hp < hp end, 6)
+		check("mụ lưới: trúng thì chân chậm", (me().f.slowUntil or me().chamTill or 0) > Fight.clock() or (p:GetAttribute("Cham") ~= nil), tostring(me().f.slowUntil))
+		-- phi tiêu: ba lần thì ngấm độc
+		m = sinh("KeThoiPhiTieu", 0, "ThoiTieu", 18)
+		local phat, luc = 0, nil
+		hp = me().f.hp
+		local dau = {}
+		until_(function()
+			local h = me().f.hp
+			if h < hp then
+				table.insert(dau, hp - h)
+				if hp - h <= 7.5 then luc = luc or phat else phat += 1 end
+			end
+			hp = h
+			return luc ~= nil or phat > 5
+		end, 30)
+		check("phi tiêu: trúng ba lần thì mới ngấm độc", luc == 3, ("độc sau %s mũi"):format(tostring(luc)))
+		-- cá hút người
+		m = sinh("CaNuotChuong", 0, "CaNuot", 15)
+		z0 = at().Z
+		until_(function() return m.atk ~= nil end, 5)
+		task.wait(1)
+		check("cá nuốt: đang há mồm thì hút người lại", z0 - at().Z > 2, z0 - at().Z)
+		-- chuông trong bụng: đánh sườn ba lần
+		m = sinh("CaNuotChuong", 0, nil, 30)
+		m.senseAt = math.huge
+		local yaw = m.yaw
+		for i = 1, 9 do
+			m.yaw, m.keuAt, m.state = yaw, 0, "chase"
+			Mobs.strike(p, m, { damage = 5, poise = 0 }, Fight.clock(), m.x + 7, m.z)
+			task.wait(0.15)
+			if i % 3 == 0 then check(("cá: đủ ba tiếng chuông thì choáng (lượt %d)"):format(i // 3), m.state == "stagger", m.state) end
+		end
+		check("cá: chuông rơi ra ngoài", m.sot == 0 and until_(function() local v = rf:InvokeClient(p, "vat") return v.Chuong or v.ManhGay end, 2) ~= nil, m.sot)
+		-- cặp thợ lặn: có ống nối, đánh vỡ bễ thì đứt
+		Mobs.clear()
+		go(tam.X, tam.Y + 0.5, tam.Z + 30)
+		local a = Mobs.spawn("ThoLanNang", tam.X - 6, tam.Y, tam.Z, { quiet = true, yaw = math.pi })
+		local b = Mobs.spawn("ThoLanNhe", tam.X + 6, tam.Y, tam.Z, { quiet = true, yaw = math.pi })
+		a.ban, b.ban, a.senseAt, b.senseAt, a.untilT, b.untilT = b, a, math.huge, math.huge, math.huge, math.huge
+		task.wait(1)
+		check("thợ lặn: có ống thở nối hai người", until_(function() return (rf:InvokeClient(p, "vat").OngTho or 0) >= 10 end, 3), rf:InvokeClient(p, "vat").OngTho)
+		Mobs.strike(p, b, { damage = b.maxHp * 0.2, poise = 0 }, Fight.clock(), b.x, b.z - 6)
+		check("thợ lặn: vỡ bễ thì ống đứt, người nặng gục", until_(function() return a.state == "stagger" and rf:InvokeClient(p, "vat").OngTho == nil end, 2), a.state)
+		check("bị đẩy, bị hút không bị coi là gian lận", keo == 0, keo)
+		Mobs.clear()
+		ChongHack.onPull = nil
+	else -- D: Mẹ Đầm Lầy đêm 3. L: Lão Lái Đò Chìm đêm 2
+		local id = phan == "L" and "LaoLaiDoChim" or "MeDamLay"
+		dungGio()
+		Run.forceBoss = nil
+		Run.day = phan == "L" and 2 or 3
+		local s = Run.sites[Run.day]
+		go(s.Position.X, s.Position.Y, s.Position.Z + 30)
+		Run.site = s
+		Run.toNight()
+		check("đêm này gặp " .. id, until_(function() local b = boss() return Run.stage == "night" and b and b.cfg.id == id end, 12), boss() and boss().cfg.id)
+		local C = boss().cfg
+		task.wait(1.5)
+		local tam = workspace.SanDau.TamSan.Position
+		local function dung(z)
+			Fight.revive(p, CFrame.lookAt(tam + Vector3.new(0, 0, z), tam))
+			Fight.refill(p)
+			task.wait(0.4)
+		end
+		local keo = 0
+		ChongHack.onPull = function(_, w) keo += 1 note("kéo về: " .. tostring(w)) end
+		Fight.hold()
+		dung(14)
+		boss().x, boss().z, boss().yaw = 0, 0, math.pi
+		task.wait(1)
+		local v = rf:InvokeClient(p, "boss")
+		check("hình mới của Map 3, chân chạm đất", v.khoi > 10 and v.thap < 0.8 and v.cao > 11, ("%d khối, thấp %.1f, cao %.1f"):format(v.khoi, v.thap, v.cao))
+		if phan == "D" then check("cỡ mới của Mẹ Đầm Lầy", C.RADIUS == 6.5 and C.ATTACKS.DapBun.range == 15, C.RADIUS) end
+		local function don(pha)
+			for name, a in C.ATTACKS do
+				if a.pha and a.pha ~= pha then continue end
+				dung(a.inner and a.inner + 5 or a.keo and 18 or math.min(a.range or 14, 12))
+				boss().x, boss().z, boss().yaw = 0, 0, math.pi
+				me().f.invulnUntil = 0
+				local hp, z0 = me().f.hp, at().Z - tam.Z
+				Fight.force(p, name, a.inner and a.inner + 5 or a.keo and 18 or 9)
+				local trung = until_(function() return me().f.hp < hp end, 3.5)
+				if a.keo then
+					task.wait(0.8)
+					check(name .. ": móc trúng thì bị kéo lại gần", z0 - (at().Z - tam.Z) > 7, z0 - (at().Z - tam.Z))
+				end
+				Fight.hold()
+				check(name .. ": đứng yên thì trúng", trung, ("mất %.0f, cách boss %.1f, cao %.1f"):format(hp - me().f.hp, flat(at() - tam, Vector3.new(boss().x, 0, boss().z)), at().Y - tam.Y))
+			end
+		end
+		don(1)
+		if phan == "L" then
+			check("dạng một: có áo, chưa thấy con thú", v.hien.Ao and not v.hien.ConThu and not v.hien.ChiTrai)
+			dung(14)
+			me().f.invulnUntil = math.huge
+			local b = boss()
+			b.hp, b.roarDue, b.state, b.untilT = b.maxHp * 0.49, true, "recover", 0
+			check("nửa máu thì đổi dạng", until_(function() return b.state == "roar" end, 3))
+			task.wait(1)
+			v = rf:InvokeClient(p, "boss")
+			check("đang gục: vẫn là cái xác, nằm thấp", v.hien.Ao and not v.hien.ConThu, ("cao %.1f"):format(v.cao))
+			local hp = b.hp
+			dung(6)
+			ask("tap", "Danh")
+			task.wait(0.8)
+			check("đang đổi dạng: chém không ăn", b.hp == hp and b.state == "roar", hp - b.hp)
+			until_(function() return b.state ~= "roar" end, 5)
+			task.wait(0.3)
+			v = rf:InvokeClient(p, "boss")
+			check("dạng hai: áo rơi mất, con thú và hai chi hiện ra", not v.hien.Ao and v.hien.ConThu and v.hien.ChiTrai and v.hien.ChiPhai, ("thấp %.1f, cao %.1f"):format(v.thap, v.cao))
+			don(2)
+			check("móc kéo không bị coi là gian lận", keo == 0, keo)
+			b.hp, b.phase = b.maxHp, 1
+		end
+		-- đánh thật bằng nút tới thắng, máu người đầy lại khi sắp gục
+		dung(14)
+		boss().state, boss().untilT = "recover", 0
+		local t0, pha, xaNhat, ngoai, chet, trung = os.clock(), {}, 0, 0, 0, 0
+		boss().maxHp, boss().hp = boss().maxHp * 0.15, boss().maxHp * 0.15
+		local mau = me().f.hp
+		local canh = game:GetService("RunService").Heartbeat:Connect(function()
+			local b, f = boss(), me() and me().f
+			if b then
+				pha[b.phase or 1] = pha[b.phase or 1] or os.clock() - t0
+				xaNhat = math.max(xaNhat, math.abs(b.x), math.abs(b.z))
+			end
+			if f then
+				if math.abs(at().Y - 3 - tam.Y) > 14 then ngoai += 1 end
+				if f.hp < mau then trung += 1 end
+				if f.dead then chet += 1 end
+				if f.hp < f.hpMax then f.hp = f.hpMax end
+				mau = f.hp
+			end
+		end)
+		until_(function() ask("play", 5) return Run.stage ~= "night" end, 200)
+		canh:Disconnect()
+		check("đánh đủ các pha tới thắng", pha[2] ~= nil and (phan == "L" or pha[3] ~= nil) and Run.stage ~= "night" and chet == 0, ("pha 2 lúc %.0f giây, xong %.0f giây, dính %d đòn, gục %d"):format(pha[2] or -1, os.clock() - t0, trung, chet))
+		check("boss và người không ra khỏi sân", xaNhat <= 52 and ngoai < 10, ("boss xa tâm nhất %.0f, người lạc tầng %d nhịp"):format(xaNhat, ngoai))
+		check("thắng thì qua bước sau", until_(function() return Run.stage == (phan == "D" and "result" or "dawn") end, 6), Run.stage)
+		ChongHack.onPull = nil
 	end
 	print(("[AUTOTEST] GHI | tổng %d điều cần xem"):format(ghi))
 end

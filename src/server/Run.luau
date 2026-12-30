@@ -678,6 +678,11 @@ function Run.init(fight)
 	Mobs.onBay = function(p, secs)
 		Fight.cham(p, api.clock() + secs)
 	end
+	Mobs.onDay = require(script.Parent.ChongHack).day
+	fight.onKeo = Mobs.dayRa
+	Mobs.onDoc = function(p)
+		Loot.say(p, "TB_PHI_TIEU")
+	end
 	Mobs.onTo = function(p)
 		Loot.say(p, "TB_TO_HONG")
 	end

@@ -17,5 +17,9 @@ return {
 	Q_ThoSanCutSung = { vi = "Thợ Săn Cụt Sừng", en = "The Broken-Antler Hunter" },
 	Q_NguoiGanhThan = { vi = "Người Gánh Than", en = "The Coal Bearer" },
 	Q_BaMoiToQua = { vi = "Bà Mối Tổ Quạ", en = "The Crownest Matchmaker" },
+	Q_MuLuoiChim = { vi = "Mụ Lưới Chìm", en = "The Drowned Netwife" },
+	Q_CaNuotChuong = { vi = "Cá Nuốt Chuông", en = "The Bell Swallower" },
+	Q_ThoLanNang = { vi = "Thợ Lặn Mũ Đồng", en = "The Brasshelm Diver" },
+	Q_ThoLanNhe = { vi = "Thợ Lặn Bơm Hơi", en = "The Bellows Diver" },
 	Q_BoDeoBua = { vi = "Bọ Đeo Bùa", en = "Charm Beetle" },
 }
