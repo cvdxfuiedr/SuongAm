@@ -86,7 +86,7 @@ function xuat(bo, name, d, tenRa = name, gio = d.gio) {
     if (moc.length > 1) for (let i = 1; i < goc0.length; i++) chia(goc0[i - 1], goc0[i]);
     for (const f of list) dat(f, nguoi ? PHAN[k] : k, { R: goc(cu(moc, k, moc.length === 1 ? 0 : tuKhung(f))), p: [0, nguoi && k === 'Root' ? cu(moc, 'cao', moc.length === 1 ? 0 : tuKhung(f))[0] : 0, 0] });
   }
-  if (coCao && !nguoi) goc0.forEach((f, i) => dat(f, 'CaNguoi', at(0, moc[i].cao || 0, 0)));
+  if ((coCao || !khop.length) && !nguoi) goc0.forEach((f, i) => dat(f, 'CaNguoi', at(0, moc[i].cao || 0, 0)));
   mocCu += moc.length; mocMoi += frames.size; so++;
   const cha = p => nguoi ? CHA_NGUOI[p] : p === 'CaNguoi' || p === 'Goc' ? 'HumanoidRootPart' : bo.cha[p] || 'CaNguoi';
   const kf = [...frames].sort((a, b) => a[0] - b[0]).map(([f, poses]) => {
@@ -98,7 +98,7 @@ function xuat(bo, name, d, tenRa = name, gio = d.gio) {
 }
 
 // ===== 5. đọc hình trong art/ =====
-const xml = path.join(tmp, 'hinh.rbxmx'), FILE = ['Quai', 'SuKien', 'QuaiMoi', 'VuKhi', 'VuKhiMoi', 'VuKhi10', ...code.bo.map(b => b.ten).filter(n => fs.existsSync(path.join(root, 'art', n + '.rbxm')))];
+const xml = path.join(tmp, 'hinh.rbxmx'), KIT = ['Quai', 'SuKien', 'QuaiMoi'], KIT_MOI = ['Map1_Quai', 'Map1_Quai2', 'Map1_Trum', 'Map2_Quai', 'Map2_Trum', 'CoQuan'].filter(n => fs.existsSync(path.join(root, 'art', n + '.rbxm'))), FILE = [...KIT, ...KIT_MOI, 'VuKhi', 'VuKhiMoi', 'VuKhi10', ...code.bo.map(b => b.ten).filter(n => fs.existsSync(path.join(root, 'art', n + '.rbxm')))];
 rojo({ name: 'Hinh', tree: { $className: 'Folder', ...Object.fromEntries(FILE.map(n => [n, { $path: path.join(root, 'art', n + '.rbxm') }])) } }, xml);
 const text = fs.readFileSync(xml, 'utf8'), chung = text.match(/<SharedStrings>[\s\S]*?<\/SharedStrings>/)?.[0] || '', top = { kids: [] }, st = [top];
 for (const m of text.matchAll(/<Item class="(\w+)" referent="([^"]*)">\s*<Properties>([\s\S]*?)<\/Properties>|<\/Item>/g)) {
@@ -127,14 +127,27 @@ function xong(ten, khoTen, rigRef, noiDung, dieuKhien, rootRef, seqs) {
   const khoRef = 'KHO' + ++lan;
   rigs.push(item('Model', ten, `<Ref name="PrimaryPart">${rootRef}</Ref>`, noiDung + dieuKhien + gan(rigRef, khoRef), rigRef)); khos.push(item('ObjectValue', khoTen, `<Ref name="Value">${rigRef}</Ref>`, seqs, khoRef));
 }
+// Hình khối rời thì chép nguyên. Hình gộp (Union, bộ Map1_*, Map2_*) nặng mấy chục MB nên thay mỗi khối gộp bằng một hộp cùng cỡ, cùng chỗ: đủ để căn dáng.
+// Con có cả hai bản: bản vẽ lại xoay cùng chỗ với bản cũ thì dùng bản cũ cho dễ nhìn, khác chỗ thì phải theo bản vẽ lại.
+const cho = (it, n) => khoi(kid(it, n)).find(p => p.name === 'Khop')?.cf.p, cungKhop = (a, b, ds) => ds.every(n => { const p = cho(a, n), q = cho(b, n); return !p && !q || p && q && Math.hypot(...p.map((v, i) => v - q[i])) < 0.05; });
+function hop(it) { for (const k of it.kids) hop(k); if (it.cls !== 'UnionOperation') return; it.cls = 'Part'; it.kids = it.kids.filter(k => k.cf); // MAU: màu mẫu theo độ to nhỏ, vì màu ghi trên khối gộp không phải màu nhìn thấy
+  const m = it.s[0] * it.s[1] * it.s[2] > 1.5 ? 0x6e6a66 : 0xa8a196, V3 = (n, v) => `<Vector3 name="${n}"><X>${v[0]}</X><Y>${v[1]}</Y><Z>${v[2]}</Z></Vector3>`;
+  it.props = `<CoordinateFrame name="CFrame"></CoordinateFrame>${V3('size', it.s)}<Color3uint8 name="Color3uint8">${m + 0xff000000}</Color3uint8><token name="shape">1</token><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><float name="Transparency">${it.mo}</float>`; }
+function timHinh(bo) {
+  const cu = hinh(bo.ten) || KIT.map(f => kid(hinh(f), bo.ten)).find(Boolean), moi = KIT_MOI.map(f => kid(hinh(f), bo.ten)).find(Boolean), lay = moi && !(cu && cungKhop(cu, moi, bo.phan)) ? moi : cu;
+  if (lay) hop(lay); if (lay && lay === moi) console.log('hình hộp theo bản vẽ lại:', bo.ten); return lay;
+}
 function conVat(bo, x0, z0) {
-  const src = hinh(bo.ten) || ['Quai', 'SuKien', 'QuaiMoi'].map(f => kid(hinh(f), bo.ten)).find(Boolean); if (!src) throw new Error('art/ thiếu hình ' + bo.ten);
+  const src = timHinh(bo); if (!src) throw new Error('art/ thiếu hình ' + bo.ten);
   const O = at(x0, 0, z0), doi = c => cfMul(O, c), phan = {}, rigRef = 'RIG' + ++lan, all = khoi(src).filter(p => p.name !== 'Khop'), cao = Math.max(...all.map(p => p.cf.p[1] + Math.hypot(...p.s) / 3)), rong = Math.max(3, ...all.map(p => Math.abs(p.cf.p[0]) + p.s[0] / 3));
   const goc = khoiMoi('HumanoidRootPart', [1, 1, 1], cfMul(O, at(0, 0.5, 0)), { neo: true, mo: 1 }), dia = khoiMoi('CaNguoi', [0.1, +(rong * 1.6).toFixed(2), +(rong * 1.6).toFixed(2)], { R: goc90, p: [x0, 0.06, z0] }, { mo: 0.6, tron: true, mau: 0xd6b060 });
   let ra = goc.xml(bang(bo.ten, cao + 1)) + dia.xml(noi('Motor6D', 'CaNguoi', goc.ref, dia.ref, cfMul(O, at(0, 0.5, 0)), { R: goc90, p: [x0, 0.06, z0] }, O)), seqs = '';
   const cha0 = { HumanoidRootPart: [goc.ref, cfMul(O, at(0, 0.5, 0))], CaNguoi: [dia.ref, { R: goc90, p: [x0, 0.06, z0] }] };
   for (const n of bo.phan) {
-    const m = kid(src, n); if (!m) continue; const list = khoi(m), khop = list.find(p => p.name === 'Khop'), ve = list.filter(p => p !== khop); if (!khop) throw new Error(`${bo.ten}.${n} thiếu Khop`);
+    const m = kid(src, n);
+    if (!m) { // code có nhắc mà hình không có (Gốc Cây Rình không cầm gì): đặt một khối ẩn cho đủ khớp
+      const cha = cha0[bo.cha[n] || 'CaNguoi']; if (cha && Object.values(bo.dang).some(d => d.moc.some(k => k[n]))) { const tai = { R: I, p: cha[1].p }, k = khoiMoi(n, [0.2, 0.2, 0.2], tai, { mo: 1 }); ra += k.xml(noi('Motor6D', n, cha[0], k.ref, cha[1], tai, tai)); cha0[n] = [k.ref, tai]; }
+      continue; } const list = khoi(m), khop = list.find(p => p.name === 'Khop'), ve = list.filter(p => p !== khop); if (!khop) throw new Error(`${bo.ten}.${n} thiếu Khop`);
     const to = ve.filter(p => p.mo < 0.9).sort((a, b) => b.s[0] * b.s[1] * b.s[2] - a.s[0] * a.s[1] * a.s[2])[0] || khop, tai = doi(at(...khop.cf.p)), cf = doi(to.cf), cha = cha0[n === 'Goc' ? 'HumanoidRootPart' : bo.cha[n] || 'CaNguoi'];
     const chinh = chepKhoi(to, n, cf); cha0[n] = [chinh.ref, cf];
     const con = ve.filter(p => p !== to).map(p => { const c = doi(p.cf), k = chepKhoi(p, 'Hinh', c); return k.xml(noi('Weld', 'Han', chinh.ref, k.ref, cf, c, c)); }).join('');

@@ -4,8 +4,8 @@ Không cần biết code. Có 2 file:
 
 | File | Để làm gì |
 |---|---|
-| `art/mau/KhungDongTac.rbxm` | **Chỗ tập diễn.** Người cầm từng vũ khí, 5 boss, 19 con quái, kèm sẵn mọi động tác đang có. Game không đọc file này. |
-| `art/DongTac.rbxm` | **Chỗ game đọc.** Bên trong là các thư mục mang tên từng con, hiện đang trống. Bỏ động tác vào đúng thư mục, đúng tên là game dùng. |
+| `art/mau/KhungDongTac.rbxm` | **Chỗ tập diễn.** Người cầm từng vũ khí, mọi boss, mọi quái của Map 1 và Map 2, kèm sẵn mọi động tác đang có. Game không đọc file này. |
+| `art/DongTac.rbxm` | **Chỗ game đọc.** Bên trong là các thư mục mang tên từng con, đã có `LaoTuong`, `QuaChanSat`, còn lại đang trống. Bỏ động tác vào đúng thư mục, đúng tên là game dùng. |
 
 Chỗ nào chưa có động tác mới thì game dùng dáng cũ. Làm được cái nào bỏ vào cái đó, không cần làm đủ bộ.
 
@@ -135,6 +135,7 @@ Boss nào cũng có: `Dung` đứng chờ, `Choang` bị vỡ thế, `Gam` gầm
 | `CoThuTro` Cổ Thụ Tro | `CanhQuat` cành quật ngang (0,95 + 1,3) · `DapGoc` đập quanh gốc (1,05 + 1,4) · `SongRe` sóng rễ tỏa ra (1,15 + 1,3) · `ReTroi` rễ trồi thành nhiều đường (1,2 + 1,4) · `TanLua` thả tàn lửa rơi xuống (1,3 + 1,1) |
 | `MeDamLay` Mẹ Đầm Lầy | `QuatTay` quạt tay (0,95 + 1,2) · `VaNguoc` vả ngược lại (0,8 + 1,2) · `DapBun` đập bùn quanh mình (1,1 + 1,3) · `SongBun` sóng bùn tỏa ra (1,15 + 1,2) · `PhunDoc` phun độc nhiều đường (1,05 + 1,2) · `DangNuoc` dâng nước, nổ từng vũng (1,35 + 1) |
 | `NuHoangGuong` Nữ Hoàng Gương | `ChemNgang` lướt tới chém ngang (0,8 + 0,9) · `ChemNguoc` chém ngược lại (0,7 + 1) · `ChemBo` bổ xuống (1 + 1,4) · `ManhGuong` phóng mảnh gương (0,9 + 1,1) · `LuotGuong` lướt thẳng xuyên qua (0,95 + 1,2) · `HienHinh` biến mất rồi hiện ra chém (1,7 + 1,3) · `TachHinh` tách làm ba (0,9, không có phần thu đòn) · `VoGuong` gương vỡ tỏa ra (0,7 + 0,8) · `Loang` loạng choạng lúc hình giả bị phá (dáng giữ) |
+| `LaoTuong` Lão Tướng Ba Binh Khí | Gươm: `GuomBo` (0,95 + 1,4) · `GuomQuet` (0,8 + 1,15) · `GuomLao` (1 + 1,4). Giáo: `GiaoDam` (0,95 + 1,35) · `GiaoQuet` (0,9 + 1,25) · `GiaoCam` (1,1 + 1,4). Tay không: `DamLien` (0,75 + 1) · `Vat` (1,05 + 1,7) · `GiamDat` (1,1 + 1,35). **Đã làm.** Đừng thêm `Dung`, `Di`: code chỉ đọc một bản cho cả ba pha, pha 2 và 3 sẽ đứng thế cầm gươm |
 
 Hai trùm `QuyDaBao`, `VuaSuong` và 4 vũ khí mới nằm ở khung `art/mau/KhungDongTac10.rbxm`. Trong `art/DongTac.rbxm` chưa có thư mục của hai trùm này: tự tạo 2 **Folder** đúng tên `QuyDaBao`, `VuaSuong` rồi bỏ động tác vào.
 
@@ -161,6 +162,7 @@ Con nào cũng có: `Dung` đứng, `Khung` khựng khi trúng đòn, `Choang` v
 | `CaiNgucXich` Cai Ngục Kéo Xích | `XichQuat` quật xích (0,8 + 0,8) · `XichVong` quay xích một vòng (1,05 + 1,2) · `XichSong` đập xích, sóng tỏa ra (1 + 1,1) · `XichPhong` phóng xích ra xa (0,8 + 0,9) |
 | `VuaGiaSat` Vị Vua Rỗng | `VuaChem`, `VuaChem2`, `VuaDam` chém, chém, đâm (0,66 + 0,18; 0,6 + 0,2; 0,75 + 1,5) · `VuaNen` nện đất, sóng tỏa ra (1,15 + 1,4) · `VuaLao` lao tới (0,8 + 1,1) · `VuaXoay` xoay một vòng (0,9 + 1,1) · `Do` |
 | `DaiTuTe` Đại Tư Tế Tàn Lửa | `LeChum` bắn chùm lửa (0,85 + 0,7) · `LeMua` mưa lửa (0,85 + 0,8) · `LeSong` sóng lửa tỏa ra (1 + 0,9) · `LeGay` quật gậy (0,8 + 0,9) |
+| `QuaChanSat` Quạ Chân Sắt | `QuaBo` vọt lên rồi bổ xuống (0,95 + 1,1) · `Di` một vòng đập cánh. **Đã làm.** Có `Dung` thì phải có `Di` |
 | `BoDeoBua` Bọ Đeo Bùa | Không đánh, chỉ có 4 dáng chung |
 
 Bộ phận của quái và boss: bấm vào khung là thấy tên. Quái 2 chân: `Than`, `Dau`, `TayPhai`, `TayTrai`, `ChanPhai`, `ChanTrai`, có con thêm `VuKhi`. Quái 4 chân: `Than`, `Dau`, `Duoi`, `ChanTT`, `ChanTP`, `ChanST`, `ChanSP` (trước trái, trước phải, sau trái, sau phải).
@@ -169,5 +171,7 @@ Bộ phận của quái và boss: bấm vào khung là thấy tên. Quái 2 châ
 
 - Đọc: `src/shared/DongTacLogic.luau`. Đọc 1 lần lúc vào game (cuối `PlayerView.luau`), xong `DongTac` có gì mới cũng không đọc lại.
 - Sinh lại khung khi thêm quái, boss hay vũ khí: `node tools/tao-khung-dong-tac.mjs --lam-lai`. Nó chép hình mới nhất và dáng cũ trong code, **không** chép động tác đã làm trong `art/DongTac.rbxm`, và ghi đè `KhungDongTac.rbxm`: bạn làm đồ họa có lưu gì trong đó thì chép ra trước.
+- Hình trong khung: con vẽ lại bằng khối gộp mà khớp nằm khác chỗ bản cũ thì hiện bằng hộp cùng cỡ, cho file nhẹ.
+- Lão Tướng, Quạ Chân Sắt: mốc nằm ở `tools/map1/dong-tac.luau`, xuất và tự kiểm bằng `node tools/map1/dong-tac.mjs`. Lúc trúng giữ đúng tay và vũ khí của dáng cũ nên tầm đòn không đổi. Sửa tay trong Studio thì đừng chạy lại lệnh này, nó ghi đè hai thư mục đó.
 - `art/DongTac.rbxm` đã có thì công cụ không bao giờ đụng vào. Có con mới thì thêm thư mục trống bằng tay.
 - Kiểm: `luau tests/dong-tac.spec.luau`, `node tests/dong-tac.mjs`, `tools\autotest.ps1 -Phan chayDong -TimeoutSec 420`.
