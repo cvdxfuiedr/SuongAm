@@ -46,6 +46,7 @@ local nights = {} -- [UserId] = có mặt lúc hạ boss mấy đêm. Rời ra v
 local gateAt = 0
 local gate = {} -- { part, transparency, collide }
 local NIGHT = R.DAY[#R.DAY].at
+local RUNG = R.MAP == 2
 local DUSK = 0.7 -- màn hình tối đi rồi mới dời người
 local CALM = 1.5 -- sảnh, trại: mất nhân vật thì chừng này giây sau dậy lại, không bị phạt
 
@@ -134,7 +135,8 @@ local function findGate()
 	for _, p in san:GetDescendants() do
 		if p:IsA("BasePart") then
 			local d = p.Position - at
-			if p.Name:match("^SongSat") or (p.Name:match("^RaoVoHinh") and d.Z > 40 and math.abs(d.X) < 5) then
+			-- Map 2 đã giấu cảnh sân cũ: cả bốn hàng rào vô hình đều mở lúc ban ngày
+			if RUNG and p.Name:match("^RaoVoHinh") or not RUNG and (p.Name:match("^SongSat") or p.Name:match("^RaoVoHinh") and d.Z > 40 and math.abs(d.X) < 5) then
 				table.insert(gate, { p, p.Transparency, p.CanCollide })
 			end
 		end
@@ -145,7 +147,7 @@ end
 local function startCF(i: number): CFrame
 	local last = Run.day > 1 and Run.sites[Run.day - 1]
 	local mark = last or BoCuc.plan and moc:FindFirstChild("XuatPhat" .. BoCuc.plan.xuatPhat.i) or moc:FindFirstChild("XuatPhat1") or moc.TamBanDo
-	local at = ground(mark.Position.X + (i % 3 - 1) * 5, mark.Position.Z, mark.Position.Y + 12).Position
+	local at = ground(mark.Position.X + (i % 3 - 1) * 5, mark.Position.Z, mark.Position.Y + (RUNG and 6 or 12)).Position
 	local mid = moc.TamBanDo.Position
 	if math.abs(mid.X - at.X) + math.abs(mid.Z - at.Z) < 1 then
 		return CFrame.new(at) -- nhìn vào đúng chỗ đang đứng thì hướng thành NaN, engine xóa luôn nhân vật
@@ -166,7 +168,7 @@ local function bagAt(pos: Vector3): Vector3
 end
 
 -- chỗ đứng ngoài trời trong vòng sáng, gần tâm vòng nhất. Tránh trong thành (quái khó), mái nhà, vách, chỗ vướng cây đá
-local CASTLE = 640 -- tường thành xa tâm nhất khoảng 600
+local CASTLE = RUNG and 0 or 640 -- tường thành xa tâm nhất khoảng 600
 local function outdoor(s, wide: number?): CFrame? -- wide: chỗ trống phải rộng chừng này
 	local mid = moc.TamBanDo.Position
 	local function find(far: number)
@@ -185,7 +187,9 @@ local function wakeCF(x: number, z: number): CFrame
 	local bell = Loot.nearestBell(x, z, function(bx, bz)
 		return not s or FogLogic.outside(s, bx, bz) < -12
 	end)
-	if bell then -- cạnh trụ, ngoài bệ đá
+	if bell and RUNG then -- trụ của rừng có cái nằm trên lưng rễ, dưới lòng chảo: đứng đúng tầng của nó
+		return ground(bell.x + 7, bell.z, bell.y + 8)
+	elseif bell then -- cạnh trụ, ngoài bệ đá
 		local at = Dat.gan(bell.x, bell.z, nil, 14, 60)
 		if at then
 			return CFrame.lookAt(at, Vector3.new(bell.x, at.Y, bell.z))
@@ -394,7 +398,7 @@ local function night()
 	setGate(false)
 	Run.te = EXTRA.CoQuan ~= nil and EXTRA.CoQuan.te
 	setStage("night", { te = Run.te or nil })
-	Run.boss = Night.pick(Run.day, Run.seed, Run.forceBoss or workspace:GetAttribute("TrumCuoi"))
+	Run.boss = Night.pick(Run.day, Run.seed, Run.forceBoss or workspace:GetAttribute("TrumCuoi"), workspace:GetAttribute("MapSo"))
 	Fight.start(Night[Run.day].hp, Run.boss, Run.te)
 end
 
@@ -606,8 +610,15 @@ function Run.init(fight)
 		return startCF(1)
 	end
 	Mobs.onDead = Loot.mobDead
+	Mobs.onGay = Loot.gay
 	Mobs.onHit = function(d)
 		Fight.toAll("mobHit", d)
+	end
+	Mobs.onBay = function(p, secs)
+		Fight.cham(p, api.clock() + secs)
+	end
+	Mobs.onTo = function(p)
+		Loot.say(p, "TB_TO_HONG")
 	end
 	-- remote phải có đủ trước khi client vào
 	Fight.beforePlayers = function(net)

@@ -250,6 +250,9 @@ function draw.tui(w: number, h: number)
 	if v.luat then
 		table.insert(rows, { "LUAT_" .. v.luat, "✓" })
 	end
+	if v.nhua then
+		table.insert(rows, { "NHUA_" .. v.nhua, "✓" })
+	end
 	local f = box(panel, w - sw - 8, top, sw, bh)
 	local rh = math.min(26, (bh - 4) / #rows)
 	for i, r in rows do
@@ -480,7 +483,7 @@ local function signature(): string
 		return table.concat({ cur.name, Lang.code, Hud.root.AbsoluteSize.X, Hud.root.AbsoluteSize.Y, more.sign(cur.demo) }, "|")
 	end
 	local v = view()
-	local t = { cur.name, Lang.code, Hud.root.AbsoluteSize.X, Hud.root.AbsoluteSize.Y, v.level, v.equip, #v.charms, v.luat or "", #v.pending, v.prayed, v.stones or 0, v.keys or 0, v.te or 0 }
+	local t = { cur.name, Lang.code, Hud.root.AbsoluteSize.X, Hud.root.AbsoluteSize.Y, v.level, v.equip, #v.charms, v.luat or "", v.nhua or "", #v.pending, v.prayed, v.stones or 0, v.keys or 0, v.te or 0 }
 	if SPOT[cur.name] then
 		table.insert(t, v.souls)
 	end

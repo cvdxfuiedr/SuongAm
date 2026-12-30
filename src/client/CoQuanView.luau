@@ -287,6 +287,8 @@ local function gauge()
 	return { gui = gui, fill = fill, spot = spot }
 end
 
+V.gauge = gauge -- CoQuanRungView dùng cho quạ canh
+
 local function eyeOff(id)
 	local e = eyes[id]
 	if e then

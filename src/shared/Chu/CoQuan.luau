@@ -28,6 +28,7 @@ return {
 	CQ_CHUONG_NGHI = { vi = "Chuông còn ngân, đợi %d giây", en = "Still ringing, wait %ds" },
 	CQ_TE_THIEU = { vi = "Chưa có Vật Tế. Boss ngoài map giữ nó", en = "No Tribute. Field bosses carry one" },
 	CQ_TE_ROI = { vi = "Đã dâng cho đêm nay rồi", en = "Already offered for tonight" },
+	TB_TO_HONG = { vi = "Bị buộc tơ hồng! Chạy ra xa cho tơ đứt", en = "Bound by red thread! Run away to snap it" },
 	TB_TE = { vi = "Đội có Vật Tế, dâng ở bàn thờ trước sân boss", en = "Team Tribute! Offer it at the altar by the arena" },
 	TB_TE_DU = { vi = "Đội đã có Vật Tế, mỗi người %d Đốm Sáng", en = "Tribute already held, %d Glimmers each" },
 	CQ_CUA_KHOA = { vi = "Then cài phía bên kia, tìm đường vòng vào", en = "Barred from the other side, find a way round" },

@@ -1,0 +1,5 @@
+-- Bày boss của bản vỡ giáp ra workspace.XemVo để chụp. Map1:SetAttribute("XemVo", "Ten:trạng thái,...") ; trạng thái nối bằng dấu +, ví dụ "KeGacChuong:pha2+chuong1:180" (số cuối: góc xoay). Khối có thuộc tính Hien khác thì bỏ.
+local SS = game:GetService("ServerStorage") local cu = W:FindFirstChild("XemVo") if cu then cu:Destroy() end local g = Instance.new("Folder") g.Name = "XemVo" g.Parent = W
+local cach = KHO:GetAttribute("CachVo") or 12 local ds = (KHO:GetAttribute("XemVo") or ""):split(",")
+for i, q in ds do local a = q:split(":") local m = SS:FindFirstChild("Map1_BossVo") and SS.Map1_BossVo:FindFirstChild(a[1]) or SS.Map1_Trum:FindFirstChild(a[1]) or SS.Map1_Quai2:FindFirstChild(a[1]) local co = {} for _, t in (a[2] or ""):split("+") do co[t] = true end m = m:Clone()
+	local goc = CF((i-(#ds+1)/2)*cach, 0, 0)*G(0, tonumber(a[3] or 0), 0) for _, p in m:GetDescendants() do if p:IsA("BasePart") then local h = p:GetAttribute("Hien") if p.Name == "Khop" or (h and not co[h]) then p:Destroy() else p.CFrame = goc*p.CFrame end end end m.Parent = g end

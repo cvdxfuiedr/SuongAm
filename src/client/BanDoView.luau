@@ -11,9 +11,11 @@ local Lang = require(Shared.Lang)
 local Theme = require(Shared.Theme)
 local Touch = require(Shared.TouchLayout)
 local SuKienView = require(script.Parent.SuKienView)
+local BuonRongView = require(script.Parent.BuonRongView)
 local LootView = require(script.Parent.LootView)
 local MayQuay = require(script.Parent.MayQuay)
 local RunView = require(script.Parent.RunView)
+local MAP = require(Shared.RunConfig).MAP
 
 local V = { zoomed = false }
 
@@ -30,12 +32,14 @@ local VUNG = {
 local LINE = {
 	nuoc = { { 72, 112, 136 }, 0.1, 2, 1 }, mon = { { 146, 130, 102 }, 0.5, 1, 2 }, lat = { { 170, 156, 126 }, 0.3, 1.5, 3 },
 	cau = { { 150, 158, 176 }, 0.15, 2, 4 }, tuong = { { 206, 196, 180 }, 0, 2, 5 }, vien = { { 138, 134, 126 }, 0.35, 1.5, 6 },
+	khe = { { 30, 24, 24 }, 0.25, 2, 1 }, suoi = { { 72, 112, 136 }, 0.25, 2, 1 }, duong = { { 150, 134, 104 }, 0.25, 1.5, 3 }, re = { { 176, 116, 72 }, 0.25, 2, 4 }, -- Map 2
 }
 local COLOR = {
 	TruChuong = { 236, 196, 108 }, NhaNguyen = { 240, 238, 230 }, Trai = { 226, 128, 108 }, BossNho = { 255, 148, 92 }, LaiBuon = { 150, 206, 150 },
 	LoRen = { 255, 142, 74 }, BossMap = { 246, 84, 74 },
 }
 local CART = { 190, 140, 255 }
+local BUON = { 255, 206, 96 } -- lái buôn đi rong (Map 2)
 local MATE = { { 126, 190, 140 }, { 122, 176, 240 }, { 222, 150, 220 } } -- màu dấu của đồng đội
 
 local ctx, net, ui
@@ -306,7 +310,9 @@ function V.start(c, parent)
 	for _, r in M.bands(60) do
 		mang(r, VUNG[r.vung] or VUNG.dong, 2)
 	end
-	Hud.new("UICorner", { CornerRadius = UDim.new(1, 0) }, mang({ x = -M.THANH, z = -M.THANH, w = 2 * M.THANH, h = 2 * M.THANH }, VUNG.thanh, 2))
+	if MAP == 1 then
+		Hud.new("UICorner", { CornerRadius = UDim.new(1, 0) }, mang({ x = -M.THANH, z = -M.THANH, w = 2 * M.THANH, h = 2 * M.THANH }, VUNG.thanh, 2))
+	end
 	for _, r in M.ngoai(45) do
 		r.h += 10 -- chờm lên dải dưới cho khỏi hở một vạch khi làm tròn điểm ảnh
 		mang(r, VUNG.ngoai, 3)
@@ -333,6 +339,9 @@ function V.start(c, parent)
 
 	ui.cart = Hud.new("Frame", { Name = "DauXeTang", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(11, 11), Visible = false, ZIndex = 7 }, ui.top)
 	Hud.G.da(ui.cart, "DauXeTang")
+	ui.buon = Hud.new("Frame", { Name = "DauBuonRong", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(11, 11), Visible = false, ZIndex = 7 }, ui.top)
+	Hud.G.da(ui.buon, "DauXeTang")
+	Hud.G.nhuom(ui.buon, rgb(BUON))
 	ui.prey = Hud.new("Frame", { Name = "DauBiSan", AnchorPoint = Vector2.new(0.5, 0.5), Visible = false, ZIndex = 6 }, ui.top)
 	Hud.G.da(ui.prey, "VongBiSan")
 	ui.me = Hud.nhon(ui.view, 15, "DauToi")
@@ -641,6 +650,11 @@ local function stepEvent(now: number)
 	ui.cart.Visible, ui.prey.Visible = cart ~= nil, root ~= nil
 	if cart then
 		ui.cart.Position = at(cart.X - center.X, cart.Z - center.Z)
+	end
+	local buon = BuonRongView.at(now)
+	ui.buon.Visible = buon ~= nil
+	if buon then
+		ui.buon.Position = at(buon.X - center.X, buon.Z - center.Z)
 	end
 	if root then
 		ui.prey.Position = at(root.Position.X - center.X, root.Position.Z - center.Z)

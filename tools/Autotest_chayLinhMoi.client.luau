@@ -4,21 +4,38 @@ local PHAN = { "Than", "Dau", "TayTrai", "TayPhai", "VuKhi", "ChanTrai", "ChanPh
 local function tim(kind) -- chỉ con trên sân thử (treo cao 90 stud), không lấy nhầm lính canh gác dưới map
 	local toi = game:GetService("Players").LocalPlayer.Character:GetPivot().Position
 	for _, d in workspace:GetDescendants() do
-		if d.Name == kind and d:IsA("Model") and d:FindFirstChild("Than") and math.abs(d:GetPivot().Position.Y - toi.Y) < 40 then
-			return d
+		if d.Name == kind and d:IsA("Model") and d:FindFirstChild("Than") then
+			for _, k in d.Than:GetDescendants() do -- khối của trạng thái khác đang cất dưới sâu, nên không dùng tâm cả con
+				if k:IsA("BasePart") and math.abs(k.Position.Y - toi.Y) < 40 then
+					return d
+				end
+			end
 		end
 	end
 	return nil
 end
 local function giua(m) return (m:GetBoundingBox()).Position end
 local cmd = {}
+-- khối nào đang hiện theo trạng thái (thuộc tính Hien): "chuong0 pha1"
+function cmd.the(kind)
+	local m, co, out = tim(kind), {}, {}
+	for _, d in m and m:GetDescendants() or {} do
+		local h = d:IsA("BasePart") and d:GetAttribute("Hien")
+		if h and d.Position.Y > -100 and not co[h] then
+			co[h] = true
+			table.insert(out, h)
+		end
+	end
+	table.sort(out)
+	return table.concat(out, " ")
+end
 function cmd.do_(kind)
 	local m = tim(kind)
 	if not m then return nil end
 	local out = { phan = 0, khoi = 0, moi = false, chan = math.huge, cao = -math.huge, dau = giua(m.Dau).Y }
 	for _, name in PHAN do out.phan += m:FindFirstChild(name) and 1 or 0 end
 	for _, d in m:GetDescendants() do
-		if d:IsA("BasePart") and d.Transparency < 0.9 then
+		if d:IsA("BasePart") and d.Transparency < 0.9 and d.Position.Y > -100 then
 			out.khoi += 1
 			out.moi = out.moi or d:IsA("PartOperation")
 			local c, s = d.CFrame, d.Size / 2

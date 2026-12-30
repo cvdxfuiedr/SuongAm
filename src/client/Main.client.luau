@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local C = require(Shared.CombatConfig)
 local L = require(Shared.CombatLogic)
+local Rung = require(Shared.RungLogic)
 local B = require(Shared.BossConfig)
 local D = require(Shared.DownLogic)
 local Theme = require(Shared.Theme)
@@ -25,6 +26,8 @@ local SanhView = require(script.Parent.SanhView)
 local SuKienView = require(script.Parent.SuKienView)
 local CoQuanView = require(script.Parent.CoQuanView)
 local MayQuay = require(script.Parent.MayQuay)
+local CoQuanRungView = require(script.Parent.CoQuanRungView)
+local BuonRongView = require(script.Parent.BuonRongView)
 local NhanVatView = require(script.Parent.NhanVatView)
 local Controls = require(script.Parent.Controls)
 local AmThanh = require(script.Parent.AmThanh)
@@ -447,7 +450,7 @@ if roaming then
 		[LootView] = { other = false }, -- AmThanh tự nghe kênh DoCap
 		[SuKienView] = { HienRa = "SK_KeSan" },
 	}
-	for _, v in { FogView, MobView, LootView, BagUi, SanhView, SuKienView, DiChuyenMap, CoQuanView } do
+	for _, v in { FogView, MobView, LootView, BagUi, SanhView, SuKienView, DiChuyenMap, CoQuanView, CoQuanRungView, BuonRongView } do
 		local c = table.clone(ctx)
 		c.Fx = own[v] and AmThanh.fx(Fx, own[v]) or Fx
 		v.start(c)
@@ -790,6 +793,9 @@ local function step(dt: number)
 		elseif f.guard then
 			speed = C.GUARD_SPEED
 		end
+		if now < (me:GetAttribute("Cham") or 0) then
+			speed *= Rung.HO.k -- sụp hố lá
+		end
 		hum.WalkSpeed = speed
 		local can = not f.dead and not stunned
 		if canJump ~= can or jumpHum ~= hum then
@@ -860,6 +866,8 @@ local function step(dt: number)
 		SanhView.step(now, dt)
 		SuKienView.step(now, dt)
 		CoQuanView.step(now, dt)
+		CoQuanRungView.step(now, dt)
+		BuonRongView.step(now, dt)
 		HuongDan.step(now)
 	end
 	RunView.step()
@@ -919,7 +927,7 @@ if ReplicatedStorage:WaitForChild("Mang"):GetAttribute("AutoTest") then
 			onDown(name, true)
 		end, release = onUp, Net = Net, Boss = Boss, Hud = Hud, Controls = Controls, View = View, Fx = Fx,
 		f = function() return f end,
-		RunView = RunView, FogView = FogView, MobView = MobView, LootView = LootView, BagUi = BagUi, MateView = MateView, SanhView = SanhView, SuKienView = SuKienView, CoQuanView = CoQuanView, MayQuay = MayQuay, NhanVatView = NhanVatView, AmThanh = AmThanh, CaiDat = CaiDat, HuongDan = HuongDan, roaming = roaming,
+		RunView = RunView, FogView = FogView, MobView = MobView, LootView = LootView, BagUi = BagUi, MateView = MateView, SanhView = SanhView, SuKienView = SuKienView, CoQuanView = CoQuanView, CoQuanRungView = CoQuanRungView, MayQuay = MayQuay, NhanVatView = NhanVatView, AmThanh = AmThanh, CaiDat = CaiDat, HuongDan = HuongDan, roaming = roaming,
 		mob = function() return mobId end,
 		lock = function(v) locked = v end,
 		locked = function() return locked end,

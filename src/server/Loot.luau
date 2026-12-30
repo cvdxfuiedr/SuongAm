@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local K = require(Shared.LootLogic)
+local R = require(Shared.RunConfig)
 local C = require(Shared.CombatConfig)
 local Hero = require(Shared.NhanVat)
 local Dung = require(Shared.DoDungLogic)
@@ -28,6 +29,7 @@ local match, seed, nextId = 0, 0, 0
 local day = 1
 local keys = 0 -- chìa khóa của cả đội
 local te = 0 -- Vật Tế của cả đội
+local nhua: string? = nil -- phúc lành Nhựa Sống cả đội đã chọn trong trận này
 local keyElite = false -- hôm nay còn chìa ở đội trưởng không
 local keyChests = {} -- [tên rương] = true: rương này còn giấu chìa
 local keyGone = {} -- [tên rương] = true: chìa trong đó cả trận này đã có người lấy
@@ -53,7 +55,7 @@ local function snapshot(st, p: Player?)
 	end
 	return {
 		match = match, day = day, level = s.level, souls = s.souls, kills = s.kills, weapons = s.weapons, equip = s.equip, hero = s.hero,
-		charms = s.charms, luat = s.luat, kinh = s.kinh, prayed = s.prayed, stones = s.stones, keys = keys, te = te, shop = st.shop, dung = s.dung, cho = st.cho and { name = st.cho.name, hiem = st.cho.hiem, list = st.cho.list } or nil, opened = opened, chapels = prayed, pending = st.pending,
+		charms = s.charms, luat = s.luat, nhua = s.nhua, kinh = s.kinh, prayed = s.prayed, stones = s.stones, keys = keys, te = te, shop = st.shop, dung = s.dung, cho = st.cho and { name = st.cho.name, hiem = st.cho.hiem, list = st.cho.list } or nil, opened = opened, chapels = prayed, pending = st.pending,
 		lay = Loot.taken and p and Loot.taken(p) or {},
 	}
 end
@@ -227,7 +229,7 @@ local function build(kind: string, name: string, at: CFrame, attrs, neoAt: CFram
 	local m = Instance.new("Model")
 	m.Name = name
 	m.ModelStreamingMode = Enum.ModelStreamingMode.Atomic -- map nạp dần: tới máy khách thì tới đủ cả món, khỏi có món rỗng không lời nhắc
-	if bare then
+	if bare or R.MAP == 2 and kind == "LaiBuon" then -- Map 2 dựng sẵn cả xe lái buôn, con đi rong thì máy khách tự vẽ
 		local b = Instance.new("Part")
 		b.Name, b.Size, b.Transparency, b.CastShadow = "Hinh", Vector3.one, 1, false
 		b.CanCollide, b.CanQuery, b.CFrame = false, false, at
@@ -722,6 +724,7 @@ function Loot.join(p: Player)
 		st = {}
 		fresh(st)
 	end
+	st.s.nhua = nhua
 	st.tokens, st.tokenAt, st.dirty = PER_SEC, api.clock(), false
 	states[p] = st
 	apply(p, st)
@@ -753,7 +756,7 @@ end
 -- xóa cả trận
 function Loot.clear()
 	match += 1
-	day, keys, te = 1, 0, 0
+	day, keys, te, nhua = 1, 0, 0, nil
 	table.clear(keyGone)
 	table.clear(away) -- túi của họ mất theo world:ClearAllChildren
 	sweep(fresh)
@@ -824,7 +827,7 @@ function Loot.start(newSeed: number, moc: Folder, n: number?)
 				chest(name, upright(part), bac, kieu, key, nil, part:GetAttribute("Chat"))
 			elseif name:match("^NhaNguyen%d+$") then
 				-- lời nhắc nằm trước bàn thờ: phải đi vào trong mới cầu nguyện được
-				local model, neo = build("NhaNguyen", name, upright(part), { Loai = "nha" }, CFrame.new(0, 3, 11), true) -- bàn thờ của nhà nguyện trong map ở sâu 16
+				local model, neo = build("NhaNguyen", name, upright(part), { Loai = "nha" }, CFrame.new(0, 3, R.MAP == 2 and 4 or 11), true) -- bàn thờ của nhà nguyện Map 1 ở sâu 16, miếu Map 2 thì nông
 				prompt(neo, 0.6, 8.5, function(p, st)
 					onChapel(name, p, st)
 				end)
@@ -899,6 +902,9 @@ function Loot.mobDead(info)
 		keyElite = false
 		gainKey(info.x, info.y, info.z)
 	end
+	if require(ReplicatedStorage.Shared.MobConfig).KINDS[info.kind].ruong then -- cõng rương trên lưng
+		Loot.gay({ x = info.x, y = info.y, z = info.z, khoa = info.khoa, id = info.id, bac = info.bac, con = 9 })
+	end
 	if not info.elite then -- quái thường: ai ở gần cũng bốc riêng
 		local mates = api.players()
 		for _, m in mates do
@@ -928,6 +934,16 @@ function Loot.mobDead(info)
 	end
 end
 
+-- boss nhỏ bị đánh gãy nanh, gạc: ai ở gần cũng được một món riêng rơi ngay chỗ nó
+function Loot.gay(info)
+	for _, m in api.players() do
+		local st = states[m.player]
+		if st and not m.dead and (m.x - info.x) ^ 2 + (m.z - info.z) ^ 2 <= K.PICK_RANGE ^ 2 then
+			dropMine(m.player, st, K.gay(seed, info.khoa or info.id, info.con, m.player.UserId, info.bac), info.x, info.y, info.z)
+		end
+	end
+end
+
 -- cả đội được 1 Vật Tế (boss ngoài map ngã ở x, y, z). Đang giữ đủ rồi thì mỗi người nhận Đốm Sáng
 function Loot.gainTe(x: number, y: number, z: number)
 	if te >= TE.max then
@@ -953,6 +969,24 @@ function Loot.useTe(): boolean
 		mark(p, st)
 	end
 	return true
+end
+
+-- cả đội nhận một phúc lành (server/CoQuanRung), giữ tới hết trận
+function Loot.sap(id: string)
+	nhua = id
+	for _, st in away do
+		st.s.nhua = id
+	end
+	for p, st in states do
+		local was = st.mods.hpMax
+		st.s.nhua = id
+		apply(p, st, true)
+		api.heal(p, math.max(0, st.mods.hpMax - was))
+		local f = api.fighter(p)
+		if f and id == "am" and not f.dead then
+			api.setFlasks(p, math.min(st.mods.flasks, f.flasks + 1))
+		end
+	end
 end
 
 function Loot.te(): number

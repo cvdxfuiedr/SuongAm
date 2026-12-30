@@ -13,5 +13,9 @@ return {
 	Q_CaiNgucXich = { vi = "Cai Ngục Kéo Xích", en = "The Chain Warden" },
 	Q_VuaGiaSat = { vi = "Vị Vua Rỗng", en = "The Hollow King" },
 	Q_DaiTuTe = { vi = "Đại Tư Tế Tàn Lửa", en = "High Priest of Embers" },
+	Q_LonThan = { vi = "Lợn Than", en = "The Cinderback Boar" },
+	Q_ThoSanCutSung = { vi = "Thợ Săn Cụt Sừng", en = "The Broken-Antler Hunter" },
+	Q_NguoiGanhThan = { vi = "Người Gánh Than", en = "The Coal Bearer" },
+	Q_BaMoiToQua = { vi = "Bà Mối Tổ Quạ", en = "The Crownest Matchmaker" },
 	Q_BoDeoBua = { vi = "Bọ Đeo Bùa", en = "Charm Beetle" },
 }

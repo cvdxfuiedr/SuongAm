@@ -104,7 +104,7 @@ local function look(now: number)
 	if bag and stage == "day" then
 		local mid = workspace:FindFirstChild("BanDo")
 		mid = mid and mid:GetAttribute("Tam")
-		if mid and gap(pos, mid) < CASTLE then
+		if mid and workspace:GetAttribute("MapSo") ~= 2 and gap(pos, mid) < CASTLE then
 			s.castle = bag.level < 5
 		elseif V.cur == "laudai" then
 			s.castle = false -- nghe lời, đi ra rồi

@@ -2,6 +2,7 @@
 -- Công trình, đường, tường nằm sẵn trong map, toạ độ mọi điểm lấy ở Map1Data (x sang đông, z xuống nam, tâm map là 0, 0).
 -- Mỗi trận khác nhau ở: chỗ bắt đầu, 3 trong 6 sân boss và thứ tự, quân từng trại, boss nhỏ, chất của chỗ boss nhỏ, chỗ đứng của boss ngoài map.
 local D = script and require(script.Parent.Map1Data) or require("./Map1Data")
+local R = script and require(script.Parent.RunConfig) or require("./RunConfig")
 local B = {}
 
 B.HALF = D.HALF
@@ -238,6 +239,11 @@ function B.plan(seed: number)
 		end
 	end
 	return out
+end
+
+-- Map 2: thay cả bố cục bằng bảng của map đó
+if R.MAP == 2 then
+	require(script.Parent.RungMap).apply(B)
 end
 
 return B

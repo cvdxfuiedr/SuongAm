@@ -53,7 +53,7 @@ function L.choose(b, dist: number, rand: () -> number, rows: any?): string?
 	local alone = b.cfg.PAIR and #L.bodies(b) < 2
 	for name, a in b.cfg.ATTACKS do
 		local w = (row :: any)[name]
-		if a.both and alone or a.alone and not alone or a.pha and a.pha ~= b.phase then
+		if a.both and alone or a.alone and not alone or a.pha and a.pha ~= b.phase or a.tu and b.phase < a.tu or a.ba and (not b.clones or b.ban) then
 			w = nil
 		end
 		if w and not (name == b.last and b.repeats >= 2) then
@@ -168,7 +168,7 @@ end
 
 -- sát thương gốc của một cú đánh: hình giả và tiếng vọng đánh nhẹ hơn
 function L.damageOf(b, e): number
-	return b.cfg.ATTACKS[e.name].damage * (e.by and b.cfg.SPLIT and b.cfg.SPLIT.weak or 1) * (e.echo and b.cfg.ECHO.weak or 1) * (b.cfg.DAU or 1) -- DAU: theo bậc Sương Đặc
+	return b.cfg.ATTACKS[e.name].damage * (e.by and (b.cfg.SPLIT or b.cfg.BONG or {}).weak or 1) * (e.echo and b.cfg.ECHO.weak or 1) * (b.cfg.DAU or 1) -- DAU: theo bậc Sương Đặc
 end
 
 -- các hình giả tan hết
@@ -182,13 +182,115 @@ end
 -- hết trận giữa chừng: hiện hình lại, dọn hình giả, lửa, đòn hẹn giờ
 function L.calm(b)
 	b.actor, b.atk = b.fallen and b.clones[1] or nil, nil
-	if not b.cfg.PAIR then
+	if not b.cfg.PAIR and not b.cfg.BONG then
 		b.clones = nil
 	end
+	L.thoiBong(b)
 	table.clear(b.zones)
 	table.clear(b.later)
 	if b.state ~= "dead" then
 		b.state, b.untilT = "chase", 0
+	end
+end
+
+-- ===== bóng thật (cfg.BONG): chung máu, ở lại tới hết trận =====
+-- bỏ hết đòn phụ và cú lao dở
+function L.thoiBong(b)
+	b.lao, b.giu, b.ban = nil, nil, nil
+	for _, k in b.clones or {} do
+		k.lao, k.giu = nil, nil
+	end
+end
+
+-- chém trúng thân này thì ăn mấy phần sát thương
+function L.chiu(b, who: any?): number
+	return b.cfg.BONG and who and who ~= b and b.cfg.BONG.chiu or 1
+end
+
+local function goiBong(b, now: number)
+	b.clones = {}
+	for i = 1, b.cfg.BONG.count do
+		local fx, fz = L.forward(b.yaw + (i % 2 * 2 - 1) * math.rad(100))
+		local o = { id = i, x = b.x + fx * 6, z = b.z + fz * 6, yaw = b.yaw, roi = now + b.cfg.ROAR + 2 + i * 1.5 }
+		clampArena(b.cfg, o)
+		b.clones[i] = o
+	end
+	return L.splitEvent(b)
+end
+
+-- một con đánh phụ, nhắm thẳng chỗ người đang đứng lúc bắt đầu báo rồi giữ nguyên hướng. Không đụng tới đòn chính (b.atk)
+local function phu(b, k, name: string, t, now: number, w: number, ev)
+	local a = b.cfg.ATTACKS[name]
+	local yaw, hitAt = L.yawTo(t.x - k.x, t.z - k.z), now + w
+	k.yaw = yaw
+	k.giu = hitAt + (a.shape == "lane" and a.range / a.speed or 0) + a.recover
+	if a.shape == "lane" then
+		k.lao = { t = hitAt, x = k.x, z = k.z, yaw = yaw, range = a.range, speed = a.speed }
+	end
+	table.insert(b.later, { type = "strike", name = name, t = hitAt, x = k.x, z = k.z, yaw = yaw, yaws = a.shape == "rays" and { yaw } or nil, seq = 0, by = k.id, phu = true })
+	table.insert(ev, { type = "phu", name = name, startAt = now, hitAt = hitAt, endAt = k.giu, x = k.x, z = k.z, yaw = yaw, yaws = { yaw }, by = k.id })
+end
+
+-- mấy con không cầm đòn chính: đang lao thì lao tiếp, rảnh thì đi vòng quanh người, đông người thì đánh phụ
+local function buocBong(b, o, targets, now: number, dt: number, rand, ev)
+	local c, g = b.cfg, b.cfg.BONG
+	local dung = b.state == "stagger" or b.state == "roar" or b.state == "wake" or b.state == "daze"
+	local all, ranh = { b, table.unpack(b.clones) }, 0
+	b.ban = false
+	for _, k in all do
+		if k.giu and now >= k.giu then
+			k.giu, k.lao = nil, nil
+		end
+		b.ban = b.ban or k.giu ~= nil
+		ranh += k.giu and 1 or 0
+	end
+	local slot = 0
+	for _, k in all do
+		if k == o and not k.giu then
+			continue
+		end
+		slot += 1
+		if k.lao then
+			if now >= k.lao.t then
+				local fx, fz = L.forward(k.lao.yaw)
+				local gone = math.min(k.lao.range, (now - k.lao.t) * k.lao.speed)
+				k.x, k.z = k.lao.x + fx * gone, k.lao.z + fz * gone
+				clampArena(c, k)
+			end
+			continue
+		end
+		local t = nearest(o, targets)
+		if k.giu or dung or not t then
+			continue
+		end
+		turn(c, k, t, dt)
+		-- đi theo cung tròn quanh người, không cắt ngang qua người. Ba con chia đều ba phía
+		local dx, dz = k.x - t.x, k.z - t.z
+		local r = math.max(0.5, math.sqrt(dx * dx + dz * dz))
+		local at, want = L.yawTo(dx, dz), L.yawTo(o.x - t.x, o.z - t.z) + (slot == 1 and 1 or -1) * math.rad(115)
+		local off = L.angleDiff(at, want)
+		at += math.clamp(off, -g.speed * dt / r, g.speed * dt / r)
+		r += math.clamp(g.xa - r, -g.speed * dt, g.speed * dt)
+		local fx, fz = L.forward(at)
+		k.x, k.z = t.x + fx * r, t.z + fz * r
+		clampArena(c, k)
+		-- đội từ 2 người: nhắm người đang ở xa con cầm đòn nhất. Đội mấy người thì cùng lúc nhiều nhất (số người - 1) đòn phụ
+		local n, far, fd = 0, nil, nil
+		for _, q in targets do
+			if not q.decoy then
+				n += 1
+				local d = (q.x - o.x) ^ 2 + (q.z - o.z) ^ 2
+				if not fd or d > fd then
+					far, fd = q, d
+				end
+			end
+		end
+		if k ~= b and n > 1 and now >= k.roi and ranh < n - 1 and not (b.atk and c.ATTACKS[b.atk.name].ba) then
+			local name = g.phu[1 + math.floor(rand() * #g.phu)]
+			k.roi = now + g.every[math.max(1, b.phase - g.tu + 1)] * (0.8 + 0.4 * rand())
+			ranh += 1
+			phu(b, k, name, far, now, L.windupOf(b, name), ev)
+		end
 	end
 end
 
@@ -243,6 +345,9 @@ function L.splitEvent(b)
 	for i, k in b.clones do
 		figs[i] = { x = k.x, z = k.z, yaw = k.yaw, gone = k.gone, fallen = k.fallen }
 	end
+	if b.cfg.BONG then
+		return { type = "bong", x = b.x, z = b.z, yaw = b.yaw, figs = figs }
+	end
 	if b.cfg.PAIR then
 		return { type = "pair", x = b.x, z = b.z, yaw = b.yaw, fallen = b.fallen, figs = figs }
 	end
@@ -275,6 +380,17 @@ local function pickActor(b, rand)
 		b.last2 = b.last2 == 1 and 2 or 1 -- thay phiên
 		b.actor = all[b.last2] ~= b and all[b.last2] or nil
 		return
+	end
+	if b.cfg.BONG then -- con đang đánh phụ dở thì thôi
+		for i = #all, 1, -1 do
+			if all[i].giu then
+				table.remove(all, i)
+			end
+		end
+		if #all == 0 or not b.giu and rand() < b.cfg.BONG.that then
+			b.actor = nil
+			return
+		end
 	end
 	local o = all[math.min(#all, 1 + math.floor(rand() * #all))]
 	b.actor = o ~= b and o or nil
@@ -390,6 +506,12 @@ function L.step(b, targets, now: number, dt: number, rand: () -> number)
 	if c.PAIR and b.state ~= "stagger" and b.state ~= "roar" and b.state ~= "wake" and not (b.atk and c.ATTACKS[b.atk.name].toMate) then
 		prowl(b, o, targets, dt)
 	end
+	if c.BONG and b.clones then
+		buocBong(b, o, targets, now, dt, rand, ev)
+		if o.giu then -- hình thật còn đang lao dở mà không còn con nào rảnh: chờ
+			return ev
+		end
+	end
 	if b.state == "hidden" then
 		local a = b.atk
 		if not a.marked and now >= a.hitAt - c.MARK_BEFORE then
@@ -457,6 +579,9 @@ function L.step(b, targets, now: number, dt: number, rand: () -> number)
 			b.splitAt = now -- sang pha mới thì tách hình ngay
 			b.state, b.untilT = "roar", now + c.ROAR
 			table.insert(ev, { type = "roar", untilT = b.untilT, phase = b.phase })
+			if c.BONG and not b.clones and b.phase >= c.BONG.tu then
+				table.insert(ev, goiBong(b, now))
+			end
 			return ev
 		end
 		if b.state ~= "chase" then
@@ -481,6 +606,15 @@ function L.step(b, targets, now: number, dt: number, rand: () -> number)
 			local off = math.abs(L.angleDiff(o.yaw, L.yawTo(t.x - o.x, t.z - o.z)))
 			if name and off < math.rad(50) then
 				table.insert(ev, L.begin(b, name, now, nil, targets, rand))
+				if c.ATTACKS[name].ba then
+					local i = 0
+					for _, k in { b, table.unpack(b.clones) } do
+						if k ~= o then
+							i += 1
+							phu(b, k, name, t, now, b.atk.hitAt - now + c.BONG.cach * i, ev)
+						end
+					end
+				end
 				return ev
 			end
 		end
@@ -571,6 +705,9 @@ function L.hurt(b, damage: number, poise: number, now: number, who: any?, quiet:
 	if b.hp <= 0 then
 		L.calm(b)
 		b.state = "dead"
+		if c.BONG then
+			b.clones = nil
+		end
 		table.insert(ev, { type = "bossDead" })
 		return ev
 	end
@@ -584,8 +721,12 @@ function L.hurt(b, damage: number, poise: number, now: number, who: any?, quiet:
 			unsplit(b, now)
 			b.state, b.untilT, b.atk = "stagger", now + c.STAGGER, nil
 			b.finished = false
-			if c.ECHO then
-				table.clear(b.later) -- phá thế thì tiếng vọng tắt hết
+			if c.ECHO or c.BONG then
+				table.clear(b.later) -- phá thế thì tiếng vọng, đòn phụ của bóng tắt hết
+			end
+			if c.BONG then
+				L.thoiBong(b)
+				b.actor = nil
 			end
 			table.insert(ev, { type = "stagger", untilT = b.untilT })
 		elseif b.clones and c.SPLIT and damage > 0 then -- tìm đúng hình thật: cả đám tan, cô choáng ngắn

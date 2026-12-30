@@ -363,6 +363,48 @@ P.LaoTuong = {
 	Nga = { { u = 0, cao = -1.9, Than = { -80, 0, 6 }, Dau = { -16, 0, 0 }, TayPhai = { 130, 0, 26 }, TayTrai = { 124, 0, -30 }, ChanTrai = { -72, 0, 0 }, ChanPhai = { -78, 0, 0 }, Guom = { -178, 0, 0 }, Giao = { -178, 0, 0 } } },
 }
 
+-- Chúa Nai Ba Bóng: đao gạc (Gay) vẽ đứng thẳng như chùy. Bóng dùng chung dáng, không có chân. Dáng gốc: docs/map2-quai-boss.md
+local cn = tu({ Than = { -3, -8, 0 }, Dau = { 2, 8, 0 }, TayPhai = { 16, 0, 8 }, TayTrai = { 12, 0, -10 }, Gay = { -16, 0, -8 }, Ao = { 0, 0, 0 } })
+local laoNai = { -- cụp đầu, chĩa gạc, phóng cả người
+	cn(0, {}),
+	cn(0.4, { cao = -0.5, Than = { 4, 0, 0 }, Dau = { 6, 0, 0 }, TayPhai = { 20, 0, 24 }, TayTrai = { 24, 0, -26 }, ChanTrai = { 24, 0, 0 }, ChanPhai = { -20, 0, 0 }, Ao = { -4, 0, 0 } }),
+	cn(0.86, { cao = -1.3, Than = { -34, 0, 0 }, Dau = { -14, 0, 0 }, TayPhai = { -26, 0, 30 }, TayTrai = { -20, 0, -34 }, Gay = { -40, 0, -8 }, ChanTrai = { 56, 0, 0 }, ChanPhai = { -36, 0, 0 }, Ao = { 8, 0, 0 } }),
+	cn(1, { cao = -0.8, Than = { -46, 0, 0 }, Dau = { -18, 0, 0 }, TayPhai = { -50, 0, 22 }, TayTrai = { -46, 0, -24 }, Gay = { -30, 0, -8 }, ChanTrai = { 50, 0, 0 }, ChanPhai = { -54, 0, 0 }, Ao = { -34, 0, 0 } }),
+	cn(1.5, { cao = -0.8, Than = { -42, 0, 0 }, Dau = { -14, 0, 0 }, TayPhai = { -44, 0, 22 }, TayTrai = { -40, 0, -24 }, Gay = { -30, 0, -8 }, ChanTrai = { 44, 0, 0 }, ChanPhai = { -48, 0, 0 }, Ao = { -24, 0, 0 } }),
+	cn(2, {}),
+}
+local giamNai = { -- nhấc cao người, giậm xuống, chống đao
+	cn(0, {}),
+	cn(0.85, { cao = 1.3, Than = { 16, 0, 0 }, Dau = { -12, 0, 0 }, TayPhai = { 146, 0, -6 }, TayTrai = { 120, 0, -20 }, Gay = { -146, 0, 0 }, ChanTrai = { 58, 0, 0 }, ChanPhai = { -8, 0, 0 }, Ao = { -16, 0, 0 } }),
+	cn(1, { cao = -1.1, Than = { -26, 0, 0 }, Dau = { 14, 0, 0 }, TayPhai = { 84, 0, -6 }, TayTrai = { 40, 0, -40 }, Gay = { -58, 0, 0 }, ChanTrai = { 50, 0, 0 }, ChanPhai = { -34, 0, 0 }, Ao = { 18, 0, 0 } }),
+	cn(1.5, { cao = -1.1, Than = { -28, 0, 0 }, Dau = { 16, 0, 0 }, TayPhai = { 82, 0, -6 }, TayTrai = { 38, 0, -40 }, Gay = { -54, 0, 0 }, ChanTrai = { 50, 0, 0 }, ChanPhai = { -34, 0, 0 }, Ao = { 8, 0, 0 } }),
+	cn(2, {}),
+}
+P.ChuaNaiBaBong = {
+	Dung = { cn(0, {}), cn(1, { cao = -0.12, Than = { -5, -8, 0 }, Dau = { 4, 10, 0 }, Ao = { 4, 0, 2 } }), cn(2, {}) },
+	DaoQuet = {
+		cn(0, {}),
+		cn(0.8, { cao = -0.3, Than = { 0, -62, 0 }, Dau = { 0, 50, 0 }, TayPhai = { 86, 0, 54 }, TayTrai = { 50, 0, 6 }, Gay = { -86, 0, 0 }, ChanTrai = { 18, 0, 0 }, ChanPhai = { -20, 0, 0 }, Ao = { -10, 20, 0 } }),
+		cn(1, { cao = -0.5, Than = { -16, 10, 0 }, Dau = { 6, 0, 0 }, TayPhai = { 84, 0, 10 }, TayTrai = { 10, 0, -40 }, Gay = { -94, 0, 0 }, ChanTrai = { 32, 0, 0 }, ChanPhai = { -26, 0, 0 }, Ao = { 6, -20, 0 } }),
+		cn(1.35, { cao = -0.5, Than = { -12, 74, 0 }, Dau = { 0, -50, 0 }, TayPhai = { 80, 0, -30 }, TayTrai = { 0, 0, -46 }, Gay = { -94, 0, 0 }, ChanTrai = { 30, 0, 0 }, ChanPhai = { -22, 0, 0 }, Ao = { 4, -28, 0 } }),
+		cn(2, {}),
+	},
+	DaoBo = {
+		cn(0, {}),
+		cn(0.5, { cao = 0.1, Than = { 10, -12, 0 }, Dau = { -6, 10, 0 }, TayPhai = { 150, 0, -4 }, TayTrai = { 130, 0, 16 }, Gay = { -70, 0, 0 }, ChanTrai = { 14, 0, 0 }, ChanPhai = { -14, 0, 0 }, Ao = { -10, 0, 0 } }),
+		cn(0.9, { cao = 0.2, Than = { 16, -14, 0 }, Dau = { -10, 10, 0 }, TayPhai = { 168, 0, -6 }, TayTrai = { 150, 0, 18 }, Gay = { -62, 0, 0 }, ChanTrai = { 20, 0, 0 }, ChanPhai = { -20, 0, 0 }, Ao = { -14, 0, 0 } }),
+		cn(1, { cao = -0.7, Than = { -28, 14, 0 }, Dau = { 14, -10, 0 }, TayPhai = { 78, 0, -4 }, TayTrai = { 60, 0, 14 }, Gay = { -84, 0, 0 }, ChanTrai = { 38, 0, 0 }, ChanPhai = { -34, 0, 0 }, Ao = { 16, 0, 0 } }),
+		cn(1.5, { cao = -0.7, Than = { -30, 14, 0 }, Dau = { 16, -10, 0 }, TayPhai = { 74, 0, -4 }, TayTrai = { 54, 0, 12 }, Gay = { -82, 0, 0 }, ChanTrai = { 38, 0, 0 }, ChanPhai = { -34, 0, 0 }, Ao = { 6, 0, 0 } }),
+		cn(2, {}),
+	},
+	GiamGac = giamNai, BongGac = giamNai,
+	NaiLao = laoNai, BaLao = laoNai, BongLao = laoNai,
+	Choang = { cn(0, { cao = -2.4, Than = { -30, 0, 8 }, Dau = { -24, 0, 10 }, TayPhai = { 40, 0, 6 }, TayTrai = { 22, 0, -8 }, Gay = { -20, 0, 0 }, ChanTrai = { 74, 0, 0 }, ChanPhai = { -40, 0, 0 }, Ao = { 10, 0, 0 } }) },
+	-- dang rộng hai tay: dáng Tach của bên vẽ
+	Gam = { cn(0, { cao = 0.3, Than = { 8, 0, 0 }, Dau = { 12, 0, 0 }, TayTrai = { 40, 0, -88 }, TayPhai = { 40, 0, 84 }, Gay = { -40, 0, -84 }, ChanTrai = { 8, 0, 0 }, ChanPhai = { -8, 0, 0 }, Ao = { -10, 0, 0 } }) },
+	Nga = { cn(0, { cao = -4.2, Than = { -78, 0, 6 }, Dau = { -10, 0, 0 }, TayPhai = { 120, 0, 26 }, TayTrai = { 118, 0, -30 }, Gay = { -150, 0, 0 }, ChanTrai = { -60, 0, 0 }, ChanPhai = { -66, 0, 0 }, Ao = { 0, 0, 0 } }) },
+}
+
 P.NuHoangGuong = {
 	Dung = {
 		nu(0, { cao = 0, Than = { 0, 0, 0 }, Vay = { 0, 0, 0 }, Vong = { 0, 0, -6 } }),

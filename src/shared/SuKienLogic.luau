@@ -4,6 +4,7 @@
 local FogLogic = script and require(script.Parent.FogLogic) or require("./FogLogic")
 local DoKho = script and require(script.Parent.DoKhoLogic) or require("./DoKhoLogic")
 local R = script and require(script.Parent.RunConfig) or require("./RunConfig")
+local Rung = script and require(script.Parent.BanDoRung) or require("./BanDoRung")
 local S = {}
 local N = R.NHANH -- bài test cho ngày trôi nhanh thì giờ của sự kiện cũng phải theo
 
@@ -27,6 +28,13 @@ S.LINH = {
 	{ { "LinhDaoNgu", -5.5, 3 }, { "LinhDaoNgu", 5.5, 3 }, { "XaThu", 0, -9 }, { "LinhDaoNgu", 0, 11 } },
 	{ { "LinhDaoNgu", -5.5, 3 }, { "LinhDaoNgu", 5.5, 3 }, { "XaThu", -4, -9 }, { "XaThu", 4, -9 }, { "LinhDaoNgu", 0, 11 } },
 }
+-- Map 2: thợ rừng và chó đưa xe gỗ chở quan tài. Đường ở BanDoRung (đã dò trên map thật: không vướng, không bậc)
+S.LINH_RUNG = {
+	{ { "ThoDotThan", -6, 3 }, { "ThoDotThan", 6, 3 }, { "ThoNemRiu", 0, -11 } },
+	{ { "ThoDotThan", -6, 3 }, { "ThoDotThan", 6, 3 }, { "ThoNemRiu", 0, -11 }, { "ChoTro", 0, 12 } },
+	{ { "ThoDotThan", -6, 3 }, { "ThoDotThan", 6, 3 }, { "ThoNemRiu", -4, -11 }, { "ThoNemRiu", 4, -11 }, { "ChoTro", 0, 12 } },
+}
+S.DUONG_RUNG = Rung.XE
 -- Đường xe đi: theo mấy con đường lát đá của Map 1 (Map1Data.DUONG), một đầu ở rìa, một đầu ở cổng thành hay ngã ba lớn. Dài 1.500-2.300 stud:
 -- đi 6 stud/giây từ giây 20 thì tới nơi trước lúc vòng 1 khép xong (giây 450). Bài Studio chayM1 kiểm đường trống
 S.DUONG = {
@@ -36,6 +44,10 @@ S.DUONG = {
 	{ { -860, -777 }, { -560, -900 }, { -300, -930 }, { -270, -905 }, { -230, -905 }, { -195, -935 }, { -60, -1000 }, { 420, -900 }, { 600, -640 }, { 735, -210 }, { 740, -20 } }, -- vòng phía bắc thành, né trụ đá giữa ngã ba (-250, -960)
 	{ { -1480, 240 }, { -1494, 86 }, { -1477, -60 }, { -1410, -411 }, { -860, -777 }, { -480, -430 } }, -- đường tây -> cổng phụ tây bắc
 }
+
+if R.MAP == 2 then
+	S.LINH, S.DUONG = S.LINH_RUNG, S.DUONG_RUNG
+end
 
 -- Mưa tàn lửa: chọn 1 trong 2 lúc, đều là lúc sương đang đứng yên
 S.MUA = {

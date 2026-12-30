@@ -47,7 +47,7 @@ end
 
 -- kho: bậc Sương Đặc của trận
 function L.world(team: number, nextId: number?, day: number?, kho: number?)
-	return { mobs = {}, active = {}, team = team, day = day or 1, kho = DoKho.clamp(kho), nextId = nextId or 1, pickAt = -1e9, track = {} }
+	return { mobs = {}, active = {}, bay = {}, bayId = 0, no = {}, to = {}, team = team, day = day or 1, kho = DoKho.clamp(kho), nextId = nextId or 1, pickAt = -1e9, track = {} }
 end
 
 -- máu tối đa và hệ số sát thương theo bậc trại, số người trong đội, ngày thứ mấy, bậc Sương Đặc.
@@ -77,7 +77,7 @@ function L.add(w, kind: string, elite: boolean, bac: number, x: number, y: numbe
 	local hp, dmg = might(w, k, elite, bac, manh or 1)
 	local m = {
 		id = w.nextId, kind = kind, elite = elite, bac = bac, manh = manh or 1, camp = camp, k = k, radius = k.radius,
-		hp = hp, maxHp = hp, poise = k.poise, dmg = dmg,
+		hp = hp, maxHp = hp, poise = k.poise, dmg = dmg, sot = k.sot and #k.sot.phan or nil,
 		x = x, y = y, z = z, yaw = yaw, hx = x, hy = y, hz = z,
 		state = "idle", untilT = 0, target = nil, slot = nil, slotUntil = 0, cool = 0, begunAt = -1e9, victim = nil,
 		atk = nil, strike = nil, seq = 0, lastHitAt = -1e9, flinchAt = -1e9, senseAt = 0, retargetAt = 0,
@@ -174,6 +174,31 @@ function L.scatter(c, list, env)
 	return spots
 end
 
+-- con loại này đứng cách giữa trại bao xa
+function L.quanh(kind: string): { number }
+	return M.KINDS[kind].ranged and { 9, 16 } or { 4, 13 }
+end
+
+-- mốc trại ghi Quai1, So1, Quai2, So2 (bản đồ mới, mỗi map một bộ quái): { { kind, so } }, không ghi thì nil. la: tên game chưa có
+function L.loai(get: (string) -> any): (any, string?)
+	local list, la = {}, nil
+	for i = 1, 2 do
+		local kind, so = get("Quai" .. i), get("So" .. i)
+		if type(kind) == "string" and kind ~= "" then
+			if not M.KINDS[kind] then
+				la = kind
+				kind = M.THAY[kind]
+			end
+			if not M.KINDS[kind] or M.KINDS[kind].big then
+				la = la or kind
+			elseif type(so) == "number" and so >= 1 then
+				table.insert(list, { kind = kind, so = math.min(12, math.floor(so)) })
+			end
+		end
+	end
+	return #list > 0 and list or nil, la
+end
+
 -- rải quái quanh từng trại. camps: { { x, y, z, bac, manh, list = như L.scatter, hoặc linh, cho, xa, captain, them = mấy đội trưởng thêm } }
 function L.fill(w, camps, env)
 	local total = 0
@@ -182,11 +207,16 @@ function L.fill(w, camps, env)
 		if not list then
 			list = {}
 			for k = 1, (c.captain and 1 or 0) + (c.them or 0) do
-				table.insert(list, { "LinhDaoNgu", true, 0, k == 1 and c.captain and 5 or 7 })
+				table.insert(list, { c.loai and c.loai[1].kind or "LinhDaoNgu", true, 0, k == 1 and c.captain and 5 or 7 })
 			end
 			for _, row in { { "LinhDaoNgu", c.linh, 4, 12 }, { "ChoTro", c.cho, 5, 14 }, { "XaThu", c.xa, 9, 16 }, { "QuaChanSat", c.qua or 0, 8, 16 } } do
 				for _ = 1, row[2] do
 					table.insert(list, { row[1], false, row[3], row[4] })
+				end
+			end
+			for _, one in c.loai or {} do
+				for _ = 1, one.so do
+					table.insert(list, { one.kind, false, table.unpack(L.quanh(one.kind)) })
 				end
 			end
 		end
@@ -307,12 +337,12 @@ end
 
 function L.engage(w, m, key, now: number, env, ev)
 	m.target, m.wakeAt, m.goX = key, nil, nil
-	m.cool = math.max(m.cool, now + 0.3 + env.rand() * 0.9)
+	m.cool = math.max(m.cool, now + (m.k.rinh and m.state == "idle" and 0 or 0.3 + env.rand() * 0.9)) -- đang rình thì vồ liền
 	m.retargetAt = now + 1
 	set(m, "chase", 0)
 	table.insert(ev, { type = "alert", id = m.id })
 	for _, o in w.mobs do
-		if o ~= m and o.camp == m.camp and o.state == "idle" and not o.wakeAt and (o.x - m.x) ^ 2 + (o.z - m.z) ^ 2 <= M.CALL ^ 2 then
+		if o ~= m and o.camp == m.camp and o.state == "idle" and not o.wakeAt and (not o.k.rinh or o.k.nghe) and (o.x - m.x) ^ 2 + (o.z - m.z) ^ 2 <= M.CALL ^ 2 then
 			o.wakeAt, o.wakeKey = now + 0.25 + env.rand() * 0.5, key
 		end
 	end
@@ -372,7 +402,7 @@ end
 -- cách d stud thì đòn này dùng được không
 local function fits(m, n: string, d: number, now: number): boolean
 	local a = M.ATTACKS[n]
-	return d >= (a.from or 0) and d <= (a.to or m.k.startAt) and (not a.every or now >= (m.ready and m.ready[n] or 0))
+	return not a.sau and (a.can ~= "sot" or (m.sot or 0) > 0) and d >= (a.from or 0) and d <= (a.to or m.k.startAt) and (not a.every or now >= (m.ready and m.ready[n] or 0))
 end
 
 local function canReach(m, d: number, now: number): boolean
@@ -515,7 +545,7 @@ function think.idle(w, m, players, by, now, dt, env, ev)
 			local dx, dz = p.x - m.x, p.z - m.z
 			local d = math.sqrt(dx * dx + dz * dz)
 			local kin = p.kin -- đang ngậm kẹo lặng
-			if not p.dead and d <= m.k.sight * (kin and kin.thay or 1) and math.abs(p.y - m.y) <= M.EYE_UP and fooled(m, p) then
+			if not p.dead and d <= m.k.sight * (kin and kin.thay or 1) * (env.mu and env.mu(p) or 1) and math.abs(p.y - m.y) <= M.EYE_UP and fooled(m, p) then
 				if d <= (kin and kin.nghe or M.HEAR) or (math.abs(angleDiff(m.yaw, yawTo(dx, dz))) <= M.VIEW and env.see(m.x, m.y, m.z, p.x, p.y, p.z)) then
 					engage(w, m, p.player, now, env, ev)
 					return
@@ -533,7 +563,7 @@ function think.idle(w, m, players, by, now, dt, env, ev)
 			go(m, dx / d, dz / d, m.k.walk)
 			turn(m, yawTo(dx, dz), dt * 0.5)
 		end
-	elseif now >= m.untilT then
+	elseif now >= m.untilT and not m.k.rinh then
 		local a, r = env.rand() * math.pi * 2, env.rand() * M.WANDER
 		m.goX, m.goZ, m.untilT = m.hx + math.cos(a) * r, m.hz + math.sin(a) * r, now + 5
 	end
@@ -575,9 +605,42 @@ function think.chase(w, m, players, by, now, dt, env, ev)
 	local face = want
 	local aligned = math.abs(angleDiff(m.yaw, want)) < math.rad(35)
 
+	-- có người sau lưng: đá hậu, khỏi quay lại
+	if level and now >= m.cool and math.abs(angleDiff(m.yaw, want)) > math.rad(120) then
+		for n in k.attacks do
+			local a = M.ATTACKS[n]
+			if a.sau and d <= a.to and now >= (m.ready and m.ready[n] or 0) and askSlot(w, m, now) then
+				begin(m, n, now, ev)
+				return
+			end
+		end
+	end
+
+	-- nhảy sang chỗ khác quanh chỗ canh khi bị áp sát
+	local doi = k.doi
+	if doi and d < doi.gan and now >= (m.doiAt or 0) and now >= m.cool - 0.6 then
+		m.doiAt = now + 1.5 -- chưa tìm được chỗ thì lát thử lại
+		for _ = 1, 8 do
+			local a = env.rand() * 2 * math.pi
+			local x, z = m.hx + math.cos(a) * doi.xa, m.hz + math.sin(a) * doi.xa
+			local y = env.ground(x, z, m.hy)
+			if y and math.abs(y - m.hy) < 6 and (x - t.x) ^ 2 + (z - t.z) ^ 2 > 18 ^ 2 and env.clear(x, y, z, m.radius) and env.see(m.hx, m.hy, m.hz, x, y, z) then
+				drop(m)
+				m.x, m.y, m.z, m.ty, m.free, m.kx, m.kz, m.cx, m.cz = x, y, z, y, 0, 0, 0, 0, 0
+				m.doiAt, m.cool, m.backing = now + doi.every, now + 0.9, 0
+				table.insert(ev, { type = "nhay", id = m.id })
+				return
+			end
+		end
+	end
+
 	if k.ranged then
-		if d < k.near and m.backing < k.backFor then
+		if d < k.near and m.backing < k.backFor and not (k.chem and d <= k.chem and now >= m.cool) then
 			m.backing += dt
+			if k.bay and now >= (m.bayAt or 0) then
+				m.bayAt = now + k.bay.every
+				L.datBay(w, m, now, ev)
+			end
 			local bx, bz = -ux, -uz
 			if m.leash then -- canh một chỗ: càng xa chỗ canh thì càng lùi vòng về, không để bị dồn ra khỏi sân
 				local hx, hz = m.hx - m.x, m.hz - m.z
@@ -633,6 +696,99 @@ function think.chase(w, m, players, by, now, dt, env, ev)
 	turn(m, face, dt)
 end
 
+-- gài một cái bẫy ngay dưới chân. Quá số thì cái cũ nhất tự gỡ
+function L.datBay(w, m, now: number, ev)
+	local b = m.k.bay
+	local n, old = 0, nil
+	for id, o in w.bay do
+		if o.chu == m.id then
+			n += 1
+			old = old and old < id and old or id
+		end
+	end
+	if n >= b.max then
+		w.bay[old] = nil
+		table.insert(ev, { type = "bayTan", bay = old })
+	end
+	w.bayId += 1
+	local one = { id = w.bayId, chu = m.id, x = m.x, y = m.y, z = m.z, len = now + b.len, till = now + b.song, k = b, damage = math.floor(b.damage * m.dmg + 0.5) }
+	w.bay[one.id] = one
+	table.insert(ev, { type = "bay", who = m, bay = one })
+end
+
+-- bẫy đang há: ai giẫm trước thì dính. Chủ bẫy cũng dính nếu k.bay.chu
+local function stepBay(w, players, now: number, ev)
+	for id, o in w.bay do
+		local sap, who = false, nil
+		if now >= o.till then
+			w.bay[id] = nil
+			table.insert(ev, { type = "bayTan", bay = id })
+			continue
+		elseif now < o.len then
+			continue
+		end
+		for _, p in players do
+			if not p.dead and not p.decoy and math.abs(p.y - o.y) < 2.5 and (p.x - o.x) ^ 2 + (p.z - o.z) ^ 2 <= o.k.r ^ 2 then
+				sap, who = true, p.player
+				break
+			end
+		end
+		for _, m in sap and {} or w.active do
+			if m.state ~= "dead" and m.state ~= "idle" and m.state ~= "home" and (m.id ~= o.chu or o.k.chu and now >= o.len + 1.5) and math.abs(m.y - o.y) < 3 and (m.x - o.x) ^ 2 + (m.z - o.z) ^ 2 <= o.k.r ^ 2 then
+				sap = true
+				for _, e in L.snare(w, m, o.k.quai, now) do
+					e.who = m
+					table.insert(ev, e)
+				end
+				break
+			end
+		end
+		if sap then
+			w.bay[id] = nil
+			table.insert(ev, { type = "baySap", bay = o, player = who })
+		end
+	end
+end
+
+-- xác Thợ Đốt Than tới giờ nổ: quái đứng trong vòng cũng dính (người thì server xét như vòng lửa)
+local function stepNo(w, now: number, env, ev)
+	for i = #w.no, 1, -1 do
+		local o = w.no[i]
+		if now >= o.t then
+			table.remove(w.no, i)
+			local near = {}
+			for _, m in w.mobs do
+				if (m.x - o.x) ^ 2 + (m.z - o.z) ^ 2 <= (o.r + m.radius * 0.5) ^ 2 and math.abs(m.y - o.y) < 7 then
+					table.insert(near, m)
+				end
+			end
+			for _, m in near do
+				local _, list = L.hurt(w, m, o.damage, 16, now, nil, o.x, o.z, env)
+				for _, e in list do
+					e.who, e.by = m, o.by
+					table.insert(ev, e)
+				end
+			end
+		end
+	end
+end
+
+-- tơ hồng: chạy ra xa quá dut, bà mối choáng hay gục thì đứt. Hết giờ mà còn buộc thì siết
+local function stepTo(w, by, now: number, ev)
+	for i = #w.to, 1, -1 do
+		local o = w.to[i]
+		local m, p = w.mobs[o.id], by[o.key]
+		local d = m and p and math.sqrt((p.x - m.x) ^ 2 + (p.z - m.z) ^ 2) or math.huge
+		if not m or m.state == "stagger" or m.state == "home" or not p or p.dead or d > o.cfg.dut then
+			table.remove(w.to, i)
+			table.insert(ev, { type = "toTan", id = o.id, to = o })
+		elseif now >= o.till then
+			table.remove(w.to, i)
+			table.insert(ev, { type = "toTan", id = o.id, to = o, siet = { x = p.x, y = p.y, z = p.z } })
+		end
+	end
+end
+
 -- thả lửa: chỗ đầu đón đầu người đang chạy, các chỗ sau rải quanh. Mỗi chỗ là một đòn riêng, đã thả là rơi
 local function dropFire(w, m, t, now: number, env, ev)
 	local a = M.ATTACKS[m.atk.name]
@@ -646,11 +802,17 @@ local function dropFire(w, m, t, now: number, env, ev)
 		local at = m.atk.hitAt + a.fall + (i - 1) * a.gap
 		local lead = (at - now) * 0.55
 		local x, z = t.x + v.vx * lead, t.z + v.vz * lead
-		if i > 1 then
+		if a.hang then -- một vệt cháy dài ra trước mặt
+			local fx, fz = forward(m.yaw)
+			x, z = m.x + fx * a.hang * i, m.z + fz * a.hang * i
+		elseif a.quat then -- xòe hình quạt
+			local fx, fz = forward(m.yaw + (i - (a.spots + 1) / 2) * math.rad(26))
+			x, z = m.x + fx * a.quat, m.z + fz * a.quat
+		elseif i > 1 then
 			local ang, r = env.rand() * 2 * math.pi, a.range * (0.9 + env.rand() * 0.7)
 			x, z = x + math.cos(ang) * r, z + math.sin(ang) * r
 		end
-		local y = env.ground(x, z, t.y)
+		local y = env.ground(x, z, (a.hang or a.quat) and m.y or t.y)
 		if y then
 			table.insert(list, { name = m.atk.name, id = m.id, seq = m.atk.seq * 4 + i, t = at, from = now, x = x, y = y, z = z, yaw = 0, cfg = { shape = "cone", range = a.range, half = math.pi, anyDir = true } })
 		end
@@ -672,12 +834,21 @@ local function release(w, m, t, now: number, env, ev)
 		dropFire(w, m, t, now, env, ev)
 		return
 	end
+	if a.shape == "to" then
+		set(m, "recover", m.atk.hitAt + a.recover)
+		if t and not t.decoy and (t.x - m.x) ^ 2 + (t.z - m.z) ^ 2 <= a.range ^ 2 and env.see(m.x, m.y, m.z, t.x, t.y, t.z) then
+			local one = { id = m.id, key = m.target, seq = m.atk.seq, from = now, till = now + a.secs, cfg = a, damage = math.floor(a.damage * m.dmg + 0.5) }
+			table.insert(w.to, one)
+			table.insert(ev, { type = "to", id = m.id, to = one })
+		end
+		return
+	end
 	local reach = m.elite and M.ELITE.reach or 1
 	local cfg = {
 		shape = a.shape, range = a.shape == "cone" and a.range * reach or a.range, half = a.half,
 		speed = a.speed, front = a.front, tail = a.tail,
 	}
-	local s = { name = name, id = m.id, seq = m.atk.seq, t = m.atk.hitAt, x = m.x, z = m.z, y = m.y, yaw = m.yaw, cfg = cfg }
+	local s = { name = name, id = m.id, seq = m.atk.seq, t = m.atk.hitAt, x = m.x, z = m.z, y = m.y, yaw = a.sau and angleDiff(0, m.yaw + math.pi) or a.lech and angleDiff(0, m.yaw + a.lech) or m.yaw, cfg = cfg }
 	local fx, fz = forward(m.yaw)
 	if a.shape == "cone" or a.shape == "ring" then
 		set(m, "recover", m.atk.hitAt + a.recover)
@@ -700,6 +871,9 @@ local function release(w, m, t, now: number, env, ev)
 		local hit = env.wall(m.x, m.y, m.z, fx, fz, a.range + m.radius)
 		if hit then
 			cfg.range = math.max(0.5, hit - m.radius)
+			m.dam = a.truCay
+		else
+			m.dam = nil
 		end
 		m.gone = 0
 		set(m, "dash", s.t + cfg.range / a.speed)
@@ -723,7 +897,7 @@ function think.windup(w, m, players, by, now, dt, env, ev)
 	if t and t.dead then
 		t = nil
 	end
-	if t and now < atk.hitAt - M.LOCK then
+	if t and now < atk.hitAt - M.LOCK and not a.sau then
 		local dx, dz = t.x - m.x, t.z - m.z
 		local d = math.sqrt(dx * dx + dz * dz)
 		if a.shape == "arrow" then
@@ -757,6 +931,13 @@ function think.dash(w, m, players, by, now, dt, env, ev)
 	local did = len > 0 and travel(m, fx, fz, len, now, env, true) or 0
 	m.gone += did
 	if m.gone >= s.cfg.range - 0.05 or did < len - 0.01 or now > m.untilT + 0.5 then
+		if m.dam then -- húc trúng cây, tường: choáng. Giữ nguyên đòn vừa lao để ai đứng sát cây vẫn dính
+			drop(m)
+			m.strike, m.dam = nil, nil
+			set(m, "stagger", now + M.ATTACKS[s.name].truCay)
+			table.insert(ev, { type = "stagger", id = m.id, untilT = m.untilT })
+			return
+		end
 		set(m, "recover", math.max(now, s.t) + M.ATTACKS[s.name].recover)
 	end
 end
@@ -933,6 +1114,9 @@ function L.step(w, players, now: number, dt: number, env)
 		end
 		think[m.state](w, m, players, by, now, dt, env, ev)
 	end
+	stepBay(w, players, now, ev)
+	stepNo(w, now, env, ev)
+	stepTo(w, by, now, ev)
 	spread(list, players)
 	local fade, ease = math.exp(-10 * dt), 1 - math.exp(-12 * dt)
 	for _, m in list do
@@ -969,6 +1153,16 @@ local function blocks(m, poise: number, now: number, fromX: number?, fromZ: numb
 	return true
 end
 
+-- người đứng bên hông yếu của nó không
+function L.hong(m, fromX: number?, fromZ: number?): boolean
+	local h = m.k.hong
+	if not h or not fromX or not fromZ then
+		return false
+	end
+	local a = angleDiff(m.yaw, yawTo(fromX - m.x, fromZ - m.z))
+	return a >= h.tu and a <= h.den
+end
+
 -- người chơi (key) đánh trúng, đứng ở (fromX, fromZ). Trả về sát thương thật, sự kiện: dead | stagger | flinch | guard | alert
 -- quiet: độc ăn dần, chỉ mất máu chứ không giật mình, không lộ chỗ người đánh
 function L.hurt(w, m, damage: number, poise: number, now: number, key: any, fromX: number?, fromZ: number?, env, quiet: boolean?)
@@ -979,6 +1173,9 @@ function L.hurt(w, m, damage: number, poise: number, now: number, key: any, from
 	local k = m.k
 	local block = damage > 0 and not quiet and blocks(m, poise, now, fromX, fromZ, env)
 	local mult = m.state == "stagger" and M.STAGGER_MULT or block and 1 - k.block.cut or 1
+	if damage > 0 and not quiet and L.hong(m, fromX, fromZ) then
+		mult *= k.hong.k
+	end
 	local dealt = damage > 0 and math.max(1, math.floor(damage * mult + 0.5)) or 0
 	m.hp = math.max(0, m.hp - dealt)
 	if not quiet then
@@ -990,7 +1187,41 @@ function L.hurt(w, m, damage: number, poise: number, now: number, key: any, from
 		m.state, m.target = "dead", nil
 		w.mobs[m.id] = nil
 		table.insert(ev, { type = "dead", id = m.id })
+		local no = k.no
+		if no and not (env and env.tat and env.tat(m.x, m.z)) then -- gục thì nổ
+			local t = now + no.secs
+			table.insert(w.no, { t = t, x = m.x, y = m.y, z = m.z, r = no.range, damage = no.quai, by = key })
+			table.insert(ev, { type = "fire", id = m.id, damage = math.floor(no.damage * m.dmg + 0.5), list = {
+				{ name = "No", id = m.id, seq = m.seq * 4 + 9, t = t, from = now, x = m.x, y = m.y, z = m.z, yaw = 0, cfg = { shape = "cone", range = no.range, half = math.pi, anyDir = true } },
+			} })
+		end
 		return dealt, ev
+	end
+	-- vỡ sọt than: đếm máu mất từ những đòn đánh vào lưng
+	local sot = k.sot
+	if sot and m.sot > 0 and fromX and fromZ and dealt > 0 and math.abs(angleDiff(m.yaw, yawTo(fromX - m.x, fromZ - m.z))) * (sot.truoc and -1 or 1) > math.rad(sot.truoc and -70 or 95) then
+		m.lung = (m.lung or 0) + dealt
+		if m.lung >= m.maxHp * sot.mau then
+			m.lung, m.sot = 0, m.sot - 1
+			m.dmg *= sot.bot
+			table.insert(ev, { type = "vo", id = m.id, con = m.sot })
+			for _, e in L.snare(w, m, sot.khuyu, now) do
+				table.insert(ev, e)
+			end
+			local list = {} -- than đổ: mỗi đám cháy theo nhịp, đám nào cũng có vòng báo trước
+			for i = 1, sot.dom do
+				local a = m.yaw + math.pi + (i - (sot.dom + 1) / 2) * math.rad(50)
+				local fx, fz = forward(a)
+				local x, z = m.x + fx * sot.xa, m.z + fz * sot.xa
+				local y = env.ground(x, z, m.y)
+				for j = 1, y and sot.lan or 0 do
+					table.insert(list, { name = "ThanDo", id = m.id, seq = 5e5 + m.sot * 100 + i * 10 + j, t = now + j * sot.nhip, from = now + (j - 1) * sot.nhip, x = x, y = y, z = z, yaw = 0, cfg = { shape = "cone", range = sot.r, half = math.pi, anyDir = true } })
+				end
+			end
+			if #list > 0 then
+				table.insert(ev, { type = "fire", id = m.id, list = list, damage = math.floor(sot.damage * m.dmg + 0.5) })
+			end
+		end
 	end
 	if quiet then
 		return dealt, ev
@@ -1043,6 +1274,20 @@ function L.hurt(w, m, damage: number, poise: number, now: number, key: any, from
 		end
 	end
 	return dealt, ev
+end
+
+-- vướng võng, sụp hố: đứng im secs giây như đang choáng, con to cũng vậy. Đang kẹt lâu hơn thì giữ nguyên
+function L.snare(w, m, secs: number, now: number)
+	local ev = {}
+	if w.mobs[m.id] ~= m or m.state == "stagger" and m.untilT >= now + secs then
+		return ev
+	end
+	cutStrike(m)
+	drop(m)
+	m.kx, m.kz, m.cx, m.cz, m.goX = 0, 0, 0, 0, nil
+	set(m, "stagger", now + secs)
+	table.insert(ev, { type = "stagger", id = m.id, untilT = m.untilT })
+	return ev
 end
 
 -- ===== hình học =====

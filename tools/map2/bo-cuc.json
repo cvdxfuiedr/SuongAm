@@ -191,13 +191,13 @@
   {"loai":"Trai","ten":"Trại Cọc Nhọn","x":300,"z":-820,"mien":"bac"},
   {"loai":"Trai","ten":"Trại Ngà","x":540,"z":-1200,"mien":"bac"},
   {"loai":"Trai","ten":"Trại Cưa Gãy","x":260,"z":0,"mien":"dong"},
-  {"loai":"Trai","ten":"Trại bac 15","x":160,"z":-1580,"mien":"bac"},
+  {"loai":"Trai","ten":"Trại Tuyết Tro","x":160,"z":-1580,"mien":"bac"},
   {"loai":"Trai","ten":"Trại Mặt Nạ","x":-660,"z":920,"mien":"tay"},
   {"loai":"Trai","ten":"Trại Sói Con","x":-300,"z":920,"mien":"tay"},
   {"loai":"Trai","ten":"Trại Lều Rách","x":-180,"z":280,"mien":"tay"},
-  {"loai":"Trai","ten":"Trại bac 16","x":-600,"z":-1280,"mien":"bac"},
+  {"loai":"Trai","ten":"Trại Còi Xương","x":-600,"z":-1280,"mien":"bac"},
   {"loai":"Trai","ten":"Trại Lá Mục","x":480,"z":-480,"mien":"dong"},
-  {"loai":"Trai","ten":"Trại bac 17","x":-1080,"z":-740,"mien":"bac"},
+  {"loai":"Trai","ten":"Trại Da Nai","x":-1080,"z":-740,"mien":"bac"},
   {"loai":"Trai","ten":"Trại Nấm","x":140,"z":1220,"mien":"dong"}
 ],
 "diemThem": [

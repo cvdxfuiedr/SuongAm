@@ -1,0 +1,1 @@
+{"name":"XemMap2","tree":{"$className":"DataModel","Lighting":{"$properties":{"Technology":"Future","LightingStyle":"Realistic","PrioritizeLightingQuality":true,"ClockTime":15.4,"GlobalShadows":true}},"Workspace":{"$properties":{"StreamingEnabled":true,"StreamingMinRadius":192,"StreamingTargetRadius":400,"ModelStreamingBehavior":"Improved"}}}}

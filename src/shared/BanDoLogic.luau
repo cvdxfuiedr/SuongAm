@@ -4,6 +4,8 @@
 local B = script and require(script.Parent.BoCucLogic) or require("./BoCucLogic")
 local D = script and require(script.Parent.Map1Data) or require("./Map1Data")
 local Cao = script and require(script.Parent.Map1Cao) or require("./Map1Cao")
+local R = script and require(script.Parent.RunConfig) or require("./RunConfig")
+local RUNG = R.MAP == 2 -- Map 2: vùng và nét lấy từ BoCucLogic (RungMap), không có tường thành, nền cao, tên khu
 local HALF = D.HALF
 local M = { HALF = HALF }
 
@@ -103,6 +105,9 @@ local function luoi(x: number, z: number): number -- đất ngoài các nền: n
 	return (o(i, j) * (1 - u) + o(i + 1, j) * u) * (1 - v) + (o(i, j + 1) * (1 - u) + o(i + 1, j + 1) * u) * v
 end
 function M.cao(x: number, z: number): number
+	if RUNG then
+		return 0
+	end
 	for i = #D.TANG, 1, -1 do -- nền sau đè nền trước. Mép nền là vách đứng nên phải xét đúng đa giác, còn sườn dốc thì lưới đã đo sẵn
 		local b = bao[i]
 		if x >= b[1] and x <= b[2] and z >= b[3] and z <= b[4] and M.trong(x, z, D.TANG[i].vung) then
@@ -145,6 +150,9 @@ end
 M.THANH = 640 -- bán kính vùng thành (BoCucLogic.vung): vẽ bằng một hình tròn, nên ở đây chừa trống trong lòng, mép tròn thì lấy màu của vùng bao quanh
 function M.bands(step: number)
 	return gom(step, function(x, z)
+		if RUNG then
+			return B.vung(x, z)
+		end
 		local d = math.sqrt(x * x + z * z)
 		if d + step * 0.71 < M.THANH then
 			return nil
@@ -155,6 +163,9 @@ function M.bands(step: number)
 end
 -- phần ngoài viền map, phủ tối
 function M.ngoai(step: number)
+	if RUNG then
+		return {}
+	end
 	return gom(step, function(x, z)
 		return not M.trong(x, z) and "ngoai" or nil
 	end)
@@ -190,6 +201,9 @@ end
 
 -- mọi nét trên bản đồ: { x0, z0, x1, z1, rộng (stud), loại }. Loại: nuoc | mon (lối mòn) | lat (đường lát) | tuong | cau (cầu dẫn nước) | vien
 function M.lines()
+	if RUNG then
+		return B.NET
+	end
 	local out = {}
 	local function net(diem, rong: number, loai: string, sai: number)
 		local d = M.gon(diem, sai)
@@ -243,6 +257,9 @@ end
 -- chỗ cao, chỗ trũng: { x, z, rộng, dài, cao }, vẽ thành hình tròn, bầu dục
 function M.nen()
 	local out = {}
+	if RUNG then
+		return out
+	end
 	for _, t in D.TANG do
 		local x0, x1, z0, z1 = math.huge, -math.huge, math.huge, -math.huge
 		for _, p in t.vung do
@@ -256,6 +273,9 @@ end
 -- tên khu, tên chỗ nhỏ: { { chu = tên trong Lang, x, z, to = khu lớn } }. Khu lớn đứng trước nên được giành chỗ trước
 function M.names()
 	local out = {}
+	if RUNG then
+		return out
+	end
 	for i, k in D.KHU do
 		table.insert(out, { chu = "KHU_" .. i, x = k.x, z = k.z, x0 = k.x, z0 = k.z, to = true })
 	end

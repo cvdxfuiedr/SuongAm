@@ -175,7 +175,14 @@ function CanhGac.start(_seed: number, n: number)
 		local khu, i = mark:GetAttribute("Khu"), tonumber(index) :: number
 		if kind == "Trai" then
 			local c = { linh = num(mark, "Linh"), cho = num(mark, "Cho"), xa = num(mark, "Xa"), qua = num(mark, "Qua"), captain = mark:GetAttribute("TinhNhue") == true }
-			if c.linh + c.cho + c.xa + c.qua == 0 then
+			local la
+			c.loai, la = L.loai(function(n)
+				return mark:GetAttribute(n)
+			end)
+			if la then
+				warn("[QUAI] mốc " .. mark.Name .. " ghi loại quái game chưa có: " .. la)
+			end
+			if c.linh + c.cho + c.xa + c.qua == 0 and not c.loai then
 				c.linh, c.cho = 2, 1 -- mốc chưa ghi số con
 			end
 			local men, doi = {}, mark:GetAttribute("Doi") == true
@@ -184,7 +191,12 @@ function CanhGac.start(_seed: number, n: number)
 			end
 			add(mark, "trai", men, B.tier(mark:GetAttribute("Bac"), n), doi and B.QUAN[army].manh or nil)
 		elseif kind == "BossNho" then
-			add(mark, khu == "noc" and "noc" or "nho", { { kind = B.small(seed, i, khu, mark:GetAttribute("Con")), near = 0, far = 0 } }, B.tier(B.BAC_NHO, n))
+			local con = mark:GetAttribute("Con") or mark:GetAttribute("Loai") -- người vẽ ghi thẳng tên boss đứng ở mốc này (Map 1: Con, Map 2: Loai)
+			if con ~= nil and not (type(con) == "string" and M.KINDS[con] and M.KINDS[con].big) then
+				warn("[QUAI] mốc " .. mark.Name .. " ghi boss game chưa có: " .. tostring(con))
+				con = M.THAY[con]
+			end
+			add(mark, khu == "noc" and "noc" or "nho", { { kind = B.small(seed, i, khu, con), near = 0, far = 0 } }, B.tier(B.BAC_NHO, n))
 		elseif kind == "BossMap" then
 			fields[i], days[i] = mark, mark:GetAttribute("Ngay") or 1
 		end
