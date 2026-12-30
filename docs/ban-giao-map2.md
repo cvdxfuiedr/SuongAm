@@ -2,9 +2,9 @@
 
 Map 3.600 × 3.600 stud, cây khổng lồ cháy dở lệch tây bắc, ba rễ chạy khắp rừng. Hình, cách dựng lại: `docs/map2-mat-bang.md`. Bố cục tài liệu này giống `docs/ban-giao-map1.md`; chỗ nào giống Map 1 thì chỉ nhắc ngắn.
 
-**Trạng thái:** file giao đã có trong `art/` (28/12/2026). Chưa có `map/Map2.rbxl`.
+**Trạng thái (30/12/2026):** nội dung map đã khóa, từ đây chỉ sửa lỗi. Map, quái, boss, cơ quan rừng, Gió Đổi Chiều đã chạy trong game. Còn thiếu bước nào: mục 7.
 
-**Nhánh bản cuối:** `map2-ban-cuoi`. Nhánh này gộp `map1-ban-cuoi` (code, Map 1) và `do-hoa` (map, quái, boss Map 2), chỉ cần lấy một nhánh này. Game trên nhánh vẫn chạy map cũ: Map 2, quái và boss Map 2 chưa nối vào code.
+**Nhánh:** `map2-ban-cuoi` là bản map mới nhất. Nhánh `buoc-11` đã ghép Map 2 từ bản 0abf661, chưa có tường viền: chép thêm `art/Map2_Canh.rbxm`, `art/Map2_Dat.rbxm` mới là đủ, code không phải sửa.
 
 Số tạm, cần duyệt trước khi cho người chơi:
 
@@ -22,8 +22,8 @@ Các file này do lệnh ở mục 5 tạo ra.
 | `art/Map2_Dat.rbxm` | `Terrain`: đất, đường, nước, mây | 3,5 MB |
 | `art/Map2_ThoiTiet.rbxm`, `Map2_XaGan.rbxm`, `Map2_Tieng.rbxm` | Ba LocalScript của map | dưới 10 KB |
 | `art/Map2_Quai.rbxm` | Bảy quái, bẫy sắt, rìu ném, xem `docs/map2-quai-boss.md` | 1,9 MB |
-| `art/Map2_Trum.rbxm` | Bốn boss nhỏ, Chúa Nai Ba Bóng, bản bóng | 2,1 MB |
-| `map/Map2.rbxl` | Place đủ cả map, chỉ để mở ra xem | chưa có |
+| `art/Map2_Trum.rbxm` | Sáu boss nhỏ, Chúa Nai Ba Bóng, bản bóng | 2,8 MB |
+| `map/Map2.rbxl` | Place đủ cả map, chỉ để mở ra xem, dựng thẳng bằng Rojo | 10 MB |
 | `tools/map2/map2.project.json` | Mẫu Rojo, có sẵn Streaming và ánh sáng | |
 | `tools/map2/moc-game.json` | 143 điểm mốc cho code đọc, đủ `x`, `cao`, `z` | |
 
@@ -39,9 +39,9 @@ Ghép vào game giống Map 1, mục 2:
 2. Bỏ mục bản đồ cũ (`BanDo`, hoặc `Terrain` và `Map1`). Hai map cùng tâm (0, 0), để cả hai thì chồng lên nhau.
 3. Chép `ThoiTiet`, `XaGan`, `TiengMap` vào `StarterPlayerScripts`, thay hai script của Map 1. `ThoiTiet`, `XaGan` trùng tên với Map 1 nhưng ruột khác.
 4. `ModelStreamingBehavior` là `Improved`. Chép mục `Lighting` của mẫu; `server/Main.server.luau` đang đặt lại ánh sáng nên phải sửa cả chỗ đó.
-5. Sinh thư mục mốc theo mục 4. **Chưa làm thì trận không chạy.**
+5. Sinh thư mục mốc theo mục 4. `buoc-11` đã làm.
 
-Đổi giữa Map 1 và Map 2 thế nào (mỗi map một place, hay nạp map lúc chơi): **chưa chốt**. Mẫu này giả định mỗi place một map.
+Mỗi place một map (bạn sếp chọn ở `buoc-11`): `tools/ghep-map2.mjs` đổi file project của Map 1 sang Map 2, làm hộ cả năm việc trên.
 
 ## 3. Script và thiết lập đi kèm
 
@@ -51,7 +51,7 @@ Ghép vào game giống Map 1, mục 2:
 | `XaGan` | Ẩn đồ nhỏ, tắt đèn và khói ở xa; máy cảm ứng cắt gần hơn. Thiếu thì hình vẫn đúng nhưng nặng hơn |
 | `TiengMap` | Tiếng gió, lửa, gỗ, quạ. Vào nhóm âm lượng `Tieng` nếu có |
 | `StreamingEnabled`, tầm 192/400, `StreamOutBehavior = Opportunistic` | Thiếu thì càng chạy càng nặng |
-| Khối tàng hình, gồm `Chan` và thư mục `VaCham` | Phần chặn người thật. Đừng xóa |
+| Khối tàng hình, gồm `Chan`, thư mục `VaCham` và 48 tường `Vien/TuongVien` | Phần chặn người thật. Đừng xóa |
 
 Bật, tắt lúc chơi bằng thuộc tính trên `workspace`:
 
@@ -66,7 +66,7 @@ Bật, tắt lúc chơi bằng thuộc tính trên `workspace`:
 | `XaGanNhe` | `true`: thử bản điện thoại trên máy tính, đặt trước khi vào chơi |
 | `TiengMap` | `false`: tắt tiếng map |
 
-**Sương của game:** `ThoiTiet` không đụng `Atmosphere` nữa, để riêng cho `client/FogView`. Phần mù của tro là một lớp màu tên `TroMau` nằm trong Camera, cộng hơi là là và hai, ba vòng khói đứng quanh người lúc gió đổi. Chưa chạy chung với `FogView` thật.
+**Sương của game:** `ThoiTiet` không đụng `Atmosphere` nữa, để riêng cho `client/FogView`. Phần mù của tro là một lớp màu tên `TroMau` nằm trong Camera, cộng hơi là là và hai, ba vòng khói đứng quanh người lúc gió đổi. Đã chạy chung với `FogView` thật (30/12): sương xanh phủ lên tro, hai thứ không đè nhau.
 
 Còn một `SpawnLocation` tàng hình ở `Map2.Diem` (-280, 1580), đúng chỗ xuất phát 4, để bấm Play là đứng được. Game tự đặt chỗ sinh thì xóa nó.
 
@@ -97,7 +97,7 @@ Code đọc `workspace.BanDo.Moc`. Map chưa có thư mục đó, phải sinh t�
 | `TamBanDo` | 1 | | Tâm map (0, 0), cao 0 |
 
 - **`TamBanDo` khác `bo-cuc.json`.** Trong `bo-cuc.json` nó là cái bàn ở hốc Cổ Thụ (-380, -400), cao 41,8. `Run`, `BoCuc`, `DiChuyenMap` lại lấy mốc này làm tâm map, nên `moc-game.json` ghi (0, 0). Cái bàn có việc riêng gì trong game không: **chưa chốt**.
-- Game tự dựng hình của mình ở mốc `TruChuong`, `LaiBuon`, `NhaNguyen`, `LoRen`. Map đã có hình nên sẽ có hai cái chồng nhau. Bỏ hình bên nào: **chưa chốt**.
+- Game tự dựng hình của mình ở mốc `TruChuong`, `LaiBuon`, `NhaNguyen`, `LoRen`. Map đã có hình nên sẽ có hai cái chồng nhau. `buoc-11` đã xử lý: map có sẵn hình thì game chỉ đặt chỗ bấm tàng hình.
 - Trong map còn thư mục `Map2.Moc`: hình chuông, xe, đồ quanh rương, kèm mốc tàng hình tên `Ruong`, `TruChuong`, `LaiBuon` (không có số, có `Ten`). Đừng lấy nó thay cho `BanDo.Moc`, và đừng đổi tên `Map2` thành `BanDo`.
 
 ### Sân boss, xuất phát, boss nhỏ
@@ -113,8 +113,8 @@ Code đọc `workspace.BanDo.Moc`. Map chưa có thư mục đó, phải sinh t�
 
 | Mốc | Chỗ (x, cao, z) | Boss định đặt |
 |---|---|---|
-| `BossNho1` | 760, 0, 455 | Mụ Phù Thủy Tro |
-| `BossNho2` | -500, -45, 620 | Sói Đầu Đàn Ba Sẹo |
+| `BossNho1` | 760, 0, 455 | Mụ Phù Thủy Tro (`PhuThuyTro`, hình mới trong `Map2_Trum`) |
+| `BossNho2` | -500, -45, 620 | Sói Đầu Đàn Ba Sẹo (`SoiXam`, hình mới trong `Map2_Trum`) |
 | `BossNho3` | -760, 0, -30 | Lợn Than (`LonThan`) |
 | `BossNho4` | 1190, 0, 960 | Thợ Săn Cụt Sừng (`ThoSanCutSung`) |
 | `BossNho5` | -1050, 0, 1010 | Người Gánh Than (`NguoiGanhThan`) |
@@ -155,13 +155,13 @@ Không có khối hay thẻ đánh dấu vùng. Tro có ở cả map, độ mù 
 | dưới -12 (khe than) | thêm đốm than bay |
 | có mái ngay trên đầu | không có tro rơi, phần mù vẫn còn |
 
-Script chỉ đổi hình trên máy người chơi. Luật "quái nhìn gần hơn khi có tro" và "quạ kéo tới khi đứng trên rễ" phải viết ở server: **chưa có, số chưa chốt**.
+Script chỉ đổi hình trên máy người chơi. Luật "quái nhìn gần hơn khi có tro" và "quạ kéo tới khi đứng trên rễ" đã có ở server, xem `docs/hop-dong-co-quan.md` mục 14, 15; số còn chờ chơi thử.
 
 Hình các kiểu trời ở `docs/anh-map2/08-thoi-tiet.jpg`. Bắc: tro trắng, gió mạnh. Đông nam: hơi ẩm, giọt nhỏ từ tán cây, ít tro. Tây nam: tro sẫm, đốm than, thỉnh thoảng có lốc tro ở xa. Tán cây không tính là mái.
 
 ### Cỡ map, vòng sương, mặt đất
 
-- Cỡ và `HALF = 1800`, `R0` trên 2.550: như Map 1. Viền núi chặn người ở khoảng 1.576 tới 1.724 tính từ tâm. Vòng sương phải tính lại, chưa chạy thử.
+- Cỡ và `HALF = 1800`, `R0` trên 2.550: như Map 1. Tường tàng hình `Map2.Vien` chạy theo chân núi, cách tâm khoảng 1.590 tới 1.710. Vòng sương của `buoc-11` (mở 2.600, rồi 990, rồi 140) đã chạy trọn ngày.
 - `CASTLE` và các luật lâu đài không dùng cho map này.
 - Đất là `Terrain`, có hai tầng đi được: sàn rừng (0 tới khoảng 18) và lưng rễ (42). Khe than -45, gò sọ 60, Tổ Quạ 90, chảng ba 121. Tia dò đất từ trên trời xuống sẽ trúng lưng rễ hoặc cầu chứ không trúng lối chui bên dưới: dò từ `cao` + 3 trở xuống.
 - Quái phải biết đường đi hai tầng.
@@ -219,14 +219,6 @@ Lưu place `XemMap2.rbxlx` trong Studio trước (không chạy cùng lúc với
 
 ## 6. Đã kiểm
 
-Bản xuất tối 28/12/2026, đếm trong file đã xuất:
-
-| | Place đã lọc | Ghép các file bằng Rojo |
-|---|---|---|
-| Khối gộp (Union) | 27.310 | chưa đếm |
-| Khối thường | 16.850 | chưa đếm |
-| Thẻ | đủ số như bảng ở mục 4 | chưa đếm |
-
 Độ cao tính trong `moc-game.json` khớp số đo trong Studio, trừ bốn rương trên cao.
 
 Cần sửa hoặc duyệt trong map:
@@ -234,15 +226,44 @@ Cần sửa hoặc duyệt trong map:
 - Lái buôn 3 đứng ở đất bằng (-1371, -755). Cả năm mốc lái buôn nằm trước xe, không kẹt trong khối chặn xe.
 - **Miếu Rêu**, **lò rèn**: lúc dựng bị xê 32 và 28 stud so với `bo-cuc.json`. `moc-game.json` đã ghi đúng chỗ đang đứng: (282, 700) và (718, -190). Dựng lại hai chỗ này thì đo lại, sửa bảng `SUA` trong `xuat-moc.mjs`.
 
-Bản ghép dựng được bằng Rojo nhưng chưa mở lại trong Studio.
+Bản xuất 30/12/2026: 27.310 khối gộp, 16.898 khối thường (thêm 48 tường viền), đủ số thẻ. Đã mở bản ghép bằng Rojo trong Studio và đếm lại: khớp.
 
-**Bài kiểm mới (các số 348/348, 189/189 cũ bỏ, vì bài cũ quá lỏng):**
+**Quét lớn 30/12/2026**
 
 | Bài | Kết quả |
 |---|---|
-| `kiem`: ô 4 stud, dốc tối đa 46 độ, quét khối giữa hai ô, đếm số lượng, đứng được trên đỉnh, mốc không kẹt, tường giả và hầm kín | 1.569/1.569 mục |
-| `chay-thu`: người máy đi 16 stud/giây, so cả độ cao, đường đi hai chiều, năm lối xoắn và sáu lối tắt rễ khô | 211/211 đoạn mỗi chiều |
-| `thu-thoi-tiet`: đủ pha, đúng vùng, trong hầm không mưa, xong thì về như cũ | 30/30 |
+| `kiem-chat`: chạy cả `kiem`, thêm đi dọc mọi con đường, viền map, hố kẹt | 1.569/1.569 và 94/94 |
+| `thu-kiem-chat`: cài sáu lỗi vào map để thử chính bài kiểm | bắt đủ sáu |
+| `chay-thu`: người máy đi 16 stud/giây, hai chiều | 211/211 đoạn mỗi chiều |
+| 40 hốc nghi kẹt: thả người máy vào cho tự nhảy ra | thoát cả 40 |
 | `chay-an`: húc, lách, nhảy khi tường còn; phá tường rồi đi vào | 6/6 phòng |
+| `thu-thoi-tiet` | 30/30 |
+| `kiem-vat`: vật đặc ngang tầm người | 7.371 vật, 16 đi xuyên được (đá, than nhỏ, đã biết) |
+| Code game `buoc-11` trên map mới, một người | 174/174 (`chayMap2A` 52, B 52, C 11, D 7, E 34, M 8, N 10) |
+| Hai máy khách do máy lái, đi từ sảnh qua ba đêm tới tổng kết (đêm cho qua nhanh, không đánh hết trận) | 28/28 |
+| Điện thoại yếu giả lập (Galaxy A06, đồ họa mức 1), chạy cả code game | nặng nhất 328 nghìn tam giác, 314 lượt vẽ |
+| Điện thoại tầm trung giả lập (6 GB, đồ họa mức 6), chạy cả code game | nặng nhất 508 nghìn tam giác, 509 lượt vẽ |
 
-Chưa kiểm: chạy với code game, điện thoại, nhiều người chơi, đánh nhau trên lưng rễ, sương của game cùng lúc với tro.
+Trần của dự án là 720 nghìn tam giác, 585 lượt vẽ. Máy giả lập chỉ đúng về độ nặng, không cho biết khung hình thật.
+
+Lỗi tìm ra và đã sửa: leo được lên lưng núi ở đông bắc và phía tây rồi ra khỏi mép map. Nay có tường viền. Trại Xe Than dưới khe nằm trên nền than nứt đỏ, trông như đứng vào là cháy: đã đổi thành nền đất.
+
+Hai chỗ từng ghi máy đi không tới (từ (808, -622) tới `Trai4`, và `Trai28`): không kẹt. Đường thật dài 1.363 stud, bài thử hết giờ trước khi tới.
+
+## 7. Còn lại theo quy trình 12 bước
+
+| Bước | Trạng thái |
+|---|---|
+| 1 tới 10 (ý tưởng tới quét lớn) | xong, trừ đo trên điện thoại thật |
+| 5 và 9: điện thoại thật | chờ sếp cầm máy Android thử |
+| 11: ba tới năm người lạ chơi thử | chờ sếp rủ người |
+| 12: bản cuối | map đã gộp vào `map2-ban-cuoi`; bạn sếp lấy file map mới sang `buoc-11` |
+
+Máu, sát thương, số rương, số quái vẫn là số tạm, chờ người thật chơi rồi chốt.
+
+## 8. Nhắn bên code (thấy khi chơi bản ghép ngày 30/12)
+Hình chơi thật: `docs/anh-map2/10-trong-game.jpg`.
+- Bài `tranN` ghi cứng trùm đêm 3 của Map 1. Chạy trên Map 2 thì đổi `who[3]` thành `ChuaNaiBaBong` và bỏ đoạn `TachHinh`; em đã thử như vậy, đạt 28/28.
+- Điện thoại nhỏ (705 × 338): bản đồ nhỏ đè lên nút KHÓA; dòng "SƯƠNG ĐANG RÚT MÁU! THEO MŨI TÊN" chui dưới nút KỸ NĂNG.
+- Điện thoại có viền an toàn: lớp xanh khi đứng trong sương không phủ hết hai mép màn hình.
+- Bản đồ lớn Map 2 chưa có tên khu (đã ghi ở `docs/viec-con-lai-buoc-11.md`). Tên, chỗ và cỡ các khu có sẵn trong `tools/map2/bo-cuc.json`, mục `khu` và `noi`.
