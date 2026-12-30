@@ -5,6 +5,10 @@ local MATNUOC = -1.2
 local H, CACH do
 	local noise, abs, sqrt, min, max, floor = math.noise, math.abs, math.sqrt, math.min, math.max, math.floor
 	local XA = 1e4
+	-- chỗ núi viền từng lấn sâu vào trong map: {x, z, bán kính} trong đó chân núi lùi ra tận viền
+	local LUI = {{1560, 1489, 190}, {-10, -1686, 190}}
+	-- bãi nới thêm quanh sân boss 6: phẳng tới bán kính thứ ba, rồi vuốt lên gò cũ trong đoạn thứ tư. Không đẩy gò phía ngoài đi chỗ khác
+	local NOI = {{637, 867, 178, 28}}
 	local function em(t) if t <= 0 then return 0 elseif t >= 1 then return 1 end return t * t * (3 - 2 * t) end
 	local function doan(s, x, z) -- khoảng cách tới đoạn thẳng {ax, az, dx, dz, 1/dài², nửa rộng}
 		local px, pz = x - s[1], z - s[2]
@@ -109,6 +113,7 @@ local H, CACH do
 			-- núi đá sát viền: vách dựng, đỉnh lởm chởm, chừa bãi và đường
 			if v > -120 then
 				local m = (v + 62 + noise(x / 85, z / 85, 14.6) * 62 + noise(x / 27, z / 27, 6.2) * 16) / 52
+				for _, q in LUI do local k = em((q[3] - sqrt((x - q[1]) ^ 2 + (z - q[2]) ^ 2)) / 80) if k > 0 then m = m * (1 - k) + min(m, (v + 4) / 40) * k end end
 				if m > 0 then
 					m = min(m, 1) * em((d - 4) / 26)
 					local dinh = 1 - abs(noise(x / 105, z / 105, 19.4)) * 2
@@ -121,6 +126,7 @@ local H, CACH do
 				end
 			end
 		end
+		for _, q in NOI do local r = sqrt((x - q[1]) ^ 2 + (z - q[2]) ^ 2) if r < q[3] + q[4] then y *= em((r - q[3]) / q[4]) end end
 		-- lòng sông, hào: đáy phẳng, bờ thoải
 		if sn and dn < sn.bo then local k = em((dn + 2) / (sn.bo + 2)) y = sn.day * (1 - k) + y * k end
 		return y
