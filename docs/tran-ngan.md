@@ -125,7 +125,7 @@ Trên Map 2 thật, bài thử cho rời ra rồi vào lại ở cạnh 16 trụ
 
 Chưa thử được:
 
-- `chayMap2C` không chạy xong trong 9 phút (`NHANH=3`), bản `co-quan` không có nhánh này cũng dừng đúng chỗ đó.
+- `chayMap2C` không chạy xong trong 9 phút (`NHANH=3`), bản `co-quan` không có nhánh này cũng dừng đúng chỗ đó. Sau khi ghép vào `buoc-11` (30/12) thì chạy hết: 11/11 trong 347 giây.
 - Cân trùm trận ngắn trên Map 2 bằng người đánh thật: mới có mô phỏng theo số Map 1.
 - **Hai người thật** (`-Nguoi 2`): máy khách thứ hai không vào được trên máy này, bản gốc `co-quan` cũng vậy. Phần còn đồng đội trong trận lúc mình rớt mạng mới chỉ soi code.
 - Điện thoại thật, rớt mạng thật, và số đo trên Creator Hub (cần game đã đăng).

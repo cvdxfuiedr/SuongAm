@@ -11,7 +11,13 @@
 - Bản đồ (`BanDoLogic`): Map 2 vẽ từ `BoCucLogic.NET` và `vung`, chưa có tên khu, chưa có nền cao thấp.
 - Số trên Map 2 đổi theo Map 1 cho hai map cùng thang: `R0` 2.600 (trước 2.560), sát thương sương. `R2` của Map 2 vẫn 140.
 
-KET_QUA
+## Kết quả thử bản ghép ngày 30/12 (Studio chạy ẩn, 1 người)
+- Map 1: chayM1 77, chayHack 40, chayMap1CQ 74, chayPhongAn 31, chayMap 32, chayBD 35, chayUi 35, chayCanh 45, chaySK 39, chayLinhMoi 48, chayDo9 96, tranB 46. `chayNap` 7/8, vẫn khung khựng lúc vào trận như trước.
+- Map 2: chayMap2A 52, B 52, C 11 (đi trọn một ngày), D 7, E 34, N 10, M 8 (bản đồ), chayRung 68, chayQuaiRung 103, chayNai 21.
+- Trận ngắn, vào lại, đo người chơi: tranNgan 43, tranVaoLai 34, tranDoLuong 18.
+- Lỗi do ghép, đã sửa: Map 1 cho vòng quái nghỉ khi hết quái, làm bẫy và xác sắp nổ của Map 2 đứng im (`Mobs.step`).
+- Tính toán: 93 bài, chỉ `dong-tac` hỏng 2 mục vì `art/DongTac.rbxm` còn trống.
+- Hai người thật (2 máy khách): chayN1 26, tranN 28.
 
 
 ## Kết quả thử ngày 28/12 (Studio chạy ẩn, trên bản đã ghép)
