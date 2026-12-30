@@ -1,6 +1,6 @@
 # Map 3 "Đầm Chuông Chìm": hình quái và boss
 
-**Sếp duyệt tạm ngày 30/12/2026, còn chơi thử trong Studio rồi mới chốt.** Xem ở `docs/anh-map3/05-quai.jpg` (8 quái) và `06-boss.jpg` (7 boss). Trong mỗi ô, con bên phải là dáng đứng, con bên trái là lúc ra đòn, hiệp sĩ đứng cạnh để so cỡ. Luật chơi ngắn của từng con ở `docs/map3-y-tuong.md`.
+**Sếp đã duyệt hình ngày 30/12/2026**, kèm yêu cầu sửa `MeDamLay` và `NguoiChetDuoi`. Hai con đó đã vẽ lại, chờ sếp xem: `docs/anh-map3/07-sua-hai-con.jpg` có ảnh trước và sau. Xem đủ bộ ở `docs/anh-map3/05-quai.jpg` (8 quái) và `06-boss.jpg` (7 boss). Trong mỗi ô, con bên phải là dáng đứng, con bên trái là lúc ra đòn, hiệp sĩ đứng cạnh để so cỡ. Luật chơi ngắn của từng con ở `docs/map3-y-tuong.md`.
 
 - `art/Map3_Quai.rbxm`: thư mục `Map3_Quai` có `XaThu`, `DiaBun`, `KeThoiPhiTieu`, `NamDiBo`, `KeGiuCong`, `NguoiChetDuoi`, `CuaMangMo`, `LinhCheoThuyen`.
 - `art/Map3_Trum.rbxm`: thư mục `Map3_Trum` có `KhongLoDa`, `CanhMoDen`, `MuLuoiChim`, `CaNuotChuong`, `ThoLanNang`, `ThoLanNhe`, `LaoLaiDoChim`, `MeDamLay`, đồ rời `LuoiNem`, `OngTho`, `OngDut`.
@@ -70,7 +70,7 @@ Thời gian báo trước là gợi ý, chưa đánh thử.
 - **Chú ý:** xả nước chỉ nên là một vùng nước nông tạm, đừng đổi mực nước chung của map.
 
 ### Người Chết Đuối (`NguoiChetDuoi`)
-- **Hình:** xác trương trắng bệch, một tay sưng to, đá buộc sau lưng, tóc rong phủ mặt.
+- **Hình (vẽ lại 30/12/2026):** xác chết trôi da xám, mặt trần hốc mắt đen, cổ thắt thòng lọng, bụng trương tròn giữa áo rách phanh, tay buông dài, quần sẫm, tảng đá buộc sau lưng. Rong chỉ còn hai dải sau lưng.
 - **Khớp:** Than (0; 2,4; 0), Dau (0; 5; -0,15), tay (±0,82; 4,6; -0,05), chân (±0,42; 2,4; 0). Không có `VuKhi`.
 - **Vai trò:** nằm sấp (`Nam`) ở đáy chìm, tới gần thì dậy. Lúc nằm vẫn thấy hòn đá trên lưng để nhận ra.
 - **Đòn gợi ý:** dậy mất 1,2 giây, không đánh trong lúc dậy; vồ (`Vo`) báo trước 0,6 giây.
@@ -130,11 +130,22 @@ Thời gian báo trước là gợi ý, chưa đánh thử.
 
 ## Trùm cuối: Mẹ Đầm Lầy (`MeDamLay`, vẽ lại)
 
-- **Hình:** mụ mẹ mọc lên từ gò bùn có xác thuyền, bia mộ, chuông nhỏ. Mặt dài nhợt sau tóc rong, vương miện là quạt sen khô, lưng đeo chùm bọc trứng đỉa, cổ tay buộc chuông. Đầu cao khoảng 13, đỉnh sen khoảng 18,5.
+- **Hình (vẽ lại 30/12/2026, to hơn khoảng một phần tư tới một phần ba):** mụ mẹ gù lưng mọc lên từ gò bùn có xác thuyền, bia mộ, chuông nhỏ. Ngực hở xương sườn, mày chau, mồm toác răng dài, vai mọc cọc, vương miện sen khô xen cọc nhọn, lưng đeo bọc trứng đỉa, tay dài vuốt lớn. Đỉnh đầu cao khoảng 15,5, đỉnh sen khoảng 23.
 - **Khớp, giữ y bản cũ:** Goc (0; 0; 0), Than (0; 3,4; 0,2), Dau (0; 11; -1,3), TayTrai và TayPhai (±3; 10,2; 0,1), CangTrai và CangPhai (±3,7; 5,7; 0,2). Cẳng gắn vào tay cùng bên.
-- Sáu đòn đang có (`QuatTay`, `VaNguoc`, `DapBun`, `SongBun`, `PhunDoc`, `DangNuoc`) giữ nguyên tên và khớp. Em mới ráp năm dáng trong place xem, chưa chạy trong game.
-- **Chỗ khác bản cũ:** gò bùn xòe tới khoảng 6 stud quanh tâm, rộng hơn `RADIUS` 4,5. Đứng sát thì chân hiệp sĩ chìm vào rìa bùn; nếu thấy kỳ thì tăng `RADIUS` lên 5,5.
-- Chỗ `MAT` trong `ArtNames` (0; 0,6; -2 tính từ khớp đầu) rơi đúng giữa mặt mới, không phải sửa.
+- Sáu đòn đang có (`QuatTay`, `VaNguoc`, `DapBun`, `SongBun`, `PhunDoc`, `DangNuoc`) giữ nguyên tên và khớp. Chưa chạy trong game.
+- Cẳng tay vẽ thẳng xuống nên lúc chưa đặt dáng nào thì vuốt chìm dưới đất 4 stud. Đứng ở dáng `Dung` là hết.
+
+**Cỡ mới đổi tầm đòn thế nào.** Tính bằng đúng các góc trong `Poses.luau`, vuốt xa nhất cách tâm (stud):
+
+| Đòn, lúc trúng | Hình cũ | Hình mới | `range` đang có | Gợi ý |
+|---|---|---|---|---|
+| `QuatTay`, `VaNguoc` | 13,7 | 17,1 | 17 | Để nguyên, giờ hình khớp với vùng trúng |
+| `DapBun` | 14,6 | 17,3 | 12,5 | Tăng lên khoảng 15, không thì tay đập trúng người mà không mất máu |
+| `SongBun`, `PhunDoc`, `DangNuoc` | | | | Để nguyên, vùng trúng không theo tay |
+
+- **`RADIUS` 4,5 nên lên 6,5:** gò bùn giờ rộng khoảng 6,8 stud, rìa cọc tới khoảng 8. Để 4,5 thì người chơi đứng lún vào gò. Đổi xong xem lại `CLOSE` (7,5) và vòng an toàn `inner` 9 của `SongBun`, vì chỗ đứng sát gốc hẹp lại còn 2,5 stud.
+- **`MAT` trong `ArtNames`** (chớp báo sắp đánh) giờ rơi vào trong mồm. Muốn chớp ở mắt thì đổi thành (0; 2,4; -3,2).
+- Lúc gom bùn của `SongBun`, đầu vuốt cắm xuống đất khoảng 2,8 stud, hợp với động tác nên em để vậy.
 
 ## Đánh gãy bộ phận
 
@@ -170,7 +181,7 @@ Cùng cách ghi với `radius`, `height` trong `MobConfig`. Không tính cánh l
 | `KeThoiPhiTieu` | 1,4 | 6,5 |
 | `NamDiBo` | 1,9 | 7 |
 | `KeGiuCong` | 1,8 | 7 |
-| `NguoiChetDuoi` | 1,6 | 6 |
+| `NguoiChetDuoi` | 1,6 | 6,5 |
 | `CuaMangMo` | 2,8 | 4,5 |
 | `LinhCheoThuyen` | 1,6 | 7 |
 | `KhongLoDa` | 4 | 14 |
@@ -181,7 +192,7 @@ Cùng cách ghi với `radius`, `height` trong `MobConfig`. Không tính cánh l
 | `ThoLanNhe` | 2 | 9,5 |
 | `LaoLaiDoChim` dạng một | 2,5 | 14 |
 | `LaoLaiDoChim` dạng hai | 4 | 18 |
-| `MeDamLay` | 5,5 | 14 |
+| `MeDamLay` | 6,5 | 15,5 |
 
 `CaNuotChuong` và `CuaMangMo` dài hơn bề ngang, một vòng tròn không phủ hết đầu và đuôi: nên dùng hai vòng.
 
@@ -194,7 +205,7 @@ Cùng cách ghi với `radius`, `height` trong `MobConfig`. Không tính cánh l
 | `KeThoiPhiTieu` | 23 | 8.876 |
 | `NamDiBo` | 16 | 4.638 |
 | `KeGiuCong` | 29 | 6.378 |
-| `NguoiChetDuoi` | 16 | 5.752 |
+| `NguoiChetDuoi` | 13 | 5.726 |
 | `CuaMangMo` | 23 | 5.170 |
 | `LinhCheoThuyen` | 23 | 8.532 |
 | `KhongLoDa` | 39 | 6.562 |
@@ -204,7 +215,7 @@ Cùng cách ghi với `radius`, `height` trong `MobConfig`. Không tính cánh l
 | `ThoLanNang` | 34 | 9.176 |
 | `ThoLanNhe` | 31 | 5.350 |
 | `LaoLaiDoChim` | 41 | 14.626 |
-| `MeDamLay` | 38 | 16.218 |
+| `MeDamLay` | 38 | 18.058 |
 | `LuoiNem` | 3 | 2.814 |
 | `OngTho` (một mắt) | 2 | 260 |
 | `OngDut` | 2 | 336 |
@@ -215,8 +226,8 @@ Mức của sổ phong cách: quái dưới 50 khối, trùm không quá 50.000 
 
 `tools/map3/kiem-quai.luau`: **ĐẠT** cả 19 hình (15 con, trong đó Cặp Thợ Lặn là hai hình, và ba đồ rời).
 - Đủ bộ phận và `Khop`, không có khối lơ lửng, chân lệch mặt đất dưới 0,1 stud, độ nặng trong mức, mọi khối đã neo và không va chạm, khớp `MeDamLay` trùng bản cũ.
-- Bài kiểm đã thử bằng 13 bản cố tình làm hỏng (mất khớp, thiếu bộ phận, chân hở đất, chân lún, khối bay, quá nặng...), bắt được cả 13.
-- Đã đứng thử cả 15 con trong map thật, nước cao và nước rút: chân đúng mặt đất, không vướng đồ (trừ ba con em đặt đúng tâm trại, đứng lên cọc lửa). Không lưu gì vào map.
+- Bài kiểm đã thử bằng 14 bản cố tình làm hỏng (mất khớp, thiếu bộ phận, chân hở đất, chân lún, khối bay, quá nặng...), bắt được cả 14.
+- Đã đứng thử cả 15 con trong map thật, nước cao và nước rút: chân đúng mặt đất, không vướng đồ (trừ ba con em đặt đúng tâm trại, đứng lên cọc lửa). Không lưu gì vào map. Hai con vẽ lại chưa đặt thử lại vào map, mới kiểm trong place xem.
 
 ## Dựng lại
 
@@ -231,7 +242,7 @@ node tools/tach-quai.mjs XemQuaiMap3.rbxlx Map3_Quai art/Map3_Quai.rbxm
 node tools/tach-quai.mjs XemQuaiMap3.rbxlx Map3_Trum art/Map3_Trum.rbxm
 ```
 
-Mở file place bằng Studio trước lệnh thứ hai.
+Mở file place bằng Studio trước lệnh thứ hai. `quai-ten` chạy sau `quai-xem` để gắn tên trên đầu từng con và đặt chỗ vào chơi.
 
 ## Chưa thử
 
