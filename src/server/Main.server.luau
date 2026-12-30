@@ -56,6 +56,7 @@ if workspace:FindFirstChild("BanDo") and (full or phan:sub(1, 4) == "chay" or ph
 		require(script.Parent.Kho).memory = true -- test không ghi vào kho thật
 	end
 	Run.init(Fight)
+	require(script.Parent.DoLuong).init(Fight, Run) -- đo người chơi, sau Run.init
 end
 if not Run and workspace:FindFirstChild("Map1") and workspace:FindFirstChild("SanDau") then -- thử riêng trận boss: sân cũ nằm giữa lòng tháp của Map 1, dời ra ngoài map
 	workspace.SanDau:PivotTo(workspace.SanDau:GetPivot() + Vector3.new(0, 0, 5000))

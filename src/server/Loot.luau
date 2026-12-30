@@ -105,8 +105,9 @@ local function apply(p: Player, st, gain: boolean?)
 	mark(p, st)
 end
 
+Loot.dom, Loot.ruong = 1, 0 -- trận ngắn: nhân Đốm Sáng, nâng bậc rương. Run đặt lúc vào trận
 local function gainSouls(p: Player, st, n: number): number
-	n = math.floor(n * st.mods.souls + 0.5)
+	n = math.floor(n * st.mods.souls * Loot.dom + 0.5)
 	st.s.souls += n
 	mark(p, st)
 	return n
@@ -395,6 +396,9 @@ local function onChest(name: string, bac: any, p: Player, st, kieu: string?, tha
 		return
 	end
 	st.opened[name] = true
+	if Loot.onOpen then -- DoLuong nghe
+		Loot.onOpen(p)
+	end
 	local item, n = K.chest(seed, name, p.UserId, bac, kieu, noi)
 	say(p, "TB_DOM", gainSouls(p, st, n))
 	remote:FireClient(p, "fx", { kind = "ruong", name = name, tier = item.tier })
@@ -708,7 +712,7 @@ local function fresh(st)
 	st.s, st.pending = K.new(st.s and st.s.hero or Hero.DEFAULT), {}
 	st.s.kinh = worn
 	st.weapon, st.mods = nil, K.mods(st.s)
-	st.opened, st.prayed = {}, {}
+	st.opened, st.prayed, st.back = {}, {}, nil
 	newDay(st)
 end
 
@@ -719,6 +723,7 @@ function Loot.join(p: Player)
 	local st = away[p.UserId]
 	if st then
 		away[p.UserId] = nil
+		st.back = true -- còn đồ của trận này: đọc xong kho thì đừng đổi nhân vật, đổi là mất hết đồ
 		st.weapon = nil -- người mới dựng lại: báo vũ khí đang cầm lần nữa
 	else
 		st = {}
@@ -728,6 +733,21 @@ function Loot.join(p: Player)
 	st.tokens, st.tokenAt, st.dirty = PER_SEC, api.clock(), false
 	states[p] = st
 	apply(p, st)
+end
+
+-- VaoLai: trận vừa đứng yên dt giây, trụ chuông không được hồi trong lúc đó
+function Loot.doi(dt: number)
+	for _, all in { states, away } do
+		for _, st in all do
+			for name in st.bell do
+				st.bell[name] += dt
+			end
+		end
+	end
+end
+
+function Loot.back(p: Player): boolean
+	return states[p] ~= nil and states[p].back == true
 end
 
 function Loot.leave(p: Player)
@@ -820,7 +840,7 @@ function Loot.start(newSeed: number, moc: Folder, n: number?)
 				bell(name, upright(part), true)
 			elseif name:match("^Ruong%d+$") then
 				local bac = part:GetAttribute("Bac")
-				bac = math.min(3, (type(bac) == "number" and bac or 1) + day - 1)
+				bac = math.min(3, (type(bac) == "number" and bac or 1) + day - 1 + Loot.ruong)
 				local kieu = part:GetAttribute("Kieu")
 				kieu = K.CHEST[kieu] and kieu or "go"
 				local key = not keyGone[name] and K.chestKey(matchSeed, name, kieu)
@@ -1178,11 +1198,11 @@ function Loot.summary(p: Player)
 	return { level = st.s.level, souls = st.s.souls, kills = st.s.kills, weapons = table.clone(st.s.weapons) }
 end
 
-function Loot.nearestBell(x: number, z: number, ok: ((number, number) -> boolean)?)
+function Loot.nearestBell(x: number, z: number, ok: ((number, number, number) -> boolean)?)
 	local best, dist = nil, math.huge
 	for _, b in bells do
 		local d = (b.x - x) ^ 2 + (b.z - z) ^ 2
-		if d < dist and (not ok or ok(b.x, b.z)) then
+		if d < dist and (not ok or ok(b.x, b.z, b.y)) then
 			best, dist = { x = b.x, y = b.y, z = b.z }, d
 		end
 	end
