@@ -5,6 +5,9 @@ T.WaterColor, T.WaterTransparency, T.WaterReflectance, T.WaterWaveSize = C3(30, 
 local noise, abs, floor = math.noise, math.abs, math.floor
 local AIR = M.Air
 local san = {} for _, d in BC.diem do if d.loai == "SanBoss" then san[#san + 1] = d end end
+-- trại, boss nhỏ dưới khe: nền không có than nứt, kẻo tưởng đứng vào là cháy
+local NGUOI = {} for _, d in BC.diem do if d.loai == "Trai" or d.loai == "BossNho" then NGUOI[#NGUOI + 1] = d end end
+local function NENTRAI(x, z, n) for _, d in NGUOI do if (x - d.x) ^ 2 + (z - d.z) ^ 2 < (27 + n * 6) ^ 2 then return true end end return false end
 local function VL(x, z, doc)
 	local n1, n2 = noise(x / 41, z / 41, 21), noise(x / 11, z / 11, 31)
 	local dd, _, v, dt, tg, dn, dr, vuc = CACH(x, z)
@@ -12,7 +15,7 @@ local function VL(x, z, doc)
 	-- lưng rễ: vỏ cây, rãnh sẫm chạy dọc, chỗ đọng tro; mặt bên là đá sẫm nấp sau các thớ rễ
 	if tg and tg.loai == "re" and dt < 13 then if dt > -3 then return M.Rock end local r = RANH(x, z, dt) + n2 * 0.7 return if r < -0.8 then M.Mud elseif n1 + n2 * 0.4 > 0.22 then M.Sand else M.Sandstone end
 	if doc > 4.6 then return if vuc or (tg and tg.loai == "khe" and dt < 12) then M.Basalt else M.Rock end
-	if tg and tg.loai == "khe" and dt <= 0 then return if abs(n1) < 0.045 and dd > 2 then M.CrackedLava elseif n2 > 0 then M.Basalt else M.Mud end
+	if tg and tg.loai == "khe" and dt <= 0 then return if abs(n1) < 0.045 and dd > 2 and not NENTRAI(x, z, n2) then M.CrackedLava elseif n2 > 0 then M.Basalt else M.Mud end
 	if vuc and dn < 4 then return M.Basalt end
 	for _, s in san do if (x - s.x) ^ 2 + (z - s.z) ^ 2 < 142 ^ 2 then return if n2 + n1 > 0.4 then M.Mud else M.Slate end end
 	if dd < n2 * 4 then return if n1 > 0.2 then M.Mud else M.Sand end
