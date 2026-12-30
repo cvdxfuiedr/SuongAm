@@ -5,7 +5,7 @@ local MATNUOC = -1.2
 local H, CACH do
 	local noise, abs, sqrt, min, max, floor = math.noise, math.abs, math.sqrt, math.min, math.max, math.floor
 	local XA = 1e4
-	-- chỗ núi viền từng lấn sâu vào trong map: {x, z, bán kính} trong đó chân núi lùi ra tận viền
+	-- chỗ núi viền từng lấn sâu vào trong map: {x, z, bán kính} trong đó chân núi lùi ra tận viền rồi dựng đứng thành vách, cao ít nhất chừng 100
 	local LUI = {{1560, 1489, 190}, {-10, -1686, 190}}
 	-- bãi nới thêm quanh sân boss 6: phẳng tới bán kính thứ ba, rồi vuốt lên gò cũ trong đoạn thứ tư. Không đẩy gò phía ngoài đi chỗ khác
 	local NOI = {{637, 867, 178, 28}}
@@ -113,12 +113,14 @@ local H, CACH do
 			-- núi đá sát viền: vách dựng, đỉnh lởm chởm, chừa bãi và đường
 			if v > -120 then
 				local m = (v + 62 + noise(x / 85, z / 85, 14.6) * 62 + noise(x / 27, z / 27, 6.2) * 16) / 52
-				for _, q in LUI do local k = em((q[3] - sqrt((x - q[1]) ^ 2 + (z - q[2]) ^ 2)) / 80) if k > 0 then m = m * (1 - k) + min(m, (v + 4) / 40) * k end end
+				local kl = 0 for _, q in LUI do kl = max(kl, em((q[3] - sqrt((x - q[1]) ^ 2 + (z - q[2]) ^ 2)) / 80)) end
+				if kl > 0 then m = min(m, 1) * (1 - kl) + (v + 1 + noise(x / 22, z / 22, 6.2) * 9 + noise(x / 9, z / 9, 12.8) * 4) / 13 * kl end
 				if m > 0 then
 					m = min(m, 1) * em((d - 4) / 26)
 					local dinh = 1 - abs(noise(x / 105, z / 105, 19.4)) * 2
 					local cn = 74 + 92 * dinh * dinh + 60 * noise(x / 250, z / 250, 33) + 22 * noise(x / 31, z / 31, 3.3) + 10 * noise(x / 12, z / 12, 7.7)
-					local n = m * max(40, cn) * (1 - 0.6 * em((v - 60) / 120)) * (0.5 + 0.5 * em(d / 170))
+					if kl > 0 then cn += max(0, 104 + 46 * noise(x / 38, z / 38, 3.3) + 24 * noise(x / 14, z / 14, 7.7) - cn) * kl end
+					local n = m * max(40, cn) * (1 - 0.6 * em((v - 60) / 120)) * (0.5 + 0.5 * max(kl, em(d / 170)))
 					-- bậc đá nằm ngang: vách dựng xen gờ hẹp
 					local q = n / 19 + noise(x / 60, z / 60, 24.2) * 1.2
 					local f = q - floor(q)
