@@ -83,7 +83,7 @@ Kiểm: `kiem-ham` (cửa kín, hầm không thủng, rương và quái không k
 Dựng lại cả map: `node tools/map3/dung.mjs XemMap3 troi,dat,nuoc,khoi,toc-do`, rồi `nha-tho,pho,cau`, `khu`, `diem`, `cay,xa-gan`, `ham,muc-giao`. Chạy lại `dat` hoặc `khu` thì phải chạy lại `ham`. Dựng lại `khoi` là mất hết phần chi tiết, phải chạy tiếp các phần sau. Đo nặng: `do-nang.mjs`. Kiểm đồ đặc đi xuyên: `kiem-vat`.
 
 ## Quái và boss
-Hình 8 quái và 7 boss, khớp, đòn gợi ý: [map3-quai-boss.md](map3-quai-boss.md). Chưa điền vào trại.
+Hình 8 quái và 7 boss, khớp, đòn gợi ý: [map3-quai-boss.md](map3-quai-boss.md). Sếp duyệt tạm, đã điền vào 48 trại (số tạm).
 
 ## Chưa kiểm được trên giấy
 - Đánh nhau trên cầu rộng 20 stud và mái nhà có chật không.
@@ -134,7 +134,7 @@ Khối thô (đất, cầu, mốc) do phiên Map 3 giữ. Code nước do phiên
 |---|---|---|
 | `SanBoss` | 6 | |
 | `BossNho` | 5 | `Loai`: `KhongLoDa`, `MuLuoiChim` khô cả hai ngày; `CanhMoDen`, `CaNuotChuong`, `CapThoLan` ở dưới đáy |
-| `Trai` | 48, trong đó 16 ở dưới đáy | `Quai1, So1, Quai2, So2` do phiên quái điền |
+| `Trai` | 48, trong đó 16 ở dưới đáy | `Quai1, So1, Quai2, So2`, đã điền bằng `dien-quai.mjs` |
 | `XuatPhat`, `NhaNguyen`, `LoRen`, `TamBanDo` | 6, 7, 1, 1 | |
 
 - `ngap: true` là chỗ dưới đáy: chỉ có quái, rương, boss lúc nước rút. Luật lúc nước dâng ở mục dưới.

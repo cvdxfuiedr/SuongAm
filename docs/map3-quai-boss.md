@@ -1,6 +1,6 @@
 # Map 3 "Đầm Chuông Chìm": hình quái và boss
 
-Chờ sếp duyệt hình. Xem ở `docs/anh-map3/05-quai.jpg` (8 quái) và `06-boss.jpg` (7 boss). Trong mỗi ô, con bên phải là dáng đứng, con bên trái là lúc ra đòn, hiệp sĩ đứng cạnh để so cỡ. Luật chơi ngắn của từng con ở `docs/map3-y-tuong.md`.
+**Sếp duyệt tạm ngày 30/12/2026, còn chơi thử trong Studio rồi mới chốt.** Xem ở `docs/anh-map3/05-quai.jpg` (8 quái) và `06-boss.jpg` (7 boss). Trong mỗi ô, con bên phải là dáng đứng, con bên trái là lúc ra đòn, hiệp sĩ đứng cạnh để so cỡ. Luật chơi ngắn của từng con ở `docs/map3-y-tuong.md`.
 
 - `art/Map3_Quai.rbxm`: thư mục `Map3_Quai` có `XaThu`, `DiaBun`, `KeThoiPhiTieu`, `NamDiBo`, `KeGiuCong`, `NguoiChetDuoi`, `CuaMangMo`, `LinhCheoThuyen`.
 - `art/Map3_Trum.rbxm`: thư mục `Map3_Trum` có `KhongLoDa`, `CanhMoDen`, `MuLuoiChim`, `CaNuotChuong`, `ThoLanNang`, `ThoLanNhe`, `LaoLaiDoChim`, `MeDamLay`, đồ rời `LuoiNem`, `OngTho`, `OngDut`.
@@ -151,7 +151,13 @@ Hình tách sẵn, luật là gợi ý, chưa có code. Cách làm như Map 2: �
 ## Đặt quái trong map
 
 - Tâm mỗi trại là đống lửa: thả quái cách tâm từ 8 stud trở lên, đúng tâm thì chúng đứng lên cọc lửa.
-- Chưa điền quái vào `tools/map3/moc-game.json`, chờ sếp duyệt hình.
+- 48 trại đã điền `Quai1, So1, Quai2, So2` trong `tools/map3/moc-game.json`, cùng cách ghi với Map 2: `Quai1` là quái chính. Số tạm, chờ chơi thử.
+- Mỗi trại 3 tới 5 con, hai loại, không trại nào toàn quái đánh xa. Hai trại gần nhau không cùng quái chính.
+- `DiaBun` và `NguoiChetDuoi` chỉ ở 16 trại đáy chìm (`ngap: true`), nên chỉ gặp lúc nước rút. `XaThu`, `KeThoiPhiTieu` chỉ ở trại khô.
+- `CuaMangMo` và `KeGiuCong` mỗi trại nhiều nhất một con.
+- Năm trại cách cửa xuất phát dưới 330 stud chỉ có 3 con loại dễ.
+- Sáu mái nhà quanh Phố Chìm hợp cho một `KeThoiPhiTieu` đứng bắn, chưa thành mốc: (270; 620), (30; 850), (545; 850), (-90; 460), (320; 80), (745; 560), đọc là (x; z). Muốn dùng thì phải thêm loại mốc mới.
+- Điền lại: `node tools/map3/dien-quai.mjs`. Chỉ kiểm: thêm `--kiem`. Thử bài kiểm bằng bản làm hỏng: `--hong`.
 
 ## Cỡ vùng trúng đòn (gợi ý)
 
