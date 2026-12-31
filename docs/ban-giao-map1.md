@@ -14,7 +14,7 @@ Game trên nhánh này **vẫn chạy map cũ**, Map 1 chưa nối: làm theo m�
 - Số quạ ở sáu trại: bảng ở mục 4.
 - Quái của 37 trại, con đứng ở sáu chỗ boss nhỏ (trường `Con`), bốn hình vẽ lại: `docs/map1-quai-boss.md`.
 
-**Bản xuất:** 30/12/2026, từ `XemMap1`, đã sửa sáu chỗ theo ghi chú bước 11 (`docs/map1-sua-buoc-11.md`). Phải lấy lại cả `Map1_Canh.rbxm` và `Map1_Dat.rbxm`.
+**Bản xuất:** 30/12/2026, từ `XemMap1`, đã sửa sáu chỗ theo ghi chú bước 11 (`docs/map1-sua-buoc-11.md`). Ngày 31/12/2026 sửa thêm tường viền và một khe đá (`docs/map1-sua-quet-cheo.md`), chỉ đổi `Map1_Canh.rbxm`. Phải lấy lại cả `Map1_Canh.rbxm` và `Map1_Dat.rbxm`.
 
 ## 1. Có những file gì
 
