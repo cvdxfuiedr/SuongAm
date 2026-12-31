@@ -49,6 +49,6 @@ Ví dụ: `node tools/map4/dung.mjs XemMap4 khoi,kiem-duong`. Thêm `LUU=1` ở 
 - Gộp khối để bớt lượt vẽ: khối thô đã dùng 377 trên mức 585.
 
 ## Việc kế tiếp
-1. Sếp đi thử map đã vẽ, rồi sửa theo ý sếp.
+1. Chờ sếp duyệt mẫu phố mới (ảnh 86), rồi áp cho các khu khác, Cung Gương, sân boss. Sửa luôn các khuôn bài soi còn báo, xem `map4-ve-chi-tiet.md`.
 2. Quái, lính, boss, cơ quan, đồ rơi, vũ khí riêng của map.
 3. Thử điện thoại thật và nhiều người cùng qua một cổng.

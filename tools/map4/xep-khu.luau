@@ -10,7 +10,7 @@ local KU, so = {}, {}
 function KU.mo(ten, thu, giu) for _, k in BC.khu do if k.ten == ten then khu = k end end for _, k in BC.pho.khu do if k.khu == ten then pk = k end end A, B = KHO.Khu[thu .. "_that"], KHO.Khu[thu .. "_guong"]
 	for _, m in {A, B} do for _, e in m:GetChildren() do if not (giu and giu[e.Name]) then e:Destroy() end end end a, b = Instance.new("Model"), Instance.new("Model") a.Name, b.Name = "Ve", "Ve" end
 function KU.doi(ten, x, z, g, tl, dy) local s, t = LAT(x, z) DAT(a, ten .. "_t", QUAY(x, H(x, z) + (dy or 0), z, g), tl) DAT(b, ten .. "_g", QUAY(s, H(s, t) + (dy or 0), t, SOI(g)), tl) return V(s, H(s, t), t) end
-function KU.den(p, tam, sang, mau, cha) local d = P(cha or b, V(0.4, 0.4, 0.4), CF(p), DEN, SL, true) d.Transparency, d.CastShadow, d.Name = 1, false, "Den" local l = Instance.new("PointLight") l.Color, l.Brightness, l.Range, l.Shadows, l.Parent = mau or C3(255, 186, 104), sang or 1.5, tam or 30, false, d end
+function KU.den(p, tam, sang, mau, cha) local d = P(cha or b, V(0.4, 0.4, 0.4), CF(p), DEN, SL, true) d.Transparency, d.CastShadow, d.Name = 1, false, "Den" local l = Instance.new("PointLight") l.Color, l.Brightness, l.Range, l.Shadows, l.Parent = mau or C3(255, 186, 104), sang or 1.15, tam or 30, false, d end
 -- khung của khu: u dọc hồ, v ra xa hồ
 function KU.uv(u, v) return khu.x + nz * u + nx * v, khu.z - nx * u + nz * v end
 function KU.xa(x, z, r, quang) local s, t = LAT(x, z) for _, q in {{x, z}, {s, t}} do if CACH(q[1], q[2]) < r or not quang and select(2, PHOX(q[1], q[2])) then return false end for _, d in TRONG do if (q[1] - d[1]) ^ 2 + (q[2] - d[2]) ^ 2 < (d[3] + r) ^ 2 then return false end end end return true end

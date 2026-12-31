@@ -62,11 +62,33 @@ Kiểm 2027-01-01: `kiem-duong` 1963/1963; người máy 529/529 mỗi chiều, 
 | `ve-ngoai.luau` | Cung Gương, mười cầu, băng, thuyền, xóm, tháp chuông, hải đăng, cây, đèn đường |
 | `goc-dot4.json` | Góc chụp |
 
-**Dựng lại cả map:** `node tools/map4/dung.mjs XemMap4 troi,dat,cong,khoi,ve-pho,ve-xe,ve-hat,ve-tuong,ve-sao,ve-cong,ve-diem,ve-ngoai,thoi-tiet,kiem-duong`. Giữ thứ tự này, vì phần sau tránh chỗ phần trước.
+**Dựng lại cả map:** `node tools/map4/dung.mjs XemMap4 san-thu,troi,dat,cong,khoi,ve-pho,ve-xe,ve-hat,ve-tuong,ve-sao,ve-cong,ve-diem,ve-ngoai,thoi-tiet,kiem-duong`. Giữ thứ tự này, vì phần sau tránh chỗ phần trước.
 
 Kiểm 2027-01-01 trên bản dựng lại từ `cong`: `kiem-duong` 1963/1963; người máy 529/529 mỗi chiều; cổng 8/8; khối chặn và vật lơ lửng sạch. Nặng nhất: máy thường 522 nghìn tam giác, 531 lượt vẽ (giữa hồ nhìn dọc, mức 585); giả lập 4 GB 433 nghìn, 226.
 
 **Còn hở:** giữa hồ chỉ còn dư 54 lượt vẽ cho quái và boss. Chưa thử điện thoại thật. Cửa phòng ẩn, lái buôn, lò rèn mới có hình, chưa có cơ chế.
+
+## Mẫu nâng chất lượng: Phố Không Người và Phố Thổi Kính (chờ duyệt)
+Sếp chê Map 4 kém Map 1. Mới làm lại một cặp phố này. Các khu khác vẫn là nhà cũ, chờ duyệt mẫu rồi mới áp. Ảnh `75` tới `86`, ảnh so sánh là `86-so-sanh-truoc-sau-map1.jpg`.
+
+| Tệp | Việc |
+|---|---|
+| `nha-moi.luau` | Bộ nhà mới: cửa vòm, trụ góc, gờ và mạch đá, khung gỗ, mái ngói, bốn dáng nhà đổ, cổng phố, giỏ lửa, đá lát, tuyết dồn |
+| `soi-mat.luau` | Lúc dựng khuôn, so bề mặt nhìn thấy với khối chặn rồi tự chỉnh khối chặn. Còn lệch thì in tên khuôn |
+| `dam-thu.luau` | Nhân vật thật đâm vào từng khuôn từ 12 phía, có nhảy. Dựng với phần `san-thu` trước |
+| `kiem-tui.luau` | Tìm chỗ rơi vào mà không ra được trong nhà đổ |
+| `do-nhom.mjs` | Tìm nhóm vật tốn lượt vẽ ở một góc |
+| `goc-mau.json`, `nguoi-chup.luau` | Góc chụp 1920 × 1080 có nhân vật (`RONG=1920x1080` trước `chup-choi.mjs`) |
+
+**Kiểm 2027-01-01, dựng lại cả map:** `kiem-duong` 1963/1963; người máy 529/529 mỗi chiều; cổng 16/16 lượt. Nặng nhất máy thường 664 nghìn tam giác, 551 lượt vẽ (giữa hồ, sau khi đã ghé phố); giả lập 4 GB 527 nghìn, 216. Hai số này đo ở khung Studio rất dẹt; khung 1920 × 1080 thì góc hồ còn 313 lượt.
+
+**Góc hồ:** khoảng 330 lượt là của đất nền, bớt chất liệu hay làm mỏng đất đều không giảm. Phần đồ vật giảm được nhờ dồn chất liệu của đồ nhỏ. Mức 480 ở khung dẹt chưa đạt.
+
+**Đi xuyên, riêng cặp phố:** 7.392 lượt đâm, 51 lượt lún hơn mức cho phép, ví dụ ghi lại của cả tám khuôn đều ở độ cao lúc nhảy (bài chỉ ghi một vị trí mỗi khuôn). Nhiều nhất là hốc cửa sổ của một kiểu nhà đổ (`nha4_t`, 20 lượt).
+
+**Khu khác, chưa sửa:** bài soi báo có tường tàng hình ở `ga_t`, `nuhoang_g`, `nuhoang_t`, `tuong1` tới `tuong3`, `cong_t`, `cotcung_g`, `gaibang`. Chưa cho nhân vật đâm thử hết các khu này. Vật đặt lẻ không qua khuôn (dây đèn, mặt cầu) chưa có trong bài soi.
+
+**Làm sau khi duyệt:** mỗi khu đổ một hai mốc lớn nhìn từ xa; sân boss hai bờ còn trống; bớt tường xếp bậc.
 
 ## Trời
 Bờ Thật là ngày xám, Bờ Gương là đêm trăng. Đi bộ qua hồ thì mặt trời lặn dần; qua cổng thì đổi ngay. Trận đang là đêm thì hai bờ đều đêm.
