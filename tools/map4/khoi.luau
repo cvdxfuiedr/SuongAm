@@ -4,7 +4,7 @@ local DA, DAT, GOT, VAI = C3(132, 124, 114), C3(104, 96, 88), C3(84, 68, 54), C3
 local TG, MG, VG, DG = C3(92, 106, 140), C3(44, 54, 84), C3(168, 146, 92), C3(255, 214, 140) -- Bờ Gương: tường, mái, viền vàng, đèn
 local rnd, boqua, dem = Random.new(47), {}, {} local function R(a, b) return rnd:NextNumber(a, b) end
 local nx, nz = math.sin(math.rad(-BC.goc)), math.cos(math.rad(-BC.goc)) -- hướng từ hồ ra bờ nam; dọc hồ là (nz, -nx)
-local TRONG = {} for _, d in BC.diem do local r = ({SanBoss = 146, BossNho = 46, Trai = 30, XuatPhat = 26, NhaNguyen = 20, LoRen = 18, TamBanDo = 10, CongGuong = 16})[d.loai] if r then TRONG[#TRONG + 1] = {d.x, d.z, r} end end
+local TRONG = {} for _, d in BC.diem do local r = ({SanBoss = 168, BossNho = 46, Trai = 30, XuatPhat = 26, NhaNguyen = 20, LoRen = 18, TamBanDo = 10, CongGuong = 16})[d.loai] if r then TRONG[#TRONG + 1] = {d.x, d.z, r} end end
 for _, d in BC.noi do TRONG[#TRONG + 1] = {d.x, d.z, 12} end for _, d in BC.diemThem do TRONG[#TRONG + 1] = {d.x, d.z, if d.loai == "NgamCanh" then 34 else 14} end
 for _, c in BC.cong do TRONG[#TRONG + 1] = {c.x, c.z, 20} TRONG[#TRONG + 1] = {c.x + c.fx * 29, c.z + c.fz * 29, 28} end
 local CAU = {} for _, d in BC.duong do if d.cau then local a, b = V(d.diem[1][1], 0, d.diem[1][2]), V(d.diem[2][1], 0, d.diem[2][2]) CAU[#CAU + 1] = {a, (b - a).Unit, (b - a).Magnitude, d.rong / 2} end end
