@@ -3,6 +3,7 @@
 --@nap kho.luau
 local HOP_ = HO -- đoạn chép dưới có hàm khác cùng tên HO
 --@chep khoi.luau | local rnd, boqua | -- rải n cặp
+local HODAT = HO -- hàm dò chỗ hở của khối thô
 local HO = HOP_
 local khu, pk, A, B, a, b
 local KU, so = {}, {}
@@ -30,9 +31,9 @@ function KU.sangsan(ds) for _, q in ds do local x, z = LAT(KU.uv(q[1], q[2])) KU
 -- rải đồ quanh khu (vành từ r0 tới r1), thưa để còn chỗ chạy. loai: bậc đất
 local op = OverlapParams.new() op.FilterType = Enum.RaycastFilterType.Include op.FilterDescendantsInstances = {KHO} op.RespectCanCollide = true
 function KU.phang(x, z, r) local lo, hi = 1e9, -1e9 for i = 0, 8 do local g, q = i * pi / 4, if i == 8 then 0 else r local y = H(x + cos(g) * q, z + sin(g) * q) lo, hi = math.min(lo, y), math.max(hi, y) end return hi - lo end
-function KU.rai(ten, n, r, doc, loai, r0, r1, thua, sang) local ok = 0 for _ = 1, n * 70 do if ok >= n then break end local g, q = R(0, 2 * pi), R(r0 or 178, r1 or 380) local x, z = khu.x + cos(g) * q, khu.z + sin(g) * q if BEN(x, z) < 50 then continue end local s, t = LAT(x, z) if not DUOC(x, z, r, loai) or not DUOC(s, t, r, loai) or KU.phang(x, z, r * 0.8) > doc or KU.phang(s, t, r * 0.8) > doc then continue end local th = thua or 13
+function KU.rai(ten, n, r, doc, loai, r0, r1, thua, sang, ham) local ok = 0 for _ = 1, n * 70 do if ok >= n then break end local g, q = R(0, 2 * pi), R(r0 or 178, r1 or 380) local x, z = khu.x + cos(g) * q, khu.z + sin(g) * q if BEN(x, z) < 50 then continue end local s, t = LAT(x, z) if not DUOC(x, z, r, loai) or not DUOC(s, t, r, loai) or KU.phang(x, z, r * 0.8) > doc or KU.phang(s, t, r * 0.8) > doc then continue end local th = thua or 13
 		if #W:GetPartBoundsInRadius(V(x, H(x, z) + 3, z), r + th, op) > 0 or #W:GetPartBoundsInRadius(V(s, H(s, t) + 3, t), r + th, op) > 0 then continue end
-		local y0 = KU.phang(x, z, r * 0.8) TRONG[#TRONG + 1] = {x, z, r + th} TRONG[#TRONG + 1] = {s, t, r + th} local p = KU.doi(ten, x, z, R(0, 2 * pi), 1, -y0 * 0.3) if sang then KU.den(p + V(0, sang, 0), 34) end ok += 1 end so[ten] = ok .. "/" .. n end
+		local y0 = KU.phang(x, z, r * 0.8) TRONG[#TRONG + 1] = {x, z, r + th} TRONG[#TRONG + 1] = {s, t, r + th} local p = (ham or KU.doi)(ten, x, z, R(0, 2 * pi), 1, -y0 * 0.3) if sang then KU.den(p + V(0, sang, 0), 34) end ok += 1 end so[ten] = ok .. "/" .. n end
 function KU.xong() a.Parent, b.Parent = A, B end -- gọi trước khi rải vành ngoài để bài dò va chạm thấy nhà
 function KU.bao() local s = "" for k, v in so do s ..= k .. " " .. v .. ", " end print(khu.ten, s) BAOKHUON() BAOSOI() DEM(A) DEM(B) end
 
@@ -45,3 +46,13 @@ local function MOI_(m, x, y, z, ds) for _, v in ds do HO(m, 0.01, 0.01, 0.01, x,
 local function VONG_(m, X, r, n, d, day, mau, vl) for i = 0, n - 1 do local g = i * 2 * pi / n P(m, V(d, 2 * r * math.tan(pi / n) + d * 0.5, day or d), X * CFrame.Angles(0, 0, g) * CF(r, 0, 0), mau, vl or SL) end end
 -- hai mái dốc 5 lớp ngói, tuyết đọng mép; nửa rộng bw, cao h, dài d, chân mái ở c
 local function MAI_(m, bw, h, d, c, n) local L, g = math.sqrt(bw * bw + h * h), math.deg(math.atan2(h, bw)) for q = -1, 1, 2 do for i = 0, n - 1 do local t = (i + 0.5) / n HO(m, L / n + 1, 0.7, d - i % 2 * 0.3, q * bw * (1 - t), c + h * t + 0.1, 0, if i % 2 == 0 then MI1 else MI2, SL, 0, 0, -q * (g - 4)) end for i = 0, 3 do local t = 0.12 + (i * 7) % 5 * 0.03 HO(m, L * (0.18 + t), 0.5, d / 4 + 0.1, q * bw * (0.9 - t / 2), c + h * (0.1 + t / 2) + 0.8, -d * 0.375 + i * d / 4, TUY, TU, 0, 0, -q * (g - 4)) end end HO(m, 1.4, 1, d + 1.4, 0, c + h + 0.5, 0, G3) HO(m, 1.6, 0.4, d + 0.6, 0, c + h + 1.1, 0, TUY, TU) end
+
+-- một hình vẽ ra hai bản: _g nguyên, _t là chính nó xỉn màu, tắt đèn, nghiêng, lún, có tuyết và đá vụn dưới chân
+local function NAP_(m, f, song) local t = Instance.new("Model") f(t, song) local co, ds = {}, t:GetChildren() for _, p in ds do if not co[p.Material] then co[p.Material] = true HO(m, 0.01, 0.01, 0.01, 0, 1, 0, G1, p.Material) end end return ds end
+local function HAIBAN(ten, chan, f, rx, rz, lun, mau) KHUON(ten .. "_g", function(m) for _, p in NAP_(m, f, true) do p.Parent = m end end, chan) local T_, ch = CF(0, -(lun or 0.3), 0) * CFrame.Angles(rx or 0, 0, rz or 0), {} for i, c in chan do ch[i] = {c[1], T_ * c[2]} end
+	KHUON(ten .. "_t", function(m) for _, p in NAP_(m, f, false) do p.CFrame = T_ * p.CFrame if p.Material == NE then p.Material, p.Color = SL, C3(60, 62, 70) elseif p.Material ~= TU then p.Color = p.Color:Lerp(mau or C3(98, 92, 86), 0.6) end p.Parent = m end for i = 0, 2 do HO(m, 1.1, 0.7, 0.9, cos(i * 2.2) * 3, 0.2, sin(i * 2.2) * 3, if i == 1 then T3 else T1, SL, 0, i * 50) end HO(m, 3.4, 0.4, 2.6, -1, 0.1, -2.4, TUT, TU, 0, 25) end, ch) end
+-- cột đá gãy cao h, rộng w: đế, thân, đỉnh răng cưa
+local function GAY(m, w, h, a_, b_, c_) HO(m, w + 1.4, 2.6, w + 1.4, 0, 0, 0, c_) HO(m, w, h, w, 0, h / 2, 0, a_) for i = 0, 3 do local x, z = (i % 2 - 0.5) * w * 0.52, (i // 2 - 0.5) * w * 0.52 HO(m, w * 0.46, 1.6 + i * 7 % 5 * 0.7, w * 0.46, x, h + 0.4, z, if i % 2 == 0 then a_ else b_) end for f = 0, 3 do local X = MAT(f, w, w) for i = 0, math.max(1, h // 4) - 1 do HX(m, X, w * 0.3, 1.5, 0.4, (i % 2 - 0.5) * w * 0.5, 2.6 + i * 3.6, 0.03, if i % 2 == 0 then b_ else c_) end end HO(m, w * 0.7, 0.4, w * 0.7, 0, h + 0.2, 0, TUT, TU) end
+-- khung đứng ở chỗ lệch (u, v) của một điểm; hai bờ cùng u, v thì soi nhau
+local function KDIEM(d, u, v) local s = if d.ben == "guong" then -1 else 1 local x, z = d.x + nz * u + nx * v * s, d.z - nx * u + nz * v * s return CFrame.fromMatrix(V(x, H(x, z), z), V(nz * s, 0, -nx * s), V(0, 1, 0), V(nx * s, 0, nz * s)) end
+local function VONGD(d, n, r, w, lam) local y = H(d.x, d.z) for i = 0, n - 1 do local g = (i + 0.5) * 2 * pi / n local c = KDIEM(d, cos(g) * r, sin(g) * r) if HODAT(c.X, c.Z, w) and math.abs(c.Y - y) < 5 then lam(c * CFrame.Angles(0, -g + pi / 2, 0), i) end end end
