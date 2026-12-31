@@ -22,7 +22,7 @@ Thẻ gắn trên Model, `WorldPivot` là gốc đặt món. Khối tàng hình:
 
 ![Lồng Chuông và Bể Cống ở chỗ mới](anh-map3/22-long-chuong-be-cong.jpg)
 
-Bể Cống ở Nhà Máy Nước, Đập Vỡ, Đê Lớn (hai bể ở Nhà Máy Nước và Đê Lớn đã dời khỏi đường chính, sang (715, -171) và (-119, -802)). Bốn bè và sáu cầu mục đều là đường tắt: đi bộ thì vòng 354 tới 1.373 stud, qua đây chỉ 66 tới 144. Đường chính không cần món nào trong bảng.
+Bể Cống ở Nhà Máy Nước, Đập Vỡ, Đê Lớn (hai bể ở Nhà Máy Nước và Đê Lớn đã dời khỏi đường chính, sang (715, -171) và (-119, -802)). Bốn bè và sáu cầu mục đều là đường tắt: từ 31/12 đều nằm trên hồ Phố Chìm (dò bằng `do-bang-ho`). Đường chính không cần món nào trong bảng.
 
 **Theo mực nước.** Món mang thẻ `Map3_TheoNuoc` (bè, thùng nổi) phải lên xuống cùng nước: cao = mực nước + `Noi`, chạm đáy thì nằm lại. Làm ở server vì có người đứng trên bè và bắn thùng. Chưa có code này thì lúc nước rút chúng treo giữa trời.
 
@@ -53,6 +53,8 @@ Búa Xích (qua khiên), Lọ Giải Độc, bùa Vỏ Ốc Chìm. Cần cả lu
 
 ## 6. Quét lớn phần hình, 31/12/2026
 
+**Sau khi còn một hồ (31/12, tối):** người máy 459 đoạn nước cao, 73 đoạn nước rút, mỗi đoạn hai chiều, không kẹt; `kiem-cao` 1564/1564, `kiem-rut` 1849/1849, `kiem-co-quan` 586/586, `kiem-ham` 48/48, sáu hầm 6/6, `quet-vien` 60/60, `kiem-ho` (đúng một vũng sâu) 2/2. `quet-bay` báo 16 chỗ XEM vì nó nhìn từ trên xuống, cầu và bè che đáy hồ; `kiem-rut` dò từng tầng thì không có hố kẹt. **Chưa nhìn bằng mắt và chưa đo nặng** vì máy khóa màn hình. Bảng dưới là số của bản năm hồ.
+
 | Mục | Bài | Kết quả |
 |---|---|---|
 | Đi lại | Người máy chạy mọi đường, hai chiều, hai mực nước | 589 đoạn mỗi chiều, không kẹt |
@@ -69,7 +71,7 @@ Búa Xích (qua khiên), Lọ Giải Độc, bùa Vỏ Ốc Chìm. Cần cả lu
 
 Lỗi đã sửa: hai Bể Cống lấn đường chính (nặng); mái hiên đâm vào giếng Lồng Chuông (vừa).
 
-Lỗi nhẹ còn để lại: vách núi sát viền leo lên được tới cao 128, nhìn ra chỉ thấy núi. Rãnh Sâu và Cửa Xả rơi xuống thì không tự leo lên được, phải có luật đưa về bờ.
+Lỗi nhẹ còn để lại: vách núi sát viền leo lên được tới cao 128, nhìn ra chỉ thấy núi. Rãnh Sâu, Cửa Xả nay là lạch nông, tự đi lên được.
 
 Chưa thử: hình mới cùng code game (có quái), điện thoại thật, nhiều người, người lạ chơi.
 

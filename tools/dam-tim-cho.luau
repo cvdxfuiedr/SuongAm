@@ -105,14 +105,16 @@ local function ruong(ten, x, z, y, bac, kieu, ngap, xa_)
 	if not u then table.insert(thieu, "rương " .. ten) return end
 	them({ loai = "Ruong", ten = ten, x = tron(u), z = tron(w), cao = tron(h), ngap = ngap or nil, yaw = (thoang(u, h, w)), Bac = bac, Kieu = kieu })
 end
+-- từ khi còn một hồ sâu: hai cồn cao 23, Quầy chợ lên bãi đất ẩm 5
+local CAO_RIENG = { ["Rừng Cột Buồm"] = 23, ["Nghĩa Địa Thuyền Tang"] = 23, ["Quầy chợ ngập"] = 5 }
 for _, d in BC.noi do
 	if d.trongNhaTho then continue end
 	local mai = d.mai
-	ruong(d.ten, d.x, d.z, d.ngap and -30 or 8, (mai or d.ngap) and 2 or 1, "go", d.ngap, mai and 44 or 26)
+	ruong(d.ten, d.x, d.z, d.ngap and -30 or CAO_RIENG[d.ten] or 8, (mai or d.ngap or CAO_RIENG[d.ten]) and 2 or 1, "go", d.ngap, mai and 44 or 26)
 end
 for _, k in BC.khu do
 	local de = k.ten == "Đê Lớn"
-	ruong(k.ten .. " A", k.x, k.z, k.ngap and -30 or de and 26 or 8, 2, "go", k.ngap, k.r * 0.7)
+	ruong(k.ten .. " A", k.x, k.z, k.ngap and -30 or de and 26 or CAO_RIENG[k.ten] or 8, 2, "go", k.ngap, k.r * 0.7)
 end
 local N = BC.nhaTho
 for _, q in { { 0.22, "Nhà Thờ, gian thờ", 3 }, { -0.3, "Nhà Thờ, cuối gian", 3 } } do
