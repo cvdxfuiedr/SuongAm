@@ -1233,14 +1233,8 @@ function T.start(c)
 	function cmd.skMob(id, kind)
 		local r = c.MobView.get(id)
 		if not r then return nil end
-		local best, far = nil, 6
-		for _, m in workspace.QuaiTam:GetChildren() do
-			if m.Name == kind and m:FindFirstChild("Than") then
-				local d = ((m.Than:FindFirstChildWhichIsA("BasePart").Position - r.pos) * Vector3.new(1, 0, 1)).Magnitude
-				if d < far then best, far = m, d end
-			end
-		end
-		if not best then return { pos = r.pos } end
+		local best = c.MobView.hinh(id) -- hỏi thẳng, đừng dò theo khối Than: boss có hình vỡ giáp thì cả thân là khối Hien
+		if not best or best.Name ~= kind then return { pos = r.pos } end
 		local n = 0
 		for _, p in best:GetDescendants() do if p:IsA("BasePart") then n += 1 end end
 		local label = best:FindFirstChildWhichIsA("TextLabel", true)

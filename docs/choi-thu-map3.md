@@ -2,11 +2,7 @@
 
 File: `D:\làm game\ChoiThuMap3.rbxl`. Mở bằng Roblox Studio, bấm **Play** (F5). Không cần mạng, đồ kiếm được không lưu vào kho thật.
 
-Dựng lại file này khi code đổi:
-
-```powershell
-powershell -File tools\choi-thu-map3.ps1
-```
+Dựng lại khi code đổi: chạy `dung-map3.cmd` ở thư mục gốc của dự án (cần Rojo và Node.js).
 
 ## Vào trận
 
