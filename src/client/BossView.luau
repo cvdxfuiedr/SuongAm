@@ -9,6 +9,7 @@ local B = require(Shared.BossConfig)
 local BL = require(Shared.BossLogic)
 local DoKho = require(Shared.DoKhoLogic)
 local MAP = require(Shared.RunConfig).MAP
+local Kho = require(Shared.KhoHinhLogic)
 local Chat = require(Shared.ChatLogic)
 local Fx = require(script.Parent.Fx)
 local AmThanh = require(script.Parent.AmThanh)
@@ -100,7 +101,7 @@ end
 function V.build()
 	unbuild()
 	local function tim(name: string): Instance? -- bản vẽ lại thắng bản cũ
-		for _, kho in { (MAP == 3 or name == "LaoLaiDoChim") and "Map3_Trum" or "", "Map1_BossVo", "Map1_Trum", "Map2_Trum" } do
+		for _, kho in Kho.boss(MAP, name) do
 			local moi = ReplicatedStorage.DoHoa:FindFirstChild(kho)
 			local m = moi and moi:FindFirstChild(name)
 			if m then
