@@ -5,6 +5,8 @@
 --   0-10 giây báo (gió nín, rừng rít) | 10-55 tro dồn xuống rừng, quạ bay trên rễ, đốm than chỉ chỗ có đồ | 55-95 mưa đen rửa tro | 95-185 trời quang | tới 205 về như cũ
 --   Dừng ngang: SetAttribute("GioDoi", nil). Script ghi pha đang chạy vào workspace "TroPha" (bao, gio, mua, quang, hoặc rỗng) ở máy mình để giao diện đọc
 -- Chỉnh: "Tro" 0 đến 1 | "TroMu" false tắt phần mù | "Chop" false tắt chớp | "GioDoiTu" = số giây: tự lặp sự kiện, chỉ để xem thử, game thật đừng đặt
+-- Mỗi trận một kiểu trời: server đặt workspace:SetAttribute("TroiKieu", tên), bỏ trống thì như cũ. Ba vùng và Gió Đổi Chiều vẫn chạy, chồng lên kiểu của trận
+--   lua (Rừng Âm Ỉ): tro dày, than hồng bay khắp nơi, trời nâu đỏ sẫm | am (Rừng Ẩm): mưa đen lất phất, hơi ẩm là là khắp map, trời lục xám, ít tro | thoang (Gió Lùa): gió mạnh quét tro ngang, mây rách, sáng và nhìn xa nhất
 -- Mắt Than đã dập: đặt thuộc tính DaDap = true trên Model Map2_MatThan thì tro quanh đó mỏng đi
 --@json moc.json | MOC
 local NGUON = [==[
@@ -54,6 +56,14 @@ local lop = Instance.new("ColorCorrectionEffect") lop.Name = "TroMau" local chop
 task.spawn(function() local ng = Random.new() while true do task.wait(if W:GetAttribute("TroPha") == "gio" or W:GetAttribute("TroPha") == "mua" then ng:NextNumber(9, 18) else ng:NextNumber(40, 90)) if W:GetAttribute("Chop") == false then continue end task.delay(ng:NextNumber(1.5, 3.5), function() sam.PlaybackSpeed, sam.Volume = ng:NextNumber(0.55, 0.7), 0.4 sam:Play() end) for i = 1, 5 do chop = i / 5 task.wait(0.04) end for i = 14, 0, -1 do chop = i / 14 task.wait(0.05) end end end)
 -- lốc tro: cột xoáy ở xa trong vùng than cháy, chỉ để nhìn
 local ploc = TAM(V(2, 1, 2)) local loc = PHUN(ploc, {Texture = KHOI, Color = MAU(66, 58, 54), LightInfluence = 1, Transparency = CHUOI(0, 1, 0.1, 0.35, 0.7, 0.6, 1, 1), Size = CHUOI(0, 3, 1, 9), Lifetime = SO(2.2, 2.8), Speed = SO(15, 19), SpreadAngle = Vector2.new(5, 5), Rotation = SO(0, 360), RotSpeed = SO(120, 200)}) local locAt, locTu, locDen = nil, V(0, 0, 0), V(0, 0, 0)
+local LI = game:GetService("Lighting") local KIEU = {
+	[""] = {tro = 1, than = 0, hoi = 0, mua = 0, gio = 1, mo = 1, sang = 0, mau = RGB(255, 255, 255)},
+	lua = {tro = 1.6, than = 16, hoi = 0, mua = 0, gio = 0.8, mo = 1, sang = -0.2, mau = RGB(255, 212, 184), phu = 0.95, may = RGB(88, 50, 38)},
+	am = {tro = 0.3, than = 0, hoi = 13, mua = 0.4, gio = 0.6, mo = 0.8, sang = -0.12, mau = RGB(216, 238, 224), phu = 0.92, may = RGB(66, 74, 70)},
+	thoang = {tro = 0.8, than = 0, hoi = 0, mua = 0, gio = 3, mo = 0.15, sang = 0.14, mau = RGB(255, 250, 240), phu = 0.5, may = RGB(128, 122, 116)}}
+local sangGoc, phuGoc = LI.ExposureCompensation, may and may.Cover or 0 mayGoc = mayGoc or RGB(84, 78, 74) local lopTroi = Instance.new("ColorCorrectionEffect") lopTroi.Name = "TroiKieu" local kt, lan = table.clone(KIEU[""]), 0 kt.phu, kt.may = phuGoc, mayGoc
+local function DOIKIEU() local q = KIEU[W:GetAttribute("TroiKieu") or ""] or KIEU[""] local b = if lan == 0 then 1 else 0.06 lan += 1 for t, v in kt do local m = q[t] or (if t == "phu" then phuGoc else mayGoc) kt[t] = if typeof(v) == "Color3" then v:Lerp(m, b) else v + (m - v) * b end
+	LI.ExposureCompensation, lopTroi.TintColor, lopTroi.Parent = sangGoc + kt.sang, kt.mau, cam if may then may.Cover = kt.phu end end
 local rp = RaycastParams.new() rp.FilterType = Enum.RaycastFilterType.Exclude local me = game:GetService("Players").LocalPlayer
 local function VUNG(p) local x, z = math.clamp((p.X + 1800) // 100, 0, 35), math.clamp((p.Z + 1800) // 100, 0, 35) return LUOI:sub(z * 36 + x + 1, z * 36 + x + 1) end
 local tam, bay, giay = cam.CFrame.Position, 0, 0
@@ -62,7 +72,7 @@ RS.RenderStepped:Connect(function() cam = W.CurrentCamera local c = cam.CFrame.P
 	if locAt then local k = (os.clock() - locAt) / 22 if k >= 1 then locAt = nil loc.Rate = 0 else local g, a = locTu:Lerp(locDen, k), os.clock() * 11 ploc.CFrame = CF(g.X + math.cos(a) * 3.5, g.Y, g.Z + math.sin(a) * 3.5) loc.Rate = 34 * nhe * math.min(1, k * 8, (1 - k) * 8) end end end)
 local wb, wd, wt, mu, man, nho, huong, i, dem, mai, goc, hLoc, cho, coQua = 0, 0, 0, 0, 0, 0, 0, 0, 0, false, nil, os.clock() + 12, {}, false
 local function DO(p, len) return W:Raycast(p, V(0, len, 0), rp) ~= nil end
-while true do local gio0 = W:GetServerTimeNow() giay = gio0 % 100000 local c = cam.CFrame.Position local nv = me.Character and me.Character:FindFirstChild("HumanoidRootPart") local d = nv and nv.Position or c tam = d dem += 1 rp.FilterDescendantsInstances = {kho, me.Character, W:FindFirstChild("Map2") and W.Map2:FindFirstChild("Rung")} -- tán cây không tính là mái
+while true do DOIKIEU() local gio0 = W:GetServerTimeNow() giay = gio0 % 100000 local c = cam.CFrame.Position local nv = me.Character and me.Character:FindFirstChild("HumanoidRootPart") local d = nv and nv.Position or c tam = d dem += 1 rp.FilterDescendantsInstances = {kho, me.Character, W:FindFirstChild("Map2") and W.Map2:FindFirstChild("Rung")} -- tán cây không tính là mái
 	-- pha của sự kiện
 	local T0, tu = W:GetAttribute("GioDoi"), W:GetAttribute("GioDoiTu") if type(T0) ~= "number" then T0 = nil if type(tu) == "number" and tu > 0 then goc = goc or gio0 + 15 if gio0 >= goc then T0 = goc + (gio0 - goc) // (tu + 205) * (tu + 205) end end end
 	local u = T0 and gio0 - T0 or -1 if u < 0 or u > 205 then u = -1 end local bao, gio, mua, quang = 0, 0, 0, 0 if u >= 0 then bao, gio, mua, quang = EM(0, 4, u) * (1 - EM(9, 12, u)), EM(9, 14, u) * (1 - EM(53, 62, u)), EM(53, 60, u) * (1 - EM(86, 97, u)), EM(70, 97, u) * (1 - EM(185, 205, u)) end
@@ -71,19 +81,19 @@ while true do local gio0 = W:GetServerTimeNow() giay = gio0 % 100000 local c = c
 	local vg = VUNG(d) wb += ((if vg == "b" then 1 else 0) - wb) * 0.05 wd += ((if vg == "d" then 1 else 0) - wd) * 0.05 wt += ((if vg == "t" then 1 else 0) - wt) * 0.05
 	local thap = math.clamp((32 - d.Y) / 16, 0, 1) if dem % 3 == 1 then mai = DO(d, 60) end nho += ((if mai then 1 else 0) - nho) * 0.12
 	local dap = 1 if dem % 10 == 1 then cho.dap = 1 for _, m in CS:GetTagged("Map2_MatThan") do if m:GetAttribute("DaDap") and (m:GetPivot().Position - d).Magnitude < 900 then cho.dap = 0.35 end end end dap = cho.dap or 1
-	local n = (W:GetAttribute("Tro") or 0.7 + 0.3 * math.sin(giay / 29)) * dap * (1 - 0.9 * quang) local k = mai and 0 or nhe * n local tn = 0.35 + 0.65 * thap
+	local n = (W:GetAttribute("Tro") or 0.7 + 0.3 * math.sin(giay / 29)) * dap * (1 - 0.9 * quang) * kt.tro local k = mai and 0 or nhe * n local tn = 0.35 + 0.65 * thap
 	-- tro, đốm than, hơi, giọt
 	tro.Rate = (34 * (1 - 0.65 * wd - 0.7 * wt) + 16 * wb) * k * tn * (1 - 0.7 * bao) + (if mai then 0 else 70 * gio * thap * nhe * dap) tro2.Rate = (20 * (1 - 0.8 * wb - 0.6 * wd) + 16 * wt) * k * tn * (1 - 0.7 * bao) + (if mai then 0 else 45 * gio * thap * nhe * dap)
 	if dem % 10 == 1 then tro.Color = ColorSequence.new(RGB(142, 134, 126):Lerp(RGB(196, 192, 188), wb)) hoi.Color = ColorSequence.new(RGB(132, 124, 116):Lerp(RGB(126, 136, 122), wd)) end
-	than.Rate = if mai then 0 elseif d.Y < -12 then 9 * nhe else 5 * wt * nhe * (1 - mua) * (1 - 0.7 * quang) hoi.Rate = if mai then 0 else (8 + 7 * wd) * nhe * math.max(n, 0.5 * wd * (1 - quang)) * thap bien.Rate = if mai then 0 else 13 * nhe * gio * dap * (1 - thap)
-	i = i % 9 + 1 local q = o[i] q.ho = not mai and not DO(q.p.Position - V(0, CAO, 0), 90) for _, r in o do local h = r.ho and not mai r.den.Rate = h and 130 * nhe * mua or 0 r.giot.Rate = h and 5 * nhe * wd * thap * (1 - mua) or 0 if mai and mua > 0 then r.den:Clear() end end
+	than.Rate = if mai then 0 elseif d.Y < -12 then 9 * nhe else (5 * wt + kt.than * thap) * nhe * (1 - mua) * (1 - 0.7 * quang) hoi.Rate = if mai then 0 else ((8 + 7 * wd) * math.max(n, 0.5 * wd * (1 - quang)) + kt.hoi * (1 - quang)) * nhe * thap bien.Rate = if mai then 0 else 13 * nhe * gio * dap * (1 - thap)
+	i = i % 9 + 1 local q = o[i] q.ho = not mai and not DO(q.p.Position - V(0, CAO, 0), 90) local muaT = math.max(mua, kt.mua * (1 - bao) * (1 - gio) * (1 - quang)) for _, r in o do local h = r.ho and not mai r.den.Rate = h and 130 * nhe * muaT or 0 r.giot.Rate = h and 5 * nhe * wd * thap * (1 - mua) or 0 if mai and muaT > 0 then r.den:Clear() end end
 	-- màn tro và màu
-	local bat = W:GetAttribute("TroMu") ~= false man += ((if bat and not mai then gio * thap * dap else 0) - man) * 0.12 DATMAN(man) mu += ((if bat then thap * math.max(math.min(n, 1), gio * dap) else 0) - mu) * 0.08
-	local toi = 0.05 * mua * (1 - nho) lop.Parent = cam lop.Contrast, lop.Saturation, lop.Brightness = -0.12 * mu + 0.01 * quang, -0.1 * mu + 0.12 * quang, 0.012 * mu - toi + 0.045 * quang + 0.03 * chop * (1 - nho) lop.TintColor = Color3.new(1, 1, 1):Lerp(RGB(232, 220, 206), mu):Lerp(RGB(214, 218, 224), 0.6 * mua):Lerp(RGB(255, 226, 196), 0.5 * chop * (1 - nho)) if may then may.Color = mayGoc:Lerp(RGB(46, 42, 42), 0.7 * math.max(gio, mua)):Lerp(RGB(214, 134, 80), 0.7 * chop) end
+	local bat = W:GetAttribute("TroMu") ~= false man += ((if bat and not mai then gio * thap * dap else 0) - man) * 0.12 DATMAN(man) mu += ((if bat then thap * math.max(math.min(n, 1) * math.min(kt.mo, 1), gio * dap) else 0) - mu) * 0.08
+	local toi = 0.05 * mua * (1 - nho) lop.Parent = cam lop.Contrast, lop.Saturation, lop.Brightness = -0.12 * mu + 0.01 * quang, -0.1 * mu + 0.12 * quang, 0.012 * mu - toi + 0.045 * quang + 0.03 * chop * (1 - nho) lop.TintColor = Color3.new(1, 1, 1):Lerp(RGB(232, 220, 206), mu):Lerp(RGB(214, 218, 224), 0.6 * mua):Lerp(RGB(255, 226, 196), 0.5 * chop * (1 - nho)) if may then may.Color = kt.may:Lerp(RGB(46, 42, 42), 0.7 * math.max(gio, mua)):Lerp(RGB(214, 134, 80), 0.7 * chop) end
 	-- gió: thường thổi về đông, vùng bắc mạnh hơn; báo thì nín, tới sự kiện thì quay ngược và mạnh gấp ba
-	huong = EM(8, 13, u) * (1 - EM(185, 205, u)) if u < 0 then huong = 0 end local g = math.pi * huong + 0.46 local s = (5 + 3 * math.sin(giay / 11) + 2 * math.sin(giay / 4.3)) * (1 + 0.5 * wb) * (1 - 0.9 * bao) + 22 * gio + 6 * mua W.GlobalWind = V(math.cos(g) * s, 0, math.sin(g) * s)
+	huong = EM(8, 13, u) * (1 - EM(185, 205, u)) if u < 0 then huong = 0 end local g = math.pi * huong + 0.46 local s = (5 + 3 * math.sin(giay / 11) + 2 * math.sin(giay / 4.3)) * (1 + 0.5 * wb) * kt.gio * (1 - 0.9 * bao) + 22 * gio + 6 * mua W.GlobalWind = V(math.cos(g) * s, 0, math.sin(g) * s)
 	-- tiếng
-	TO(trit, (0.5 * bao + 0.75 * gio) * (1 - 0.55 * nho)) TO(tmua, 1.5 * mua * (1 - 0.5 * nho)) lrit.HighGain, lmua.HighGain = -20 * nho, -6 - 18 * nho
+	TO(trit, (0.5 * bao + 0.75 * gio) * (1 - 0.55 * nho)) TO(tmua, 1.5 * muaT * (1 - 0.5 * nho)) lrit.HighGain, lmua.HighGain = -20 * nho, -6 - 18 * nho
 	-- đốm than chỉ chỗ có đồ
 	if dem % 10 == 2 then if gio > 0.05 and thap > 0.3 then local l = {} for _, p in CHODO() do local x = (p - d).Magnitude if x < 170 then table.insert(l, {x, p}) end end table.sort(l, function(a, b) return a[1] < b[1] end) for j, m in DOM do local x = l[j] if x then m.p.CFrame = CF(x[2] + V(0, 1, 0)) end m.e.Rate = x and 9 * gio or 0 end else for _, m in DOM do m.e.Rate = 0 end end end
 	-- quạ
