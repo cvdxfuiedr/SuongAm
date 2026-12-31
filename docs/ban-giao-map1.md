@@ -1,5 +1,7 @@
 # Bàn giao Map 1 "Thành Chuông Câm"
 
+> **Cập nhật 31/12/2026:** Map 1 đã nối vào game từ `buoc-11`, mục 2 và 4 bên dưới đã làm xong, giữ lại để tra. Việc còn lại cho bên code: `docs/viec-cho-ban-code-map1.md`.
+
 Map mới 3.600 × 3.600 stud, thay cho bản đồ 2.400 cũ. Cách dựng lại từ đầu: `tools/map1/README.md`.
 
 **Nhánh bản cuối:** `map1-ban-cuoi`. Nhánh này gộp đủ `buoc-10`, `do-hoa` (map, hình) và `co-quan` (code), chỉ cần lấy một nhánh này.

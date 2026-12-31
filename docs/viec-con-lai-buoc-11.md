@@ -57,6 +57,7 @@
 - Bàn thờ dời từ z = 72 ra z = 82: chỗ cũ đụng trại nghỉ, mà trại nghỉ phải nằm ngoài vòng sương đêm.
 
 ## Nhắn người vẽ (x, z)
+**Đã làm hết ngày 31/12/2026**, nằm ở `map1-ban-cuoi`. Xem `docs/viec-cho-ban-code-map1.md` và `docs/map1-sua-buoc-11.md`. Danh sách cũ giữ lại để tra:
 - Sân boss 6 (637, 867): vật cản từ bán kính 104, tới 140 thì kín gần nửa vòng. Sân boss 2 (1294, -1264): vướng nhẹ ở bán kính 132.
 - Cầu thu phí thấp, xe tang cao 7 không lọt: (1125..1148, 1240), (876..899, 1280), (793, 1294).
 - Trụ đá giữa ngã ba (-250, -960) chắn đường xe.
