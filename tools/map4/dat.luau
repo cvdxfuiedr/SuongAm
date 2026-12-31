@@ -9,6 +9,7 @@ local function VL(x, z, doc)
 	if doc > 4.4 then return if that then M.Rock else M.Slate end
 	if loai == "ho" then return if v > -20 then M.Salt elseif n1 + n2 * 0.4 > 0.34 then M.Salt else M.Ice end
 	if loai == "dao" then return if dd < 1 then M.Pavement elseif that then (if n1 + n2 > 0.1 then M.Cobblestone else M.Snow) else M.Pavement end
+	do local p, qt = PHOX(x, z) if qt or p < 11 + n2 * 4 then if not that then return M.Pavement end return if n1 + n2 * 0.7 > 0.3 then M.Snow else M.Cobblestone end end -- phố và quảng trường lát đá
 	if that then return if dd < n2 * 5 then M.Cobblestone elseif noise(x / 90, z / 90, 21) + n2 * 0.25 > 0.36 then M.Ground else M.Snow end
 	return if dd < 0 then M.Pavement elseif n1 > 0.2 then M.Limestone else M.Glacier
 end

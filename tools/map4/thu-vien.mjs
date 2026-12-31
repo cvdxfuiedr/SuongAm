@@ -3,8 +3,10 @@ import fs from 'node:fs'; import path from 'node:path'; import { xaDoan } from '
 const doc = f => fs.readFileSync(path.join(import.meta.dirname, f), 'utf8').replace(/\r\n/g, '\n');
 // bỏ điểm thừa trên đường cong, lệch tối đa e stud
 const gon = (p, e) => { if (p.length < 3) return p; let m = 0, k = 0; for (let i = 1; i < p.length - 1; i++) { const d = xaDoan(...p[i], p[0], p.at(-1)); if (d > m) { m = d; k = i; } } return m <= e ? [p[0], p.at(-1)] : [...gon(p.slice(0, k + 1), e).slice(0, -1), ...gon(p.slice(k), e)]; };
-export const thuVien = () => { const { do: _, moc, ...bc } = JSON.parse(doc('bo-cuc.json')); bc.cong = JSON.parse(doc('cong.json'));
+export const boCuc = () => { const { do: _, moc, ...bc } = JSON.parse(doc('bo-cuc.json')); bc.cong = JSON.parse(doc('cong.json')); if (fs.existsSync(path.join(import.meta.dirname, 'pho.json'))) bc.pho = JSON.parse(doc('pho.json'));
   for (const t of bc.tang) { const h = t.vung.length >> 1; t.vung = [...gon(t.vung.slice(0, h + 1), 1.2).slice(0, -1), ...gon([...t.vung.slice(h), t.vung[0]], 1.2).slice(0, -1)]; } for (const d of bc.duong) d.diem = gon(d.diem, 1.5);
+  return bc; };
+export const thuVien = () => { const bc = boCuc();
   return `--!nocheck
 local LOG = {} local function print(...) local o = {} for i, v in {...} do o[i] = tostring(v) end LOG[#LOG + 1] = table.concat(o, " ") end
 local W, L, T, M, V, CF = workspace, game:GetService("Lighting"), workspace.Terrain, Enum.Material, Vector3.new, CFrame.new

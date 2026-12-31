@@ -1,10 +1,15 @@
 -- độ cao mặt đất Map 4: hồ băng 0, bờ hồ 12, bậc giữa 40, bậc đỉnh 72, khe -50, viền là núi. Bờ Thật gồ ghề, Bờ Gương phẳng mượt
+-- PHOX(x, z): cách nhà phố gần nhất bao xa, có trong quảng trường không (nhà xếp ở pho.json)
 -- CACH(x, z): tới mép đường, tới mép bãi trống, tới viền (dương = ngoài), loại mặt, tới mép bậc gần nhất, tới dốc. BEN(x, z) > 0 là Bờ Thật. LAT: điểm soi bên kia
-local CAO, H, CACH, BEN, LAT = BC.cao, nil, nil, nil, nil
+local CAO, H, CACH, BEN, LAT, PHOX = BC.cao, nil, nil, nil, nil, nil
 do
 	local noise, abs, sqrt, min, max, floor = math.noise, math.abs, math.sqrt, math.min, math.max, math.floor
 	local XA = 1e4 local nx, nz = math.sin(math.rad(-BC.goc)), math.cos(math.rad(-BC.goc))
 	function BEN(x, z) return x * nx + z * nz end function LAT(x, z) local k = 2 * (x * nx + z * nz) return x - k * nx, z - k * nz end
+	local PH = {} for _, k in if BC.pho then BC.pho.khu else {} do local ds, cx, cz = {}, 0, 0 for _, c in BC.khu do if c.ten == k.khu then cx, cz = c.x, c.z end end
+		for _, n in BC.pho.nha do if n.khu == k.khu then local doc = abs(-math.sin(n.g) * nx - math.cos(n.g) * nz) < 0.5 ds[#ds + 1] = {n.x * nz - n.z * nx, n.x * nx + n.z * nz, (if doc then n.d else n.r) / 2, (if doc then n.r else n.d) / 2} end end PH[#PH + 1] = {cx * nz - cz * nx, cx * nx + cz * nz, k.r + 40, ds, k.qt} end
+	function PHOX(x, z) if BEN(x, z) < 0 then x, z = LAT(x, z) end local u, v, g, qt = x * nz - z * nx, x * nx + z * nz, XA, false
+		for _, k in PH do local p, q = abs(u - k[1]), abs(v - k[2]) if p > k[3] or q > k[3] then continue end if k[5] and p < k[5][1] and q < k[5][2] then qt = true end for _, e in k[4] do local a, b = max(0, abs(u - e[1]) - e[3]), max(0, abs(v - e[2]) - e[4]) g = min(g, sqrt(a * a + b * b)) end end return g, qt end
 	local function em(t) if t <= 0 then return 0 elseif t >= 1 then return 1 end return t * t * (3 - 2 * t) end
 	local function doan(s, x, z) local px, pz = x - s[1], z - s[2] local t = (px * s[3] + pz * s[4]) * s[5] t = if t < 0 then 0 elseif t > 1 then 1 else t px -= s[3] * t pz -= s[4] * t return sqrt(px * px + pz * pz), t end
 	local function td(a, b, r) local dx, dz = b[1] - a[1], b[2] - a[2] return {a[1], a[2], dx, dz, 1 / max(dx * dx + dz * dz, 1e-6), r or 0} end
@@ -17,7 +22,7 @@ do
 	for _, d in BC.diem do if R[d.loai] then BAI[#BAI + 1] = {d.x, d.z, R[d.loai]} end end
 	for _, d in BC.noi do BAI[#BAI + 1] = {d.x, d.z, d.r} end for _, d in BC.diemThem do BAI[#BAI + 1] = {d.x, d.z, 20} end
 	for _, c in BC.cong do BAI[#BAI + 1] = {c.x + c.fx * 27, c.z + c.fz * 27, 34} end
-	for _, k in BC.khu do BAI[#BAI + 1] = {k.x, k.z, k.r * 0.62} end
+	for _, k in BC.khu do BAI[#BAI + 1] = {k.x, k.z, if k.ben then k.r + 25 else k.r * 0.62} end -- năm cặp khu có phố: nền phẳng cả khu
 	local O, TAM, LUOI = 80, 130, {}
 	local function o(x, z)
 		local i, k = floor(x / O), floor(z / O) local ma = i * 4096 + k local c = LUOI[ma]
