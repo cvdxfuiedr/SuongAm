@@ -1,6 +1,6 @@
 -- mặt đất khối thô cả map. Xóa sạch Terrain nên chạy trước mọi phần khác. Hai bờ dùng hai bộ chất liệu riêng để tô màu riêng
 local t0 = os.clock() T:Clear()
-for n, c in {Snow = C3(206, 210, 214), Ground = C3(120, 110, 98), Rock = C3(104, 100, 96), Cobblestone = C3(142, 134, 122), Glacier = C3(96, 120, 154), Limestone = C3(74, 94, 128), Pavement = C3(140, 154, 178), Ice = C3(172, 202, 218), Salt = C3(214, 226, 234), Slate = C3(50, 60, 88)} do T:SetMaterialColor(M[n], c) end
+for n, c in {Snow = C3(206, 210, 214), Ground = C3(120, 110, 98), Rock = C3(104, 100, 96), Cobblestone = C3(142, 134, 122), Glacier = C3(120, 132, 152), Limestone = C3(96, 106, 124), Pavement = C3(140, 154, 178), Ice = C3(172, 202, 218), Salt = C3(214, 226, 234), Slate = C3(50, 60, 88)} do T:SetMaterialColor(M[n], c) end
 local noise, abs, floor, AIR = math.noise, math.abs, math.floor, M.Air
 local function VL(x, z, doc)
 	local n1, n2 = noise(x / 41, z / 41, 21), noise(x / 11, z / 11, 31) local dd, _, v, loai, dt, dr = CACH(x, z) local that = BEN(x, z) > 0
