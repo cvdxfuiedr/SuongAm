@@ -23,11 +23,14 @@ local function DOC(x, z) return math.abs(H(x + 3, z) - H(x - 3, z)) + math.abs(H
 local lan = 0
 for a = -1620, 1620, 17 do for b = -1620, 1620, 17 do local x, z = a + R(-8, 8), b + R(-8, 8) if x * x + z * z > 1640 ^ 2 then continue end local dd, _, v, loai, dt, dr = CACH(x, z) if dr < 2 or dd < 1.5 then continue end local y, doc = H(x, z), DOC(x, z) if y > 34 or doc > 5 then continue end
 	local g, nn = R(0, 6.28), math.noise(x / 120, z / 120, 5) local muo = (x - muoi.x) ^ 2 + (z - muoi.z) ^ 2 < (muoi.r + 40) ^ 2
-	if y > 4.4 then local bo = math.min(H(x + 13, z), H(x - 13, z), H(x, z + 13), H(x, z - 13)) < 1
+	if y > 4.4 then local bo = math.min(H(x + 13, z), H(x - 13, z), H(x, z + 13), H(x, z - 13)) if bo > 1 and R(0, 1) < 0.55 then bo = 9 end bo = bo < 3.2
 		if bo and dd > 3 and THOANG(x, z, 2) and math.noise(x / 60, z / 60, 9) > -0.15 and TRONG(x, y, z, 3) then dem.say += 1 DAT(OO(x, z), "say" .. NG:NextInteger(1, 2), QUAY(x, y, z, g), R(0.8, 1.3), true) if dd > 9 and dr > 9 and dem.say % 9 == 0 and THOANG(x, z, 8) and XA(x, z, 40) and TRONG(x, y, z, 8) then dem.duoc += 1 cay[#cay + 1] = {x, z} DAT(OO(x, z), "duoc" .. NG:NextInteger(1, 2), QUAY(x, y - 0.4, z, g), R(0.9, 1.25)) end
 		elseif not muo and loai ~= "con" and nn > 0.12 and dd > 9 and dr > 10 and R(0, 1) < 0.17 and THOANG(x, z, 8) and XA(x, z, 26) and TRONG(x, y, z, 9) then dem.cay += 1 cay[#cay + 1] = {x, z} DAT(OO(x, z), "lieu" .. NG:NextInteger(1, 3), QUAY(x, y - 0.3, z, g), R(0.85, 1.25))
 		elseif R(0, 1) < 0.03 and dd > 8 and dr > 9 and THOANG(x, z, 5) and TRONG(x, y, z, 5) then dem.da += 1 DAT(OO(x, z), "hon" .. NG:NextInteger(1, 2), QUAY(x, y - 0.3, z, g), R(0.7, 1.4))
 		elseif not muo and loai ~= "con" and nn > -0.2 and R(0, 1) < 0.45 and THOANG(x, z, -14) and TRONG(x, y, z, 2) then dem.co += 1 DAT(OO(x, z), "coua" .. NG:NextInteger(1, 2), QUAY(x, y - 0.1, z, g), R(0.8, 1.4), true) end
+	elseif loai == "nong" then -- lội được: chỉ rải thưa, sậy và cỏ đi xuyên qua, cây có thân thì đứng xa lối
+		if math.noise(x / 46, z / 46, 9) > 0.12 and dd > 3 and R(0, 1) < 0.42 and THOANG(x, z, 2) and TRONG(x, y, z, 3) then dem.say += 1 DAT(OO(x, z), "say" .. NG:NextInteger(1, 2), QUAY(x, y, z, g), R(0.7, 1.2), true)
+		elseif R(0, 1) < 0.03 and dd > 12 and dr > 12 and THOANG(x, z, 12) and XA(x, z, 60) and TRONG(x, y, z, 9) then dem.duoc += 1 cay[#cay + 1] = {x, z} DAT(OO(x, z), "duoc" .. NG:NextInteger(1, 2), QUAY(x, y - 0.4, z, g), R(1, 1.4)) end
 	elseif loai == "long" and y < -20 then if math.noise(x / 70, z / 70, 14) > 0.05 and dd > 3 and R(0, 1) < 0.5 and THOANG(x, z, -10) and TRONG(x, y, z, 2.6) then dem.rong += 1 DAT(OO(x, z), "rongday", QUAY(x, y, z, g), R(0.7, 1.3), true)
 		elseif R(0, 1) < 0.035 and dd > 9 and dr > 9 and THOANG(x, z, 5) and TRONG(x, y, z, 5) then dem.da += 1 DAT(OO(x, z), if dem.da % 3 == 0 then "cocgay" else "hon" .. NG:NextInteger(1, 2), QUAY(x, y - 0.3, z, g), R(0.7, 1.3)) end end end lan += 1 if lan % 12 == 0 then task.wait() end end
 m.Parent = KHO local s = "" for k, n in dem do s ..= k .. " " .. n .. " " end print(s) BAOKHUON() DEM(m)

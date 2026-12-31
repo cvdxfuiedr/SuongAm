@@ -4,14 +4,28 @@
 
 ![Mặt bằng Map 3](anh-map3/01-mat-bang.png)
 
+## Sửa 31/12/2026: chỉ còn một hồ sâu
+Bạn sếp chơi thử thấy nhiều hồ quá, chạy nhanh là rơi xuống chết. Giờ chỉ **Lòng Phố Chìm** (Nhà Thờ Chìm, Hố Chuông) là sâu. Bốn hồ nhỏ, hai kênh, Rãnh Sâu (nay là Lạch Đông) và Cửa Xả thành nước nông 1,5 stud, bờ thoải, tự đi lên được. Vá bằng `mot-ho.mjs` sau `bo-tri.mjs`, trại, sân, khu giữ nguyên chỗ. Mặt bằng cũ: `mat-bang.mjs --cu`.
+
+![Trước và sau](anh-map3/08-truoc-sau-mot-ho.png)
+
+| | Trước | Sau |
+|---|---|---|
+| Nước sâu | 26% map | 13% |
+| Nước nông | 0 | 12% |
+| Cặp trại gần nhau phải vòng hơn 1,4 lần đường thẳng, nước cao | 4/144 | 0/177 |
+| Chạy xa nhất về sân boss (cao / rút) | 64 / 54 giây | 53 / 44 giây |
+
+Bỏ 14 cầu trên hồ cũ, thêm 26 lối lội thẳng. Cầu còn lại trên hồ rộng 26 (trước 20), có lan can. Mười trại đáy nay nằm trên bãi đất ẩm cao 5, đánh được cả hai ngày; sáu trại và hai boss nhỏ còn dưới đáy hồ. Mạn Tàu Lớn, Cồn Quan Tài nâng lên 23, có hai dốc, hai hầm vẫn nằm trong lòng cồn.
+
 ## Ý chính
 - **Đê Lớn** uốn chữ S từ tây sang đông, cao 26, rộng 72. Đường nhanh, nhìn xa.
-- **Năm lòng chìm** chiếm 25% map: lòng lớn ở giữa lệch đông nam có Phố Chìm, Nhà Thờ Chìm, Hố Chuông; bốn lòng nhỏ ở tây bắc, bắc, đông, tây nam.
-- **Ngày 1** đi quanh bờ hoặc băng ngang bằng cầu và mái nhà. **Ngày 2** xuống tận đáy, có 16 trại và 3 boss nhỏ chỉ gặp được lúc nước rút.
+- **Một hồ sâu** chiếm 13% map, ở giữa lệch đông nam: Phố Chìm, Nhà Thờ Chìm, Hố Chuông. Bốn đầm nông ở tây bắc, bắc, đông, tây nam.
+- **Ngày 1** đi quanh bờ hoặc băng ngang bằng cầu và mái nhà. **Ngày 2** xuống tận đáy, có 6 trại và 2 boss nhỏ chỉ gặp được lúc nước rút.
 - **Nhà Thờ Chìm** nằm dưới đáy, ngày 1 ngập hẳn, không cầu nào nối vào, chỉ thấy tháp nhô lên. Ngày 2 mới vào được, bốn cửa. Mọi đồ bên trong chỉ tính cho ngày 2.
 - **Mái Dãy Đông** là mái nhà nổi cạnh Nhà Thờ: ngày 1 làm cầu sang bờ đông, ngày 2 là chỗ leo lên khi nước dâng.
-- **Cống Đê** nối Rừng Cột Buồm với Phố Chìm, **Lạch Tang** nối Phố Chìm với Nghĩa Địa Thuyền Tang. Nước rút thì thành lối tắt chui dưới đê.
-- **Rãnh Sâu** phía đông và **Cửa Xả** phía nam luôn sâu, phải qua cầu.
+- **Cống Đê** nối Rừng Cột Buồm với Phố Chìm, **Lạch Tang** nối Phố Chìm với Nghĩa Địa Thuyền Tang. Cả hai đều lội được, cống là lối tắt chui dưới đê ở cả hai ngày.
+- **Lạch Đông** và **Cửa Xả** là lạch nông, băng qua chỗ nào cũng được.
 
 ## Độ cao
 | Mặt | Cao | Nước cao (4) | Nước rút (-29) |
@@ -19,12 +33,14 @@
 | Đê | 26 | Khô | Khô |
 | Đất, cồn, mái nhà | 8 | Khô | Khô |
 | Đáy lòng chìm | -30 | Sâu 34 | Tới mắt cá, chạy bình thường |
-| Rãnh Sâu, Cửa Xả | -60 | Sâu | Vẫn sâu |
+| Đầm nông, kênh, lạch | 2,5 | Ngập 1,5, chạy qua được | Bãi bùn lộ ra |
+| Bãi trại, bờ ngăn miệng kênh | 5 | Khô | Khô |
+| Mạn Tàu Lớn, Cồn Quan Tài | 23 | Khô | Khô |
 
 ## Khác Map 1 và Map 2
 | | Map 1 | Map 2 | Map 3 |
 |---|---|---|---|
-| Nhìn từ trên | Thành có tường ở giữa | Ba rễ xoáy | Đê chữ S, năm lòng nước |
+| Nhìn từ trên | Thành có tường ở giữa | Ba rễ xoáy | Đê chữ S, một hồ sâu, bốn đầm nông |
 | Đi lại | Phố và cổng | Hai tầng cố định | Đường đổi theo ngày |
 
 ## Đã kiểm trên giấy
@@ -32,14 +48,14 @@ Chạy `node tools/map3/mat-bang.mjs`: **ĐẠT**. Mỗi mực nước kiểm ri
 
 | Mục | Nước cao | Nước rút | Mức cho phép |
 |---|---|---|---|
-| Khu, trại, sân, chỗ nhỏ đi tới được | 109/109 chỗ khô | 134/134 | Tất cả |
+| Khu, trại, sân, chỗ nhỏ đi tới được | 120/120 | 134/134 | Tất cả |
 | Mặt đất đi tới được | 100% | 100% | Từ 97% |
-| Chạy từ xa nhất trong vòng 1 về sân boss | 64 giây | 54 giây | 100 giây |
-| Chỗ xa mọi thứ nhất | 277 stud | 245 stud | 280 stud |
-| Đường dài nhất không gặp gì | 320 stud | 240 stud | 560 stud |
+| Chạy từ xa nhất trong vòng 1 về sân boss | 53 giây | 44 giây | 100 giây |
+| Chỗ xa mọi thứ nhất | 245 stud | 245 stud | 280 stud |
+| Đường dài nhất không gặp gì | 270 stud | 270 stud | 560 stud |
 
 - Sáu sân boss khô ở cả hai mực nước, phẳng và trống trong bán kính 150 stud, không cầu hay dốc nào chen vào.
-- Nước dâng: đứng chỗ xa nhất dưới đáy, chạy 12,4 giây là tới chỗ khô; từ trong Nhà Thờ là 11,9 giây, tính cả đường vòng qua cửa. Chuông báo trước 20 giây.
+- Nước dâng: đứng chỗ xa nhất dưới đáy, chạy 12,8 giây là tới chỗ khô; từ trong Nhà Thờ là 11,9 giây, tính cả đường vòng qua cửa. Chuông báo trước 20 giây.
 - Bãi trại bán kính 34 stud, bãi boss nhỏ 45, không vướng mép hay cầu.
 - Máy kiểm đã thử bằng chín bản cố tình làm hỏng (`--hong=cau`, `doc`, `san`, `sanngap`, `trai`, `dungdoc`, `trong`, `cua`, `nhathokho`), bắt được cả chín.
 
@@ -65,14 +81,14 @@ Mọi khu đã thay khối thô bằng hình thật, giữ nguyên chỗ đứng
 Lái buôn: năm thuyền hàng. Hầm phong ấn: xem bảng dưới.
 
 ### Sáu hầm phong ấn (phòng ẩn)
-Model `Map3.PhongAn`, thẻ y như Map 1 và Map 2 nên code cơ quan dùng luôn được: 6 `PhongAn_TuongGia`, 7 `PhongAn_Ruong`, 4 `PhongAn_Quai`. Bốn hầm ở đáy chìm chỉ vào được lúc nước rút; sàn các hầm này ngang đáy lòng chìm (-30), không đào sâu hơn vì đứng sâu quá 3 stud dưới nước là bị kéo về bờ.
+Model `Map3.PhongAn`, thẻ y như Map 1 và Map 2 nên code cơ quan dùng luôn được: 6 `PhongAn_TuongGia`, 7 `PhongAn_Ruong`, 4 `PhongAn_Quai`. Hai hầm ở đáy chìm chỉ vào được lúc nước rút, bốn hầm kia vào được cả hai ngày; sàn hai hầm đáy ngang đáy lòng chìm (-30), không đào sâu hơn vì đứng sâu quá 3 stud dưới nước là bị kéo về bờ.
 
 | Hầm | Cửa (x, z) | Vào được khi | Bên trong | Rương (bậc) | Quái |
 |---|---|---|---|---|---|
 | Hầm rượu Phố Chìm | -8, 180 | nước rút | vòm đá, thùng rượu, giá chai | 2 rương: 2 và 1 | có |
 | Lòng quả chuông | 352, 798 | nước rút | chui vào dưới vành quả chuông nằm nghiêng | 3 | không |
-| Khoang đáy Tàu Lớn | -828, -776 | nước rút | sườn tàu, hòm hàng, võng | 3 | có |
-| Quan tài hai đáy | -850, 795 | nước rút | hầm mộ, quan tài mở nắp, nến xanh | 3 | có |
+| Khoang đáy Tàu Lớn | -829, -776 (cao 5) | luôn khô | sườn tàu, hòm hàng, võng | 3 | có |
+| Quan tài hai đáy | -850, 795 (cao 5) | luôn khô | hầm mộ, quan tài mở nắp, nến xanh | 3 | có |
 | Ruột Đê | 478, -468 | luôn khô | bánh răng cửa cống, bia đá | 2 | có |
 | Buồng máy bánh xe | 957, -200 | luôn khô | nhà đá riêng cạnh nhà máy, bánh răng gỗ | 2 | không |
 

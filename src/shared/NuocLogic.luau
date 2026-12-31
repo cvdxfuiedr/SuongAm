@@ -5,7 +5,7 @@ local N = {}
 
 N.KIEU, N.TU = "NuocKieu", "NuocTu" -- thuộc tính của workspace: đang chạy bảng giờ nào, tính từ giây nào (giờ chung)
 N.THE = { mat = "Map3_MatNuoc", cua = "Map3_CuaNhaTho", chuong = "Map3_ChuongNuoc" }
-N.CAO, N.RUT = 4, -29 -- mặt nước lúc đầy, lúc cạn. Đất khô ở 8, đáy đầm -30, Rãnh Sâu và Cửa Xả -60 nên lúc nào cũng ngập
+N.CAO, N.RUT = 4, -29 -- mặt nước lúc đầy, lúc cạn. Đất khô ở 8, đáy Phố Chìm -30. Nước nông 2,5 thì chỉ ngập tới đầu gối, lội qua được
 N.SAU = 3 -- ngập quá chừng này stud là chỗ sâu
 N.MAU, N.MAU_LAI, N.LAI = 0.08, 0.12, 30 -- bị nước đánh dạt vào bờ mất chừng này phần máu tối đa, lặn lại trong LAI giây thì mất nhiều hơn
 N.CHUA = 0.3 -- nước không bao giờ kéo máu xuống dưới phần này: rơi hồ lúc đang yếu không phải là án tử

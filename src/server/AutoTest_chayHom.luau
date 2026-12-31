@@ -52,7 +52,7 @@ return function(t)
 		local h, sao = ha(g)
 		if not h then table.insert(loi, g.id .. " " .. tostring(sao)) continue end
 		if not dat(h) then table.insert(le, g.id .. " không nằm trên đất") end
-		if Nuoc.co and h.y < Nuoc.muc() - 1.5 then table.insert(le, g.id .. " dưới nước") end
+		if Nuoc.co and h.y < Nuoc.muc() - 2.1 then table.insert(le, g.id .. " dưới nước") end
 		if (h.x - g.x) ^ 2 + (h.z - g.z) ^ 2 > 90 ^ 2 then table.insert(le, g.id .. " văng xa") end
 		if not (h.model.Parent and h.model.Neo:FindFirstChildOfClass("ProximityPrompt")) then table.insert(le, g.id .. " không có lời nhắc") end
 	end
@@ -73,7 +73,7 @@ return function(t)
 		for _, h in homs() do chim += h.y < 0 and 1 or 0 end
 		Nuoc.doi("cao")
 		local function kho()
-			for _, h in homs() do if h.y < Nuoc.muc() - 0.5 or not h.model.Parent or not dat(h) then return false end end
+			for _, h in homs() do if h.y < Nuoc.muc() - 2.1 or not h.model.Parent or not dat(h) then return false end end
 			return true
 		end
 		-- nước không giết người: lên bờ phải ở trong vòng sáng, đang yếu thì không mất thêm, vừa lên bờ thì không ai đánh trúng

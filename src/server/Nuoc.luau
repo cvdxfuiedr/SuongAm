@@ -204,7 +204,7 @@ function Nuoc.init(a)
 		return Nuoc.sau(y)
 	end
 	Loot.uot = function(y: number): boolean
-		return Nuoc.co and y < Nuoc.muc() - 1.5 -- lúc cạn, đáy đầm xâm xấp 1 stud: vẫn là chỗ khô
+		return Nuoc.co and y < Nuoc.muc() - 2 -- nước nông 1,5 stud, hay đáy đầm lúc cạn xâm xấp 1 stud, thì hòm cứ nằm đó
 	end
 	Loot.bo = bo
 	Nuoc.doi("cao")
