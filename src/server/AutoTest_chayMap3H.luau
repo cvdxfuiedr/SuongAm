@@ -99,6 +99,7 @@ return function(t)
 	hoi(a, CFrame.new(day + Vector3.new(0, 0.5, 0)))
 	Mobs.clear()
 	check("nước rút: a đứng dưới đáy", at(a).Y < -15, at(a).Y)
+	F(a).downs = 0 -- các mục trên đã cho a gục mấy lần, gục càng nhiều thì cứu càng lâu: tính lại như lần gục đầu
 	Fight.knock(a)
 	until_(function() return down(a) end, 2)
 	local n0 = #datTin
@@ -126,7 +127,7 @@ return function(t)
 		don += 1
 		task.wait(0.5)
 	end
-	check("đồng đội đánh cứu được a ngay chỗ dạt vào", ok and up(a) and don <= 9, don .. " đòn")
+	check("đồng đội đánh cứu được a ngay chỗ dạt vào", ok and up(a) and don <= 9, ("%d đòn, chỗ đứng %s, cách %s, b còn %.0f máu, gục %s, %d quái, a %s"):format(don, tostring(ok), tostring(at(b) - at(a)), F(b).f.hp, tostring(down(b)), #Mobs.list(), tostring(at(a))))
 
 	-- ===== túi nổi =====
 	nuoc("ngay1", 470)

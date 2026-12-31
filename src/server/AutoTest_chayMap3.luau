@@ -122,7 +122,7 @@ return function(t)
 		check(mark.Name .. ": máy khách vẽ đủ hình", #sai == 0, table.concat(sai, "; "))
 		-- quái có tới được người không: con nào cũng phải từng ở trong tầm 16 stud (hoặc bắn, gài từ xa)
 		local gan, t0 = {}, os.clock()
-		local function du(kind) local k = M.KINDS[kind] return k.back and 40 or k.startAt > 16 and 24 or 16 end
+		local function du(kind) local k = M.KINDS[kind] return k.back and (k.far or 39) + 1 or k.startAt > 16 and 24 or 16 end
 		until_(function()
 			me().f.invulnUntil = math.huge
 			local r = at()
@@ -1021,18 +1021,19 @@ return function(t)
 		check("mụ lưới: trúng thì chân chậm", (me().f.slowUntil or me().chamTill or 0) > Fight.clock() or (p:GetAttribute("Cham") ~= nil), tostring(me().f.slowUntil))
 		-- phi tiêu: ba lần thì ngấm độc
 		m = sinh("KeThoiPhiTieu", 0, "ThoiTieu", 18)
-		local phat, luc = 0, nil
+		local phat, luc, ngam, cu = 0, nil, false, Mobs.onDoc
+		Mobs.onDoc = function(q) ngam = true if cu then cu(q) end end
 		hp = me().f.hp
-		local dau = {}
 		until_(function()
 			local h = me().f.hp
 			if h < hp then
-				table.insert(dau, hp - h)
-				if hp - h <= 7.5 then luc = luc or phat else phat += 1 end
+				phat += 1
+				if ngam then luc = luc or phat end
 			end
 			hp = h
 			return luc ~= nil or phat > 5
 		end, 30)
+		Mobs.onDoc = cu
 		check("phi tiêu: trúng ba lần thì mới ngấm độc", luc == 3, ("độc sau %s mũi"):format(tostring(luc)))
 		-- cá hút người
 		m = sinh("CaNuotChuong", 0, "CaNuot", 15)
@@ -1125,7 +1126,7 @@ return function(t)
 		task.wait(1)
 		local v = rf:InvokeClient(p, "boss")
 		check("hình mới của Map 3, chân chạm đất", v.khoi > 10 and v.thap < 0.8 and v.cao > 11, ("%d khối, thấp %.1f, cao %.1f"):format(v.khoi, v.thap, v.cao))
-		if phan == "D" then check("cỡ mới của Mẹ Đầm Lầy", C.RADIUS == 6.5 and C.ATTACKS.DapBun.range == 15, C.RADIUS) end
+		if phan == "D" then check("cỡ mới của Mẹ Đầm Lầy", C.RADIUS == 6.5 and C.ATTACKS.DapBun.range == 18, C.RADIUS) end
 		local function don(pha)
 			for name, a in C.ATTACKS do
 				if a.pha and a.pha ~= pha then continue end
