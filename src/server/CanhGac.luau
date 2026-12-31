@@ -6,6 +6,7 @@ local B = require(Shared.BossMapLogic)
 local M = require(Shared.MobConfig)
 local L = require(Shared.MobLogic)
 local K = require(Shared.LootLogic)
+local C = require(Shared.CoQuanLogic)
 local TL = require(Shared.TraiLon)
 local MAP = require(Shared.RunConfig).MAP
 local DoKho = require(Shared.DoKhoLogic)
@@ -92,7 +93,7 @@ local function fallen(g, i: number, info)
 				table.insert(list, m.player)
 			end
 		end
-		Loot.reward(list, seed + tonumber(g.id:match("%d+")) * 131 + day, math.min(3, g.bac + 1))
+		Loot.reward(list, seed + tonumber(g.id:match("%d+")) * 131 + day, math.min(3, g.bac + 1), true)
 	end
 	if g.what ~= "trai" and cleared(g) then -- boss đi cặp: hạ đủ hai mới có thưởng
 		rewardBoss(g, info)
@@ -214,7 +215,7 @@ local function add(mark: BasePart, what: string, men, bac: number, manh: number?
 end
 
 -- Kẻ Thổi Kèn vừa thổi trọn một hơi: ít lính nghe thấy quá thì có thêm lính chạy tới cho đủ, hiện ra ngoài tầm mắt người bị nhắm
-function CanhGac.ken(who, e)
+function CanhGac.ken(who, e, now: number)
 	if who.khoa then
 		daThoi[who.khoa] = true -- cất trại đi rồi quay lại cũng không thổi thêm lần nữa
 	end
@@ -225,9 +226,10 @@ function CanhGac.ken(who, e)
 	if not at then
 		return
 	end
+	local n = C.goi(Mobs.list(), who, who.x, who.z, e.tam, now, e.key)
 	local a0 = math.atan2(who.z - at.z, who.x - at.x) -- phía sau lưng kẻ thổi, không phải sau lưng người chơi
 	local mine = turn
-	for i = 1, e.goi do
+	for i = 1, e.goi - n do
 		task.delay(0.8 + i * 0.5, function()
 			if mine ~= turn then
 				return

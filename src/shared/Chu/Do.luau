@@ -8,6 +8,8 @@ return {
 	VK_DaoGam = { vi = "Dao Găm", en = "Dagger" },
 	VK_KiemBan = { vi = "Kiếm Bản", en = "Greatsword" },
 	VK_BuaTa = { vi = "Búa Tạ", en = "Maul" },
+	VK_BuaXich = { vi = "Búa Xích", en = "Chain Flail" },
+	VKM_BuaXich = { vi = "Vòng qua khiên, vung lâu", en = "Goes around shields, slow swing" },
 	VK_LuoiHai = { vi = "Lưỡi Hái", en = "Scythe" },
 	VKM_ChuyDai = { vi = "Vừa tay, đều đòn", en = "Steady and balanced" },
 	VKM_GuomDai = { vi = "Nhanh, nhẹ, tầm ngắn", en = "Fast, light, short reach" },

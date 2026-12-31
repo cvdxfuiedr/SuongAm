@@ -46,10 +46,14 @@ return function(t)
 		go(x, y + 3.2, z)
 		local du = until_(function() return ra(g) end, 5)
 		local ket = {}
+		for lan = 1, 2 do -- đang chạy sượt qua gốc cây thì không tính: hỏng mới xem lại lần nữa
+		if lan == 2 then if #ket == 0 then break end table.clear(ket) task.wait(1.5) end
 		for _, o in g.men do
 			local m = o.m
 			local h = m and dat(m.x, m.z, m.y)
-			if m and (not h or math.abs(h - m.y) > 1.3 or #workspace:GetPartBoundsInBox(CFrame.new(m.x, m.y + 4, m.z), Vector3.new(1.4, 3, 1.4), over) > 0) then table.insert(ket, m.kind) end
+			if m and (not h or math.abs(h - m.y) > 1.3 or #workspace:GetPartBoundsInBox(CFrame.new(m.x, m.y + 4, m.z), Vector3.new(1.4, 3, 1.4), over) > 0) then local vat = workspace:GetPartBoundsInBox(CFrame.new(m.x, m.y + 4, m.z), Vector3.new(1.4, 3, 1.4), over)[1]
+				table.insert(ket, ("%s %s cách tâm %.1f, đất %s, chân %.1f, vướng %s"):format(m.kind, m.state, math.sqrt((m.x - g.x) ^ 2 + (m.z - g.z) ^ 2), tostring(h), m.y, vat and vat:GetFullName() .. " " .. tostring(vat.Size) or "không")) end
+		end
 		end
 		check(("Trai%d: trại lớn ra đủ 7 hoặc 8 con, không kẹt, không lơ lửng"):format(i), du and #g.men >= 7 and #g.men <= 8 and #ket == 0, #g.men .. " " .. table.concat(ket, ","))
 		local st = Loot.debug and Loot.debug()[p]

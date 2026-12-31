@@ -345,6 +345,18 @@ function C.hears(m, x: number, z: number, range: number): boolean
 	return m.state == "idle" and not m.rieng and not m.march and not m.only and not m.k.flee and not m.k.big and (m.x - x) ^ 2 + (m.z - z) ^ 2 <= range * range
 end
 
+-- báo động từ m: con nào đang rảnh trong tầm thì chạy tới đánh key. Dùng chung cho kẻ báo động, quạ canh, Kẻ Thổi Kèn. Trả về số con nghe thấy
+function C.goi(mobs, m, x: number, z: number, range: number, now: number, key): number
+	local n = 0
+	for _, o in mobs do
+		if o ~= m and not o.wakeAt and C.hears(o, x, z, range) then
+			o.wakeAt, o.wakeKey = now + 0.3 + n % 5 * 0.15, key
+			n += 1
+		end
+	end
+	return n
+end
+
 -- có tiếng động ở (x, z): con nào đang rảnh trong tầm thì đi tới xem, lính canh thì quay mặt sang nhìn. Trả về số con nghe thấy
 function C.noise(mobs, x: number, z: number, range: number, now: number): number
 	local n = 0

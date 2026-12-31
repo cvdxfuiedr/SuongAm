@@ -16,7 +16,7 @@ local current = nil -- món đang chọn cho nút dùng (theo tên, túi đổi 
 local coolTill, sign = 0, ""
 local flying = {} -- { model, from, to, t0, secs, arc }
 
-local COLOR = { theluc = { 120, 190, 110 }, bom = { 236, 120, 60 }, dao = { 186, 196, 210 }, mo = { 240, 170, 70 }, bui = { 170, 150, 255 }, suong = { 130, 200, 220 }, hoisinh = { 255, 226, 150 }, sanh = { 200, 150, 110 }, keo = { 150, 170, 200 }, dau = { 230, 225, 205 } }
+local COLOR = { theluc = { 120, 190, 110 }, bom = { 236, 120, 60 }, dao = { 186, 196, 210 }, mo = { 240, 170, 70 }, bui = { 170, 150, 255 }, suong = { 130, 200, 220 }, hoisinh = { 255, 226, 150 }, sanh = { 200, 150, 110 }, keo = { 150, 170, 200 }, giaidoc = { 120, 196, 150 }, dau = { 230, 225, 205 } }
 V.COLOR = COLOR
 local KEYS = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four }
 for _, id in D.MO do

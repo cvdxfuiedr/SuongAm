@@ -403,6 +403,17 @@ local function onChest(name: string, bac: any, p: Player, st, kieu: string?, tha
 		Loot.onOpen(p)
 	end
 	local item, n = K.chest(seed, name, p.UserId, bac, kieu, noi)
+	local o = name:match("^Ruong%d+$") and workspace.BanDo.Moc:FindFirstChild(name)
+	if o and o:GetAttribute("Ngap") then -- rương đáy đầm Map 3: đồ riêng của map
+		local vk, bua, du = K.day(seed, name, p.UserId, st.s.luat)
+		item.id = vk or item.id
+		if bua then
+			table.insert(st.pending, { id = uid(), kind = "thuong", options = K.rieng3(seed, name, p.UserId, bua) })
+		end
+		if du then
+			giveUse(p, st, du, 1)
+		end
+	end
 	say(p, "TB_DOM", gainSouls(p, st, n))
 	remote:FireClient(p, "fx", { kind = "ruong", name = name, tier = item.tier })
 	if thap then
@@ -893,7 +904,7 @@ end
 function Loot.nightWon(n: number, them: boolean?)
 	for p, st in states do
 		say(p, "TB_DOM", gainSouls(p, st, K.NIGHT_SOULS[n] or 0))
-		table.insert(st.pending, { id = uid(), kind = "thuong", dem = n, options = K.nightReward(seed, n, p.UserId, them) })
+		table.insert(st.pending, { id = uid(), kind = "thuong", dem = n, options = K.nightReward(seed, n, p.UserId, them, st.s.luat) })
 		mark(p, st)
 	end
 end
@@ -1037,12 +1048,12 @@ end
 
 -- ===== cho DiaDiem, SuKien =====
 -- mở bảng chọn 1 trong 3 cho từng người. bac 1..3 như đội trưởng, 4 thì hơn hẳn. Đang bận thì món chờ trong túi
-function Loot.reward(players: { Player }, from: number, bac: number)
+function Loot.reward(players: { Player }, from: number, bac: number, rieng: boolean?) -- rieng: chỗ khó, có thể ra đồ riêng của map
 	for _, p in players do
 		local st = states[p]
 		if st then
 			local id = uid()
-			table.insert(st.pending, { id = id, kind = "thuong", options = K.gift(from, id, p.UserId, bac) })
+			table.insert(st.pending, { id = id, kind = "thuong", options = rieng and K.rieng(K.gift(from, id, p.UserId, bac), K.rng(from, "rieng", id, p.UserId), st.s.luat) or K.gift(from, id, p.UserId, bac) })
 			mark(p, st)
 		end
 	end

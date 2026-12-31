@@ -397,14 +397,8 @@ end
 
 -- ===== kẻ báo động =====
 local function alarm(e, m, key, now: number)
-	local n = 0
 	local cam = Dam.cam(e) -- chuông của nó bị bắn câm rồi: chỉ mình nó vào đánh
-	for _, o in cam and {} or Mobs.list() do
-		if o ~= m and C.hears(o, m.x, m.z, e.o.tam) then
-			o.wakeAt, o.wakeKey = now + 0.3 + n % 5 * 0.15, key
-			n += 1
-		end
-	end
+	C.goi(cam and {} or Mobs.list(), m, m.x, m.z, e.o.tam, now, key)
 	m.wakeAt, m.wakeKey = now + 0.6, key
 	fx("bao", e, { id = m.id, r = cam and 0 or e.o.tam })
 	tellNear(e.box, 90, cam and "D_CHUONG_TIT" or "CQ_BAO")

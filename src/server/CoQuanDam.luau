@@ -528,7 +528,7 @@ local function boat(now: number, dt: number)
 					Loot.stone(m.player, T.da)
 				end
 			end
-			Loot.reward(list, s2 + 77, T.bac)
+			Loot.reward(list, s2 + 77, T.bac, true)
 			kit.fx("tang", e, { loi = "B_TANG_XONG" })
 		end
 	end

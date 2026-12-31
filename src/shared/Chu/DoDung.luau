@@ -13,6 +13,8 @@ return {
 	DU_suong = { vi = "Bùa Trốn Sương", en = "Mist Ward" },
 	DU_hoisinh = { vi = "Bùa Hồi Sinh", en = "Second Breath" },
 	DU_sanh = { vi = "Mảnh Sành", en = "Clay Shard" },
+	DU_giaidoc = { vi = "Lọ Giải Độc", en = "Antidote" },
+	DUM_giaidoc = { vi = "Hết độc ngay, 25 giây không ngấm độc", en = "Cures poison, immune for 25s" },
 	DU_keo = { vi = "Kẹo Lặng", en = "Hush Candy" },
 	DU_dau = { vi = "Đầu Lâu Mồi", en = "Bait Skull" },
 	DUM_sanh = { vi = "Ném cho kêu, quái đang rảnh đi tới xem", en = "Clatters, idle foes go and look" },

@@ -46,6 +46,8 @@ return {
 	LUATM_cucdo = { vi = "Đánh mạnh thêm 12%, đang vung không bị ngắt. Bùa Hồi Sinh không cháy, đồng đội cứu lâu hơn", en = "+12% damage, swings can't be interrupted. No Second Breath, slower to be revived" },
 	LUAT_daydoi = { vi = "Dây Buộc Đôi", en = "Twin Cord" },
 	LUATM_daydoi = { vi = "Uống bình: bạn hồi 40%, đồng đội đứng gần hồi 25%", en = "Flask heals you 40% and nearby allies 25%" },
+	LUAT_vooc = { vi = "Vỏ Ốc Chìm", en = "Sunken Shell" },
+	LUATM_vooc = { vi = "Đứng yên 3 giây thì hồi máu dần, tới 70% máu. Bình hồi ít hơn một chút", en = "Stand still 3s to slowly heal up to 70% HP. Flasks heal a bit less" },
 	LUAT_vokiem = { vi = "Vỏ Kiếm Rỗng", en = "Hollow Scabbard" },
 	LUATM_vokiem = { vi = "Đỡ chuẩn trả 15 thể lực. Đỡ thường tốn thêm 20%", en = "Perfect guard gives 15 stamina. Normal guard costs 20% more" },
 	LUAT_THAY = { vi = "Thay cho %s", en = "Replaces %s" },

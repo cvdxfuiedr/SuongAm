@@ -8,8 +8,11 @@ local Chat = script and require(script.Parent.ChatLogic) or require("./ChatLogic
 local Luat = script and require(script.Parent.BuaLuat) or require("./BuaLuat")
 local Rung = script and require(script.Parent.RungLogic) or require("./RungLogic")
 local Loot = {}
+Loot.MAP = script and require(script.Parent.RunConfig).MAP or 1
+-- đồ riêng từng map: chỉ ra ở chỗ khó (rương đáy đầm, trại lớn, boss). vk, luat: khả năng món vũ khí, món cuối trong bảng chọn đổi thành đồ riêng | ruong: rương đáy đầm: khả năng ra đúng vũ khí riêng, kèm bùa riêng, kèm đồ dùng riêng
+Loot.RIENG = { [3] = { vuKhi = "BuaXich", bua = "vooc", do_ = "giaidoc", vk = 0.5, luat = 0.35, ruong = { 0.35, 0.2, 0.6 } } }
 
-Loot.ORDER = { "ChuyDai", "GuomDai", "RiuLon", "GiaoDai", "DaoGam", "KiemBan", "BuaTa", "LuoiHai" }
+Loot.ORDER = { "ChuyDai", "GuomDai", "RiuLon", "GiaoDai", "DaoGam", "KiemBan", "BuaTa", "LuoiHai", "BuaXich" }
 Loot.SLOTS = 4
 Loot.TIER_DMG = { 1, 1.15, 1.32, 1.5 }
 Loot.MAX_FLASKS = 6
@@ -38,7 +41,7 @@ Loot.CHEST_SOULS = { 40, 60, 85 }
 Loot.BAC_MULT = { 1, 1.3, 1.65 }
 -- tỉ lệ ra từng bậc đồ theo Bac của rương / trại
 Loot.TIER_ODDS = { { 75, 25, 0, 0 }, { 25, 55, 20, 0 }, { 0, 40, 45, 15 } }
-Loot.WEAPON_ODDS = { ChuyDai = 1, GuomDai = 2, RiuLon = 2, GiaoDai = 2, DaoGam = 2, KiemBan = 2, BuaTa = 2, LuoiHai = 2 }
+Loot.WEAPON_ODDS = { ChuyDai = 1, GuomDai = 2, RiuLon = 2, GiaoDai = 2, DaoGam = 2, KiemBan = 2, BuaTa = 2, LuoiHai = 2, BuaXich = 0 } -- 0: đồ riêng của map, chỉ ra qua Loot.rieng
 -- vũ khí có chất (lửa, sét, độc...): khả năng theo bậc món. Địa điểm mang chất thì hay ra đúng chất đó hơn
 Loot.CHAT_ODDS = { 0.2, 0.4, 0.6, 0.75 }
 Loot.CHAT_NOI = { them = 0.3, dung = 0.75 } -- thêm chừng này khả năng có chất, trong đó chừng này phần là chất của địa điểm
@@ -252,14 +255,53 @@ local function offer(rand, odds, tier: number, noi: string?)
 	return out
 end
 
+-- đổi một món trong bảng chọn thành đồ riêng của map. rand riêng nên không xáo các món còn lại. co: lá bùa luật đang đeo
+function Loot.rieng(out, rand, co: string?)
+	local r = Loot.RIENG[Loot.MAP]
+	local a, b = rand(), rand()
+	if not r then
+		return out
+	end
+	if a < r.vk then
+		for _, o in out do
+			if o.kind == "vukhi" then
+				o.item.id = r.vuKhi
+				break
+			end
+		end
+	end
+	if b < r.luat and co ~= r.bua and #out >= 2 then
+		out[#out] = { kind = "luat", id = r.bua }
+	end
+	return out
+end
+
+-- bảng chọn kèm rương đáy đầm: hai lá thường và lá riêng
+function Loot.rieng3(seed: any, name: string, userId: number, bua: string)
+	local out = Loot.charmPick(seed, "day", name, userId)
+	out[3] = { kind = "luat", id = bua }
+	return out
+end
+
+-- rương đáy đầm: có thành vũ khí riêng không, kèm lá bùa riêng không, kèm đồ dùng riêng không
+function Loot.day(seed: any, name: string, userId: number, co: string?): (string?, string?, string?)
+	local r, rand = Loot.RIENG[Loot.MAP], Loot.rng(seed, "day", name, userId)
+	local a, b, c = rand(), rand(), rand()
+	if not r then
+		return nil, nil, nil
+	end
+	return a < r.ruong[1] and r.vuKhi or nil, b < r.ruong[2] and co ~= r.bua and r.bua or nil, c < r.ruong[3] and r.do_ or nil
+end
+
 -- 3 phần thưởng của đội trưởng
 function Loot.reward(seed: any, id: any, userId: number, bac: any)
 	return offer(Loot.rng(seed, "thuong", id, userId), Loot.TIER_ODDS[bacOf(bac)], bacOf(bac) + 1)
 end
 
 -- 3 phần thưởng sau khi hạ boss đêm: cùng kiểu, bậc cao hơn. them: đã dâng Vật Tế thì có món thứ 4, vũ khí bậc như hầm mộ ngày 2, khác loại với các món kia
-function Loot.nightReward(seed: any, night: number, userId: number, them: boolean?)
+function Loot.nightReward(seed: any, night: number, userId: number, them: boolean?, co: string?)
 	local out = offer(Loot.rng(seed, "dem", night, userId), Loot.NIGHT_ODDS[math.clamp(night, 1, #Loot.NIGHT_ODDS)], Loot.NIGHT_CHARM)
+	Loot.rieng(out, Loot.rng(seed, "rieng dem", night, userId), co)
 	if them then
 		local rand, used = Loot.rng(seed, "te", night, userId), {}
 		for _, o in out do
@@ -293,7 +335,7 @@ end
 -- 3 món để chọn của boss nhỏ, boss ngoài map, tháp ấn, kho báu. what: tên trong Loot.PRIZE
 function Loot.prize(seed: any, what: string, id: any, userId: number, bac: any, noi: string?, alone: boolean?, co: string?)
 	local p = Loot.PRIZE[what]
-	return withLuat(offer(Loot.rng(seed, what, id, userId), p.odds[bacOf(bac)], p.bua[bacOf(bac)], noi), Loot.rng(seed, "luat", what, id, userId), Luat.CHANCE, alone, co)
+	return Loot.rieng(withLuat(offer(Loot.rng(seed, what, id, userId), p.odds[bacOf(bac)], p.bua[bacOf(bac)], noi), Loot.rng(seed, "luat", what, id, userId), Luat.CHANCE, alone, co), Loot.rng(seed, "rieng", what, id, userId), co)
 end
 
 -- 3 lá bùa khác nhau. what: khoBua | bo
@@ -565,6 +607,10 @@ function Loot.market(seed: any, name: string, userId: number, hiem: boolean, day
 		item(Dung.jar(rand), 1) -- quầy thường luôn có một lọ mỡ
 	end
 	local pool = { "bom", "dao", "mo", "bui", "suong", "keo", "dau" }
+	local rieng = Loot.RIENG[Loot.MAP]
+	if rieng and not hiem then
+		item(rieng.do_, 1) -- quầy thường của map có đồ riêng thì luôn bán một lọ
+	end
 	while #out < 6 do
 		local id = pool[math.min(#pool, math.floor(rand() * #pool) + 1)]
 		id = id == "mo" and Dung.jar(rand) or id

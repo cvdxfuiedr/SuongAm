@@ -102,4 +102,18 @@ return {
 		dot = { light = -0.1, heavy = -0.5 },
 		tich = 1.15,
 	},
+	-- ===== riêng Map 3 (Đầm Chuông Chìm), số tạm =====
+	-- Quả tạ ở đầu xích: vòng qua khiên và tấm cửa cống (xuyen, MobLogic). Bù lại vung lâu, chỉ trúng một con, đánh con không khiên thì kém món khác một chút
+	BuaXich = {
+		LIGHT = {
+			{ damage = 27, poise = 6.9, cost = 17.5, hit = 0.3, cancel = 0.4, free = 0.62 },
+			{ damage = 27, poise = 6.9, cost = 17.5, hit = 0.3, cancel = 0.4, free = 0.62 },
+			{ damage = 42, poise = 10.6, cost = 21, hit = 0.42, cancel = 0.58, free = 0.9 },
+		},
+		HEAVY = { damage = 74, poise = 19.5, cost = 38, hit = 0.64, cancel = 0.84, free = 1.18 },
+		range = { light = 11.5, heavy = 12.5 },
+		targets = { light = 1, heavy = 2 },
+		dot = { light = 0.35, heavy = 0.2 },
+		xuyen = true,
+	},
 }

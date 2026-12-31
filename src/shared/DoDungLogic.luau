@@ -17,9 +17,10 @@ D.KINDS = {
 	sanh = { max = 4, gia = 25, nem = true, thang = true, ngay = true, far = 28, speed = 46, r = 34 }, -- vỡ kêu: quái đang rảnh trong r stud đi tới xem
 	keo = { max = 2, gia = 90, ngay = true, secs = 20, thay = 0.4, nghe = 5 }, -- quái chỉ thấy từ thay phần tầm nhìn, nghe từ nghe stud. Ra đòn là hết
 	dau = { max = 2, gia = 110, nem = true, thang = true, ngay = true, far = 24, speed = 40, moi = 6, tam = 40 }, -- lính trong tam stud bỏ người mà vây lấy nó trong moi giây
+	giaidoc = { max = 3, gia = 45, secs = 25 }, -- riêng Map 3: hết độc ngay, trong secs giây không ngấm độc lại (Mobs đọc thuộc tính Dung_giaidoc)
 	hoisinh = { max = 1, gia = 400, tu = true, motMinh = true },
 }
-D.ORDER = { "theluc", "bom", "dao", "mo", "bui", "suong", "sanh", "keo", "dau", "hoisinh" }
+D.ORDER = { "theluc", "bom", "dao", "mo", "bui", "suong", "sanh", "keo", "dau", "giaidoc", "hoisinh" }
 D.MO = { "mo" } -- 6 lọ mỡ, bôi lọ mới thì lọ cũ hết
 for _, chat in { "set", "thanh", "mau", "bang", "doc" } do
 	local id = "mo_" .. chat
@@ -30,7 +31,7 @@ for _, chat in { "set", "thanh", "mau", "bang", "doc" } do
 end
 
 -- món dùng xong còn tác dụng một lúc: thuộc tính Dung_<món> trên người và đồng hồ trên màn hình
-D.BUFFS = { "theluc", "suong", "keo", table.unpack(D.MO) }
+D.BUFFS = { "theluc", "suong", "keo", "giaidoc", table.unpack(D.MO) }
 
 -- tỉ lệ từng món theo chỗ rơi: { món, phần, số cái mỗi lần }. "mo" = một trong 6 lọ, đều nhau
 D.ODDS = {
@@ -38,6 +39,17 @@ D.ODDS = {
 	thung = { { "theluc", 3, 1 }, { "dao", 4, 2 }, { "bom", 3, 1 }, { "mo", 2, 1 }, { "suong", 1, 1 }, { "sanh", 3, 2 }, { "keo", 1, 1 } },
 	ruong = { { "bom", 3, 2 }, { "mo", 3, 1 }, { "bui", 3, 1 }, { "suong", 2, 1 }, { "keo", 2, 1 }, { "dau", 2, 1 }, { "hoisinh", 1, 1 } },
 }
+
+-- món riêng của map: chỉ map đó mới rơi
+D.RIENG = { [3] = { quai = { "giaidoc", 2, 1 }, thung = { "giaidoc", 2, 1 }, ruong = { "giaidoc", 2, 2 } } }
+function D.themMap(map: number)
+	for from, row in D.RIENG[map] or {} do
+		table.insert(D.ODDS[from], row)
+	end
+end
+if script then
+	D.themMap(require(script.Parent.RunConfig).MAP)
+end
 
 local function whole(v: any): number?
 	return type(v) == "number" and v == v and v % 1 == 0 and v or nil

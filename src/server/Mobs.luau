@@ -6,9 +6,10 @@ local M = require(Shared.MobConfig)
 local L = require(Shared.MobLogic)
 local DoKho = require(Shared.DoKhoLogic)
 local Chat = require(Shared.ChatLogic)
+local VK = require(Shared.Weapons)
 local MatDat = require(Shared.MatDat)
 
-local Mobs = { onDead = nil, onHit = nil, onBay = nil, onGay = nil, onTo = nil, tat = nil, mu = nil, onDay = nil, onDoc = nil } -- onDay(người, stud mỗi giây, giây): sắp bị đẩy hay hút đi. onDoc(người): phi tiêu vừa ngấm độc. onBay(người, giây chậm): giẫm bẫy. tat(x, z): vùng này Mắt Than đã dập. onHit(tin "mobHit"): Fight gán, để báo độc ăn dần
+local Mobs = { onDead = nil, onHit = nil, onBay = nil, onGay = nil, onTo = nil, tat = nil, mu = nil, onDay = nil, onDoc = nil, vuKhi = nil } -- onDay(người, stud mỗi giây, giây): sắp bị đẩy hay hút đi. onDoc(người): phi tiêu vừa ngấm độc. onBay(người, giây chậm): giẫm bẫy. tat(x, z): vùng này Mắt Than đã dập. onHit(tin "mobHit"): Fight gán, để báo độc ăn dần
 local api = nil
 local world = L.world(1)
 local evTin: RemoteEvent, evNhip: UnreliableRemoteEvent
@@ -191,7 +192,8 @@ local function ngamDoc(now: number)
 		end
 	end
 	for p, t in tieu do
-		if p.Parent == nil then
+		local giai = p:GetAttribute("Dung_giaidoc")
+		if p.Parent == nil or giai and now < giai then
 			tieu[p] = nil
 		elseif now < t.doc + 0.5 and now >= t.at then
 			t.at += 1
@@ -257,7 +259,11 @@ local function dinh(a, m)
 		local o = a.tich
 		if o then
 			local now, t = api.clock(), tieu[p]
-			if not t or now > t.till then
+			local giai = p:GetAttribute("Dung_giaidoc")
+			if giai and now < giai then
+				return -- vừa uống Lọ Giải Độc
+			end
+			if not t or now > t.till and now > t.doc then
 				t = { n = 0, till = 0, doc = 0, at = 0 }
 				tieu[p] = t
 			end
@@ -393,9 +399,9 @@ function handle(list, m, by: Player?)
 			elseif e.type == "keu" then
 				tell(who, "keu", e.n)
 			elseif e.type == "ken" then
-				tell(who, "ken", e.n)
+				tell(who, "ken")
 				if Mobs.onKen then
-					Mobs.onKen(who, e)
+					Mobs.onKen(who, e, now)
 				end
 			elseif e.type == "guard" then
 				tell(who, "gat", e.untilT)
@@ -653,7 +659,8 @@ end
 local function wound(player: Player, m, damage: number, poise: number, now: number, x: number, z: number, ch)
 	local weak, chat = m.state == "stagger" or L.hong(m, x, z), ch and ch.chat
 	local k = Chat.mult(m.kind, chat) * Chat.extra(m.chat, now)
-	local dealt, ev = L.hurt(world, m, damage * k, poise, now, player, x, z, env)
+	local vk = ch and (ch.kind == "light" or ch.kind == "heavy") and Mobs.vuKhi and Mobs.vuKhi(player)
+	local dealt, ev = L.hurt(world, m, damage * k, poise, now, player, x, z, env, nil, vk ~= nil and VK[vk] ~= nil and VK[vk].xuyen == true)
 	local out: any = { id = m.id, weak = weak, x = m.x, y = m.y, z = m.z, yeu = Chat.sign(m.kind, chat), chat = chat }
 	if ch and ch.diem and damage > 0 and m.state ~= "dead" and Chat.NO[chat] then
 		m.chat = m.chat or Chat.new()

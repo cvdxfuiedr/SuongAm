@@ -178,6 +178,11 @@
             "optional": "art/Map1_Quai2.rbxm"
           }
         },
+        "VuKhiMap3": {
+          "$path": {
+            "optional": "art/VuKhiMap3.rbxm"
+          }
+        },
         "Map1_Quai3": {
           "$path": {
             "optional": "art/Map1_Quai3.rbxm"

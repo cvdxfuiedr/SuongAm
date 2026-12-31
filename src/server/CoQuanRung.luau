@@ -449,13 +449,7 @@ local function crows(now: number, dt: number)
 			elseif what == "bao" then
 				g.lai = now + C.BAO.lai
 				e.model:SetAttribute("Nghi", nil)
-				local n = 0
-				for _, m in Mobs.list() do
-					if C.hears(m, b.x, b.z, tro.o.tam) then
-						m.wakeAt, m.wakeKey = now + 0.3 + n % 5 * 0.15, seen.player
-						n += 1
-					end
-				end
+				C.goi(Mobs.list(), nil, b.x, b.z, tro.o.tam, now, seen.player)
 				kit.fx("quakeu", e, { r = tro.o.tam })
 				kit.tellNear(b, 90, "R_QUA")
 				local bay = 0

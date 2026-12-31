@@ -549,8 +549,8 @@ M.ATTACKS = {
 	-- Đầm Chuông Chìm. cham: trúng thì chân chậm chừng ấy giây | day: đẩy lùi chừng ấy stud | tich: trúng n lần trong secs giây thì ngấm độc, mất dau máu mỗi giây trong lau giây
 	-- ngat: đang vung mà trúng đòn nào cũng đứt | gay: gãy bớt bộ phận thì nghỉ đòn này lâu gấp chừng ấy | hut: lúc vung thì hút người trước mặt lại (stud mỗi giây)
 	DiaPhong = { damage = 18, windup = 0.55, recover = 0.9, shape = "dash", range = 12, half = 1.5, speed = 36, front = 2.6, tail = 1.2 },
-	ThoiTieu = { damage = 18, windup = 0.9, recover = 0.7, shape = "arrow", range = 70, half = 1.3, speed = 66, front = 1.2, tail = 1.2, tich = { n = 3, secs = 14, dau = 7, lau = 6 } },
-	NamVung = { damage = 24, windup = 0.7, recover = 1.0, shape = "cone", range = 8.8, half = math.rad(60), step = 4 },
+	ThoiTieu = { damage = 18, windup = 0.9, recover = 0.7, shape = "arrow", range = 70, half = 1.3, speed = 66, front = 1.2, tail = 1.2, tich = { n = 3, secs = 14, dau = 9, lau = 10 } },
+	NamVung = { damage = 24, windup = 0.7, recover = 1.0, shape = "cone", range = 8.8, half = math.rad(60), step = 4, tich = { n = 2, secs = 14, dau = 9, lau = 10 } },
 	CongVan = { damage = 28, windup = 0.8, recover = 1.0, shape = "cone", range = 9.6, half = math.rad(40), step = 4, to = 8.5 },
 	CongXa = { damage = 20, windup = 3, recover = 1.2, shape = "ring", range = 26, speed = 18, from = 7, every = 11, ngat = true, cham = 2 },
 	DuoiVo = { damage = 24, windup = 0.6, recover = 1.1, shape = "dash", range = 12, half = 1.8, speed = 34, front = 2.8, tail = 1.2 },

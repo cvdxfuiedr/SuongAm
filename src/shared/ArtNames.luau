@@ -6,7 +6,8 @@ A.SAN = { "TamSan", "DiemBoss", "DiemNguoi" } -- art/SanDau.rbxm
 A.VU_KHI = { "ChuyDai" } -- art/VuKhi.rbxm, mỗi món có khối "Cam" (chỗ tay cầm)
 A.VU_KHI_MOI = { "GuomDai", "RiuLon", "GiaoDai" } -- art/VuKhiMoi.rbxm, luật như VuKhi
 A.VU_KHI_10 = { "DaoGam", "KiemBan", "BuaTa", "LuoiHai" } -- art/VuKhi10.rbxm, luật như VuKhi
-A.VU_KHI_FILE = { "VuKhi", "VuKhiMoi", "VuKhi10" } -- tìm vũ khí trong mấy file này, file trước thắng
+A.VU_KHI_MAP3 = { "BuaXich" } -- art/VuKhiMap3.rbxm (hình tạm, node tools/tao-vu-khi-map3.mjs), luật như VuKhi
+A.VU_KHI_FILE = { "VuKhi", "VuKhiMoi", "VuKhi10", "VuKhiMap3" } -- tìm vũ khí trong mấy file này, file trước thắng
 A.CAM = "Cam"
 
 -- art/Quai.rbxm: mỗi con 1 Model, bên trong ráp bộ phận giống boss (Khop là điểm xoay). Con nào không có bộ phận nào thì bỏ

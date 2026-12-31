@@ -2,6 +2,7 @@
 local M = require("../src/shared/MobConfig")
 local L = require("../src/shared/MobLogic")
 local B = require("../src/shared/BossMapLogic")
+local C = require("../src/shared/CoQuanLogic")
 local T = require("../src/shared/TraiLon")
 local D = { require("../src/shared/Map1Data"), require("../src/shared/BanDoRung"), require("../src/shared/BanDoDam") }
 local S = require("./lib/sim-quai")
@@ -95,7 +96,7 @@ do
 			local now = i * DT
 			for _, e in L.step(w, { p }, now, DT, env) do
 				if e.type == "attack" and e.name == "ThoiKen" then bat = bat or now end
-				if e.type == "ken" then ken = ken or now; lan += 1; w.goi = e.goi end
+				if e.type == "ken" then ken = ken or now; lan += 1; w.goi = e.goi - C.goi(w.mobs, m, m.x, m.z, e.tam, now, e.key) end
 			end
 			if danhLuc and bat and now >= bat + danhLuc and m.state == "windup" and m.atk.name == "ThoiKen" then L.hurt(w, m, 1, 1, now, "A", p.x, p.z, env); return ken, m.state, m end
 		end

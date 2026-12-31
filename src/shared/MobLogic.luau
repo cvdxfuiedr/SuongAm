@@ -898,14 +898,7 @@ local function release(w, m, t, now: number, env, ev)
 	if a.shape == "ken" then
 		set(m, "recover", m.atk.hitAt + a.recover)
 		m.daThoi = true
-		local n = 0
-		for _, o in w.mobs do
-			if o ~= m and o.state == "idle" and not o.wakeAt and not o.k.big and not o.k.rinh and not o.k.flee and not o.rieng and (o.x - m.x) ^ 2 + (o.z - m.z) ^ 2 <= a.range ^ 2 then
-				o.wakeAt, o.wakeKey = now + 0.3 + n % 5 * 0.2, m.target
-				n += 1
-			end
-		end
-		table.insert(ev, { type = "ken", id = m.id, n = n, goi = math.max(0, a.goi - n), key = m.target })
+		table.insert(ev, { type = "ken", id = m.id, tam = a.range, goi = a.goi, key = m.target }) -- ai nghe thấy: luật báo động chung (CoQuanLogic.goi)
 		return
 	end
 	if a.shape == "to" then
@@ -1249,19 +1242,19 @@ end
 
 -- người chơi (key) đánh trúng, đứng ở (fromX, fromZ). Trả về sát thương thật, sự kiện: dead | stagger | flinch | guard | alert
 -- quiet: độc ăn dần, chỉ mất máu chứ không giật mình, không lộ chỗ người đánh
-function L.hurt(w, m, damage: number, poise: number, now: number, key: any, fromX: number?, fromZ: number?, env, quiet: boolean?)
+function L.hurt(w, m, damage: number, poise: number, now: number, key: any, fromX: number?, fromZ: number?, env, quiet: boolean?, xuyen: boolean?) -- xuyen: búa xích, vòng qua khiên và cửa cống
 	local ev = {}
 	if m.state == "dead" then
 		return 0, ev
 	end
 	local k = m.k
-	local block = damage > 0 and not quiet and blocks(m, poise, now, fromX, fromZ, env)
+	local block = damage > 0 and not quiet and not xuyen and blocks(m, poise, now, fromX, fromZ, env)
 	local mult = m.state == "stagger" and M.STAGGER_MULT or block and 1 - k.block.cut or 1
 	if damage > 0 and not quiet and L.hong(m, fromX, fromZ) then
 		mult *= k.hong.k
 	end
 	local goc = fromX and fromZ and math.abs(angleDiff(m.yaw, yawTo(fromX - m.x, fromZ - m.z))) or 0
-	if k.lung and not quiet and goc >= k.lung.tu and m.state ~= "stagger" then -- lưng đeo cánh cửa cống: đỡ bớt
+	if k.lung and not quiet and not xuyen and goc >= k.lung.tu and m.state ~= "stagger" then -- lưng đeo cánh cửa cống: đỡ bớt
 		mult *= k.lung.k
 	end
 	local dealt = damage > 0 and math.max(1, math.floor(damage * mult + 0.5)) or 0

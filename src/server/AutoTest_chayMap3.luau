@@ -318,6 +318,47 @@ return function(t)
 			ChongHack.place(p, CFrame.new(ranh.Position + Vector3.new(0, 4, 0)))
 			check("nước rút mà xuống Rãnh Sâu thì vẫn bị cuốn lên", until_(function() return at().Y > -40 end, 4) and #datTin > truoc, at())
 		end
+		-- rơi xuống Rãnh Sâu, Cửa Xả: đáy -60 không tự leo lên được, phải được đưa về bờ. Hai mực nước, còn đứng hay đang gục
+		do
+			local cho = {}
+			for _, xz in { { "Rãnh Sâu", 1100, -400 }, { "Cửa Xả", 605, 1500 } } do
+				for r = 0, 60, 6 do
+					for i = 0, 11 do
+						local a = i * math.pi / 6
+						local h = not cho[xz[1]] and workspace:Raycast(Vector3.new(xz[2] + math.cos(a) * r, 60, xz[3] + math.sin(a) * r), Vector3.new(0, -200, 0), ray)
+						if h and h.Position.Y < -55 then cho[xz[1]] = h.Position end
+					end
+				end
+			end
+			batTu = false
+			for ten, v3 in cho do
+				for _, kieu in { "cao", "rut" } do
+					nuoc(kieu, 60)
+					for _, guc in { false } do -- đang gục: bài nhiều máy khách (chayMap3 H) thử, chơi một mình thì gục là chết hẳn
+						Fight.revive(p, moc.SanBoss1.CFrame)
+						task.wait(0.5)
+						local co = p:GetAttribute("ChoCuu") == true
+						ChongHack.place(p, CFrame.new(v3 + Vector3.new(0, 4, 0)))
+						local len = until_(function() return at().Y > (kieu == "cao" and 4 or -32) and flat(at(), v3) > 3 end, 4)
+						check(("%s, nước %s, %s: được đưa về chỗ khô"):format(ten, kieu, guc and "đang gục" or "còn đứng"), len and co == guc and not Nuoc.sau(at().Y - 3), ("%s | gục %s"):format(tostring(at()), tostring(co)))
+					end
+				end
+			end
+			check("tìm được cả Rãnh Sâu lẫn Cửa Xả", cho["Rãnh Sâu"] ~= nil and cho["Cửa Xả"] ~= nil)
+			Fight.revive(p, moc.SanBoss1.CFrame)
+			batTu = true
+			-- hốc núi (123, -1563) leo ra ngoài được: luật viền phải kéo lại
+			local ra = Vector3.new(123, 0, -1563).Unit
+			local Di = require(script.Parent.DiChuyenMap)
+			local ngoai
+			for d = 1563, 1800, 6 do if not ngoai and Di.lost(ra.X * d, 60, ra.Z * d) then ngoai = d end end
+			check("hốc núi: ra khỏi viền chừng nào thì bị kéo về", ngoai ~= nil, ngoai and ("cách tâm %d stud"):format(ngoai))
+			if ngoai then
+				local h = workspace:Raycast(Vector3.new(ra.X * (ngoai + 6), 300, ra.Z * (ngoai + 6)), Vector3.new(0, -400, 0), ray)
+				ChongHack.place(p, CFrame.new(ra.X * (ngoai + 6), h and h.Position.Y + 3.2 or 60, ra.Z * (ngoai + 6)))
+				check("hốc núi: đứng ngoài viền thì được đưa vào trong", until_(function() return not Di.lost(at().X, at().Y, at().Z) and at() * Vector3.new(1, 0, 1) ~= Vector3.zero and flat(at(), Vector3.zero) < ngoai - 10 end, 5), at())
+			end
+		end
 		-- ===== quái lội xuống chỗ sâu =====
 		nuoc("ngay1", 0)
 		go(moc.SanBoss1.Position.X, moc.SanBoss1.Position.Y + 0.5, moc.SanBoss1.Position.Z)
@@ -817,6 +858,103 @@ return function(t)
 			check("nước rút thì thuyền tan, người được đưa vào bờ", until_(function() return b.e.model:GetAttribute("Hien") == nil end, 4) and (task.wait(0.6) or true) and dat(at().X, at().Z, at().Y - 3) ~= nil, at())
 		end
 		ChongHack.onPull = nil
+	elseif phan == "V" then -- đồ riêng của map: Búa Xích, Lọ Giải Độc, Vỏ Ốc Chìm
+		dungGio()
+		local san = moc.SanBoss1.Position
+		local Do = require(Shared.DoDungLogic)
+		local function dung(id) return Do.count(Loot.state(p), id) end
+		go(san.X, san.Y + 0.5, san.Z)
+		check("có hình Búa Xích trong game", game:GetService("ReplicatedStorage").DoHoa:FindFirstChild("VuKhiMap3") and game:GetService("ReplicatedStorage").DoHoa.VuKhiMap3:FindFirstChild("BuaXich") ~= nil)
+		-- Búa Xích: qua khiên thật, trong Mobs.strike
+		local function danh(kind, sau, loai)
+			local x, y, z = at().X, at().Y - 3, at().Z
+			local m = Mobs.spawn(kind, x, y, z - 6, { quiet = true })
+			if not m then return -1 end
+			m.x, m.z, m.yaw, m.state, m.untilT, m.blockAt = x, z - 6, sau and 0 or math.pi, "guard", Fight.clock() + 9, 0
+			local hp = m.hp
+			Mobs.strike(p, m, { damage = 30, poise = 5, kind = loai or "light" }, Fight.clock(), x, z)
+			local d = hp - m.hp
+			Mobs.remove(m)
+			return d
+		end
+		local s = Loot.state(p)
+		s.weapons[1] = { id = "ChuyDai", tier = 1 }
+		s.equip = 1
+		Loot.changed(p)
+		local cua1, cong1, khien1 = danh("CuaMangMo", false), danh("KeGiuCong", true), danh("LinhKhienThap", false)
+		s.weapons[1] = { id = "BuaXich", tier = 2 }
+		Loot.changed(p)
+		until_(function() return me().f.mods.weapon == "BuaXich" end, 2)
+		local cua2, cong2, khien2 = danh("CuaMangMo", false), danh("KeGiuCong", true), danh("LinhKhienThap", false)
+		check("cầm Búa Xích trên tay thật", me().f.mods.weapon == "BuaXich" and p.Character:FindFirstChild("VuKhi") ~= nil and p.Character.VuKhi:GetAttribute("Ten") == "BuaXich" and p.Character.VuKhi:FindFirstChild("Xich0") ~= nil, me().f.mods.weapon)
+		check("Búa Xích: mai cua, cửa cống, khiên tháp đều không cản được", cua2 > cua1 * 1.5 and cong2 > cong1 * 1.5 and khien2 > khien1 * 1.5, ("cua %d > %d, cống %d > %d, khiên %d > %d"):format(cua1, cua2, cong1, cong2, khien1, khien2))
+		check("ném dao lúc cầm Búa Xích thì khiên vẫn cản", danh("LinhKhienThap", false, "nem") < khien2 * 0.6)
+		-- Lọ Giải Độc: trúng phi tiêu thật
+		local function trungDoc(uong)
+			batTu = false
+			p:SetAttribute("Dung_giaidoc", nil)
+			me().f.hp = me().f.hpMax
+			local docs, cu = 0, Mobs.onDoc
+			local mat, truoc = 0, me().f.hp
+			Mobs.onDoc = function(q) docs += 1 if cu then cu(q) end end
+			local m = Mobs.spawn("KeThoiPhiTieu", at().X, at().Y - 3, at().Z - 20, { quiet = true, target = p })
+			until_(function()
+				me().f.invulnUntil = 0
+				if me().f.hp < 120 then me().f.hp = me().f.hpMax end
+				if uong and docs == 0 and not p:GetAttribute("Dung_giaidoc") then uong() end
+				return docs > 0
+			end, uong and 12 or 25)
+			if m and Mobs.has(m) then Mobs.remove(m) end
+			local n = docs
+			task.wait(0.6)
+			me().f.hp = me().f.hpMax
+			truoc = me().f.hp
+			return n, function(giay) task.wait(giay) mat = truoc - me().f.hp return mat end
+		end
+		local n1, do1 = trungDoc(nil)
+		local mat1 = do1(4)
+		check("trúng phi tiêu ba lần thì ngấm độc, đủ đau", n1 > 0 and mat1 >= 27, ("4 giây mất %d máu, cả cơn khoảng %d trên %d"):format(mat1, M.ATTACKS.ThoiTieu.tich.dau * M.ATTACKS.ThoiTieu.tich.lau, me().f.hpMax))
+		local st = Loot.debug()[p]
+		st.s.dung = {}
+		Loot.use(p, "giaidoc", 2)
+		check("túi nhận Lọ Giải Độc", dung("giaidoc") == 2, dung("giaidoc"))
+		Do.take(st.s, "giaidoc")
+		Fight.buff(p, "giaidoc")
+		task.wait(1.2)
+		me().f.hp = me().f.hpMax - 5
+		local truoc = me().f.hp
+		task.wait(3)
+		check("uống vào thì hết độc ngay", me().f.hp >= truoc and (p:GetAttribute("Dung_giaidoc") or 0) > Fight.clock(), truoc - me().f.hp)
+		local n2 = trungDoc(function() Fight.buff(p, "giaidoc") end)
+		check("đang có thuốc thì không ngấm độc lại", n2 == 0, n2)
+		-- Vỏ Ốc Chìm
+		for _, m in table.clone(Mobs.list()) do Mobs.remove(m) end
+		s.luat = "vooc"
+		Loot.changed(p)
+		batTu = true
+		go(san.X, san.Y + 0.5, san.Z)
+		me().f.hp = 100
+		task.wait(2)
+		local h1 = me().f.hp
+		task.wait(5)
+		local h2 = me().f.hp
+		check("Vỏ Ốc: đứng yên thì hồi dần", h1 <= 104 and h2 - h1 > 6 and h2 - h1 < 25, ("%.0f > %.0f > %.0f"):format(100, h1, h2))
+		me().f.hp = 100
+		local t0 = os.clock()
+		while os.clock() - t0 < 5 do ChongHack.place(p, CFrame.new(san.X + math.sin(os.clock()) * 12, san.Y + 3.4, san.Z)) task.wait(0.1) end
+		check("Vỏ Ốc: đang đi thì không hồi", me().f.hp <= 104, me().f.hp)
+		me().f.hp = me().f.hpMax * 0.7 - 2
+		task.wait(7)
+		check("Vỏ Ốc: tới 70% máu thì thôi", math.abs(me().f.hp - me().f.hpMax * 0.7) < 1.5, me().f.hp / me().f.hpMax)
+		-- rớt mạng vào lại: còn nguyên
+		local vk, du = s.weapons[1].id, dung("giaidoc")
+		Fight.leave(p)
+		task.wait(1)
+		Fight.enter(p)
+		local lai = until_(function() return me() ~= nil and me().ready and Loot.state(p) ~= nil end, 10)
+		task.wait(1)
+		local s2 = Loot.state(p)
+		check("rớt mạng vào lại: còn Búa Xích, bùa, thuốc", lai and s2.weapons[1].id == vk and vk == "BuaXich" and s2.luat == "vooc" and dung("giaidoc") == du and me().f.mods.weapon == "BuaXich" and me().f.mods.luat == "vooc", ("%s %s %d"):format(s2.weapons[1].id, tostring(s2.luat), dung("giaidoc")))
 	elseif phan == "Q" then -- nét riêng của từng con, trên sân boss 1 cho phẳng
 		dungGio()
 		CanhGac.NEAR = 0

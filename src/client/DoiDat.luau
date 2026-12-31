@@ -5,8 +5,8 @@ local RunService = game:GetService("RunService")
 
 local me = Players.LocalPlayer
 local XA = 40 -- một khung hình mà đi xa hơn chừng này stud là bị dời
-local SAU = 60 -- dò xuống sâu chừng này
-local LAU = 6 -- chờ lâu nhất
+local SAU = 300 -- dò xuống sâu chừng này (bị thả từ trên cao xuống đáy đầm vẫn là có đất)
+local LAU = 6 -- chờ lâu nhất. Server (ChongHack.CHO_DAT) cho đứng yên lơ lửng đúng chừng này, sửa thì sửa cả hai
 
 local DoiDat = { doi = 0 } -- doi: đã phải chờ mấy lần (bài thử đọc)
 local ray = RaycastParams.new()
