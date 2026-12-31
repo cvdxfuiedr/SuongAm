@@ -4,6 +4,7 @@ return {
 	Q_CanhMoBua = { vi = "Kẻ Nện Huyệt", en = "Gravemaul" },
 	Q_CanhMoKiem = { vi = "Kẻ Gác Quan Tài", en = "Coffin Warden" },
 	Q_CanhMoDen = { vi = "Kẻ Cầm Đèn Tang", en = "Mourning Lantern" },
+	B_KEN = { vi = "KÈN GỌI QUÂN! LÍNH ĐANG KÉO TỚI", en = "THE HORN SOUNDS! MORE SOLDIERS ARE COMING" },
 	Q_KeSan = { vi = "Kẻ Săn Trong Sương", en = "The Fog Hunter" },
 	Q_KhongLoDa = { vi = "Khổng Lồ Phủ Rêu", en = "Mossback Colossus" },
 	Q_SoiXam = { vi = "Sói Đầu Đàn Ba Sẹo", en = "Three-Scar Alpha" },

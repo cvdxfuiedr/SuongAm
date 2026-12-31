@@ -392,6 +392,11 @@ function handle(list, m, by: Player?)
 				evTin:FireAllClients("ong", who.id)
 			elseif e.type == "keu" then
 				tell(who, "keu", e.n)
+			elseif e.type == "ken" then
+				tell(who, "ken", e.n)
+				if Mobs.onKen then
+					Mobs.onKen(who, e)
+				end
 			elseif e.type == "guard" then
 				tell(who, "gat", e.untilT)
 			elseif e.type == "stagger" then

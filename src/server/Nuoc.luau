@@ -4,19 +4,21 @@
 local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local N = require(Shared.NuocLogic)
+local K = require(Shared.DamKieu)
 local MAP = require(Shared.RunConfig).MAP
 local Dat = require(script.Parent.DatDung)
 local ChongHack = require(script.Parent.ChongHack)
 local Loot = require(script.Parent.Loot)
 local Mobs = require(script.Parent.Mobs)
 
-local Nuoc = { co = MAP == 3, onDat = nil, onDoi = nil } -- onDat(player, máu mất): vừa đưa người này lên bờ, cho bài thử
+local Nuoc = { co = MAP == 3, onDat = nil, onDoi = nil, dam = nil :: string?, epDam = nil :: string? } -- onDat(player, máu mất): vừa đưa người này lên bờ, cho bài thử
 local EVERY = 0.2
 local kieu, tu = "cao", 0
 local nextAt = 0
 local datLo -- độ cao lần cuối đặt mặt nước
 local lanTruoc = {} -- [player] = lần trước bị dạt vào bờ
 local api, remote
+local daCo = {} -- [thẻ] = map có món này
 
 local function gio(): number
 	return api and api.clock() or workspace:GetServerTimeNow()
@@ -67,6 +69,21 @@ local function moCua(mo: boolean)
 	for _, p in CollectionService:GetTagged(N.THE.cua) do
 		p.CanCollide, p.CanQuery, p.Transparency = not mo, not mo, mo and 1 or 0
 	end
+end
+
+-- đầu trận: bốc kiểu đầm, giữ tới hết trận. thu: place thử ghim seed thì không đổi kiểu, bài nào cần thì tự ép bằng Nuoc.epDam. Trả về số nhân Đốm Sáng
+function Nuoc.tran(seed: number, thu: boolean): number
+	Nuoc.dam = Nuoc.epDam or Nuoc.co and not thu and K.pick(seed, function(the)
+		daCo[the] = daCo[the] or #CollectionService:GetTagged(the) > 0 -- CoQuan đang chạy thì cất bản gốc đi, nên nhớ lại
+		return daCo[the]
+	end) or nil
+	workspace:SetAttribute(K.THUOC_TINH, Nuoc.dam)
+	return Nuoc.dam and K.BANG[Nuoc.dam].dom or 1
+end
+
+-- quái của một trại theo kiểu đầm của trận
+function Nuoc.trai(loai, ngap: boolean, x: number, z: number)
+	return K.trai(Nuoc.dam, loai, ngap, x, z)
 end
 
 -- đầu ngày. startAt: đầu ngày theo giờ của trận

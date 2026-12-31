@@ -512,6 +512,58 @@ return function(t)
 		until_(function() ask("play", 3) return Run.stage ~= "night" end, 25)
 		check("thắng trùm thì trận ngắn kết thúc", until_(function() return Run.stage ~= "night" and Run.stage ~= "dawn" end, 20), Run.stage)
 		task.cancel(canh)
+	elseif phan == "K" then -- đầm mỗi trận một kiểu: ép từng kiểu, đếm quái thật ở trại, câu báo, độ mù, độ trong của nước
+		local Loot2, K = Loot, require(Shared.DamKieu)
+		local function dem(mark)
+			go(mark.Position.X, mark.Position.Y + 3.2, mark.Position.Z + 60)
+			local n, dia, truoc = 0, 0, -1
+			until_(function()
+				n, dia = 0, 0
+				for _, m in Mobs.list() do
+					if (m.hx - mark.Position.X) ^ 2 + (m.hz - mark.Position.Z) ^ 2 < 40 ^ 2 then n += 1 dia += m.kind == "DiaBun" and 1 or 0 end
+				end
+				local yen = n > 0 and n == truoc
+				truoc = n
+				task.wait(0.6)
+				return yen
+			end, 12)
+			return n, dia
+		end
+		check("place thử ghim seed thì không bốc kiểu nào", Nuoc.dam == nil and workspace:GetAttribute(K.THUOC_TINH) == nil, Nuoc.dam)
+		local bo, chim
+		for i = 1, 48 do
+			local b = moc["Trai" .. i]
+			if b:GetAttribute("Ngap") then chim = chim or b elseif not bo and b:GetAttribute("Quai1") ~= "CuaMangMo" and K.satNuoc(b.Position.X, b.Position.Z) then bo = b end
+		end
+		ask("skWatch")
+		local goc = nuocKhach()
+		local so = {}
+		for _, kieu in { "khong", "dia", "trong" } do
+			Nuoc.epDam = kieu ~= "khong" and kieu or nil
+			Run.startMatch(7)
+			check(kieu .. ": vào trận", until_(function() return Run.stage == "day" end, 40) and Nuoc.dam == Nuoc.epDam, Nuoc.dam)
+			if kieu ~= "khong" then
+				check(kieu .. ": màn hình báo đúng câu", until_(function() return ask("skBanner", K.BANG[kieu].bao) end, 14))
+				check(kieu .. ": Đốm Sáng nhân đúng số", math.abs(Loot2.dom - K.BANG[kieu].dom) < 0.001, Loot2.dom)
+			end
+			dungGio()
+			Nuoc.doi("rut")
+			task.wait(1.5)
+			local a, b = dem(bo)
+			local c = dem(chim)
+			local k = nuocKhach()
+			so[kieu] = { bo = a, dia = b, chim = c, trong = k.trong, mu = k.mu }
+			note(("%s: %s %d con, %d đỉa | %s %d con | mặt nước %.2f, mù %.3f"):format(kieu, bo.Name, a, b, chim.Name, c, k.trong or -1, k.mu or -1))
+		end
+		local g, d, n = so.khong, so.dia, so.trong
+		check("Mùa Đỉa: trại sát nước có đỉa thật, số con như cũ", d.dia > g.dia and d.bo == g.bo, d.dia)
+		check("Mùa Đỉa: trại dưới đáy, nước, mù như thường", d.chim == g.chim and math.abs(d.trong - g.trong) < 0.01 and math.abs(d.mu - g.mu) < 0.01)
+		check("Nước Trong: trại dưới đáy thêm đúng một con, trên bờ như cũ", n.chim == g.chim + 1 and n.bo == g.bo and n.dia == g.dia, n.chim)
+		check("Nước Trong: mặt nước trong hơn, mù còn chưa tới một nửa", n.trong > g.trong + 0.2 and n.mu < g.mu * 0.5, ("%.2f, %.3f"):format(n.trong, n.mu))
+		Nuoc.epDam = nil
+		Run.startMatch(7)
+		until_(function() return Run.stage == "day" end, 40)
+		check("sang trận thường thì nước và mù trở lại như cũ", until_(function() local k = nuocKhach() return math.abs(k.trong - g.trong) < 0.01 and math.abs(k.mu - g.mu) < 0.01 end, 8))
 	elseif phan == "Q" then -- nét riêng của từng con, trên sân boss 1 cho phẳng
 		dungGio()
 		CanhGac.NEAR = 0

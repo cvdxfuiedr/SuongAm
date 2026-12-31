@@ -33,7 +33,7 @@ do
 	local function blows(kind) local hp, n, k = M.KINDS[kind].hp, 0, 0; while hp > 0 do hp -= C.LIGHT[k % 3 + 1].damage; k += 1; n += 1 end return n end
 	check("đòn nhẹ để hạ: lính 4-5, chó 2-3, xạ 3", blows("LinhDaoNgu") >= 4 and blows("LinhDaoNgu") <= 5 and blows("ChoTro") >= 2 and blows("ChoTro") <= 3 and blows("XaThu") == 3, blows("LinhDaoNgu") .. "/" .. blows("ChoTro") .. "/" .. blows("XaThu"))
 	for name, a in M.ATTACKS do
-		check("đòn " .. name .. ": báo trước >= 0,5 giây, đau 18-40", a.windup >= M.MIN_WINDUP and M.MIN_WINDUP >= 0.5 and a.damage >= 18 and a.damage <= 40 and (not a.speed or a.range / a.speed < 2.5))
+		check("đòn " .. name .. ": báo trước >= 0,5 giây, đau 18-40", a.windup >= M.MIN_WINDUP and M.MIN_WINDUP >= 0.5 and (a.shape == "ken" or a.damage >= 18 and a.damage <= 40) and (not a.speed or a.range / a.speed < 2.5))
 	end
 	for kind, k in M.KINDS do for n in k.attacks do check(kind .. " có đòn " .. n, M.ATTACKS[n] ~= nil) end end
 	for n in M.ELITE.attacks do check("đội trưởng có đòn " .. n, M.ATTACKS[n] ~= nil) end

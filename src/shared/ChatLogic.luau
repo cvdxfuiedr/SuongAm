@@ -35,7 +35,7 @@ T.DICH = {
 	LaoLaiDoChim = { thanh = Y, lua = K, mau = D, doc = H },
 	LaoTuong = { set = Y, thanh = K, mau = D, doc = H },
 	-- quái ngày
-	LinhDaoNgu = { mau = D }, LinhCanh = { mau = D }, ChoTro = { lua = K, bang = D }, XaThu = { mau = D }, QuaChanSat = { set = Y, mau = D },
+	LinhDaoNgu = { mau = D }, LinhCanh = { mau = D }, LinhKhienThap = { set = Y }, KeThoiKen = { mau = D }, ChoTro = { lua = K, bang = D }, XaThu = { mau = D }, QuaChanSat = { set = Y, mau = D },
 	HiepSiSat = { set = Y, mau = H }, KeNemVac = { lua = K, bang = D }, VeBinhLe = { thanh = K, lua = Y },
 	-- quái Rừng Tro Tàn
 	GocCayRinh = { lua = Y, mau = 0, doc = 0 }, NaiSo = { thanh = Y, lua = K, mau = 0 }, ThoDotThan = { lua = K, bang = D, mau = H }, KeGaiBay = { lua = Y, mau = D },

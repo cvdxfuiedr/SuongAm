@@ -13,6 +13,7 @@ local Mobs = require(script.Parent.Mobs)
 
 local Rung = {}
 local CAMP = 960 -- số trại chung của đợt quái Mắt Than
+local LONG = require(Shared.DamCoQuan).LONG.hold
 local TRO = Color3.fromRGB(74, 72, 70)
 local kit, by, mem -- đồ dùng chung của CoQuan
 local seq, birdAt = 0, 0
@@ -335,10 +336,10 @@ end
 
 local function place(e, h: number)
 	e.cao = h
-	for _, name in { "San", "Can" } do
+	for name, cf in e.goc do
 		local m = hinh(e):FindFirstChild(name)
 		if m then
-			m:PivotTo(CFrame.new(0, h, 0) * e.goc[name])
+			m:PivotTo(CFrame.new(0, h, 0) * cf)
 		end
 	end
 end
@@ -361,7 +362,7 @@ local function lifts(now: number)
 				place(e, h)
 				e.di, e.vang = nil, now
 			end
-		elseif e.cao > 0 then
+		elseif e.cao > 0 and not e.o.long then
 			for _, m in Loot.team() do
 				if not m.dead and onBoard(e, m, e.cao, 12, 12) then
 					e.vang = now
@@ -575,7 +576,11 @@ function MAKE.SanKeo(e)
 	-- khối Vung là cột cao Len + 8, tâm cao hơn mặt sàn Len / 2 + 4
 	e.cf = e.cf * CFrame.new(0, -e.size.Y / 2, 0)
 	e.goc, e.cao, e.di = {}, 0, nil
-	for _, name in { "San", "Can" } do
+	if e.o.long then
+		e.model:SetAttribute("Long", true)
+		e.model:SetAttribute("MoLong", mem[e.key] == true or nil)
+	end
+	for _, name in { "San", "Can", "Long" } do -- Long: cái lồng của Lồng Chuông, hai tay kéo CanDuoi, CanTren thì đứng yên
 		local m = h:FindFirstChild(name)
 		e.goc[name] = m and m:GetPivot()
 	end
@@ -583,7 +588,18 @@ function MAKE.SanKeo(e)
 	local at = can and can:FindFirstChild("Vung") and can.Vung.Position or e.cf.Position + Vector3.new(0, 3, 0)
 	at = Vector3.new(at.X, e.cf.Y + 3, at.Z)
 	for i, high in { 0, e.o.len } do
-		Loot.prompt(kit.neo(e, i == 1 and "NeoDuoi" or "NeoTren", CFrame.new(at + Vector3.new(0, high, 0))), R.SAN.hold, i == 1 and 11 or 15, function()
+		local tay = h:FindFirstChild(i == 1 and "CanDuoi" or "CanTren")
+		local cho = tay and (tay:IsA("Model") and tay:GetBoundingBox().Position or tay.Position) or at + Vector3.new(0, high, 0)
+		Loot.prompt(kit.neo(e, i == 1 and "NeoDuoi" or "NeoTren", CFrame.new(cho)), e.o.long and i == 1 and not mem[e.key] and LONG or R.SAN.hold, i == 1 and 11 or 15, function(p)
+			if e.o.long and not mem[e.key] then -- Lồng Chuông (Map 3): phải có người mở từ dưới đáy lên trước
+				if i == 2 then
+					Loot.say(p, "D_LONG_KHOA")
+					return
+				end
+				mem[e.key] = true
+				e.model:SetAttribute("MoLong", true)
+				kit.tellNear(e.box, 90, "D_LONG_MO")
+			end
 			if e.cao == high then
 				send(e, e.o.len - high, R.SAN.tre)
 			else

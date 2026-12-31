@@ -10,6 +10,7 @@ local Dung = require(Shared.DoDungLogic)
 local MatDat = require(Shared.MatDat)
 local TE = require(Shared.CoQuanLogic).TE
 
+local TraiLon = require(ReplicatedStorage.Shared.TraiLon)
 local Loot = { onWeapon = nil, onBell = nil, taken = nil } -- gán từ ngoài: onWeapon(player, weaponId), onBell(player) = vừa dùng trụ chuông, taken(player) = tên những chỗ người đó lấy phần rồi (KhamPha)
 
 local BELL_CD = 20 -- mỗi trụ mỗi người: chừng này giây mới hồi bình lại
@@ -922,6 +923,10 @@ function Loot.step(_now: number, _dt: number) end -- mọi thứ chạy theo s�
 -- info = { id, kind, elite, bac, x, y, z, by }
 function Loot.mobDead(info)
 	local base = info.dom or K.mobSouls(info.kind, info.elite, info.bac)
+	if not info.dom and not info.rieng then -- quái trại: đội đông thì trại thêm quân, nên mỗi con chia bớt
+		local dom = TraiLon.DOM
+		base = math.floor(base * dom[math.clamp(#api.players(), 1, #dom)] + 0.5)
+	end
 	for p, st in states do
 		gainSouls(p, st, base)
 	end

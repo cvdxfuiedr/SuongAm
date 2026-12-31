@@ -31,7 +31,7 @@ for _, m in G.moc() do
 		local loai, la = L.loai(function(k) return m.at[k] end)
 		local so = 0
 		for _, x in loai or {} do so += x.so end
-		if la or so < 3 or so > 5 then check("trại đủ quái, loại nào game cũng có: " .. m.ten, false, tostring(la) .. " " .. so) end
+		if la or so < (m.at.Lon and 7 or 3) or so > (m.at.Lon and 8 or 5) then check("trại đủ quái, loại nào game cũng có: " .. m.ten, false, tostring(la) .. " " .. so) end
 	end
 end
 check("có mốc dưới đáy", ngap >= 19, ngap)

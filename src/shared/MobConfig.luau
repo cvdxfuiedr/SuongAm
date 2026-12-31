@@ -100,6 +100,28 @@ M.KINDS = {
 		attacks = { LeDam = 3, LeQuet = 2 },
 	},
 
+	-- ===== hai lính thêm cho Map 1 =====
+	-- Lính Khiên Tháp: khiên luôn che kín phía trước. Vòng ra sau lưng, đánh nặng hoặc chờ nó vừa đánh hụt. luon: lúc nào đi, đứng cũng đang che (góc goc mỗi bên), không cần bốc
+	LinhKhienThap = {
+		own = true, hp = 95, dmg = 1, poise = 26, radius = 1.8, height = 6.8,
+		walk = 4, run = 10, strafe = 3.5, turn = math.rad(125),
+		sight = 46, ring = 9.5, close = 5.2, startAt = 7.6,
+		cool = { 2.0, 3.4 },
+		flinch = 0.6, flinchEvery = 1.4, armor = 11,
+		block = { luon = true, goc = math.rad(75), secs = 0.35, heavy = 11, cut = 0.85 },
+		attacks = { SatChem = 3, SatHat = 2 },
+	},
+	-- Kẻ Thổi Kèn: yếu, giữ khoảng cách. Thấy người thì đưa kèn lên miệng, thổi xong là lính quanh đó kéo tới. Trúng một đòn lúc đang thổi là đứt
+	KeThoiKen = {
+		own = true, hp = 42, dmg = 0.7, poise = 10, radius = 1.4, height = 6, ranged = true,
+		walk = 5, run = 12, strafe = 5, back = 9, turn = math.rad(300),
+		sight = 56, ring = 22, near = 12, far = 34, startAt = 44, close = 5, chem = 7,
+		backFor = 1.2,
+		cool = { 1.6, 2.6 },
+		flinch = 0.5, flinchEvery = 0.6, armor = 3,
+		attacks = { ThoiKen = 40, KenGo = 1 },
+	},
+
 	-- Quạ Chân Sắt (Map 1): bổ nhào xuyên qua người, đáp xuống thở một nhịp rồi bay lùi ra xa. Đánh nó lúc vừa đáp. Mốc trại ghi số con ở thuộc tính Qua.
 	-- SỐ TẠM, bên code chưa duyệt. ranged: dùng vé của xạ thủ, nên không bổ cùng lúc với tên bắn. Bay chỉ là hình: vẫn đi trên mặt đất, không bay qua tường
 	QuaChanSat = {
@@ -327,6 +349,7 @@ M.KINDS = {
 		walk = 5, run = 12, strafe = 5, back = 9, turn = math.rad(260),
 		sight = 62, ring = 26, near = 12, far = 40, startAt = 48,
 		backFor = 1.4,
+		deu = 1.1, tha = true, -- deu: hai con cùng trại bắt đầu thổi cách nhau ít nhất chừng này, dù nhắm hai người khác nhau | tha: người bị nhắm gục giữa chừng thì bỏ phát đó
 		cool = { 1.8, 3.0 },
 		flinch = 0.5, flinchEvery = 0.9, armor = 4,
 		attacks = { ThoiTieu = 1 },
@@ -441,6 +464,7 @@ M.ORDER = {
 	"GocCayRinh", "NaiSo", "ThoDotThan", "KeGaiBay", "LonThan", "ThoSanCutSung", "NguoiGanhThan",
 	"ThoNemRiu", "RetRe", "GauThan", "BaMoiToQua",
 	"DiaBun", "KeThoiPhiTieu", "NamDiBo", "KeGiuCong", "NguoiChetDuoi", "CuaMangMo", "LinhCheoThuyen", "MuLuoiChim", "CaNuotChuong", "ThoLanNang", "ThoLanNhe",
+	"LinhKhienThap", "KeThoiKen",
 } -- thứ tự gửi qua mạng
 
 -- shape: cone chém quạt (half = pi là cả vòng quanh mình, có vòng báo) | dash lao cả thân | arrow bay thẳng | lua thả lửa xuống đất.
@@ -476,6 +500,9 @@ M.ATTACKS = {
 
 	-- đội quân lâu đài
 	SatChem = { damage = 26, windup = 0.75, recover = 0.8, shape = "cone", range = 8.8, half = math.rad(55), step = 5 },
+	-- ken: thổi xong thì lính đang nghỉ trong range stud kéo tới, mỗi con chỉ thổi trọn được một lần (can = "ken"). goi: ít hơn chừng này con nghe thấy thì có thêm lính chạy tới cho đủ
+	ThoiKen = { damage = 0, windup = 2.2, recover = 0.8, shape = "ken", range = 85, every = 5, ngat = true, can = "ken", goi = 2 },
+	KenGo = { damage = 18, windup = 0.65, recover = 0.8, shape = "cone", range = 7.4, half = math.rad(45), step = 4, to = 7 },
 	SatHat = { damage = 22, windup = 0.62, recover = 0.35, shape = "cone", range = 8, half = math.rad(40), step = 7, next = "SatTra" },
 	SatTra = { damage = 28, windup = 0.6, recover = 1.1, shape = "cone", range = 9, half = math.rad(65), step = 5 },
 	VacNem = { damage = 30, windup = 0.95, recover = 1.0, shape = "lua", range = 7, spots = 1, fall = 1.05, gap = 0, from = 12 },

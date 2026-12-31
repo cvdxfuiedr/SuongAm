@@ -28,6 +28,7 @@ local CoQuanView = require(script.Parent.CoQuanView)
 local MayQuay = require(script.Parent.MayQuay)
 local TranView = require(script.Parent.TranView)
 local CoQuanRungView = require(script.Parent.CoQuanRungView)
+local CoQuanDamView = require(script.Parent.CoQuanDamView)
 local BuonRongView = require(script.Parent.BuonRongView)
 local NuocView = require(script.Parent.NuocView)
 local NhanVatView = require(script.Parent.NhanVatView)
@@ -459,7 +460,7 @@ if roaming then
 	ctx.day = function(dir: Vector3, nhanh: number, giay: number)
 		dayLuc = { v = dir * nhanh, till = Net.now() + giay + 0.06, hut = giay > 0.5 }
 	end
-	for _, v in { FogView, MobView, LootView, BagUi, SanhView, SuKienView, DiChuyenMap, CoQuanView, CoQuanRungView, BuonRongView, NuocView, TranView } do
+	for _, v in { FogView, MobView, LootView, BagUi, SanhView, SuKienView, DiChuyenMap, CoQuanView, CoQuanRungView, CoQuanDamView, BuonRongView, NuocView, TranView } do
 		local c = table.clone(ctx)
 		c.Fx = own[v] and AmThanh.fx(Fx, own[v]) or Fx
 		v.start(c)
@@ -885,6 +886,7 @@ local function step(dt: number)
 		SuKienView.step(now, dt)
 		CoQuanView.step(now, dt)
 		CoQuanRungView.step(now, dt)
+		CoQuanDamView.step(now, dt)
 		BuonRongView.step(now, dt)
 		NuocView.step(now, dt)
 		HuongDan.step(now)

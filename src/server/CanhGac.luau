@@ -6,6 +6,8 @@ local B = require(Shared.BossMapLogic)
 local M = require(Shared.MobConfig)
 local L = require(Shared.MobLogic)
 local K = require(Shared.LootLogic)
+local TL = require(Shared.TraiLon)
+local MAP = require(Shared.RunConfig).MAP
 local DoKho = require(Shared.DoKhoLogic)
 local BoCuc = require(script.Parent.BoCuc)
 local Loot = require(script.Parent.Loot)
@@ -23,6 +25,7 @@ local LEASH = { nho = 44, noc = 30, ngoai = 62 } -- nóc tháp hẹp, đừng đ
 local groups = {} -- { id = tên mốc, mark, o, khu, what = "trai"|"nho"|"noc"|"ngoai", x, y, z, bac, manh, men = { { kind, elite, near, far, dead, m } } }
 local dead = {} -- [tên mốc] = { [số con] = true }, nhớ suốt trận
 local mines = {} -- [UserId] = số lần người đó góp mặt hạ boss ở mỏ đá trong trận
+local daThoi = {} -- ["Trai5/7"] = true: kẻ thổi kèn này đã gọi quân trong trận rồi
 local lastSeed, turn, checkAt, day = nil, 0, 0, 1
 
 local function where(mark: BasePart): (number, number, number)
@@ -80,6 +83,17 @@ local function fallen(g, i: number, info)
 	one.dead, one.m = true, nil
 	dead[g.id] = dead[g.id] or {}
 	dead[g.id][i] = true
+	dead[g.id].xong = cleared(g) or nil
+	if g.lon and cleared(g) then -- trại lớn: dọn sạch thì ai ở gần cũng được chọn một món, cao hơn bậc trại
+		local _, seed = Loot.seed()
+		local list = {}
+		for _, m in Loot.team() do
+			if m.player == info.by or (m.x - g.x) ^ 2 + (m.z - g.z) ^ 2 <= K.PICK_RANGE ^ 2 then
+				table.insert(list, m.player)
+			end
+		end
+		Loot.reward(list, seed + tonumber(g.id:match("%d+")) * 131 + day, math.min(3, g.bac + 1))
+	end
 	if g.what ~= "trai" and cleared(g) then -- boss đi cặp: hạ đủ hai mới có thưởng
 		rewardBoss(g, info)
 		if g.what == "ngoai" then
@@ -137,6 +151,7 @@ local function spawn(g)
 				end,
 			})
 			if one.m then
+				one.m.daThoi = daThoi[g.id .. "/" .. i]
 				one.m.onNgap = function() -- lội xuống chỗ sâu
 					if mine == turn then
 						an(g, one)
@@ -155,6 +170,25 @@ local function noi(g)
 	end
 end
 
+-- đội đông thì mỗi trại thêm quân. Chỉ đổi lúc trại còn nguyên, chưa con nào hiện ra: người vào ra giữa trận cũng không làm trại đang đánh dở đổi số con
+local function quan(g, team: number)
+	if not g.c or g.team == team then
+		return
+	end
+	for _, one in g.men do
+		if one.m or one.dead or one.an or one.cat then
+			return
+		end
+	end
+	g.team = team
+	for i = #g.men, g.goc + 1, -1 do
+		g.men[i] = nil
+	end
+	for _, t in B.them(g.c, g.doi, team) do
+		table.insert(g.men, { kind = t[1], elite = t[2], near = t[3], far = t[4] })
+	end
+end
+
 local function calm(m): boolean
 	return m.state == "idle" or m.state == "home"
 end
@@ -165,12 +199,10 @@ local function add(mark: BasePart, what: string, men, bac: number, manh: number?
 	local g = {
 		id = mark.Name, mark = mark, o = mark:GetAttribute("O"), khu = mark:GetAttribute("Khu"), what = what, x = x, y = y, z = z,
 		ngap = mark:GetAttribute("Ngap") == true, yaw = math.atan2(-look.X, -look.Z), bac = bac, manh = manh, men = men, camp = #groups + 1,
+		goc = #men, -- số con gốc, chưa tính quân thêm theo số người
 	}
 	local gone = dead[g.id]
-	local all = gone ~= nil
-	for i in men do
-		all = all and gone[i] == true
-	end
+	local all = gone ~= nil and gone.xong == true
 	for _, one in men do
 		one.dead = all -- dọn dở dang từ hôm trước thì cả nhóm đứng dậy lại
 	end
@@ -178,6 +210,41 @@ local function add(mark: BasePart, what: string, men, bac: number, manh: number?
 		dead[g.id] = nil
 	end
 	table.insert(groups, g)
+	return g
+end
+
+-- Kẻ Thổi Kèn vừa thổi trọn một hơi: ít lính nghe thấy quá thì có thêm lính chạy tới cho đủ, hiện ra ngoài tầm mắt người bị nhắm
+function CanhGac.ken(who, e)
+	if who.khoa then
+		daThoi[who.khoa] = true -- cất trại đi rồi quay lại cũng không thổi thêm lần nữa
+	end
+	local at
+	for _, p in Loot.team() do
+		at = p.player == e.key and p or at
+	end
+	if not at then
+		return
+	end
+	local a0 = math.atan2(who.z - at.z, who.x - at.x) -- phía sau lưng kẻ thổi, không phải sau lưng người chơi
+	local mine = turn
+	for i = 1, e.goi do
+		task.delay(0.8 + i * 0.5, function()
+			if mine ~= turn then
+				return
+			end
+			for k = 0, 4 do
+				local a = a0 + (i % 2 == 0 and 1 or -1) * (0.35 + k * 0.3)
+				local x, z = who.x + math.cos(a) * 34, who.z + math.sin(a) * 34
+				local xa = true
+				for _, p in Loot.team() do
+					xa = xa and (p.x - x) ^ 2 + (p.z - z) ^ 2 > 30 * 30
+				end
+				if xa and Mobs.spawn("LinhDaoNgu", x, who.y, z, { bac = who.bac, target = e.key, camp = who.camp, thuong = true, giu = 8, leash = 110 }) then
+					return
+				end
+			end
+		end)
+	end
 end
 
 function CanhGac.stop()
@@ -192,6 +259,7 @@ function CanhGac.start(_seed: number, n: number)
 	if n <= 1 or seed ~= lastSeed then
 		table.clear(dead)
 		table.clear(mines)
+		table.clear(daThoi)
 	end
 	lastSeed, day, checkAt = seed, n, 0
 	local moc = workspace.BanDo:FindFirstChild("Moc")
@@ -213,6 +281,8 @@ function CanhGac.start(_seed: number, n: number)
 			if la then
 				warn("[QUAI] mốc " .. mark.Name .. " ghi loại quái game chưa có: " .. la)
 			end
+			c = TL.sua(MAP, i, c, mark:GetAttribute("Lon"))
+			c.loai = Nuoc.trai(c.loai, mark:GetAttribute("Ngap") == true, mark.Position.X, mark.Position.Z)
 			if c.linh + c.cho + c.xa + c.qua == 0 and not c.loai then
 				c.linh, c.cho = 2, 1 -- mốc chưa ghi số con
 			end
@@ -220,7 +290,8 @@ function CanhGac.start(_seed: number, n: number)
 			for _, t in B.troops(c, doi and army or nil, not doi and DoKho.captains(kho) or 0) do
 				table.insert(men, { kind = t[1], elite = t[2], near = t[3], far = t[4] })
 			end
-			add(mark, "trai", men, B.tier(mark:GetAttribute("Bac"), n), doi and B.QUAN[army].manh or nil)
+			local g = add(mark, "trai", men, B.tier(mark:GetAttribute("Bac"), n), doi and B.QUAN[army].manh or nil)
+			g.c, g.doi, g.lon, g.team = c, doi and army or nil, c.lon, 1
 		elseif kind == "BossNho" then
 			local con = mark:GetAttribute("Con") or mark:GetAttribute("Loai") -- người vẽ ghi thẳng tên boss đứng ở mốc này (Map 1: Con, Map 2: Loai)
 			local cap = M.CAP[con]
@@ -279,6 +350,9 @@ function CanhGac.step(now: number)
 			best = math.min(best, (p.x - g.x) ^ 2 + (p.z - g.z) ^ 2)
 		end
 		best = math.sqrt(best)
+		if best < CanhGac.NEAR then
+			quan(g, #people)
+		end
 		local out, miss = false, 0
 		for _, one in g.men do
 			if one.m and not Mobs.has(one.m) then
@@ -321,5 +395,7 @@ end
 function CanhGac.debug()
 	return groups, dead
 end
+
+Mobs.onKen = CanhGac.ken
 
 return CanhGac

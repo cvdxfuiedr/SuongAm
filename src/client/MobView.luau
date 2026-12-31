@@ -11,6 +11,7 @@ local DT = require(Shared.DongTacLogic) -- động tác trong art/DongTac.rbxm, 
 local BL = require(Shared.BossLogic)
 local ArtNames = require(Shared.ArtNames)
 local MAP = require(Shared.RunConfig).MAP -- hình đầm chỉ dùng ở Map 3: Xạ Thủ, Khổng Lồ, Kẻ Cầm Đèn trùng tên với hình Map 1
+local AmThanh = require(script.Parent.AmThanh)
 
 local V = { unseen = 30, moved = 0 } -- unseen: ngoài khung nhìn mà xa hơn chừng này thì diễn thưa. moved: số khối vừa dời khung này (bài đo tải đọc)
 local SHOW, HIDE = 170, 185 -- xa hơn thì cất hình đi
@@ -65,7 +66,9 @@ end
 local VO = 0.5 -- boss nhỏ còn chừng này phần máu thì đổi sang hình vỡ giáp (số tạm)
 local CAT = CFrame.new(0, -300, 0) -- khối của trạng thái khác: cất đi
 local warned = {}
-local function protoOf(kind: string, elite: boolean)
+local TAM = { LinhKhienThap = "HiepSiSat", KeThoiKen = "LinhCanh" }
+local protoOf
+function protoOf(kind: string, elite: boolean)
 	local key = elite and kind .. "+" or kind
 	if protos[key] then
 		return protos[key]
@@ -74,6 +77,10 @@ local function protoOf(kind: string, elite: boolean)
 	for _, name in { MAP == 3 and "Map3_Quai" or "", MAP == 3 and "Map3_Trum" or "", "Map1_BossVo", "Map1_Quai", "Map1_Quai2", "Map1_Trum", "Map2_Quai", "Map2_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do -- Map1_*: vẽ lại theo phong cách mới, đứng đầu nên thắng bản cũ cùng tên; kẻ canh mộ, kẻ săn nằm ở art/SuKien.rbxm. Đội quân lâu đài, boss ngoài map: art/QuaiMoi.rbxm
 		local kit = ReplicatedStorage.DoHoa:FindFirstChild(name)
 		src = src or kit and kit:FindFirstChild(kind)
+	end
+	if not src and TAM[kind] then -- chưa có hình riêng: mượn hình con khác, có hình là tự thay
+		local muon = protoOf(TAM[kind], false).model
+		src = muon:FindFirstChild("Than") and muon
 	end
 	local set = MP.BO[kind]
 	local names, dads = MP.boPhan(set)
@@ -736,6 +743,21 @@ function on.don(id, name, startAt, hitAt, endAt, userId)
 		calm(r)
 		r.flinchTill = 0
 		r.atk = { name = name, startAt = startAt, hitAt = hitAt, endAt = endAt, userId = userId, warned = false }
+		if M.ATTACKS[name].shape == "ken" then
+			AmThanh.play("CQ_Bao", r.goal)
+		end
+	end
+end
+
+-- kèn thổi trọn: vòng tiếng loang ra, lính sắp tới
+function on.ken(id, _n)
+	local r = mobs[id]
+	local root = ctx.root()
+	if r and not r.dead and root then
+		ctx.Fx.play("SongDat", r.goal, false)
+		if (root.Position - r.goal).Magnitude < 90 then
+			ctx.Hud.banner(ctx.Lang.get("B_KEN"), 2, ctx.Theme.GUC)
+		end
 	end
 end
 

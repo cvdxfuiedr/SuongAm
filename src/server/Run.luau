@@ -355,6 +355,7 @@ function Run.startMatch(seed: number?)
 	Fight.bac = Run.bac
 	Run.ngan = ChonTran.lock()
 	Loot.dom, Loot.ruong = Run.ngan and Ngan.DOM or 1, Run.ngan and Ngan.RUONG or 0
+	Loot.dom *= Nuoc.tran(Run.seed, Run.forceSeed ~= nil)
 	Fight.setCharge(0)
 	table.clear(nights)
 	VaoLai.moi()

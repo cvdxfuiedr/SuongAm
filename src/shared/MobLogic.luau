@@ -420,6 +420,9 @@ local function tooSoon(w, m, now: number): boolean
 		if o ~= m and o.victim == m.target and now - o.begunAt < M.SLOT_GAP and (o.k.ranged == true) == (m.k.ranged == true) then
 			return true
 		end
+		if m.k.deu and o ~= m and o.kind == m.kind and o.camp == m.camp and now - o.begunAt < m.k.deu then
+			return true
+		end
 	end
 	return false
 end
@@ -449,7 +452,7 @@ end
 -- cách d stud thì đòn này dùng được không
 local function fits(m, n: string, d: number, now: number): boolean
 	local a = M.ATTACKS[n]
-	return not a.sau and (a.can ~= "sot" or (m.sot or 0) > 0) and d >= (a.from or 0) and d <= (a.to or m.k.startAt) and (not a.every or now >= (m.ready and m.ready[n] or 0))
+	return not a.sau and (a.can ~= "sot" or (m.sot or 0) > 0) and (a.can ~= "ken" or not m.daThoi) and d >= (a.from or 0) and d <= (a.to or m.k.startAt) and (not a.every or now >= (m.ready and m.ready[n] or 0))
 end
 
 local function canReach(m, d: number, now: number): boolean
@@ -892,6 +895,19 @@ local function release(w, m, t, now: number, env, ev)
 		dropFire(w, m, t, now, env, ev)
 		return
 	end
+	if a.shape == "ken" then
+		set(m, "recover", m.atk.hitAt + a.recover)
+		m.daThoi = true
+		local n = 0
+		for _, o in w.mobs do
+			if o ~= m and o.state == "idle" and not o.wakeAt and not o.k.big and not o.k.rinh and not o.k.flee and not o.rieng and (o.x - m.x) ^ 2 + (o.z - m.z) ^ 2 <= a.range ^ 2 then
+				o.wakeAt, o.wakeKey = now + 0.3 + n % 5 * 0.2, m.target
+				n += 1
+			end
+		end
+		table.insert(ev, { type = "ken", id = m.id, n = n, goi = math.max(0, a.goi - n), key = m.target })
+		return
+	end
 	if a.shape == "to" then
 		set(m, "recover", m.atk.hitAt + a.recover)
 		if t and not t.decoy and (t.x - m.x) ^ 2 + (t.z - m.z) ^ 2 <= a.range ^ 2 and env.see(m.x, m.y, m.z, t.x, t.y, t.z) then
@@ -953,6 +969,13 @@ function think.windup(w, m, players, by, now, dt, env, ev)
 	local a, atk = M.ATTACKS[m.atk.name], m.atk
 	local t = by[m.target]
 	if t and t.dead then
+		if m.k.tha then
+			drop(m)
+			m.cool = now + 1
+			set(m, "flinch", now + 0.3)
+			table.insert(ev, { type = "flinch", id = m.id, untilT = m.untilT })
+			return
+		end
 		t = nil
 	end
 	if t and now < atk.hitAt - M.LOCK and not a.sau then
@@ -1199,6 +1222,9 @@ end
 -- kiếm sĩ gạt đòn: chỉ đòn nhẹ từ phía trước, lúc nó đang rảnh tay
 local function blocks(m, poise: number, now: number, fromX: number?, fromZ: number?, env): boolean
 	local b = m.k.block
+	if b and b.luon then -- khiên tháp: che suốt, chỉ hở lúc choáng, giật mình, vừa đánh xong
+		return fromX ~= nil and fromZ ~= nil and poise < b.heavy and m.state ~= "stagger" and m.state ~= "flinch" and m.state ~= "recover" and m.state ~= "dash" and math.abs(angleDiff(m.yaw, yawTo(fromX - m.x, fromZ - m.z))) <= b.goc
+	end
 	if not b or not fromX or not fromZ or poise <= 0 or poise >= b.heavy or (fromX - m.x) ^ 2 + (fromZ - m.z) ^ 2 > b.near ^ 2 or math.abs(angleDiff(m.yaw, yawTo(fromX - m.x, fromZ - m.z))) > math.rad(70) then
 		return false
 	elseif m.state == "guard" then
@@ -1324,7 +1350,7 @@ function L.hurt(w, m, damage: number, poise: number, now: number, key: any, from
 		return dealt, ev
 	end
 	if block then
-		if m.state ~= "guard" then
+		if m.state ~= "guard" and (not k.block.luon or m.state == "chase") then
 			drop(m)
 			set(m, "guard", now + k.block.secs)
 			table.insert(ev, { type = "guard", id = m.id, untilT = m.untilT })

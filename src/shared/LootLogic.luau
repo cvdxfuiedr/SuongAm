@@ -29,7 +29,7 @@ Loot.FX = {
 Loot.FX_ORDER = { "mau", "satthuong", "phathe", "theluc", "nere", "giap", "hutmau", "domsang", "chanhanh" }
 
 -- Đốm Sáng mỗi con (mỗi người trong đội đều nhận đủ), nhân theo Bac của trại
-Loot.MOB_SOULS = { LinhDaoNgu = 35, LinhCanh = 35, ChoTro = 21, XaThu = 32, QuaChanSat = 30, HiepSiSat = 69, KeNemVac = 80, VeBinhLe = 63,
+Loot.MOB_SOULS = { LinhDaoNgu = 35, LinhCanh = 35, ChoTro = 21, XaThu = 32, QuaChanSat = 30, LinhKhienThap = 48, KeThoiKen = 30, HiepSiSat = 69, KeNemVac = 80, VeBinhLe = 63,
 	GocCayRinh = 36, NaiSo = 44, ThoDotThan = 40, KeGaiBay = 34, ThoNemRiu = 40, RetRe = 16, GauThan = 110, -- dòng này là quái Map 2
 	DiaBun = 17, KeThoiPhiTieu = 32, NamDiBo = 36, KeGiuCong = 50, NguoiChetDuoi = 36, CuaMangMo = 95, LinhCheoThuyen = 40 } -- quái Map 3
 Loot.MOB_OTHER = 25

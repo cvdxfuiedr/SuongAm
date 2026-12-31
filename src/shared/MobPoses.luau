@@ -8,6 +8,7 @@ P.BO = { LinhDaoNgu = "NGUOI", XaThu = "NO", ChoTro = "CHO", CanhMoBua = "BUA", 
 	GocCayRinh = "GOC", NaiSo = "NAI", ThoDotThan = "DOT", KeGaiBay = "GAI", LonThan = "LON", ThoSanCutSung = "CUNG", NguoiGanhThan = "GANH",
 	ThoNemRiu = "RIU", RetRe = "RET", GauThan = "GAU", BaMoiToQua = "MOI",
 	DiaBun = "DIA", KeThoiPhiTieu = "TIEU", NamDiBo = "NAM", KeGiuCong = "CONG", NguoiChetDuoi = "DUOI", CuaMangMo = "CUA", LinhCheoThuyen = "CHEO",
+	LinhKhienThap = "GIAP", KeThoiKen = "CANH",
 	MuLuoiChim = "LUOI", CaNuotChuong = "CA", ThoLanNang = "LANG", ThoLanNhe = "LNHE",
 }
 P.THU = { CHO = true, NAI = true, LON = true, SOI = true, BODEO = true, RET = true, GAU = true, DIA = true, CUA = true, CA = true } -- bộ dáng 4 chân, bộ phận theo PHAN_CHO
@@ -105,6 +106,11 @@ P.NGUOI = {
 }
 
 P.CANH = table.clone(P.NGUOI) -- lính canh: như lính đao, thêm dáng đưa tù và lên miệng
+P.CANH.KenGo = P.NGUOI.ChemDon
+P.CANH.ThoiKen = { -- đưa kèn lên miệng nhanh rồi giữ suốt lúc báo trước
+	{ u = 0 }, { u = 0.25, Than = { 6, 0, 0 }, TayPhai = { 118, 0, -11 }, TayTrai = { 40, 0, -10 }, VuKhi = { 170, -4, -28 } },
+	{ u = 0.9, Than = { 10, 0, 0 }, TayPhai = { 122, 0, -11 }, TayTrai = { 46, 0, -10 }, VuKhi = { 170, -4, -28 } }, { u = 1, Than = { -4, 0, 0 }, TayPhai = { 112, 0, -11 }, TayTrai = { 36, 0, -10 }, VuKhi = { 170, -4, -28 } },
+}
 P.CANH.ThoiTu = { { u = 0, Than = { 6, 0, 0 }, TayPhai = { 118, 0, -11 }, TayTrai = { 40, 0, -10 }, VuKhi = { 170, -4, -28 } } }
 -- tay thẳng không khuỷu dài hơn quãng vai tới miệng, xoay không thì tù và không tới miệng được: dời nó dọc bàn tay (stud), đầu nhỏ ở miệng, tay đỡ gần loe
 P.DOI_THOI_TU = { VuKhi = { -0.55, 0.82, -0.03 } }

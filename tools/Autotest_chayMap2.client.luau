@@ -16,7 +16,8 @@ rf.OnClientInvoke = function(list, secs: number)
 		local V = require(me.PlayerScripts.Client.NuocView)
 		local mat, hud = {}, me.PlayerGui.Hud:FindFirstChild("GioNuoc", true)
 		for _, x in game:GetService("CollectionService"):GetTagged("Map3_MatNuoc") do table.insert(mat, x.Position.Y + 0.5) end
-		return { muc = V.muc, mat = mat, chuong = V.chuong, dat = V.dat, chu = hud and hud.Visible and hud.Text or "" }
+		local troi = game:GetService("Lighting"):FindFirstChildOfClass("Atmosphere")
+		return { trong = game:GetService("CollectionService"):GetTagged("Map3_MatNuoc")[1].Transparency, mu = troi and troi.Density or -1, muc = V.muc, mat = mat, chuong = V.chuong, dat = V.dat, chu = hud and hud.Visible and hud.Text or "" }
 	end
 	if list == "quai" then -- Map 3: từng con đang hiện: mấy bộ phận, hình lấy từ kho nào, thấp nhất, cao nhất (tính từ chỗ đứng)
 		local V = require(me.PlayerScripts.Client.MobView)

@@ -149,6 +149,7 @@ A.AM_THANH = {
 		SetDanh = "LuaRoi", TiengVong = "BossChem", Chat_mau = "TrungDon", Chat_bang = "GuongVo", Chat_doc = "BunNo",
 		SK_XeTang = "ThapChuong", SK_TanLua = "KN_ThoKhacAn", SK_KeSan = "Gam_CapChoXich", GatDon = "DoThuong", VoThung = "ReNo", NemDo = "Ne", BomNo = "LuaRoi", PhaCua = "TuXich",
 		CQ_Lun = "BaoDon", CQ_Ten = "BanCung", CQ_CuaMo = "TuXich", CQ_CuaDong = "TuXich", CQ_Gat = "TuXich", CQ_Den = "CauNguyen", CQ_ChuongLon = "ThapChuong", CQ_ChuongDot = "Gam_KeGacChuong", CQ_ChuongXong = "CC_ThoKhacAn", CQ_ChuongHong = "TuXich", CQ_Te = "CC_ThoKhacAn", CQ_Nghi = "QuaiGio", CQ_Bao = "Gam_CapChoXich", VoSanh = "GuongVo", DauLau = "TuXich",
+		NuocXa = "BunNo", VanRang = "BanCung",
 		R_MatTat = "BunNo", R_CayDay = "BanCung", R_CayQuet = "VungNang", R_La = "Ne", R_HoSup = "BunNo", R_Roi = "NgaXuong", R_Vong = "TuXich", R_QuaKeu = "QuaiGio", R_QuaRot = "QuaiChet" },
 }
 
