@@ -212,7 +212,7 @@ return function(t)
 		me().f.hp = 5
 		ChongHack.place(p, CFrame.new(sauKhong.X + 6, sauKhong.Y + 3.5, sauKhong.Z))
 		until_(function() return #datTin >= 3 end, 3)
-		check("sắp hết máu mà rơi xuống nước thì còn 1 máu, không chết", me().f.hp >= 1 and me().f.hp < 5 and not me().f.dead, me().f.hp)
+		check("sắp hết máu mà rơi xuống nước thì không mất thêm, không chết", me().f.hp >= 5 and not me().f.dead, me().f.hp)
 		-- ===== gục dưới nước =====
 		go(sauKhong.X + 6, 40, sauKhong.Z)
 		until_(function() return at().Y - 3 > 4 and at().Y < 20 end, 4)

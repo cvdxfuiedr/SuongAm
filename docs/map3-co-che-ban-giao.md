@@ -17,6 +17,8 @@ Nhánh làm việc `map3-co-che`. **Phần mới (cơ quan, quân thêm, trại 
 - Kiểu trời theo trận: Map 3 `workspace.DamKieu`, Map 1 và Map 2 `workspace.TroiKieu` (`shared/TroiKieu.luau`).
 - Có sửa nhẹ luật chung: `CombatLogic` (đỡ, né, đâm trả), `DiChuyenLogic` (tốc độ khi giơ khiên, sau khi né sát), `Main.client` (hai dòng tốc độ, một dòng né sát). Danh sách file dùng chung đã sửa: đầu `docs/choi-thu-map3.md`.
 
+- Sửa sau lần chơi thử 1 (máu boss, tầm trúng, bản đồ nhỏ, hòm boss, nước): `docs/map3-choi-thu-1.md`. **Còn chờ** phiên địa hình đổi các hồ thành nước nông, lúc đó phải khớp lại `DamMap`, `NuocLogic`, trại đáy, rương, hầm, Thuyền Tang.
+
 ## Kết quả bài thử (tối 31/12/2026, máy khóa màn hình)
 
 Tính toán: `tools/build.ps1` không mục nào hỏng. Các bài chỉ cần server:
@@ -28,10 +30,16 @@ Tính toán: `tools/build.ps1` không mục nào hỏng. Các bài chỉ cần s
 | chayCam món cầm hai tay, hình đồ dùng (phần server và ô đồ) | 10/21, 11 câu còn lại đo từng khung hình nên chờ mở khóa |
 | chayTrai trại lớn, hai lính mới | 24/24 |
 | tranVaoLai rớt mạng vào lại | 34/34 |
-| chayMap2A, 2B, 2N | 52/52, 52/52, 10/10 |
+| chayMap2A, 2B, 2N | 52/52, 52/52, 10/10 (2B, 2N chưa chạy lại sau lần sửa này) |
+| chayHom, chayMap2O, chayMap3O hòm boss ba map, nước không giết người | 16/16, 16/16, 19/19 |
+| chayMap3T tầm trúng so với hình | 2/2 |
+| chayMap3N nước lên xuống | 48/50, hai câu còn lại cần máy khách vẽ |
+| chayMap3A trại và boss nhỏ | 37/54, 17 câu còn lại đều là máy khách vẽ hình |
+| tranDoLuong | 18/18 |
+| chayBaMon | dừng sau 8 câu đạt, ở chỗ máy khách bấm chuông lớn. Chưa rõ do khóa màn hình hay lỗi, chạy lại khi mở khóa |
 | chayMap3H ba máy khách | 18/21, ba câu hỏng cần máy khách tự ra đòn |
 
-chayMap3V, chayDoRieng, chayMap3H đã thử với bản cố tình làm hỏng: đều bắt được.
+chayMap3V, chayDoRieng, chayMap3H, chayMap3O đã thử với bản cố tình làm hỏng: đều bắt được.
 
 Ba người ở ba trại lớn khác nhau: 25 con hoạt động, 27 con có mặt, server trung bình 16,7 ms, lâu nhất 20 ms. Trại lớn gần sân boss nhất: Map 1 cách 603 stud, Map 2 540, Map 3 287.
 
@@ -41,8 +49,8 @@ Màn hình khóa thì Studio không vẽ, máy khách không tự đi, tự đá
 
 | Nhóm | Bài, theo thứ tự |
 |---|---|
-| 1. Map 3 | chayCam (cầm, vung, ném các món mới, có chụp ảnh ra `tmp/chupchayCam`), N, D, L, W, C, G, Q, E, A, B, K, V, rồi H (ba máy khách, chạy một mình) |
-| 2. Map 1, Map 2 | chayHack, chayM1, chayCanh, chayMo, tranNgan, chayMap2C, 2D, 2E, chayMap, chayMap1CQ, tranH, chayLinh2, chayBossA, chayBossB, chayQuaiRung, chayNai, chaySK |
+| 1. Map 3 | chayCam (cầm, vung, ném các món mới, có chụp ảnh ra `tmp/chupchayCam`), N, D, L, W, C, G, Q, E, A, B, K, V, O, T, rồi H (ba máy khách, chạy một mình) |
+| 2. Map 1, Map 2 | chayHack, chayBaMon, chayHom, chayMap2O, chayM1, chayCanh, chayMo, tranNgan, chayMap2C, 2D, 2E, chayMap, chayMap1CQ, tranH, chayLinh2, chayBossA, chayBossB, chayQuaiRung, chayNai, chaySK |
 | 3. Giờ thật | chayMap3C không tua nhanh, khoảng 20 phút |
 
 Lệnh này cần `tools/autotest-may-nay.tam.ps1` và `tmp/mcp.mjs`, chỉ có trên máy này.
