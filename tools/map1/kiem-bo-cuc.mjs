@@ -169,7 +169,7 @@ function kiemDanh(m, { L, cao, vien, oNuoc }) {
   const ten = d => `${d.loai || ''} "${d.ten}"`, noc = d => d.cao > 100, khoi = m.moc.flatMap(k => k.dang.map((c, i) => ({ k, c, i })).filter(e => e.c[1] - e.c[4] / 2 < 14 && !(e.k.xuyen || []).includes(e.i)));
   const xaKhoi = (x, z, e) => Math.hypot(Math.max(0, Math.abs(x - e.k.x - e.c[0]) - e.c[3] / 2), Math.max(0, Math.abs(z - e.k.z - e.c[2]) - e.c[5] / 2)), nen = t => /^Nền tháp/.test(t.ten);
   // thứ đã chốt, không được dời
-  const T = (m.tuong || []).filter(t => /^Tường thành/.test(t.ten)).map(t => t.diem.flat().join()).join('|'), CHOT = '-126,572,-40,572|40,572,126,572|126,572,414,450|414,450,572,162|572,162,568,36|563,-68,558,-198|558,-198,342,-486|342,-486,36,-576|36,-576,-306,-512|-306,-512,-421,-394|-446,-368,-558,-252|-558,-252,-584,126|-584,126,-386,460|-386,460,-126,572';
+  const T = (m.tuong || []).filter(t => /^Tường thành/.test(t.ten)).map(t => t.diem.flat().join()).join('|'), CHOT = '-126,572,-40,572|40,572,126,572|126,572,414,450|414,450,572,162|572,162,568,36|563,-68,558,-198|558,-198,342,-486|342,-486,36,-576|36,-576,-306,-512|-306,-512,-421,-394|-446,-368,-558,-252|-558,-252,-573,-33|-575,2,-584,126|-584,126,-386,460|-386,460,-126,572';
   if (T !== CHOT) L('tường thành đã bị dời'); const s6 = m.diem.find(d => d.ten === 'Sân boss đêm 6'); if (!s6 || s6.x !== 637 || s6.z !== 867) L('sân boss đêm 6 không còn ở (637, 867)');
   const dn = m.duong.find(d => d.ten === 'Đường Nam'); if (!dn || dn.diem.slice(0, 2).flat().join() !== '0,588,20,896') L('Đường Nam bị dời'); if (m.canh_map !== 3600 || Math.max(...m.vien.flat()) !== 1717 || Math.min(...m.vien.flat()) !== -1717) L('viền map bị đổi');
   if (!m.tang.some(t => nen(t) && t.cao === 39)) L('nền tháp phải cao 39');
