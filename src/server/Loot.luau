@@ -1053,7 +1053,7 @@ function Loot.reward(players: { Player }, from: number, bac: number, rieng: bool
 		local st = states[p]
 		if st then
 			local id = uid()
-			table.insert(st.pending, { id = id, kind = "thuong", options = rieng and K.rieng(K.gift(from, id, p.UserId, bac), K.rng(from, "rieng", id, p.UserId), st.s.luat) or K.gift(from, id, p.UserId, bac) })
+			table.insert(st.pending, { id = id, kind = "thuong", options = rieng and K.rieng(K.gift(from, id, p.UserId, bac), K.rng(from, "rieng", id, p.UserId), st.s.luat, true) or K.gift(from, id, p.UserId, bac) })
 			mark(p, st)
 		end
 	end

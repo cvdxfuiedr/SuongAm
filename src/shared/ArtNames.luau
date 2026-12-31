@@ -7,7 +7,7 @@ A.VU_KHI = { "ChuyDai" } -- art/VuKhi.rbxm, mỗi món có khối "Cam" (chỗ t
 A.VU_KHI_MOI = { "GuomDai", "RiuLon", "GiaoDai" } -- art/VuKhiMoi.rbxm, luật như VuKhi
 A.VU_KHI_10 = { "DaoGam", "KiemBan", "BuaTa", "LuoiHai" } -- art/VuKhi10.rbxm, luật như VuKhi
 A.VU_KHI_MAP3 = { "BuaXich" } -- art/Map3_Do.rbxm (kèm Du_giaidoc, Bua_vooc), luật như VuKhi
-A.VU_KHI_FILE = { "VuKhi", "VuKhiMoi", "VuKhi10", "Map3_Do" } -- tìm vũ khí trong mấy file này, file trước thắng
+A.VU_KHI_FILE = { "VuKhi", "VuKhiMoi", "VuKhi10", "Map3_Do", "VuKhiMap12" } -- VuKhiMap12: KhienGuom (Map 1), RiuDoi, RiuBay (Map 2), hình tạm, node tools/tao-vu-khi-map12.mjs -- tìm vũ khí trong mấy file này, file trước thắng
 A.CAM = "Cam"
 
 -- art/Quai.rbxm: mỗi con 1 Model, bên trong ráp bộ phận giống boss (Khop là điểm xoay). Con nào không có bộ phận nào thì bỏ

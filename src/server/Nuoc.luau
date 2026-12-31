@@ -5,13 +5,14 @@ local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local N = require(Shared.NuocLogic)
 local K = require(Shared.DamKieu)
+local Troi = require(Shared.TroiKieu)
 local MAP = require(Shared.RunConfig).MAP
 local Dat = require(script.Parent.DatDung)
 local ChongHack = require(script.Parent.ChongHack)
 local Loot = require(script.Parent.Loot)
 local Mobs = require(script.Parent.Mobs)
 
-local Nuoc = { co = MAP == 3, onDat = nil, onDoi = nil, dam = nil :: string?, epDam = nil :: string? } -- onDat(player, máu mất): vừa đưa người này lên bờ, cho bài thử
+local Nuoc = { co = MAP == 3, onDat = nil, onDoi = nil, dam = nil :: string?, epDam = nil :: string?, epTroi = nil :: string? } -- onDat(player, máu mất): vừa đưa người này lên bờ, cho bài thử
 local EVERY = 0.2
 local kieu, tu = "cao", 0
 local nextAt = 0
@@ -78,6 +79,7 @@ function Nuoc.tran(seed: number, thu: boolean): number
 		return daCo[the]
 	end) or nil
 	workspace:SetAttribute(K.THUOC_TINH, Nuoc.dam)
+	workspace:SetAttribute(Troi.THUOC_TINH, Nuoc.epTroi or not thu and Troi.pick(MAP, seed) or nil) -- Map 1, Map 2: chỉ đổi trời
 	return Nuoc.dam and K.BANG[Nuoc.dam].dom or 1
 end
 

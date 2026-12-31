@@ -859,6 +859,8 @@ return function(t)
 		end
 		ChongHack.onPull = nil
 	elseif phan == "V" then -- đồ riêng của map: Búa Xích, Lọ Giải Độc, Vỏ Ốc Chìm
+		Nuoc.epDam = "tang" -- trận thử ghim seed nên không tự bốc kiểu
+		Nuoc.tran(7, false)
 		dungGio()
 		local san = moc.SanBoss1.Position
 		local Do = require(Shared.DoDungLogic)
@@ -872,7 +874,12 @@ return function(t)
 			if not m then return -1 end
 			m.x, m.z, m.yaw, m.state, m.untilT, m.blockAt = x, z - 6, sau and 0 or math.pi, "guard", Fight.clock() + 9, 0
 			local hp = m.hp
-			Mobs.strike(p, m, { damage = 30, poise = 5, kind = loai or "light" }, Fight.clock(), x, z)
+			if loai then
+				Mobs.strike(p, m, { damage = 30, poise = 5, kind = loai }, Fight.clock(), x, z)
+			else -- đúng đường của một nhát vung thật (Fight gọi Mobs.hit)
+				for _, o in table.clone(Mobs.list()) do if o ~= m then Mobs.remove(o) end end
+				Mobs.hit(p, x, m.y, z, 0, -1, 14, 0, 30, 5, Fight.clock(), 1, nil)
+			end
 			local d = hp - m.hp
 			Mobs.remove(m)
 			return d

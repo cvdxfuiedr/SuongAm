@@ -7,7 +7,7 @@ K.THUOC_TINH = "DamKieu"
 -- can: thẻ phải có trên map thì kiểu này mới được bốc
 K.ORDER = { "tang", "dia", "trong" }
 K.BANG = {
-	tang = { can = "Map3_ThuyenTang", bao = "B_KIEU_TANG", dom = 1 }, -- Đêm Đưa Tang: chắc chắn có Thuyền Tang Không Người
+	tang = { can = "Map3_ThuyenTang", bao = "B_KIEU_TANG", dom = 1, mu = 1.5 }, -- Đêm Đưa Tang: chắc chắn có Thuyền Tang Không Người
 	dia = { bao = "B_KIEU_DIA", dom = 1.25 }, -- Mùa Đỉa: trại sát nước đổi bớt quái sang Đỉa Bùn, Đốm Sáng nhân lên
 	trong = { bao = "B_KIEU_TRONG", dom = 1, mu = 0.45, nuoc = 0.62 }, -- Nước Trong: mù còn chừng này phần, mặt nước trong hơn, trại dưới đáy thêm quái
 }
