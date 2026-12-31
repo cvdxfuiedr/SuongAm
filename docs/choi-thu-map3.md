@@ -1,5 +1,7 @@
 # Chơi thử Map 3: Đầm Chuông Chìm
 
+**Sửa sau lần chơi thử 1** (máu boss, tầm trúng, bản đồ nhỏ, hòm boss, nước): `docs/map3-choi-thu-1.md`.
+
 ## Đọc trước khi ghép: bản nào đã thử đủ (31/12/2026)
 
 | Bản | Tình trạng |
@@ -23,6 +25,10 @@ Bài nào đạt, bài nào còn chờ: `docs/map3-co-che-ban-giao.md`.
 | `shared/DiChuyenLogic.luau` | Thêm `guardSpeed`, tính bùa chân nhanh | Chưa |
 | `server/Mobs.luau`, `shared/MobLogic.luau` | Quái đẩy và hút, độc, luật báo động chung (có), Búa Xích xuyên khiên, Rìu Đôi không ném qua tường (chưa) | Một phần |
 | `server/Loot.luau`, `shared/LootLogic.luau` | Bảng đồ riêng từng map | Map 3 có, Map 1, 2 chưa |
+| `server/Loot.luau`, `server/CanhGac.luau`, `client/LootView.luau` | Hòm boss để lại (`Loot.hom`), thay cho bảng chọn tự hiện. Cả ba map | Chưa |
+| `shared/TouchLayout.luau`, `client/BanDoView.luau`, `client/Hud.luau`, `client/CaiDat.luau`, `shared/KinhLogic.luau` | Bản đồ nhỏ to hơn (`mapSize` thay `mapSide`), nút ẩn, chỗ đặt thông báo né bản đồ | Chưa |
+| `client/MobView.luau` | Vạch báo đòn lao dài đúng tới chỗ còn trúng, cả ba map | Chưa |
+| `shared/BossConfig.luau`, `shared/MobConfig.luau` | Số riêng của Map 3 (`theoMap`), Map 1 và Map 2 giữ nguyên | Chưa |
 | `server/ChongHack.luau` | Bị dời đi xa thì chờ đất tải, không coi là bay | Có |
 
 `server/Sanh.luau` không sửa cho Map 3.
@@ -47,7 +53,7 @@ Dựng lại khi code đổi: chạy `dung-map3.cmd` ở thư mục gốc của 
 
 - Chuông đổ trước 20 giây, có dòng đếm giờ trên màn hình.
 - Nước cạn thì xuống được đáy đầm: ở đó có trại, boss nhỏ và rương tốt.
-- Nước dâng mà còn ở dưới thì bị cuốn vào bờ, mất 15% máu. Lặn lại trong 30 giây thì mất 30%. Không chết vì nước.
+- Nước dâng mà còn ở dưới thì bị cuốn vào bờ, mất 8% máu. Lặn lại trong 30 giây thì mất 12%. Nước không bao giờ kéo máu xuống dưới 30%.
 - Lúc nước đầy vẫn đi khô chân được tới mọi trại và sân boss trên cạn, qua cầu và đường đê.
 - Túi Đốm Sáng rơi dưới đáy tự nổi lên bờ.
 
@@ -88,6 +94,7 @@ Có 6 trại lớn, mỗi trại 7 tới 8 con. Hai người thì mỗi trại t
 - **Mụ Lưới Chìm:** trúng lưới thì chân chậm. Đánh vào lưng làm gãy hai cần, hết cần thì hết quăng.
 - **Cá Nuốt Chuông:** há mồm thì hút người lại, chạy ngang để thoát. Đánh vào sườn ba lần thì chuông kêu, cá choáng. Ba lượt như vậy thì chuông rơi ra.
 - **Cặp Thợ Lặn:** hai người nối một ống thở. Đánh vỡ bễ sau lưng người nhẹ thì ống đứt: người nặng gục 4 giây rồi yếu đi, người nhẹ thì nhanh hơn. Hạ đủ hai mới có thưởng.
+- Con nào chết cũng để lại **Hòm Chiến Lợi Phẩm** cạnh xác, tới mở thì được chọn món. Mỗi người một phần.
 - **Khổng Lồ Phủ Rêu** và **Kẻ Cầm Đèn Tang** có hình mới, đòn như cũ.
 
 ## Lão Lái Đò Chìm

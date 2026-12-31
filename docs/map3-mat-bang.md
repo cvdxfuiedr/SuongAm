@@ -115,7 +115,7 @@ Khối thô (đất, cầu, mốc) do phiên Map 3 giữ. Code nước do phiên
 
 - Cả hai đợt đều xong trước giây 660, lúc sương bắt đầu thu lần cuối về sân boss.
 - Trại nghỉ và đêm 3: nước rút. Sân boss khô ở cả hai mực nên không phụ thuộc nước.
-- Đứng trong nước sâu quá 3 stud thì về chỗ khô gần nhất, mất 15% máu như rơi vực. Nông hơn thì đi bình thường, không chậm.
+- Đứng trong nước sâu quá 3 stud thì về chỗ khô gần nhất trong vòng sáng, mất 8% máu. Nông hơn thì đi bình thường, không chậm.
 
 **Tên khối và thẻ.** Mọi thứ nằm trong `workspace.Map3`, bật map bằng `workspace.MapSo = 3`.
 
@@ -145,7 +145,7 @@ Khối thô (đất, cầu, mốc) do phiên Map 3 giữ. Code nước do phiên
 3. Rương, đồ rơi nằm yên tại chỗ. Đang ngập thì server không cho nhặt, không cho mở, không chỉ ẩn nút.
 4. Túi Đốm Sáng của người chết dưới đáy nổi lên chỗ khô gần nhất.
 5. Người đang gục được đưa lên chỗ khô gần nhất, tránh chỗ có quái đứng sát. Giữ nguyên giờ chờ cứu, không mất thêm máu.
-6. Người còn sống ở chỗ sâu quá 3 stud: về chỗ khô, mất 15% máu. Lặp lại trong 30 giây thì mất 30%. Không bao giờ chết vì nước.
+6. Người còn sống ở chỗ sâu quá 3 stud: về chỗ khô trong vòng sáng, mất 8% máu. Lặp lại trong 30 giây thì mất 12%. Không bao giờ xuống dưới 30% vì nước.
 7. Dời người phải đi qua đường server đang dùng cho rơi vực, không thì bộ chống gian lận kéo ngược lại.
 8. Độ cao nước là một công thức theo giờ chung, server và máy khách cùng tính, server không gửi liên tục.
 9. Quái và đạn không thấy tường viền, nên tường nằm ngoài chỗ quái tới được.
