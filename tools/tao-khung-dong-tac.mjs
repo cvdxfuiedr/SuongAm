@@ -98,7 +98,7 @@ function xuat(bo, name, d, tenRa = name, gio = d.gio) {
 }
 
 // ===== 5. đọc hình trong art/ =====
-const xml = path.join(tmp, 'hinh.rbxmx'), KIT = ['Quai', 'SuKien', 'QuaiMoi'], KIT_MOI = ['Map1_Quai', 'Map1_Quai2', 'Map1_Trum', 'Map2_Quai', 'Map2_Trum', 'CoQuan'].filter(n => fs.existsSync(path.join(root, 'art', n + '.rbxm'))), FILE = [...KIT, ...KIT_MOI, 'VuKhi', 'VuKhiMoi', 'VuKhi10', ...code.bo.map(b => b.ten).filter(n => fs.existsSync(path.join(root, 'art', n + '.rbxm')))];
+const xml = path.join(tmp, 'hinh.rbxmx'), KIT = ['Quai', 'SuKien', 'QuaiMoi'], KIT_MOI = ['Map1_Quai', 'Map1_Quai2', 'Map1_Quai3', 'Map1_Trum', 'Map2_Quai', 'Map2_Trum', 'CoQuan'].filter(n => fs.existsSync(path.join(root, 'art', n + '.rbxm'))), FILE = [...KIT, ...KIT_MOI, 'VuKhi', 'VuKhiMoi', 'VuKhi10', ...code.bo.map(b => b.ten).filter(n => fs.existsSync(path.join(root, 'art', n + '.rbxm')))];
 rojo({ name: 'Hinh', tree: { $className: 'Folder', ...Object.fromEntries(FILE.map(n => [n, { $path: path.join(root, 'art', n + '.rbxm') }])) } }, xml);
 const text = fs.readFileSync(xml, 'utf8'), chung = text.match(/<SharedStrings>[\s\S]*?<\/SharedStrings>/)?.[0] || '', top = { kids: [] }, st = [top];
 for (const m of text.matchAll(/<Item class="(\w+)" referent="([^"]*)">\s*<Properties>([\s\S]*?)<\/Properties>|<\/Item>/g)) {

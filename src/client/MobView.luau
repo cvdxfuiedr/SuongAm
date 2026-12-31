@@ -74,7 +74,7 @@ function protoOf(kind: string, elite: boolean)
 		return protos[key]
 	end
 	local src = nil
-	for _, name in { MAP == 3 and "Map3_Quai" or "", MAP == 3 and "Map3_Trum" or "", "Map1_BossVo", "Map1_Quai", "Map1_Quai2", "Map1_Trum", "Map2_Quai", "Map2_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do -- Map1_*: vẽ lại theo phong cách mới, đứng đầu nên thắng bản cũ cùng tên; kẻ canh mộ, kẻ săn nằm ở art/SuKien.rbxm. Đội quân lâu đài, boss ngoài map: art/QuaiMoi.rbxm
+	for _, name in { MAP == 3 and "Map3_Quai" or "", MAP == 3 and "Map3_Trum" or "", "Map1_BossVo", "Map1_Quai", "Map1_Quai2", "Map1_Quai3", "Map1_Trum", "Map2_Quai", "Map2_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do -- Map1_*: vẽ lại theo phong cách mới, đứng đầu nên thắng bản cũ cùng tên; kẻ canh mộ, kẻ săn nằm ở art/SuKien.rbxm. Đội quân lâu đài, boss ngoài map: art/QuaiMoi.rbxm
 		local kit = ReplicatedStorage.DoHoa:FindFirstChild(name)
 		src = src or kit and kit:FindFirstChild(kind)
 	end

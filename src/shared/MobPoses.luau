@@ -8,7 +8,7 @@ P.BO = { LinhDaoNgu = "NGUOI", XaThu = "NO", ChoTro = "CHO", CanhMoBua = "BUA", 
 	GocCayRinh = "GOC", NaiSo = "NAI", ThoDotThan = "DOT", KeGaiBay = "GAI", LonThan = "LON", ThoSanCutSung = "CUNG", NguoiGanhThan = "GANH",
 	ThoNemRiu = "RIU", RetRe = "RET", GauThan = "GAU", BaMoiToQua = "MOI",
 	DiaBun = "DIA", KeThoiPhiTieu = "TIEU", NamDiBo = "NAM", KeGiuCong = "CONG", NguoiChetDuoi = "DUOI", CuaMangMo = "CUA", LinhCheoThuyen = "CHEO",
-	LinhKhienThap = "GIAP", KeThoiKen = "CANH",
+	LinhKhienThap = "KHIEN", KeThoiKen = "KEN",
 	MuLuoiChim = "LUOI", CaNuotChuong = "CA", ThoLanNang = "LANG", ThoLanNhe = "LNHE",
 }
 P.THU = { CHO = true, NAI = true, LON = true, SOI = true, BODEO = true, RET = true, GAU = true, DIA = true, CUA = true, CA = true } -- bộ dáng 4 chân, bộ phận theo PHAN_CHO
@@ -106,11 +106,6 @@ P.NGUOI = {
 }
 
 P.CANH = table.clone(P.NGUOI) -- lính canh: như lính đao, thêm dáng đưa tù và lên miệng
-P.CANH.KenGo = P.NGUOI.ChemDon
-P.CANH.ThoiKen = { -- đưa kèn lên miệng nhanh rồi giữ suốt lúc báo trước
-	{ u = 0 }, { u = 0.25, Than = { 6, 0, 0 }, TayPhai = { 118, 0, -11 }, TayTrai = { 40, 0, -10 }, VuKhi = { 170, -4, -28 } },
-	{ u = 0.9, Than = { 10, 0, 0 }, TayPhai = { 122, 0, -11 }, TayTrai = { 46, 0, -10 }, VuKhi = { 170, -4, -28 } }, { u = 1, Than = { -4, 0, 0 }, TayPhai = { 112, 0, -11 }, TayTrai = { 36, 0, -10 }, VuKhi = { 170, -4, -28 } },
-}
 P.CANH.ThoiTu = { { u = 0, Than = { 6, 0, 0 }, TayPhai = { 118, 0, -11 }, TayTrai = { 40, 0, -10 }, VuKhi = { 170, -4, -28 } } }
 -- tay thẳng không khuỷu dài hơn quãng vai tới miệng, xoay không thì tù và không tới miệng được: dời nó dọc bàn tay (stud), đầu nhỏ ở miệng, tay đỡ gần loe
 P.DOI_THOI_TU = { VuKhi = { -0.55, 0.82, -0.03 } }
@@ -305,6 +300,38 @@ local function borrow(from, more)
 	return t
 end
 P.GIAP = borrow(P.NGUOI, { SatChem = P.NGUOI.ChemDon, SatHat = P.NGUOI.ChemDoi, SatTra = P.NGUOI.ChemHai, Do = P.KIEM.Do })
+-- Lính Khiên Tháp: khiên gắn ở tay trái, chỉ đứng thẳng khi tay trái quanh 46 độ. Đâm qua mép khiên; húc bằng cả khiên
+local KHIEN = { u = 0, TayPhai = { 30, 0, 10 }, TayTrai = { 46, 0, -4 }, VuKhi = { -84, 0, 0 } }
+local function khien(u: number) -- về sau khiên
+	local k = table.clone(KHIEN)
+	k.u = u
+	return k
+end
+local DAM_KHIEN = {
+	KHIEN,
+	{ u = 0.6, cao = -0.15, Than = { -4, -22, 0 }, Dau = { 2, 18, 0 }, TayPhai = { 6, 0, 14 }, TayTrai = { 50, 0, -10 }, VuKhi = { -94, 0, 0 }, ChanTrai = { 14, 0, 0 }, ChanPhai = { -16, 0, 0 } },
+	{ u = 0.85, cao = -0.2, Than = { -4, -28, 0 }, Dau = { 2, 22, 0 }, TayPhai = { 0, 0, 16 }, TayTrai = { 50, 0, -12 }, VuKhi = { -90, 0, 0 }, ChanTrai = { 16, 0, 0 }, ChanPhai = { -18, 0, 0 } },
+	{ u = 1, cao = -0.35, Than = { -10, 16, 0 }, Dau = { 6, -12, 0 }, TayPhai = { 84, 0, -2 }, TayTrai = { 56, 0, -14 }, VuKhi = { -172, 0, 0 }, ChanTrai = { 28, 0, 0 }, ChanPhai = { -24, 0, 0 } },
+	{ u = 1.4, cao = -0.35, Than = { -10, 18, 0 }, Dau = { 6, -12, 0 }, TayPhai = { 80, 0, -4 }, TayTrai = { 56, 0, -14 }, VuKhi = { -168, 0, 0 }, ChanTrai = { 28, 0, 0 }, ChanPhai = { -24, 0, 0 } },
+	khien(2),
+}
+P.KHIEN = borrow(P.NGUOI, {
+	Dung = { KHIEN }, Do = { KHIEN }, SatChem = DAM_KHIEN, SatTra = DAM_KHIEN,
+	SatHat = {
+		KHIEN,
+		{ u = 0.7, cao = -0.2, Than = { 6, 16, 0 }, Dau = { 0, -10, 0 }, TayPhai = { 10, 0, 14 }, TayTrai = { 34, 0, 0 }, VuKhi = { -72, 0, 0 }, ChanTrai = { -10, 0, 0 }, ChanPhai = { 12, 0, 0 } },
+		{ u = 1, cao = -0.4, Than = { -18, -14, 0 }, Dau = { 12, 10, 0 }, TayPhai = { -6, 0, 16 }, TayTrai = { 64, 0, 2 }, VuKhi = { -60, 0, 0 }, ChanTrai = { 34, 0, 0 }, ChanPhai = { -30, 0, 0 } },
+		khien(2),
+	},
+})
+-- Kẻ Thổi Kèn: kèn dài cầm một tay, lúc thổi hai tay nâng lên miệng, loe hướng ra trước. Đưa lên nhanh rồi giữ suốt lúc báo trước
+local KEN = { u = 0, Than = { -4, 0, 0 }, TayPhai = { 34, 0, 6 }, TayTrai = { 16, 0, -8 }, VuKhi = { -40, 0, -6 } }
+local function thoi(u: number, nga: number)
+	return { u = u, cao = -0.1, Than = { nga, 0, 0 }, Dau = { 6, 0, 0 }, TayPhai = { 104, 0, -22 }, TayTrai = { 104, 0, 24 }, VuKhi = { -194, 0, 22 }, ChanTrai = { 16, 0, 0 }, ChanPhai = { -16, 0, 0 } }
+end
+local kenVe = table.clone(KEN)
+kenVe.u = 2
+P.KEN = borrow(P.NGUOI, { Dung = { KEN }, KenGo = P.NGUOI.ChemDon, ThoiKen = { KEN, thoi(0.3, 4), thoi(0.85, 12), thoi(1, 2), thoi(1.5, 4), kenVe } })
 P.VAC = borrow(P.BUA, { VacNem = P.DEN.DenCau, VacDap = P.BUA.BuaBo })
 P.LE = borrow(P.SAN, { LeDam = P.KIEM.KiemLao, LeQuet = P.SAN.SanChem })
 P.TRO = borrow(P.DEN, { TroChum = P.DEN.DenCau, TroMua = P.DEN.DenRoi, TroDay = P.KIEM.KiemXoay })
