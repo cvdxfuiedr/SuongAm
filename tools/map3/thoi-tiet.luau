@@ -5,6 +5,7 @@
 --   Độ mù ở xa (Atmosphere) do NuocView nhân theo DamKieu.luau, ở đây không đụng. Script ghi "SongManh" 0 tới 1 ở máy mình cho NuocDep đọc
 -- Chỉnh: workspace "Mua" 0 tới 1 (bỏ trống thì tự theo nước) | "MuNuoc" false tắt mù
 local NGUON = [==[
+if not game:IsLoaded() then game.Loaded:Wait() end -- mây và Terrain có thể tới sau script
 local W, RS, SS, V, CF, RGB = workspace, game:GetService("RunService"), game:GetService("SoundService"), Vector3.new, CFrame.new, Color3.fromRGB
 local cam = W.CurrentCamera local mat = W:WaitForChild("Map3"):WaitForChild("Nuoc"):WaitForChild("MatNuoc1")
 local kho = Instance.new("Folder") kho.Name = "ThoiTiet" kho.Parent = W local nhe = if game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Touch then 0.5 else 1

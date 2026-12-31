@@ -10,6 +10,7 @@
 -- Mắt Than đã dập: đặt thuộc tính DaDap = true trên Model Map2_MatThan thì tro quanh đó mỏng đi
 --@json moc.json | MOC
 local NGUON = [==[
+if not game:IsLoaded() then game.Loaded:Wait() end -- mây và Terrain có thể tới sau script
 local W, RS, UIS, CS = workspace, game:GetService("RunService"), game:GetService("UserInputService"), game:GetService("CollectionService") local V, CF = Vector3.new, CFrame.new
 local LUOI, RUONG = "@LUOI@", {@RUONG@} -- vùng theo ô 100 stud (b, d, t); chỗ có rương để đốm than chỉ đường
 local cam = W.CurrentCamera local kho = Instance.new("Folder") kho.Name = "ThoiTiet" kho.Parent = W
