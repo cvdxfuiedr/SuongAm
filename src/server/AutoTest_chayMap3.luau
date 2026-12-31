@@ -627,6 +627,17 @@ return function(t)
 			end
 			local ok, v = pcall(rf.InvokeClient, rf, p, "nuoc")
 			check("đưa đi xa chín lần, không lần nào lọt xuống đất", #lot == 0, table.concat(lot, "; ") .. " | máy khách phải chờ " .. tostring(ok and v.doiDat) .. " lần")
+			-- giả như đất chưa tải: đưa lên lưng trời, dưới chân không có gì trong tầm dò. Phải neo lại, rồi hết giờ chờ thì thả
+			ChongHack.on = false
+			local b = moc.SanBoss1.Position + Vector3.new(0, 300, 0)
+			Fight.revive(p, CFrame.new(b))
+			task.wait(3)
+			local y3 = at().Y - b.Y
+			task.wait(5)
+			check("dưới chân chưa có đất thì được neo lại, chờ quá lâu thì thả", y3 > 2 and at().Y - b.Y < -20, ("sau 3 giây %.1f, sau 8 giây %.1f"):format(y3, at().Y - b.Y))
+			Fight.revive(p, CFrame.new(moc.SanBoss1.Position))
+			task.wait(1)
+			ChongHack.on = true
 			table.clear(keo)
 		end
 		-- ===== Bể Cống =====
