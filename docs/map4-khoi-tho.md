@@ -2,7 +2,9 @@
 
 Dựng ngày 2026-12-31 theo [map4-mat-bang.md](map4-mat-bang.md). Mới là khối để thử tỉ lệ, lối đi và cổng, **chưa vẽ chi tiết**. Sếp đã duyệt và chọn gom nhà lại; phần gom ở mục "Gom nhà thành phố".
 
-![Toàn cảnh](anh-map4/02-khoi-tho-toan-canh.jpg)
+![Toàn cảnh](anh-map4/16-toan-canh-tren.jpg)
+
+Ảnh sau khi gom nhà: [06](anh-map4/06-pho-chinh-that.jpg) tới [17](anh-map4/17-toan-canh-doc-ho.jpg), chụp ở tầm mắt người chơi. Ảnh 02 tới 05 là trước khi gom.
 
 ## Hai bờ khác dáng
 Mỗi công trình đặt ở Bờ Thật thì chỗ soi ở Bờ Gương có đúng công trình đó.
@@ -54,9 +56,9 @@ Làm cùng ngày, sau khi sếp duyệt. **Ảnh trong trang này chụp trướ
 | Máy thường | 16 | 0 | 0 | 0,07 giây |
 | Giả lập điện thoại 4 GB, mạng 3G | 16 | 0 | 0 | 1,02 giây |
 | Bản cố tình bỏ bước đợi, máy yếu | 16 | 8 (bị bắt) | 0 | |
-| Bấm giữ nút rồi bước qua gương | 8 | **chưa đạt**, xem dưới | | |
+| Bấm giữ nút rồi bước qua gương | 8 | 0, **đạt 8/8** | | |
 
-Số trên đo lại sau khi gom nhà, lúc máy đang khóa màn hình. Bài bấm nút ra 0/8: Studio không vẽ hình thì nút tương tác không nhận bấm. Đã thử đối chứng bằng một nút trơn không dính tới cổng, cũng không nhận. Trước khi gom nhà bài này đạt 8/8, mã cổng không đổi. Phải chạy lại khi mở khóa.
+Số trên đo lại sau khi gom nhà. Bài bấm nút phải chạy lúc máy mở khóa: khóa màn hình thì Studio không vẽ hình, nút tương tác không nhận bấm và bài ra 0/8 giả.
 
 ## Đã kiểm
 | Bài | Kết quả |
@@ -67,13 +69,13 @@ Số trên đo lại sau khi gom nhà, lúc máy đang khóa màn hình. Bài b�
 | Người máy chạy mọi đường, cầu, dốc, hai chiều | 529 đoạn mỗi chiều, không kẹt |
 | Năm chỗ cố tình phá (`pha`) | bị bắt đủ |
 | Vật nhìn đặc mà đi xuyên được | 0 |
-| Độ nặng sau khi gom nhà | **chưa đo được**, máy khóa thì Studio báo 0 |
+| Độ nặng sau khi gom nhà | nặng nhất 118 nghìn tam giác, 365 lượt vẽ (đỉnh Đài Sao Mù); trong phố nhiều nhất 77 nghìn, 217. Chưa đo lại giả lập 4 GB |
 | Nặng nhất trong 8 góc, trước khi gom nhà | máy thường 121 nghìn tam giác, 377 lượt vẽ; giả lập 4 GB 35 nghìn, 135 |
 
 Lần đầu người máy kẹt ở nhiều cổng vì cổng dựng giữa ngã đường, bài dò tia không thấy. Đã dời cổng và thêm luật "tim đường phải thông".
 
 ## Chưa làm, chưa kiểm
-- Khi mở khóa máy: chụp ảnh tầm mắt (`goc-pho.json`) và toàn cảnh, chạy lại `thu-cong-that`, đo độ nặng. Nhà dồn một chỗ nên lượt vẽ có thể tăng so với 377 (mức cho phép 585).
+- Đo lại độ nặng ở giả lập 4 GB sau khi gom nhà.
 - Điện thoại thật, nhiều người cùng qua một cổng.
 - Bên trong nhà, hầm, cơ quan, quái, boss, ánh sáng hai bờ.
 - Luật khóa cổng khi có boss hoặc khi bên kia chìm trong sương là việc của code game.

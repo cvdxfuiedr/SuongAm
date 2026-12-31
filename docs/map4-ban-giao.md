@@ -1,6 +1,6 @@
 # Map 4: bàn giao
 
-Ngày 2026-12-31. **Khối thô đã xong**, đã quét, đã đẩy (commit `f8bef21`). Sếp đã duyệt và chọn gom nhà lại. Đã gom xong thành phố, **chờ sếp xem ảnh mới**, chưa vẽ chi tiết. Phần chưa chạy được ghi ở cuối [map4-khoi-tho.md](map4-khoi-tho.md).
+Ngày 2026-12-31. **Khối thô đã xong**, đã quét, đã đẩy (commit `f8bef21`). Sếp đã duyệt và chọn gom nhà lại. Đã gom xong thành phố, sếp duyệt vẽ chi tiết (phiên điều phối báo lại). Đang vẽ đợt 1: cặp Phố Thổi Kính và Phố Không Người.
 
 ## Đọc gì
 | Tệp | Đọc đoạn nào |
@@ -39,6 +39,7 @@ Ví dụ: `node tools/map4/dung.mjs XemMap4 khoi,kiem-duong`. Thêm `LUU=1` ở 
 - **Nối ống `| head`** vào `dung.mjs` khi chụp làm đứt giữa chừng, ảnh cũ còn lại lẫn với ảnh mới.
 - **Từ Map 3:** cơ quan không được lấn đường chính; mái và tường không được đâm xuyên giếng, hầm.
 
+- **Ảnh phát đầu ở một góc** hay bị nền đất gồ ghề giả do Studio chưa tải nét. Chụp mỗi góc hai lần, lấy tấm sau.
 - **Máy khóa màn hình:** không chụp được, độ nặng ra 0, nút tương tác không nhận bấm. Người máy và thử cổng vẫn chạy.
 
 ## Thiết kế chi tiết phải có
