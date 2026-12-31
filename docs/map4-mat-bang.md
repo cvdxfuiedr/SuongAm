@@ -49,3 +49,12 @@ Mười bản cố tình làm hỏng (`--hong=`) đều bị bắt: `cau`, `doc`
 ## Chưa kiểm
 - Mới là số trên giấy. Tầm nhìn, cảm giác leo bậc và tải khi qua cổng phải thử lúc dựng khối thô.
 - Khu, trại và chỗ nhỏ mới là vị trí, chưa có hình bên trong.
+
+## Khối thô phải chứng minh
+1. **Hai bờ khác dáng khi nhìn xa.** Chụp năm cặp khu, mỗi cặp hai ảnh cùng góc, cùng khoảng cách, đặt cạnh nhau. Thêm một bộ ảnh xám, bỏ màu và ánh sáng: vẫn phải nhận ra bờ nào.
+2. **Cổng Gương thử trước mọi thứ khác**, dựng xong đất và một cặp cổng là thử.
+   - Thứ tự: gọi tải, **đợi có đất dưới chân ở đầu bên kia**, rồi mới đưa người sang. Trong lúc đợi người vẫn đứng bên này.
+   - `RequestStreamAroundAsync` trả về chưa chắc đất đã có, nên phải dò đất thật. Quá thời gian chờ tối đa thì hủy, báo "Gương chưa mở được" và không tính thời gian chờ cổng.
+   - Đừng chép cách của `toCamp` trong `src/server/Run.luau`: hàm đó gọi tải ngầm rồi đưa người tới ngay.
+   - Đo cả 8 cặp, hai chiều, ở mức thường và mức máy yếu: thời gian đợi, số lần rơi xuyên đất (phải là 0), số lần quá giờ.
+   - Bản cố tình hỏng: bỏ bước đợi, bài thử phải bắt được.
