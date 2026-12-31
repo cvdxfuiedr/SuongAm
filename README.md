@@ -21,7 +21,7 @@ Một trận (khoảng 45 phút): đứng vào vòng cổng ở sảnh → ngày
 
 ## Chạy và sửa
 - Dựng và mở game: bấm đúp `dung-game.cmd` (chỉ cần Rojo). Máy viết code: `tools/build.ps1`, có chạy test trước.
-- Chơi Map 2: `node tools/ghep-map2.mjs default.project.json choi-thu.project.json art` rồi `rojo build choi-thu.project.json -o ChoiThuMap2.rbxl`. Mỗi file game chỉ chạy một map. Trận ngắn: [docs/tran-ngan.md](docs/tran-ngan.md).
+- Chơi Map 2: bấm đúp `dung-map2.cmd` (cần Rojo và Node.js), hoặc `node tools/ghep-map2.mjs default.project.json choi-thu.project.json art` rồi `rojo build choi-thu.project.json -o ChoiThuMap2.rbxl`. Mỗi file game chỉ chạy một map. Trận ngắn: [docs/tran-ngan.md](docs/tran-ngan.md).
 - Sửa đồ họa: [docs/huong-dan-do-hoa.md](docs/huong-dan-do-hoa.md). Hình ở `art/`, không nằm trong code. Giao diện: [docs/moc-giao-dien.md](docs/moc-giao-dien.md), động tác: [docs/moc-dong-tac.md](docs/moc-dong-tac.md).
 - Chữ trong game (Việt + Anh): `src/shared/Lang.luau` và `src/shared/Chu/`.
 - Cách các phần nối với nhau: [docs/hop-dong-buoc-2.md](docs/hop-dong-buoc-2.md), gục và cứu: [docs/hop-dong-buoc-3.md](docs/hop-dong-buoc-3.md), sảnh + 3 đêm + phần thưởng: [docs/hop-dong-buoc-4.md](docs/hop-dong-buoc-4.md), nhân vật + boss bước 5: [docs/hop-dong-buoc-5.md](docs/hop-dong-buoc-5.md), Map 1: [docs/hop-dong-map1.md](docs/hop-dong-map1.md), [docs/ban-giao-map1.md](docs/ban-giao-map1.md), cơ quan: [docs/hop-dong-co-quan.md](docs/hop-dong-co-quan.md). Map cũ: [docs/hop-dong-buoc-9.md](docs/hop-dong-buoc-9.md).

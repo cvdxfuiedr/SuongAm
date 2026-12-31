@@ -2,6 +2,8 @@
 
 **Đọc file này trước.** Phần hình của Map 1 đã đủ. Nhánh cần lấy: `map1-ban-cuoi`. Nhánh này nằm ngay sau `buoc-11` (đã gồm 0b74e1b), không sửa file nào trong `src/` ngoài hai file dữ liệu tự sinh ở mục 1.
 
+Nhánh này đã có luôn bản mới nhất của Map 2 (từ `map2-ban-cuoi` 7c62c59: tường viền, nền Khe Than), không phải lấy riêng. Việc bên code của Map 2: `docs/ban-giao-map2.md` mục 8. Cách mở chơi thử: `docs/thu-choi-map1-map2.md`.
+
 Lấy về, đứng ở nhánh `buoc-11`:
 
     git fetch
