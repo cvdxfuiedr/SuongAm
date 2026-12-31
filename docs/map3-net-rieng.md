@@ -1,0 +1,63 @@
+# Map 3 "Đầm Chuông Chìm": nét riêng
+
+Ngày 2026-12-31. Nối tiếp [map3-y-tuong.md](map3-y-tuong.md) đã duyệt. **Hình, mốc, thời tiết, tiếng đã dựng trong map; luật chơi chưa có code.** Số trong bảng là số tạm, chơi thử rồi mới chốt.
+
+![Sáu cơ quan](anh-map3/20-co-quan.jpg)
+![Thuyền Tang và nước đang chảy](anh-map3/21-thuyen-tang-nuoc-chay.jpg)
+
+## 1. Sáu cơ quan
+Thẻ gắn trên Model, `WorldPivot` là gốc đặt món. Khối tàng hình: `Vung` là tầm tác dụng, `Chan` là chỗ chặn người. Khối con tên `Can` là chỗ bấm.
+
+| Thẻ | Số | Khối con, thuộc tính | Luật đề nghị |
+|---|---|---|---|
+| `Map3_BeCong` | 3 | `Nuoc` tụt xuống `Rut` stud, rồi `Cua` kéo lên `MoLen` stud. `Voi`: hai miệng ống xả. `Ruong` có `Bac`, `Kieu`. Tên chỗ: `Cho` | Quay `Can` giữ 2 giây, nước xả 4 giây, cửa mở. Dùng một lần, mở suốt trận |
+| `Map3_SanBanhXe` | 3 | `San` lên thẳng `Len` stud, `Banh` lăn quanh trục X của pivot, `Day` | Như `Map2_SanKeoDay`: gọi được từ dưới và trên, hết người 8 giây thì tự xuống |
+| `Map3_BeKeoDay` | 4 | `Be` chạy từ `BenA` tới `BenB` (tâm bè), dài `Dai`. `GoiA`, `GoiB`: chỗ bấm gọi bè | Đứng trên bè bấm thì chạy 14 stud/giây. **Chỉ chạy lúc nước cao** |
+| `Map3_CauVanMuc` | 6 | Ba nhịp `Van1..3` sẫm màu, hở kẽ | Giẫm lên `SapSau` 0,7 giây thì nhịp đó rơi, 60 giây sau liền lại. Rung và kêu răng rắc để báo |
+| `Map3_ChuongThuyen` | 8 | `Chuong` (có `Khung` để bắn trúng). `Linh` mang thẻ `CoQuan_BaoDong`, cùng `Id` | Lính thấy người thì đánh chuông. Bắn hay ném trúng `Chuong` thì chuông câm |
+| `Map3_ThungNoi` | 12 | `Khung` để bắn trúng, `Bac` | Vỡ thì mỗi người trong 70 stud được một món dùng một lần, như `Map2_ToQuaTreo` |
+
+Bể Cống ở Nhà Máy Nước, Đập Vỡ, Đê Lớn. Bốn bè và sáu cầu mục đều là đường tắt: đi bộ thì vòng 354 tới 1.373 stud, qua đây chỉ 66 tới 144. Đường chính không cần món nào trong bảng.
+
+**Theo mực nước.** Món mang thẻ `Map3_TheoNuoc` (bè, thùng nổi) phải lên xuống cùng nước: cao = mực nước + `Noi`, chạm đáy thì nằm lại. Làm ở server vì có người đứng trên bè và bắn thùng. Chưa có code này thì lúc nước rút chúng treo giữa trời.
+
+## 2. Sự kiện: Thuyền Tang Không Người
+`Map3_ThuyenTang` trôi vòng quanh Nhà Thờ Chìm theo `Map3_LoTrinhTang`: 17 mốc tên `1` tới `17`, nối vòng. Mốc có `Dung` là bến, thuyền đỗ chừng ấy giây: Bến Phố Chìm và Bến Bờ Đông.
+
+1. Thuyền hiện ra lúc nước cao, đèn xanh, chạy `TocDo` stud/giây. Đáy thuyền cao bằng mực nước + `Noi`.
+2. Nhảy lên từ bến, dập bốn đèn `Den1` tới `Den4` (mỗi đèn có `Vung`; tắt khối `Lua` và đèn trong đó).
+3. Dập đủ thì giữ thuyền `GiuGiay` 45 giây: còn người trong `Vung` thì đồng hồ chạy, quái đáy đầm leo lên.
+4. Xong thì `Nap` trượt ra, trong `Hom` là đồ hiếm.
+5. **Nước sắp rút thì thuyền tan vào mù**, ẩn hẳn tới lúc nước cao. Không được để thuyền lơ lửng.
+
+## 3. Nước đang dâng, đang rút
+`NuocDep` tự nhìn độ cao `MatNuoc1`, server không phải báo gì thêm. Lúc nước chạy: vân sóng trôi nhanh, bọt trào đúng chỗ nước chạm bờ, tường, chân cọc; lá sen đi theo mặt nước. Tốc độ nước ghi ở `workspace.NuocChay` (stud/giây, âm là đang rút, chỉ có ở máy người chơi). Tắt bọt: `workspace.NuocTrao = false`.
+
+## 4. Trời và tiếng
+Hai LocalScript trong StarterPlayerScripts, máy cảm ứng còn nửa số hạt.
+
+| Script | Có gì | Chỉnh |
+|---|---|---|
+| `ThoiTiet` | Mưa phùn (có mái thì tạnh), mù sát mặt nước. Nước rút thì mưa còn một phần tư, nắng ấm xiên yếu | `workspace.Mua` 0 tới 1, bỏ trống thì tự theo nước; `MuNuoc = false` tắt mù |
+| `TiengMap` | Gió, sóng vỗ khi gần nước, ếch, nước nhỏ giọt trong hầm, gỗ rền, nước ào lúc đang chảy | `workspace.TiengMap = false` tắt |
+
+Không script nào đụng Atmosphere, vì `FogView` giữ nó. Tiếng của Pro Sound Effects trên Creator Store, tự vào nhóm âm lượng `Tieng`.
+
+## 5. Ba món đồ (chưa làm)
+Búa Xích (qua khiên), Lọ Giải Độc, bùa Vỏ Ốc Chìm. Cần cả luật lẫn hình.
+
+## 6. Đã kiểm
+
+| Bài | Kết quả |
+|---|---|
+| `kiem-co-quan`: đủ số, đường chạy trống, tay quay với tới | 557/557. Phá thử 8 chỗ (`thu-hong-co-quan`), bắt đủ 8 |
+| `kiem-cao`, `kiem-rut`: đi được khắp map | 1386/1386, 2057/2057 |
+| `kiem-ham` | 48/48 |
+| `thu-nuoc-chay.mjs`: rút rồi dâng lúc Play | 18/18 |
+| Nặng nhất trong 35 lần đo, hai mực nước | 580 nghìn tam giác, 427 lượt vẽ (mức cho phép 720 nghìn, 585) |
+
+`kiem-vat` còn kể tên năm loại vật "đi xuyên được", đã soi từng loại: gầm nhà sàn trống, thuyền chặn ở thân dưới, nhà đổ chặn ở tường, nước trong bể. Không phải lỗi.
+
+Chưa thử: điện thoại thật, nhiều người, người lạ chơi.
+
+Dựng lại: `node tools/map3/dung.mjs XemMap3 cay,ham,co-quan,nuoc,thoi-tiet,tieng`. Chạy lại `cay` thì phải chạy lại `ham` và `co-quan`.
