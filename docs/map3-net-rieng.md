@@ -5,7 +5,7 @@ Ngày 2026-12-31. Nối tiếp [map3-y-tuong.md](map3-y-tuong.md) đã duyệt. 
 ![Sáu cơ quan](anh-map3/20-co-quan.jpg)
 ![Thuyền Tang và nước đang chảy](anh-map3/21-thuyen-tang-nuoc-chay.jpg)
 
-## 1. Sáu cơ quan
+## 1. Bảy cơ quan
 Thẻ gắn trên Model, `WorldPivot` là gốc đặt món. Khối tàng hình: `Vung` là tầm tác dụng, `Chan` là chỗ chặn người. Khối con tên `Can` là chỗ bấm.
 
 | Thẻ | Số | Khối con, thuộc tính | Luật đề nghị |
@@ -16,8 +16,13 @@ Thẻ gắn trên Model, `WorldPivot` là gốc đặt món. Khối tàng hình:
 | `Map3_CauVanMuc` | 6 | Ba nhịp `Van1..3` sẫm màu, hở kẽ | Giẫm lên `SapSau` 0,7 giây thì nhịp đó rơi, 60 giây sau liền lại. Rung và kêu răng rắc để báo |
 | `Map3_ChuongThuyen` | 8 | `Chuong` (có `Khung` để bắn trúng). `Linh` mang thẻ `CoQuan_BaoDong`, cùng `Id` | Lính thấy người thì đánh chuông. Bắn hay ném trúng `Chuong` thì chuông câm |
 | `Map3_ThungNoi` | 12 | `Khung` để bắn trúng, `Bac` | Vỡ thì mỗi người trong 70 stud được một món dùng một lần, như `Map2_ToQuaTreo` |
+| `Map3_LongChuong` | 1 | `Long` lên thẳng `Len` stud, `Day` là xích kéo. `CanDuoi`, `CanTren`: chỗ bấm | Lúc đầu lồng nằm dưới đáy. Giữ `CanDuoi` `GiuGiay` 3 giây thì mở, chạy suốt trận, gọi được từ hai đầu |
 
-Bể Cống ở Nhà Máy Nước, Đập Vỡ, Đê Lớn. Bốn bè và sáu cầu mục đều là đường tắt: đi bộ thì vòng 354 tới 1.373 stud, qua đây chỉ 66 tới 144. Đường chính không cần món nào trong bảng.
+**Lồng Chuông:** đáy (28, -29,3, 108) trong Phố Chìm, lên bờ khô (50, 7,1, 130). Không nối tới Bến Phà vì quá xa; đây là chỗ khô gần nhất, cách 31 stud, đi bộ thì vòng 192. Sân boss gần nhất cách hơn 1.000 stud. Lúc nước cao lồng ngập, nên `CanTren` phải kéo được lồng lên.
+
+![Lồng Chuông và Bể Cống ở chỗ mới](anh-map3/22-long-chuong-be-cong.jpg)
+
+Bể Cống ở Nhà Máy Nước, Đập Vỡ, Đê Lớn (hai bể ở Nhà Máy Nước và Đê Lớn đã dời khỏi đường chính, sang (715, -171) và (-119, -802)). Bốn bè và sáu cầu mục đều là đường tắt: đi bộ thì vòng 354 tới 1.373 stud, qua đây chỉ 66 tới 144. Đường chính không cần món nào trong bảng.
 
 **Theo mực nước.** Món mang thẻ `Map3_TheoNuoc` (bè, thùng nổi) phải lên xuống cùng nước: cao = mực nước + `Noi`, chạm đáy thì nằm lại. Làm ở server vì có người đứng trên bè và bắn thùng. Chưa có code này thì lúc nước rút chúng treo giữa trời.
 
@@ -46,18 +51,28 @@ Không script nào đụng Atmosphere, vì `FogView` giữ nó. Tiếng của Pr
 ## 5. Ba món đồ (chưa làm)
 Búa Xích (qua khiên), Lọ Giải Độc, bùa Vỏ Ốc Chìm. Cần cả luật lẫn hình.
 
-## 6. Đã kiểm
+## 6. Quét lớn phần hình, 31/12/2026
 
-| Bài | Kết quả |
-|---|---|
-| `kiem-co-quan`: đủ số, đường chạy trống, tay quay với tới | 557/557. Phá thử 8 chỗ (`thu-hong-co-quan`), bắt đủ 8 |
-| `kiem-cao`, `kiem-rut`: đi được khắp map | 1386/1386, 2057/2057 |
-| `kiem-ham` | 48/48 |
-| `thu-nuoc-chay.mjs`: rút rồi dâng lúc Play | 18/18 |
-| Nặng nhất trong 35 lần đo, hai mực nước | 580 nghìn tam giác, 427 lượt vẽ (mức cho phép 720 nghìn, 585) |
+| Mục | Bài | Kết quả |
+|---|---|---|
+| Đi lại | Người máy chạy mọi đường, hai chiều, hai mực nước | 589 đoạn mỗi chiều, không kẹt |
+| | `kiem-cao`, `kiem-rut` | 1386/1386, 2057/2057 |
+| | Sáu hầm: húc tường, rồi phá tường vào lấy rương | 6/6 |
+| | `quet-bay`, `quet-vien`, 48 người máy húc viền | Không ai ra ngoài. Hốc núi (123, -1563) leo ra được |
+| Vật thể | `kiem-co-quan` | 586/586. Bản phá 9 chỗ bị bắt đủ |
+| Đánh nhau | `quet-vien`: máy quay ở 59 sân boss và trại | Không sân nào bị che quá mức |
+| Nội dung | `xuat.mjs` đếm nhóm, thẻ, script | Đủ |
+| Nước chạy | `thu-nuoc-chay.mjs` | 18/18 |
+| Nặng, máy tính | 42 lần đo, hai mực nước | Cao nhất 578 nghìn tam giác, 426 lượt vẽ |
+| Nặng, Galaxy A06 giả lập 6 GB, đồ họa 6 | 8 góc nặng nhất, hai mực nước | Cao nhất 494 nghìn, 324 |
+| Nặng, Galaxy A06 giả lập 4 GB, đồ họa 1 | như trên | Cao nhất 346 nghìn, 160 |
 
-`kiem-vat` còn kể tên năm loại vật "đi xuyên được", đã soi từng loại: gầm nhà sàn trống, thuyền chặn ở thân dưới, nhà đổ chặn ở tường, nước trong bể. Không phải lỗi.
+Lỗi đã sửa: hai Bể Cống lấn đường chính (nặng); mái hiên đâm vào giếng Lồng Chuông (vừa).
 
-Chưa thử: điện thoại thật, nhiều người, người lạ chơi.
+Lỗi nhẹ còn để lại: vách núi sát viền leo lên được tới cao 128, nhìn ra chỉ thấy núi. Rãnh Sâu và Cửa Xả rơi xuống thì không tự leo lên được, phải có luật đưa về bờ.
+
+Chưa thử: hình mới cùng code game (có quái), điện thoại thật, nhiều người, người lạ chơi.
+
+Xuất tệp cho game: `node tools/map3/xuat.mjs XemMap3.rbxlx` ra sáu tệp `art/Map3_{Dat,Canh,NuocDep,XaGan,ThoiTiet,TiengMap}.rbxm`.
 
 Dựng lại: `node tools/map3/dung.mjs XemMap3 cay,ham,co-quan,nuoc,thoi-tiet,tieng`. Chạy lại `cay` thì phải chạy lại `ham` và `co-quan`.
