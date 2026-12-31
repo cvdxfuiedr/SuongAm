@@ -642,7 +642,7 @@ function T.start(c)
 					end
 					if xa > out.khop then out.khop, out.dau = xa, n end
 				end
-				if w.Than then out.khung += 1 end
+				if next(w) then out.khung += 1 end -- boss nhỏ có hình vỡ giáp: cả thân là khối Hien nên không có w.Than
 			end
 		end)
 		for _, o in that do out.so += #o.lech end

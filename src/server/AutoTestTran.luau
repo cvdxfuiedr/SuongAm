@@ -325,6 +325,10 @@ function T.hero(x, h)
 			local d = h.gap(me().root.Position, Vector3.new(m.x, 0, m.z))
 			if m.kind == "LinhDaoNgu" and not m.elite and m.state ~= "dead" and d < near then best, near = m, d end
 		end
+		if not best then -- Map 1 thả quái theo chỗ người đứng, lúc mới vào trận chưa có con nào
+			local at = me().root.Position
+			best = Mobs.spawn("LinhDaoNgu", at.X, at.Y - 3, at.Z + 12, { quiet = true })
+		end
 		check(id .. ": có quái để thử", best ~= nil)
 		if best then
 			best.hp, best.maxHp = 5000, 5000
