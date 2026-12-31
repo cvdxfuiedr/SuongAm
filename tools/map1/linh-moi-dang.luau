@@ -1,0 +1,3 @@
+-- dáng đề nghị cho hai lính mới, luật góc như src/shared/MobPoses.luau. doi = dời vũ khí dọc bàn tay (stud), như P.DOI_THOI_TU
+local DANG_MOI = {LinhKhienThap = {Dung = {TayPhai={30,0,10},TayTrai={46,0,-4},VuKhi={-84,0,0}}, Dam = {cao=-0.35,Than={-10,16,0},Dau={6,-12,0},TayPhai={84,0,-2},TayTrai={56,0,-14},VuKhi={-172,0,0},ChanTrai={28,0,0},ChanPhai={-24,0,0}}, Huc = {cao=-0.4,Than={-18,-14,0},Dau={12,10,0},TayPhai={-6,0,16},TayTrai={64,0,2},VuKhi={-60,0,0},ChanTrai={34,0,0},ChanPhai={-30,0,0}}},
+	KeThoiKen = {Dung = {Than={-4,0,0},TayPhai={34,0,6},TayTrai={16,0,-8},VuKhi={-40,0,-6}}, Thoi = {cao=-0.1,Than={8,0,0},Dau={6,0,0},TayPhai={104,0,-22},TayTrai={104,0,24},VuKhi={-194,0,22},ChanTrai={16,0,0},ChanPhai={-16,0,0}}}}
