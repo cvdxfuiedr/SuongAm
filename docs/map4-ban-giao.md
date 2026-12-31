@@ -1,0 +1,49 @@
+# Map 4: bàn giao
+
+Ngày 2026-12-31. **Khối thô đã xong**, đã quét, đã đẩy (commit `f8bef21`). Sếp chưa duyệt. Đừng vẽ chi tiết trước khi sếp duyệt.
+
+## Đọc gì
+| Tệp | Đọc đoạn nào |
+|---|---|
+| [map4-khoi-tho.md](map4-khoi-tho.md) | Cả trang: số đo cổng, bài kiểm, phần chưa làm |
+| [map4-mat-bang.md](map4-mat-bang.md) | "Ý chính", "Độ cao" |
+| [map4-y-tuong.md](map4-y-tuong.md) | "Luật Soi Bóng", "12 khu", "Phải vẽ" |
+| [mon-hut-nguoi-choi.md](mon-hut-nguoi-choi.md) | Bóng Của Mình, Trạng thái thành |
+| [ke-hoach-6-map.md](ke-hoach-6-map.md) | "Vật phẩm mới" |
+
+## Tệp trong tools/map4
+| Tệp | Việc |
+|---|---|
+| `bo-cuc.json`, `cong.json` | Vị trí mọi thứ, vị trí và hướng 16 cổng |
+| `cao.luau` | `H` độ cao, `CACH` khoảng cách, `BEN` bờ nào, `LAT` điểm soi |
+| `troi`, `dat`, `cong`, `khoi` | Dựng, chạy theo thứ tự này qua `dung.mjs` |
+| `kiem-duong`, `kiem-vat` | Kiểm, chạy sau mỗi lần sửa |
+| `pha` | Phá năm chỗ để thử bài kiểm. Đừng lưu |
+| `chay-thu.mjs` rồi `choi-thu.mjs` | Người máy chạy mọi đường. `CHIEU=2`: chạy ngược |
+| `thu-cong.mjs`, `thu-cong-that.luau` | Thử qua cổng. Phải chạy phần `thu-cong-do` trước. `HONG=1`: bỏ bước đợi |
+| `may-yeu`, `may-thuong` | Bật, tắt giả lập điện thoại 4 GB và mạng 3G |
+| `do-nang.mjs` | Đo tam giác và lượt vẽ |
+| `giao` | Dọn file trước khi đưa sếp đi thử |
+
+Ví dụ: `node tools/map4/dung.mjs XemMap4 khoi,kiem-duong`. Thêm `LUU=1` ở trước để lưu.
+
+`XemMap4.rbxlx` và `ChoiThuMap4.rbxlx` nằm sẵn trong thư mục, không theo git. Không còn cửa sổ Studio nào của Map 4 đang mở.
+
+## Bẫy đã gặp
+- **Qua cổng:** `RequestStreamAroundAsync` gọi một lần có khi đất không tới. Dùng `AddReplicationFocus` rồi đợi dò thấy đất.
+- **Vật chắn giữa đường** lọt bài dò tia nếu có lối vòng. Đã có luật "tim đường phải thông", vẫn phải chạy người máy.
+- **Hốc sâu trên núi** sát viền làm người trượt vào bị kẹt.
+- **Màu đất** đổi theo chất liệu cho cả map. Hai bờ dùng hai bộ chất liệu riêng, đừng dùng lẫn.
+- **Nối ống `| head`** vào `dung.mjs` khi chụp làm đứt giữa chừng, ảnh cũ còn lại lẫn với ảnh mới.
+- **Từ Map 3:** cơ quan không được lấn đường chính; mái và tường không được đâm xuyên giếng, hầm.
+
+## Thiết kế chi tiết phải có
+- Ít nhất **ba kiểu trời theo trận**, vẽ ở bước chi tiết. Bão không che tầm nhìn gần.
+- **Vũ khí, đồ dùng, bùa, đồ rơi riêng** của map.
+- Ánh sáng ngày ở Bờ Thật, đêm trăng ở Bờ Gương, đổi trên từng máy.
+- Gộp khối để bớt lượt vẽ: khối thô đã dùng 377 trên mức 585.
+
+## Việc kế tiếp
+1. Sếp xem ảnh và đi thử khối thô, rồi sửa theo ý sếp.
+2. Vẽ chi tiết từng cặp khu, quét sau mỗi phần.
+3. Thử điện thoại thật và nhiều người cùng qua một cổng.
