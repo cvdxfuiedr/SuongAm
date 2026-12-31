@@ -66,29 +66,49 @@ Kiểm 2027-01-01: `kiem-duong` 1963/1963; người máy 529/529 mỗi chiều, 
 
 Kiểm 2027-01-01 trên bản dựng lại từ `cong`: `kiem-duong` 1963/1963; người máy 529/529 mỗi chiều; cổng 8/8; khối chặn và vật lơ lửng sạch. Nặng nhất: máy thường 522 nghìn tam giác, 531 lượt vẽ (giữa hồ nhìn dọc, mức 585); giả lập 4 GB 433 nghìn, 226.
 
-**Còn hở:** giữa hồ chỉ còn dư 54 lượt vẽ cho quái và boss. Chưa thử điện thoại thật. Cửa phòng ẩn, lái buôn, lò rèn mới có hình, chưa có cơ chế.
+**Còn hở:** Chưa thử điện thoại thật. Cửa phòng ẩn, lái buôn, lò rèn mới có hình, chưa có cơ chế.
 
-## Mẫu nâng chất lượng: Phố Không Người và Phố Thổi Kính (chờ duyệt)
-Sếp chê Map 4 kém Map 1. Mới làm lại một cặp phố này. Các khu khác vẫn là nhà cũ, chờ duyệt mẫu rồi mới áp. Ảnh `75` tới `86`, ảnh so sánh là `86-so-sanh-truoc-sau-map1.jpg`.
+## Kiểu mới cho cả map (sếp duyệt mẫu phố, "Duyệt, áp hết")
+Mọi khu đã vẽ lại. Ảnh `75` tới `86` là mẫu phố, `87` tới `104` là bốn cặp khu, `105` tới `133` là sân boss, boss nhỏ, trại, miếu, Cung Gương, cầu, hồ. Ảnh `31` tới `74` là bản cũ, giữ để so.
 
-| Tệp | Việc |
+| Nơi | Món nhận ra từ xa |
 |---|---|
-| `nha-moi.luau` | Bộ nhà mới: cửa vòm, trụ góc, gờ và mạch đá, khung gỗ, mái ngói, bốn dáng nhà đổ, cổng phố, giỏ lửa, đá lát, tuyết dồn |
-| `soi-mat.luau` | Lúc dựng khuôn, so bề mặt nhìn thấy với khối chặn rồi tự chỉnh khối chặn. Còn lệch thì in tên khuôn |
-| `dam-thu.luau` | Nhân vật thật đâm vào từng khuôn từ 12 phía, có nhảy. Dựng với phần `san-thu` trước |
-| `kiem-tui.luau` | Tìm chỗ rơi vào mà không ra được trong nhà đổ |
-| `do-nhom.mjs` | Tìm nhóm vật tốn lượt vẽ ở một góc |
-| `goc-mau.json`, `nguoi-chup.luau` | Góc chụp 1920 × 1080 có nhân vật (`RONG=1920x1080` trước `chup-choi.mjs`) |
+| Xe Trượt | Nhà ga vòm sắt có tháp đồng hồ, bánh cáp kéo xe |
+| Nhà Hát | Mặt nạ lớn, nhà hát tròn |
+| Vườn Tượng | Tượng Nữ Hoàng cầm gương tròn, nhà kính |
+| Đài Sao | Vòng sao, cột đá canh sao, nhà tám cạnh |
+| Sáu sân boss | Vòng trăng, tường cửa sổ hoa hồng, cổng chiêng ba tầng; viền sân có vách, hành lang, khán đài. Lòng sân phẳng, rộng |
+| Năm chỗ boss nhỏ | Lăng đổ, xương cá voi, giàn cắt băng, gương đứng lớn, cọc săn |
 
-**Kiểm 2027-01-01, dựng lại cả map:** `kiem-duong` 1963/1963; người máy 529/529 mỗi chiều; cổng 16/16 lượt. Nặng nhất máy thường 664 nghìn tam giác, 551 lượt vẽ (giữa hồ, sau khi đã ghé phố); giả lập 4 GB 527 nghìn, 216. Hai số này đo ở khung Studio rất dẹt; khung 1920 × 1080 thì góc hồ còn 313 lượt.
+| Tệp trong `tools/map4` | Việc |
+|---|---|
+| `nha-moi.luau` | Bộ nhà: cửa vòm, trụ góc, mạch đá, mái ngói, nhà đổ. Có sẵn bản đơn giản của mỗi nhà để dùng khi ở xa |
+| `khu-moi.luau`, `xep-khu.luau` | Quảng trường, mặt tiền, đèn, vành ngoài của mỗi khu |
+| `san-moi.luau`, `diem-moi.luau`, `cung-moi.luau` | Sân boss; boss nhỏ, trại, miếu; Cung Gương |
+| `soi-mat.luau` | Lúc dựng, so bề mặt với khối chặn rồi tự chỉnh. Còn lệch thì in tên khuôn |
+| `dam-thu.luau` | Nhân vật thật đâm vào từng khuôn từ 12 phía, có nhảy. `DamNhom = "1/8"` để chạy từng phần |
+| `thoi-tiet.luau` | Đặt hai script máy người chơi: `ThoiTiet` và `NhaXa` |
+| `thu-may-quay.mjs` | Thử máy quay có chui tường không |
+| `do-nang.mjs` | Đo nặng. `YEN=1`: đứng thêm 11 giây rồi đo lại |
 
-**Góc hồ:** khoảng 330 lượt là của đất nền, bớt chất liệu hay làm mỏng đất đều không giảm. Phần đồ vật giảm được nhờ dồn chất liệu của đồ nhỏ. Mức 480 ở khung dẹt chưa đạt.
+**Bên code lưu ý:** ghép map thì mang theo `StarterPlayerScripts.NhaXa`. Nó giữ máy quay không chui vào tường (khối chặn trong suốt nên máy quay mặc định của Roblox bỏ qua), và đổi nhà ở xa hơn 420 stud sang bản đơn giản theo nhãn `NhaGan`, `NhaXa`. Thiếu nó thì nhà vẫn hiện đủ nhưng nặng hơn và máy quay chui tường. Script chỉ chạy khi `CameraType` là `Custom`.
 
-**Đi xuyên, riêng cặp phố:** 5.940 lượt đâm vào 38 khuôn, 51 lượt lún hơn mức cho phép, ví dụ ghi lại của cả tám khuôn đều ở độ cao lúc nhảy (bài chỉ ghi một vị trí mỗi khuôn). Nhiều nhất là hốc cửa sổ của một kiểu nhà đổ (`nha4_t`, 20 lượt).
+### Đã kiểm 2027-01-01, sau khi dựng lại cả map
+| Bài | Kết quả |
+|---|---|
+| `kiem-duong` | 1963/1963 |
+| Người máy chạy mọi đường | 529/529 mỗi chiều |
+| Qua cổng | 16/16, không ai rơi |
+| Vật lơ lửng | không còn |
+| Nhân vật thật đâm vào đủ 308 khuôn | 54.648 lượt, 343 lượt lún hơn 1 stud, không lần nào bị tường tàng hình chặn. Sau đó vá các khuôn lún ở tầm chân rồi thử lại riêng chúng. Phần còn lại đa số là đầu chạm gờ mái lúc nhảy |
+| Máy quay (`thu-may-quay.mjs`) | 40 bức tường, không lần nào chui. Trước khi sửa là 40/40 lần chui |
+| Nặng nhất, máy thường | 689 nghìn tam giác; 571 lượt vẽ lúc vừa tới giữa hồ, 551 khi đứng yên |
+| Nặng nhất, giả lập 4 GB | 549 nghìn tam giác, 215 lượt vẽ |
 
-**Khu khác, chưa sửa:** bài soi báo có tường tàng hình ở `ga_t`, `nuhoang_g`, `nuhoang_t`, `tuong1` tới `tuong3`, `cong_t`, `cotcung_g`, `gaibang`. Chưa cho nhân vật đâm thử hết các khu này. Vật đặt lẻ không qua khuôn (dây đèn, mặt cầu) chưa có trong bài soi.
+- Trần là 720 nghìn và 585 lượt. Mức mong muốn 480 lượt chỉ còn góc giữa hồ chưa đạt, vì riêng nền đất đã tốn khoảng 350.
+- Số nặng nhất lấy ở tám góc nặng (`do-goc-nang.json`). 27 góc đo đủ ở bản ngay trước đó, đều dưới trần tam giác.
 
-**Làm sau khi duyệt:** mỗi khu đổ một hai mốc lớn nhìn từ xa; sân boss hai bờ còn trống; bớt tường xếp bậc.
+**Chưa thử:** điện thoại thật; nhiều người cùng qua một cổng; vật đặt lẻ không qua khuôn (dây đèn, mặt cầu) trong bài soi bề mặt; mang `NhaXa` vào game thật cùng máy quay khóa mục tiêu.
 
 ## Trời
 Bờ Thật là ngày xám, Bờ Gương là đêm trăng. Đi bộ qua hồ thì mặt trời lặn dần; qua cổng thì đổi ngay. Trận đang là đêm thì hai bờ đều đêm.

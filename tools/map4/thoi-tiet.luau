@@ -51,3 +51,21 @@ while true do local cam = W.CurrentCamera local c = cam.CFrame.Position rp.Filte
 ]==]
 local sp = game:GetService("StarterPlayer").StarterPlayerScripts local cu = sp:FindFirstChild("ThoiTiet") if cu then cu:Destroy() end
 local s = Instance.new("LocalScript") s.Name, s.Source, s.Parent = "ThoiTiet", NGUON, sp print("thời tiết xong", #NGUON)
+-- hai việc trên máy người chơi: giữ máy quay không chui tường, và nhà xa. Nhà ở xa hơn 420 stud đổi sang bản đơn giản (khuôn nhà ở nha-moi.luau gắn sẵn hai nhãn NhaGan, NhaXa). Thiếu script này thì nhà vẫn hiện đủ, chỉ nặng hơn
+local XA = [==[
+local CS, W = game:GetService("CollectionService"), workspace local dang = setmetatable({}, {__mode = "k"})
+-- máy quay: khối chặn trong suốt nên máy quay mặc định của Roblox bỏ qua và chui vào tường. Dò từ đầu nhân vật ra máy quay, vướng tường thì kéo máy quay lại trước mặt tường. Cột mảnh dưới 3 stud thì bỏ qua cho khỏi giật
+local rp = RaycastParams.new() rp.FilterType, rp.FilterDescendantsInstances = Enum.RaycastFilterType.Include, {W:WaitForChild("Map4")} local lui = nil
+game:GetService("RunService"):BindToRenderStep("MayQuayTuong", Enum.RenderPriority.Camera.Value + 1, function(dt) local k = W.CurrentCamera if k.CameraType ~= Enum.CameraType.Custom then lui = nil return end
+	local a, b = k.Focus.Position, k.CFrame.Position local d = (b - a).Magnitude if d < 1.5 then lui = nil return end local u, p, xa = (b - a) / d, a, d
+	for i = 1, 8 do local con = d - (p - a).Magnitude if con < 0.1 then break end local h = if i == 1 then W:Spherecast(p, 0.4, u * con, rp) else W:Raycast(p, u * con, rp) if not h then break end local q = h.Instance if q.Name == "Chan" and q.CanCollide and math.max(q.Size.X, q.Size.Z) >= 3 then xa = math.max(1, (p - a).Magnitude + h.Distance - 0.2) break end p += u * (h.Distance + 0.05) end
+	lui = if not lui or xa < lui then xa else math.min(xa, lui + dt * 30) if lui < d - 0.05 then k.CFrame = k.CFrame.Rotation + a + u * lui end end)
+while true do local c = W.CurrentCamera.CFrame.Position
+	for _, p in CS:GetTagged("NhaXa") do local h = (p.Position - c).Magnitude > 400 if dang[p] ~= h then dang[p] = h p.Transparency = if h then 0 else 1 end end
+	for _, p in CS:GetTagged("NhaGan") do local h = (p.Position - c).Magnitude > 420 if dang[p] ~= h then dang[p] = h p.LocalTransparencyModifier = if h then 1 else 0 end end
+	-- đồ lặt vặt (nhãn DoNho): xa thì chỉ còn vài chấm, ẩn cho bớt lượt vẽ
+	for _, p in CS:GetTagged("DoNho") do local h = (p.Position - c).Magnitude > 420 if dang[p] ~= h then dang[p] = h p.LocalTransparencyModifier = if h then 1 else 0 end end
+	task.wait(0.25) end
+]==]
+local nho = 0 for _, p in workspace.Map4:GetDescendants() do if p:IsA("BasePart") and p.Transparency < 1 and p.Material ~= Enum.Material.Neon and math.max(p.Size.X, p.Size.Y, p.Size.Z) < 9 and not p:HasTag("NhaGan") and not p:HasTag("NhaXa") then p:AddTag("DoNho") nho += 1 end end print("đồ nhỏ ẩn khi xa", nho)
+local cx = sp:FindFirstChild("NhaXa") if cx then cx:Destroy() end local x = Instance.new("LocalScript") x.Name, x.Source, x.Parent = "NhaXa", XA, sp

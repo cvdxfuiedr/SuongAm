@@ -1,6 +1,6 @@
 # Map 4: bàn giao
 
-Ngày 2027-01-01. **Phần hình của map đã vẽ xong**, không còn khối thô. Chi tiết, số đo và lệnh dựng lại ở [map4-ve-chi-tiet.md](map4-ve-chi-tiet.md). Còn lại: sếp đi thử, quái, boss, cơ quan, đồ, nối code.
+Ngày 2027-01-01. **Phần hình của map đã vẽ lại hết theo kiểu mới** sếp duyệt. Chi tiết, số đo và lệnh dựng lại ở [map4-ve-chi-tiet.md](map4-ve-chi-tiet.md). Còn lại: sếp đi thử, quái, boss, cơ quan, đồ, nối code.
 
 ## Đọc gì
 | Tệp | Đọc đoạn nào |
@@ -49,6 +49,6 @@ Ví dụ: `node tools/map4/dung.mjs XemMap4 khoi,kiem-duong`. Thêm `LUU=1` ở 
 - Gộp khối để bớt lượt vẽ: khối thô đã dùng 377 trên mức 585.
 
 ## Việc kế tiếp
-1. Chờ sếp duyệt mẫu phố mới (ảnh 86), rồi áp cho các khu khác, Cung Gương, sân boss. Sửa luôn các khuôn bài soi còn báo, xem `map4-ve-chi-tiet.md`.
-2. Quái, lính, boss, cơ quan, đồ rơi, vũ khí riêng của map.
+1. Quái, lính, boss, cơ quan, đồ rơi, vũ khí riêng của map; soát món còn thiếu rồi khóa nội dung.
+2. Nối code: vòng sương, cổng, thời tiết. Ghép map thì mang theo hai script `ThoiTiet` và `NhaXa` trong `StarterPlayerScripts`.
 3. Thử điện thoại thật và nhiều người cùng qua một cổng.
