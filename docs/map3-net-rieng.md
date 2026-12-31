@@ -97,6 +97,8 @@ Dựng lại: `node tools/map3/dung.mjs XemMap3 cay,ham,co-quan,nuoc,thoi-tiet,t
 
 | Model | Món | Khối mốc |
 |---|---|---|
-| `BuaXich` | Vũ khí Búa Xích, 60 khối. Xích vẽ cứng, võng về phía dưới khi buông tay | `Cam`, gắn tay như `VuKhi10` |
+| `BuaXich` | Vũ khí Búa Xích, 60 khối. Xích vẽ cứng, hơi võng; buông tay xuôi thì đầu búa vừa trên mặt đất | `Cam`, gắn tay như `VuKhi10` |
 | `Du_giaidoc` | Lọ Giải Độc, 18 khối | `Goc` ở tâm, như các món `Du_` trong `DoVat9` |
 | `Bua_vooc` | Bùa Vỏ Ốc Chìm, 29 khối | `Goc` ở tâm |
+
+**Chưa nhìn được, chưa tính là đạt (31/12/2026, máy khóa màn hình):** ba kiểu trời trên điện thoại giả lập; ba món trong `Map3_Do` mới xem bằng ảnh vẽ ngoài Studio (`tmp/do-map3.png`), chưa thấy trong ánh sáng game và chưa thử động tác vung.

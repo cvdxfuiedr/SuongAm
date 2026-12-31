@@ -278,3 +278,5 @@ Ba vùng trời và Gió Đổi Chiều vẫn chạy, chồng lên kiểu của 
 | `lua` | Rừng Âm Ỉ: tro dày, than hồng bay khắp nơi, trời nâu đỏ sẫm |
 | `am` | Rừng Ẩm: mưa đen lất phất, hơi ẩm là là khắp map, trời lục xám, ít tro |
 | `thoang` | Gió Lùa: gió mạnh quét tro ngang, mây rách, sáng và nhìn xa nhất |
+
+**Chưa nhìn được, chưa tính là đạt (31/12/2026, máy khóa màn hình):** ba kiểu trời này mới kiểm bằng số lúc Play (mưa, gió, mây, độ sáng đổi đúng, không lỗi). Chưa xem hình, chưa đo độ nặng, chưa thử ban đêm và điện thoại giả lập. Đừng gộp vào nhánh bản cuối của map trước khi xem.

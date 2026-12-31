@@ -14,19 +14,19 @@ const SAT = [92, 94, 98], TOI = [54, 54, 60], GI = [112, 74, 52], DONG = [120, 1
 
 // ===== Búa Xích: cán gỗ trôi dạt quấn vải, xích gỉ võng, đầu là quả lắc chuông vỡ mọc gai =====
 const [BuaXich, B] = gom(); BuaXich.Cam = tang('Cam', [0.3, 0.3, 0.3]);
-B('Can', p([0.4, 3.1, 0.4], [0, 0.75, 0], GO, 'Wood')); B('Can', p([0.36, 3, 0.36], [0, 0.75, 0], GO, 'Wood', { rot: [0, 45, 0] }));
+B('Can', p([0.4, 2.6, 0.4], [0, 0.5, 0], GO, 'Wood')); B('Can', p([0.36, 2.5, 0.36], [0, 0.5, 0], GO, 'Wood', { rot: [0, 45, 0] }));
 for (const [y, g] of [[-0.45, 8], [-0.1, -7], [0.25, 9], [0.6, -8]]) B('Quan', p([0.54, 0.26, 0.54], [0, y, 0], VAI, 'Fabric', { rot: [g, 0, g / 2] }));
 B('Chuoi', p([0.62, 0.42, 0.62], [0, -0.92, 0], TOI, 'Metal', { rot: [0, 45, 0] })); B('Chuoi', p([0.34, 0.3, 0.34], [0, -1.2, 0], GI, 'CorrodedMetal'));
-B('Dai', p([0.56, 0.24, 0.56], [0, 1.25, 0], GI, 'CorrodedMetal')); B('Dai', p([0.62, 0.5, 0.62], [0, 2.2, 0], TOI, 'Metal')); B('Dai', p([0.7, 0.14, 0.7], [0, 2.05, 0], GI, 'CorrodedMetal', { rot: [0, 45, 0] }));
-for (const k of [-1, 1]) B('Moc', p([0.12, 0.5, 0.26], [k * 0.17, 2.62, 0], SAT, 'Metal')); B('Moc', p([0.46, 0.14, 0.26], [0, 2.86, 0], SAT, 'Metal'));
-const DAU = [0, 3.5, -2.75], DUONG = [[0, 2.72, 0], [0, 3.16, -0.14], [0, 3.5, -0.48], [0, 3.68, -0.92], [0, 3.72, -1.4], [0, 3.64, -1.88]]; // xích đi ra rồi võng xuống
+B('Dai', p([0.56, 0.24, 0.56], [0, 1.05, 0], GI, 'CorrodedMetal')); B('Dai', p([0.62, 0.5, 0.62], [0, 1.7, 0], TOI, 'Metal')); B('Dai', p([0.7, 0.14, 0.7], [0, 1.55, 0], GI, 'CorrodedMetal', { rot: [0, 45, 0] }));
+for (const k of [-1, 1]) B('Moc', p([0.12, 0.5, 0.26], [k * 0.17, 2.12, 0], SAT, 'Metal')); B('Moc', p([0.46, 0.14, 0.26], [0, 2.36, 0], SAT, 'Metal'));
+const DAU = [0, 4.75, -0.78], DUONG = [[0, 2.22, 0], [0, 2.62, -0.13], [0, 3, -0.3], [0, 3.38, -0.47], [0, 3.76, -0.6], [0, 4.12, -0.69]]; // hơi võng: buông tay xuôi thì đầu búa vẫn trên mặt đất
 for (let i = 0; i + 1 < DUONG.length; i++) { const a = DUONG[i], b = DUONG[i + 1], u = nor(tru(b, a)), R = khung(u, [1, 0, 0]), ngang = [0, 1, 2].map(j => R[j][i % 2 ? 0 : 2]), l = dai(tru(b, a)) + 0.16, g = a.map((v, j) => (v + b[j]) / 2), mau = i % 3 === 1 ? GI : SAT, m = i % 3 === 1 ? 'CorrodedMetal' : 'Metal';
   for (const k of [-1, 1]) { B('Mat', p([0.13, l, 0.13], cong(g, ngang, k * 0.15), mau, m, { R })); B('Mat', p(i % 2 ? [0.36, 0.13, 0.13] : [0.13, 0.13, 0.36], cong(g, u, k * (l / 2 - 0.06)), mau, m, { R })); } }
-B('Khuyen', p([0.5, 0.5, 0.34], cong(DAU, [0, 0.08, 0.92]), GI, 'CorrodedMetal'));
-B('Dau', p([1.36, 1.36, 1.36], DAU, TOI, 'Metal', { rot: [0, 0, 45] })); B('Dau', p([1.3, 1.3, 1.3], DAU, [70, 70, 76], 'Metal', { rot: [45, 0, 0] })); B('Dau', p([1.3, 1.3, 1.3], DAU, TOI, 'Metal', { rot: [0, 45, 0] }));
-B('Vanh', p([1.98, 1.98, 0.26], cong(DAU, [0, 0, 0.12]), DONG, 'CorrodedMetal', { rot: [0, 0, 22.5] })); B('Vanh', p([1.98, 1.98, 0.24], cong(DAU, [0, 0, 0.12]), XANH, 'CorrodedMetal', { rot: [0, 0, 67.5] }));
-for (const d of [[0, 0, -1], [1, 0, -0.45], [-1, 0, -0.45], [0, 1, -0.45], [0, -1, -0.45], [0.75, 0.75, 0.5], [-0.75, 0.75, 0.5], [0.75, -0.75, 0.5], [-0.75, -0.75, 0.5]]) { const u = nor(d), a = cong(DAU, u, 0.75), b = cong(DAU, u, 1.2), c = cong(DAU, u, 1.62); B('Gai', doan(a, b, [0.42, 0.42], SAT, 'Metal')); B('Gai', doan(b, c, [0.2, 0.2], XUONG, 'Metal')); }
-B('Reu', p([0.34, 0.9, 0.08], cong(DAU, [0.4, -1.0, 0.36]), REU, 'Fabric', { rot: [0, 20, 8] })); B('Reu', p([0.22, 0.6, 0.08], cong(DAU, [-0.2, -1.05, 0.5]), REU, 'Fabric', { rot: [0, -20, -6] }));
+const Q = 0.74, c = (v, mau, m, rot) => p(v.map(e => e * Q), DAU, mau, m, { rot }); B('Khuyen', p([0.36, 0.42, 0.36], cong(DAU, [0, -0.62, 0.05]), GI, 'CorrodedMetal'));
+B('Dau', c([1.36, 1.36, 1.36], TOI, 'Metal', [0, 45, 0])); B('Dau', c([1.3, 1.3, 1.3], [70, 70, 76], 'Metal', [45, 0, 0])); B('Dau', c([1.3, 1.3, 1.3], TOI, 'Metal', [0, 0, 45]));
+B('Vanh', c([1.98, 0.26, 1.98], DONG, 'CorrodedMetal', [0, 22.5, 0])); B('Vanh', c([1.98, 0.24, 1.98], XANH, 'CorrodedMetal', [0, 67.5, 0]));
+for (const d of [[0, 1, 0], [1, 0.45, 0], [-1, 0.45, 0], [0, 0.45, 1], [0, 0.45, -1], [0.75, -0.5, 0.75], [-0.75, -0.5, 0.75], [0.75, -0.5, -0.75], [-0.75, -0.5, -0.75]]) { const u = nor(d), a = cong(DAU, u, 0.56), b = cong(DAU, u, 0.9), e = cong(DAU, u, 1.2); B('Gai', doan(a, b, [0.32, 0.32], SAT, 'Metal')); B('Gai', doan(b, e, [0.16, 0.16], XUONG, 'Metal')); }
+B('Reu', p([0.3, 0.08, 0.6], cong(DAU, [0.3, -0.3, -0.8]), REU, 'Fabric', { rot: [0, 20, 8] })); B('Reu', p([0.2, 0.08, 0.45], cong(DAU, [-0.2, -0.36, -0.75]), REU, 'Fabric', { rot: [0, -20, -6] }));
 
 // ===== Lọ Giải Độc: lọ vuông vai xuôi, nước ngà, một con đỉa khô bên trong, thẻ vải vẽ dấu =====
 const [Du_giaidoc, L] = gom(); Du_giaidoc.Goc = tang('Goc', [1, 1, 1]);
