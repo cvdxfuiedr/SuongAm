@@ -1,6 +1,6 @@
 # Map 4: ba hướng ý tưởng
 
-**Sếp đã chọn hướng A ngày 2026-12-31.** Hướng B và C giữ lại để tham khảo. Mặt bằng của hướng A: [map4-mat-bang.md](map4-mat-bang.md).
+**Sếp đã chọn hướng A ngày 2026-12-31.** Hướng B và C giữ lại để tham khảo. Mặt bằng của hướng A: [map4-mat-bang.md](map4-mat-bang.md). Hai món thêm cho map này, Bóng Của Mình và trạng thái thành: [mon-hut-nguoi-choi.md](mon-hut-nguoi-choi.md).
 
 ## So nhanh
 | | A. Thành Băng Gương | B. Thung Lũng Kim Giờ | C. Đèo Người Khổng Lồ Ngủ |
