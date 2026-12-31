@@ -8,6 +8,10 @@ Nhánh làm việc `map3-co-che`, đã gộp vào `map3-ban-cuoi`. Bản này g�
 - 5 boss nhỏ: Khổng Lồ Phủ Rêu, Kẻ Cầm Đèn Tang (hình mới, đòn cũ), Mụ Lưới Chìm, Cá Nuốt Chuông, Cặp Thợ Lặn.
 - 2 boss đêm: Lão Lái Đò Chìm (đêm 2), Mẹ Đầm Lầy cỡ mới (đêm 3). Số riêng cho Map 3 nằm ở `B.toRa()` và `MAT_3`, map khác giữ số cũ.
 - `docs/choi-thu-map3.md`, `dung-map3.cmd`.
+- Sáu cơ quan, Thuyền Tang, mưa mù, tiếng, ba kiểu đầm.
+- Trại lớn, quân thêm theo số người, Lính Khiên Tháp, Kẻ Thổi Kèn. **`TraiLon.luau` và `CanhGac.luau` dùng chung ba map: lấy `map3-ban-cuoi` thì Map 1 và Map 2 trong đó cũng đổi quân.** `map1-ban-cuoi`, `map2-ban-cuoi` chưa đổi.
+- Đồ riêng: Búa Xích, Lọ Giải Độc, Vỏ Ốc Chìm (`LootLogic.RIENG`, `DoDungLogic.RIENG`, `BuaMap.luau`). Không sửa `Fight`, `Run`, `Sanh`.
+- `client/DoiDat.luau`: bị dời xa mà đất chưa tải thì neo người chờ tối đa 6 giây, khỏi lọt xuống lòng đất. Phần này cũng giúp lỗi rơi khỏi map khi vào trại nghỉ (`viec-cho-ban-code-map1.md` mục 4).
 
 ## Kết quả bài thử
 

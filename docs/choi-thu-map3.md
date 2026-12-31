@@ -35,6 +35,26 @@ Dựng lại khi code đổi: chạy `dung-map3.cmd` ở thư mục gốc của 
 | Người Chết Đuối | Nằm sấp, tới gần mới dậy | Đánh ngay lúc nó đang lồm cồm |
 | Cua Mang Mộ | Rụt vào mai 2 giây | Vòng ra sau, hoặc đánh nặng |
 | Lính Chèo Thuyền | Quét mái chèo đẩy lùi 8 stud | Đừng đứng quay lưng ra mép |
+| Lính Khiên Tháp | Khiên to che trước mặt | Vòng ra sau, đánh nặng, hoặc dùng Búa Xích |
+| Kẻ Thổi Kèn | Đứng thổi kèn gọi cả trại | Hạ trước, đánh trúng lúc đang thổi là ngắt |
+
+Có 6 trại lớn, mỗi trại 7 tới 8 con. Hai người thì mỗi trại thêm 1 con, ba người thêm 2 con, Đốm Sáng mỗi con chia bớt cho khỏi lên cấp quá nhanh.
+
+Độc: trúng ba mũi phi tiêu, hoặc hai lần Nấm Đi Bộ vung, thì mất 9 máu mỗi giây trong 10 giây.
+
+## Cơ quan và chuyện trong đầm
+
+- Cơ quan nào cũng hiện dòng chữ khi tới gần: Bể Cống (xả nước, mở cửa), Bè Kéo Dây (chỉ chạy lúc nước đầy), Lồng Chuông (gỡ chốt từ dưới đáy, mở xong thành lối tắt), vó cất cá, chuông tàu.
+- **Thuyền Tang Không Người** trôi quanh Nhà Thờ Chìm: dập đủ bốn đèn, giữ thuyền tới lúc quan tài mở thì có thưởng.
+- Mỗi trận đầm có một kiểu, báo một câu lúc đầu trận: **Đêm Đưa Tang** (chắc có Thuyền Tang), **Mùa Đỉa** (nhiều đỉa hơn, Đốm Sáng nhiều hơn), **Nước Trong** (ít mù, quái dưới đáy đông hơn).
+
+## Ba món chỉ có ở Map 3
+
+| Món | Tác dụng | Bù lại | Ra ở đâu |
+|---|---|---|---|
+| Búa Xích | Đánh vòng qua khiên, mai cua, cửa cống | Vung lâu, chỉ trúng ít con, đánh con không khiên thì hơi kém món khác | Rương đáy đầm, boss nhỏ, trại lớn, boss đêm |
+| Lọ Giải Độc | Hết độc ngay, 25 giây không ngấm lại | Chỉ mang được 3 lọ | Lái buôn, rương đáy đầm, thùng, quái rơi |
+| Vỏ Ốc Chìm (bùa) | Đứng yên 3 giây thì hồi máu dần, tới 70% là dừng | Bình máu hồi ít hơn một chút | Rương đáy đầm, boss nhỏ, trại lớn, boss đêm |
 
 ## Boss nhỏ
 

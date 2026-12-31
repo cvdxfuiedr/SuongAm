@@ -31,7 +31,7 @@ return {
 	NUOC_CON_DANG = { vi = "Nước dâng sau %d giây", en = "Water rises in %d s" },
 	NUOC_DANG_RUT = { vi = "Nước đang rút", en = "Water is falling" },
 	NUOC_DANG_DANG = { vi = "Nước đang dâng", en = "Water is rising" },
-	TB_PHI_TIEU = { vi = "Trúng ba phi tiêu: độc đang ngấm", en = "Three darts in you: the venom sets in" },
+	TB_PHI_TIEU = { vi = "Độc đang ngấm, uống Lọ Giải Độc hoặc chờ tan", en = "Venom sets in. Drink an Antidote or wait it out" },
 	TB_NGAP = { vi = "Đang ngập nước, đợi nước rút", en = "Underwater. Wait for the tide to fall" },
 	TB_TUI_NOI = { vi = "Túi Đốm Sáng của bạn nổi lên bờ", en = "Your Glimmer bag floated ashore" },
 }
