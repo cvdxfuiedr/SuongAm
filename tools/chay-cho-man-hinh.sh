@@ -8,15 +8,17 @@ PS=tools/autotest-may-nay.tam.ps1; [ -f $PS ] || PS=tools/autotest.ps1
 RA=tmp/ket-qua-cho-man-hinh.txt
 khoa() { [ "$(powershell.exe -NoProfile -c '@(Get-Process LogonUI -EA 0).Count' | tr -d '\r')" != 0 ]; }
 ram() { powershell.exe -NoProfile -c '[int][math]::Floor((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB)' | tr -d '\r'; }
-mot() { # bài:giây[:số người]
-  IFS=: read -r P S N <<< "$1"
+mot() { # bài:giây[:số người][:chup]
+  IFS=: read -r P S N C <<< "$1"
   if khoa; then echo "$P | CHUA CHAY, man hinh dang khoa" >> $RA; return; fi
   for _ in $(seq 1 120); do [ "$(ram)" -ge 9 ] && break; sleep 5; done
-  local them=(); [ -n "$N" ] && them=(-Nguoi "$N")
+  local them=(); [ -n "$N" ] && them=(-Nguoi "$N"); [ -n "$C" ] && them+=(-Chup)
   local nh=; case "$P" in chayMap3C | chayMap3G) nh=${NGAY:-3} ;; esac # ngày trôi nhanh gấp ba, nhóm 3 thì giờ thật
   NHANH=$nh powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PS" -Phan "$P" -TimeoutSec "$S" "${them[@]}" > /dev/null 2>&1
   local k; k=$(grep -a "KẾT QUẢ" "tmp/autotest$P.txt" | tail -1 | sed 's/.*QUẢ: //')
-  { echo "$P | ${k:-KHONG RA KET QUA}"; grep -a "AUTOTEST\] FAIL" "tmp/autotest$P.txt" | sed 's/^\[AUTOTEST\]/   /' | cut -c1-200 | sort -u; } >> $RA
+  { echo "$P | ${k:-KHONG RA KET QUA}"; grep -a "AUTOTEST\] FAIL" "tmp/autotest$P.txt" | sed 's/^\[AUTOTEST\]/   /' | cut -c1-200 | sort -u
+    grep -ao 'LOG=.*' "tmp/autotest$P.txt" | sed 's/^LOG=//' | tr -d '\r' | sed 's/ \([A-Z]:\)/\n\1/g' | while read -r g; do # lỗi script nằm trong log Studio
+      grep -aE "is not a valid member|attempt to (index|call|perform|compare|concat|iterate)" "$(cygpath "$g")"; done | sed 's/^[^ ]* */    LOI SCRIPT: /' | cut -c1-220 | sort -u | head -5; } >> $RA
 }
 hai() { # chia hai làn, bài kế tiếp vào làn nào rảnh trước
   local i=0
@@ -32,7 +34,7 @@ case "${1:-}" in 1) G="1" ;; 2) G="2" ;; 3) G="3" ;; tat-ca) G="1 2 3" ;; *) G="
 for g in $G; do
   echo "== nhom $g" >> $RA
   case $g in
-    1) hai chayMap3N:260 chayMap3D:300 chayMap3L:240 chayMap3W:240 chayMap3C:400 chayMap3G:400 chayMap3Q:300 chayMap3E:300 chayMap3A:300 chayMap3B:300 chayMap3K:200 chayMap3V:200
+    1) hai chayCam:200::chup chayMap3N:260 chayMap3D:300 chayMap3L:240 chayMap3W:240 chayMap3C:400 chayMap3G:400 chayMap3Q:300 chayMap3E:300 chayMap3A:300 chayMap3B:300 chayMap3K:200 chayMap3V:200
        mot chayMap3H:280:3 ;;
     2) hai chayHack:240 chayM1:300 chayCanh:300 chayMo:300 tranNgan:300 chayMap2C:400 chayMap2D:300 chayMap2E:300 chayMap:240 chayMap1CQ:300 tranH:300 chayLinh2:240 chayBossA:300 chayBossB:300 chayQuaiRung:300 chayNai:300 chaySK:240 ;;
     3) NGAY=1 hai chayMap3C:1300 ;;

@@ -1,5 +1,32 @@
 # Chơi thử Map 3: Đầm Chuông Chìm
 
+## Đọc trước khi ghép: bản nào đã thử đủ (31/12/2026)
+
+| Bản | Tình trạng |
+|---|---|
+| `map1-ban-cuoi`, `map2-ban-cuoi` | Không đổi trong đợt này, xem báo cáo của từng map |
+| `map3-co-che` ở `c330970` (**đã ghép vào `buoc-11`**) | **Chưa thử đủ.** Các bài cần máy khách tự đi, tự đánh chưa chạy lại trên bản này, vì máy khóa màn hình |
+| `map3-co-che` sau `c330970` (đồ riêng và kiểu trời Map 1, Map 2, món cầm hai tay) | **Chưa thử đủ.** Mới đạt các bài chỉ cần server |
+| `map3-ban-cuoi` | Hình đã đủ, **code chưa có** cơ quan, trại lớn, đồ riêng. Chờ thử đủ mới đẩy |
+
+Bài nào đạt, bài nào còn chờ: `docs/map3-co-che-ban-giao.md`.
+
+**File code dùng chung đã sửa, ghép thì xem kỹ:**
+
+| File | Đã đổi gì | Có trong `c330970` chưa |
+|---|---|---|
+| `server/Run.luau` | Nối `Nuoc` (ngày, đêm, dậy lại, lúc đứng yên). Dòng `Loot.dom *= Nuoc.tran(...)`: bốc kiểu trời và nhân Đốm Sáng theo kiểu | Có |
+| `server/Fight.luau` | Đòn có `keo` thì lôi người lại gần (`Fight.onKeo`); mất máu vì nước, vì độc thì gửi kèm số máu | Có |
+| `client/Main.client.luau` | Lực đẩy, hút của quái (`ctx.day`), mất máu vì nước, vì độc, nối `NuocView`, `CoQuanDamView`, `DoiDat` | Có |
+| `client/Main.client.luau` | Tốc độ chạy nhân `BuaLuat.chan`, tốc độ lúc giơ đỡ lấy từ `DiChuyenLogic.guardSpeed`, né sát thì gọi `BuaLuat.neSat` | Chưa |
+| `shared/CombatLogic.luau` | Khiên Gươm: đỡ ít tốn sức hơn, đâm trả mạnh. Bùa đổi thể lực khi né, khi đỡ chuẩn | Chưa |
+| `shared/DiChuyenLogic.luau` | Thêm `guardSpeed`, tính bùa chân nhanh | Chưa |
+| `server/Mobs.luau`, `shared/MobLogic.luau` | Quái đẩy và hút, độc, luật báo động chung (có), Búa Xích xuyên khiên, Rìu Đôi không ném qua tường (chưa) | Một phần |
+| `server/Loot.luau`, `shared/LootLogic.luau` | Bảng đồ riêng từng map | Map 3 có, Map 1, 2 chưa |
+| `server/ChongHack.luau` | Bị dời đi xa thì chờ đất tải, không coi là bay | Có |
+
+`server/Sanh.luau` không sửa cho Map 3.
+
 File: `D:\làm game\ChoiThuMap3.rbxl`. Mở bằng Roblox Studio, bấm **Play** (F5). Không cần mạng, đồ kiếm được không lưu vào kho thật.
 
 Dựng lại khi code đổi: chạy `dung-map3.cmd` ở thư mục gốc của dự án (cần Rojo và Node.js).
