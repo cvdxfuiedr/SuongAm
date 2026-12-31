@@ -76,7 +76,7 @@ for sx = -1, 1, 2 do P(g, V(9.6,0.5,9.6), CF(CX+sx*29,42.2,CZ+29), S.nga, LM, NH
 local function SAN(x1, x2, z1, z2) local n, k = math.max(1,math.floor((x2-x1)/8.5+0.5)), math.max(1,math.floor((z2-z1)/8.5+0.5)) for i = 1, n do for j = 1, k do local a, b = (x2-x1)/n, (z2-z1)/k P(g, V(a-0.12,1.2,b-0.12), CF(CX+x1+(i-0.5)*a,197.45+R(-0.03,0.03),CZ+z1+(j-0.5)*b), DO(S.nga,R(0.8,0.95)), M.Slate) end end
 	P(g, V(x2-x1,1.4,z2-z1), CF(CX+(x1+x2)/2,196.3,CZ+(z1+z2)/2), S.bong, LM) VC(V(x2-x1,2,z2-z1), CF(CX+(x1+x2)/2,197,CZ+(z1+z2)/2)) end
 SAN(-34,34,-24,34) SAN(-34,2,-34,-24) SAN(24,34,-34,-24)
-for i = -2, 2 do P(g, V(2.4,3.6,68), CF(CX+i*13.4,194,CZ), S.go2, WD) end for _, z in {-23,-8,8,24} do CUNG(g, CF(CX,176,CZ+z), 32, 17, 1.6, 2.2, 9, S.nga, LM) for s = -1, 1, 2 do P(g, V(2.4,2,3), CF(CX+s*33,175.4,CZ+z), S.sang, LM) end end
+for i = -2, 2 do if i == 1 then P(g, V(2.4,3.6,57.5), CF(CX+13.4,194,CZ+5.25), S.go2, WD) else P(g, V(2.4,3.6,68), CF(CX+i*13.4,194,CZ), S.go2, WD) end end --[[ dầm i = 1 dừng trước lỗ cầu thang, không thì chắn ngang đầu thang ]] for _, z in {-23,-8,8,24} do CUNG(g, CF(CX,176,CZ+z), 32, 17, 1.6, 2.2, 9, S.nga, LM) for s = -1, 1, 2 do P(g, V(2.4,2,3), CF(CX+s*33,175.4,CZ+z), S.sang, LM) end end
 -- lan can quanh ô cầu thang
 P(g, V(22,4,1.2), CF(CX+13,200,CZ-23.4), S.tuong, LM) P(g, V(23,0.8,2), CF(CX+13,202.2,CZ-23.4), S.sang, LM) P(g, V(1.2,4,10), CF(CX+1.4,200,CZ-29), S.tuong, LM) P(g, V(2,0.8,10.6), CF(CX+1.4,202.2,CZ-29), S.sang, LM) VC(V(23,5,1.4), CF(CX+13,200.4,CZ-23.4)) VC(V(1.4,5,10), CF(CX+1.4,200.4,CZ-29))
 task.wait()

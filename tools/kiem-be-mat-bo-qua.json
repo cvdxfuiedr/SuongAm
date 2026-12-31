@@ -1,0 +1,62 @@
+{
+ "1": [
+  [
+   "%.buico ",
+   "bụi cỏ khô, đi xuyên được"
+  ],
+  [
+   "%.CoQuan%.",
+   "cửa, tường nứt, lỗ tên: khối Khung do code bật tắt chặn trong trận"
+  ]
+ ],
+ "2": [
+  [
+   "%.co%d ",
+   "bụi cỏ, đi xuyên được"
+  ],
+  [
+   "%.dx%d ",
+   "dương xỉ, đi xuyên được"
+  ],
+  [
+   "%.que ",
+   "cành khô rụng, giẫm qua được"
+  ],
+  [
+   "%.tro ",
+   "lớp tro mỏng trên đất"
+  ],
+  [
+   "%.lua %[Neon",
+   "ngọn lửa trại, bên code gây bỏng chứ không chặn"
+  ]
+ ],
+ "3": [
+  [
+   "%.coua%d ",
+   "bụi cỏ úa, đi xuyên được"
+  ],
+  [
+   "%.say%d ",
+   "bụi sậy, đi xuyên được"
+  ],
+  [
+   "%.rongday ",
+   "rong mềm dưới đáy nước, bơi xuyên được"
+  ],
+  [
+   "%.lua3 %[Neon",
+   "ngọn lửa trại"
+  ]
+ ],
+ "4": [
+  [
+   "%.cay%d_%a %[LeafyGrass",
+   "tán lá thấp ngang đầu, đi xuyên được"
+  ],
+  [
+   "%[Neon",
+   "ánh đèn, nhân vật sáng bên trong khung đã có khối riêng"
+  ]
+ ]
+}

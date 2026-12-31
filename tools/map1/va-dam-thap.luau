@@ -1,0 +1,6 @@
+-- Cắt ngắn thanh dầm gỗ chắn ngang đầu cầu thang tháp trên map có sẵn, không dựng lại cả tháp. Dựng lại bằng phần thap thì không cần. Chạy lại bao nhiêu lần cũng được
+--   node tools/map1/dung.mjs <cửa sổ> va-dam-thap,va-be-mat
+local GS, n = game:GetService("GeometryService"), 0 for _, p in KHO.Thap:GetDescendants() do if not p:IsA("UnionOperation") or (p.Position-Vector3.new(13.41,194,-32)).Magnitude > 0.5 or math.abs(p.Size.Z-68) > 0.5 then continue end
+	local c = p:Clone() c:ClearAllChildren() c.Parent = W local ds = GS:SeparateAsync({c}) if c.Parent then c:Destroy() end local co for _, x in ds do if math.abs(x.Position.X-13.4) < 0.5 and x.Size.Z > 60 then local d = x.Size.Z x.Size = Vector3.new(x.Size.X, x.Size.Y, 57.5) x.CFrame += Vector3.new(0,0,(d-57.5)/2) co = true end x.Parent = W end
+	if not co then for _, x in ds do x:Destroy() end continue end local m = table.remove(ds, 1) local u = m:UnionAsync(ds, p.CollisionFidelity) for _, k in {"Name","Color","Material","UsePartColor","Anchored","CanCollide","CanQuery","CanTouch","CastShadow","RenderFidelity"} do u[k] = p[k] end for _, q in p:GetChildren() do q:Clone().Parent = u end for _, g in p:GetTags() do u:AddTag(g) end u.Parent = p.Parent m:Destroy() for _, x in ds do x:Destroy() end p:Destroy() n += 1 end
+print("cắt dầm", n)
