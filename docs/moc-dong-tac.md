@@ -1,6 +1,6 @@
 # Làm lại động tác (người, quái, boss)
 
-Không cần biết code. Có 2 file:
+Không cần biết code. **Người giữ `art/DongTac.rbxm`: enkienn.** Người khác đừng sửa file này, cần thêm động tác thì nhắn enkienn. Có 2 file:
 
 | File | Để làm gì |
 |---|---|
