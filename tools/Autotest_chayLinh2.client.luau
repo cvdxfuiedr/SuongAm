@@ -2,18 +2,32 @@
 local RS = game:GetService("ReplicatedStorage")
 local rf = RS:WaitForChild("ThuLinh2", 90)
 local MP = require(RS.Shared.MobPoses)
+-- boss nhỏ có hình vỡ giáp (art/Map1_BossVo): khối của trạng thái chưa tới bị MobView cất xuống dưới 300 stud, không được tính
+local function cat(d) return d:GetAttribute("Hien") ~= nil and d.Position.Y < -150 end
+local function giua(m)
+	local lo, hi, an = nil, nil, false
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			if cat(d) then
+				an = true
+			else
+				lo, hi = lo and lo:Min(d.Position) or d.Position, hi and hi:Max(d.Position) or d.Position
+			end
+		end
+	end
+	return an and lo and (lo + hi) / 2 or (m:GetBoundingBox()).Position
+end
 local function tim(kind)
 	local toi = game:GetService("Players").LocalPlayer.Character:GetPivot().Position
 	for _, d in workspace.QuaiTam:GetChildren() do
-		if d.Name == kind and d:FindFirstChild("Than") and math.abs(d.Than:GetPivot().Position.Y - toi.Y) < 40 then return d end
+		if d.Name == kind and d:FindFirstChild("Than") and math.abs(giua(d.Than).Y - toi.Y) < 40 then return d end
 	end
 	return nil
 end
-local function giua(m) return (m:GetBoundingBox()).Position end
 local function bien(m) -- thấp nhất, cao nhất
 	local lo, hi = math.huge, -math.huge
 	for _, d in m:GetDescendants() do
-		if d:IsA("BasePart") and d.Transparency < 0.95 then
+		if d:IsA("BasePart") and d.Transparency < 0.95 and not cat(d) then
 			local c, s = d.CFrame, d.Size / 2
 			local h = math.abs(c.RightVector.Y) * s.X + math.abs(c.UpVector.Y) * s.Y + math.abs(c.LookVector.Y) * s.Z
 			lo, hi = math.min(lo, c.Y - h), math.max(hi, c.Y + h)
@@ -35,10 +49,11 @@ function cmd.do_(kind)
 	for _, n in { "VuKhi" } do
 		if m:FindFirstChild(n) then out.ai ..= (", vũ khí %.2f"):format((bien(m[n]))) end
 	end
-	for _, d in m:GetDescendants() do out.khoi += d:IsA("BasePart") and 1 or 0 end
+	for _, d in m:GetDescendants() do out.khoi += d:IsA("BasePart") and d:GetAttribute("Hien") == nil and 1 or 0 end
 	-- khối cứng CSG chép từ file: cùng AssetId hoặc cùng cỡ với file mới, file cũ thì khác số khối
-	local src, n = RS.DoHoa.Map1_Quai2:FindFirstChild(kind), 0
-	for _, d in src and src:GetDescendants() or {} do n += d:IsA("BasePart") and d.Name ~= "Khop" and 1 or 0 end
+	local vo = RS.DoHoa:FindFirstChild("Map1_BossVo")
+	local src, n = vo and vo:FindFirstChild(kind) or RS.DoHoa.Map1_Quai2:FindFirstChild(kind), 0
+	for _, d in src and src:GetDescendants() or {} do n += d:IsA("BasePart") and d.Name ~= "Khop" and d:GetAttribute("Hien") == nil and 1 or 0 end
 	out.moi = n == out.khoi and m:FindFirstChildWhichIsA("PartOperation", true) ~= nil
 	-- trái sang phải xoay 90 độ ra hướng mặt; bài thử đặt nó nhìn về +Z
 	local set = MP.BO[kind]

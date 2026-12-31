@@ -1,0 +1,28 @@
+diff --git a/src/client/AutoTestClient.luau b/src/client/AutoTestClient.luau
+index ee7084e..a3f53a1 100644
+--- a/src/client/AutoTestClient.luau
++++ b/src/client/AutoTestClient.luau
+@@ -641,7 +641,7 @@ function T.start(c)
+ 					end
+ 					if xa > out.khop then out.khop, out.dau = xa, n end
+ 				end
+-				if w.Than then out.khung += 1 end
++				if next(w) then out.khung += 1 end -- boss nhỏ có hình vỡ giáp: cả thân là khối Hien nên không có w.Than
+ 			end
+ 		end)
+ 		for _, o in that do out.so += #o.lech end
+diff --git a/src/server/AutoTestTran.luau b/src/server/AutoTestTran.luau
+index 76a77e0..e2948ad 100644
+--- a/src/server/AutoTestTran.luau
++++ b/src/server/AutoTestTran.luau
+@@ -325,6 +325,10 @@ function T.hero(x, h)
+ 			local d = h.gap(me().root.Position, Vector3.new(m.x, 0, m.z))
+ 			if m.kind == "LinhDaoNgu" and not m.elite and m.state ~= "dead" and d < near then best, near = m, d end
+ 		end
++		if not best then -- Map 1 thả quái theo chỗ người đứng, lúc mới vào trận chưa có con nào
++			local at = me().root.Position
++			best = Mobs.spawn("LinhDaoNgu", at.X, at.Y - 3, at.Z + 12, { quiet = true })
++		end
+ 		check(id .. ": có quái để thử", best ~= nil)
+ 		if best then
+ 			best.hp, best.maxHp = 5000, 5000

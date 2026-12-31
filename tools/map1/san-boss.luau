@@ -210,7 +210,7 @@ local function HAUDIEN() local m = NHOM("HauDien", g) local A = CUC(0,150) local
 	for i = -2, 2 do if i ~= 0 then P(m, V(1.1,3.3-(i%2)*0.8,0.14), A*CF(i*1.05+(i > 0 and 0.9 or -0.9),5-(3.3-(i%2)*0.8)/2+0.15,-8.52)*G(0,i*8,0), i%2==0 and S.vai or S.vai2, FB, NHE) end end end
 HAUDIEN()
 ---------------------------------------------------------------- chuông khổng lồ rơi, chìm nghiêng, nứt toác
-local CH = CUC(311,119,3)*G(0,-14,0)*G(48,0,9)
+local CH = CUC(311,141,3)*G(0,-14,0)*G(48,0,9)
 do local m = NHOM("Chuong", g) local d1, d2, d3 = C3(98,91,77), C3(68,64,57), C3(116,102,76) local xr = C3(72,82,74)
 	-- miệng loe chĩa chếch về sân, mép sau chìm dưới đất; khe nứt chạy từ mép trên lên vai
 	local pr = {{13.4,0},{12.6,1.1},{10.7,3.8},{9.3,7.8},{8.5,12.6},{8.1,17},{7,20},{4.6,22},{1.4,22.9}}
@@ -223,17 +223,17 @@ do local m = NHOM("Chuong", g) local d1, d2, d3 = C3(98,91,77), C3(68,64,57), C3
 	for _, a in {215,325} do local f = CH*G(0,-a-90,0)*CF(0,12.8,-8.75)*G(-5,0,0) for i = 0, 9 do if i ~= 2 and i ~= 6 then P(m, V(1.35,0.45,0.35), f*G(0,0,36*i)*CF(0,1.9,0), d3, ME) end end P(m, V(0.45,5,0.4), f, d3, ME) end
 	THANH(m, (CH*CF(0,20,0)).Position, (CH*CF(1,4,-3)).Position, 0.8, d2, ME) P(m, V(3,3.4,3), CH*CF(1.1,2.6,-3.3)*G(20,30,0), d2, ME) HA.NON(m, CH*CF(1.1,4.2,-3.3)*G(20,30,0), 3, 3, 1.2, 1.2, 1.6, d2, ME) -- quả lắc
 	-- xà gỗ treo chuông gãy, vắt lên trụ
-	THANH(m, (CUC(303.6,141,16)).Position, (CH*CF(1,25.8,1.4)).Position, {2.2,2.4}, S.go2, WD) THANH(m, (CUC(317,136,0.6)).Position, (CUC(322,114,1.4)).Position, {2,2.2}, S.go, WD)
+	THANH(m, (CUC(303.6,141,16)).Position, (CH*CF(1,25.8,1.4)).Position, {2.2,2.4}, S.go2, WD) THANH(m, (CUC(317,158,0.6)).Position, (CUC(322,136,1.4)).Position, {2,2.2}, S.go, WD)
 	local p0, p1 = (CH*CF(0,26,0)).Position, (CUC(303.4,142,30)).Position local n = 22 local function X(t) return p0:Lerp(p1,t)-V(0,9*t*(1-t)*2,0) end for k = 0, n-1 do THANH(m, X(k/n-0.006), X((k+1)/n+0.006), k%2==0 and {0.95,0.34} or {0.34,0.95}, S.thep2, ME, NHE) end
 	-- đất đá trồi quanh miệng chuông
-	local C0 = CUC(311,119) for i = 0, 15 do local a = i*22.5 local gan = math.cos(rad(a)) local kc = 12.5-gan*1.5 P(m, V(R(4,6.5),1.1,R(3,4.6)), C0*G(0,a+R(-6,6),0)*CF(0,0.4,-kc-R(0,1.6))*G(R(14,30)*(gan > 0.6 and 0.35 or 1),0,R(-7,7)), DO(S.chan,R(0.8,1)), LM) end
-	CHAN(CH*CF(0,11,0)*G(0,0,90), V(23,21,21), {hinh="Cylinder"}) CHAN(CUC(319.5,125,1.2), V(4,3,20)) end
+	local C0 = CUC(311,141) for i = 0, 15 do local a = i*22.5 local gan = math.cos(rad(a)) local kc = 12.5-gan*1.5 P(m, V(R(4,6.5),1.1,R(3,4.6)), C0*G(0,a+R(-6,6),0)*CF(0,0.4,-kc-R(0,1.6))*G(R(14,30)*(gan > 0.6 and 0.35 or 1),0,R(-7,7)), DO(S.chan,R(0.8,1)), LM) end
+	CHAN(CH*CF(0,11,0)*G(0,0,90), V(23,21,21), {hinh="Cylinder"}) CHAN(CUC(319.5,147,1.2), V(4,3,20)) end
 DOI()
 ---------------------------------------------------------------- bày vành tường
 local RV, KV = 146, 1.27 local function NH(ten, a) DAT(ten, CUC(a,RV), KV) end local function TR(ten, a) DAT(ten, CUC(a,RV-0.4), KV) end
 local NB = 12.4 -- độ một nhịp (nhịp phóng 1,27 lần: lòng vòm rộng 17, cao 31)
 -- mỗi đoạn: góc giữa nhịp đầu, dãy nhịp, dãy trụ (nhiều hơn một). c = cao, n = nguyên, 1/2 = gãy; T trụ, G trụ gãy, C chân trụ
-for _, q in {{45,"1nn","CTTG"},{104,"cn1","GTTC"},{147.8,"2n","CTC"},{194.6,"n","CG"},{220,"2nc1","CTTTC"},{284,"2c","CTT"},{308.8,"1","-C"}} do
+for _, q in {{45,"1nn","CTTG"},{104,"cn1","GTTC"},{147.8,"2n","CTC"},{194.6,"n","CG"},{220,"2nc1","CTTTC"},{284,"2c","CTT"}} do -- nhịp 308,8 bỏ: chuông rơi nằm đúng chỗ đó
 	for i = 1, #q[2] do local t = q[2]:sub(i,i) NH(({n="nhip",c="nhipcao",["1"]="gay1",["2"]="gay2"})[t], q[1]+(i-1)*NB) end
 	for i = 1, #q[3] do local t = q[3]:sub(i,i) if t ~= "-" then TR(({T="tru",G="trugay",C="chantru"})[t], q[1]+(i-1.5)*NB) end end end
 TR("tru", 324) DAT("tuongthap", CUC(80,146)) DAT("tuongthap", CUC(138,146.5)*G(0,180,0)) DAT("tuongthap", CUC(24,147)*G(0,180,0))
@@ -243,8 +243,8 @@ for _, s in {-1,1} do local B = CUC(177.3+s*7.8,146) DAT("thapduoi", B, 1.15) if
 do local m = NHOM("CongTay", g) local B = CUC(177.3,146) -- vòm cổng gãy: hai đầu còn chìa ra
 	CUNG2(m, B*CF(0,17,0), 11, 15, 1.7, 4.4, 9, S.sang, function(i, s) return i < (s > 0 and 3 or 5) end) CUNG2(m, B*CF(0,17,0), 12.7, 16.8, 1.3, 3, 9, S.tuong, function(i, s) return i < (s > 0 and 4 or 5) end)
 	for s = -1, 1, 2 do P(m, V(2.4,17,4), B*CF(s*12.2,8.5,0), S.nga, LM) P(m, V(3,1,5), B*CF(s*12.2,17,0), S.sang, LM) end end
--- tượng khóc: hàng dẫn sau cổng quay mặt vào lối đi, còn lại đứng trước chân trụ
-for i, x in {128,108} do for _, s in {-1,1} do DAT(i == 2 and s > 0 and "khocgay" or "khoc", CUC(177.3,x)*CF(s*17,0,0)*G(0,s*90,0), 1.15) end end
+-- tượng khóc: hàng dẫn ngoài cổng quay mặt vào lối đi, còn lại đứng trước chân trụ
+for i, x in {158,171} do for _, s in {-1,1} do DAT(i == 2 and s > 0 and "khocgay" or "khoc", CUC(177.3,x)*CF(s*17,0,0)*G(0,s*90,0), 1.15) end end
 for _, q in {{15.5,122},{24,128,1},{-15.5,122},{-24,128},{51.2,133},{63.6,133},{110.2,133},{122.6,133,1},{226.2,133},{251,133},{290.2,133}} do DAT(q[3] and "khocgay" or "khoc", CUC(q[1],q[2])*G(0,R(-7,7),0), 1.15) end
 -- gạch vụn dưới đúng chỗ vỡ
 for i, q in {{39,140},{47,137},{76,143},{99,142},{130,139},{134.5,143},{142,141},{146,137},{168,141},{199.5,142},{216,143},{218,138},{255,138},{260,142},{282,141},{287,137},{306,139},{314,143},{-36,141},{-19,140},{-13,143},{12.5,143},{17,138}} do DAT("vun"..(i%3+1), CUC(q[1],q[2])*G(0,i*71,0), 0.85+(i%4)*0.14) end
@@ -254,12 +254,14 @@ for i, q in {{252,157},{250.5,163},{255,156},{258.5,161},{262,155},{264,164},{27
 for _, a in {57.4,232.4,296.4} do DAT("xich", CUC(a,146,32.2), 1.2) end
 do local A = CUC(0,150) for s = -1, 1, 2 do DAT("co", A*CF(s*22.4,29.4,-7.3)*G(0,0,0)) end for _, a in {63.6,110.2,238.6,302.6} do DAT("co", CUC(a,139.6,34), 1.2) end end
 -- nến và đèn (7 đèn)
-for i, q in {{0,140.5,2.2},{4.3,143,2.2,1},{-4.3,143,2.2,1},{170,132,0},{184.6,132,0},{311,98,0},{14.5,117,0,1},{-14.5,117,0,1},{63.6,127,0},{226.2,127,0},{290.2,127,0,1}} do DAT("nen", CUC(q[1],q[2],q[3])*G(0,i*50,0), 0.72) if not q[4] and i ~= 9 or i == 9 then local p = P0(F_BAN, V(0.2,0.2,0.2), CUC(q[1],q[2]-1.4,q[3]+3.6), S.toi, M.Slate, {trong=1,bong=false,va=false}) DEN(p, C3(236,184,132), 20, 0.5) end end
+for i, q in {{0,140.5,2.2},{4.3,143,2.2,1},{-4.3,143,2.2,1},{170,132,0},{184.6,132,0},{311,120,0},{14.5,117,0,1},{-14.5,117,0,1},{63.6,127,0},{226.2,127,0},{290.2,127,0,1}} do DAT("nen", CUC(q[1],q[2],q[3])*G(0,i*50,0), 0.72) if not q[4] and i ~= 9 or i == 9 then local p = P0(F_BAN, V(0.2,0.2,0.2), CUC(q[1],q[2]-1.4,q[3]+3.6), S.toi, M.Slate, {trong=1,bong=false,va=false}) DEN(p, C3(236,184,132), 20, 0.5) end end
 -- mặt sân
 for i = 0, 7 do DAT("san"..(i%2+1), CF(TAM)*G(0,45*i,0)) end
 for i, q in {{177.3,90},{177,106},{178,122},{176.6,138},{177.3,154},{205,92},{206,112},{205,134},{90,92},{90,112},{90,134},{270,92},{270,114},{270,136},{31,94},{31,116},{31,138},{-30,96},{-30,120},{-30,142},{0,90},{0,106},{0,120},{120,100},{150,108},{60,104},{235,104},{295,100},{345,104},{15,104},{47,122},{105,120},{160,118},{250,120},{194,112}} do DAT("rai"..(i%2+1), CUC(q[1],q[2],0.002*(i%7))*G(0,i%4 == 0 and 180 or 0,0)) end
 XONG(g, 600)
 for _, x in g:GetDescendants() do if x:IsA("BasePart") and x.Parent ~= F_CHAN then x.CanCollide = false end end
+-- nới cả vành ra 1,09 lần quanh tâm sân: tượng thấp nhất từ bán kính 129 ra 140,6. Bãi phẳng của sân này rộng 178 (bảng NOI trong cao.luau)
+g.WorldPivot = CF(TAM) g:ScaleTo(1.09)
 ---------------------------------------------------------------- tự đo
 do local om = OverlapParams.new() om.FilterType, om.FilterDescendantsInstances = Enum.RaycastFilterType.Include, {F_CHAN} local s, tu = {}, nil -- lối ra: cung thông suốt từ bán kính 85 tới 170
 	for a = 5, 365.25, 0.25 do local thong = a < 365 and #W:GetPartBoundsInBox(CUC(a,127.5,5), V(0.4,8,85), om) == 0 if thong and not tu then tu = a elseif not thong and tu then local w = rad(a-tu)*141 if w > 10 then table.insert(s, math.floor((tu+a)/2).."° rộng "..math.floor(w)) end tu = nil end end print("lối ra:", table.concat(s,"; ")) end

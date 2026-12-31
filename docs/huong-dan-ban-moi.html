@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sương Âm: hướng dẫn làm quái, động tác, hiệu ứng</title>
+<style>
+:root{--n:#f6f5f2;--c:#22211f;--m:#66625b;--v:#d8d4cb;--h:#fff;--d:#8c2f2a}
+@media(prefers-color-scheme:dark){:root{--n:#191817;--c:#e9e6df;--m:#a7a198;--v:#3a3733;--h:#232120;--d:#e08a78}}
+*{box-sizing:border-box}body{margin:0;background:var(--n);color:var(--c);font:16px/1.65 "Segoe UI",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:30px;line-height:1.25;margin:0 0 8px}h2{font-size:23px;margin:46px 0 10px;padding-top:14px;border-top:1px solid var(--v)}h3{font-size:18px;margin:26px 0 6px}
+p{margin:8px 0}ul,ol{padding-left:24px;margin:8px 0}li{margin:5px 0}
+code{font:14px/1.5 Consolas,monospace;background:var(--h);border:1px solid var(--v);border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+pre{position:relative;background:var(--h);border:1px solid var(--v);border-radius:6px;padding:14px;overflow:auto;max-height:340px;margin:10px 0}pre code{border:0;padding:0;background:none;white-space:pre;overflow-wrap:normal}
+.chep{font:14px "Segoe UI",sans-serif;padding:9px 16px;border:1px solid var(--c);border-radius:6px;background:var(--c);color:var(--n);cursor:pointer;margin-top:8px}
+.b{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}th,td{border:1px solid var(--v);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--h)}
+.nho{border:1px solid var(--d);border-radius:6px;padding:10px 16px;margin:14px 0}.nho b:first-child{color:var(--d)}nav{color:var(--m);display:flex;flex-wrap:wrap;gap:4px 16px}nav a{color:inherit}a{color:var(--d)}
+</style></head><body><main>
+<h1>Sương Âm: hướng dẫn cho người làm quái, động tác, hiệu ứng</h1>
+<p>Game Roblox co-op 1 đến 3 người, trung cổ u tối: ban ngày chạy khắp map đánh quái, tối đánh boss. Bạn không cần biết code.</p>
+<nav><a href="#viec">Việc của bạn</a><a href="#cai">Cài lần đầu</a><a href="#quai">Làm quái</a><a href="#dt">Làm động tác</a><a href="#hu">Hiệu ứng chiêu</a><a href="#thu">Thử trong Studio</a><a href="#nop">Nộp bài</a><a href="#ten">Bảng tên đòn</a></nav>
+
+<h2 id="viec">1. Việc của bạn</h2>
+<div class="b"><table><tr><th>Việc</th><th>File của bạn</th><th>Tình trạng</th></tr>
+<tr><td>Động tác quái, boss, người chơi</td><td><code>art/DongTac.rbxm</code></td><td>Đang trống, game dùng dáng tạm do code xoay</td></tr>
+<tr><td>Quái mới</td><td><code>art/Map4_Quai.rbxm</code>, sau đó <code>Map5</code>, <code>Map6</code></td><td>Chưa có file, bạn tạo mới</td></tr>
+<tr><td>Hiệu ứng chiêu của 4 nhân vật</td><td><code>art/HieuUngNhanVat.rbxm</code></td><td>Có bản thô, vẽ lại thoải mái</td></tr></table></div>
+<p><b>Nên làm theo thứ tự này:</b> động tác cho quái Map 1 và Map 2 trước, vì hình đã có, làm xong là game dùng ngay. Rồi tới hiệu ứng chiêu, cuối cùng mới tới quái mới.</p>
+<div class="nho"><b>Luật chung:</b> mỗi file <code>.rbxm</code> chỉ một người sửa. Hai người cùng sửa thì không gộp được, mất bài của một người. Hình Map 1, 2, 3 là của Donnie142. Muốn sửa file ngoài bảng trên thì nhắn trước.</div>
+
+<h2 id="cai">2. Cài lần đầu</h2>
+<ol><li>Bấm <b>Accept invitation</b> ở <a href="https://github.com/cvdxfuiedr/SuongAm/invitations">trang lời mời GitHub</a>.</li>
+<li>Cài Roblox Studio và <a href="https://git-scm.com/downloads">Git</a>.</li>
+<li>Mở thư mục muốn để game, bấm vào thanh địa chỉ, gõ <code>cmd</code>, Enter. Chạy từng dòng:
+<pre><code>git clone -b buoc-11 https://github.com/cvdxfuiedr/SuongAm.git
+cd SuongAm
+git switch -c quai-dong-tac</code></pre>
+Dòng cuối tạo nhánh riêng của bạn. Đừng đẩy thẳng vào <code>buoc-11</code>.</li>
+<li>Tải <code>rojo-7.7.1-windows-x86_64.zip</code> ở <a href="https://github.com/rojo-rbx/rojo/releases/tag/v7.7.1">trang Rojo</a>, lấy <code>rojo.exe</code> bỏ vào thư mục <code>tools/bin</code> (chưa có thì tạo).</li>
+<li>Bấm đúp <code>dung-game.cmd</code>. Nó dựng game rồi mở Studio.</li></ol>
+<div class="nho"><b>Dễ mất bài nhất ở đây:</b> bấm Ctrl+S trong Studio không giữ được gì, vì <code>dung-game.cmd</code> dựng lại game từ thư mục <code>art/</code> mỗi lần chạy. Làm xong phải chuột phải vào đúng thư mục, chọn <b>Save to File...</b>, lưu vào <code>art/</code>.</div>
+
+<h2 id="quai">3. Làm quái mới</h2>
+<h3>Cách ráp model</h3>
+<ul><li>Mỗi con là một <code>Model</code>. Mỗi bộ phận là một <code>Model</code> con, đúng tên dưới đây.</li>
+<li>Quái 2 chân: <code>Than</code>, <code>Dau</code>, <code>TayTrai</code>, <code>TayPhai</code>, <code>ChanTrai</code>, <code>ChanPhai</code>, <code>VuKhi</code>.</li>
+<li>Quái 4 chân: <code>Than</code>, <code>Dau</code>, <code>ChanTT</code>, <code>ChanTP</code> (trước trái, trước phải), <code>ChanST</code>, <code>ChanSP</code> (sau trái, sau phải), <code>Duoi</code>.</li>
+<li>Trong mỗi bộ phận có một khối tàng hình tên <code>Khop</code>, đặt đúng <b>điểm xoay</b>: vai, cổ, hông, chỗ tay cầm vũ khí.</li>
+<li>Con quái đứng ở giữa place (0, 0, 0), chân ở độ cao 0, mặt nhìn về <b>-Z</b>, tay phải ở phía +X.</li>
+<li>Bên trong bộ phận dùng Part, Union hay MeshPart đều được. Không cần hàn, không cần Motor6D, game tự ráp.</li>
+<li>Mọi khối bật Anchored, tắt CanCollide. Mỗi con dưới 50 khối.</li>
+<li>Muốn thêm bộ phận lạ (sừng gãy được, đuôi hai đốt) thì báo tên cho bên code, không thì game xóa mất.</li></ul>
+<p>Cách nhanh nhất: chép <code>ReplicatedStorage &gt; DoHoa &gt; Map2_Quai &gt; ThoNemRiu</code> (2 chân) hoặc <code>GauThan</code> (4 chân) ra Workspace, thay hình bên trong, giữ tên và dời <code>Khop</code> cho khớp dáng mới.</p>
+
+<h3>Kiểu dáng</h3>
+<ul><li>Đá xám lạnh, sắt gỉ, viền đồng xỉn, vải đỏ rượu. Bảng màu đủ ở <code>docs/phong-cach-do-hoa.md</code>.</li>
+<li>Tô đen cả con vẫn phải nhận ra là con gì: mỗi con một nét thật to (vai, mũ, vũ khí).</li>
+<li>Thân tối thì đầu, vai, vũ khí phải sáng hơn để nổi khỏi nền.</li>
+<li>Tự vẽ. Không chép quái, boss của game khác.</li></ul>
+
+<h3>Quái còn chưa ai vẽ</h3>
+<div class="b"><table><tr><th>Map</th><th>Quái</th><th>Tên Model (đề xuất)</th><th>Cách đánh</th></tr>
+<tr><td rowspan="3">4. Thành Băng Gương<br>xanh lạnh, trắng</td><td>Kiếm Sĩ Gương</td><td><code>KiemSiGuong</code></td><td>Gạt đòn nhẹ rồi trả đòn</td></tr>
+<tr><td>Thầy Đèn Băng</td><td><code>ThayDenBang</code></td><td>Thả vòng băng làm chậm</td></tr>
+<tr><td>Tượng Canh</td><td><code>TuongCanh</code></td><td>Đứng im như tượng, có người đi qua mới động</td></tr>
+<tr><td rowspan="3">5. Mỏ Đáy Lửa<br>đen, đỏ gạch</td><td>Rương Đói</td><td><code>RuongDoi</code></td><td>Giả làm rương, nhìn kỹ thấy nắp thở</td></tr>
+<tr><td>Thợ Mỏ Da Đá</td><td><code>ThoMoDaDa</code></td><td>Đòn nhẹ không xi nhê, đòn nặng làm vỡ da</td></tr>
+<tr><td>Bọ Pha Lê</td><td><code>BoPhaLe</code></td><td>Chạy trốn, hạ được thì rơi đá mài</td></tr>
+<tr><td rowspan="3">6. Tu Viện Trên Mây<br>xanh xám, vàng nhạt</td><td>Kẻ Đu Dây</td><td><code>KeDuDay</code></td><td>Lao hai lần liền, đánh từ mái xuống</td></tr>
+<tr><td>Quỷ Đá Mái Vòm</td><td><code>QuyDaMaiVom</code></td><td>Giả làm tượng nóc, rơi xuống nện đất</td></tr>
+<tr><td>Tu Sĩ Dâng Nến</td><td><code>TuSiDangNen</code></td><td>Không đánh, làm đồng bọn mạnh lên</td></tr></table></div>
+<p>Vẽ phác một con, gửi ảnh cho duyệt rồi mới làm tiếp, đỡ phải làm lại cả bộ.</p>
+<p><b>Lưu:</b> bỏ các con của cùng một map vào một Folder tên <code>Map4_Quai</code>, chuột phải, <b>Save to File...</b>, lưu thành <code>art/Map4_Quai.rbxm</code>. Quái mới chỉ vào game sau khi bên code nối luật đánh. Trước lúc đó bạn vẫn xem được trong game bằng cách mượn tên, xem mục 6.</p>
+
+<h2 id="dt">4. Làm động tác</h2>
+<p>Dùng <b>Animation Editor</b> có sẵn trong Studio. Hình của quái chưa có khớp xoay, nên phải ráp thành khung trước.</p>
+<h3>Bước 1: ráp khung</h3>
+<ol><li>Mở game bằng <code>dung-game.cmd</code>. Không bấm Play.</li>
+<li>Trong Explorer chọn con cần làm, ví dụ <code>ReplicatedStorage &gt; DoHoa &gt; Map2_Quai &gt; GauThan</code>. Chọn nhiều con một lúc cũng được.</li>
+<li>Mở <b>Command Bar</b>, dán cả đoạn dưới vào, Enter.</li></ol>
+<button class="chep" data-c="rap">Chép đoạn ráp khung</button>
+<pre><code id="c-rap">local CHON = game:GetService("Selection"):Get()
+local CHA = { Dau = "Than", TayTrai = "Than", TayPhai = "Than", VuKhi = "TayPhai", Chuy = "TayPhai", Kiem = "TayPhai", Guom = "TayPhai", Giao = "TayPhai", Gay = "TayPhai", Sao = "TayPhai", GangPhai = "TayPhai", GangTrai = "TayTrai",
+	ChanTT = "Than", ChanTP = "Than", ChanST = "Than", ChanSP = "Than", Duoi = "Than", CanhTrai = "Than", CanhPhai = "Than", CanhTraiNgoai = "CanhTrai", CanhPhaiNgoai = "CanhPhai", Ham = "Dau", NanhTrai = "Dau", GacTrai = "Dau", MatTrai = "Dau", MatPhai = "Dau",
+	SotTrai = "Than", SotPhai = "Than", Ao = "Than", Choang = "Than", GiaoLung = "Than", Vong = "Than", Tan = "Than", Chuong = "Than", SaoTrai = "Than", SaoPhai = "Than", ConThu = "Than", ChiTrai = "ConThu", ChiPhai = "ConThu", CangTrai = "TayTrai", CangPhai = "TayPhai" }
+local nha = workspace:FindFirstChild("KhungMoi") or Instance.new("Folder", workspace)
+nha.Name = "KhungMoi"
+local kho = nha:FindFirstChild("DongTac") or Instance.new("Folder", nha)
+kho.Name = "DongTac"
+local function noi(loai, ten, a, b, tai)
+	local j = Instance.new(loai)
+	j.Name, j.C0, j.C1, j.Part0, j.Part1, j.Parent = ten, a.CFrame:ToObjectSpace(tai), b.CFrame:ToObjectSpace(tai), a, b, b
+end
+local function khoi(ten, co, cf)
+	local p = Instance.new("Part")
+	p.Name, p.Size, p.CFrame, p.CanCollide, p.Massless = ten, co, cf, false, true
+	return p
+end
+for _, goc in CHON do
+	if not goc:IsA("Model") or not goc:FindFirstChild("Than") then warn("[RAP] " .. goc.Name .. ": phải chọn Model của con quái, bên trong có Model Than") continue end
+	if kho:FindFirstChild(goc.Name) then warn("[RAP] " .. goc.Name .. ": đã có khung rồi. Muốn ráp lại thì xóa khung cũ và " .. goc.Name .. " trong KhungMoi > DongTac") continue end
+	local m, bo, thieu, soKhoi, thap = goc:Clone(), {}, {}, 0, math.huge
+	for _, x in m:GetDescendants() do
+		if x:IsA("JointInstance") or x:IsA("WeldConstraint") or x:IsA("Constraint") then x:Destroy() end
+	end
+	for _, c in m:GetChildren() do
+		if c:IsA("Model") then
+			local k, list = c:FindFirstChild("Khop"), {}
+			for _, x in c:GetDescendants() do
+				if x:IsA("BasePart") and x ~= k then
+					table.insert(list, x)
+					soKhoi += 1
+					thap = math.min(thap, x.Position.Y - (math.abs(x.CFrame.XVector.Y) * x.Size.X + math.abs(x.CFrame.YVector.Y) * x.Size.Y + math.abs(x.CFrame.ZVector.Y) * x.Size.Z) / 2)
+				end
+			end
+			if not k then table.insert(thieu, c.Name .. " thiếu Khop") elseif #list == 0 then table.insert(thieu, c.Name .. " chưa có khối nào") else bo[c.Name] = { khop = k.Position, list = list } end
+			if k and not CHA[c.Name] and not table.find({ "Than", "ChanTrai", "ChanPhai", "Goc", "Vay" }, c.Name) then table.insert(thieu, c.Name .. " là tên lạ, tạm gắn vào Than") end
+		end
+	end
+	if not bo.Than then warn("[RAP] " .. goc.Name .. ": " .. table.concat(thieu, ", ")) m:Destroy() continue end
+	local t = bo.Than.khop
+	local tam = Vector3.new(math.abs(t.X) + math.abs(t.Z) > 4 and t.X or 0, (t.Y > 20 or t.Y &lt; 0) and thap or 0, math.abs(t.X) + math.abs(t.Z) > 4 and t.Z or 0)
+	local O = CFrame.new(#kho:GetChildren() * 25, 500, 0) -- khung đứng trên trời, khỏi vướng map
+	local r = Instance.new("Model")
+	r.Name = goc.Name
+	local root, dia = khoi("HumanoidRootPart", Vector3.one, O * CFrame.new(0, 0.5, 0)), khoi("CaNguoi", Vector3.new(0.1, 7, 7), O * CFrame.new(0, 0.06, 0) * CFrame.Angles(0, 0, math.rad(90)))
+	root.Anchored, root.Transparency, dia.Shape, dia.Transparency, dia.Color = true, 1, Enum.PartType.Cylinder, 0.6, Color3.fromRGB(214, 176, 96)
+	noi("Motor6D", "CaNguoi", root, dia, O)
+	local chinh = { HumanoidRootPart = root, CaNguoi = dia }
+	for ten, b in bo do -- khối to nhất của bộ phận mang tên bộ phận, khối khác hàn vào nó
+		table.sort(b.list, function(x, y)
+			local mx, my = x.Transparency >= 0.9, y.Transparency >= 0.9
+			if mx ~= my then return my end
+			return x.Size.X * x.Size.Y * x.Size.Z > y.Size.X * y.Size.Y * y.Size.Z
+		end)
+		for i, x in b.list do
+			x.CFrame, x.Name, x.Anchored, x.CanCollide, x.Massless, x.Parent = O * (x.CFrame - tam), i == 1 and ten or "Hinh", false, false, true, r
+			if i > 1 then noi("Weld", "Han", b.list[1], x, x.CFrame) end
+		end
+		chinh[ten] = b.list[1]
+	end
+	for ten, b in bo do
+		local cha = CHA[ten]
+		if ten == "Goc" then cha = "HumanoidRootPart"
+		elseif ten:sub(1, 4) == "Cang" and not bo.TayTrai then cha = "Than" -- cua: càng gắn vào thân
+		elseif goc.Name == "CapChoXich" and ten:sub(1, 4) == "Chan" then cha = nil end
+		if cha and not chinh[cha] then cha = "Than" end
+		if not cha then cha = (CHA[ten] or ten == "Than" or ten == "ChanTrai" or ten == "ChanPhai" or ten == "Vay") and "CaNguoi" or "Than" end
+		noi("Motor6D", ten, chinh[cha], chinh[ten], O * CFrame.new(b.khop - tam))
+	end
+	root.Parent, dia.Parent, r.PrimaryPart = r, r, root
+	Instance.new("Animator", Instance.new("AnimationController", r))
+	local cat = Instance.new("ObjectValue")
+	cat.Name, cat.Value, cat.Parent = goc.Name, r, kho
+	local tro = Instance.new("ObjectValue")
+	tro.Name, tro.Value, tro.Parent = "AnimSaves", cat, r
+	r.Parent = nha
+	m:Destroy()
+	workspace.CurrentCamera.CFrame = CFrame.lookAt(O.Position + Vector3.new(10, 9, -20), O.Position + Vector3.new(0, 5, 0))
+	print(("[RAP] %s: xong, %d khối, chân ở độ cao %.2f%s"):format(goc.Name, soKhoi, thap - tam.Y, #thieu > 0 and ". CHÚ Ý: " .. table.concat(thieu, ", ") or ""))
+end</code></pre>
+<p>Khung hiện ra trên trời, nằm trong <code>Workspace &gt; KhungMoi</code>, máy quay tự bay tới. Cửa sổ Output ghi <code>[RAP] ... xong</code>. Có chữ <b>CHÚ Ý</b> thì model đang thiếu <code>Khop</code> hoặc sai tên, sửa rồi ráp lại.</p>
+<div class="nho"><b>Đừng dùng khung cũ</b> <code>art/mau/KhungDongTac.rbxm</code> cho quái và boss Map 1, Map 2: khung đó còn theo hình cũ.</div>
+
+<h3>Bước 2: diễn</h3>
+<ol><li>Mở <b>Animation Editor</b> ở thẻ <b>Avatar</b>, bấm vào khung.</li>
+<li>Tạo động tác mới, đặt đúng tên trong <a href="#ten">bảng tên đòn</a>.</li>
+<li>Kéo vạch thời gian, bấm vào bộ phận rồi xoay. Phím <code>R</code> đổi giữa dời và xoay.</li>
+<li>Đĩa vàng dưới chân tên <code>CaNguoi</code>: kéo nó thì cả con đi theo. Dùng để nhảy, khuỵu, đổ người.</li>
+<li>Khối tên <code>Hinh</code> dính sẵn vào bộ phận, đừng xoay riêng.</li>
+<li>Làm xong bấm <b>⋯ &gt; Save</b>.</li></ol>
+<div class="nho"><b>Mốc <code>Trung</code>:</b> đòn đánh nào cũng phải có một mốc tên <code>Trung</code>, đặt ở đúng khung hình vũ khí chạm người. Chuột phải vào dấu mốc ở hàng trên cùng, chọn <b>Rename Key Keyframe</b>, gõ <code>Trung</code>. Thiếu mốc này thì game bỏ qua động tác đó.</div>
+<ul><li>Dài ngắn bao nhiêu giây cũng được: game tự kéo cho khớp với giờ ra đòn. Đổi động tác không làm đổi độ khó.</li>
+<li>Các dáng <code>Dung</code>, <code>Di</code>, <code>Khung</code>, <code>Choang</code>, <code>Chet</code>, <code>Do</code>, <code>Gam</code>, <code>Nga</code> không cần mốc <code>Trung</code>.</li>
+<li><code>Dung</code> và <code>Di</code> phải có mốc đầu giống mốc cuối, bật <b>Looping</b>. <code>Di</code> là một vòng gồm 2 bước chân.</li>
+<li>Đòn hay là đòn người chơi kịp đọc: lấy đà rõ và chậm, đánh ra nhanh, thu về chậm.</li>
+<li>Đừng bấm <b>Curve Editor</b> hay <b>Promote to Channel Animation</b>. Đổi rồi thì game không đọc được và không đổi ngược lại được.</li></ul>
+
+<h3>Bước 3: đưa vào game</h3>
+<ol><li>Bản vừa lưu nằm ở <code>Workspace &gt; KhungMoi &gt; DongTac &gt; tên con</code>. Không thấy thì tìm trong <code>ServerStorage &gt; RBX_ANIMSAVES</code>.</li>
+<li>Chép nó, dán vào trong <code>ReplicatedStorage &gt; DoHoa &gt; DongTac &gt; tên con</code>. Chưa có thư mục của con đó (quái Map 2 đều chưa có) thì tạo một <b>Folder</b> đúng tên.</li>
+<li>Chuột phải vào thư mục <code>DoHoa &gt; DongTac</code>, <b>Save to File...</b>, lưu đè <code>art/DongTac.rbxm</code>. Làm bước này trước khi đóng Studio.</li>
+<li>Bấm Play xem thử theo mục 6.</li></ol>
+
+<h2 id="hu">5. Hiệu ứng chiêu</h2>
+<p>Mở <code>ReplicatedStorage &gt; DoHoa &gt; HieuUngNhanVat</code>. Mỗi hiệu ứng là một khối, bên trong để <code>ParticleEmitter</code> tùy ý. Giữ đúng tên, còn hình thì vẽ lại hết cũng được.</p>
+<div class="b"><table><tr><th>Nhân vật</th><th>Kỹ năng (phím C)</th><th>Chiêu cuối (phím Z)</th></tr>
+<tr><td>Tiên Phong</td><td>Quật: <code>QuatDat</code></td><td>Vòng Khiên: <code>KhienSat</code></td></tr>
+<tr><td>Thợ Săn</td><td>Dây Bẫy: <code>CocDay</code>, <code>SoiDay</code></td><td>Mưa Tên: <code>TenRoi</code></td></tr>
+<tr><td>Thợ Khắc Ấn</td><td>Đặt Ấn: <code>DauAn</code></td><td>Kích Ấn: <code>NoAn</code></td></tr>
+<tr><td>Kịch Sĩ</td><td>Đổi Mặt Nạ: <code>DoiMatNa</code></td><td>Vở Cuối: <code>BongMua</code></td></tr>
+<tr><td>Dùng chung</td><td colspan="2"><code>TungChieu</code> lúc tung chiêu cuối, <code>BanCung</code>, <code>MuiTen</code>, <code>MuiTenXuyen</code> khi bắn cung</td></tr></table></div>
+<ul><li><code>ParticleEmitter</code> để <b>Enabled tắt</b>. Thêm Attribute kiểu số tên <code>SoHat</code>: số hạt phun ra mỗi lần. Không có thì game phun 10 hạt.</li>
+<li>Mũi tên vẽ dài theo <b>-Z</b>, <code>SoiDay</code> dài theo <b>X</b>, <code>DauAn</code> là khối trụ nằm. Game tự đổi cỡ <code>SoiDay</code>, <code>DauAn</code>.</li>
+<li>Chiêu của người chơi dùng <b>xanh lạnh</b> (120, 190, 220). <b>Cam than</b> (255, 128, 52) để riêng cho dấu báo nguy hiểm, đừng dùng cho chiêu của mình.</li>
+<li>Ngắn, gọn, đừng che mất con boss. Có tới 3 người cùng tung chiêu trên màn hình điện thoại.</li>
+<li>Xem nhanh không cần Play: chọn khối hiệu ứng (chép ra Workspace trước mặt), dán dòng này vào Command Bar:</li></ul>
+<pre><code id="c-hat">for _, e in game:GetService("Selection"):Get()[1]:GetDescendants() do if e:IsA("ParticleEmitter") then e:Emit(e:GetAttribute("SoHat") or 10) end end</code></pre>
+<button class="chep" data-c="hat">Chép dòng xem hạt</button>
+<p>Xong thì chuột phải vào thư mục <code>HieuUngNhanVat</code>, <b>Save to File...</b>, lưu đè <code>art/HieuUngNhanVat.rbxm</code>.</p>
+<p>Hiệu ứng của boss và dấu báo đòn nằm ở file khác (<code>HieuUng</code>, <code>HieuUngMoi</code>, <code>HieuUngBoss</code>, <code>HieuUng10</code>). Muốn làm thì hỏi trước xem có ai đang sửa không.</p>
+
+<h2 id="thu">6. Thử trong Studio</h2>
+<p>Đoạn này tự vào trận và thả đúng con bạn chọn ra trước mặt, hạ xong ra con khác.</p>
+<ol><li>Chuột phải vào <code>ServerScriptService</code>, thêm một <b>Script</b>, xóa hết chữ có sẵn, dán đoạn dưới vào.</li>
+<li>Đổi tên con ở dòng <code>CON</code>. Muốn xem một đòn thì ghi tên đòn ở dòng <code>DON</code>. Muốn xem boss đêm thì ghi tên ở dòng <code>BOSS</code>.</li>
+<li>Bấm Play, đợi vài giây ở sảnh, nó tự vào trận.</li></ol>
+<button class="chep" data-c="thu">Chép đoạn thả quái</button>
+<pre><code id="c-thu">-- Chỉ để thử trong Studio. Đổi 4 dòng dưới rồi bấm Play.
+local CON = "LinhDaoNgu" -- con muốn xem
+local DON = "" -- chỉ đánh một đòn này, ví dụ "ChemDon". Để trống là đánh đủ
+local BOSS = "" -- muốn xem boss đêm thì ghi tên, ví dụ "KeGacChuong". Khi đó CON bị bỏ qua
+local BAT_TU = true -- người chơi không chết, chiêu cuối luôn đầy
+
+local S = game:GetService("ServerScriptService"):WaitForChild("Server")
+local Fight, Run, Mobs, Canh, DatDung = require(S.Fight), require(S.Run), require(S.Mobs), require(S.CanhGac), require(S.DatDung)
+local function nguoi()
+	local p = game:GetService("Players"):GetPlayers()[1]
+	local d = p and Fight.debug()[p]
+	return p, d and d.f, p and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+end
+repeat task.wait(0.5) until Run.stage == "lobby" and nguoi() and select(3, nguoi())
+task.wait(3)
+if BOSS ~= "" then Run.forceBoss = BOSS end
+Run.startMatch()
+repeat task.wait(0.5) until Run.stage == "day"
+if BOSS ~= "" then
+	task.wait(1)
+	Run.toNight()
+else
+	Canh.NEAR = 0 -- quái của map đứng yên trong kho
+	task.wait(2)
+	Mobs.clear()
+end
+print("[THU] " .. (BOSS ~= "" and "boss " .. BOSS or "quái " .. CON))
+while task.wait(0.2) do
+	local p, f, root = nguoi()
+	if f and BAT_TU then
+		f.invulnUntil = math.huge
+		Fight.setCharge(100)
+	end
+	local con = 0
+	if BOSS == "" and Run.stage == "day" then
+		for _, m in table.clone(Mobs.list()) do -- chỉ giữ lại con đang thử
+			if m.kind ~= CON then Mobs.remove(m) elseif m.state ~= "dead" then con += 1 end
+		end
+	end
+	if BOSS == "" and Run.stage == "day" and root and con == 0 then
+		task.wait(1.5)
+		local toi = root.Position + root.CFrame.LookVector * Vector3.new(16, 0, 16)
+		local dat = DatDung.gan(toi.X, toi.Z) or toi - Vector3.new(0, 3, 0)
+		local q = Mobs.spawn(CON, dat.X, dat.Y, dat.Z, { quiet = true })
+		if not q then
+			warn("[THU] game chưa có con nào tên " .. CON)
+			break
+		end
+		if DON ~= "" then
+			q.k = table.clone(q.k)
+			q.k.attacks, q.k.doi, q.k.bay = { [DON] = 1 }, nil, nil
+		end
+		q.target, q.state, q.cool = p, "chase", 0
+	end
+end</code></pre>
+<ul><li><b>Xem chiêu và hiệu ứng:</b> giữ <code>BAT_TU = true</code>, bấm <code>C</code> và <code>Z</code> liên tục. Đổi nhân vật ở Tủ Áo trong sảnh, lúc thử chiêu thì bỏ đoạn này ra để đứng lại ở sảnh đánh người rơm.</li>
+<li><b>Xem quái mới chưa có luật đánh:</b> cho nó mượn tên một con cũ. Quái 2 chân: vào <code>DoHoa &gt; Map1_Quai</code>, đổi tên <code>LinhDaoNgu</code> thành <code>LinhCu</code>, chép con của bạn vào đó và đặt tên <code>LinhDaoNgu</code>, rồi Play với <code>CON = "LinhDaoNgu"</code>. Quái 4 chân thì mượn <code>ChoTro</code> trong <code>Map1_Quai2</code>. Xong đừng lưu hai thư mục này đè lên <code>art/</code>.</li>
+<li><b>Có lỗi thì xem Output:</b> dòng <code>[DO HOA]</code> ghi rõ thiếu gì ở file nào.</li></ul>
+<h3>Kiểm trước khi nộp</h3>
+<ul><li>Chân chạm đất, không lún, không hở. Đi không trượt chân.</li>
+<li>Vũ khí chạm người đúng lúc bị trừ máu.</li>
+<li>Khuỷu, gối không xuyên vào nhau. Không có khối nào lơ lửng.</li>
+<li>Thu nhỏ cửa sổ cỡ điện thoại vẫn nhìn ra quái và đòn sắp đánh.</li>
+<li>Output không có dòng <code>[DO HOA]</code> nào nhắc tới con của bạn.</li></ul>
+
+<h2 id="nop">7. Nộp bài</h2>
+<p>Mở <code>cmd</code> trong thư mục <code>SuongAm</code>, chạy từng dòng. Chỉ thêm đúng file bạn làm:</p>
+<pre><code>git add art/DongTac.rbxm
+git commit -m "Dong tac: Gau Than, Nai So"
+git push -u origin quai-dong-tac</code></pre>
+<p>Rồi nhắn cho chủ dự án: làm xong con nào, kèm ảnh hoặc video ngắn. Lấy bản mới của nhóm về thì chạy <code>git pull origin buoc-11</code> khi đã commit hết bài của mình. Bị báo <b>conflict</b> thì dừng lại, nhắn hỏi, đừng tự xóa.</p>
+<ul><li>Động tác không cần tải lên Roblox, không cần ID.</li>
+<li>Mesh hay ảnh bạn tự tải lên thì phải bật quyền dùng cho game này, không thì vào game sẽ không hiện. Gửi danh sách ID cho chủ dự án.</li>
+<li>Repo đang để công khai, đừng đưa lên thứ gì riêng tư hoặc không có quyền dùng.</li></ul>
+
+<h2 id="ten">8. Bảng tên đòn</h2>
+<p>Số trong ngoặc là giây <b>lấy đà + thu về</b>, để bạn diễn đúng nhịp. Con nào cũng làm thêm bốn dáng <code>Dung</code> (đứng), <code>Khung</code> (trúng đòn), <code>Choang</code> (vỡ thế), <code>Chet</code> (chết), và <code>Di</code> (đi) nếu làm được.</p>
+<h3>Map 2, nên làm trước</h3>
+<div class="b"><table><tr><th>Con</th><th>Đòn</th></tr>
+<tr><td>Gốc Cây Rình <code>GocCayRinh</code></td><td><code>GocVo</code> vồ (0,62 + 1,1) · <code>GocQuet</code> quét tay (0,7 + 0,8)</td></tr>
+<tr><td>Nai Sọ <code>NaiSo</code></td><td><code>NaiHuc</code> húc thẳng (0,95 + 1,2) · <code>NaiHat</code> hất gạc (0,65 + 0,9) · <code>NaiDa</code> đá hậu (0,6 + 0,9)</td></tr>
+<tr><td>Thợ Đốt Than <code>ThoDotThan</code></td><td><code>ThanBo</code> bổ cào (0,9 + 1,1) · <code>ThanHat</code> hất than (0,8 + 1,1)</td></tr>
+<tr><td>Kẻ Gài Bẫy <code>KeGaiBay</code></td><td><code>BayMoc</code> móc câu liêm (0,72 + 0,9) · <code>BayQuet</code> quét (0,65 + 0,8)</td></tr>
+<tr><td>Thợ Rừng Ném Rìu <code>ThoNemRiu</code></td><td><code>RiuNem</code> ném rìu (0,85 + 1,1) · <code>RiuChem</code> chém gần (0,7 + 0,9)</td></tr>
+<tr><td>Rết Rễ <code>RetRe</code></td><td><code>RetPhong</code> phóng cắn (0,6 + 0,9)</td></tr>
+<tr><td>Gấu Than <code>GauThan</code></td><td><code>GauGiang</code> chồm lên giáng (1 + 1,3) · <code>GauLao</code> lao tới (0,9 + 1,3) · <code>GauTat</code> tát (0,75 + 0,9)</td></tr>
+<tr><td>Lợn Than <code>LonThan</code></td><td><code>LonHuc</code> húc (1,05 + 1,4) · <code>LonHat</code> hất nanh (0,85 + 1,1) · <code>LonRung</code> rùng mình văng than (1 + 1)</td></tr>
+<tr><td>Thợ Săn Cụt Sừng <code>ThoSanCutSung</code></td><td><code>CungManh</code> bắn mạnh (1,15 + 0,8) · <code>CungBa</code> bắn ba tên (0,9 + 0,8) · <code>CungQuet</code> quét cung (0,7 + 0,8)</td></tr>
+<tr><td>Người Gánh Than <code>NguoiGanhThan</code></td><td><code>GanhBo</code> bổ xẻng (1,05 + 1,4) · <code>GanhXuc</code> xúc than hất (0,95 + 1) · <code>GanhQuat</code> xoay quật sọt (1,1 + 1,3)</td></tr>
+<tr><td>Bà Mối Tổ Quạ <code>BaMoiToQua</code></td><td><code>MoiGoi</code>, <code>MoiGoi2</code>, <code>MoiGoi3</code> gọi quạ ba lượt (0,95 + 0,12; 0,6 + 0,12; 0,6 + 1,4) · <code>MoiLong</code> quật lồng chim (0,85 + 1) · <code>MoiTo</code> buộc tơ (1 + 0,7)</td></tr></table></div>
+<p>Vài dáng đặc biệt như <code>Rinh</code> (nằm rình) và <code>Gay</code> (gãy nanh, gãy gạc) để sau, hỏi bên code trước khi làm.</p>
+<h3>Map 1</h3>
+<div class="b"><table><tr><th>Con</th><th>Đòn</th></tr>
+<tr><td>Lính Đào Ngũ <code>LinhDaoNgu</code></td><td><code>ChemDon</code> chém một nhát (0,7 + 0,8) · <code>ChemDoi</code>, <code>ChemHai</code> chém hai nhát nối nhau (0,62 + 0,3; 0,52 + 1) · <code>BoManh</code> bổ mạnh (1,05 + 1,3)</td></tr>
+<tr><td>Xạ Thủ <code>XaThu</code></td><td><code>BanNo</code> bắn nỏ (1 + 0,7)</td></tr>
+<tr><td>Chó Tro <code>ChoTro</code></td><td><code>Can</code> lao tới cắn (0,6 + 0,7)</td></tr>
+<tr><td>Quạ Chân Sắt <code>QuaChanSat</code></td><td><code>QuaBo</code> bổ nhào (0,95 + 1,1)</td></tr>
+<tr><td>Hiệp Sĩ Sắt <code>HiepSiSat</code></td><td><code>SatChem</code> chém (0,75 + 0,8) · <code>SatHat</code>, <code>SatTra</code> hất rồi chém trả (0,62 + 0,35; 0,6 + 1,1) · <code>Do</code> giơ đỡ</td></tr>
+<tr><td>Vệ Binh Lễ <code>VeBinhLe</code></td><td><code>LeDam</code> đâm lao tới (0,7 + 0,9) · <code>LeQuet</code> quét ngang (0,72 + 0,8)</td></tr>
+<tr><td>Kẻ Ném Vạc <code>KeNemVac</code></td><td><code>VacNem</code> ném vạc lửa (0,95 + 1) · <code>VacDap</code> đập vạc (1 + 1,2)</td></tr></table></div>
+<p>Boss đêm, boss nhỏ còn lại và động tác của người chơi: xem bảng đủ trong <code>docs/moc-dong-tac.md</code>. Hai trùm chưa có trong bảng đó:</p>
+<ul><li><b>Lão Tướng</b> <code>LaoTuong</code>: <code>GuomBo</code>, <code>GuomQuet</code>, <code>GuomLao</code> (gươm) · <code>GiaoDam</code>, <code>GiaoQuet</code>, <code>GiaoCam</code> (giáo) · <code>DamLien</code>, <code>GiamDat</code>, <code>Vat</code> (tay không).</li>
+<li><b>Chúa Nai Ba Bóng</b> <code>ChuaNaiBaBong</code>: <code>DaoBo</code>, <code>DaoQuet</code>, <code>NaiLao</code>, <code>GiamGac</code>, <code>BaLao</code>, và của bóng: <code>BongGac</code>, <code>BongLao</code>.</li></ul>
+
+<h2>Khi kẹt</h2>
+<p>Chụp cửa sổ Output, ghi đang làm con nào, bước nào, rồi nhắn chủ dự án. Làm hỏng một file thì lấy lại bản đã commit gần nhất bằng <code>git checkout -- art/DongTac.rbxm</code>, thay tên file cho đúng. Lệnh này xóa phần vừa sửa trong file đó.</p>
+</main><script>
+for (const b of document.querySelectorAll('.chep')) b.onclick = async () => { const o = document.getElementById("c-" + b.dataset.c), cu = b.textContent; try { await navigator.clipboard.writeText(o.textContent) } catch { const r = document.createRange(); r.selectNodeContents(o); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy') } b.textContent = 'Đã chép'; setTimeout(() => b.textContent = cu, 1500) }
+</script></body></html>
