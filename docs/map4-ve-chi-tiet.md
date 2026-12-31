@@ -4,9 +4,9 @@ Theo [phong-cach-do-hoa.md](phong-cach-do-hoa.md). Nét riêng: **mỗi khuôn v
 
 | Đợt | Phần | Trạng thái |
 |---|---|---|
-| 1 | Cặp Phố Thổi Kính / Phố Không Người: 4 kiểu nhà, lò kính, đồ thợ, đèn, dây đèn, cổng, vành ngoài phố | **Xong, đợi sếp xem** (ảnh 18 tới 27) |
-| 1 | Trời: hai bờ hai trời, ba kiểu theo trận | **Xong, đợi sếp xem** (ảnh 28 tới 30) |
-| 2 | Bến Xe Trượt, Nhà Hát, bảy cặp cổng còn lại | Đợi sếp xem đợt 1 |
+| 1 | Cặp Phố Thổi Kính / Phố Không Người: 4 kiểu nhà, lò kính, đồ thợ, đèn, dây đèn, cổng, vành ngoài phố | **Sếp đã duyệt** (ảnh 18 tới 27) |
+| 1 | Trời: hai bờ hai trời, ba kiểu theo trận | **Sếp đã duyệt** (ảnh 28 tới 30) |
+| 2 | Bến Xe Trượt, Nhà Hát, bảy cặp cổng còn lại | **Xong** (ảnh 31 tới 42) |
 | 3 | Vườn Tượng, Đài Sao, Cung Gương, trại trên hồ | |
 | 4 | Xóm, tháp, cây, khoảng đất trống giữa các khu | |
 | 5 | Trại quái, chỗ nhỏ, phòng ẩn, Nhà Nguyện, lò rèn, cầu | |
@@ -37,6 +37,16 @@ Theo [phong-cach-do-hoa.md](phong-cach-do-hoa.md). Nét riêng: **mỗi khuôn v
 - Chưa đo lại trên máy yếu giả lập.
 - `kiem-vat` báo 108 chỗ "đi xuyên" ở `nha*_t` là báo nhầm: tâm khối gộp rơi vào lòng nhà đổ, chỗ đó đi vào được.
 - Người máy và cổng chạy trước khi thả dây đèn đứt xuống mặt phố và sửa vài chi tiết hình; các thứ này không có khối chặn, `kiem-duong` chạy lại vẫn đạt.
+
+## Đợt 2
+| Tệp | Việc |
+|---|---|
+| `xep-khu.luau` | Xếp nhà, đồ, đèn, rìa quảng trường, vành ngoài cho mọi khu. Bảng màu nhà từng khu qua `MAUNHA` |
+| `ve-xe.luau` | Kho gỗ đỏ có tời, ba nhà ga có tháp đồng hồ, xe trượt, đá lạnh, cần cẩu |
+| `ve-hat.luau` | Nhà tròn 16 mảng, mái vòm đồng, sân khấu, khán giả đeo mặt nạ. Lòng nhà bán kính 28 để trống mà đánh |
+| `goc-khu.mjs` | Sinh góc máy tầm mắt cho một cặp khu |
+
+Kiểm 2027-01-01: `kiem-duong` 1963/1963; người máy 529/529 mỗi chiều; khối chặn và vật lơ lửng sạch. Nặng nhất: máy thường 406 nghìn tam giác, nhiều lượt vẽ nhất 417; giả lập 4 GB 346 nghìn, 181.
 
 ## Trời
 Bờ Thật là ngày xám, Bờ Gương là đêm trăng. Đi bộ qua hồ thì mặt trời lặn dần; qua cổng thì đổi ngay. Trận đang là đêm thì hai bờ đều đêm.
