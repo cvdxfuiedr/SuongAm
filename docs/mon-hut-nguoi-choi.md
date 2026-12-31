@@ -30,7 +30,7 @@ Xếp theo thứ tự làm.
 
 Chỉ dùng quái, sự kiện và mù đang có. Không đổi giờ nước, không đổi mặt bằng.
 
-**2. Lồng Chuông.** Trong Phố Chìm có một lồng kéo cũ, không ghi đi đâu. Giữ cần thì lồng lên thẳng Bến Phà, mở luôn tới hết trận. Vừa là đường thoát khi nước về, vừa là lúc nhận ra hai chỗ nằm sát nhau. Phải kiểm hai đầu thật sự gần nhau trước khi đặt; nếu xa thì đổi đầu trên sang chỗ khô gần nhất.
+**2. Lồng Chuông.** Trong Phố Chìm có một lồng kéo cũ, không ghi đi đâu. Giữ cần thì lồng từ đáy (28, 108) lên bờ (50, 130), mở luôn tới hết trận. Hai đầu cách 31 stud, đi bộ phải vòng 192. Bến Phà quá xa nên không dùng. Vừa là đường thoát khi nước về, vừa là lúc nhận ra hai chỗ nằm sát nhau.
 
 **Kèm theo, chỉnh Kẻ Thổi Phi Tiêu:** hai con cùng trại không bắn cùng một nhịp, và không bắn người đang gục.
 

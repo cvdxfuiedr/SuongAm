@@ -1,0 +1,7 @@
+-- dọn file trước khi đưa sếp đi thử: bỏ máy đo, tốc độ chạy như trong game
+local sp = game:GetService("StarterPlayer") local c = sp.StarterPlayerScripts:FindFirstChild("ThuCongDo") if c then c:Destroy() end sp.CharacterWalkSpeed = 24 for _, n in {"NguoiMay"} do local e = W:FindFirstChild(n) if e then e:Destroy() end end local s = game.ServerStorage:FindFirstChild("MauNguoi") if s then s:Destroy() end W:SetAttribute("KQ", nil) W:SetAttribute("BAM", nil) print("sạch", W:FindFirstChildOfClass("SpawnLocation").Position, #KHO:GetChildren(), KHO:FindFirstChild("Pha"))
+-- luật tạm chỉ cho file đi thử: rơi xuống Khe Băng thì về chỗ đứng chắc gần nhất. Trong game thật luật này của code game
+do local SS = game:GetService("ServerScriptService") local e = SS:FindFirstChild("RoiKheTam") if e then e:Destroy() end e = Instance.new("Script") e.Name = "RoiKheTam" e.Source = [==[
+local cu = {} while true do task.wait(0.25) for _, p in game.Players:GetPlayers() do local c = p.Character local r, h = c and c:FindFirstChild("HumanoidRootPart"), c and c:FindFirstChildOfClass("Humanoid") if not r or not h then continue end local v = r.Position
+	if v.Y < -20 then if cu[p] then r.AssemblyLinearVelocity = Vector3.zero c:PivotTo(cu[p][1]) end elseif v.Y > -2 and h.FloorMaterial ~= Enum.Material.Air then local d = cu[p] if not d then cu[p] = {c:GetPivot(), c:GetPivot()} elseif (d[2].Position - v).Magnitude > 14 then d[1], d[2] = d[2], c:GetPivot() end end end end
+]==] e.Parent = SS end

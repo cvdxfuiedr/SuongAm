@@ -1,0 +1,3 @@
+-- giả lập điện thoại yếu: Galaxy A06, 4 GB, hình mức 1, mạng 3G. Trả lại bằng phần may-thuong
+local S, n = game:GetService("StudioDeviceSimulatorService"), settings().Network print(pcall(function() S:SetDeviceAsync("samsung_galaxy_a06") for _, e in {{"memory-mode", "Manual"}, {"memory-tier", "4 GB"}, {"memory-load", "High"}, {"graphics-play-quality", "1"}} do S:SetSimulatorControlAsync("Performance", e[1], e[2]) end end))
+n.InboundNetworkMinDelayMs, n.InboundNetworkJitterMs, n.InboundNetworkLossPercent, n.OutboundNetworkMinDelayMs, n.OutboundNetworkJitterMs, n.OutboundNetworkLossPercent = 150, 70, 0.5, 180, 90, 0.5 print("3G", n.InboundNetworkMinDelayMs, game:GetService("HttpService"):JSONEncode(S:GetSimulatorStateAsync("Performance").Values))

@@ -1,6 +1,6 @@
 # Map 4: Thành Băng Gương, mặt bằng
 
-Bản trên giấy ngày 2026-12-31, chưa dựng khối. Sếp đã xem ảnh và chọn hướng A. Ý tưởng: [map4-y-tuong.md](map4-y-tuong.md), hướng A. Cỡ 3.600 stud.
+Bản trên giấy ngày 2026-12-31. Khối thô: [map4-khoi-tho.md](map4-khoi-tho.md). Sếp đã xem ảnh và chọn hướng A. Ý tưởng: [map4-y-tuong.md](map4-y-tuong.md), hướng A. Cỡ 3.600 stud.
 
 ![Mặt bằng Map 4](anh-map4/01-mat-bang.png)
 
@@ -11,6 +11,8 @@ Bản trên giấy ngày 2026-12-31, chưa dựng khối. Sếp đã xem ảnh v
 - **Cung Gương** trên đảo giữa hồ là nơi hai bờ gặp nhau.
 - **8 cặp Cổng Gương** (chấm nối trong ảnh). Vòng bằng chân từ cổng này sang cổng soi mất 40 tới 100 giây.
 - Bốn **Khe Băng** cắt bậc giữa và bậc đỉnh, phải qua cầu hoặc vòng đầu khe.
+
+**Đã chốt 2026-12-31:** Bờ Gương khó hơn và đồ cao hơn; Cổng Gương dùng được từ ngày 1.
 
 ## Độ cao
 | Mặt | Cao |

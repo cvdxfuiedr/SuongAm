@@ -39,7 +39,7 @@ Thành của những người thợ kính. Nữ Hoàng soi mình xuống hồ qu
 - Ánh sáng hai bờ đổi ở từng máy, máy chủ không phải làm gì thêm.
 - Gương **không phản chiếu thật**, chỉ là tấm sáng có hình bóng. Phản chiếu thật quá nặng.
 - Nút cổng là nút tương tác đang có.
-- Trước khi sang, máy chủ gọi tải trước chỗ đến (`RequestStreamAroundAsync`). Lệnh này không bảo đảm tải kịp, nên phải có màn chuyển ngắn và phải đo trên máy yếu.
+- Trước khi sang, máy chủ thêm một tâm tải ở chỗ đến (`AddReplicationFocus`) và đợi có đất. Số đo ở [map4-khoi-tho.md](map4-khoi-tho.md).
 
 ### 12 khu
 Năm cặp soi nhau và hai khu trên hồ.
@@ -127,5 +127,5 @@ Quái Bờ Gương dùng chung dáng với Bờ Thật, khác lớp vỏ và th�
 
 ## Đã chốt
 1. Hướng **A**: sếp chọn ngày 2026-12-31.
-2. Bờ Gương khó hơn và đồ cao hơn: làm theo đề xuất, sếp chưa nói riêng, đổi được.
-3. Cổng dùng được từ ngày 1: làm theo đề xuất, sếp chưa nói riêng, đổi được.
+2. Bờ Gương khó hơn và đồ cao hơn: đã chốt 2026-12-31.
+3. Cổng dùng được từ ngày 1: đã chốt 2026-12-31.
