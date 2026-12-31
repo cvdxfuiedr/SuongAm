@@ -1,0 +1,6 @@
+// Mặt bằng Map 4 trên giấy: node tools/map4/mat-bang.mjs [--hong=cau|doc|san|trai|dungdoc|lech|ten|cong|trong|duong]
+// Sinh bo-cuc.json và tmp/map4/mat-bang.svg. Còn lỗi thì mã thoát 1. --hong cố tình làm hỏng để thử máy kiểm, không ghi bo-cuc.json.
+import fs from 'node:fs'; import path from 'node:path'; import { boTri } from './bo-tri.mjs'; import { kiem } from './kiem.mjs';
+const DAY = import.meta.dirname, RA = path.join(DAY, '../../tmp/map4'), HONG = (process.argv.find(a => a.startsWith('--hong=')) || '').slice(7), b = boTri(HONG), { loi, so } = kiem(b);
+if (!HONG) { b.m.do = so; const { m } = b; fs.writeFileSync(path.join(DAY, 'bo-cuc.json'), '{\n' + Object.entries(m).map(([k, v]) => `${JSON.stringify(k)}: ` + (Array.isArray(v) && !Array.isArray(v[0]) ? '[\n' + v.map(e => '  ' + JSON.stringify(e)).join(',\n') + '\n]' : JSON.stringify(v))).join(',\n') + '\n}\n'); if (fs.existsSync(path.join(DAY, 've.mjs'))) { const { ve } = await import('./ve.mjs'); fs.mkdirSync(RA, { recursive: true }); fs.writeFileSync(path.join(RA, 'mat-bang.svg'), ve(b)); } }
+console.log(JSON.stringify(so, null, 1)); for (const s of loi) console.log('LỖI', s); console.log(loi.length ? `${loi.length} lỗi` : 'ĐẠT'); process.exit(loi.length ? 1 : 0);
