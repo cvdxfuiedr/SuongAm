@@ -1,6 +1,6 @@
 # Map 1: việc cho người làm code (31/12/2026)
 
-**Đọc file này trước.** Phần hình của Map 1 đã đủ. Nhánh cần lấy: `map1-ban-cuoi`. Nhánh này nằm ngay sau `buoc-11` (1e6ebfc), không sửa file nào trong `src/` ngoài hai file dữ liệu tự sinh ở mục 1.
+**Đọc file này trước.** Phần hình của Map 1 đã đủ. Nhánh cần lấy: `map1-ban-cuoi`. Nhánh này nằm ngay sau `buoc-11` (đã gồm 0b74e1b), không sửa file nào trong `src/` ngoài hai file dữ liệu tự sinh ở mục 1.
 
 Lấy về, đứng ở nhánh `buoc-11`:
 
@@ -34,7 +34,22 @@ Nếu máy có sẵn `art/NhanVat.rbxm` chưa commit (bản nháp cũ ngày 26/1
 
 ## 3. Đã thử trên bản này
 
-KETQUA
+Studio chạy ẩn, 1 người, ngày 31/12/2026:
+
+| Bài | Kết quả |
+|---|---|
+| `chayM1` (đi trọn trận) | 77/77 |
+| `chayMap` | 32/32 |
+| `chayMap1CQ` | 74/74. Lượt trước hỏng một mục ở `BaoDong_MoDa` lúc máy đang mở nhiều Studio, chạy riêng thì đạt |
+| `chayBD` | 35/35, bản đồ 889 khung (sát mức 900) |
+| `chayUi` | 35/35 |
+| `tranH`, sau khi áp bản vá | 132/132. Chưa áp: hỏng 4 mục ghi ở trên |
+| `chayLinh2`, sau khi áp bản vá | 68/68. Chưa áp: còn hỏng mục "khớp liền" |
+| Tính toán (`tests/`) | 93/93 |
+
+Nhìn bằng mắt: bốn bộ đồ giữa cú chém không lệch khớp. Điện thoại giả lập (iPhone 14, nằm ngang): vào trận được, nút không đè nhau, bản đồ đọc rõ.
+
+Các lượt trên chạy trước khi gộp 0b74e1b của `buoc-11`, bản đó chỉ thêm `docs/huong-dan-ban-moi.html`. File đó ghi `art/DongTac.rbxm` "đang trống", giờ không còn đúng.
 
 ## 4. Chưa thử
 
