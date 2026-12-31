@@ -29,6 +29,7 @@ local MayQuay = require(script.Parent.MayQuay)
 local TranView = require(script.Parent.TranView)
 local CoQuanRungView = require(script.Parent.CoQuanRungView)
 local CoQuanDamView = require(script.Parent.CoQuanDamView)
+local DoiDat = require(script.Parent.DoiDat)
 local BuonRongView = require(script.Parent.BuonRongView)
 local NuocView = require(script.Parent.NuocView)
 local NhanVatView = require(script.Parent.NhanVatView)
@@ -72,6 +73,7 @@ local function steady(char: Model)
 	end
 end
 me.CharacterAdded:Connect(steady)
+DoiDat.start()
 -- nút Reset của Roblox hồi đầy máu mà không bị phạt: tắt. Danh sách người chơi che bản đồ nhỏ: tắt
 task.spawn(function()
 	local sg = game:GetService("StarterGui")

@@ -106,7 +106,7 @@ function POSE.BeKeo(m, r, now: number, dt: number): boolean
 	local s = { tu = m:GetAttribute("Tu") or 0, den = m:GetAttribute("Den") or 0, luc = m:GetAttribute("Luc") or 0 }
 	local dai = m:GetAttribute("Dai") or 1
 	local f = K.be(s, now, dai)
-	local a, b = r.a.CFrame, r.b.CFrame
+	local a, b = r.aCF, r.bCF
 	local p = a.Position:Lerp(b.Position, f)
 	local d0, d1 = m:GetAttribute("Day0") or -99, m:GetAttribute("Day1") or -99
 	local y = K.noi(muc(now), m:GetAttribute("Noi") or 3.2, d0 + (d1 - d0) * f)
@@ -262,6 +262,8 @@ local function add(m: Instance)
 		if not (r.a and r.b and r.chan) then
 			return
 		end
+		r.aCF = r.a:IsA("Attachment") and r.a.WorldCFrame or r.a.CFrame
+		r.bCF = r.b:IsA("Attachment") and r.b.WorldCFrame or r.b.CFrame
 	elseif kind == "CauMuc" then
 		r.van = {}
 		for i = 1, 9 do

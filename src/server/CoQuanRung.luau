@@ -587,10 +587,12 @@ function MAKE.SanKeo(e)
 	local can = h:FindFirstChild("Can")
 	local at = can and can:FindFirstChild("Vung") and can.Vung.Position or e.cf.Position + Vector3.new(0, 3, 0)
 	at = Vector3.new(at.X, e.cf.Y + 3, at.Z)
+	local d = at - e.cf.Position
+	e.xaTay = h:FindFirstChild("Banh") and math.max(15, math.sqrt(d.X ^ 2 + d.Z ^ 2) + 5) or nil -- bánh xe nước (Map 3): tay quay đứng ngoài sàn, đứng trên sàn vẫn với tới
 	for i, high in { 0, e.o.len } do
 		local tay = h:FindFirstChild(i == 1 and "CanDuoi" or "CanTren")
 		local cho = tay and (tay:IsA("Model") and tay:GetBoundingBox().Position or tay.Position) or at + Vector3.new(0, high, 0)
-		Loot.prompt(kit.neo(e, i == 1 and "NeoDuoi" or "NeoTren", CFrame.new(cho)), e.o.long and i == 1 and not mem[e.key] and LONG or R.SAN.hold, i == 1 and 11 or 15, function(p)
+		Loot.prompt(kit.neo(e, i == 1 and "NeoDuoi" or "NeoTren", CFrame.new(cho)), e.o.long and i == 1 and not mem[e.key] and LONG or R.SAN.hold, tay and 16 or e.xaTay or i == 1 and 11 or 15, function(p)
 			if e.o.long and not mem[e.key] then -- Lồng Chuông (Map 3): phải có người mở từ dưới đáy lên trước
 				if i == 2 then
 					Loot.say(p, "D_LONG_KHOA")

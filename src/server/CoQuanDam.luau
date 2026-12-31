@@ -44,6 +44,10 @@ local function yen(now: number): boolean -- mặt nước đang đứng yên
 	return d == nil or con > 0
 end
 
+local function cfOf(x): CFrame -- bến là Attachment hay khối đều được
+	return x:IsA("Attachment") and x.WorldCFrame or x.CFrame
+end
+
 local MAKE = {}
 Dam.MAKE = MAKE
 
@@ -107,7 +111,7 @@ end
 function MAKE.BeKeo(e)
 	local h = hinh(e)
 	local be, a, b = h.Be, h.BenA, h.BenB
-	e.be, e.chan, e.a, e.b = be, be.Chan, a.CFrame, b.CFrame
+	e.be, e.chan, e.a, e.b = be, be.Chan, cfOf(a), cfOf(b)
 	e.noi = e.a.Y - N.CAO
 	e.o.dai = (e.b.Position - e.a.Position).Magnitude
 	e.day0, e.day1 = daySau(e.a.X, e.a.Z) + 2.2, daySau(e.b.X, e.b.Z) + 2.2
@@ -298,8 +302,15 @@ local function loTrinh()
 	end
 	return nil
 end
+local function datDen(b)
+	local cf = CFrame.new(b.x, b.y, b.z) * CFrame.Angles(0, b.yaw, 0)
+	for i, v in b.vung do
+		v.CFrame = cf * b.cho[i]
+	end
+end
 local function datThuyen(b)
 	dat(b.e.model.Hinh, b.chan, CFrame.new(b.x, b.y, b.z) * CFrame.Angles(0, b.yaw, 0) * CFrame.new(0, 2.86, 0))
+	datDen(b)
 end
 local function hien(b, on: boolean)
 	for p, v in b.goc do
@@ -329,7 +340,7 @@ function MAKE.ThuyenTang(e)
 		return
 	end
 	b.lo = K.lo(moc, e.o.speed)
-	b.cho = {}
+	b.cho, b.vung, b.at = {}, {}, 0
 	local goc = b.chan.CFrame * CFrame.new(0, -2.86, 0)
 	b.noi = e.o.noi_
 	e.model:SetAttribute("Lo", HttpService:JSONEncode(moc))
@@ -340,7 +351,7 @@ function MAKE.ThuyenTang(e)
 		local vung = den and den:FindFirstChild("Vung")
 		if vung then
 			b.den[i] = false
-			b.cho[i] = goc:ToObjectSpace(vung.CFrame)
+			b.cho[i], b.vung[i] = goc:ToObjectSpace(vung.CFrame), vung
 			-- lời nhắc nằm trong khối đèn để đi theo thuyền
 			local pr = Instance.new("ProximityPrompt")
 			pr.Name, pr.ActionText, pr.ObjectText = "NeoDen" .. i, "...", ""
@@ -448,6 +459,10 @@ local function boat(now: number, dt: number)
 			datThuyen(b)
 		end
 		b.do_ = dung
+		if not dung and now >= b.at then -- lúc trôi chỉ dời bốn khối đèn: engine không nhận nút bấm ở quá xa khối thật
+			b.at = now + 0.4
+			datDen(b)
+		end
 		for _, m in nguoiTren(b, 3) do
 			ChongHack.grant(m.player, { kind = "san", y = b.y + K.THUYEN.san + 3 })
 		end
@@ -524,7 +539,7 @@ end
 
 -- ===== đòn đánh, đồ ném =====
 local function cungTam(s, y: number): number -- tên bay ngang ở tầm vai, vật nổi thấp hơn một chút vẫn tính trúng
-	return math.abs(y - s.y) < 14 and s.y or y
+	return math.abs(y - s.y) < 20 and s.y or y
 end
 function Dam.onSwing(p: Player, s, now: number)
 	local shot = s.kind == "shot"

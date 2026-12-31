@@ -564,6 +564,248 @@ return function(t)
 		Run.startMatch(7)
 		until_(function() return Run.stage == "day" end, 40)
 		check("sang trận thường thì nước và mù trở lại như cũ", until_(function() local k = nuocKhach() return math.abs(k.trong - g.trong) < 0.01 and math.abs(k.mu - g.mu) < 0.01 end, 8))
+	elseif phan == "W" then -- sáu cơ quan, Lồng Chuông, Thuyền Tang
+		local CoQuan, Dam, C, K = require(script.Parent.CoQuan), require(script.Parent.CoQuanDam), require(Shared.CoQuanLogic), require(Shared.DamCoQuan)
+		dungGio()
+		nuoc("cao", 0)
+		K.THUYEN.tre = 1e9 -- thuyền để cuối bài
+		Dam.epThuyen = true
+		CoQuan.start(1)
+		local _, by, mem = CoQuan.debug()
+		local function dem(k) return #(by[k] or {}) end
+		local so = ("cống %d, bè %d, ván %d, chuông %d, thùng %d, thuyền %d, sàn %d, báo động %d"):format(dem("BeCong"), dem("BeKeo"), dem("CauMuc"), dem("ChuongTau"), dem("ThungNoi"), dem("ThuyenTang"), dem("SanKeo"), dem("BaoDong"))
+		check("cơ quan: đọc đủ, không món nào sai", #CoQuan.bad == 0 and dem("BeCong") == 3 and dem("BeKeo") == 4 and dem("CauMuc") == 6 and dem("ChuongTau") == 8 and dem("ThungNoi") == 12 and dem("ThuyenTang") == 1 and dem("SanKeo") == 4 and dem("BaoDong") == 8, so .. " | " .. table.concat(CoQuan.bad, "; "))
+		do -- nút cơ quan không được chen với nút rương, trụ chuông, lái buôn: cùng phím, cái gần hơn giành mất
+			local chen = {}
+			for _, list in by do
+				for _, e in list do
+					for _, pr in (e.model or game:GetService("Teams")):GetDescendants() do
+						if pr:IsA("ProximityPrompt") and pr.Parent:IsA("BasePart") and e.kind ~= "ThuyenTang" and e.kind ~= "RuongAn" then
+							for _, x in (workspace:WaitForChild("DoTranDau", 20) or workspace):GetDescendants() do
+								if x:IsA("ProximityPrompt") and x.Parent:IsA("BasePart") then
+									local d = (x.Parent.Position - pr.Parent.Position).Magnitude
+									if d < 12 then table.insert(chen, ("%s ~ %s %.1f"):format(e.model.Name, x.Parent.Parent.Name, d)) end
+								end
+							end
+						end
+					end
+				end
+			end
+			check("nút cơ quan không chen với nút khác", #chen == 0, table.concat(chen, "; "))
+		end
+		local keo = {}
+		ChongHack.onPull = function(_, why) table.insert(keo, why) end
+		local function bam(e, ten) local ok, v = pcall(rf.InvokeClient, rf, p, "bam", { e.model.Name, ten }) return ok and v or tostring(v) end
+		local function xem(e, ten) local ok, v = pcall(rf.InvokeClient, rf, p, "xemCQ", { e.model.Name, ten }) return ok and type(v) == "table" and v or { cf = CFrame.new(0, -999, 0), an = -1, v = Vector3.zero, toi = Vector3.zero, loi = tostring(v) } end
+		local function hinhCua(e) return e.model.Hinh end
+		local function gan(v: Vector3, xa: number) -- chỗ đứng được gần v
+			for r = 0, xa, 2 do
+				for i = 1, 12 do
+					local a = i * math.pi / 6
+					local x, z = v.X + math.cos(a) * r, v.Z + math.sin(a) * r
+					local y = dat(x, z, v.Y - 2)
+					if y and math.abs(y + 3 - v.Y) < 6 and #workspace:GetPartBoundsInBox(CFrame.new(x, y + 3.8, z), Vector3.new(3, 5, 3), over) == 0 then return Vector3.new(x, y + 3.2, z) end
+				end
+			end
+			return v + Vector3.new(0, 3, 0)
+		end
+		local function toi(v: Vector3) go(v.X, v.Y, v.Z) task.wait(0.4) end
+
+		do -- bị đưa đi xa mà đất chưa tải kịp: phải đứng chờ, không lọt xuống lòng đất
+			local lot, xa = {}, 0
+			for i = 1, 9 do
+				local san = moc:FindFirstChild("SanBoss" .. i) or moc:FindFirstChild("Trai" .. i * 5)
+				local b = san.Position
+				Fight.revive(p, CFrame.new(b))
+				local thap = 1e9
+				local t0 = os.clock()
+				while os.clock() - t0 < 2.5 do
+					thap = math.min(thap, at().Y - b.Y)
+					task.wait()
+				end
+				if thap < 1.5 then table.insert(lot, ("sân %d thấp nhất %.1f"):format(i, thap)) end
+			end
+			local ok, v = pcall(rf.InvokeClient, rf, p, "nuoc")
+			check("đưa đi xa chín lần, không lần nào lọt xuống đất", #lot == 0, table.concat(lot, "; ") .. " | máy khách phải chờ " .. tostring(ok and v.doiDat) .. " lần")
+			table.clear(keo)
+		end
+		-- ===== Bể Cống =====
+		for i, e in by.BeCong do
+			local ten = "cống " .. i
+			local neo = e.model.Neo.Position
+			toi(gan(neo, 8))
+			check(ten .. ": cửa đang đóng, chặn người", e.cua ~= nil and e.cua.CanCollide)
+			local r0 = xem(e, "Nuoc").cf.Y
+			local chu = bam(e, "Neo")
+			check(ten .. ": quay tay thì nước xả rồi cửa mở", until_(function() return e.cua and not e.cua.CanCollide end, 8), chu)
+			task.wait(2.6)
+			local v, c = xem(e, "Nuoc"), xem(e, "Cua/Khung")
+			check(ten .. ": hình nước tụt, cửa lên", r0 - v.cf.Y > e.o.rut - 1 and c.cf.Y - e.cua.Position.Y > e.o.len - 1.5, ("nước tụt %.1f, cửa lên %.1f"):format(r0 - v.cf.Y, c.cf.Y - e.cua.Position.Y))
+			local r = e.ruong
+			local rp = r and r:GetPivot().Position
+			toi((e.cf * CFrame.new(0, 3.4, -4)).Position)
+			check(ten .. ": vào trong được, rương nằm trong tầm với", rp and flat(at(), rp) < 14 and #keo == 0, rp and ("cách %.1f"):format(flat(at(), rp)) .. " " .. table.concat(keo, ","))
+			table.clear(keo)
+		end
+
+		-- ===== sàn bánh xe, Lồng Chuông =====
+		for i, e in by.SanKeo do
+			local ten = e.o.long and "lồng chuông" or "sàn bánh xe " .. i
+			if e.o.long then
+				nuoc("rut", 60)
+				task.wait(0.6)
+				toi(gan(e.model.NeoTren.Position, 8))
+				bam(e, "NeoTren")
+				check("lồng: chưa mở từ dưới thì ở trên không gọi được", e.di == nil and not mem[e.key])
+			end
+			local chim = Nuoc.sau(e.cf.Y) -- chân sàn ở đáy chìm: nước đầy thì không dùng được
+			if chim then
+				note(ten .. (": chân sàn ở đáy chìm (cao %.1f), chỉ dùng lúc nước rút"):format(e.cf.Y))
+				nuoc("rut", 60)
+				task.wait(0.6)
+			end
+			local v = (e.model.NeoDuoi.Position - e.cf.Position) * Vector3.new(1, 0, 1)
+			toi(e.cf.Position + Vector3.new(0, 3.4, 0) + v.Unit * 2.5) -- đứng trên sàn, phía tay quay (trại 14 có rương sát sàn, đứng giữa thì rương giành phím)
+			local chu = bam(e, "NeoDuoi")
+			if not e.di and e.cao == 0 then note(("%s: chưa chạy | người %s | nút %s | ngập %s | %s"):format(ten, tostring(at()), tostring(e.model.NeoDuoi.Position), tostring(Loot.ngap(e.model.NeoDuoi.Position.Y - 3)), tostring(select(2, Loot.reach(p, e.model.NeoDuoi.Position.X, e.model.NeoDuoi.Position.Y - 3, e.model.NeoDuoi.Position.Z, 15))))) end
+			local dau = at().Y
+			check(ten .. ": lên tới nơi, người lên theo", until_(function() return e.cao == e.o.len and not e.di end, e.o.len / 18 + 6) and (task.wait(0.3) or true) and at().Y - dau > e.o.len - 2, ("lên %.1f / %.1f | %s"):format(at().Y - dau, e.o.len, chu))
+			check(ten .. ": không bị kéo về lúc đi", #keo == 0, table.concat(keo, ","))
+			table.clear(keo)
+			if chim and not e.o.long then nuoc("cao", 0) end
+			if e.o.long then
+				toi(gan(e.model.NeoTren.Position, 8))
+				task.wait(10)
+				check("lồng: không tự xuống, mở luôn hết trận", e.cao == e.o.len and mem[e.key] == true)
+				bam(e, "NeoTren")
+				check("lồng: gọi xuống từ trên được", until_(function() return e.cao == 0 and not e.di end, e.o.len / 18 + 6), e.cao)
+				nuoc("cao", 0)
+			end
+		end
+
+		-- ===== Bè Kéo Dây =====
+		for i, e in by.BeKeo do
+			local ten = "bè " .. i
+			task.wait(0.3)
+			toi(e.chan.Position + Vector3.new(0, 4.4, 0))
+			local chu = bam(e, "NeoA")
+			check(ten .. ": kéo dây thì chạy sang bờ kia, người đi theo", e.di ~= nil and until_(function() return e.f == 1 and not e.di end, e.o.dai / 14 + 5) and (task.wait(0.3) or true) and flat(at(), e.b.Position) < 8 and at().Y > 5, ("cách bến B %.1f, cao %.1f | %s"):format(flat(at(), e.b.Position), at().Y, chu))
+			check(ten .. ": không bị kéo về", #keo == 0, table.concat(keo, ","))
+			local v = xem(e, "Be/Chan")
+			check(ten .. ": hình khớp chỗ thật", (v.cf.Position - e.chan.Position).Magnitude < 1.2, (v.cf.Position - e.chan.Position).Magnitude)
+			table.clear(keo)
+		end
+		nuoc("rut", 60)
+		task.wait(0.8)
+		do
+			local e = by.BeKeo[1]
+			toi(gan(e.model.NeoB.Position, 10))
+			bam(e, "NeoB")
+			check("bè: nước rút thì không chạy, nằm sát đáy", e.di == nil and e.chan.Position.Y < 0, e.chan.Position.Y)
+		end
+		nuoc("cao", 0)
+
+		-- ===== Cầu Ván Mục =====
+		for i, e in by.CauMuc do
+			local v = e.van[1]
+			toi(v.chan.Position + Vector3.new(0, 3.6, 0))
+			local t0 = os.clock()
+			local bao = until_(function() return v.roi ~= nil end, 2)
+			local roi = until_(function() return v.lai ~= nil end, 3)
+			local rot = until_(function() return at().Y < v.chan.Position.Y end, 2)
+			check(("ván %d: giẫm lên thì báo rồi mới sập, người rơi xuống"):format(i), bao and roi and rot and not v.chan.CanCollide, ("%.2f giây, đủ %d nhịp"):format(os.clock() - t0, #e.van))
+			table.clear(keo)
+			if i == 1 then
+				toi(moc.SanBoss1.Position + Vector3.new(0, 3.2, 0))
+				v.lai = Fight.clock() + 0.5
+				check("ván: một lúc sau liền lại", until_(function() return v.chan.CanCollide end, 3) and e.model:GetAttribute("Roi1") == nil)
+			end
+		end
+
+		-- ===== Chuông Thuyền =====
+		do
+			local e = by.ChuongTau[1]
+			local bd
+			for _, b in by.BaoDong do if b.id == e.id then bd = b end end
+			check("chuông thuyền: có lính canh cùng tên", bd ~= nil, e.id)
+			check("chuông còn thì lính canh hô được", bd and Dam.cam(bd) == false)
+			local b = e.box
+			Fight.onSwing(p, { x = b.x + 30, y = b.y - 8, z = b.z, lx = -1, lz = 0, reach = 60, dot = 0.9, kind = "shot" }, Fight.clock())
+			check("bắn trúng thì chuông câm, lính canh hô không ai nghe", mem[e.key] == true and bd and Dam.cam(bd) == true)
+			toi(gan(Vector3.new(b.x + 10, b.y - 10, b.z), 20))
+			task.wait(0.4)
+			local v = xem(e, "Chuong")
+			check("chuông câm thì nhìn thấy vẹo hẳn", math.abs(v.cf.UpVector.Y) < 0.9 or math.abs(v.cf.RightVector.Y) > 0.3, v.loi)
+		end
+
+		-- ===== Thùng Nổi =====
+		task.wait(0.5)
+		for i, e in by.ThungNoi do
+			local ten = "thùng " .. i
+			local b = e.box
+			local bo = Nuoc.bo(b.x, b.z)
+			toi(bo + Vector3.new(0, 3.2, 0))
+			local st = Loot.debug()[p]
+			st.s.dung = {} -- túi trống thì mới thấy đồ vào
+			local d = Vector3.new(b.x - at().X, 0, b.z - at().Z)
+			local nam = ("bờ cách %.0f stud | %s cao %.1f, người %s, bờ %s"):format(d.Magnitude, e.model.Name, b.y, tostring(at()), tostring(bo))
+			local noi = math.abs(e.khung.Position.Y - b.y) < 0.5 and math.abs(b.y - 4.6) < 0.6
+			Fight.onSwing(p, { x = at().X, y = at().Y - 3, z = at().Z, lx = d.Unit.X, lz = d.Unit.Z, reach = d.Magnitude + 10, dot = 0.9, kind = "shot" }, Fight.clock())
+			local vo = mem[e.key] == true
+			task.wait(0.9)
+			check(ten .. ": nổi ngang mặt nước, đứng trên bờ bắn trúng thì vỡ, được đồ", noi and vo and #st.s.dung > 0, nam .. " | món " .. #st.s.dung)
+			if vo then check(ten .. ": hình biến mất", xem(e, "").an > 0.95, xem(e, "").loi) end
+		end
+
+		-- ===== Thuyền Tang =====
+		do
+			K.THUYEN.tre = 0
+			local b
+			check("thuyền: hiện ra lúc nước đầy", until_(function() b = Dam.thuyen() return b and b.stage == "di" and b.x ~= 0 end, 5), b and b.stage)
+			if not b then return end
+			local function boong(x, z) return CFrame.new(b.x, b.y, b.z) * CFrame.Angles(0, b.yaw, 0) * Vector3.new(x, K.THUYEN.san + 3.4, z) end
+			local function tren() return K.trenThuyen(b.x, b.y, b.z, b.yaw, at().X, at().Y, at().Z, 1) end
+			toi(boong(3.5, 2))
+			task.wait(1)
+			toi(boong(3.5, 2))
+			table.clear(keo)
+			check("thuyền: bước lên boong được", tren(), at())
+			until_(function() return not b.do_ end, 16)
+			local x0, z0 = b.x, b.z
+			task.wait(6)
+			check("thuyền đang trôi thì người đi theo, không rớt, không bị kéo", tren() and #keo == 0 and (b.x - x0) ^ 2 + (b.z - z0) ^ 2 > 40 ^ 2, ("trôi %.0f stud, lệch %.1f | %s"):format(math.sqrt((b.x - x0) ^ 2 + (b.z - z0) ^ 2), (at() - boong(3.5, 2)).Magnitude, table.concat(keo, ",")))
+			local v = xem(b.e, "Chan")
+			check("thuyền: hình khớp chỗ thật", (v.cf.Position - Vector3.new(b.x, b.y + 2.86, b.z)).Magnitude < 3, (v.cf.Position - Vector3.new(b.x, b.y + 2.86, b.z)).Magnitude)
+			for i, q in { { -3.4, -11 }, { 3.4, -11 }, { -3.4, 11.5 }, { 3.4, 11.5 } } do
+				toi(boong(q[1], q[2]))
+				local chu = bam(b.e, "NeoDen" .. i)
+				check(("thuyền: dập đèn %d"):format(i), until_(function() return b.den[i] == true end, 2), chu .. " " .. tostring(tren()))
+				if i == 1 then check("dập đèn đầu tiên thì thuyền dừng lại", b.stage == "dung", b.stage) end
+			end
+			check("đủ bốn đèn thì phải giữ thuyền", b.stage == "giu", b.stage)
+			local st, nhieu, tong, dom = Loot.debug()[p], 0, {}, 0
+			dom = st.s.souls
+			local cho = #st.pending
+			toi(boong(3.5, 1))
+			until_(function()
+				me().f.invulnUntil = math.huge
+				local n = 0
+				for _, m in b.quan do
+					tong[m] = true
+					if Mobs.has(m) then n += 1 if m.state ~= "idle" and os.clock() % 5 < 0.2 then Mobs.strike(p, m, { damage = 1e7, poise = 0 }, Fight.clock(), m.x, m.z) end end
+				end
+				nhieu = math.max(nhieu, n)
+				return b.stage == "xong"
+			end, 60)
+			local n = 0
+			for _ in tong do n += 1 end
+			check("giữ đủ giờ thì quan tài mở, có thưởng", b.stage == "xong" and st.s.souls > dom and #st.pending > cho, ("%s | quái leo lên %d, cùng lúc nhiều nhất %d"):format(b.stage, n, nhieu))
+			check("một người thì ba đợt, mỗi đợt một con", n == 3, n)
+			task.wait(2.5)
+			nuoc("rut", 60)
+			check("nước rút thì thuyền tan, người được đưa vào bờ", until_(function() return b.e.model:GetAttribute("Hien") == nil end, 4) and (task.wait(0.6) or true) and dat(at().X, at().Z, at().Y - 3) ~= nil, at())
+		end
+		ChongHack.onPull = nil
 	elseif phan == "Q" then -- nét riêng của từng con, trên sân boss 1 cho phẳng
 		dungGio()
 		CanhGac.NEAR = 0

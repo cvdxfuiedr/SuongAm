@@ -10,6 +10,7 @@ if (/^chayMap3/.test(phan)) j.tree.StarterPlayer.StarterPlayerScripts.AutotestRi
 w.$attributes = { ...w.$attributes, MapSo: 3, TenMap: 'Dam Chuong Chim', ...(nhanh ? { NHANH: nhanh } : {}) };
 w.$properties = { ...w.$properties, StreamingEnabled: true, ModelStreamingBehavior: 'Improved', StreamingMinRadius: 192, StreamingTargetRadius: 400, StreamOutBehavior: 'Opportunistic' };
 const s = j.tree.StarterPlayer.StarterPlayerScripts; delete s.ThoiTiet; s.NuocDep = f('NuocDep'); s.XaGan = f('XaGan');
+for (const n of ['ThoiTiet', 'TiengMap']) if (fs.existsSync(`${dir}/Map3_${n}.rbxm`)) s[n] = f(n); // mưa mù, tiếng nền
 // như tools/map3/troi.luau. Mây nằm trong file đất
 const px = 'rbxasset://textures/AvatarEditorImages/LightPixel.png', m = (...c) => c.map(v => v / 255);
 j.tree.Lighting = {

@@ -143,7 +143,7 @@ C.TIM = {
 function C.link(list): ({ [string]: { any } }, { string })
 	local by, out, bad = {}, {}, {}
 	for _, e in list do
-		if e.id and e.kind ~= "HinhQua" then -- hình quạ cố ý mang cùng Id với mốc của nó
+		if e.id and e.kind ~= "HinhQua" and e.kind ~= "ChuongTau" then -- hình quạ, chuông thuyền cố ý mang cùng Id với mốc của nó
 			local k = e.scope .. "/" .. e.id
 			if by[k] then
 				table.insert(bad, ("trùng Id %s (%s)"):format(e.id, e.scope))

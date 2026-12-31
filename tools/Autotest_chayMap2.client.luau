@@ -17,7 +17,7 @@ rf.OnClientInvoke = function(list, secs: number)
 		local mat, hud = {}, me.PlayerGui.Hud:FindFirstChild("GioNuoc", true)
 		for _, x in game:GetService("CollectionService"):GetTagged("Map3_MatNuoc") do table.insert(mat, x.Position.Y + 0.5) end
 		local troi = game:GetService("Lighting"):FindFirstChildOfClass("Atmosphere")
-		return { trong = game:GetService("CollectionService"):GetTagged("Map3_MatNuoc")[1].Transparency, mu = troi and troi.Density or -1, muc = V.muc, mat = mat, chuong = V.chuong, dat = V.dat, chu = hud and hud.Visible and hud.Text or "" }
+		return { doiDat = require(me.PlayerScripts.Client.DoiDat).doi, trong = game:GetService("CollectionService"):GetTagged("Map3_MatNuoc")[1].Transparency, mu = troi and troi.Density or -1, muc = V.muc, mat = mat, chuong = V.chuong, dat = V.dat, chu = hud and hud.Visible and hud.Text or "" }
 	end
 	if list == "quai" then -- Map 3: từng con đang hiện: mấy bộ phận, hình lấy từ kho nào, thấp nhất, cao nhất (tính từ chỗ đứng)
 		local V = require(me.PlayerScripts.Client.MobView)
@@ -63,6 +63,60 @@ rf.OnClientInvoke = function(list, secs: number)
 			ra.hien[n.Name] = co
 		end
 		return ra
+	end
+	if list == "bam" or list == "xemCQ" then -- cơ quan Map 3: giữ nút (secs = { tên Model, tên khối hay tên nút }), hoặc xem hình đang vẽ ở đâu
+		local m = workspace.DiaDiem.CoQuan:FindFirstChild(secs[1])
+		if not m then return "chưa nạp " .. secs[1] end
+		if list == "bam" then
+			for _, pr in m:GetDescendants() do
+				if pr:IsA("ProximityPrompt") and (pr.Name == secs[2] or pr.Parent.Name == secs[2]) then
+					local chu = pr.ActionText .. "|" .. pr.ObjectText
+					if not pr.Enabled then return "tắt|" .. chu end
+					-- nút ngoài khung hình thì engine không hiện: xoay máy quay về phía nó
+					local cam, cu = workspace.CurrentCamera, workspace.CurrentCamera.CameraType
+					local nut = pr.Parent:IsA("Attachment") and pr.Parent.WorldPosition or pr.Parent.Position
+					local dau = me.Character.HumanoidRootPart.Position + Vector3.new(0, 3, 0)
+					local hien, bam = false, false
+					local a, b = pr.PromptShown:Connect(function() hien = true end), pr.Triggered:Connect(function() bam = true end)
+					cam.CameraType = Enum.CameraType.Scriptable
+					for _ = 1, 20 do
+						cam.CFrame = CFrame.lookAt(dau + (dau - nut).Unit * 8 + Vector3.new(0, 3, 0), nut)
+						RunService.RenderStepped:Wait()
+					end
+					pr:InputHoldBegin()
+					local t0 = os.clock()
+					while os.clock() - t0 < pr.HoldDuration + 0.25 do
+						cam.CFrame = CFrame.lookAt(dau + (dau - nut).Unit * 8 + Vector3.new(0, 3, 0), nut)
+						RunService.RenderStepped:Wait()
+					end
+					pr:InputHoldEnd()
+					cam.CameraType = cu
+					a:Disconnect()
+					b:Disconnect()
+					return chu .. ("|cách %.1f / %.0f|hiện %s|ăn %s"):format((nut - me.Character.HumanoidRootPart.Position).Magnitude, pr.MaxActivationDistance, tostring(hien), tostring(bam)) .. (function()
+						if bam then return "" end
+						local gan = {}
+						for _, k in workspace:GetDescendants() do
+							if k:IsA("ProximityPrompt") and k ~= pr and k.Enabled then
+								local q = k.Parent
+								local v = q:IsA("Attachment") and q.WorldPosition or q:IsA("BasePart") and q.Position or q:IsA("Model") and q:GetPivot().Position
+								local xa = v and (v - me.Character.HumanoidRootPart.Position).Magnitude or 1e9
+								if xa < 30 then table.insert(gan, ("%s %.1f/%.0f"):format(k:GetFullName(), xa, k.MaxActivationDistance)) end
+							end
+						end
+						return "|gần: " .. table.concat(gan, ", ") .. "|bật " .. tostring(pr.Enabled)
+					end)()
+				end
+			end
+			return "không có nút " .. secs[2]
+		end
+		local o = m:FindFirstChild("Hinh")
+		for ten in (secs[2] or ""):gmatch("[^/]+") do o = o and o:FindFirstChild(ten) end
+		if not o then return "không có " .. tostring(secs[2]) end
+		local p = o:IsA("BasePart") and o or o:FindFirstChildWhichIsA("BasePart", true)
+		local an, n = 0, 0
+		for _, d in o:GetDescendants() do if d:IsA("BasePart") then n += 1; an += d.LocalTransparencyModifier > 0.9 and 1 or 0 end end
+		return { cf = p.CFrame, an = n > 0 and an / n or p.Transparency, v = p.AssemblyLinearVelocity, toi = me.Character.HumanoidRootPart.Position }
 	end
 	if list == "co" then return true end -- server hỏi: phần máy khách có được gắn không
 	require(me:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule")):GetControls():Disable()
