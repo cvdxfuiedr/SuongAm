@@ -19,12 +19,17 @@ local dat = 0 for _ = 1, 4000 do if dat >= 130 then break end local x, z = R(-15
 -- script ở máy khách
 local NGUON = [==[
 -- Làm đẹp mặt nước Map 3, chỉ ở máy khách: đọc độ cao Map3.Nuoc.MatNuoc1 rồi lo lớp sâu, vân sóng trôi, bọt bờ, vật nổi, bọt trào lúc nước đang dâng hay rút, và cảnh khi máy quay ở dưới nước. Không đụng luật chơi
-local W, L, RS = workspace, game:GetService("Lighting"), game:GetService("RunService") local kho = W:WaitForChild("Map3"):WaitForChild("Nuoc") local mat = {} for i = 1, 4 do mat[i] = kho:WaitForChild("MatNuoc" .. i) end local phu = W.Map3:WaitForChild("NuocTrangTri")
+local W, L, RS = workspace, game:GetService("Lighting"), game:GetService("RunService") local kho = W:WaitForChild("Map3"):WaitForChild("Nuoc") local mat = {} for i = 1, 4 do mat[i] = kho:WaitForChild("MatNuoc" .. i) end
 local CAO, THAP = %d, %d local sau = {} for i, p in mat do local q = Instance.new("Part") q.Name, q.Anchored, q.CanCollide, q.CanQuery, q.CanTouch, q.CastShadow, q.Material, q.Color, q.Transparency, q.Size = "NuocSau", true, false, false, false, false, Enum.Material.SmoothPlastic, Color3.fromRGB(20, 33, 33), 0.42, Vector3.new(1800, 0.2, 1800) q.Position = p.Position - Vector3.new(0, 6, 0) q.Parent = W sau[i] = q end
 local cc = Instance.new("ColorCorrectionEffect") cc.Name, cc.Enabled, cc.TintColor, cc.Brightness, cc.Contrast, cc.Saturation, cc.Parent = "DuoiNuoc", false, Color3.fromRGB(120, 160, 150), -0.06, -0.08, -0.2, L local mo = Instance.new("BlurEffect") mo.Name, mo.Size, mo.Enabled, mo.Parent = "MoDuoiNuoc", 5, false, L
-local NHOM, goc = {BotCao = CAO, NoiCao = CAO, BotThap = THAP}, {} local hien = {}
-local function AP(p, on) if p:IsA("BasePart") then if not goc[p] then goc[p] = p.Transparency end p.Transparency = if on then goc[p] else 1 end end
-for ten, muc in NHOM do local f = phu:WaitForChild(ten) f.DescendantAdded:Connect(function(p) AP(p, hien[ten]) end) f.DescendantRemoving:Connect(function(p) goc[p] = nil end) end
+local NHOM = {BotCao = CAO, NoiCao = CAO, BotThap = THAP} local hien = {}
+local function AP(p, on) if p:IsA("BasePart") then p.LocalTransparencyModifier = if on then 0 else 1 end end -- không đụng Transparency: chỗ đó của XaGan, hai script cùng ghi thì bọt ẩn luôn
+-- bọt bờ, vật nổi tải theo chỗ người đứng: có thể chưa tới, tới từng phần, hoặc bị dỡ ra khi đi xa. Không giữ sẵn, mỗi lần dùng thì hỏi lại, thiếu thì bỏ qua
+local function PHU(ten) local f = W.Map3:FindFirstChild("NuocTrangTri") return f and f:FindFirstChild(ten) end
+-- tệp hình lưu lúc nước cao nên bọt mực thấp đang ẩn sẵn, độ trong thật ở thuộc tính G (muc-chung.luau)
+local noiMoi = false local function TOI(p) if not p:IsA("BasePart") then return end for ten in NHOM do if p:FindFirstAncestor(ten) then local g = p:GetAttribute("G") if g and ten == "BotThap" and p.Transparency >= 1 then p.Transparency = g end AP(p, hien[ten]) if ten == "NoiCao" then noiMoi = true end return end end end
+local function GAN(f) if f.Name ~= "NuocTrangTri" then return end f.DescendantAdded:Connect(TOI) for _, p in f:GetDescendants() do TOI(p) end end
+W.Map3.ChildAdded:Connect(GAN) for _, f in W.Map3:GetChildren() do GAN(f) end
 -- nước đang chảy: vân sóng trôi nhanh, bọt trào đúng chỗ nước chạm bờ quanh người, lá sen và ván đi theo mặt nước. Tắt: workspace:SetAttribute("NuocTrao", false)
 local V3, TER = Vector3.new, RaycastParams.new() TER.FilterType = Enum.RaycastFilterType.Include TER.FilterDescendantsInstances = {W.Terrain}
 local CHAM = game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Touch local SO = if CHAM then 14 else 28
@@ -39,13 +44,13 @@ local function MEP(i, c, y) if i %% 2 == 1 then local a = i * math.pi * 2 / SO +
 local function TRAO(y, dt, c) local dy = if yT then y - yT else 0 yT = y if math.abs(dy) > 3 then dy = 0 end vy += (dy / dt - vy) * 0.25 local k = if W:GetAttribute("NuocTrao") == false then 0 else math.clamp(math.abs(vy) / 0.7, 0, 1) if k < 0.03 then k = 0 end
 	W:SetAttribute("NuocChay", if k > 0 then math.round(vy * 10) / 10 else 0)
 	if k > 0 then for _ = 1, 4 do luot += 1 if luot > SO then luot = 1 end local b = BOT[luot] local p = MEP(luot, c, y) if p then b.a.WorldPosition = p b.e.Rate = 16 * k else b.e.Rate = 0 end end elseif BOT[1].tat ~= true then for _, b in BOT do b.e.Rate = 0 end end BOT[1].tat = k == 0
-	if k > 0 or lucNoi then lucNoi = k > 0 for _, p in phu.NoiCao:GetChildren() do if p:IsA("BasePart") then local day = p:GetAttribute("Day") if not day then day = DAY(p.Position.X, p.Position.Z, CAO) p:SetAttribute("Day", day) p:SetAttribute("Goc", p.Position.Y - CAO) end p.Position = V3(p.Position.X, math.max(y, day + 0.2) + p:GetAttribute("Goc"), p.Position.Z) end end end
+	if k > 0 or lucNoi or noiMoi then lucNoi, noiMoi = k > 0, false local f = PHU("NoiCao") for _, p in if f then f:GetChildren() else {} do if p:IsA("BasePart") then local day = p:GetAttribute("Day") if not day then day = DAY(p.Position.X, p.Position.Z, CAO) p:SetAttribute("Day", day) p:SetAttribute("Goc", p.Position.Y - CAO) end p.Position = V3(p.Position.X, math.max(y, day + 0.2) + p:GetAttribute("Goc"), p.Position.Z) end end end
 	return k end
 local cu, troi = 0, 0 RS.Heartbeat:Connect(function(dt) local y, t = mat[1].Position.Y + 0.5, os.clock() local c = W.CurrentCamera.CFrame.Position
 	local duoi = c.Y < y - 0.1 and y > THAP + 2 if cc.Enabled ~= duoi then cc.Enabled, mo.Enabled = duoi, duoi end
 	cu += dt if cu < 0.05 then return end local k = TRAO(y, cu, c) local song = W:GetAttribute("SongManh") or 0 troi += cu * (1 + 5 * k + 2.2 * song) cu = 0 t = troi
 	for i, p in mat do local a, b = p:FindFirstChild("Song0"), p:FindFirstChild("Song1") if a then a.OffsetStudsU, a.OffsetStudsV = t * 1.3 %% 46, t * 0.7 %% 46 a.Transparency = 0.84 - 0.07 * k - 0.06 * song end if b then b.OffsetStudsU, b.OffsetStudsV = -t * 0.9 %% 87, t * 1.1 %% 87 end local s = Vector3.new(p.Position.X, y - 6, p.Position.Z) if (sau[i].Position - s).Magnitude > 0.02 then sau[i].Position = s end end
-	for ten, muc in NHOM do local on = if ten == "NoiCao" then y > THAP + 1 else math.abs(y - muc) < 0.4 if hien[ten] ~= on then hien[ten] = on for _, p in phu[ten]:GetDescendants() do AP(p, on) end end end end)
+	for ten, muc in NHOM do local on = if ten == "NoiCao" then y > THAP + 1 else math.abs(y - muc) < 0.4 if hien[ten] ~= on then hien[ten] = on local f = PHU(ten) for _, p in if f then f:GetDescendants() else {} do AP(p, on) end end end end)
 ]==]
 local sp = game:GetService("StarterPlayer").StarterPlayerScripts local cu = sp:FindFirstChild("NuocDep") if cu then cu:Destroy() end local s = Instance.new("LocalScript") s.Name, s.Source, s.Parent = "NuocDep", NGUON:format(NUOC.cao, NUOC.thap), sp
 print("mặt nước", i, "tấm, mực", NUOC.cao, "| bọt bờ cao", n1, "thấp", n2, "| vật nổi", dat)

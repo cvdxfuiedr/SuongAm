@@ -26,9 +26,9 @@ local function MO(m, d, xa) d.xa, d.mo = xa, true task.spawn(function() local l 
 	for i = 1, 10 do local k = xa and i/10 or 1-i/10 for _, p in l do local g = d.goc[p] if g then p.Transparency = g+(1-g)*k end end task.wait(0.09) end d.mo = false end) end
 local function DOI(m, d, xa) if not m:FindFirstChild("Xa") then MO(m, d, xa) return end d.xa = xa for _, p in m:GetDescendants() do if LAXA(m, p) then if p:IsA("BasePart") then p.Transparency = xa and 0 or 1 end elseif not (p.Parent and p.Parent.Name == "VaCham") then AN(p, d, xa) end end end
 local function THEM(m) if m:GetAttribute("ChiNhe") and not NHE then return end local d = {tam = m:GetAttribute("Tam"), tam2 = m:GetAttribute("Xa")*(m:FindFirstChild("Xa") and m:FindFirstChild("Gan") and NHA or 1), xa = false, goc = {}} -- bảng thường: bảng yếu bị dọn mất độ trong gốc, nhà ẩn rồi không hiện lại 
-	DS[m] = d d.di = m.DescendantRemoving:Connect(function(p) d.goc[p] = nil end)
+	DS[m] = d d.di = m.DescendantRemoving:Connect(function(p) local g = d.goc[p] if g then p.Transparency = g d.goc[p] = nil end end)
 	-- khối tải tới sau thì theo trạng thái hiện tại
-	d.noi = m.DescendantAdded:Connect(function(p) if not d.xa then return end if LAXA(m, p) then if p:IsA("BasePart") then p.Transparency = 0 end elseif not (p.Parent and p.Parent.Name == "VaCham") then AN(p, d, true) end end) end
+	d.noi = m.DescendantAdded:Connect(function(p) if LAXA(m, p) then if p:IsA("BasePart") then p.Transparency = d.xa and 0 or 1 end elseif d.xa and not (p.Parent and p.Parent.Name == "VaCham") then AN(p, d, true) end end) end
 for _, m in CS:GetTagged("XaGan") do THEM(m) end CS:GetInstanceAddedSignal("XaGan"):Connect(THEM)
 CS:GetInstanceRemovedSignal("XaGan"):Connect(function(m) local d = DS[m] if d then d.noi:Disconnect() d.di:Disconnect() DS[m] = nil end end)
 -- đồ lặt vặt gom theo ô 80 stud, ô ở xa quá tầm thì ẩn. Máy nhẹ: thêm đồ cỡ vừa, và tắt bóng của đồ dưới 40 stud

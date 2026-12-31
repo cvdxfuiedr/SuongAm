@@ -102,3 +102,31 @@ Dựng lại: `node tools/map3/dung.mjs XemMap3 cay,ham,co-quan,nuoc,thoi-tiet,t
 | `Bua_vooc` | Bùa Vỏ Ốc Chìm, 29 khối | `Goc` ở tâm |
 
 **Chưa nhìn được, chưa tính là đạt (31/12/2026, máy khóa màn hình):** ba kiểu trời trên điện thoại giả lập; ba món trong `Map3_Do` mới xem bằng ảnh vẽ ngoài Studio (`tmp/do-map3.png`), chưa thấy trong ánh sáng game và chưa thử động tác vung.
+
+## Đồ riêng Map 1, Map 2 và script tải theo chỗ đứng (31/12/2026)
+
+`art/VuKhiMap12.rbxm` là hình thật, **thay hẳn tệp tạm cùng tên ở `map3-co-che`** (gộp nhánh mà trùng tệp thì lấy bản này, bỏ `tools/tao-vu-khi-map12.mjs`). Làm lại: `node tools/tao-do-map12.mjs --lam-lai`, ảnh `tmp/do-map12.png`.
+
+| Tên trong tệp | Món | Map |
+|---|---|---|
+| `KhienGuom` | Khiên Gươm | 1 |
+| `Du_tuva` | Tù Và | 1 |
+| `Bua_linhgia` | bùa Huy Hiệu Lính Già | 1 |
+| `RiuDoi`, `RiuBay` | Rìu Đôi, chiếc rìu đang bay | 2 |
+| `Du_phaotep` | Pháo Tép | 2 |
+| `Bua_rangsoi` | bùa Răng Sói | 2 |
+
+Code cần nối:
+- `DoDungView.art()` đang chỉ tìm `Du_` trong `Map3_Do` và `DoVat9`: thêm `VuKhiMap12`.
+- Cầm hai tay: `KhienGuom.Khien` và `RiuDoi.Riu2` là Model có khối `CamTrai`. Hàn `CamTrai` vào `LeftHand` với cùng `C0` như tay phải, các khối còn lại của Model đó hàn vào `CamTrai`. Chưa làm thì cả món theo tay phải, vẫn không chìm đất.
+- `RiuBay` có tâm ở giữa cán; muốn rìu xoay khi bay thì trong `fly()` nhân thêm góc quay quanh trục X.
+
+Khối trong `Map3` tải theo chỗ người đứng, có thể chưa tới hoặc bị dỡ khi đi xa. Đã sửa:
+- `NuocDep`: không giữ sẵn `NuocTrangTri`, `BotCao`, `BotThap`, `NoiCao`; thiếu thì bỏ qua, tới thì theo đúng mực nước. Ẩn hiện bằng `LocalTransparencyModifier`, còn `Transparency` để cho `XaGan`. Bọt bờ lúc nước thấp trước đây không bao giờ hiện, nay hiện.
+- `XaGan` Map 1: nhà bị dỡ rồi tải lại không còn bị kẹt ở trạng thái ẩn.
+- `ThoiTiet` cả ba map: đợi `game.Loaded` rồi mới tìm mây.
+- `TiengMap` và `XaGan` Map 2, Map 3 đã soi, không phải sửa.
+
+Đưa script vào `art` không cần Studio: `node tools/xuat-script.mjs 3:nuoc --place XemMap3.rbxlx`.
+
+**Chưa nhìn được:** sáu món mới xem bằng ảnh vẽ ngoài Studio. Bản sửa `NuocDep` đã thử bằng một máy khách (dỡ, đưa lại, đổi mực nước, đi qua ba chỗ), chưa chạy lại bài ba máy khách. `XaGan` Map 1 đã thử lúc chơi: dỡ một nhà lúc xa rồi tải lại lúc gần, hiện đủ.
