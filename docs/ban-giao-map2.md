@@ -4,6 +4,8 @@ Map 3.600 × 3.600 stud, cây khổng lồ cháy dở lệch tây bắc, ba rễ
 
 **Trạng thái (30/12/2026):** nội dung map đã khóa, từ đây chỉ sửa lỗi. Map, quái, boss, cơ quan rừng, Gió Đổi Chiều đã chạy trong game. Còn thiếu bước nào: mục 7.
 
+**Sửa sau quét chéo (31/12/2026):** suối lội được, khe có dốc lên, khối chặn đúng hình, xem `docs/map2-sua-quet-cheo.md`.
+
 **Nhánh:** `map2-ban-cuoi` là bản map mới nhất. Nhánh `buoc-11` đã ghép Map 2 từ bản 0abf661, chưa có tường viền: chép thêm `art/Map2_Canh.rbxm`, `art/Map2_Dat.rbxm` mới là đủ, code không phải sửa.
 
 Số tạm, cần duyệt trước khi cho người chơi:

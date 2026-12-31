@@ -49,7 +49,7 @@ do
 		end
 		-- lòng suối, hồ, khe nứt: ra tới viền thì chui vào chân núi
 		if v > -10 then dn += (v + 10) * 3 end
-		if vuc then if dn < 5 then local k = em((dn + 4) / 9) y = -42 * (1 - k) + y * k end elseif dn < 12 then local k = em((dn + 3) / 15) y = -4 * (1 - k) + y * k end
+		if vuc then if dn < 5 then local k = em((dn + 4) / 9) y = -42 * (1 - k) + y * k end elseif dn < 12 then local k = em((dn + 3) / 15) y = -2.7 * (1 - k) + y * k end -- đáy -2,7, mặt nước -1,2: sâu 1,5 thì lội bộ được, sâu hơn là phải bơi rồi kẹt ở bờ
 		if tg then local w = if tg.loai == "go" then 26 elseif tg.loai == "re" then 13 else 9 w += noise(x / 15, z / 15, 4.4) * 4
 			if dt <= 0 then y = tg.cao if tg.loai == "re" then y -= 4 * em(1 + dt / 11) - RANH(x, z, dt) * 0.55 * em((-dt - 6) / 8) end elseif dt < w then local k = dt / w if tg.loai == "re" then k = 1 - (1 - k) * em((dd - 1) / 7) end -- chân rễ không lấn ra đường chui dưới
 				y = (if tg.loai == "re" then tg.cao - 4 else tg.cao) * (1 - k) + y * k end end
