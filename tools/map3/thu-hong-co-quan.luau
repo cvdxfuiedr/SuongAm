@@ -1,5 +1,5 @@
--- thử kiem-co-quan bằng bản cố tình làm hỏng: phần này phá tám chỗ, kiem-co-quan phải báo HỎNG đủ tám nhóm. Xong thì dựng lại co-quan
+-- thử kiem-co-quan bằng bản cố tình làm hỏng: phần này phá chín chỗ, kiem-co-quan phải báo HỎNG đủ chín nhóm. Xong thì dựng lại co-quan
 local CS = game:GetService("CollectionService") local function G(t, i) for _, m in CS:GetTagged(t) do if m.Name:match("%d+$") == tostring(i) then return m end end end local K = KHO.CoQuan
 local function CHAN2(p, s) local q = P(K, s, CF(p), C3(200, 0, 0), M.Slate) q.Name = "Pha" end
 CHAN2(G("Map3_BeCong", 1).WorldPivot * V(0, 4, -18), V(6, 8, 4)) CHAN2(G("Map3_SanBanhXe", 1).WorldPivot * V(0, 14, 0), V(8, 2, 8)) local b = G("Map3_BeKeoDay", 1) CHAN2((b.BenA.Position + b.BenB.Position) / 2, V(8, 8, 8)) G("Map3_CauVanMuc", 1).Van2.Chan:Destroy()
-G("Map3_ChuongThuyen", 1).Linh:SetAttribute("Id", "Sai") G("Map3_ThungNoi", 1):Destroy() CHAN2(CS:GetTagged("Map3_LoTrinhTang")[1]["9"].Position, V(12, 20, 12)) CS:GetTagged("Map3_ThuyenTang")[1].Den3:Destroy() print("đã phá 8 chỗ")
+G("Map3_ChuongThuyen", 1).Linh:SetAttribute("Id", "Sai") G("Map3_ThungNoi", 1):Destroy() CHAN2(CS:GetTagged("Map3_LoTrinhTang")[1]["9"].Position, V(12, 20, 12)) CS:GetTagged("Map3_ThuyenTang")[1].Den3:Destroy() CHAN2(G("Map3_LongChuong", 1).WorldPivot * V(0, 25, 0), V(6, 3, 6)) print("đã phá 9 chỗ")
