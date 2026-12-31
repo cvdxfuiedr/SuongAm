@@ -43,8 +43,8 @@ local function TRAO(y, dt, c) local dy = if yT then y - yT else 0 yT = y if math
 	return k end
 local cu, troi = 0, 0 RS.Heartbeat:Connect(function(dt) local y, t = mat[1].Position.Y + 0.5, os.clock() local c = W.CurrentCamera.CFrame.Position
 	local duoi = c.Y < y - 0.1 and y > THAP + 2 if cc.Enabled ~= duoi then cc.Enabled, mo.Enabled = duoi, duoi end
-	cu += dt if cu < 0.05 then return end local k = TRAO(y, cu, c) troi += cu * (1 + 5 * k) cu = 0 t = troi
-	for i, p in mat do local a, b = p:FindFirstChild("Song0"), p:FindFirstChild("Song1") if a then a.OffsetStudsU, a.OffsetStudsV = t * 1.3 %% 46, t * 0.7 %% 46 a.Transparency = 0.84 - 0.07 * k end if b then b.OffsetStudsU, b.OffsetStudsV = -t * 0.9 %% 87, t * 1.1 %% 87 end local s = Vector3.new(p.Position.X, y - 6, p.Position.Z) if (sau[i].Position - s).Magnitude > 0.02 then sau[i].Position = s end end
+	cu += dt if cu < 0.05 then return end local k = TRAO(y, cu, c) local song = W:GetAttribute("SongManh") or 0 troi += cu * (1 + 5 * k + 2.2 * song) cu = 0 t = troi
+	for i, p in mat do local a, b = p:FindFirstChild("Song0"), p:FindFirstChild("Song1") if a then a.OffsetStudsU, a.OffsetStudsV = t * 1.3 %% 46, t * 0.7 %% 46 a.Transparency = 0.84 - 0.07 * k - 0.06 * song end if b then b.OffsetStudsU, b.OffsetStudsV = -t * 0.9 %% 87, t * 1.1 %% 87 end local s = Vector3.new(p.Position.X, y - 6, p.Position.Z) if (sau[i].Position - s).Magnitude > 0.02 then sau[i].Position = s end end
 	for ten, muc in NHOM do local on = if ten == "NoiCao" then y > THAP + 1 else math.abs(y - muc) < 0.4 if hien[ten] ~= on then hien[ten] = on for _, p in phu[ten]:GetDescendants() do AP(p, on) end end end end)
 ]==]
 local sp = game:GetService("StarterPlayer").StarterPlayerScripts local cu = sp:FindFirstChild("NuocDep") if cu then cu:Destroy() end local s = Instance.new("LocalScript") s.Name, s.Source, s.Parent = "NuocDep", NGUON:format(NUOC.cao, NUOC.thap), sp

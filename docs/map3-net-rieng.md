@@ -76,3 +76,27 @@ Chưa thử: hình mới cùng code game (có quái), điện thoại thật, nh
 Xuất tệp cho game: `node tools/map3/xuat.mjs XemMap3.rbxlx` ra sáu tệp `art/Map3_{Dat,Canh,NuocDep,XaGan,ThoiTiet,TiengMap}.rbxm`.
 
 Dựng lại: `node tools/map3/dung.mjs XemMap3 cay,ham,co-quan,nuoc,thoi-tiet,tieng`. Chạy lại `cay` thì phải chạy lại `ham` và `co-quan`.
+
+## Ba kiểu trời theo trận
+
+`ThoiTiet` đọc `workspace.DamKieu` do server đặt, đổi êm trong vài giây, chồng lên việc đổi trời theo nước. Bỏ trống thì như cũ.
+
+| `DamKieu` | Trời |
+|---|---|
+| `tang` | Mù là là dày sát nước, gần như không mưa, mây kín, tối và lạnh nhất |
+| `dia` | Mưa to, giọt nảy vòng trên mặt nước, sóng trôi nhanh, trời xanh xám |
+| `trong` | Tạnh mưa, mây thưa, sáng nhất |
+
+- `ThoiTiet` không đụng `Atmosphere`: FogView và NuocView giữ. Lúc chụp thử, độ mù xa được nhân 1,5 cho `tang`; muốn giống ảnh thì thêm `mu = 1.5` vào dòng `tang` của `DamKieu.luau`.
+- `ThoiTiet` ghi `SongManh` (0 tới 1) vào workspace ở máy mình, `NuocDep` đọc để cho sóng nhanh hơn.
+- Chụp và đo từng kiểu cùng góc: `node tools/map1/thu-troi.mjs XemMap3 DamKieu "-,tang,dia,trong" tmp/troi3 tools/map3/goc-troi.json`.
+
+## Ba món riêng của map
+
+`art/Map3_Do.rbxm` là một Folder có ba Model, sinh bằng `node tools/tao-do-map3.mjs --lam-lai`:
+
+| Model | Món | Khối mốc |
+|---|---|---|
+| `BuaXich` | Vũ khí Búa Xích, 60 khối. Xích vẽ cứng, võng về phía dưới khi buông tay | `Cam`, gắn tay như `VuKhi10` |
+| `Du_giaidoc` | Lọ Giải Độc, 18 khối | `Goc` ở tâm, như các món `Du_` trong `DoVat9` |
+| `Bua_vooc` | Bùa Vỏ Ốc Chìm, 29 khối | `Goc` ở tâm |
