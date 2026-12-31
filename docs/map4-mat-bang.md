@@ -1,6 +1,6 @@
 # Map 4: Thành Băng Gương, mặt bằng
 
-Bản trên giấy ngày 2026-12-31, **chờ sếp duyệt**, chưa dựng khối. Ý tưởng: [map4-y-tuong.md](map4-y-tuong.md), hướng A. Cỡ 3.600 stud.
+Bản trên giấy ngày 2026-12-31, chưa dựng khối. Sếp đã xem ảnh và chọn hướng A. Ý tưởng: [map4-y-tuong.md](map4-y-tuong.md), hướng A. Cỡ 3.600 stud.
 
 ![Mặt bằng Map 4](anh-map4/01-mat-bang.png)
 

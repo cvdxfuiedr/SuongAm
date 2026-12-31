@@ -1,6 +1,6 @@
 # Map 4: ba hướng ý tưởng
 
-Bản nháp ngày 2026-12-31, **chờ sếp chọn**. Đề xuất: hướng A. Mặt bằng của hướng A: [map4-mat-bang.md](map4-mat-bang.md).
+**Sếp đã chọn hướng A ngày 2026-12-31.** Hướng B và C giữ lại để tham khảo. Mặt bằng của hướng A: [map4-mat-bang.md](map4-mat-bang.md).
 
 ## So nhanh
 | | A. Thành Băng Gương | B. Thung Lũng Kim Giờ | C. Đèo Người Khổng Lồ Ngủ |
@@ -125,7 +125,7 @@ Quái Bờ Gương dùng chung dáng với Bờ Thật, khác lớp vỏ và th�
 | [Vùng núi tuyết Nightreign](https://maxroll.gg/elden-ring-nightreign/guides/shifting-earth-events) | Vùng khó cho phần thưởng riêng ở điểm cao | Núi treo xích, rồng băng của họ |
 | [RequestStreamAroundAsync](https://devforum.roblox.com/t/requeststreamaroundasync-timeout-not-documented/2963162) | Tải trước chỗ đến, không bảo đảm. Phải đọc lại trang chính thức trước khi viết mã | |
 
-## Sếp cần chọn
-1. Hướng A, B hay C. Em nghiêng về **A**.
-2. Nếu A: Bờ Gương khó hơn và đồ cao hơn (em đề xuất), hay hai bờ ngang nhau.
-3. Nếu A: cổng dùng được từ ngày 1 (em đề xuất), hay ngày 2 mới mở.
+## Đã chốt
+1. Hướng **A**: sếp chọn ngày 2026-12-31.
+2. Bờ Gương khó hơn và đồ cao hơn: làm theo đề xuất, sếp chưa nói riêng, đổi được.
+3. Cổng dùng được từ ngày 1: làm theo đề xuất, sếp chưa nói riêng, đổi được.
