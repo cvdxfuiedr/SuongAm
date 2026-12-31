@@ -864,7 +864,7 @@ return function(t)
 		local Do = require(Shared.DoDungLogic)
 		local function dung(id) return Do.count(Loot.state(p), id) end
 		go(san.X, san.Y + 0.5, san.Z)
-		check("có hình Búa Xích trong game", game:GetService("ReplicatedStorage").DoHoa:FindFirstChild("VuKhiMap3") and game:GetService("ReplicatedStorage").DoHoa.VuKhiMap3:FindFirstChild("BuaXich") ~= nil)
+		check("có hình Búa Xích trong game", game:GetService("ReplicatedStorage").DoHoa.Map3_Do:FindFirstChild("BuaXich") ~= nil and game:GetService("ReplicatedStorage").DoHoa.Map3_Do:FindFirstChild("Du_giaidoc") ~= nil)
 		-- Búa Xích: qua khiên thật, trong Mobs.strike
 		local function danh(kind, sau, loai)
 			local x, y, z = at().X, at().Y - 3, at().Z
@@ -886,7 +886,7 @@ return function(t)
 		Loot.changed(p)
 		until_(function() return me().f.mods.weapon == "BuaXich" end, 2)
 		local cua2, cong2, khien2 = danh("CuaMangMo", false), danh("KeGiuCong", true), danh("LinhKhienThap", false)
-		check("cầm Búa Xích trên tay thật", me().f.mods.weapon == "BuaXich" and p.Character:FindFirstChild("VuKhi") ~= nil and p.Character.VuKhi:GetAttribute("Ten") == "BuaXich" and p.Character.VuKhi:FindFirstChild("Xich0") ~= nil, me().f.mods.weapon)
+		check("cầm Búa Xích trên tay thật", me().f.mods.weapon == "BuaXich" and p.Character:FindFirstChild("VuKhi") ~= nil and p.Character.VuKhi:GetAttribute("Ten") == "BuaXich" and #p.Character.VuKhi:GetChildren() > 40, me().f.mods.weapon)
 		check("Búa Xích: mai cua, cửa cống, khiên tháp đều không cản được", cua2 > cua1 * 1.5 and cong2 > cong1 * 1.5 and khien2 > khien1 * 1.5, ("cua %d > %d, cống %d > %d, khiên %d > %d"):format(cua1, cua2, cong1, cong2, khien1, khien2))
 		check("ném dao lúc cầm Búa Xích thì khiên vẫn cản", danh("LinhKhienThap", false, "nem") < khien2 * 0.6)
 		-- Lọ Giải Độc: trúng phi tiêu thật
@@ -947,13 +947,14 @@ return function(t)
 		task.wait(7)
 		check("Vỏ Ốc: tới 70% máu thì thôi", math.abs(me().f.hp - me().f.hpMax * 0.7) < 1.5, me().f.hp / me().f.hpMax)
 		-- rớt mạng vào lại: còn nguyên
-		local vk, du = s.weapons[1].id, dung("giaidoc")
+		local vk, du, kieu = s.weapons[1].id, dung("giaidoc"), workspace:GetAttribute("DamKieu")
 		Fight.leave(p)
 		task.wait(1)
 		Fight.enter(p)
 		local lai = until_(function() return me() ~= nil and me().ready and Loot.state(p) ~= nil end, 10)
 		task.wait(1)
 		local s2 = Loot.state(p)
+		check("vào lại thì trời vẫn đúng kiểu của trận", kieu ~= nil and workspace:GetAttribute("DamKieu") == kieu and Nuoc.dam == kieu, kieu)
 		check("rớt mạng vào lại: còn Búa Xích, bùa, thuốc", lai and s2.weapons[1].id == vk and vk == "BuaXich" and s2.luat == "vooc" and dung("giaidoc") == du and me().f.mods.weapon == "BuaXich" and me().f.mods.luat == "vooc", ("%s %s %d"):format(s2.weapons[1].id, tostring(s2.luat), dung("giaidoc")))
 	elseif phan == "Q" then -- nét riêng của từng con, trên sân boss 1 cho phẳng
 		dungGio()

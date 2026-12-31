@@ -178,9 +178,9 @@
             "optional": "art/Map1_Quai2.rbxm"
           }
         },
-        "VuKhiMap3": {
+        "Map3_Do": {
           "$path": {
-            "optional": "art/VuKhiMap3.rbxm"
+            "optional": "art/Map3_Do.rbxm"
           }
         },
         "Map1_Quai3": {

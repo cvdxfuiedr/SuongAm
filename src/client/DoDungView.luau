@@ -26,7 +26,8 @@ end
 local function art(id: string): Model?
 	local lib = ReplicatedStorage:FindFirstChild("DoHoa")
 	lib = lib and lib:FindFirstChild("DoVat9")
-	local m = lib and (lib:FindFirstChild("Du_" .. id) or lib:FindFirstChild("Du_" .. id:gsub("_.*", "")))
+	local rieng = ReplicatedStorage.DoHoa:FindFirstChild("Map3_Do") -- đồ riêng Map 3
+	local m = rieng and rieng:FindFirstChild("Du_" .. id) or lib and (lib:FindFirstChild("Du_" .. id) or lib:FindFirstChild("Du_" .. id:gsub("_.*", "")))
 	return m and m:IsA("Model") and m or nil
 end
 

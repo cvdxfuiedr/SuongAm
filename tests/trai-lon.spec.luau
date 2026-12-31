@@ -50,6 +50,14 @@ for map = 1, 3 do
 	local gan = 1e9
 	for a = 1, #lon do for b = a + 1, #lon do gan = math.min(gan, math.sqrt((lon[a].x - lon[b].x) ^ 2 + (lon[a].z - lon[b].z) ^ 2)) end end
 	check(("map %d: hai trại lớn không nằm sát nhau"):format(map), gan > 350, gan)
+	local san, sat, ai = {}, 1e9, nil
+	if map == 1 then
+		for _, q in D[1].DIEM.SanBoss do table.insert(san, { q.x, q.z }) end
+	else
+		for _, q in D[map].MOC do if q[1] == "SanBoss" then table.insert(san, { q[2], q[4] }) end end
+	end
+	for _, t in lon do for _, q in san do local r = math.sqrt((t.x - q[1]) ^ 2 + (t.z - q[2]) ^ 2) if r < sat then sat, ai = r, t.i end end end
+	check(("map %d: trại lớn nằm ngoài vòng 140 stud của mọi sân boss"):format(map), #san >= 4 and sat > 140, ("gần nhất Trai%s, %.0f"):format(tostring(ai), sat))
 	-- số quái có thể hiện cùng lúc: ba người đứng ba nơi
 	local all, tong, max, qua = trai(map), 0, 0, 0
 	local function dem(x, z, team) local n = 0 for _, t in all do if (t.x - x) ^ 2 + (t.z - z) ^ 2 < 260 ^ 2 then n += #B.troops(t.c) + T.so(team) end end return n end
