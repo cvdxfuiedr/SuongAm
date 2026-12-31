@@ -84,7 +84,7 @@ Sếp chê Map 4 kém Map 1. Mới làm lại một cặp phố này. Các khu k
 
 **Góc hồ:** khoảng 330 lượt là của đất nền, bớt chất liệu hay làm mỏng đất đều không giảm. Phần đồ vật giảm được nhờ dồn chất liệu của đồ nhỏ. Mức 480 ở khung dẹt chưa đạt.
 
-**Đi xuyên, riêng cặp phố:** 7.392 lượt đâm, 51 lượt lún hơn mức cho phép, ví dụ ghi lại của cả tám khuôn đều ở độ cao lúc nhảy (bài chỉ ghi một vị trí mỗi khuôn). Nhiều nhất là hốc cửa sổ của một kiểu nhà đổ (`nha4_t`, 20 lượt).
+**Đi xuyên, riêng cặp phố:** 5.940 lượt đâm vào 38 khuôn, 51 lượt lún hơn mức cho phép, ví dụ ghi lại của cả tám khuôn đều ở độ cao lúc nhảy (bài chỉ ghi một vị trí mỗi khuôn). Nhiều nhất là hốc cửa sổ của một kiểu nhà đổ (`nha4_t`, 20 lượt).
 
 **Khu khác, chưa sửa:** bài soi báo có tường tàng hình ở `ga_t`, `nuhoang_g`, `nuhoang_t`, `tuong1` tới `tuong3`, `cong_t`, `cotcung_g`, `gaibang`. Chưa cho nhân vật đâm thử hết các khu này. Vật đặt lẻ không qua khuôn (dây đèn, mặt cầu) chưa có trong bài soi.
 
