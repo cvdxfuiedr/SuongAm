@@ -25,6 +25,7 @@ powershell -File tools\choi-thu-map3.ps1
 - Chuông đổ trước 20 giây, có dòng đếm giờ trên màn hình.
 - Nước cạn thì xuống được đáy đầm: ở đó có trại, boss nhỏ và rương tốt.
 - Nước dâng mà còn ở dưới thì bị cuốn vào bờ, mất 15% máu. Lặn lại trong 30 giây thì mất 30%. Không chết vì nước.
+- Lúc nước đầy vẫn đi khô chân được tới mọi trại và sân boss trên cạn, qua cầu và đường đê.
 - Túi Đốm Sáng rơi dưới đáy tự nổi lên bờ.
 
 ## Quái: cách đánh
