@@ -188,3 +188,13 @@ Phần chênh với bản gốc là hình trưng bày `TrumLai` và hai Model th
 `Technology` trong mẫu Rojo phải có: thiếu thì Studio tự đổi ánh sáng sang kiểu khác. Studio không cho đọc `ModelStreamingBehavior` bằng lệnh nên thiết lập này chưa so được.
 
 Chưa kiểm: chạy với code game, điện thoại thật.
+
+## Ba kiểu trời theo trận
+
+Server đặt `workspace:SetAttribute("TroiKieu", tên)` lúc vào trận, bỏ trống thì trời như cũ. `ThoiTiet` ở máy người chơi tự đổi êm trong vài giây. Script không đụng `Atmosphere`, FogView vẫn giữ màu sương.
+
+| `TroiKieu` | Trời |
+|---|---|
+| `giong` | Đêm Giông: mưa nặng quất xiên, gió giật, chớp dày gấp ba, trời sẫm |
+| `hoang` | Hoàng Hôn Đỏ: tạnh mưa, mây rách, ánh đỏ đồng, tàn lửa bay |
+| `trang` | Trăng Lạnh: tạnh mưa, xanh bạc, hơi đất là là, gần như lặng gió |

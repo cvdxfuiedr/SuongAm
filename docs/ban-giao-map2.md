@@ -267,3 +267,14 @@ Hình chơi thật: `docs/anh-map2/10-trong-game.jpg`.
 - Điện thoại nhỏ (705 × 338): bản đồ nhỏ đè lên nút KHÓA; dòng "SƯƠNG ĐANG RÚT MÁU! THEO MŨI TÊN" chui dưới nút KỸ NĂNG.
 - Điện thoại có viền an toàn: lớp xanh khi đứng trong sương không phủ hết hai mép màn hình.
 - Bản đồ lớn Map 2 chưa có tên khu (đã ghi ở `docs/viec-con-lai-buoc-11.md`). Tên, chỗ và cỡ các khu có sẵn trong `tools/map2/bo-cuc.json`, mục `khu` và `noi`.
+
+## Ba kiểu trời theo trận
+
+Server đặt `workspace:SetAttribute("TroiKieu", tên)` lúc vào trận, bỏ trống thì trời như cũ. `ThoiTiet` ở máy người chơi tự đổi êm trong vài giây. Script không đụng `Atmosphere`, FogView vẫn giữ màu sương.
+Ba vùng trời và Gió Đổi Chiều vẫn chạy, chồng lên kiểu của trận.
+
+| `TroiKieu` | Trời |
+|---|---|
+| `lua` | Rừng Âm Ỉ: tro dày, than hồng bay khắp nơi, trời nâu đỏ sẫm |
+| `am` | Rừng Ẩm: mưa đen lất phất, hơi ẩm là là khắp map, trời lục xám, ít tro |
+| `thoang` | Gió Lùa: gió mạnh quét tro ngang, mây rách, sáng và nhìn xa nhất |
