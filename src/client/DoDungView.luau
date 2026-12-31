@@ -26,8 +26,14 @@ end
 local function art(id: string): Model?
 	local lib = ReplicatedStorage:FindFirstChild("DoHoa")
 	lib = lib and lib:FindFirstChild("DoVat9")
-	local rieng = ReplicatedStorage.DoHoa:FindFirstChild("Map3_Do") -- đồ riêng Map 3
-	local m = rieng and rieng:FindFirstChild("Du_" .. id) or lib and (lib:FindFirstChild("Du_" .. id) or lib:FindFirstChild("Du_" .. id:gsub("_.*", "")))
+	for _, file in { "Map3_Do", "VuKhiMap12" } do -- đồ riêng từng map
+		local rieng = ReplicatedStorage.DoHoa:FindFirstChild(file)
+		local x = rieng and rieng:FindFirstChild("Du_" .. id)
+		if x and x:IsA("Model") then
+			return x
+		end
+	end
+	local m = lib and (lib:FindFirstChild("Du_" .. id) or lib:FindFirstChild("Du_" .. id:gsub("_.*", "")))
 	return m and m:IsA("Model") and m or nil
 end
 
@@ -317,7 +323,7 @@ local function onFx(d)
 		local m = loose(d.id)
 		if m then
 			m.Parent = workspace
-			table.insert(flying, { m = m, from = Vector3.new(d.x, d.y, d.z), to = Vector3.new(d.tx, d.ty, d.tz), t0 = os.clock(), secs = d.secs, arc = (d.id == "dao" or d.id == "riu") and 0 or 5 })
+			table.insert(flying, { m = m, from = Vector3.new(d.x, d.y, d.z), to = Vector3.new(d.tx, d.ty, d.tz), t0 = os.clock(), secs = d.secs, arc = (d.id == "dao" or d.id == "riu") and 0 or 5, xoay = d.id == "riu" and math.pi * 2 or nil })
 		end
 	elseif d.kind == "no" then
 		burst(d)
@@ -343,7 +349,7 @@ local function fly()
 		else
 			local at = f.from:Lerp(f.to, u) + Vector3.new(0, f.arc * 4 * u * (1 - u), 0)
 			local cf = CFrame.lookAt(at, at + (f.to - f.from))
-			f.m:PivotTo(f.arc > 0 and cf * CFrame.Angles(-u * 9, 0, 0) or cf * CFrame.Angles(math.rad(-90), 0, 0))
+			f.m:PivotTo(f.xoay and cf * CFrame.Angles(-u * f.xoay, 0, 0) or f.arc > 0 and cf * CFrame.Angles(-u * 9, 0, 0) or cf * CFrame.Angles(math.rad(-90), 0, 0))
 		end
 	end
 end
