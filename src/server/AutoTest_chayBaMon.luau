@@ -186,6 +186,8 @@ return function(t)
 	souls = s.souls
 	Loot.gainTe(g.x, g.y, g.z)
 	check("chỉ giữ được 1, cái thừa đổi ra Đốm Sáng", Loot.te() == 1 and s.souls > souls)
+	task.wait(0.6)
+	Loot.moHom(p) -- mở luôn hòm của boss này, kẻo lát nữa lẫn với hòm boss đêm
 	Loot.sync(p)
 	table.clear(st().pending)
 	ask("bag", "tui")

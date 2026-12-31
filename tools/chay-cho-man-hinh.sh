@@ -36,7 +36,7 @@ for g in $G; do
   case $g in
     1) hai chayMap3W:300 chayMap3N:260 chayMap3A:300 chayMap3B:300 chayMap3E:300 chayMap3K:200 chayMap3Q:300 chayMap3O:160 chayMap3T:120 chayCam:200::chup chayMap3D:300 chayMap3L:240 chayMap3C:400 chayMap3G:400 chayMap3V:200
        mot chayMap3H:280:3 ;;
-    2) hai chayHack:240 chayBaMon:300 chayHom:160 chayMap2O:160 chayM1:300 chayCanh:300 chayMo:300 tranNgan:300 chayMap2C:400 chayMap2D:300 chayMap2E:300 chayMap:240 chayMap1CQ:300 tranH:300 chayLinh2:240 chayBossA:300 chayBossB:300 chayQuaiRung:300 chayNai:300 chaySK:240 ;;
+    2) hai chayHack:240 chayBaMon:300 chayHom:160 chayMap2O:160 chayM1:300 chayCanh:300 chayMo:300 tranNgan:300 chayMap2C:400 chayMap2D:300 chayMap2E:300 chayMap:240 chayMap1CQ:480 tranH:300 chayLinh2:240 chayBossA:300 chayBossB:300 chayQuaiRung:300 chayNai:300 chaySK:240 ;;
     3) NGAY=1 hai chayMap3C:1300 ;;
   esac
 done

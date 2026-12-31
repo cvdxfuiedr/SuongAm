@@ -173,6 +173,8 @@ return function(t)
 		hack("noclip", dir * 16, 1.6)
 		check("đi xuyên tường: bị kéo về", until_(function() return (why.tuong or 0) > 0 and (at() - wall):Dot(dir) < 0 end, 3), ("%s, lệch %.0f"):format(said(), (at() - wall):Dot(dir)))
 	end
+	-- đòn xuyên tường vừa rồi có thể còn đang bị khóa: lúc khóa thì toạ độ gửi lên bị bỏ qua sẵn, chẳng thử được gì
+	until_(function() return not ChongHack.debug()[p].lockTill end, 20)
 	home = base()
 	hack("bad", "xa")
 	check("toạ độ 1 tỉ: về chỗ cũ, trận vẫn chạy", until_(function() return flat(at(), home) < 12 end, 6) and (why.so or 0) > 0 and Run.stage == "day", ("%s %s"):format(said(), tostring(at())))
