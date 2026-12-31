@@ -1,6 +1,6 @@
 -- vẽ Cổng Gương phủ lên khung khối thô: khối cũ giữ nguyên để chặn người, chỉ ẩn hình. DS: tên các cổng đã vẽ
 --@nap kho.luau
-local DS = {["Cổng Phố"] = true}
+local DS = nil -- nil: vẽ mọi cổng
 -- khối chặn thật nằm ở cong.luau, ghi lại đây để soi hình có khớp không
 local function COT(a, b) return {{V(5, 26, 5), CF(-10, a, 0)}, {V(5, 26, 5), CF(10, b, 0)}} end local SOIT = COT(11, 1) SOIT[3] = {V(5, 5, 5), CF(14.5, 1.5, 3) * CFrame.Angles(0.3, 0.5, 0.2)}
 KHUON("cong_g", function(m) HO(m, 25, 0.5, 9, 0, 0, -1, G2) HO(m, 19, 0.5, 6, 0, 0.24, -1.6, G1)
@@ -22,6 +22,6 @@ KHUON("cong_t", function(m) HO(m, 25, 0.5, 9, 0, 0, -1, T3) HO(m, 12, 0.5, 6, -3
 	-- khối đá rơi cạnh cột cụt
 	DATME(m, "da1", CF(14.5, 0.4, 3) * CFrame.Angles(0.3, 0.5, 0.2), V(0.56, 0.6, 0.56), T3, SL) DONG(m, 12, -3.4, 1.8, 5) DONG(m, -13, 2, 1.6, 5) HO(m, 6, 0.6, 3, 11, 0.3, 4.4, TUT, TU)
 	for a = 0, 3 do HX(m, CF(19, 0, -4) * MAT(a, 7.2, 7.2), if a == 1 then 4 else 7.6, 0.5, 0.6, 0, 0.3, 0, T1) end end, {}, SOIT)
-local ra = MOI("CongVe", "Model") local n = 0 for i, c in BC.cong do local g = KHO.CongGuong:FindFirstChild("Cong" .. i) if not DS[c.ten] or not g then continue end for _, p in g:GetChildren() do if p:IsA("BasePart") and p.Name == "Part" then p.Transparency, p.CastShadow = 1, false end end
+local ra = MOI("CongVe", "Model") local n = 0 for i, c in BC.cong do local g = KHO.CongGuong:FindFirstChild("Cong" .. i) if DS and not DS[c.ten] or not g then continue end for _, p in g:GetChildren() do if p:IsA("BasePart") and p.Name == "Part" then p.Transparency, p.CastShadow = 1, false end end
 	local y = H(c.x, c.z) DAT(ra, if c.ben == "that" then "cong_t" else "cong_g", CFrame.lookAt(V(c.x, y, c.z), V(c.x + c.fx, y, c.z + c.fz))) n += 1 end
 ra.Parent = KHO print("cổng đã vẽ", n) BAOKHUON() BAOSOI() DEM(ra)
