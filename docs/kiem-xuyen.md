@@ -23,7 +23,7 @@ Bài tách từng khối gộp về đúng mảnh gốc rồi bắn 16 tia quanh
 ## Kết quả Map 1 (2027-01-01)
 | | Trước | Sau |
 |---|---|---|
-| Vật bị lún, đi bộ gặp | 2.970 | 77 |
+| Vật bị lún, đi bộ gặp | 2.842 | 77 |
 | Khối chặn cản quá xa hình | 1.228 | 149 |
 | Nhân vật thật đâm 30 chỗ nặng: lọt vào hình | 28 | 7 (1 tới 29 khung hình) |
 | Máy quay chui qua, trong 30 chỗ | 9 | 0 |
