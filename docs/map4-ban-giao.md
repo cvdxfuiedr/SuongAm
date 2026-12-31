@@ -1,6 +1,6 @@
 # Map 4: bàn giao
 
-Ngày 2026-12-31. **Khối thô đã xong**, đã quét, đã đẩy (commit `f8bef21`). Sếp chưa duyệt. Đừng vẽ chi tiết trước khi sếp duyệt.
+Ngày 2026-12-31. **Khối thô đã xong**, đã quét, đã đẩy (commit `f8bef21`). Sếp đã duyệt và chọn gom nhà lại. Đã gom xong thành phố, **chờ sếp xem ảnh mới**, chưa vẽ chi tiết. Phần chưa chạy được ghi ở cuối [map4-khoi-tho.md](map4-khoi-tho.md).
 
 ## Đọc gì
 | Tệp | Đọc đoạn nào |
@@ -16,6 +16,8 @@ Ngày 2026-12-31. **Khối thô đã xong**, đã quét, đã đẩy (commit `f8
 |---|---|
 | `bo-cuc.json`, `cong.json` | Vị trí mọi thứ, vị trí và hướng 16 cổng |
 | `cao.luau` | `H` độ cao, `CACH` khoảng cách, `BEN` bờ nào, `LAT` điểm soi |
+| `xep-pho.mjs`, `kiem-pho.mjs`, `pho.json` | Xếp dãy phố và kiểm, chạy ngoài Studio. Đổi xong dựng lại `dat,cong,khoi` |
+| `goc-pho.mjs` | Góc chụp đúng tầm mắt người chơi trong phố |
 | `troi`, `dat`, `cong`, `khoi` | Dựng, chạy theo thứ tự này qua `dung.mjs` |
 | `kiem-duong`, `kiem-vat` | Kiểm, chạy sau mỗi lần sửa |
 | `pha` | Phá năm chỗ để thử bài kiểm. Đừng lưu |
@@ -36,6 +38,8 @@ Ví dụ: `node tools/map4/dung.mjs XemMap4 khoi,kiem-duong`. Thêm `LUU=1` ở 
 - **Màu đất** đổi theo chất liệu cho cả map. Hai bờ dùng hai bộ chất liệu riêng, đừng dùng lẫn.
 - **Nối ống `| head`** vào `dung.mjs` khi chụp làm đứt giữa chừng, ảnh cũ còn lại lẫn với ảnh mới.
 - **Từ Map 3:** cơ quan không được lấn đường chính; mái và tường không được đâm xuyên giếng, hầm.
+
+- **Máy khóa màn hình:** không chụp được, độ nặng ra 0, nút tương tác không nhận bấm. Người máy và thử cổng vẫn chạy.
 
 ## Thiết kế chi tiết phải có
 - Ít nhất **ba kiểu trời theo trận**, vẽ ở bước chi tiết. Bão không che tầm nhìn gần.
