@@ -1,6 +1,6 @@
 # Map 4: bàn giao
 
-Ngày 2026-12-31. **Khối thô đã xong**, đã quét, đã đẩy (commit `f8bef21`). Sếp đã duyệt và chọn gom nhà lại. Đã gom xong thành phố, sếp duyệt vẽ chi tiết (phiên điều phối báo lại). Đợt 1 (cặp Phố Thổi Kính và Phố Không Người, Cổng Phố, trời) đã vẽ và kiểm xong ngày 2027-01-01, đợi sếp xem rồi mới làm đợt 2.
+Ngày 2027-01-01. **Phần hình của map đã vẽ xong**, không còn khối thô. Chi tiết, số đo và lệnh dựng lại ở [map4-ve-chi-tiet.md](map4-ve-chi-tiet.md). Còn lại: sếp đi thử, quái, boss, cơ quan, đồ, nối code.
 
 ## Đọc gì
 | Tệp | Đọc đoạn nào |
@@ -49,6 +49,6 @@ Ví dụ: `node tools/map4/dung.mjs XemMap4 khoi,kiem-duong`. Thêm `LUU=1` ở 
 - Gộp khối để bớt lượt vẽ: khối thô đã dùng 377 trên mức 585.
 
 ## Việc kế tiếp
-1. Sếp xem ảnh và đi thử khối thô, rồi sửa theo ý sếp.
-2. Vẽ chi tiết từng cặp khu, quét sau mỗi phần.
+1. Sếp đi thử map đã vẽ, rồi sửa theo ý sếp.
+2. Quái, lính, boss, cơ quan, đồ rơi, vũ khí riêng của map.
 3. Thử điện thoại thật và nhiều người cùng qua một cổng.

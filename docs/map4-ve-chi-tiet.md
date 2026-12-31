@@ -7,10 +7,9 @@ Theo [phong-cach-do-hoa.md](phong-cach-do-hoa.md). Nét riêng: **mỗi khuôn v
 | 1 | Cặp Phố Thổi Kính / Phố Không Người: 4 kiểu nhà, lò kính, đồ thợ, đèn, dây đèn, cổng, vành ngoài phố | **Sếp đã duyệt** (ảnh 18 tới 27) |
 | 1 | Trời: hai bờ hai trời, ba kiểu theo trận | **Sếp đã duyệt** (ảnh 28 tới 30) |
 | 2 | Bến Xe Trượt, Nhà Hát, bảy cặp cổng còn lại | **Xong** (ảnh 31 tới 42) |
-| 3 | Vườn Tượng, Đài Sao, Cung Gương, trại trên hồ | |
-| 4 | Xóm, tháp, cây, khoảng đất trống giữa các khu | |
-| 5 | Trại quái, chỗ nhỏ, phòng ẩn, Nhà Nguyện, lò rèn, cầu | |
-| 6 | Quái, boss, cơ quan, đồ; soát món còn thiếu rồi khóa nội dung | |
+| 3 | Vườn Tượng, Đài Sao | **Xong** (ảnh 43 tới 54) |
+| 4 | Cung Gương, hồ, cầu, sân boss, trại, miếu, lò rèn, lái buôn, phòng ẩn, nơi nhỏ, xóm, tháp, cây, đèn đường | **Xong** (ảnh 55 tới 74). Không còn khối thô |
+| 5 | Quái, boss, cơ quan, đồ; soát món còn thiếu rồi khóa nội dung | |
 
 ## Đợt 1
 | Tệp trong `tools/map4` | Việc |
@@ -55,6 +54,19 @@ Kiểm 2027-01-01: `kiem-duong` 1963/1963; người máy 529/529 mỗi chiều; 
 | `ve-sao.luau` | Tháp thiên văn. Khối `ThanThap` ẩn hình nhưng vẫn chặn, `LoiLen` giữ nguyên chỗ, thêm lan can. Nhà có vòm nhỏ, kính viễn vọng, quả cầu hỗn thiên |
 
 Kiểm 2027-01-01: `kiem-duong` 1963/1963; người máy 529/529 mỗi chiều, có leo cả hai tháp; khối chặn và vật lơ lửng sạch. Nặng nhất: máy thường 454 nghìn tam giác, nhiều lượt vẽ nhất 420; giả lập 4 GB 390 nghìn, 181.
+
+## Đợt 4
+| Tệp | Việc |
+|---|---|
+| `ve-diem.luau` | Ba kiểu cột sân boss, đồ riêng của năm boss nhỏ, lều ba màu, miếu, cửa xuất phát, lò rèn, bàn bản đồ, lái buôn, ba phòng ẩn, 30 cặp nơi nhỏ mỗi nơi một hình. Đặt đúng chỗ khối thô |
+| `ve-ngoai.luau` | Cung Gương, mười cầu, băng, thuyền, xóm, tháp chuông, hải đăng, cây, đèn đường |
+| `goc-dot4.json` | Góc chụp |
+
+**Dựng lại cả map:** `node tools/map4/dung.mjs XemMap4 troi,dat,cong,khoi,ve-pho,ve-xe,ve-hat,ve-tuong,ve-sao,ve-cong,ve-diem,ve-ngoai,thoi-tiet,kiem-duong`. Giữ thứ tự này, vì phần sau tránh chỗ phần trước.
+
+Kiểm 2027-01-01 trên bản dựng lại từ `cong`: `kiem-duong` 1963/1963; người máy 529/529 mỗi chiều; cổng 8/8; khối chặn và vật lơ lửng sạch. Nặng nhất: máy thường 522 nghìn tam giác, 531 lượt vẽ (giữa hồ nhìn dọc, mức 585); giả lập 4 GB 433 nghìn, 226.
+
+**Còn hở:** giữa hồ chỉ còn dư 54 lượt vẽ cho quái và boss. Chưa thử điện thoại thật. Cửa phòng ẩn, lái buôn, lò rèn mới có hình, chưa có cơ chế.
 
 ## Trời
 Bờ Thật là ngày xám, Bờ Gương là đêm trăng. Đi bộ qua hồ thì mặt trời lặn dần; qua cổng thì đổi ngay. Trận đang là đêm thì hai bờ đều đêm.
