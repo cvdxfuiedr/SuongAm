@@ -1,6 +1,6 @@
 # Map 4: bàn giao
 
-Ngày 2026-12-31. **Khối thô đã xong**, đã quét, đã đẩy (commit `f8bef21`). Sếp đã duyệt và chọn gom nhà lại. Đã gom xong thành phố, sếp duyệt vẽ chi tiết (phiên điều phối báo lại). Đang vẽ đợt 1: cặp Phố Thổi Kính và Phố Không Người.
+Ngày 2026-12-31. **Khối thô đã xong**, đã quét, đã đẩy (commit `f8bef21`). Sếp đã duyệt và chọn gom nhà lại. Đã gom xong thành phố, sếp duyệt vẽ chi tiết (phiên điều phối báo lại). Đợt 1 (cặp Phố Thổi Kính và Phố Không Người, Cổng Phố, trời) đã vẽ và kiểm xong ngày 2027-01-01, đợi sếp xem rồi mới làm đợt 2.
 
 ## Đọc gì
 | Tệp | Đọc đoạn nào |
