@@ -1,0 +1,2 @@
+-- in chỗ đứng của các món lớn (tên, x, y đất, z) để lấy góc chụp
+local thay = {} for _, e in KHO:GetDescendants() do if e:IsA("BasePart") and e.Name:match("^banhcap") or e.Name:match("^matlon") or e.Name:match("^banta") or e.Name:match("^nuhoang") or e.Name:match("^vongsao") or e.Name:match("^thapsao") then if e:IsA("BasePart") then local x, z = e.Position.X, e.Position.Z local k = e.Name .. math.floor(x / 30) .. "," .. math.floor(z / 30) if not thay[k] then thay[k] = true print(string.format("%s %.0f %.1f %.0f", e.Name, x, H(x, z), z)) end end end end
