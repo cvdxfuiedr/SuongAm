@@ -79,15 +79,27 @@ local function moved(w, to: Vector3, pull: boolean?)
 	w.last = to
 end
 
+ChongHack.CHO_DAT = 7 -- giây, client/DoiDat chờ 6
 -- dời 1 người tới cf (vị trí của HumanoidRootPart). Mọi phần của server dùng hàm này thay cho PivotTo
 function ChongHack.place(p: Player, cf: CFrame)
 	local char = p.Character
 	local w = watched[p]
 	if w and w.root.Parent then
+		if (cf.Position - w.last).Magnitude > 40 then
+			w.den, w.denTill = cf.Position, os.clock() + ChongHack.CHO_DAT
+		end
 		moved(w, cf.Position)
 		w.root.Parent:PivotTo(cf)
 	elseif char then
 		char:PivotTo(cf)
+	end
+end
+
+-- quái vừa đẩy (hút) người này nhanh chừng v trong giay giây: cho đi nhanh thêm đúng chừng đó, dư ra một lúc cho đường truyền
+function ChongHack.day(p: Player, v: number, giay: number)
+	local w = watched[p]
+	if w then
+		w.dayV, w.dayTill = v, os.clock() + giay + 0.6
 	end
 end
 
@@ -160,6 +172,12 @@ local function check(p: Player, w, now: number)
 		return
 	end
 	local pos = root.Position
+	-- vừa bị dời xa: máy đó chưa tải kịp đất thì tự neo tại chỗ (client/DoiDat). Đứng yên đúng chỗ server đặt thì không phải bay
+	if w.den and now < w.denTill and (pos - w.den).Magnitude < 1.5 then -- chỗ khác thì vẫn dò như thường
+		w.r.at, w.r.safeAt, w.r.airAt = now, now, nil
+		w.last = pos
+		return
+	end
 	local kind, gap
 	if pos == pos then -- NaN thì khỏi dò
 		kind, gap = ground(w, pos)
@@ -170,7 +188,7 @@ local function check(p: Player, w, now: number)
 	end
 	local why = M.step(w.r, now, pos.X, pos.Y, pos.Z, {
 		cap = M.cap({ f = d.f, crawl = d.down ~= nil, cham = workspace:GetServerTimeNow() < (d.chamTill or 0) and Rung.HO.k or nil, fighting = p:GetAttribute("GiaoTranh") == true }, workspace:GetServerTimeNow()),
-		push = pushed(pos), late = math.clamp(p:GetNetworkPing() * 2 + d.lag, 0, 0.6),
+		push = pushed(pos) + (now < (w.dayTill or 0) and w.dayV or 0), late = math.clamp(p:GetNetworkPing() * 2 + d.lag, 0, 0.6),
 		ground = kind, gap = gap, clear = clear,
 	})
 	if why then

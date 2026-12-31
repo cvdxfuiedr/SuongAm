@@ -8,6 +8,7 @@ local DT = require(Shared.DongTacLogic) -- động tác trong art/DongTac.rbxm, 
 local B = require(Shared.BossConfig)
 local BL = require(Shared.BossLogic)
 local DoKho = require(Shared.DoKhoLogic)
+local MAP = require(Shared.RunConfig).MAP
 local Chat = require(Shared.ChatLogic)
 local Fx = require(script.Parent.Fx)
 local AmThanh = require(script.Parent.AmThanh)
@@ -99,7 +100,7 @@ end
 function V.build()
 	unbuild()
 	local function tim(name: string): Instance? -- bản vẽ lại thắng bản cũ
-		for _, kho in { "Map1_BossVo", "Map1_Trum", "Map2_Trum" } do
+		for _, kho in { (MAP == 3 or name == "LaoLaiDoChim") and "Map3_Trum" or "", "Map1_BossVo", "Map1_Trum", "Map2_Trum" } do
 			local moi = ReplicatedStorage.DoHoa:FindFirstChild(kho)
 			local m = moi and moi:FindFirstChild(name)
 			if m then
@@ -212,7 +213,7 @@ function V.beat(t, x, z, yaw, st, hp, poise, finished, figs)
 	local first = V.state == "none"
 	if first then
 		for _, at in V.cfg.PHASE_AT do -- vào giữa trận: suy pha từ máu
-			V.pha += hp <= at * V.maxHp and st ~= "roar" and 1 or 0
+			V.pha += hp <= at * V.maxHp and (st ~= "roar" or V.cfg.DOI_DANG ~= nil) and 1 or 0
 		end
 		put(b, x, z, yaw)
 		if st == "wake" then
@@ -626,7 +627,7 @@ end
 -- ===== sự kiện từ server =====
 function V.reset(maxHp: number, id: string?)
 	V.cfg = DoKho.boss(B.get(id), workspace:GetAttribute("BacKho")) -- cùng bảng số với server, kể cả mốc đổi pha
-	V.id, V.pha = V.cfg.id, 1
+	V.id, V.pha, V.doiAt = V.cfg.id, 1, nil
 	art = ArtNames.BOSS[V.id]
 	V.maxHp, V.hp, V.poise, V.state, attack, V.freezeUntil, V.hidden, since = maxHp, maxHp, V.cfg.POISE, "none", nil, 0, false, 0
 	V.chuong, V.chuongTill, V.vang = 0, math.huge, 0
@@ -764,7 +765,12 @@ function V.event(e)
 		Fx.play("Choang", V.pos + Vector3.new(0, V.cfg.DOT + 3, 0))
 		Fx.kick(0.6)
 	elseif e.type == "roar" then
-		attack, V.pha = nil, e.phase
+		attack = nil
+		if V.cfg.DOI_DANG then -- gục xuống đã, lúc dậy mới đổi hình
+			V.doiAt = e.untilT - V.cfg.ROAR
+		else
+			V.pha = e.phase
+		end
 		wipe("don")
 		dropFakes()
 		Fx.play("SongDat", V.pos + Vector3.new(0, 1, 0), "Gam_" .. V.id)
@@ -819,6 +825,10 @@ local function wantPose(b, now: number)
 			return held(b, "Choang", now), 9
 		elseif V.state == "daze" then
 			return held(b, set.Loang and "Loang" or "Choang", now), 9
+		elseif V.doiAt and now < V.doiAt + V.cfg.ROAR then
+			b.heldName = nil
+			local gio = now - V.doiAt
+			return Poses.eval(set.DoiDang, math.clamp(gio < V.cfg.DOI_DANG and gio / V.cfg.DOI_DANG or 1 + (gio - V.cfg.DOI_DANG) / (V.cfg.ROAR - V.cfg.DOI_DANG), 0, 2)), 14
 		elseif V.state == "roar" or V.state == "wake" then
 			return held(b, "Gam", now), 8
 		elseif V.state == "dead" then
@@ -960,6 +970,11 @@ function V.step(now: number, dt: number)
 	if not real or V.state == "none" then
 		return
 	end
+	if V.doiAt and V.pha == 1 and now >= V.doiAt + V.cfg.DOI_DANG then
+		V.pha = 2
+		Fx.play("SongDat", V.pos + Vector3.new(0, 1, 0), "Gam_" .. V.id)
+		Fx.kick(0.9)
+	end
 	local origin, k = V.origin(), 1 - math.exp(-18 * dt)
 	for _, b in bodies do
 		if b.on then
@@ -1004,7 +1019,7 @@ function V.step(now: number, dt: number)
 			-- sắp trúng: mắt loé + tiếng
 			if b == who and not warned and now < attack.hitAt and attack.hitAt - now < 0.45 then
 				warned = true
-				local mat = art.MAT
+				local mat = MAP == 3 and art.MAT_3 or art.MAT
 				Fx.play("BaoDon", ((world[mat[1]] or base) * CFrame.new(mat[2], mat[3], mat[4])).Position)
 			end
 		end

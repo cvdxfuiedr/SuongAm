@@ -10,6 +10,7 @@ local Fog = require(script.Parent.Fog)
 local Kho = require(script.Parent.Kho)
 local Loot = require(script.Parent.Loot)
 local SuKien = require(script.Parent.SuKien)
+local CoQuanDam = require(script.Parent.CoQuanDam)
 local ChonTran = require(script.Parent.ChonTran)
 
 -- onBack(player, số giây vắng, cả đội cùng vắng): DoLuong nghe
@@ -102,6 +103,7 @@ function VaoLai.vao(p: Player): boolean
 		Fight.resume(p, dt, V.BOSS_CHO)
 		Loot.doi(dt)
 		SuKien.doi(dt)
+		CoQuanDam.doi(dt)
 		ChonTran.doi(dt)
 	end
 	ve[p] = Run.stage == "day" and v.x and { x = v.x, y = v.y, z = v.z } or nil

@@ -9,6 +9,7 @@ local K = require("../../src/shared/LootLogic")
 local C = require("../../src/shared/CombatConfig")
 local R = require("../../src/shared/RunConfig")
 local SK = require("../../src/shared/SuKienLogic")
+local TL = require("../../src/shared/TraiLon")
 local S = {}
 
 -- máu quái dọn được mỗi giây khi sát thương x1. Đám đông thì mất công chạy theo từng con
@@ -93,9 +94,14 @@ function S.match(seed: number, team: number, cham: number?, mo: boolean?, ngan: 
 			local bac = BM.tier(pick.quan and pick.quan.Bac or pick.loai == "BossNho" and BM.BAC_NHO or 1, day)
 			if pick.quan then
 				local q = pick.quan
-				for _, t in BM.troops({ linh = q.Linh, cho = q.Cho, xa = q.Xa, qua = q.Qua, captain = q.TinhNhue }, q.Doi and BM.army(seed) or nil) do
+				local c = S.CU and { linh = q.Linh or 0, cho = q.Cho or 0, xa = q.Xa or 0, qua = q.Qua or 0, captain = q.TinhNhue } or TL.sua(1, pick.i, { linh = q.Linh or 0, cho = q.Cho or 0, xa = q.Xa or 0, qua = q.Qua or 0, captain = q.TinhNhue })
+				local quan = q.Doi and BM.army(seed) or nil
+				local list = BM.troops(c, quan)
+				for _, t in S.CU and {} or BM.them(c, quan, team) do table.insert(list, t) end
+				if c.lon then take(s, K.reward(seed, visits + 500, 1, math.min(3, bac + 1))[math.floor(rand() * 3) + 1]) end
+				for _, t in list do
 					clear(t[1], t[2], bac, DAM)
-					gain(K.mobSouls(t[1], t[2], bac))
+					gain(K.mobSouls(t[1], t[2], bac) * (S.CU and 1 or TL.DOM[team]))
 					if t[2] then
 						caps += 1
 						if K.eliteStone(R.daySeed(seed, day), caps, 1) then da += 1 end

@@ -1,7 +1,8 @@
 -- Nhịp một trận: 2 ngày chạy sương + 1 trại nghỉ, 3 đêm boss, map 3.600 stud, mỗi ngày 15 phút. R.DAY tính bằng giây từ đầu ngày.
 local R = {}
 
-R.MAP = script and tonumber(workspace:GetAttribute("MapSo")) or 1 -- map mấy: 1 Thành Chuông Câm, 2 Rừng Tro Tàn. Đặt thuộc tính MapSo trên workspace trong file place
+R.MAP = script and tonumber(workspace:GetAttribute("MapSo")) or 1 -- map mấy: 1 Thành Chuông Câm, 2 Rừng Tro Tàn, 3 Đầm Chuông Chìm. Đặt thuộc tính MapSo trên workspace trong file place
+R.RIENG = R.MAP == 2 or R.MAP == 3 -- map dựng sẵn cả sân boss, mốc đứng yên, bảng riêng (MapRieng). Map 1 thì không
 R.HALF = 1800 -- nửa cạnh map. Người đi được tới viền khoảng 1.717, góc xa tâm nhất 2.195
 -- ===== vì sao vòng sương và mốc giờ là mấy số dưới đây (Map 1) =====
 -- Chạy 28 stud/giây lúc không đánh nhau. Đường vòng qua cổng thành, vách, nhà: đo trong Studio từ 6 chỗ xuất phát và 6 sân thì trung bình 1,1 lần đường thẳng, 99% dưới 1,65.
@@ -26,7 +27,7 @@ for _, e in R.DAY do
 end
 R.R0 = 2600 -- bán kính lúc mở: trùm cả góc map (1.800 x 1,414 = 2.546)
 R.R1 = 990 -- 55% đường kính map
-R.R2 = R.MAP == 2 and 140 or 170 -- trùm trọn lòng sân boss (bán kính 140) và một dải quanh, tới đêm thì cả đội được đưa vào sân
+R.R2 = R.RIENG and 140 or 170 -- trùm trọn lòng sân boss (bán kính 140) và một dải quanh, tới đêm thì cả đội được đưa vào sân
 -- mất máu / giây theo số giây đứng trong sương. Đầy máu thì sống khoảng 97 giây, chạy được 97 x 21,5 = 2.080 stud: bằng quãng từ góc map xa nhất
 -- vào vòng 1 tính trung bình các trận, tức là lỡ cả lúc sương thu mà chạy ngay thì vẫn còn cửa sống. Vào lại vòng sáng thì tính lại từ đầu
 R.PAIN = { { upTo = 25, frac = 0.004 }, { upTo = 60, frac = 0.008 }, { upTo = 90, frac = 0.014 }, { upTo = math.huge, frac = 0.03 } }

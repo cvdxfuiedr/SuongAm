@@ -6,7 +6,8 @@ A.SAN = { "TamSan", "DiemBoss", "DiemNguoi" } -- art/SanDau.rbxm
 A.VU_KHI = { "ChuyDai" } -- art/VuKhi.rbxm, mỗi món có khối "Cam" (chỗ tay cầm)
 A.VU_KHI_MOI = { "GuomDai", "RiuLon", "GiaoDai" } -- art/VuKhiMoi.rbxm, luật như VuKhi
 A.VU_KHI_10 = { "DaoGam", "KiemBan", "BuaTa", "LuoiHai" } -- art/VuKhi10.rbxm, luật như VuKhi
-A.VU_KHI_FILE = { "VuKhi", "VuKhiMoi", "VuKhi10" } -- tìm vũ khí trong mấy file này, file trước thắng
+A.VU_KHI_MAP3 = { "BuaXich" } -- art/Map3_Do.rbxm (kèm Du_giaidoc, Bua_vooc), luật như VuKhi
+A.VU_KHI_FILE = { "VuKhi", "VuKhiMoi", "VuKhi10", "Map3_Do" } -- tìm vũ khí trong mấy file này, file trước thắng
 A.CAM = "Cam"
 
 -- art/Quai.rbxm: mỗi con 1 Model, bên trong ráp bộ phận giống boss (Khop là điểm xoay). Con nào không có bộ phận nào thì bỏ
@@ -73,6 +74,7 @@ A.BOSS = {
 		BO_PHAN = { "Goc", "Than", "Dau", "TayTrai", "CangTrai", "TayPhai", "CangPhai" },
 		CHA = { Dau = "Than", TayTrai = "Than", CangTrai = "TayTrai", TayPhai = "Than", CangPhai = "TayPhai" },
 		MAT = { "Dau", 0, 0.6, -2 },
+		MAT_3 = { "Dau", 0, 2.4, -3.2 }, -- hình to của Map 3
 	},
 	-- HINH: hiệu ứng riêng (art/HieuUng10.rbxm): tia = miếng bay theo vạch, song = mảnh của vòng sóng, no = nổ ở vòng tròn
 	QuyDaBao = {
@@ -100,6 +102,13 @@ A.BOSS = {
 		MAT = { "Dau", 0, 1.2, -1.4 },
 		HIEN = { MatTrai = { true }, MatPhai = { true } },
 		BONG = "BongNai",
+	},
+	-- art/Map3_Trum.rbxm. Dạng hai: áo rơi mất, thứ sống trong xác chui ra từ sống lưng
+	LaoLaiDoChim = {
+		BO_PHAN = { "Than", "Ao", "Dau", "TayTrai", "TayPhai", "Sao", "ChanTrai", "ChanPhai", "ConThu", "ChiTrai", "ChiPhai" },
+		CHA = { Ao = "Than", Dau = "Than", TayTrai = "Than", TayPhai = "Than", Sao = "TayPhai", ConThu = "Than", ChiTrai = "ConThu", ChiPhai = "ConThu" },
+		MAT = { "Dau", 0, 1.1, -1.6 },
+		HIEN = { Ao = { true }, ConThu = { false, true }, ChiTrai = { false, true }, ChiPhai = { false, true } },
 	},
 	NuHoangGuong = {
 		BO_PHAN = { "Vay", "Than", "Dau", "Vong", "TayTrai", "TayPhai", "Guom" },
@@ -136,10 +145,12 @@ A.AM_THANH = {
 	MUON = {
 		Gio_QuyDaBao = "Gio_CapChoXich", Gam_QuyDaBao = "Gam_CoThuTro", Gio_VuaSuong = "Gio_NuHoangGuong", Gam_VuaSuong = "Gam_KeGacChuong",
 		Gio_ChuaNaiBaBong = "Gio_CapChoXich", Gam_ChuaNaiBaBong = "Gam_CoThuTro",
+		Gio_LaoLaiDoChim = "Gio_MeDamLay", Gam_LaoLaiDoChim = "Gam_MeDamLay",
 		Gio_LaoTuong = "Gio_KeGacChuong", Gam_LaoTuong = "Gam_KeGacChuong",
 		SetDanh = "LuaRoi", TiengVong = "BossChem", Chat_mau = "TrungDon", Chat_bang = "GuongVo", Chat_doc = "BunNo",
 		SK_XeTang = "ThapChuong", SK_TanLua = "KN_ThoKhacAn", SK_KeSan = "Gam_CapChoXich", GatDon = "DoThuong", VoThung = "ReNo", NemDo = "Ne", BomNo = "LuaRoi", PhaCua = "TuXich",
 		CQ_Lun = "BaoDon", CQ_Ten = "BanCung", CQ_CuaMo = "TuXich", CQ_CuaDong = "TuXich", CQ_Gat = "TuXich", CQ_Den = "CauNguyen", CQ_ChuongLon = "ThapChuong", CQ_ChuongDot = "Gam_KeGacChuong", CQ_ChuongXong = "CC_ThoKhacAn", CQ_ChuongHong = "TuXich", CQ_Te = "CC_ThoKhacAn", CQ_Nghi = "QuaiGio", CQ_Bao = "Gam_CapChoXich", VoSanh = "GuongVo", DauLau = "TuXich",
+		NuocXa = "BunNo", VanRang = "BanCung",
 		R_MatTat = "BunNo", R_CayDay = "BanCung", R_CayQuet = "VungNang", R_La = "Ne", R_HoSup = "BunNo", R_Roi = "NgaXuong", R_Vong = "TuXich", R_QuaKeu = "QuaiGio", R_QuaRot = "QuaiChet" },
 }
 

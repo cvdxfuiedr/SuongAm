@@ -57,7 +57,7 @@ Máu gốc 300, thể lực 100. Đánh, né, đỡ đều tốn thể lực.
 - **Chết ban ngày:** mất 1 cấp, rơi hết Đốm Sáng thành một túi sáng tại chỗ, 4 giây sau sống lại. Quay lại nhặt được túi. Cả đội gục trong đêm thì thua trận.
 
 ## 4. Bốn nhân vật
-Hình: `art/NhanVat.rbxm` (**chưa có, đang chờ vẽ**). Khung mẫu: `art/mau/KhungNhanVat.rbxm`. Hiệu ứng chiêu: `art/HieuUngNhanVat.rbxm`.
+Hình: `art/NhanVat.rbxm` (đủ 4 người). Khung mẫu: `art/mau/KhungNhanVat.rbxm`. Hiệu ứng chiêu: `art/HieuUngNhanVat.rbxm`.
 
 | Tên trong file | Tên, vai | Vũ khí đầu | Nội tại | Kỹ năng (hồi chiêu) | Chiêu cuối |
 |---|---|---|---|---|---|
@@ -221,3 +221,13 @@ Bật bằng `workspace.MapSo = 2`. Chi tiết và số: `docs/hop-dong-co-quan.
 - Lái buôn đi rong trên lưng rễ, bán đồ hiếm. Ngày 1 rễ Nam, ngày 2 rễ Đông hoặc Tây. Lại gần thì ông đứng lại.
 - Đoàn xe tang có hình và lính riêng của rừng.
 - Đánh gãy nanh Lợn Than, gạc Thợ Săn Cụt Sừng thì mảnh văng ra đất.
+
+## Map 3, Đầm Chuông Chìm (đang thử, số tạm)
+
+Bật bằng `workspace.MapSo = 3`. Cách chơi thử: `docs/choi-thu-map3.md`. Hình: `docs/map3-mat-bang.md`, `docs/map3-quai-boss.md`.
+
+- Nước lên xuống theo giờ (`src/shared/NuocLogic.luau`, `src/server/Nuoc.luau`): ngày 1 đầy, rút 7:20, dâng 10:30. Ngày 2 cạn, dâng 7:30, rút 9:30. Ngày 3 cạn. Trận ngắn sớm hơn ngày 1 là 90 giây.
+- Bị ngập thì được đưa lên bờ, mất 15% máu, lặp lại trong 30 giây thì mất 30%. Quái trại dưới đáy cất đi, nước rút thì hiện lại.
+- 48 trại. Quái riêng: Đỉa Bùn, Kẻ Thổi Phi Tiêu, Nấm Đi Bộ, Kẻ Giữ Cống, Người Chết Đuối, Cua Mang Mộ, Lính Chèo Thuyền. Dùng chung Xạ Thủ.
+- Boss nhỏ: Khổng Lồ Phủ Rêu, Kẻ Cầm Đèn Tang (hình mới, đòn cũ), Mụ Lưới Chìm, Cá Nuốt Chuông, Cặp Thợ Lặn (`M.CAP`: hai con chung một chỗ canh, thưởng khi hạ đủ).
+- Boss đêm: đêm 1 dùng danh sách chung, đêm 2 Lão Lái Đò Chìm (`LaoLaiDoChim`, đổi dạng ở nửa máu, có đòn kéo người), đêm 3 Mẹ Đầm Lầy theo cỡ hình mới (`B.toRa`, chỉ đổi khi ở Map 3).

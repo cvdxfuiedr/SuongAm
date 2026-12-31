@@ -11,7 +11,7 @@ for (let m; (m = re.exec(s)) && (kho < 0 || m.index < kho);) {
   const a = s.indexOf('<string name="Name">', m.index) + 20, d = [...st, u8(s.slice(a, s.indexOf('<', a)))].join('/'); st.push(d.split('/').at(-1)); cay.set(d, (cay.get(d) || 0) + 1);
 }
 // phải có đúng một cái, không thì bản giao thiếu hoặc chồng hai bản
-const CAN = ['Workspace/Terrain', 'Workspace/Map2', ...['CoThu', 'Re', 'Khu', 'Cau', 'Diem', 'PhongAn', 'Moc', 'Rung', 'NetRieng'].map(t => 'Workspace/Map2/' + t), ...['ThoiTiet', 'XaGan'].map(t => 'StarterPlayer/StarterPlayerScripts/' + t)];
+const CAN = ['Workspace/Terrain', 'Workspace/Map2', ...['CoThu', 'Re', 'Khu', 'Cau', 'Diem', 'PhongAn', 'Moc', 'Rung', 'NetRieng', 'Vien'].map(t => 'Workspace/Map2/' + t), ...['ThoiTiet', 'XaGan'].map(t => 'StarterPlayer/StarterPlayerScripts/' + t)];
 for (const d of CAN) if (cay.get(d) !== 1) loi.push(`${d}: có ${cay.get(d) || 0}, cần 1`);
 // Workspace chỉ được có ba thứ này; ngoài ra không giao script nào khác
 for (const d of cay.keys()) if (/^Workspace\/[^/]+$/.test(d) && !/\/(Terrain|Map2|Camera)$/.test(d)) loi.push('đồ lạ ' + d);

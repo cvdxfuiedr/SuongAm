@@ -204,6 +204,9 @@ end
 
 -- chém trúng thân này thì ăn mấy phần sát thương
 function L.chiu(b, who: any?): number
+	if b.cfg.DOI_DANG and b.state == "roar" then
+		return 0
+	end
 	return b.cfg.BONG and who and who ~= b and b.cfg.BONG.chiu or 1
 end
 
@@ -674,7 +677,7 @@ end
 -- quiet: độc ăn dần, không tính là vừa bị đánh
 function L.hurt(b, damage: number, poise: number, now: number, who: any?, quiet: boolean?)
 	local ev, c = {}, b.cfg
-	if b.state == "dead" then
+	if b.state == "dead" or c.DOI_DANG and b.state == "roar" then -- đang đổi dạng: đánh không ăn
 		return ev
 	end
 	if c.PAIR then

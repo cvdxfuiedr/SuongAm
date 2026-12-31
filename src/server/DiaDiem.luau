@@ -223,5 +223,6 @@ end
 
 Loot.command("ren", forge)
 DoDung.start()
+require(script.Parent.BuaMap).start()
 
 return DiaDiem

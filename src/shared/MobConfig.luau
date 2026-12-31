@@ -100,6 +100,28 @@ M.KINDS = {
 		attacks = { LeDam = 3, LeQuet = 2 },
 	},
 
+	-- ===== hai lính thêm cho Map 1 =====
+	-- Lính Khiên Tháp: khiên luôn che kín phía trước. Vòng ra sau lưng, đánh nặng hoặc chờ nó vừa đánh hụt. luon: lúc nào đi, đứng cũng đang che (góc goc mỗi bên), không cần bốc
+	LinhKhienThap = {
+		own = true, hp = 95, dmg = 1, poise = 26, radius = 1.8, height = 6.8,
+		walk = 4, run = 10, strafe = 3.5, turn = math.rad(125),
+		sight = 46, ring = 9.5, close = 5.2, startAt = 7.6,
+		cool = { 2.0, 3.4 },
+		flinch = 0.6, flinchEvery = 1.4, armor = 11,
+		block = { luon = true, goc = math.rad(75), secs = 0.35, heavy = 11, cut = 0.85 },
+		attacks = { SatChem = 3, SatHat = 2 },
+	},
+	-- Kẻ Thổi Kèn: yếu, giữ khoảng cách. Thấy người thì đưa kèn lên miệng, thổi xong là lính quanh đó kéo tới. Trúng một đòn lúc đang thổi là đứt
+	KeThoiKen = {
+		own = true, hp = 42, dmg = 0.7, poise = 10, radius = 1.4, height = 6, ranged = true,
+		walk = 5, run = 12, strafe = 5, back = 9, turn = math.rad(300),
+		sight = 56, ring = 22, near = 12, far = 34, startAt = 44, close = 5, chem = 7,
+		backFor = 1.2,
+		cool = { 1.6, 2.6 },
+		flinch = 0.5, flinchEvery = 0.6, armor = 3,
+		attacks = { ThoiKen = 40, KenGo = 1 },
+	},
+
 	-- Quạ Chân Sắt (Map 1): bổ nhào xuyên qua người, đáp xuống thở một nhịp rồi bay lùi ra xa. Đánh nó lúc vừa đáp. Mốc trại ghi số con ở thuộc tính Qua.
 	-- SỐ TẠM, bên code chưa duyệt. ranged: dùng vé của xạ thủ, nên không bổ cùng lúc với tên bắn. Bay chỉ là hình: vẫn đi trên mặt đất, không bay qua tường
 	QuaChanSat = {
@@ -311,6 +333,120 @@ M.KINDS = {
 		attacks = { LeChum = 4, LeMua = 3, LeSong = 3, LeGay = 6 },
 	},
 
+	-- ===== tám quái Đầm Chuông Chìm (Map 3; con thứ tám là Xạ Thủ), SỐ TẠM. Hình và gợi ý: docs/map3-quai-boss.md =====
+	-- Đỉa Bùn: đi bầy, nằm dưới bùn chờ, một con thấy người thì cả bầy trồi lên
+	DiaBun = {
+		own = true, thu = true, rinh = true, nghe = true, hp = 44, dmg = 0.85, poise = 8, radius = 1.5, height = 3.5,
+		walk = 5, run = 17, strafe = 8, turn = math.rad(460),
+		sight = 22, ring = 10, close = 5, startAt = 10,
+		cool = { 1.6, 3.1 },
+		flinch = 0.45, flinchEvery = 0.7, armor = 4,
+		attacks = { DiaPhong = 1 },
+	},
+	-- Kẻ Thổi Phi Tiêu: tên nhẹ, trúng ba lần gần nhau mới ngấm độc (tich ở đòn). Áp sát thì yếu
+	KeThoiPhiTieu = {
+		own = true, hp = 62, dmg = 1, poise = 12, radius = 1.4, height = 6.5, ranged = true,
+		walk = 5, run = 12, strafe = 5, back = 9, turn = math.rad(260),
+		sight = 62, ring = 26, near = 12, far = 40, startAt = 48,
+		backFor = 1.4,
+		deu = 1.1, tha = true, -- deu: hai con cùng trại bắt đầu thổi cách nhau ít nhất chừng này, dù nhắm hai người khác nhau | tha: người bị nhắm gục giữa chừng thì bỏ phát đó
+		cool = { 1.8, 3.0 },
+		flinch = 0.5, flinchEvery = 0.9, armor = 4,
+		attacks = { ThoiTieu = 1 },
+	},
+	-- Nấm Đi Bộ: chậm. Gục thì để lại đám bào tử, dính cả quái khác (no.lan nhịp, cách nhau nhip giây)
+	NamDiBo = {
+		own = true, hp = 112, dmg = 1.05, poise = 26, radius = 1.9, height = 7,
+		walk = 3, run = 9, strafe = 3, turn = math.rad(220),
+		sight = 40, ring = 11, close = 5.4, startAt = 8,
+		cool = { 1.5, 2.8 },
+		flinch = 0.35, flinchEvery = 2, armor = 10,
+		no = { secs = 1, range = 6, damage = 13, quai = 22, lan = 5, nhip = 1, hieu = "BunNo" },
+		attacks = { NamVung = 1 },
+	},
+	-- Kẻ Giữ Cống: quay cống 3 giây thì nước xả ra thành sóng, đánh trúng lúc đang quay là đứt. lung: đánh từ sau lưng (góc từ tu) thì cửa cống đỡ
+	KeGiuCong = {
+		own = true, hp = 150, dmg = 1.15, poise = 34, radius = 1.8, height = 7,
+		walk = 4, run = 12, strafe = 4, turn = math.rad(250),
+		sight = 50, ring = 12, close = 5.6, startAt = 22,
+		cool = { 1.5, 2.8 },
+		flinch = 0.35, flinchEvery = 2.4, armor = 11,
+		lung = { tu = math.rad(115), k = 0.35 },
+		attacks = { CongVan = 3, CongXa = 4 },
+	},
+	-- Người Chết Đuối: nằm sấp, tới gần thì dậy. day: đứng dậy mất chừng này giây, lúc đó chưa đánh
+	NguoiChetDuoi = {
+		own = true, rinh = true, day = 1.2, hp = 98, dmg = 1.1, poise = 20, radius = 1.6, height = 6.5,
+		walk = 3, run = 13, strafe = 4, turn = math.rad(280),
+		sight = 17, ring = 11, close = 5, startAt = 11,
+		cool = { 1.5, 2.8 },
+		flinch = 0.4, flinchEvery = 1.6, armor = 8,
+		attacks = { DuoiVo = 1 },
+	},
+	-- Cua Mang Mộ: rụt vào mai 2 giây, đòn nhẹ từ phía trước gần như không ăn. Đánh nặng hoặc vòng ra sau
+	CuaMangMo = {
+		own = true, thu = true, hp = 330, dmg = 1.3, poise = 54, radius = 2.8, height = 4.5,
+		walk = 4, run = 12, strafe = 6, turn = math.rad(150),
+		sight = 46, ring = 12, close = 6, startAt = 8.5,
+		cool = { 1.4, 2.6 },
+		flinch = 0.3, flinchEvery = 5, armor = 22,
+		block = { chance = 0.5, secs = 2, every = 6, heavy = 12, near = 14, cut = 0.8 },
+		attacks = { CuaKep = 3, CuaGat = 2 },
+	},
+	-- Lính Chèo Thuyền: quét mái chèo đẩy người lùi (day ở đòn)
+	LinhCheoThuyen = {
+		own = true, hp = 108, dmg = 1.05, poise = 24, radius = 1.6, height = 7,
+		walk = 5, run = 13, strafe = 5, turn = math.rad(300),
+		sight = 50, ring = 12, close = 6, startAt = 9,
+		cool = { 1.6, 2.9 },
+		flinch = 0.35, flinchEvery = 1.8, armor = 9,
+		attacks = { CheoQuet = 3, CheoBo = 2 },
+	},
+
+	-- ===== boss nhỏ Đầm Chuông Chìm, SỐ TẠM =====
+	-- Mụ Lưới Chìm: quăng lưới, trúng thì chân chậm. Đánh vào lưng đủ máu thì gãy một cần (SaoPhai trước): lưới thưa hơn, gãy cả hai thì hết quăng
+	MuLuoiChim = {
+		big = true, ten = "Q_MuLuoiChim", hp = 1650, dmg = 1.5, poise = 78, radius = 2.3, height = 9.5, team = { 1, 1.95, 2.75 },
+		walk = 5, run = 14, strafe = 6, turn = math.rad(230),
+		sight = 60, ring = 14, close = 7, startAt = 34,
+		cool = { 0.9, 1.7 },
+		flinch = 0.3, flinchEvery = 7, armor = 40,
+		sot = { phan = { "SaoTrai", "SaoPhai" }, roi = true, mau = 0.1, khuyu = 2, bot = 1, dom = 0 },
+		attacks = { LuoiQuang = 5, LuoiDam = 4, LuoiQuet = 3 },
+	},
+	-- Cá Nuốt Chuông: dai: thân dài, đánh vào đầu hay đuôi đều trúng. chuong: đánh vào sườn (góc tu tới den) can lần thì choáng, cách nhau ít nhất nghi giây; lan lượt thì chuông rơi, hết rung chuông
+	CaNuotChuong = {
+		big = true, thu = true, ten = "Q_CaNuotChuong", hp = 1750, dmg = 1.5, poise = 100, radius = 3.6, dai = 4.5, height = 9, team = { 1, 1.9, 2.7 },
+		walk = 4, run = 14, strafe = 5, turn = math.rad(120),
+		sight = 56, ring = 16, close = 9.5, startAt = 30,
+		cool = { 0.9, 1.7 },
+		flinch = 0.3, flinchEvery = 8, armor = 70,
+		sot = { phan = { "Chuong" }, roi = true, khuyu = 3, bot = 1 },
+		chuong = { tu = math.rad(45), den = math.rad(135), can = 3, choang = 3, lan = 3, nghi = 0.8 },
+		attacks = { CaNuot = 4, CaLao = 3, CaDuoi = 6, CaChuong = 3 },
+	},
+	-- Cặp Thợ Lặn: hai người nối một ống thở (M.CAP, server/CanhGac thả cả hai, hạ đủ hai mới có thưởng). ong: đứt ống thì người nặng gục guc giây rồi đòn còn dau phần,
+	-- người nhẹ chạy nhanh hơn. Ống đứt khi đánh vào bễ sau lưng người nhẹ đủ 15% máu, hoặc một người gục
+	ThoLanNang = {
+		big = true, ten = "Q_ThoLanNang", hp = 1050, dmg = 1.5, poise = 88, radius = 2.4, height = 10.5, team = { 1, 1.95, 2.7 },
+		walk = 4, run = 11, strafe = 4, turn = math.rad(170),
+		sight = 56, ring = 14, close = 7, startAt = 11,
+		cool = { 1.3, 2.4 },
+		flinch = 0.3, flinchEvery = 7, armor = 60,
+		ong = { guc = 4, dau = 0.6 },
+		attacks = { LanBo = 4, LanQuet = 3 },
+	},
+	ThoLanNhe = {
+		big = true, ten = "Q_ThoLanNhe", hp = 620, dmg = 1.25, poise = 46, radius = 2, height = 9.5, team = { 1, 1.95, 2.7 },
+		walk = 6, run = 16, strafe = 7, turn = math.rad(320),
+		sight = 56, ring = 13, close = 6.4, startAt = 13,
+		cool = { 1.7, 2.9 },
+		flinch = 0.3, flinchEvery = 5, armor = 24,
+		sot = { phan = { "OngTho" }, mau = 0.15, khuyu = 1, bot = 1, dom = 0 },
+		ong = { nhanh = 1.25 },
+		attacks = { NheDam = 4, NheQuet = 2 },
+	},
+
 	-- Bọ đeo bùa: không đánh ai, thấy người là chạy vòng quanh chỗ nó ở
 	BoDeoBua = {
 		flee = true, thu = true, ten = "Q_BoDeoBua", hp = 70, poise = 999, radius = 1.5, height = 3, team = { 1, 1.2, 1.4 },
@@ -327,6 +463,8 @@ M.ORDER = {
 	"HiepSiSat", "KeNemVac", "VeBinhLe", "KhongLoDa", "SoiXam", "PhuThuyTro", "KySiGiao", "DoTe", "CaiNgucXich", "VuaGiaSat", "DaiTuTe", "BoDeoBua", "LinhCanh", "QuaChanSat",
 	"GocCayRinh", "NaiSo", "ThoDotThan", "KeGaiBay", "LonThan", "ThoSanCutSung", "NguoiGanhThan",
 	"ThoNemRiu", "RetRe", "GauThan", "BaMoiToQua",
+	"DiaBun", "KeThoiPhiTieu", "NamDiBo", "KeGiuCong", "NguoiChetDuoi", "CuaMangMo", "LinhCheoThuyen", "MuLuoiChim", "CaNuotChuong", "ThoLanNang", "ThoLanNhe",
+	"LinhKhienThap", "KeThoiKen",
 } -- thứ tự gửi qua mạng
 
 -- shape: cone chém quạt (half = pi là cả vòng quanh mình, có vòng báo) | dash lao cả thân | arrow bay thẳng | lua thả lửa xuống đất.
@@ -362,6 +500,9 @@ M.ATTACKS = {
 
 	-- đội quân lâu đài
 	SatChem = { damage = 26, windup = 0.75, recover = 0.8, shape = "cone", range = 8.8, half = math.rad(55), step = 5 },
+	-- ken: thổi xong thì lính đang nghỉ trong range stud kéo tới, mỗi con chỉ thổi trọn được một lần (can = "ken"). goi: ít hơn chừng này con nghe thấy thì có thêm lính chạy tới cho đủ
+	ThoiKen = { damage = 0, windup = 2.2, recover = 0.8, shape = "ken", range = 85, every = 5, ngat = true, can = "ken", goi = 2 },
+	KenGo = { damage = 18, windup = 0.65, recover = 0.8, shape = "cone", range = 7.4, half = math.rad(45), step = 4, to = 7 },
 	SatHat = { damage = 22, windup = 0.62, recover = 0.35, shape = "cone", range = 8, half = math.rad(40), step = 7, next = "SatTra" },
 	SatTra = { damage = 28, windup = 0.6, recover = 1.1, shape = "cone", range = 9, half = math.rad(65), step = 5 },
 	VacNem = { damage = 30, windup = 0.95, recover = 1.0, shape = "lua", range = 7, spots = 1, fall = 1.05, gap = 0, from = 12 },
@@ -404,6 +545,30 @@ M.ATTACKS = {
 	GanhBo = { damage = 36, windup = 1.05, recover = 1.4, shape = "cone", range = 14, half = math.rad(30), step = 4, to = 13 },
 	GanhXuc = { damage = 26, windup = 0.95, recover = 1.0, shape = "lua", range = 5, spots = 5, fall = 0.8, gap = 0.1, quat = 14, from = 8, every = 4 },
 	GanhQuat = { damage = 30, windup = 1.1, recover = 1.3, shape = "cone", range = 13.5, half = math.pi, to = 13, every = 3, can = "sot" },
+
+	-- Đầm Chuông Chìm. cham: trúng thì chân chậm chừng ấy giây | day: đẩy lùi chừng ấy stud | tich: trúng n lần trong secs giây thì ngấm độc, mất dau máu mỗi giây trong lau giây
+	-- ngat: đang vung mà trúng đòn nào cũng đứt | gay: gãy bớt bộ phận thì nghỉ đòn này lâu gấp chừng ấy | hut: lúc vung thì hút người trước mặt lại (stud mỗi giây)
+	DiaPhong = { damage = 18, windup = 0.55, recover = 0.9, shape = "dash", range = 12, half = 1.5, speed = 36, front = 2.6, tail = 1.2 },
+	ThoiTieu = { damage = 18, windup = 0.9, recover = 0.7, shape = "arrow", range = 70, half = 1.3, speed = 66, front = 1.2, tail = 1.2, tich = { n = 3, secs = 14, dau = 9, lau = 10 } },
+	NamVung = { damage = 24, windup = 0.7, recover = 1.0, shape = "cone", range = 8.8, half = math.rad(60), step = 4, tich = { n = 2, secs = 14, dau = 9, lau = 10 } },
+	CongVan = { damage = 28, windup = 0.8, recover = 1.0, shape = "cone", range = 9.6, half = math.rad(40), step = 4, to = 8.5 },
+	CongXa = { damage = 20, windup = 3, recover = 1.2, shape = "ring", range = 26, speed = 18, from = 7, every = 11, ngat = true, cham = 2 },
+	DuoiVo = { damage = 24, windup = 0.6, recover = 1.1, shape = "dash", range = 12, half = 1.8, speed = 34, front = 2.8, tail = 1.2 },
+	CuaKep = { damage = 32, windup = 0.9, recover = 1.2, shape = "cone", range = 10, half = math.rad(38), step = 4 },
+	CuaGat = { damage = 24, windup = 0.7, recover = 0.9, shape = "cone", range = 9.5, half = math.rad(80), step = 3 },
+	CheoQuet = { damage = 20, windup = 0.8, recover = 0.9, shape = "cone", range = 10.5, half = math.rad(80), step = 4, day = 8 },
+	CheoBo = { damage = 26, windup = 0.85, recover = 1.0, shape = "cone", range = 10.5, half = math.rad(30), step = 4 },
+	LuoiQuang = { can = "sot", damage = 18, windup = 1.0, recover = 0.8, shape = "lua", range = 4, spots = 1, fall = 0.75, gap = 0, from = 8, every = 4.5, gay = 1.8, cham = 1.5, bay = "LuoiNem", hieu = "BunNo" },
+	LuoiDam = { damage = 28, windup = 0.7, recover = 1.1, shape = "dash", range = 13, half = 1.8, speed = 40, front = 4, tail = 1.4, to = 16 },
+	LuoiQuet = { damage = 26, windup = 0.85, recover = 1.0, shape = "cone", range = 12, half = math.rad(85), step = 3, to = 10.5 },
+	CaNuot = { damage = 34, windup = 1.2, recover = 1.4, shape = "cone", range = 14.5, half = math.rad(34), step = 3, to = 16, hut = 6 },
+	CaLao = { damage = 30, windup = 1.0, recover = 1.4, shape = "dash", range = 30, half = 3.4, speed = 42, front = 7, tail = 3, from = 14, to = 30, every = 5 },
+	CaDuoi = { damage = 28, windup = 0.7, recover = 0.9, shape = "cone", range = 15, half = math.rad(50), to = 14, every = 3, sau = true },
+	CaChuong = { can = "sot", damage = 26, windup = 1.15, recover = 1.2, shape = "ring", range = 30, speed = 26, to = 24, every = 7 },
+	LanBo = { damage = 36, windup = 1.0, recover = 1.4, shape = "cone", range = 13, half = math.rad(32), step = 4 },
+	LanQuet = { damage = 28, windup = 0.95, recover = 1.1, shape = "cone", range = 12, half = math.rad(85), step = 3 },
+	NheDam = { damage = 24, windup = 0.55, recover = 1.0, shape = "dash", range = 13, half = 1.6, speed = 42, front = 3.4, tail = 1.2 },
+	NheQuet = { damage = 22, windup = 0.65, recover = 0.8, shape = "cone", range = 10, half = math.rad(70), step = 5, to = 9 },
 
 	-- boss ngoài map
 	DaNen = { damage = 34, windup = 1.3, recover = 1.6, shape = "ring", range = 30, speed = 24, every = 5, to = 24 },
@@ -507,5 +672,16 @@ M.TIN, M.NHIP = "QuaiTin", "QuaiNhip" -- tên remote trong ReplicatedStorage.Man
 
 -- map đã đặt mà code chưa có con đó: tạm cho con này đứng thay
 M.THAY = {}
+
+-- mốc boss ghi tên này thì ra hai con cùng lúc
+M.CAP = { CapThoLan = { "ThoLanNang", "ThoLanNhe" } }
+
+-- con có hình riêng ở một map, cỡ khác hình cũ: chép đè lên lúc vào map đó
+M.CO_MAP = { [3] = { KhongLoDa = { radius = 4, height = 14 }, CanhMoDen = { radius = 1.8, height = 9.5 }, XaThu = { height = 6.5 } } }
+for name, more in script and M.CO_MAP[tonumber(workspace:GetAttribute("MapSo")) or 1] or {} do
+	for key, v in more do
+		M.KINDS[name][key] = v
+	end
+end
 
 return M

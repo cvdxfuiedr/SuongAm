@@ -2,6 +2,7 @@
 local K = script and require(script.Parent.LootLogic) or require("./LootLogic")
 local M = script and require(script.Parent.MobConfig) or require("./MobConfig")
 local ML = script and require(script.Parent.MobLogic) or require("./MobLogic")
+local TL = script and require(script.Parent.TraiLon) or require("./TraiLon")
 local B = {}
 
 B.NGOAI = { "KhongLoDa", "SoiXam", "PhuThuyTro", "KySiGiao" } -- boss ngoài map
@@ -76,10 +77,21 @@ function B.troops(c, quan: string?, them: number?)
 			table.insert(out, { row[1], false, row[3], row[4] })
 		end
 	end
-	for _, one in c.loai or {} do -- mốc ghi thẳng loại quái (Quai1, So1...)
-		for _ = 1, one.so do
-			table.insert(out, { one.kind, false, table.unpack(ML.quanh(one.kind)) })
+	for _, list in { c.loai or {}, c.them or {} } do -- mốc ghi thẳng loại quái (Quai1, So1...); them: lính riêng ở TraiLon
+		for _, one in list do
+			for _ = 1, one.so do
+				table.insert(out, { one.kind, false, table.unpack(ML.quanh(one.kind)) })
+			end
 		end
+	end
+	return out
+end
+
+-- quân thêm theo số người: { kind, false, gần, xa } như troops
+function B.them(c, quan: string?, team: number)
+	local out, kind = {}, TL.loaiThem(c, quan and B.QUAN[quan].Linh or "LinhDaoNgu")
+	for _ = 1, TL.so(team) do
+		table.insert(out, { kind, false, table.unpack(ML.quanh(kind)) })
 	end
 	return out
 end

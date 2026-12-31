@@ -25,7 +25,7 @@ for _, id in K.ORDER do
 end
 local count = 0
 for id in W do count += 1; check("ORDER có " .. id, table.find(K.ORDER, id) ~= nil) end
-check("8 loại vũ khí", count == 8)
+check("8 loại vũ khí chung, 1 riêng Map 3", count == 9)
 
 -- đánh bằng đúng luật CombatLogic. Người chơi biết giữ sức: luôn chừa đủ thể lực để né 1 cái
 CL.WEAPONS = W

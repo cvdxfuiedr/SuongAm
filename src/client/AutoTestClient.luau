@@ -585,7 +585,8 @@ function T.start(c)
 		cmd.khopXong()
 		local MP, A = require(ReplicatedStorage.Shared.MobPoses), require(ReplicatedStorage.Shared.ArtNames)
 		local id, src = ten or c.Boss.id, nil
-		for _, kit in { "Map1_BossVo", "Map1_Quai", "Map1_Quai2", "Map1_Trum", "Map2_Quai", "Map2_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do
+		local dam = require(ReplicatedStorage.Shared.RunConfig).MAP == 3 or id == "LaoLaiDoChim"
+		for _, kit in { dam and "Map3_Quai" or "", dam and "Map3_Trum" or "", "Map1_BossVo", "Map1_Quai", "Map1_Quai2", "Map1_Quai3", "Map1_Trum", "Map2_Quai", "Map2_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do
 			local k = ReplicatedStorage.DoHoa:FindFirstChild(kit)
 			src = src or k and k:FindFirstChild(id)
 		end
@@ -641,7 +642,7 @@ function T.start(c)
 					end
 					if xa > out.khop then out.khop, out.dau = xa, n end
 				end
-				if w.Than then out.khung += 1 end
+				if next(w) then out.khung += 1 end -- boss nhỏ có hình vỡ giáp: cả thân là khối Hien nên không có w.Than
 			end
 		end)
 		for _, o in that do out.so += #o.lech end
@@ -1232,14 +1233,8 @@ function T.start(c)
 	function cmd.skMob(id, kind)
 		local r = c.MobView.get(id)
 		if not r then return nil end
-		local best, far = nil, 6
-		for _, m in workspace.QuaiTam:GetChildren() do
-			if m.Name == kind and m:FindFirstChild("Than") then
-				local d = ((m.Than:FindFirstChildWhichIsA("BasePart").Position - r.pos) * Vector3.new(1, 0, 1)).Magnitude
-				if d < far then best, far = m, d end
-			end
-		end
-		if not best then return { pos = r.pos } end
+		local best = c.MobView.hinh(id) -- hỏi thẳng, đừng dò theo khối Than: boss có hình vỡ giáp thì cả thân là khối Hien
+		if not best or best.Name ~= kind then return { pos = r.pos } end
 		local n = 0
 		for _, p in best:GetDescendants() do if p:IsA("BasePart") then n += 1 end end
 		local label = best:FindFirstChildWhichIsA("TextLabel", true)

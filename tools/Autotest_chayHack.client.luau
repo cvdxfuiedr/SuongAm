@@ -43,6 +43,13 @@ function cmd.pace(speed: number, wide: number, secs: number)
 		root().CFrame = CFrame.new(at.X + x, root().Position.Y, at.Z)
 	end)
 end
+-- neo đúng chỗ at, như client/DoiDat lúc chờ đất tải
+function cmd.neo(at: Vector3, secs: number)
+	every(secs, function()
+		root().CFrame = CFrame.new(at)
+		root().AssemblyLinearVelocity = Vector3.zero
+	end)
+end
 -- treo lơ lửng cao hơn chỗ đứng up stud
 function cmd.hover(up: number, secs: number)
 	local y = root().Position.Y + up

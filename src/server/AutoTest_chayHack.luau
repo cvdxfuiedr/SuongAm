@@ -146,6 +146,16 @@ return function(t)
 	home = base()
 	hack("climb", 30, 1.5)
 	check("bay lên: bị kéo xuống", (why.bay or 0) > 0, said())
+	-- vừa bị server dời xa, đất chưa tải: máy đó tự neo giữa trời (client/DoiDat) thì không kéo; nhưng mượn cớ đó bay tiếp thì vẫn kéo
+	base()
+	ChongHack.place(p, CFrame.new(home + Vector3.new(0, 60, 0)))
+	hack("neo", home + Vector3.new(0, 60, 0), 3)
+	check("đứng chờ đất tải sau khi bị dời: không bị kéo", pulls == 0, said())
+	base()
+	ChongHack.place(p, CFrame.new(home + Vector3.new(0, 60, 0)))
+	hack("neo", home + Vector3.new(0, 60, 0), 0.5)
+	hack("climb", 30, 1.5)
+	check("vừa bị dời mà bay lên tiếp: vẫn bị kéo", (why.bay or 0) > 0, said())
 	-- tường thành cạnh cổng nam: ban ngày sân boss không có tường nào
 	local out, dir, wall = require(script.Parent.DatDung).gan(-111, 610, nil, 0, 10) or Vector3.new(-111, 0, 610), -Vector3.zAxis, nil
 	for x = -12, 36, 6 do

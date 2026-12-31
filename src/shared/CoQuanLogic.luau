@@ -4,6 +4,8 @@ local M = script and require(script.Parent.MobLogic) or require("./MobLogic")
 
 local Rung = script and require(script.Parent.RungLogic) or require("./RungLogic") -- cơ quan của rừng
 
+local Dam = script and require(script.Parent.DamCoQuan) or require("./DamCoQuan") -- cơ quan của Map 3
+
 local C = {}
 C.arrow = M.testStrike -- tên của bẫy bay đúng như tên của quái
 
@@ -23,6 +25,12 @@ end
 
 -- Model của bên vẽ: khối con nào là cỡ thật của món. Không ghi thì lấy cả hình
 C.HOP = { TuongNut = "Khung", MatThan = "Vung", NhuaSong = "Vung", Vong = "Vung", CayTreo = "Vung", HoLa = "Vung", SanKeo = "Vung", ToQua = "Khung", HinhQua = "Khung" }
+
+C.LA = Dam.LA -- thẻ riêng nhưng chạy bằng luật của món khác
+for _, k in Dam.THU_TU do
+	C.THE[k], C.HOP[k] = Dam.THE[k], Dam.HOP[k]
+	table.insert(C.THU_TU, k)
+end
 
 C.BAO_TRUOC = 0.5 -- bẫy nào cũng báo trước ít nhất chừng này giây
 C.CUA = { hold = 0.8, chia = 1, dong = 0.9, ho = 5 } -- giữ nút | mở từ ngoài tốn mấy chìa | báo trước khi đóng lại | có ai cách cửa chừng này stud thì chưa đóng
@@ -78,6 +86,12 @@ function C.read(kind: string, a)
 		r.noi = {}
 		return r
 	end
+	if Dam.THE[kind] then
+		local r = Dam.LA[kind] and Rung.read(Dam.LA[kind], a) or Dam.read(kind, a)
+		r.long = kind == "LongChuong" or nil
+		r.noi_, r.noi = r.noi, {} -- Noi của món nổi là số, còn noi ở đây là danh sách nối
+		return r
+	end
 	local o: any = { noi = C.names(a.Noi) }
 	if kind == "Cua" then
 		o.mo = a.MoSan == true
@@ -129,7 +143,7 @@ C.TIM = {
 function C.link(list): ({ [string]: { any } }, { string })
 	local by, out, bad = {}, {}, {}
 	for _, e in list do
-		if e.id and e.kind ~= "HinhQua" then -- hình quạ cố ý mang cùng Id với mốc của nó
+		if e.id and e.kind ~= "HinhQua" and e.kind ~= "ChuongTau" then -- hình quạ, chuông thuyền cố ý mang cùng Id với mốc của nó
 			local k = e.scope .. "/" .. e.id
 			if by[k] then
 				table.insert(bad, ("trùng Id %s (%s)"):format(e.id, e.scope))
@@ -329,6 +343,18 @@ end
 -- con này có nghe tiếng kèn, tiếng sành không: đang rảnh, không phải boss, bọ, quân hộ tống
 function C.hears(m, x: number, z: number, range: number): boolean
 	return m.state == "idle" and not m.rieng and not m.march and not m.only and not m.k.flee and not m.k.big and (m.x - x) ^ 2 + (m.z - z) ^ 2 <= range * range
+end
+
+-- báo động từ m: con nào đang rảnh trong tầm thì chạy tới đánh key. Dùng chung cho kẻ báo động, quạ canh, Kẻ Thổi Kèn. Trả về số con nghe thấy
+function C.goi(mobs, m, x: number, z: number, range: number, now: number, key): number
+	local n = 0
+	for _, o in mobs do
+		if o ~= m and not o.wakeAt and C.hears(o, x, z, range) then
+			o.wakeAt, o.wakeKey = now + 0.3 + n % 5 * 0.15, key
+			n += 1
+		end
+	end
+	return n
 end
 
 -- có tiếng động ở (x, z): con nào đang rảnh trong tầm thì đi tới xem, lính canh thì quay mặt sang nhìn. Trả về số con nghe thấy

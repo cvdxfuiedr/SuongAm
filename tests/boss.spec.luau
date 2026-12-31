@@ -68,6 +68,7 @@ for i, n in ipairs(N) do
 	ok("đêm " .. i .. ": boss nào trong danh sách cũng gặp được, chọn trước thì đúng con đó", all and N.pick(i, 3, "la hoac") == N.pick(i, 3))
 end
 for _, cfg in B.LIST do
+	local giu = seed -- boss thêm sau không được làm xê dịch chuỗi số ngẫu nhiên của các bài phía dưới
 	local low, miss = math.huge, {}
 	for phase = 1, #cfg.PHASE_SPEED do
 		for name, a in cfg.ATTACKS do
@@ -99,6 +100,39 @@ for _, cfg in B.LIST do
 		run(b, {}, 100, 106)
 	end
 	ok(cfg.id .. ": không còn ai đứng thì đòn nào cũng chạy êm", b.x == b.x and b.state ~= "dead")
+	seed = cfg.id == "LaoLaiDoChim" and giu or seed
+end
+
+-- ===== Lão Lái Đò Chìm: đòn theo dạng, đổi dạng thì đánh không ăn =====
+do
+	local cfg, sai, trong = B.get("LaoLaiDoChim"), 0, 0
+	local s = 3
+	local function r() s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648 end
+	for pha = 1, 2 do
+		local b = fresh(cfg, pha)
+		for d = 2, 34, 2 do
+			for _ = 1, 40 do
+				b.last = nil
+				local n = L.choose(b, d, r)
+				if not n then trong += 1 elseif cfg.ATTACKS[n].pha ~= pha then sai += 1 end
+			end
+		end
+	end
+	ok("Lão Lái Đò: dạng nào đánh đòn dạng đó, trong 34 stud lúc nào cũng có đòn", sai == 0 and trong == 0, sai .. " sai, " .. trong .. " trống")
+	local b = fresh(cfg)
+	L.hurt(b, b.hp * 0.6, 0, 1)
+	local giu, ev = seed, nil
+	run(b, { { x = 0, z = -40 } }, 1, 1.1, function(e) ev = e.type == "roar" and e or ev end)
+	local hp = b.hp
+	local out = L.hurt(b, 500, 500, 2)
+	ok("Lão Lái Đò: nửa máu thì đổi dạng 4,5 giây, lúc đó đánh không ăn", ev and ev.phase == 2 and near(ev.untilT - 1, 4.5, 0.05) and b.hp == hp and #out == 0 and L.chiu(b, b) == 0)
+	local danh = false
+	run(b, { { x = 0, z = -5 } }, 1.1, 5.3, function(e) danh = danh or e.type == "attack" end)
+	ok("Lão Lái Đò: đang đổi dạng thì không ra đòn", not danh)
+	run(b, { { x = 0, z = -5 } }, 5.3, 5.8)
+	L.hurt(b, 10, 0, 5.8)
+	ok("Lão Lái Đò: dậy rồi thì đánh ăn lại", near(b.hp, hp - 10))
+	seed = giu
 end
 
 -- ===== Lão Tướng: đòn theo pha =====

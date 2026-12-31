@@ -22,7 +22,8 @@ local function label(m: Model, r)
 		elseif r.kind == "SanKeo" then
 			local len = m:GetAttribute("Den") or 0 -- sàn đang ở hay sắp tới đầu nào
 			local here = (pr.Parent.Name == "NeoTren") == (len > 0)
-			pr.ActionText, pr.ObjectText = L.get(here and "P_SAN" or "P_SAN_GOI"), L.get("P_SAN_TEN")
+			local long = m:GetAttribute("Long")
+			pr.ActionText, pr.ObjectText = L.get(long and not m:GetAttribute("MoLong") and "P_LONG" or here and "P_SAN" or "P_SAN_GOI"), L.get(long and "P_LONG_TEN" or "P_SAN_TEN")
 		elseif r.kind == "NhuaSong" then
 			local id = R.NHUA[tonumber(pr.Parent.Name:match("%d+")) or 1]
 			pr.ActionText, pr.ObjectText = L.get("P_NHUA"), L.get("NHUAM_" .. id)
@@ -176,7 +177,7 @@ local function add(m: Instance)
 		r.than, r.truc, r.day = hinh:FindFirstChild("Than"), hinh:FindFirstChild("Truc"), hinh:FindFirstChild("Day")
 		r.home = r.than and r.than:GetPivot()
 	elseif kind == "SanKeo" then
-		r.san, r.can = hinh:FindFirstChild("San"), hinh:FindFirstChild("Can")
+		r.san, r.can = hinh:FindFirstChild("San") or hinh:FindFirstChild("Long"), hinh:FindFirstChild("Can")
 		r.chan = r.san and r.san:FindFirstChild("Chan")
 		-- server dời cả sàn khi tới nơi, nên chỗ gốc phải trừ độ cao lúc này
 		local h = 0

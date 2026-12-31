@@ -439,7 +439,12 @@ local function bossEvents(list)
 		if e.type == "strike" then
 			local s = table.clone(e)
 			s.cfg = boss.cfg.ATTACKS[e.name]
-			table.insert(strikes, { s = s, damage = BL.damageOf(boss, e), done = {}, prev = {} })
+			local b, keo = boss, s.cfg.keo -- móc trúng thì lôi lại gần
+			table.insert(strikes, { s = s, damage = BL.damageOf(boss, e), done = {}, prev = {}, onHit = keo and function(p)
+				if Fight.onKeo then
+					Fight.onKeo(p, { x = b.x + origin.X, z = b.z + origin.Z }, -keo)
+				end
+			end or nil })
 		elseif e.type == "bossDead" then
 			table.clear(strikes)
 			setState("won")
@@ -1314,7 +1319,7 @@ function Fight.api(net: Folder)
 			if L.drain(d.f, amount) then
 				die(p, d, clock())
 			end
-			sync(p, d, { drain = why or "suong" })
+			sync(p, d, { drain = why or "suong", dealt = (why == "nuoc" or why == "doc") and amount or nil })
 		end
 	end
 	function api.heal(p, amount: number)

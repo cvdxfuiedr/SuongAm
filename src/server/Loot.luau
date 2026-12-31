@@ -10,6 +10,7 @@ local Dung = require(Shared.DoDungLogic)
 local MatDat = require(Shared.MatDat)
 local TE = require(Shared.CoQuanLogic).TE
 
+local TraiLon = require(ReplicatedStorage.Shared.TraiLon)
 local Loot = { onWeapon = nil, onBell = nil, taken = nil } -- gán từ ngoài: onWeapon(player, weaponId), onBell(player) = vừa dùng trụ chuông, taken(player) = tên những chỗ người đó lấy phần rồi (KhamPha)
 
 local BELL_CD = 20 -- mỗi trụ mỗi người: chừng này giây mới hồi bình lại
@@ -230,7 +231,7 @@ local function build(kind: string, name: string, at: CFrame, attrs, neoAt: CFram
 	local m = Instance.new("Model")
 	m.Name = name
 	m.ModelStreamingMode = Enum.ModelStreamingMode.Atomic -- map nạp dần: tới máy khách thì tới đủ cả món, khỏi có món rỗng không lời nhắc
-	if bare or R.MAP == 2 and kind == "LaiBuon" then -- Map 2 dựng sẵn cả xe lái buôn, con đi rong thì máy khách tự vẽ
+	if bare or R.RIENG and kind == "LaiBuon" then -- Map 2, Map 3 dựng sẵn cả xe, thuyền lái buôn, con đi rong thì máy khách tự vẽ
 		local b = Instance.new("Part")
 		b.Name, b.Size, b.Transparency, b.CastShadow = "Hinh", Vector3.one, 1, false
 		b.CanCollide, b.CanQuery, b.CFrame = false, false, at
@@ -297,7 +298,9 @@ local function prompt(neo: BasePart, hold: number, range: number, fn: (Player, a
 			return
 		end
 		local ok, no = Loot.reach(p, at.X, at.Y - 3, at.Z, reach)
-		if ok then
+		if ok and Loot.ngap and Loot.ngap(at.Y - 3) then -- Map 3: rương, đồ rơi đang nằm dưới nước
+			say(p, "TB_NGAP")
+		elseif ok then
 			fn(p, st, alive(p))
 		elseif why then
 			say(p, no :: string)
@@ -400,6 +403,17 @@ local function onChest(name: string, bac: any, p: Player, st, kieu: string?, tha
 		Loot.onOpen(p)
 	end
 	local item, n = K.chest(seed, name, p.UserId, bac, kieu, noi)
+	local o = name:match("^Ruong%d+$") and workspace.BanDo.Moc:FindFirstChild(name)
+	if o and o:GetAttribute("Ngap") then -- rương đáy đầm Map 3: đồ riêng của map
+		local vk, bua, du = K.day(seed, name, p.UserId, st.s.luat)
+		item.id = vk or item.id
+		if bua then
+			table.insert(st.pending, { id = uid(), kind = "thuong", options = K.rieng3(seed, name, p.UserId, bua) })
+		end
+		if du then
+			giveUse(p, st, du, 1)
+		end
+	end
 	say(p, "TB_DOM", gainSouls(p, st, n))
 	remote:FireClient(p, "fx", { kind = "ruong", name = name, tier = item.tier })
 	if thap then
@@ -525,6 +539,21 @@ local function dropBag(p: Player, st, n: number, x: number, y: number, z: number
 		end
 	end)
 	model.Parent = world
+end
+
+-- Map 3: túi Đốm Sáng nằm chỗ ngập (sau(y) đúng) thì nổi lên bờ gần nhất. bo(x, z) trả về chỗ đó
+function Loot.noiTui(sau: (number) -> boolean, bo: (number, number) -> Vector3?)
+	for p, st in states do
+		local bag = st.bag
+		local neo = bag and bag.model:FindFirstChild("Neo")
+		if neo and sau(neo.Position.Y - 3) then
+			local at = bo(neo.Position.X, neo.Position.Z)
+			if at then
+				dropBag(p, st, bag.souls, at.X, at.Y, at.Z)
+				say(p, "TB_TUI_NOI")
+			end
+		end
+	end
 end
 
 -- ===== lệnh từ client =====
@@ -837,7 +866,7 @@ function Loot.start(newSeed: number, moc: Folder, n: number?)
 		local name = part.Name
 		if part:IsA("BasePart") then
 			if name:match("^TruChuong%d+$") then
-				bell(name, upright(part), true)
+				bell(name, upright(part), R.MAP ~= 3) -- Map 3 chưa vẽ sẵn trụ: dựng trụ của trại nghỉ
 			elseif name:match("^Ruong%d+$") then
 				local bac = part:GetAttribute("Bac")
 				bac = math.min(3, (type(bac) == "number" and bac or 1) + day - 1 + Loot.ruong)
@@ -847,7 +876,7 @@ function Loot.start(newSeed: number, moc: Folder, n: number?)
 				chest(name, upright(part), bac, kieu, key, nil, part:GetAttribute("Chat"))
 			elseif name:match("^NhaNguyen%d+$") then
 				-- lời nhắc nằm trước bàn thờ: phải đi vào trong mới cầu nguyện được
-				local model, neo = build("NhaNguyen", name, upright(part), { Loai = "nha" }, CFrame.new(0, 3, R.MAP == 2 and 4 or 11), true) -- bàn thờ của nhà nguyện Map 1 ở sâu 16, miếu Map 2 thì nông
+				local model, neo = build("NhaNguyen", name, upright(part), { Loai = "nha" }, CFrame.new(0, 3, R.MAP == 3 and 0 or R.MAP == 2 and 4 or 11), true) -- bàn thờ của nhà nguyện Map 1 ở sâu 16, miếu Map 2 thì nông, miếu Map 3 bốn mặt trống
 				prompt(neo, 0.6, 8.5, function(p, st)
 					onChapel(name, p, st)
 				end)
@@ -875,7 +904,7 @@ end
 function Loot.nightWon(n: number, them: boolean?)
 	for p, st in states do
 		say(p, "TB_DOM", gainSouls(p, st, K.NIGHT_SOULS[n] or 0))
-		table.insert(st.pending, { id = uid(), kind = "thuong", dem = n, options = K.nightReward(seed, n, p.UserId, them) })
+		table.insert(st.pending, { id = uid(), kind = "thuong", dem = n, options = K.nightReward(seed, n, p.UserId, them, st.s.luat) })
 		mark(p, st)
 	end
 end
@@ -905,6 +934,10 @@ function Loot.step(_now: number, _dt: number) end -- mọi thứ chạy theo s�
 -- info = { id, kind, elite, bac, x, y, z, by }
 function Loot.mobDead(info)
 	local base = info.dom or K.mobSouls(info.kind, info.elite, info.bac)
+	if not info.dom and not info.rieng then -- quái trại: đội đông thì trại thêm quân, nên mỗi con chia bớt
+		local dom = TraiLon.DOM
+		base = math.floor(base * dom[math.clamp(#api.players(), 1, #dom)] + 0.5)
+	end
 	for p, st in states do
 		gainSouls(p, st, base)
 	end
@@ -1015,12 +1048,12 @@ end
 
 -- ===== cho DiaDiem, SuKien =====
 -- mở bảng chọn 1 trong 3 cho từng người. bac 1..3 như đội trưởng, 4 thì hơn hẳn. Đang bận thì món chờ trong túi
-function Loot.reward(players: { Player }, from: number, bac: number)
+function Loot.reward(players: { Player }, from: number, bac: number, rieng: boolean?) -- rieng: chỗ khó, có thể ra đồ riêng của map
 	for _, p in players do
 		local st = states[p]
 		if st then
 			local id = uid()
-			table.insert(st.pending, { id = id, kind = "thuong", options = K.gift(from, id, p.UserId, bac) })
+			table.insert(st.pending, { id = id, kind = "thuong", options = rieng and K.rieng(K.gift(from, id, p.UserId, bac), K.rng(from, "rieng", id, p.UserId), st.s.luat) or K.gift(from, id, p.UserId, bac) })
 			mark(p, st)
 		end
 	end

@@ -92,11 +92,11 @@ local function fight(seed, camp, skill, bac, mods, day, kho)
 		for _, e in L.step(w, { p }, now, DT, env) do
 			if e.type == "strike" then
 				table.insert(strikes, { s = e.s, damage = e.damage, m = w.mobs[e.id] })
-			elseif e.type == "attack" then
+			elseif e.type == "attack" and w.mobs[e.id] then
 				started = started or now
 				local a, m = M.ATTACKS[e.name], w.mobs[e.id]
 				local d = math.sqrt((p.x - m.x) ^ 2 + (p.z - m.z) ^ 2)
-				if env.rand() < skill then table.insert(plans, { at = e.hitAt + (a.speed and math.max(0, d - a.front) / a.speed or 0) - 0.15, m = m, reach = a.range + 2 }) end
+				if env.rand() < skill then table.insert(plans, { at = e.hitAt + (a.speed and math.max(0, d - (a.front or 0)) / a.speed or 0) - 0.15, m = m, reach = a.range + 2 }) end
 			end
 		end
 		-- đòn quái

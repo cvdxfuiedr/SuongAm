@@ -198,8 +198,9 @@ Thứ tự dựng mới: `troi,dat,khoi,co-thu,re,khu,diem,phong-an,net-rieng`, 
 
 `phong-an` đổ thêm đất dưới nhà cưa, nên vẫn chạy sau `dat` như cũ. Muốn soi chỗ kẹt thì đặt `SOI` ở đầu `kiem.luau`.
 
-## Cần vẽ và viết thêm
-- Quái chưa có: Gốc Cây Rình, Thợ Đốt Than, Nai Sọ, Kẻ Gài Bẫy. Boss chưa có: Lợn Than, Chúa Nai Ba Bóng. Chúa Nai đánh ở sân riêng, không nằm trên ảnh này.
-- Bên code: quái biết đường đi hai tầng, và luật tro rơi theo lựa chọn 3.
+## Tường viền (30/12/2026)
+Phần `vien` dựng 48 tường tàng hình theo chân núi, chạy lúc nào cũng được, sau `dat`. Trước đó leo được lên lưng núi ở đông bắc và phía tây rồi ra khỏi map.
+
+Quét lớn sau mỗi lần sửa map: `node tools/map2/dung.mjs XemMap2 kiem-chat` (6 giây, chỉ đọc, gồm cả `kiem`). Sửa chính bài kiểm thì chạy `thu-kiem-chat`: nó cài sáu lỗi tạm và phải bắt đủ sáu.
 
 Số liệu: `tools/map2/bo-cuc.json` (do `mat-bang.mjs` sinh ra, đừng sửa tay).

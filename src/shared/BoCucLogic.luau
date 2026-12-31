@@ -241,9 +241,9 @@ function B.plan(seed: number)
 	return out
 end
 
--- Map 2: thay cả bố cục bằng bảng của map đó
-if R.MAP == 2 then
-	require(script.Parent.RungMap).apply(B)
+-- Map 2, Map 3: thay cả bố cục bằng bảng của map đó
+if R.RIENG then
+	require(R.MAP == 2 and script.Parent.RungMap or script.Parent.DamMap).apply(B)
 end
 
 return B

@@ -51,9 +51,13 @@ local LIST = {
 	VuaSuong = script and require(script.Parent.Boss.VuaSuong) or require("./Boss/VuaSuong"),
 	ChuaNaiBaBong = script and require(script.Parent.Boss.ChuaNaiBaBong) or require("./Boss/ChuaNaiBaBong"),
 	LaoTuong = script and require(script.Parent.Boss.LaoTuong) or require("./Boss/LaoTuong"),
+	LaoLaiDoChim = script and require(script.Parent.Boss.LaoLaiDoChim) or require("./Boss/LaoLaiDoChim"),
 	NuHoangGuong = script and require(script.Parent.Boss.NuHoangGuong) or require("./Boss/NuHoangGuong"),
 }
 B.LIST = LIST
+if script and require(script.Parent.RunConfig).MAP == 3 then -- Mẹ Đầm Lầy của đầm to hơn bản Map 1
+	LIST.MeDamLay.toRa()
+end
 -- không truyền tên, hoặc tên lạ: Kẻ Gác Chuông
 function B.get(id: string?)
 	return id and LIST[id] or B

@@ -1,13 +1,15 @@
 -- Tìm chỗ đứng được trên map: trong viền, trên mặt đất thật (Terrain, không phải mái nhà), quanh người không vướng gì.
 -- Dùng cho chỗ dậy sau khi chết, túi rơi, người lọt khỏi map. Đất cao thấp khác nhau (đáy mỏ -28, nền tháp 39) nên không so với tâm map.
 local Shared = game:GetService("ReplicatedStorage").Shared
-local RUNG = require(Shared.RunConfig).MAP == 2
-local D = RUNG and { TAM = { x = 0, z = 0, cao = 0 }, VIEN = { { -1700, -1700 }, { 1700, -1700 }, { 1700, 1700 }, { -1700, 1700 } } } or require(Shared.Map1Data) -- Map 2: vách núi chặn ở khoảng 1.576-1.724
+local MAP = require(Shared.RunConfig).MAP
+local RUNG, DAM = MAP == 2, MAP == 3
+local D = DAM and { TAM = { x = 0, z = 0, cao = 0 }, VIEN = require(Shared.BanDoDam).VIEN } or RUNG and { TAM = { x = 0, z = 0, cao = 0 }, VIEN = { { -1700, -1700 }, { 1700, -1700 }, { 1700, 1700 }, { -1700, 1700 } } } or require(Shared.Map1Data) -- Map 2: vách núi chặn ở khoảng 1.576-1.724
 local MatDat = require(Shared.MatDat)
 
 local Dat = { CAO = 420, SAU = 560 } -- tia từ trên trời xuống: bắt đầu trên ngọn tháp (345), tới dưới đáy mỏ
-Dat.NOC = RUNG and 18 or 48 -- đất đi lại được cao nhất là nền tháp 41, cao hơn là sườn núi ở rìa: đừng thả người lên đó
-Dat.DAY = RUNG and -75 or -45 -- thấp hơn chừng này so với mặt phố là đã lọt khỏi map (đáy mỏ -28, không có hầm nào sâu hơn)
+Dat.NOC = DAM and 30 or RUNG and 18 or 48 -- đất đi lại được cao nhất là nền tháp 41, cao hơn là sườn núi ở rìa: đừng thả người lên đó
+Dat.DAY = DAM and -90 or RUNG and -75 or -45 -- thấp hơn chừng này so với mặt phố là đã lọt khỏi map (đáy mỏ -28, không có hầm nào sâu hơn). Map 3: đê cao 26, đáy Rãnh Sâu -60
+Dat.KHO = nil :: number? -- Map 3: Nuoc ghi mặt đất phải cao từ đây trở lên mới tính là chỗ khô. nil = không có nước
 
 local earth, solid, near = RaycastParams.new(), RaycastParams.new(), OverlapParams.new()
 for _, q in { earth, solid, near } do
@@ -54,7 +56,7 @@ local function stand(x: number, z: number, wide: number): number?
 		return nil
 	end
 	local y = hit.Position.Y
-	if y > D.TAM.cao + Dat.NOC then
+	if y > D.TAM.cao + Dat.NOC or Dat.KHO and y < Dat.KHO then
 		return nil
 	end
 	if #workspace:GetPartBoundsInBox(CFrame.new(x, y + 4.2, z), Vector3.new(wide, 6.6, wide), near) > 0 then

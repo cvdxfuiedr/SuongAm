@@ -38,6 +38,10 @@ function S.fight(o)
 	local w = ML.world(n, 1, o.day, o.kho)
 	local m = ML.add(w, o.kind, false, o.bac or math.min(3, o.day + 1), 0, 0, 0, 0, 0, o.manh) -- bac: ép bậc, manh: gắt hơn chừng này (boss bước 9)
 	m.rieng, m.leash = true, 46
+	if o.ban then -- boss đi cặp: đánh xong con này mới sang con kia
+		local b = ML.add(w, o.ban, false, m.bac, 6, 0, 3, 0, 0, o.manh)
+		b.rieng, b.leash, b.ban, m.ban = true, 46, m, b
+	end
 	local hw, men, people = HL.new(), {}, {}
 	for i, id in o.heroes do
 		local mods = o.mods and o.mods(id) or S.mods(id, o.day)
@@ -215,6 +219,10 @@ function S.fight(o)
 			end
 		end
 		if o.log and math.floor(now) ~= math.floor(now - DT) then o.log(now, men[1], m) end
+		if m.state == "dead" and m.ban and m.ban.state ~= "dead" then
+			m = m.ban
+			foe.x, foe.z, foe.radius, foe.ref = m.x, m.z, m.radius, m
+		end
 		if m.state == "dead" then return "thắng", now, men, info end
 	end
 	return "hết giờ", now, men, info

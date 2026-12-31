@@ -6,9 +6,10 @@ local M = require(Shared.MobConfig)
 local L = require(Shared.MobLogic)
 local DoKho = require(Shared.DoKhoLogic)
 local Chat = require(Shared.ChatLogic)
+local VK = require(Shared.Weapons)
 local MatDat = require(Shared.MatDat)
 
-local Mobs = { onDead = nil, onHit = nil, onBay = nil, onGay = nil, onTo = nil, tat = nil, mu = nil } -- onBay(người, giây chậm): giẫm bẫy. tat(x, z): vùng này Mắt Than đã dập. onHit(tin "mobHit"): Fight gán, để báo độc ăn dần
+local Mobs = { onDead = nil, onHit = nil, onBay = nil, onGay = nil, onTo = nil, tat = nil, mu = nil, onDay = nil, onDoc = nil, vuKhi = nil } -- onDay(người, stud mỗi giây, giây): sắp bị đẩy hay hút đi. onDoc(người): phi tiêu vừa ngấm độc. onBay(người, giây chậm): giẫm bẫy. tat(x, z): vùng này Mắt Than đã dập. onHit(tin "mobHit"): Fight gán, để báo độc ăn dần
 local api = nil
 local world = L.world(1)
 local evTin: RemoteEvent, evNhip: UnreliableRemoteEvent
@@ -89,7 +90,7 @@ local function readMap()
 	local list = MatDat.list({ "KhamPha" }) -- lò rèn, cửa cơ quan dựng sau trong thư mục DiaDiem vẫn tính là tường
 	solid.FilterDescendantsInstances = list
 	overlap.FilterDescendantsInstances = list
-	flat = not workspace:FindFirstChild("Map1") and not workspace:FindFirstChild("Map2")
+	flat = not (workspace:FindFirstChild("Map1") or workspace:FindFirstChild("Map2") or workspace:FindFirstChild("Map3"))
 end
 
 -- ===== mạng =====
@@ -172,6 +173,111 @@ local function parried(m, player: Player, now: number, x: number, z: number)
 	end
 end
 
+local tieu = {} -- [người] = phi tiêu đang dính: { n, till, doc = độc tới lúc, at = nhịp kế }
+local function dayNguoi(p: Player, dx: number, dz: number, nhanh: number, giay: number)
+	if Mobs.onDay then
+		Mobs.onDay(p, nhanh, giay)
+	end
+	evTin:FireClient(p, "day", dx, dz, nhanh, giay)
+end
+
+-- độc của phi tiêu ăn dần
+local function ngamDoc(now: number)
+	if next(tieu) == nil then
+		return
+	end
+	for _, q in api.players() do -- gục rồi thì hết độc
+		if q.dead then
+			tieu[q.player] = nil
+		end
+	end
+	for p, t in tieu do
+		local giai = p:GetAttribute("Dung_giaidoc")
+		if p.Parent == nil or giai and now < giai then
+			tieu[p] = nil
+		elseif now < t.doc + 0.5 and now >= t.at then
+			t.at += 1
+			api.hurt(p, t.o.dau, "doc")
+		elseif now > t.till and now > t.doc + 0.5 then
+			tieu[p] = nil
+		end
+	end
+end
+
+-- đẩy người ra xa m chừng d stud (d âm: lôi lại gần, dừng cách m 6 stud). Dừng trước mép: đất phía sau tụt xuống, ngập nước hay có tường thì đẩy ngắn lại, không ai bị hất khỏi cầu
+local function dayRa(p: Player, m, d: number)
+	local root = p.Character and p.Character.PrimaryPart
+	if not root then
+		return
+	end
+	local v = (root.Position - Vector3.new(m.x, root.Position.Y, m.z)) * Vector3.new(1, 0, 1)
+	if d < 0 then
+		v, d = -v, math.min(-d, v.Magnitude - 6)
+	end
+	v = v.Magnitude > 0.1 and v.Unit or Vector3.new(0, 0, 1)
+	local y = env.ground(root.Position.X, root.Position.Z, root.Position.Y)
+	local xa = 0
+	while y and xa < d do
+		local at = root.Position + v * (xa + 3) -- nhìn trước 3 stud, chừa mép
+		local g = env.ground(at.X, at.Z, y)
+		if not g or y - g > 2.5 or g - y > 2 then
+			break
+		end
+		xa, y = xa + 1, g
+	end
+	if xa > 0.5 then
+		dayNguoi(p, v.X, v.Z, xa / 0.3, 0.3)
+	end
+end
+
+Mobs.dayRa = dayRa
+
+-- đang vung mà hút: người đứng trước mặt trong tầm bị kéo lại từ từ, chạy ngang hay chạy ngược thì thoát
+local function hutLai(m, a)
+	local fx, fz = -math.sin(m.yaw), -math.cos(m.yaw)
+	near(m.x, m.z, function(p)
+		local root = p.Character and p.Character.PrimaryPart
+		local v = root and Vector3.new(m.x - root.Position.X, 0, m.z - root.Position.Z)
+		if v and v.Magnitude > 6 and v.Magnitude < 24 and -(v.X * fx + v.Z * fz) > v.Magnitude * 0.6 then
+			dayNguoi(p, v.Unit.X, v.Unit.Z, a.hut, a.windup - 0.25)
+		end
+	end)
+end
+
+-- trúng đòn xong còn dính gì: a là dòng của đòn trong MobConfig
+local function dinh(a, m)
+	if not a or not (a.cham or a.day or a.tich) then
+		return nil
+	end
+	return function(p)
+		if a.cham and Mobs.onBay then
+			Mobs.onBay(p, a.cham)
+		end
+		if a.day then
+			dayRa(p, m, a.day)
+		end
+		local o = a.tich
+		if o then
+			local now, t = api.clock(), tieu[p]
+			local giai = p:GetAttribute("Dung_giaidoc")
+			if giai and now < giai then
+				return -- vừa uống Lọ Giải Độc
+			end
+			if not t or now > t.till and now > t.doc then
+				t = { n = 0, till = 0, doc = 0, at = 0 }
+				tieu[p] = t
+			end
+			t.n, t.till, t.o = t.n + 1, now + o.secs, o
+			if t.n >= o.n and now > t.doc then
+				t.n, t.doc, t.at = 0, now + o.lau, now + 1
+				if Mobs.onDoc then
+					Mobs.onDoc(p)
+				end
+			end
+		end
+	end
+end
+
 local function strike(e, m)
 	local s = e.s
 	local arrow = s.cfg.shape == "arrow"
@@ -187,6 +293,7 @@ local function strike(e, m)
 		s = s,
 		damage = e.damage,
 		world = true,
+		onHit = dinh(M.ATTACKS[s.name], m),
 		test = function(st, evalT, px, pz, airborne, prevT, fromX, fromZ)
 			if spent then
 				return "miss", st.t
@@ -213,8 +320,8 @@ end
 local function fire(e, m)
 	local spots = {}
 	for _, s in e.list do
-		api.addStrike({ s = s, damage = e.damage, world = true })
-		table.insert(spots, { cm(s.x), cm(s.y), cm(s.z), s.cfg.range, s.from, s.t })
+		api.addStrike({ s = s, damage = e.damage, world = true, onHit = dinh(e.don, m) })
+		table.insert(spots, { cm(s.x), cm(s.y), cm(s.z), s.cfg.range, s.from, s.t, e.don and e.don.hieu, e.don and e.don.bay })
 	end
 	tell(m, "lua", spots)
 end
@@ -273,6 +380,9 @@ function handle(list, m, by: Player?)
 		elseif who then
 			if e.type == "attack" then
 				tell(who, "don", e.name, e.startAt, e.hitAt, e.endAt, who.target and who.target.UserId or 0)
+				if M.ATTACKS[e.name].hut then
+					hutLai(who, M.ATTACKS[e.name])
+				end
 			elseif e.type == "strike" then
 				strike(e, who)
 			elseif e.type == "fire" then
@@ -281,8 +391,17 @@ function handle(list, m, by: Player?)
 				evTin:FireAllClients("hien", who.id, cm(who.x), cm(who.y), cm(who.z))
 			elseif e.type == "vo" then
 				evTin:FireAllClients("vo", who.id, e.con)
-				if Mobs.onGay and who.k.sot.truoc then
+				if Mobs.onGay and (who.k.sot.truoc or who.k.sot.roi) then
 					Mobs.onGay({ id = who.id, khoa = who.khoa, bac = who.bac, con = e.con, x = who.x, y = who.y, z = who.z })
+				end
+			elseif e.type == "ong" then
+				evTin:FireAllClients("ong", who.id)
+			elseif e.type == "keu" then
+				tell(who, "keu", e.n)
+			elseif e.type == "ken" then
+				tell(who, "ken")
+				if Mobs.onKen then
+					Mobs.onKen(who, e, now)
 				end
 			elseif e.type == "guard" then
 				tell(who, "gat", e.untilT)
@@ -430,6 +549,14 @@ function Mobs.remove(m)
 	end
 end
 
+-- cho con vừa bị Mobs.remove (còn sống) hiện lại ở chỗ canh, giữ nguyên máu và bộ phận đã gãy
+function Mobs.tra(m)
+	if m and m.hp > 0 and world.mobs[m.id] == nil then
+		L.tra(world, m)
+		evTin:FireAllClients("them", rowOf(m), false)
+	end
+end
+
 -- thả đầu lâu mồi: lính thường trong tam stud vây lấy nó trong secs giây
 function Mobs.bait(x: number, y: number, z: number, tam: number, secs: number, now: number)
 	table.insert(baits, { key = { UserId = 0 }, x = x, y = y, z = z, tam = tam, till = now + secs })
@@ -463,6 +590,7 @@ end
 
 function Mobs.clear()
 	table.clear(baits)
+	table.clear(tieu)
 	for _, m in world.mobs do
 		if m.strike and m.strike.cfg.shape ~= "arrow" then
 			m.strike.gone = true
@@ -502,6 +630,7 @@ local function poison(now: number)
 end
 
 function Mobs.step(now: number, dt: number)
+	ngamDoc(now)
 	if next(world.mobs) == nil and next(world.bay) == nil and #world.no == 0 and #world.to == 0 then -- bẫy dưới đất, xác sắp nổ vẫn phải chạy khi đã hết quái
 		return
 	end
@@ -530,7 +659,8 @@ end
 local function wound(player: Player, m, damage: number, poise: number, now: number, x: number, z: number, ch)
 	local weak, chat = m.state == "stagger" or L.hong(m, x, z), ch and ch.chat
 	local k = Chat.mult(m.kind, chat) * Chat.extra(m.chat, now)
-	local dealt, ev = L.hurt(world, m, damage * k, poise, now, player, x, z, env)
+	local vk = ch and (ch.kind == "light" or ch.kind == "heavy") and Mobs.vuKhi and Mobs.vuKhi(player)
+	local dealt, ev = L.hurt(world, m, damage * k, poise, now, player, x, z, env, nil, vk ~= nil and VK[vk] ~= nil and VK[vk].xuyen == true)
 	local out: any = { id = m.id, weak = weak, x = m.x, y = m.y, z = m.z, yeu = Chat.sign(m.kind, chat), chat = chat }
 	if ch and ch.diem and damage > 0 and m.state ~= "dead" and Chat.NO[chat] then
 		m.chat = m.chat or Chat.new()
