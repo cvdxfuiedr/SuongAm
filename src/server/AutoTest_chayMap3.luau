@@ -610,6 +610,41 @@ return function(t)
 		check("bị đẩy, bị hút không bị coi là gian lận", keo == 0, keo)
 		Mobs.clear()
 		ChongHack.onPull = nil
+	elseif phan == "X" then -- để người nhìn: mở place bằng tay, đặt workspace "Canh" = "trai Trai9", "nuoc cao", "nuoc rut", "di x y z", "boss MeDamLay", "don SongBun", "het"
+		dungGio()
+		local canh = task.spawn(function() while true do if me() and me().f then me().f.invulnUntil = math.huge end task.wait(0.1) end end)
+		local xong = false
+		local function lam(c)
+			if c[1] == "nuoc" then
+				Nuoc.doi(c[2], Fight.clock() - (tonumber(c[3]) or 0))
+			elseif c[1] == "di" then
+				go(tonumber(c[2]), tonumber(c[3]), tonumber(c[4]))
+			elseif c[1] == "trai" then
+				local m = moc[c[2]]
+				go(m.Position.X, (dat(m.Position.X, m.Position.Z + 24, m.Position.Y) or m.Position.Y) + 0.5, m.Position.Z + 24)
+			elseif c[1] == "boss" then
+				Run.day = c[2] == "LaoLaiDoChim" and 2 or 3
+				Run.site, Run.forceBoss = Run.sites[Run.day], nil
+				go(Run.site.Position.X, Run.site.Position.Y, Run.site.Position.Z + 30)
+				Run.toNight()
+			elseif c[1] == "don" then
+				Fight.force(p, c[2], tonumber(c[3]) or 14)
+			elseif c[1] == "dung" then
+				Fight.hold()
+			elseif c[1] == "het" then
+				xong = true
+			end
+		end
+		until_(function()
+			local c = workspace:GetAttribute("Canh")
+			if c then
+				workspace:SetAttribute("Canh", nil)
+				local ok, loi = pcall(lam, c:split(" "))
+				workspace:SetAttribute("CanhXong", ok and c .. " | " .. tostring(at()) or tostring(loi))
+			end
+			return xong
+		end, 1500)
+		task.cancel(canh)
 	else -- D: Mẹ Đầm Lầy đêm 3. L: Lão Lái Đò Chìm đêm 2
 		local id = phan == "L" and "LaoLaiDoChim" or "MeDamLay"
 		dungGio()

@@ -95,7 +95,7 @@ end)
 -- lực đẩy khi né / nhích tới: dùng LinearVelocity để đi đúng quãng đường ở mọi mức khung hình
 local pusher: LinearVelocity? = nil
 local dayLuc = nil -- quái đang đẩy hay hút mình: { v, till, hut }
-local function push(root: BasePart, v: Vector3?)
+local function push(root: BasePart, v: Vector3?, manh: boolean?)
 	if not pusher or pusher.Parent ~= root then
 		local lv = Instance.new("LinearVelocity")
 		lv.Name = "DayNguoi"
@@ -108,6 +108,8 @@ local function push(root: BasePart, v: Vector3?)
 	end
 	local lv = pusher :: LinearVelocity
 	if v then
+		-- bị đẩy lúc đang đứng yên thì chân Humanoid ghì lại rất khỏe, phải mạnh hơn hẳn lúc né mới đi đủ quãng
+		lv.MaxForce = root.AssemblyMass * (manh and 12000 or 1200)
 		lv.PlaneVelocity = Vector2.new(v.X, v.Z)
 	end
 	lv.Enabled = v ~= nil
@@ -854,7 +856,7 @@ local function step(dt: number)
 			root.CFrame += dayLuc.v * dt
 		end
 		if dayLuc and not dayLuc.hut then
-			push(root, dayLuc.v)
+			push(root, dayLuc.v, true)
 		elseif dash then
 			push(root, dash.dir * dash.speed)
 		elseif pusher and pusher.Enabled then
