@@ -61,10 +61,10 @@ return function(t)
 	-- ===== gục ở chỗ nước sâu =====
 	local datTin = {}
 	Nuoc.onDat = function(q, mat) table.insert(datTin, { q, mat }) end
-	local cho = { { "Rãnh Sâu", tim(1100, -400, -55, -200) }, { "Cửa Xả", tim(605, 1500, -55, -200) } }
+	local cho = { { "Phố Chìm phía nam", tim(400, 850, -25, -40) }, { "Phố Chìm phía bắc", tim(560, 100, -25, -40) } }
 	for _, c in cho do
 		check("tìm được " .. c[1], c[2] ~= nil)
-		for _, kieu in c[2] and { "cao", "rut" } or {} do
+		for _, kieu in c[2] and { "cao" } or {} do -- nước rút thì đáy hồ đứng được
 			nuoc(kieu, 60)
 			hoi(a, kho)
 			Fight.knock(a)
@@ -77,6 +77,17 @@ return function(t)
 			check(("%s, nước %s, đang gục: đưa về chỗ khô, vẫn chờ cứu, giờ chạy tiếp"):format(c[1], kieu), guc and len and down(a) and not Nuoc.sau(at(a).Y - 3) and d and left and math.abs(left - d.left - (Fight.clock() - luc)) < 1.5,
 				("%s | còn %s giây"):format(tostring(at(a)), d and ("%.1f"):format(d.left) or "không"))
 		end
+	end
+	do -- gục giữa chỗ nước nông: nằm yên đó chờ cứu, không bị đưa đi
+		local n = tim(605, 1500, 3.2, 1.5)
+		nuoc("cao", 60)
+		hoi(a, kho)
+		Fight.knock(a)
+		until_(function() return down(a) end, 2)
+		local tin = #datTin
+		if n then ChongHack.place(a, CFrame.new(n + Vector3.new(0, 4, 0))) end
+		task.wait(1.5)
+		check("gục ở chỗ nước nông: nằm yên chờ cứu, không bị cuốn", n ~= nil and down(a) and #datTin == tin and flat(at(a), n) < 6, at(a))
 	end
 	-- nước dâng lúc đang gục dưới đáy, rồi đồng đội cứu ngay chỗ dạt vào
 	local day

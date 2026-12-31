@@ -17,7 +17,7 @@ Nhánh làm việc `map3-co-che`. **Phần mới (cơ quan, quân thêm, trại 
 - Kiểu trời theo trận: Map 3 `workspace.DamKieu`, Map 1 và Map 2 `workspace.TroiKieu` (`shared/TroiKieu.luau`).
 - Có sửa nhẹ luật chung: `CombatLogic` (đỡ, né, đâm trả), `DiChuyenLogic` (tốc độ khi giơ khiên, sau khi né sát), `Main.client` (hai dòng tốc độ, một dòng né sát). Danh sách file dùng chung đã sửa: đầu `docs/choi-thu-map3.md`.
 
-- Sửa sau lần chơi thử 1 (máu boss, tầm trúng, bản đồ nhỏ, hòm boss, nước): `docs/map3-choi-thu-1.md`. **Còn chờ** phiên địa hình đổi các hồ thành nước nông, lúc đó phải khớp lại `DamMap`, `NuocLogic`, trại đáy, rương, hầm, Thuyền Tang.
+- Sửa sau lần chơi thử 1 (máu boss, tầm trúng, bản đồ nhỏ, hòm boss, nước): `docs/map3-choi-thu-1.md`. Đã gộp đất một hồ (`map3-mot-ho` 806c81a), xem mục 6 của file đó.
 
 ## Kết quả bài thử (tối 31/12/2026, máy khóa màn hình)
 
@@ -30,14 +30,17 @@ Tính toán: `tools/build.ps1` không mục nào hỏng. Các bài chỉ cần s
 | chayCam món cầm hai tay, hình đồ dùng (phần server và ô đồ) | 10/21, 11 câu còn lại đo từng khung hình nên chờ mở khóa |
 | chayTrai trại lớn, hai lính mới | 24/24 |
 | tranVaoLai rớt mạng vào lại | 34/34 |
-| chayMap2A, 2B, 2N | 52/52, 52/52, 10/10 (2B, 2N chưa chạy lại sau lần sửa này) |
+| chayMap2A, 2B, 2N | 52/52, 52/52, 10/10 (2A chạy trước khi gộp đất một hồ) |
 | chayHom, chayMap2O, chayMap3O hòm boss ba map, nước không giết người | 16/16, 16/16, 19/19 |
 | chayMap3T tầm trúng so với hình | 2/2 |
-| chayMap3N nước lên xuống | 48/50, hai câu còn lại cần máy khách vẽ |
-| chayMap3A trại và boss nhỏ | 37/54, 17 câu còn lại đều là máy khách vẽ hình |
+| chayMap3N nước lên xuống, nước nông | 43/45, hai câu còn lại cần máy khách vẽ |
+| chayMap3A, 3B, 3E 48 trại, boss nhỏ | 37/54, 39/57, 39/57. Câu hỏng đều là máy khách vẽ hình |
+| chayMap3K kiểu đầm | 13/16, ba câu còn lại là chữ báo và độ mù trên máy khách |
+| chayMap3W cơ quan | **chưa xong**: dừng ở cống 1, chỗ máy khách bấm nút. Bè, ván, Lồng Chuông, Thuyền Tang chưa thử trên đất mới |
+| chayMap3Q nét riêng từng con | dừng sớm, cần máy khách vẽ |
 | tranDoLuong | 18/18 |
 | chayBaMon | dừng sau 8 câu đạt, ở chỗ máy khách bấm chuông lớn. Chưa rõ do khóa màn hình hay lỗi, chạy lại khi mở khóa |
-| chayMap3H ba máy khách | 18/21, ba câu hỏng cần máy khách tự ra đòn |
+| chayMap3H ba máy khách | 18/20, hai câu hỏng cần máy khách tự ra đòn |
 
 chayMap3V, chayDoRieng, chayMap3H, chayMap3O đã thử với bản cố tình làm hỏng: đều bắt được.
 

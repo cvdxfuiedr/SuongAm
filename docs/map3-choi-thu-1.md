@@ -138,4 +138,14 @@ Trước đây nước không trực tiếp giết ai, nhưng có hai đường 
 
 Giờ mất 8%, rơi lại trong 30 giây thì 12%, và **không bao giờ kéo máu xuống dưới 30%**. Bờ được chọn luôn nằm trong vòng sáng, vừa lên bờ thì 1,5 giây không ai đánh trúng.
 
-Rãnh Sâu và Cửa Xả dùng chung luật này. Lọt khỏi đáy map thì được đưa về, không mất máu.
+Lọt khỏi đáy map thì được đưa về, không mất máu.
+
+## 6. Chỉ còn một hồ sâu
+
+Đã gộp đất mới của phiên địa hình (`map3-mot-ho`, 806c81a). Chỉ Lòng Phố Chìm còn sâu. Các hồ nhỏ, kênh, Rãnh Sâu (nay là Lạch Đông), Cửa Xả đều là nước nông 1,5 stud: đi, đánh, gục, cứu nhau bình thường, không bị cuốn, không mất máu.
+
+- Kẻ Cầm Đèn Tang và 10 trại từ đáy hồ lên cạn, **đánh được từ đầu ngày 1**. Dưới đáy còn Cá Nuốt Chuông, Cặp Thợ Lặn và 6 trại. Người chơi có thêm chỗ kiếm Đốm Sáng ngày 1 nên có thể lên cấp nhanh hơn, cần để ý lúc chơi thử.
+- **Nước Trong** chỉ thêm quái cho 6 trại dưới đáy (trước là 16). **Mùa Đỉa** tính cả trại cạnh nước nông.
+- Bản đồ tô nước nông và bãi gò màu riêng.
+- Rương Vó cất cá để ở (1120, -640), không theo chỗ mới (1133,7, -636,9): chỗ đó sát tay quay vó, trùng phím bấm. Sinh lại mốc thì giữ số này.
+- Bài thử quét cả map theo ô 30 stud: ngoài hồ Phố Chìm không còn chỗ nào bị cuốn.
