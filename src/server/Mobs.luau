@@ -8,6 +8,7 @@ local DoKho = require(Shared.DoKhoLogic)
 local Chat = require(Shared.ChatLogic)
 local VK = require(Shared.Weapons)
 local MatDat = require(Shared.MatDat)
+local KhoHinh = require(script.Parent.KhoHinh)
 
 local Mobs = { onDead = nil, onHit = nil, onBay = nil, onGay = nil, onTo = nil, tat = nil, mu = nil, onDay = nil, onDoc = nil, vuKhi = nil } -- onDay(người, stud mỗi giây, giây): sắp bị đẩy hay hút đi. onDoc(người): phi tiêu vừa ngấm độc. onBay(người, giây chậm): giẫm bẫy. tat(x, z): vùng này Mắt Than đã dập. onHit(tin "mobHit"): Fight gán, để báo độc ăn dần
 local api = nil
@@ -401,7 +402,7 @@ function handle(list, m, by: Player?)
 			elseif e.type == "ken" then
 				tell(who, "ken")
 				if Mobs.onKen then
-					Mobs.onKen(who, e, now)
+					Mobs.onKen(who, e, api.clock())
 				end
 			elseif e.type == "guard" then
 				tell(who, "gat", e.untilT)
@@ -492,6 +493,9 @@ function Mobs.start(seed: number, moc: Folder, teamSize: number, day: number?, k
 		return rng:NextNumber()
 	end
 	L.fill(world, list, seeded)
+	for _, m in world.mobs do
+		KhoHinh.can(m.kind)
+	end
 	sendAt = 0
 	evTin:FireAllClients("ds", roster())
 end
@@ -534,6 +538,7 @@ function Mobs.spawn(kind: string, x: number, y: number, z: number, opt)
 	m.khoa, m.onGone, m.dom = opt.khoa, opt.onGone, opt.dom
 	m.rieng, m.leash, m.onDead, m.only, m.march, m.hyaw = opt.thuong ~= true, opt.leash, opt.onDead, opt.only, opt.march, yaw
 	world.pickAt = 0
+	KhoHinh.can(kind)
 	evTin:FireAllClients("them", rowOf(m), opt.quiet ~= true)
 	if aim then
 		L.engage(world, m, aim.player, now, env, {})

@@ -19,7 +19,7 @@ if ($Nguoi -gt 0) { $j.tree.Workspace.Map1 = [ordered]@{ '$className' = 'Folder'
 $req = [ordered]@{ '$className' = 'StringValue'; '$attributes' = $thuoc; '$properties' = [ordered]@{ Value = [string](Get-Date).Ticks } }
 $j.tree | Add-Member -NotePropertyName ServerStorage -NotePropertyValue ([ordered]@{ AutoTestRequest = $req }) -Force
 $j.tree.StarterPlayer.StarterPlayerScripts | Add-Member -NotePropertyName AutotestMute -NotePropertyValue ([ordered]@{ '$path' = 'tools/AutotestMute.client.luau' }) -Force
-$rieng = if ($Phan -in 'chayMap1CQ', 'chayPhongAn') { 'chayCoQuan' } elseif ($Phan -eq 'chayMap2M') { 'chayBD' } else { $Phan } # hai bai co quan tren Map 1 dung chung tay chan voi chayCoQuan
+$rieng = if ($Phan -in 'chayMap2Y', 'chayMap3Y') { 'chayNhe' } elseif ($Phan -in 'chayMap1CQ', 'chayPhongAn') { 'chayCoQuan' } elseif ($Phan -eq 'chayMap2M') { 'chayBD' } else { $Phan } # hai bai co quan tren Map 1 dung chung tay chan voi chayCoQuan
 if (Test-Path "$proj\tools\Autotest_$rieng.client.luau") { $j.tree.StarterPlayer.StarterPlayerScripts | Add-Member -NotePropertyName AutotestRieng -NotePropertyValue ([ordered]@{ '$path' = "tools/Autotest_$rieng.client.luau" }) -Force } # tay chan phia client cua rieng phan nay, chi co trong place test
 if ($Phan -eq 'chayRung') { foreach ($f in 'art/Map2_Canh.rbxm', 'tmp/Map2_Canh.rbxm') { if (Test-Path "$proj\$f") { $j.tree.ServerStorage['DoThu'] = [ordered]@{ '$path' = $f }; break } } } # mau co quan rung lay tu file map 2 (nhanh do-hoa), chi nam trong place test
 [IO.File]::WriteAllText("$proj\autotest$Phan.project.json", ($j | ConvertTo-Json -Depth 20), (New-Object Text.UTF8Encoding $false))
@@ -54,6 +54,7 @@ try {
             if ($ram -lt 0.7) { $can++ } else { $can = 0 }
             if ($can -ge 4 -or $ram -lt 0.35) { Write-Host ('HET RAM, dung test: {0:N2}' -f $ram); break }
         }
+        if ($Nguoi -eq 0) { $ram = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB; if ($ram -lt $itRam) { $itRam = $ram }; if ($ram -lt 0.6) { $can++ } else { $can = 0 }; if ($can -ge 5) { Write-Host ("HET RAM, dung test: {0:N2}" -f $ram); break } } # dang mo game khac thi nhuong may
         if (-not $log) { $log = Get-ChildItem 'D:\Roblox\logs' -Filter '*Studio*.log' | Where-Object CreationTime -gt $start.AddSeconds(-2) | Where-Object { (Get-Content $_.FullName -Raw -Encoding UTF8) -match "AutoTest$Phan\.rbxl" } | Select-Object -First 1; if (-not $log -and ((Get-Date) - $start).TotalSeconds -gt 45) { break }; continue }
         $txt = Get-Content $log.FullName -Raw -Encoding UTF8
         if ($Chup) { foreach ($m in [regex]::Matches($txt, '\[AUTOTEST\] CHUP (\S+)')) { $ten = $m.Groups[1].Value; if (-not $daChup[$ten]) { $daChup[$ten] = 1; $kq = [HbttGrab.G]::Shot($man, $id, "$anh\$ten.jpg"); Write-Host "$ten $kq" } } }
@@ -65,9 +66,9 @@ try {
     $lines = @()
     # nhieu nguoi: moi tien trinh 1 log, gom het
     $logs = if ($Nguoi -gt 0) { @(Get-ChildItem 'D:\Roblox\logs' -Filter '*Studio*.log' | Where-Object CreationTime -gt $start.AddSeconds(-2) | ForEach-Object FullName) } elseif ($log) { @($log.FullName) } else { @() }
-    if ($logs.Count) { $lines = Select-String -Path $logs -Pattern '\[AUTOTEST\]|\[DO HOA\]|Stack Begin|Error: (ServerScriptService|ReplicatedStorage|Players)|is not a valid member|attempt to' -Encoding UTF8 | Where-Object { $_.Line -notmatch $(if ($Nguoi -gt 0) { 'AssetProvider|fonts/families|Redundant Flag|Stack Begin' } else { 'AssetProvider|fonts/families|Redundant Flag' }) } | ForEach-Object { $_.Line -replace '^.*?\[FLog::\w+\]\s*', '' } }
+    if ($logs.Count) { $lines = Select-String -Path $logs -Pattern '\[AUTOTEST\]|\[DO HOA\]|\[KHO HINH\]|Stack Begin|Error: (ServerScriptService|ReplicatedStorage|Players)|is not a valid member|attempt to' -Encoding UTF8 | Where-Object { $_.Line -notmatch $(if ($Nguoi -gt 0) { 'AssetProvider|fonts/families|Redundant Flag|Stack Begin' } else { 'AssetProvider|fonts/families|Redundant Flag' }) } | ForEach-Object { $_.Line -replace '^.*?\[FLog::\w+\]\s*', '' } }
     if (-not ($lines -match 'KẾT QUẢ:')) { $done = $false; $lines += 'FAIL: khong co dong ket qua, test chua chay' }
-    $lines += ("DONE={0} sau {1:N0}s LOG={2}" -f $done, ((Get-Date) - $start).TotalSeconds, $(if ($logs.Count) { $logs -join ' ' } else { 'khong co' }))
+    $lines += ("DONE={0} sau {1:N0}s LOG={2} RAM trong thap nhat {3:N1} GB" -f $done, ((Get-Date) - $start).TotalSeconds, $(if ($logs.Count) { $logs -join ' ' } else { 'khong co' }), $itRam)
     if ($Nguoi -gt 0) { $lines += ("RAM trong thap nhat {0:N1} GB, {1} tien trinh con" -f $itRam, $con.Count) }
     [IO.File]::WriteAllLines($out, $lines, (New-Object Text.UTF8Encoding $false)); $lines
 } finally {

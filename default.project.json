@@ -223,7 +223,8 @@
     "StarterPlayer": {
       "$properties": {
         "CharacterWalkSpeed": 18,
-        "EnableMouseLockOption": false
+        "EnableMouseLockOption": false,
+        "CameraMaxZoomDistance": 40
       },
       "StarterPlayerScripts": {
         "Client": {

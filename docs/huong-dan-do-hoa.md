@@ -93,6 +93,16 @@ Hai người đừng sửa cùng một file `.rbxm` một lúc: file này không
 - Góc tính bằng độ. Tay, chân: x dương là đưa ra trước. Thân, đầu, chùy: x âm là ngả ra trước.
 - Xem ảnh các dáng không cần Studio: `tools/xem-anh.py` (dòng đầu file có lệnh).
 
+## Hình của map nào chỉ gửi cho map đó
+
+Lúc chơi, server cất hình quái, boss mà map đang mở không dùng (`src/server/KhoHinh.luau`, luật ở `src/shared/KhoHinhLogic.luau`), để máy người chơi khỏi tải hình của hai map kia. Người vẽ không phải làm gì thêm:
+
+- Quái đọc từ mốc map (`Loai`, `Quai1`...), đổi quái trên mốc thì danh sách tự đổi theo.
+- Hai file có cùng tên con thì bản vẽ lại (`Map1_*`, `Map2_*`, `Map3_*`) thắng, bản cũ bị cất.
+- Món lẻ (bẫy, rìu ném, lưới...) đặt trong `Map2_*`, `Map3_*` thì chỉ map đó có. Món mà map nào cũng dùng thì đặt ở file chung.
+- Output hiện `[KHO HINH] trả lại hình X`: con X bị gọi ra mà danh sách chưa có. Game vẫn hiện đúng hình, nhưng báo bên code để thêm vào.
+- Đo độ nặng: `tools\autotest.ps1 -Phan chayNhe` (Map 1), `chayMap2Y`, `chayMap3Y`.
+
 ## Khi có lỗi
 - Thiếu tên: mở Output trong Studio, tìm dòng `[DO HOA]`, nó ghi thiếu gì ở file nào. Game vẫn chạy.
 - Làm hỏng file: lấy bản cũ bằng `git checkout -- art/<tên file>`.

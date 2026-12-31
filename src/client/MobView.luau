@@ -11,6 +11,7 @@ local DT = require(Shared.DongTacLogic) -- động tác trong art/DongTac.rbxm, 
 local BL = require(Shared.BossLogic)
 local ArtNames = require(Shared.ArtNames)
 local MAP = require(Shared.RunConfig).MAP -- hình đầm chỉ dùng ở Map 3: Xạ Thủ, Khổng Lồ, Kẻ Cầm Đèn trùng tên với hình Map 1
+local Kho = require(Shared.KhoHinhLogic)
 local AmThanh = require(script.Parent.AmThanh)
 
 local V = { unseen = 30, moved = 0 } -- unseen: ngoài khung nhìn mà xa hơn chừng này thì diễn thưa. moved: số khối vừa dời khung này (bài đo tải đọc)
@@ -74,7 +75,7 @@ function protoOf(kind: string, elite: boolean)
 		return protos[key]
 	end
 	local src = nil
-	for _, name in { MAP == 3 and "Map3_Quai" or "", MAP == 3 and "Map3_Trum" or "", "Map1_BossVo", "Map1_Quai", "Map1_Quai2", "Map1_Quai3", "Map1_Trum", "Map2_Quai", "Map2_Trum", "Quai", "SuKien", "QuaiMoi", "CoQuan" } do -- Map1_*: vẽ lại theo phong cách mới, đứng đầu nên thắng bản cũ cùng tên; kẻ canh mộ, kẻ săn nằm ở art/SuKien.rbxm. Đội quân lâu đài, boss ngoài map: art/QuaiMoi.rbxm
+	for _, name in Kho.quai(MAP) do -- thứ tự kho ở shared/KhoHinhLogic: bản vẽ lại thắng bản cũ cùng tên
 		local kit = ReplicatedStorage.DoHoa:FindFirstChild(name)
 		src = src or kit and kit:FindFirstChild(kind)
 	end
@@ -1448,8 +1449,17 @@ function V.start(theCtx)
 		return
 	end
 	ctx = theCtx
-	for _, kind in M.ORDER do -- dựng sẵn mẫu để lúc gặp quái không khựng
-		protoOf(kind, false)
+	local co = {}
+	for _, name in Kho.quai(MAP) do
+		local kit = ReplicatedStorage.DoHoa:FindFirstChild(name)
+		for _, m in kit and kit:GetChildren() or {} do
+			co[m.Name] = true
+		end
+	end
+	for _, kind in M.ORDER do -- dựng sẵn mẫu để lúc gặp quái không khựng. Chỉ những con map này có: hình con khác server đã cất (server/KhoHinh)
+		if co[kind] or TAM[kind] then
+			protoOf(kind, false)
+		end
 	end
 	protoOf("LinhDaoNgu", true)
 	local tin, nhip = ctx.Net.channel(M.TIN), ctx.Net.channel(M.NHIP)

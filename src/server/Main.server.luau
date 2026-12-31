@@ -49,6 +49,7 @@ local phan = test and test:GetAttribute("Phan") or "chay"
 local Run = nil
 local full = phan:sub(1, 4) == "sanh" or phan:sub(1, 4) == "tran"
 if workspace:FindFirstChild("BanDo") and (full or phan:sub(1, 4) == "chay" or phan:sub(1, 3) == "xem" or phan:sub(1, 4) == "anhM") then
+	require(script.Parent.KhoHinh).don() -- cất hình quái, boss của map khác (sau chỗ báo thiếu hình ở trên). Thử riêng trận boss thì giữ đủ
 	Run = require(script.Parent.Run)
 	Run.forceSeed = test and 7 or nil
 	Run.skipLobby = test ~= nil and not full

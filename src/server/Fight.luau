@@ -17,6 +17,7 @@ local ArtNames = require(Shared.ArtNames)
 local Phep = require(script.Parent.PhepNhanVat)
 local ChongHack = require(script.Parent.ChongHack)
 local TrangPhuc = require(script.Parent.TrangPhuc)
+local KhoHinh = require(script.Parent.KhoHinh)
 
 local Fight = {
 	DEV = true, -- có bảng thử (trễ giả, chơi lại, tới boss). Ai dùng được thì xem Fight.canDev: Studio ai cũng được, ngoài Studio chỉ chủ game
@@ -382,6 +383,7 @@ function Fight.start(hpMult: number?, bossId: string?, te: boolean?)
 	boss.team = n
 	BL.scale(boss, (hpMult or 1) * DoKho.at(Fight.bac).bossMau * (te and CoQuan.TE.mau or 1))
 	workspace:SetAttribute("CoBoss", true)
+	KhoHinh.can(boss.cfg.id)
 	state, stateAt = "fight", now
 	toAll("fight", { maxHp = boss.maxHp, boss = boss.cfg.id })
 end
