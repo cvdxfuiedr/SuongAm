@@ -53,7 +53,7 @@ C.CHUONG = {
 		{ { { "LinhDaoNgu", true }, { "LinhDaoNgu" }, { "LinhDaoNgu" }, { "XaThu" } }, { { "LinhDaoNgu", true }, { "LinhDaoNgu", true }, { "ChoTro" }, { "ChoTro" }, { "XaThu" } }, { { "HiepSiSat", true }, { "HiepSiSat", true }, { "XaThu" } } },
 	},
 }
-C.TE = { cho = { -13, 82, -90 }, hold = 2, max = 1, mau = 1.12, dau = 1.08, kinh = 1, dom = 150 } -- Vật Tế: đội giữ tối đa mấy cái | boss đêm trâu, đau thêm chừng này | hạ trùm cuối thì thêm mấy mảnh kính (đêm đó không có bảng chọn) | đủ rồi thì đổi ra Đốm Sáng
+C.TE = { cho = { -13, 82, -90 }, hold = 2, max = 1, mau = 1.12, dau = 1.25, nghi = 0.5, kinh = 1, dom = 150 } -- Vật Tế: đội giữ tối đa mấy cái | boss đêm trâu, đau thêm chừng này | nghi: quãng nghỉ giữa hai đòn và khả năng không đánh nối còn chừng này phần, giờ báo trước đòn giữ nguyên | hạ trùm cuối thì thêm mấy mảnh kính (đêm đó không có bảng chọn) | đủ rồi thì đổi ra Đốm Sáng
 C.QUAI_AN = "HiepSiSat" -- con canh phòng ẩn khi mốc không ghi Quai
 C.KHU = { secs = 3 } -- đổi màu trời, tiếng nền trong chừng này giây
 
@@ -409,6 +409,11 @@ function C.offered(cfg)
 	local c = table.clone(cfg)
 	c.DAU = (cfg.DAU or 1) * C.TE.dau
 	c.BURN = cfg.BURN and cfg.BURN * C.TE.dau
+	c.REST = table.clone(cfg.REST)
+	for i, s in c.REST do
+		c.REST[i] = s * C.TE.nghi
+	end
+	c.COMBO_CHANCE = 1 - (1 - cfg.COMBO_CHANCE) * C.TE.nghi
 	return c
 end
 

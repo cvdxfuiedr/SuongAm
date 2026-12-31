@@ -4,8 +4,8 @@
 --   inner: đứng gần hơn chừng này thì sóng không chạm | burn: từ pha 2 để lại lửa chừng này giây | anyDir: quay hướng nào cũng đỡ được
 local B = { id = "CoThuTro" }
 
-B.HP = 5200
-B.HP_MULT = { 1, 2.45, 3.95 }
+B.HP = 3700
+B.HP_MULT = { 1, 2.1, 3.2 }
 B.POISE = 130
 B.POISE_REGEN = 4
 B.POISE_DELAY = 6

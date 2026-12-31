@@ -210,7 +210,7 @@ M.KINDS = {
 	-- ===== boss nhỏ Rừng Tro Tàn, SỐ TẠM =====
 	-- Bà Mối Tổ Quạ: gọi ba con quạ lao lần lượt, quật lồng chim, buộc tơ hồng vào một người. Chạy ra xa quá dut stud thì tơ đứt
 	BaMoiToQua = {
-		big = true, ten = "Q_BaMoiToQua", hp = 1650, dmg = 1.6, poise = 74, radius = 2.1, height = 12.4, team = { 1, 2, 2.75 }, ranged = true,
+		big = true, ten = "Q_BaMoiToQua", hp = 1350, dmg = 1.6, poise = 74, radius = 2.1, height = 12.4, team = { 1, 2, 2.75 }, ranged = true,
 		walk = 5, run = 14, strafe = 6, back = 10, turn = math.rad(300),
 		sight = 62, ring = 20, near = 11, far = 32, close = 6, startAt = 44,
 		backFor = 1.3,
@@ -220,7 +220,7 @@ M.KINDS = {
 	},
 	-- Lợn Than: húc rất xa, đâm vào tường hay cây thì choáng 3 giây. Hất nanh chỉ bên trái, đứng bên nanh gãy (phải nó) thì không trúng
 	LonThan = {
-		big = true, thu = true, ten = "Q_LonThan", hp = 1550, dmg = 1.55, poise = 90, radius = 3.2, height = 8.5, team = { 1, 1.95, 2.75 },
+		big = true, thu = true, ten = "Q_LonThan", hp = 1150, dmg = 1.55, poise = 90, radius = 3.2, height = 8.5, team = { 1, 1.95, 2.75 },
 		walk = 5, run = 17, strafe = 6, turn = math.rad(190),
 		sight = 58, ring = 16, close = 8, startAt = 40,
 		cool = { 0.9, 1.7 },
@@ -257,7 +257,7 @@ M.KINDS = {
 	-- ===== boss ngoài map: đứng giữa đồng, đánh một mình được. Mỗi con một kiểu đòn phải đọc =====
 	-- Khổng lồ đá: rất chậm, nện đất ra sóng phải NHẢY hoặc né qua, quăng đá khi đứng xa
 	KhongLoDa = {
-		big = true, ten = "Q_KhongLoDa", hp = 2050, dmg = 1.4, poise = 110, radius = 3.4, height = 12.5, team = { 1, 1.85, 2.6 },
+		big = true, ten = "Q_KhongLoDa", hp = 1450, dmg = 1.4, poise = 110, radius = 3.4, height = 12.5, team = { 1, 1.85, 2.6 },
 		walk = 4, run = 11, strafe = 3, turn = math.rad(150),
 		sight = 52, ring = 14, close = 8, startAt = 30,
 		cool = { 0.9, 1.7 },
@@ -266,7 +266,7 @@ M.KINDS = {
 	},
 	-- Sói đầu đàn: vồ liền 3 cú, mỗi cú có vạch báo dưới đất, hụt cú cuối thì nó thở dốc
 	SoiXam = {
-		big = true, thu = true, ten = "Q_SoiXam", hp = 1500, dmg = 1.35, poise = 76, radius = 2.6, height = 6.4, team = { 1, 2, 2.8 },
+		big = true, thu = true, ten = "Q_SoiXam", hp = 1150, dmg = 1.35, poise = 76, radius = 2.6, height = 6.4, team = { 1, 2, 2.8 },
 		walk = 7, run = 26, strafe = 13, turn = math.rad(420),
 		sight = 60, ring = 15, close = 8, startAt = 22,
 		cool = { 0.8, 1.6 },
@@ -285,7 +285,7 @@ M.KINDS = {
 	},
 	-- Kỵ sĩ mất ngựa: lao giáo rất xa theo đường thẳng, lại gần thì quét vòng và đâm chuỗi
 	KySiGiao = {
-		big = true, ten = "Q_KySiGiao", hp = 1550, dmg = 1.5, poise = 80, radius = 2, height = 8.6, team = { 1, 2, 2.8 },
+		big = true, ten = "Q_KySiGiao", hp = 1150, dmg = 1.5, poise = 80, radius = 2, height = 8.6, team = { 1, 2, 2.8 },
 		walk = 6, run = 19, strafe = 7, turn = math.rad(360),
 		sight = 60, ring = 14, close = 7, startAt = 10.5,
 		cool = { 0.8, 1.6 },
@@ -296,7 +296,7 @@ M.KINDS = {
 	-- ===== boss vừa trong hầm lâu đài =====
 	-- Đồ tể: áp sát chém 3 nhát móc, chỗ hẹp vẫn né được
 	DoTe = {
-		big = true, ten = "Q_DoTe", hp = 1600, dmg = 1.95, poise = 88, radius = 2.4, height = 8.8, team = { 1, 1.95, 2.7 },
+		big = true, ten = "Q_DoTe", hp = 1250, dmg = 1.95, poise = 88, radius = 2.4, height = 8.8, team = { 1, 1.95, 2.7 },
 		walk = 5, run = 15, strafe = 5, turn = math.rad(260),
 		sight = 56, ring = 12, close = 6.4, startAt = 9.5,
 		cool = { 0.7, 1.4 },
@@ -305,7 +305,7 @@ M.KINDS = {
 	},
 	-- Cai ngục xích: quật xích một vòng rộng, sóng xích chạy dưới đất
 	CaiNgucXich = {
-		big = true, ten = "Q_CaiNgucXich", hp = 1750, dmg = 2.2, poise = 88, radius = 2.1, height = 8.4, team = { 1, 2, 2.75 },
+		big = true, ten = "Q_CaiNgucXich", hp = 1300, dmg = 2.2, poise = 88, radius = 2.1, height = 8.4, team = { 1, 2, 2.75 },
 		walk = 5, run = 14, strafe = 6, turn = math.rad(280),
 		sight = 60, ring = 14, close = 8, startAt = 22,
 		cool = { 0.8, 1.5 },
@@ -315,7 +315,7 @@ M.KINDS = {
 
 	-- ===== boss lớn trên nóc lâu đài =====
 	VuaGiaSat = {
-		big = true, ten = "Q_VuaGiaSat", hp = 2400, dmg = 1.95, poise = 109, radius = 2.4, height = 10, team = { 1, 2, 2.85 },
+		big = true, ten = "Q_VuaGiaSat", hp = 1750, dmg = 1.95, poise = 109, radius = 2.4, height = 10, team = { 1, 2, 2.85 },
 		walk = 6, run = 19, strafe = 7, turn = math.rad(380),
 		sight = 70, ring = 13, close = 6.6, startAt = 10,
 		cool = { 0.7, 1.4 },
@@ -324,7 +324,7 @@ M.KINDS = {
 		attacks = { VuaChem = 4, VuaNen = 2, VuaLao = 3, VuaXoay = 2 },
 	},
 	DaiTuTe = {
-		big = true, ten = "Q_DaiTuTe", hp = 2900, dmg = 2.2, poise = 104, radius = 2.2, height = 10, team = { 1, 2.05, 2.85 }, ranged = true,
+		big = true, ten = "Q_DaiTuTe", hp = 2100, dmg = 2.2, poise = 104, radius = 2.2, height = 10, team = { 1, 2.05, 2.85 }, ranged = true,
 		walk = 5, run = 14, strafe = 6, back = 10, turn = math.rad(300),
 		sight = 70, ring = 22, near = 13, far = 34, close = 5, startAt = 48,
 		backFor = 1.3,
@@ -677,7 +677,7 @@ M.THAY = {}
 M.CAP = { CapThoLan = { "ThoLanNang", "ThoLanNhe" } }
 
 -- con có hình riêng ở một map, cỡ khác hình cũ: chép đè lên lúc vào map đó
-M.CO_MAP = { [3] = { KhongLoDa = { radius = 4, height = 14, hp = 1450 }, CanhMoDen = { radius = 1.8, height = 9.5 }, XaThu = { height = 6.5 } } }
+M.CO_MAP = { [3] = { KhongLoDa = { radius = 4, height = 14 }, CanhMoDen = { radius = 1.8, height = 9.5 }, XaThu = { height = 6.5 } } }
 -- đòn của con dùng chung mà hình ở map đó dài hơn: tầm trúng theo hình (đo bằng AutoTest_chayMap3T)
 M.DON_MAP = { [3] = { KenGo = { range = 9.6 }, DenQuat = { range = 11 } } }
 function M.theoMap(map: number)

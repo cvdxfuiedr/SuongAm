@@ -18,7 +18,7 @@ Máu trong trận còn nhân theo đêm (đêm 1 ×1,6, đêm 2 ×1,47, đêm 3 
 | Thợ Lặn nặng / nhẹ | 1050 / 620 | 740 / 440 |
 | Kẻ Cầm Đèn Tang | 900 | giữ, hạ trong 17 tới 29 giây |
 
-Kẻ Gác Chuông, Cặp Chó Xích, Khổng Lồ chỉ giảm ở Map 3 (`BossConfig.MAU_MAP`, `MobConfig.CO_MAP`), Map 1 và Map 2 không đổi. Lão Lái Đò ở trận ngắn nhân 1,25 thay vì 1,08 để trận ngắn không ngắn quá.
+Kẻ Gác Chuông, Cặp Chó Xích, Khổng Lồ giờ giảm ở mọi map, xem mục Map 1, Map 2 bên dưới. Lão Lái Đò ở trận ngắn nhân 1,25 thay vì 1,08 để trận ngắn không ngắn quá.
 
 Giây để hạ, một / hai / ba người, né trúng 70%:
 
@@ -40,9 +40,11 @@ Boss nhỏ ngày 1, cấp 3, đồ bậc 1, né 50%:
 
 Đo lại: `luau tests/lib/do-mau.luau -a <con> <số đêm, hoặc nho> <số người> <nhân máu> <map>`.
 
-### Đề xuất cho Map 1, Map 2 (chưa sửa)
+### Map 1, Map 2 (đã sửa 01/01/2027)
 
-| Boss | Đang có | Đề xuất | Đồ kém 40%, giây: đang có | Theo đề xuất |
+Máu gộp chung một bảng cho cả ba map. Trận ngắn tăng hệ số máu riêng (`TranNganLogic.T.HP`) để boss vẫn 72 tới 85 giây.
+
+| Boss | Cũ | Mới | Đồ kém 40%, giây: cũ | Mới |
 |---|---|---|---|---|
 | Kẻ Gác Chuông | 2400, 1 / 2,2 / 4,2 | như Map 3 | 128 / 151 / 190 | 98 / 102 / 102 |
 | Cặp Chó Xích | 2000, 1 / 2,65 / 4,9 | như Map 3 | 102 / 139 / 182 | 83 / 91 / 100 |
@@ -54,9 +56,9 @@ Boss nhỏ ngày 1, cấp 3, đồ bậc 1, né 50%:
 | Lão Tướng | 7700, 1 / 2,25 / 3,65 | 5500, 1 / 1,95 / 2,95 | 180 / 232 / 264 | 126 / 139 / 141 |
 | Chúa Nai Ba Bóng (Map 2) | 7700, 1 / 2,25 / 3,7 | 5500, 1 / 1,95 / 3 | 199 / 248 / 284 | 143 / 157 / 162 |
 
-Boss nhỏ và boss ngoài map, chỉ đề xuất con đánh lâu (giây, cấp 3, đồ bậc 1). Nhân theo số người giữ nguyên.
+Boss nhỏ và boss ngoài map, chỉ giảm con đánh lâu (giây, cấp 3, đồ bậc 1). Nhân theo số người giữ nguyên.
 
-| Boss | Máu: đang có → đề xuất | Giây: đang có | Theo đề xuất |
+| Boss | Máu: cũ → mới | Giây: cũ | Mới |
 |---|---|---|---|
 | Vị Vua Rỗng | 2400 → 1750 | 80 / 91 / 74 | 62 / 73 / 55 |
 | Đại Tư Tế Tàn Lửa | 2900 → 2100 | 92 / 78 / 75 | 67 / 61 / 54 |
@@ -68,7 +70,31 @@ Boss nhỏ và boss ngoài map, chỉ đề xuất con đánh lâu (giây, cấp
 | Lợn Than (Map 2) | 1550 → 1150 | 75 / 57 / 54 | 46 / 42 / 34 |
 | Bà Mối Tổ Quạ (Map 2) | 1650 → 1350 | 46 / 47 / 39 | 39 / 38 / 32 |
 
-Vị Vua Rỗng và Đại Tư Tế Tàn Lửa còn quá khó với một người (thắng 34% và 25%, theo đề xuất thì 62% và 56%): giảm thêm sát thương chứ đừng chỉ giảm máu.
+Vị Vua Rỗng và Đại Tư Tế Tàn Lửa còn quá khó với một người (thắng 34% và 25%, máu mới thì 62% và 56%). Mới giảm máu; giảm thêm sát thương là đề xuất, chưa sửa.
+
+### Sương Đặc, Vật Tế: giữ khó như cũ
+
+Boss ít máu hơn thì hai chế độ này dễ đi, nên tăng sát thương và nhịp đòn, không tăng máu lại. Trận thường và trận ngắn không đổi theo.
+
+- Sương Đặc bậc 1 tới 5: `bossDau` 1,08 / 1,16 / 1,24 / 1,32 / 1,4 thành 1,35 / 1,48 / 1,6 / 1,73 / 1,8 (`DoKhoLogic.luau` dòng 9 tới 13).
+- Vật Tế: `dau` 1,08 thành 1,25; thêm `nghi` 0,5: nghỉ giữa hai đòn còn một nửa, hay đánh nối hơn. Giờ báo trước đòn không đổi (`CoQuanLogic.TE`).
+
+Tỉ lệ thắng khi né 70%, trung bình 10 boss đêm:
+
+| Chế độ | Một người: cũ → mới | Hai người | Ba người |
+|---|---|---|---|
+| Sương Đặc 1 | 96 → 99 | 99 → 99 | 100 → 100 |
+| Sương Đặc 2 | 92 → 93 | 96 → 94 | 100 → 100 |
+| Sương Đặc 3 | 83 → 83 | 90 → 90 | 96 → 99 |
+| Sương Đặc 4 | 62 → 64 | 61 → 74 | 80 → 92 |
+| Sương Đặc 5 | 41 → 43 | 40 → 58 | 53 → 79 |
+| Vật Tế | 30 → 30 | 37 → 64 | 36 → 79 |
+
+Đội hai, ba người ở Sương Đặc 4, 5 và Vật Tế vẫn dễ hơn cũ: hệ số không biết trận có mấy người, tăng nữa thì một người không qua nổi. Muốn khớp thì `Fight.luau` dòng 382 (code của bạn sếp) phải đưa số người vào `CoQuan.offered(cfg, n)`, Sương Đặc cũng vậy. Vật Tế một mình gặp Kẻ Gác Chuông khó hẳn: né 70% thắng 5% (cũ 12%), né 80% thắng 43% (cũ 83%).
+
+Đòn nặng nhất: Sương Đặc 5 mất khoảng 48% máu, Vật Tế 33%, chồng cả hai khoảng 60%.
+
+Đo lại: `luau tests/lib/do-che-do.luau -a kho <số người> <bậc>` hoặc `-a te <số người>`.
 
 ## 2. Vùng trúng đòn Map 3
 

@@ -354,6 +354,9 @@ do
 	local name = next(goc.ATTACKS)
 	local a, b = BL.damageOf({ cfg = goc }, { name = name }), BL.damageOf({ cfg = c }, { name = name })
 	check("Vật Tế: boss đánh đau thêm đúng hệ số, bảng gốc không đổi", math.abs(b / a - C.TE.dau) < 1e-6 and goc.DAU == dau and c.id == goc.id)
+	local nghi = #c.REST == #goc.REST and c.COMBO_CHANCE > goc.COMBO_CHANCE and c.COMBO_CHANCE < 1
+	for i, s in goc.REST do nghi = nghi and math.abs(c.REST[i] - s * C.TE.nghi) < 1e-6 and c.REST[i] < s end
+	check("Vật Tế: nghỉ ngắn hơn, hay đánh nối hơn, giờ báo trước đòn y nguyên", nghi and c.ATTACKS == goc.ATTACKS)
 	local K = require("../src/shared/LootLogic")
 	local bad = ""
 	for i = 1, 800 do

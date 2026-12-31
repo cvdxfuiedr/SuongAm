@@ -5,8 +5,8 @@
 -- SỐ TẠM, chờ sếp chơi thử. Máu, sát thương dựa theo Lão Tướng (đêm cuối).
 local B = { id = "ChuaNaiBaBong" }
 
-B.HP = 7700
-B.HP_MULT = { 1, 2.25, 3.7 }
+B.HP = 5500
+B.HP_MULT = { 1, 1.95, 3 }
 B.POISE = 120
 B.POISE_REGEN = 3
 B.POISE_DELAY = 6

@@ -6,11 +6,11 @@ D.MAX = 5
 -- nhân vào máu, sát thương. Quái tăng ít hơn boss vì từ bậc 2 trại nào cũng đã thêm một đội trưởng. quai: quái ngày, kẻ canh mộ, sự kiện | boss: boss đêm. tests/do-kho*.spec.luau in bảng mô phỏng theo các số này
 D.BAC = {
 	[0] = { quaiMau = 1, quaiDau = 1, bossMau = 1, bossDau = 1 },
-	{ quaiMau = 1.06, quaiDau = 1.05, bossMau = 1.09, bossDau = 1.08 },
-	{ quaiMau = 1.12, quaiDau = 1.1, bossMau = 1.18, bossDau = 1.16 },
-	{ quaiMau = 1.18, quaiDau = 1.15, bossMau = 1.27, bossDau = 1.24 },
-	{ quaiMau = 1.24, quaiDau = 1.2, bossMau = 1.36, bossDau = 1.32 },
-	{ quaiMau = 1.3, quaiDau = 1.25, bossMau = 1.45, bossDau = 1.4 },
+	{ quaiMau = 1.06, quaiDau = 1.05, bossMau = 1.09, bossDau = 1.35 },
+	{ quaiMau = 1.12, quaiDau = 1.1, bossMau = 1.18, bossDau = 1.48 },
+	{ quaiMau = 1.18, quaiDau = 1.15, bossMau = 1.27, bossDau = 1.6 },
+	{ quaiMau = 1.24, quaiDau = 1.2, bossMau = 1.36, bossDau = 1.73 },
+	{ quaiMau = 1.3, quaiDau = 1.25, bossMau = 1.45, bossDau = 1.8 },
 }
 -- mỗi bậc thêm một luật, bậc trên giữ mọi luật của bậc dưới
 D.LUAT = { "suong", "tinhnhue", "sukien", "binh", "dienSom" }

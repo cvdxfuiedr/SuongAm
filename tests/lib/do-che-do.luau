@@ -1,10 +1,10 @@
 -- Đo tỉ lệ thắng của Sương Đặc, Vật Tế: luau tests/lib/do-che-do.luau -a kho <số người> <bậc> [bossDau thử]   |   -a te <số người> [dau thử] [nghi thử]
--- Boss trung bình 7 con đo cho độ khó (kho) hoặc 9 con (te). Người né đúng 70% (và 90% với kho), chỉ số theo NightConfig.who
+-- Trung bình 10 boss đêm. Người né đúng 70% và né tốt (90% với kho, 80% với te), chỉ số theo NightConfig.who
 local a = { ... }
 local S, D, C = require("./sim-boss"), require("../../src/shared/DoKhoLogic"), require("../../src/shared/CoQuanLogic")
 local B, N = require("../../src/shared/BossConfig"), require("../../src/shared/NightConfig")
 local n = tonumber(a[2])
-local BOSS = { { 1, "KeGacChuong" }, { 1, "CapChoXich" }, { 2, "CoThuTro" }, { 2, "QuyDaBao" }, { 3, "NuHoangGuong" }, { 3, "MeDamLay" }, { 3, "VuaSuong" }, { 3, "LaoTuong" }, { 3, "ChuaNaiBaBong" } }
+local BOSS = { { 1, "KeGacChuong" }, { 1, "CapChoXich" }, { 2, "CoThuTro" }, { 2, "QuyDaBao" }, { 2, "LaoLaiDoChim" }, { 3, "NuHoangGuong" }, { 3, "MeDamLay" }, { 3, "VuaSuong" }, { 3, "LaoTuong" }, { 3, "ChuaNaiBaBong" } }
 local H = { "TienPhong", "ThoSan", "ThoKhacAn", "KichSi" }
 local dau
 if a[1] == "kho" then
@@ -34,4 +34,4 @@ for _, x in BOSS do
 	tong[1] += w / #BOSS; tong[2] += w9 / #BOSS; giay += t / #BOSS
 	table.insert(dong, ("%s %.0f/%.0f"):format(x[2], w * 100, w9 * 100))
 end
-print(("%s | %d người | bậc %s | dau %.2f | né 70%%: %.0f%% | né tốt: %.0f%% | %.0f giây | đòn nặng nhất %.0f%% máu | %s"):format(a[1], n, a[1] == "kho" and a[3] or "-", dau, tong[1] * 100, tong[2] * 100, giay, nang * 100, table.concat(dong, ", ")))
+print(("%s | %d người | bậc %s | dau %.2f nghi " .. tostring(C.TE.nghi) .. " | né 70%%: %.0f%% | né tốt: %.0f%% | %.0f giây | đòn nặng nhất %.0f%% máu | %s"):format(a[1], n, a[1] == "kho" and a[3] or "-", dau, tong[1] * 100, tong[2] * 100, giay, nang * 100, table.concat(dong, ", ")))

@@ -4,8 +4,8 @@
 -- Số tạm, dựa theo Cổ Thụ Tro và Lão Tướng, chờ chơi thử.
 local B = { id = "LaoLaiDoChim" }
 
-B.HP = 5000
-B.HP_MULT = { 1, 2.4, 3.9 }
+B.HP = 3500
+B.HP_MULT = { 1, 2.1, 3.1 }
 B.POISE = 115
 B.POISE_REGEN = 4
 B.POISE_DELAY = 6
