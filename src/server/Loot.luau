@@ -26,6 +26,7 @@ local states = {} -- [player] = { s, mods, opened, prayed, bell, pending, bag, t
 local away = {} -- [UserId] = trạng thái của người vừa rời, vào lại cùng trận thì trả đủ. Sang trận mới thì xóa
 local bells = {} -- { name, x, y, z }
 local drops, dropOrder = {}, {} -- đồ nằm dưới đất ai nhặt cũng được
+local homs = {} -- hòm boss để lại: { name, x, y, z, model, cho, mon }
 local match, seed, nextId = 0, 0, 0
 local day = 1
 local keys = 0 -- chìa khóa của cả đội
@@ -198,7 +199,7 @@ local FALLBACK = { -- khối xám khi thiếu hình
 	LaiBuon = Vector3.new(4, 7, 4), BanDoKho = Vector3.new(6, 3.4, 4), An = Vector3.new(2, 4, 2), BanThuong = Vector3.new(4, 3.6, 3), KhoBau = Vector3.new(5, 1.4, 5),
 	CuaThap = Vector3.new(6, 9, 1), CuaKho = Vector3.new(10, 12, 1), TuongGia = Vector3.new(8, 10, 4),
 }
-local RUONG = { quy = "RuongQuy", laudai = "RuongLauDai", kho = "RuongKho" } -- hình theo kiểu rương, thiếu thì dùng hình rương gỗ
+local RUONG = { quy = "RuongQuy", laudai = "RuongLauDai", kho = "RuongKho", boss = "RuongQuy" } -- hình theo kiểu rương, thiếu thì dùng hình rương gỗ
 local FILE = { XeHang = "DoVatMoi", HamMo = "DiaDiem", LoRen = "DiaDiem" } -- còn lại nằm trong DoVat
 for _, k in { "RuongQuy", "RuongLauDai", "RuongKho", "ThungGo", "BinhDat", "QuangDa", "GiaVuKhi", "LaiBuon", "BanDoKho", "An", "BanThuong", "KhoBau", "CuaThap", "CuaKho", "TuongGia" } do
 	FILE[k] = "DoVat9"
@@ -554,6 +555,14 @@ function Loot.noiTui(sau: (number) -> boolean, bo: (number, number) -> Vector3?)
 			end
 		end
 	end
+	for _, h in homs do -- hòm boss cũng vậy
+		if sau(h.y) then
+			local at = bo(h.x, h.z)
+			if at then
+				Loot.doiHom(h, at.X, at.Y, at.Z)
+			end
+		end
+	end
 end
 
 -- ===== lệnh từ client =====
@@ -804,6 +813,7 @@ end
 
 -- xóa cả trận
 function Loot.clear()
+	table.clear(homs)
 	match += 1
 	day, keys, te, nhua = 1, 0, 0, nil
 	table.clear(keyGone)
@@ -813,6 +823,17 @@ end
 
 -- sang ngày khác của cùng trận: cấp, đồ, bùa, bình, Đốm Sáng còn nguyên, kể cả của người vừa rời
 local function turn(n: number)
+	for _, h in homs do -- hòm boss chưa kịp mở: phần của người có mặt lúc hạ boss chuyển vào túi, không ai mất
+		for id in h.cho do
+			local p = game:GetService("Players"):GetPlayerByUserId(id)
+			local st = p and states[p] or away[id]
+			if st and not st.opened[h.name] then
+				st.opened[h.name] = true
+				table.insert(st.pending, h.mon(id, st))
+			end
+		end
+	end
+	table.clear(homs)
 	day = n
 	for _, st in away do
 		newDay(st)
@@ -851,6 +872,73 @@ local function chest(name: string, at: CFrame, bac: number, kieu: string?, key: 
 	end)
 	model.Parent = world
 	return model
+end
+
+-- ===== hòm boss để lại =====
+-- Đứng tại chỗ boss ngã tới hết ngày, mỗi người mở nhận phần của mình đúng một lần (st.opened nhớ cả trận).
+local function dungHom(h, x: number, y: number, z: number)
+	if h.model then
+		h.model:Destroy()
+	end
+	h.model = build(artOf("RuongQuy") and "RuongQuy" or "Ruong", h.name, CFrame.new(x, y, z) * CFrame.Angles(0, h.yaw, 0), { Loai = "ruong", Bac = h.bac, Kieu = "boss" })
+	h.x, h.y, h.z = x, y, z
+	function h.mo(p: Player, st)
+		if st.opened[h.name] or not table.find(homs, h) then
+			return
+		end
+		st.opened[h.name] = true
+		remote:FireClient(p, "fx", { kind = "ruong", name = h.name, tier = h.bac })
+		table.insert(st.pending, h.mon(p.UserId, st))
+		mark(p, st)
+	end
+	prompt(h.model.Neo, 0.35, 10, h.mo)
+	h.model.Parent = world
+end
+
+Loot.doiHom = dungHom
+
+-- info = { name, x, y, z, xa = nửa bề ngang xác boss, bac, cho = { [UserId] = true } những người chắc chắn có phần, mon = (UserId, st) -> món chờ chọn }
+function Loot.hom(info)
+	local x, z, yaw, far = info.x, info.z, 0, math.huge
+	for _, m in api.players() do -- hòm nằm ngoài xác boss, về phía người đứng gần nhất
+		local dx, dz = m.x - info.x, m.z - info.z
+		local d = math.sqrt(dx * dx + dz * dz)
+		if not m.dead and d < far and d > 0.5 then
+			local xa = info.xa + 2.5
+			if math.abs(d - xa) < 4 then -- đừng dựng trúng người đang đứng: lệch sang bên
+				dx, dz = dx * 0.5 - dz * 0.87, dz * 0.5 + dx * 0.87
+			end
+			far, x, z = d, info.x + dx / d * xa, info.z + dz / d * xa
+			yaw = math.atan2(-(m.x - x), -(m.z - z))
+		end
+	end
+	local y = groundY(x, z, info.y)
+	ray.FilterDescendantsInstances = MatDat.list()
+	local giua = Vector3.new(info.x, info.y + 2.5, info.z)
+	if math.abs(y - info.y) > 4 or workspace:Raycast(giua, Vector3.new(x - info.x, 0, z - info.z) * 1.4, ray) then -- mép vực, tường: để ngay chỗ boss
+		x, z = info.x, info.z
+		y = groundY(x, z, info.y)
+	end
+	if Loot.uot and Loot.uot(y) then -- Map 3: chỗ đó đang có nước thì đặt lên bờ
+		local at = Loot.bo(x, z)
+		if at then
+			x, y, z = at.X, at.Y, at.Z
+		end
+	end
+	local h = { name = info.name, yaw = yaw, bac = math.clamp(info.bac, 1, 3), cho = info.cho, mon = info.mon }
+	table.insert(homs, h)
+	dungHom(h, x, y, z)
+	for p in states do
+		say(p, "TB_HOM_BOSS")
+	end
+	return h
+end
+
+-- phần thưởng boss nhỏ, boss ngoài map (CanhGac): options(UserId) là danh sách món cho sẵn
+function Loot.homBoss(name: string, info, bac: number, cho, options: (number) -> any)
+	return Loot.hom({ name = "HomBoss_" .. name, x = info.x, y = info.y, z = info.z, xa = info.xa, bac = bac, cho = cho, mon = function(id: number)
+		return { id = uid(), kind = "thuong", options = options(id), tua = "D9_CHON_BOSS" }
+	end })
 end
 
 -- n = ngày thứ mấy. Ngày 1 là trận mới, từ ngày 2 thì giữ mọi thứ đang có
@@ -899,14 +987,20 @@ function Loot.camp(newSeed: number, n: number, tru: CFrame, xe: CFrame)
 	refresh()
 end
 
--- hạ boss đêm n: ai có mặt cũng nhận Đốm Sáng và chọn 1 trong 3, chưa chọn thì món vẫn chờ trong túi
+-- hạ boss đêm n: ai có mặt cũng nhận Đốm Sáng ngay, món chọn 1 trong 3 nằm trong hòm chỗ boss ngã. Hết bình minh chưa mở thì phần đó tự vào túi
 -- them: đã dâng Vật Tế, thêm một món để chọn
 function Loot.nightWon(n: number, them: boolean?)
+	local cho, ofSeed = {}, seed
 	for p, st in states do
+		cho[p.UserId] = true
 		say(p, "TB_DOM", gainSouls(p, st, K.NIGHT_SOULS[n] or 0))
-		table.insert(st.pending, { id = uid(), kind = "thuong", dem = n, options = K.nightReward(seed, n, p.UserId, them, st.s.luat) })
 		mark(p, st)
 	end
+	local _, boss = require(script.Parent.Fight).debug()
+	local tam = workspace:GetAttribute("TamSan") or Vector3.zero
+	Loot.hom({ name = "HomDem" .. n, x = tam.X + (boss and boss.x or 0), y = tam.Y, z = tam.Z + (boss and boss.z or 0), xa = boss and boss.cfg and boss.cfg.RADIUS or 3, bac = 3, cho = cho, mon = function(id: number, st)
+		return { id = uid(), kind = "thuong", dem = n, options = K.nightReward(ofSeed, n, id, them, st.s.luat) }
+	end })
 end
 
 -- hiệu ứng của các mảnh kính đang đeo
@@ -1244,7 +1338,12 @@ end
 
 -- cho autotest
 function Loot.debug()
-	return states, bells, drops
+	return states, bells, drops, homs
+end
+function Loot.moHom(p: Player) -- cho bài thử: mở mọi hòm boss như lúc đứng cạnh giữ nút
+	for _, h in homs do
+		h.mo(p, states[p])
+	end
 end
 
 function Loot.give(p: Player, souls: number?, item: any?)

@@ -20,6 +20,8 @@ return {
 	P_RUONG_QUY = { vi = "Rương Quý", en = "Fine Chest" },
 	P_RUONG_LAUDAI = { vi = "Rương Lâu Đài", en = "Castle Chest" },
 	P_RUONG_KHO = { vi = "Rương Kho", en = "Vault Chest" },
+	P_RUONG_BOSS = { vi = "Hòm Chiến Lợi Phẩm", en = "Spoils Chest" },
+	TB_HOM_BOSS = { vi = "Boss để lại một hòm đồ. Tới mở để nhận phần của mình", en = "The boss left a chest. Open it to claim your share" },
 	-- bảng chọn, bảng hàng
 	T_CHO = { vi = "LÁI BUÔN", en = "MERCHANT" },
 	D9_CHON_BOSS = { vi = "CHIẾN LỢI PHẨM: CHỌN 1", en = "SPOILS: CHOOSE 1" },

@@ -136,7 +136,7 @@ do
 				least = math.min(least, r.w)
 				local list = {
 					{ "máu", 0, 0, 12 + w * 0.24, 67 }, { "cấp, túi", 0, 67, 13 + math.clamp(w * 0.24, 214, 260), 120 }, { "đồng hồ, máu boss", w * 0.29, 0, w * 0.71, 50 },
-					{ "bản đồ nhỏ", w - T.mapSide(h) - 10, 0, w, T.mapSide(h) + 10 }, { "DEV", w - 160, 0, w - 116, 50 },
+					{ "bản đồ nhỏ", w - (T.mapSize(w, h)) - 10, 0, w, select(2, T.mapSize(w, h)) + 10 },
 				}
 				if not boss then table.insert(list, { "dòng sự kiện", w * 0.29, 52, w * 0.71, 74 }) end
 				if boss then table.insert(list, { "boss", w / 2 - h * 0.22, h * 0.12, w / 2 + h * 0.22, h * 0.76 }) end
@@ -187,7 +187,7 @@ do
 	for _, z in { { 568, 262, true }, { 667, 317, true }, { 780, 332, true }, { 844, 332, true }, { 1024, 710, true }, { 1024, 710, false }, { 1920, 1000, false } } do
 		local w, h, touch = z[1], z[2], z[3]
 		local e = T.event(w, h, touch)
-		local list = { { "đồng hồ", 0, 0, w, 50 }, { "máu", 0, 0, 12 + w * 0.24, 67 }, { "TÚI", 0, 67, 110, 120 }, { "bản đồ", w - T.mapSide(h) - 8, 0, w, T.mapSide(h) + 8 } }
+		local list = { { "đồng hồ", 0, 0, w, 50 }, { "máu", 0, 0, 12 + w * 0.24, 67 }, { "TÚI", 0, 67, 110, 120 }, { "bản đồ", w - (T.mapSize(w, h)) - 8, 0, w, select(2, T.mapSize(w, h)) + 8 } }
 		if touch then for name, b in (T.layout(w, h)) do table.insert(list, { name, b.x - b.size / 2, b.y - b.size / 2, b.x + b.size / 2, b.y + b.size / 2 }) end end
 		for _, mates in { false, true } do
 			local b, t = T.banner(w, h, mates), T.tip(w, h, touch, false, mates)

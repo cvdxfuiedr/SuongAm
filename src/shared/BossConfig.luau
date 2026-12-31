@@ -55,8 +55,22 @@ local LIST = {
 	NuHoangGuong = script and require(script.Parent.Boss.NuHoangGuong) or require("./Boss/NuHoangGuong"),
 }
 B.LIST = LIST
-if script and require(script.Parent.RunConfig).MAP == 3 then -- Mẹ Đầm Lầy của đầm to hơn bản Map 1
-	LIST.MeDamLay.toRa()
+-- máu riêng của một map: { máu gốc, { nhân theo 1, 2, 3 người } }. Map 3 giảm sau lần chơi thử 1 (31/12/2026): người mới đồ kém 40% phải đánh 2 tới 4 phút.
+-- Đo lại: tests/lib/do-mau.luau, bảng số cũ và mới ở docs/map3-choi-thu-1.md
+B.MAU_MAP = {
+	[3] = { KeGacChuong = { 1800, { 1, 1.95, 3.2 } }, CapChoXich = { 1550, { 1, 2.2, 3.5 } }, LaoLaiDoChim = { 3500, { 1, 2.1, 3.1 } }, MeDamLay = { 5300, { 1.04, 2.1, 3.3 } } },
+}
+-- đổi bảng boss sang bản của map đó. Mẹ Đầm Lầy của đầm to hơn bản Map 1
+function B.theoMap(map: number)
+	if map == 3 then
+		LIST.MeDamLay.toRa()
+	end
+	for id, m in B.MAU_MAP[map] or {} do
+		LIST[id].HP, LIST[id].HP_MULT = m[1], m[2]
+	end
+end
+if script then
+	B.theoMap(require(script.Parent.RunConfig).MAP)
 end
 -- không truyền tên, hoặc tên lạ: Kẻ Gác Chuông
 function B.get(id: string?)

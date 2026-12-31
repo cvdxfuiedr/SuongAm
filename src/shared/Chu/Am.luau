@@ -9,6 +9,7 @@ return {
 	CD_tuKhoa = { vi = "Tự khóa mục tiêu: %s", en = "Auto lock-on: %s" },
 	CD_so = { vi = "Số sát thương: %s", en = "Damage numbers: %s" },
 	CD_goiY = { vi = "Gợi ý: %s", en = "Tips: %s" },
+	CD_banDo = { vi = "Bản đồ nhỏ: %s", en = "Minimap: %s" },
 	CD_BAT = { vi = "BẬT", en = "ON" },
 	CD_TAT = { vi = "TẮT", en = "OFF" },
 	CD_SO_0 = { vi = "TẮT", en = "OFF" },

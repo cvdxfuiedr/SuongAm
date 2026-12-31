@@ -64,11 +64,12 @@ end
 local function rewardBoss(g, info)
 	local _, seed = Loot.seed()
 	local prize = g.what == "ngoai" and "bossMap" or g.what == "noc" and "bossNoc" or "nho"
+	local cho, bac, chat = {}, g.bac, g.mark:GetAttribute("Chat")
 	for _, m in Loot.team() do
 		local p = m.player
 		if p == info.by or (m.x - info.x) ^ 2 + (m.z - info.z) ^ 2 <= K.PICK_RANGE ^ 2 then
 			local id = p.UserId
-			Loot.offer(p, K.prize(seed, prize, g.id, id, g.bac, g.mark:GetAttribute("Chat")), "D9_CHON_BOSS")
+			cho[id] = true
 			if g.khu == "mo" then -- mỏ đá: có đá mài
 				mines[id] = (mines[id] or 0) + 1
 				if K.mineStone(seed, mines[id], id) then
@@ -77,6 +78,11 @@ local function rewardBoss(g, info)
 			end
 		end
 	end
+	-- hòm nằm lại chỗ boss ngã, ai trong đội tới mở cũng được phần mình. Người có mặt lúc hạ mà quên mở thì cuối ngày tự vào túi
+	local k = M.KINDS[info.kind]
+	Loot.homBoss(g.id, { x = info.x, y = info.y or g.y, z = info.z, xa = k and k.radius or 2 }, bac, cho, function(id: number)
+		return K.prize(seed, prize, g.id, id, bac, chat)
+	end)
 end
 
 local function fallen(g, i: number, info)

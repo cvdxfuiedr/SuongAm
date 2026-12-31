@@ -179,5 +179,27 @@ for _, s in { { 667, 317 }, { 568, 262 }, { 844, 332 }, { 1024, 710 }, { 1920, 1
 	check(("bảng to vừa màn %dx%d"):format(s[1], s[2]), l.x >= 0 and l.y >= 0 and l.x + l.w <= s[1] and l.y + l.h <= s[2] and l.view.w >= 260 and last <= l.h and M.BTN >= 44 and l.row >= 16 and l.row * (#M.LEGEND + 2) <= l.h,
 		("khung nhìn %dx%d, dòng %d"):format(l.view.w, l.view.h, l.row))
 end
+-- bản đồ nhỏ ở góc: to hơn bản cũ (một phần tư chiều cao, nhiều nhất 100), không đè đồng hồ, máu boss, thông báo, nút đánh
+do
+	local T = require("../src/shared/TouchLayout")
+	local bad = {}
+	for _, z in { { 568, 262 }, { 667, 317 }, { 780, 332 }, { 844, 350 }, { 932, 390 }, { 1024, 710 }, { 1180, 780 }, { 1280, 660 }, { 1366, 720 }, { 1920, 1000 }, { 2560, 1400 } } do
+		local w, h = z[1], z[2]
+		local mw, mh = T.mapSize(w, h)
+		local cu = math.clamp(math.floor(h * 0.24), 64, 100)
+		local x, y2 = w - 8 - mw, 8 + mh
+		if mw * mh < cu * cu * (h < 300 and 1 or 1.2) then table.insert(bad, ("%dx%d chưa to hơn: %dx%d, cũ %d"):format(w, h, mw, mh, cu)) end
+		if x < w * 0.71 then table.insert(bad, ("%dx%d đè đồng hồ"):format(w, h)) end
+		for name, b in (T.layout(w, h)) do
+			if h >= 300 and b.x + b.size / 2 > x and b.y - b.size / 2 < y2 then table.insert(bad, ("%dx%d đè nút %s"):format(w, h, name)) end
+		end
+		for _, mates in { false, true } do
+			local b = T.banner(w, h, mates)
+			if b.x + b.w > x and b.y < y2 or b.w < 150 and h >= 300 then table.insert(bad, ("%dx%d thông báo"):format(w, h)) end
+		end
+		print(("  %dx%d: bản đồ nhỏ %dx%d, cũ %d"):format(w, h, mw, mh, cu))
+	end
+	check("bản đồ nhỏ to hơn bản cũ, không đè gì, 11 cỡ màn", #bad == 0, table.concat(bad, "; "))
+end
 print(("KẾT QUẢ: %d PASS, %d FAIL"):format(pass, fail))
 if fail > 0 then error("ban-do-nhin FAIL") end

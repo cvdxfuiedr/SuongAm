@@ -10,6 +10,7 @@ local Chat = require(Shared.ChatLogic)
 local Lang = require(Shared.Lang)
 local Theme = require(Shared.Theme)
 local Touch = require(Shared.TouchLayout)
+local CaiDat = require(script.Parent.CaiDat)
 local SuKienView = require(script.Parent.SuKienView)
 local BuonRongView = require(script.Parent.BuonRongView)
 local LootView = require(script.Parent.LootView)
@@ -19,7 +20,7 @@ local MAP = require(Shared.RunConfig).MAP
 
 local V = { zoomed = false }
 
-local GAP = 8
+local GAP = Touch.MAP_GAP
 local COLD = { 158, 186, 204 }
 local LIT = { 98, 96, 88 } -- trong vòng sáng
 local FOG = { 38, 47, 56 } -- ngoài vòng
@@ -140,10 +141,14 @@ local function place()
 		listRows()
 		M.clamp(view)
 	else
-		local side = Touch.mapSide(s.Y)
-		ui.map.AnchorPoint, ui.map.Position, ui.map.Size, ui.map.ZIndex = Vector2.new(1, 0), UDim2.new(1, -GAP, 0, GAP), UDim2.fromOffset(side, side), 5
+		local wide, high = Touch.mapSize(s.X, s.Y)
+		local an = not CaiDat.to.banDo
+		if an then -- tắt bản đồ nhỏ: còn một ô bé vừa ngón tay để chạm mở bản đồ to
+			wide, high = Touch.MIN, Touch.MIN
+		end
+		ui.map.AnchorPoint, ui.map.Position, ui.map.Size, ui.map.ZIndex = Vector2.new(1, 0), UDim2.new(1, -GAP, 0, GAP), UDim2.fromOffset(wide, high), 5
 		ui.view.Position, ui.view.Size = UDim2.new(), UDim2.fromScale(1, 1)
-		view.w, view.h, view.s = side, side, side / 2 / M.NEAR
+		view.w, view.h, view.s = wide, high, high / 2 / M.NEAR
 	end
 	ui.side.Visible = V.zoomed
 	ctx.Hud.G.da(ui.map, V.zoomed and "BanDoTo" or "BanDoNho") -- mẫu bản đồ to để nền kín: che hẳn thanh máu, dòng phím ở dưới
@@ -419,6 +424,11 @@ function V.start(c, parent)
 		dropFlags(true)
 	end)
 	Hud.root:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+	CaiDat.listen(function(key)
+		if key == "banDo" then
+			place()
+		end
+	end)
 	place()
 	V.map = ui.map
 end
@@ -589,7 +599,7 @@ local function redraw()
 		end
 		r.at = a and 0 or -1
 	end
-	local size = V.zoomed and math.clamp(10 + 5 * view.s / M.base(view.w, view.h), 15, 26) or 14
+	local size = V.zoomed and math.clamp(10 + 5 * view.s / M.base(view.w, view.h), 15, 26) or math.clamp(view.h / 11, 12, 20)
 	for _, r in icons do
 		local s = size * (M.CO[r.loai] or 1)
 		local x, y = M.toView(view, r.x, r.z)

@@ -31,10 +31,13 @@ check("chỗ khô: lúc đầy phải là đất 8, lúc cạn đáy -30 đứng
 check("chuông đã báo dâng thì chỗ khô phải là đất cao", N.kho("ngay1", 609) < 0 and N.kho("ngay1", 611) > 4 and N.kho("ngay1", 640) > 4)
 check("đang rút thì chưa coi đáy là khô", N.kho("ngay1", 450) > -20)
 check("ngập sâu", N.sau(4, -30) and not N.sau(4, 1.5) and N.sau(-29, -60) and not N.sau(-29, -30))
-check("mất 15%, lặn lại mất 30%, lâu rồi thì lại 15%", N.mat(400, 400) == 60 and N.mat(400, 400, 10) == 120 and N.mat(400, 400, 31) == 60)
+check("mất 8%, lặn lại mất 12%, lâu rồi thì lại 8%", N.mat(400, 400) == 32 and N.mat(400, 400, 10) == 48 and N.mat(400, 400, 31) == 32)
 local chet = false
-for hp = 1, 200 do for _, tr in { 5, 99 } do chet = chet or hp - N.mat(hp, 400, tr) < 1 end end
-check("không bao giờ chết vì nước", not chet and N.mat(1, 400, 5) == 0 and N.mat(0.4, 400) == 0)
+for hp = 1, 400 do for _, tr in { 5, 99 } do chet = chet or hp - N.mat(hp, 400, tr) < math.min(hp, 400 * 0.3) end end
+local roi = 400
+for _ = 1, 50 do roi -= N.mat(roi, 400, 1) end
+check("rơi 50 lần liền vẫn còn 30% máu", roi == 120, roi)
+check("không bao giờ chết vì nước, đang yếu thì không mất thêm", not chet and N.mat(1, 400, 5) == 0 and N.mat(0.4, 400) == 0)
 check("cửa Nhà Thờ: chặn ngày 1 và trận ngắn, mở ngày 2", not N.moCua(1, false) and not N.moCua(1, true) and N.moCua(2, false))
 check("bảng giờ theo ngày", N.ngay(1, false) == "ngay1" and N.ngay(2, false) == "ngay2" and N.ngay(1, true) == "ngan" and N.ngay(3, false) == "rut")
 print(("%d PASS, %d FAIL"):format(pass, fail))

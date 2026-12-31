@@ -47,7 +47,8 @@ function B.toRa()
 	B.RADIUS, B.CLOSE = 6.5, 9.5
 	B.LOOK, B.DOT = 8.5, 11
 	B.HP_MULT = { 1.04, 2.4, 4.1 } -- thân to dễ trúng hơn
-	B.ATTACKS.DapBun.range = 15
+	B.ATTACKS.DapBun.range = 18 -- vuốt đập xa 18,5
+	B.ATTACKS.QuatTay.range, B.ATTACKS.VaNguoc.range = 17.8, 17.8
 	B.ATTACKS.SongBun.inner = 11.5
 	B.CHOICES[1].upTo = 16
 end
