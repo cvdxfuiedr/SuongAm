@@ -312,6 +312,7 @@ do
 	local b = L.add(w, "LinhDaoNgu", false, 1, 3, 0, -5.5, 0, 1)
 	local c = L.add(w, "ChoTro", false, 1, 0, 0, 5, 0, 1)
 	local d = L.add(w, "ChoTro", false, 1, 0, 12, -4, 0, 1)
+	check("hình nộm ở sảnh (không có loại quái) vẫn chém trúng", #L.inReach({ { x = 0, y = 0, z = 3, radius = 1, state = "idle" } }, 0, 0, 0, 0, 1, 6, 0, 1) == 1)
 	local function ids(...) local t = {} for _, m in L.inReach(w.mobs, ...) do table.insert(t, m.id) end return table.concat(t, ",") end
 	check("đòn 1 mục tiêu: con ngay trước mặt", ids(0, 0, 0, 0, -1, 6, 0.25, 1) == tostring(a.id))
 	check("đòn 3 mục tiêu: không trúng sau lưng, không trúng khác tầng", ids(0, 0, 0, 0, -1, 6.5, 0, 3) == a.id .. "," .. b.id, ids(0, 0, 0, 0, -1, 6.5, 0, 3))
