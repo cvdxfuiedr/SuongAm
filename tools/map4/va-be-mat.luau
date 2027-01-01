@@ -1,4 +1,4 @@
--- Cho khối chặn khớp bề mặt nhìn thấy, theo bảng be-mat.json do tools/kiem-be-mat.mjs + tools/gop-be-mat.mjs lập ra. Chạy SAU mọi phần dựng, chạy lại bao nhiêu lần cũng được.
+-- Cho khối chặn khớp bề mặt nhìn thấy, theo bảng be-mat.json do tools/map4/kiem-be-mat.mjs + tools/map4/gop-be-mat.mjs lập ra. Chạy SAU mọi phần dựng, chạy lại bao nhiêu lần cũng được.
 -- Thêm: mảnh hình nào nhô ra mà chưa có gì chặn (trụ ốp, cột góc, vai đá) thì đặt một khối tàng hình đúng y mảnh đó. Thay: khối chặn cản quá xa hình thì bỏ, đã có mảnh đúng hình đứng thay.
 --@json be-mat.json | BM
 --@json be-mat-mau.json | BMM

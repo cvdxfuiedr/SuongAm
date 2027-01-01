@@ -1,4 +1,4 @@
-// Đổi mảnh lún + khối chặn cản quá xa (kiem-be-mat.mjs, MANH=tệp) thành bảng sửa gọn cho phần va-be-mat.   node tools/gop-be-mat.mjs <manh.json> <be-mat.json> [be-mat.json cũ để cộng dồn]
+// Đổi mảnh lún + khối chặn cản quá xa (kiem-be-mat.mjs, MANH=tệp) thành bảng sửa gọn cho phần va-be-mat.   node tools/map4/gop-be-mat.mjs <manh.json> <be-mat.json> [be-mat.json cũ để cộng dồn]
 import fs from 'node:fs'; const [VAO, RA, CU] = process.argv.slice(2), a = JSON.parse(fs.readFileSync(VAO, 'utf8')), n3 = v => Math.round(v * 1e3) / 1e3, n4 = v => Math.round(v * 1e4) / 1e4;
 const cu = CU && fs.existsSync(CU) ? JSON.parse(fs.readFileSync(CU, 'utf8')) : { nhom: [], them: [], xoa: [] }, thay = cu, co = new Set(cu.them.map(t => t.slice(0, 9).join())), LOAI = { 0: 0, WedgePart: 1, CornerWedgePart: 2, Cylinder: 3, Ball: 4 }, rong = [], to = [], coQuan = [], la = {};
 const nhom = p => { const k = p.replace(/^Workspace\.Map\d\./, '').split('.')[0]; let i = thay.nhom.indexOf(k); if (i < 0) i = thay.nhom.push(k) - 1; return i; };

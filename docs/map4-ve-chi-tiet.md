@@ -89,7 +89,7 @@ Mọi khu đã vẽ lại. Ảnh `75` tới `86` là mẫu phố, `87` tới `10
 | `dam-thu.luau` | Nhân vật thật đâm vào từng khuôn từ 12 phía, có nhảy. `DamNhom = "1/8"` để chạy từng phần |
 | `thoi-tiet.luau` | Đặt hai script máy người chơi: `ThoiTiet` và `NhaXa` |
 | `va-be-mat.luau`, `be-mat.json` | Đặt thêm khối chặn cho mảnh còn thò ra. **Chạy sau mọi phần dựng.** Đổi hình hay vị trí thứ gì thì phải lập lại bảng, xem "Lập lại bảng vá" |
-| `tools/kiem-be-mat.mjs` | Soi cả map, kể cả vật đặt lẻ và mặt cầu: lún quá 1 stud, bị chặn cách hình quá 1,5 stud |
+| `tools/map4/kiem-be-mat.mjs` | Soi cả map, kể cả vật đặt lẻ và mặt cầu: lún quá 1 stud, bị chặn cách hình quá 1,5 stud |
 | `vien.luau` | Đắp đá ở viền map chỗ vách núi lùi sau khối chặn |
 | `mau-that.luau` | Lấy khuôn từ chính map đã vá cho `dam-thu`. Chạy lại tới khi in "còn 0" |
 | `may-quay-game.mjs` | Đặt `MayQuay.luau` của game vào file đi thử |
@@ -105,9 +105,9 @@ Mọi khu đã vẽ lại. Ảnh `75` tới `86` là mẫu phố, `87` tới `10
 1. Cho `be-mat.json` về `{"nhom":[],"them":[],"xoa":[]}`, dựng đủ các phần theo thứ tự `san-thu,troi,dat,cong,khoi,vien,ve-pho,ve-xe,ve-hat,ve-tuong,ve-sao,ve-cong,ve-diem,ve-ngoai,thoi-tiet,kiem-duong`.
 2. Lặp hai vòng, mỗi vòng ba độ cao: đi bộ, `NHAY=3`, `NHAY=6`:
 ```
-NHAY=6 MANH=tmp/manh.json node tools/kiem-be-mat.mjs XemMap4 4 tools/map4/bo-cuc.json
+NHAY=6 MANH=tmp/manh.json node tools/map4/kiem-be-mat.mjs XemMap4 4 tools/map4/bo-cuc.json
 node tools/map4/manh-loi.mjs tmp/manh.json
-node tools/gop-be-mat.mjs tmp/manh.json tools/map4/be-mat.json tools/map4/be-mat.json
+node tools/map4/gop-be-mat.mjs tmp/manh.json tools/map4/be-mat.json tools/map4/be-mat.json
 node tools/map4/dung.mjs XemMap4 va-be-mat
 ```
 3. Chạy `kiem-duong`, rồi `mau-that` tới khi in "còn 0", rồi `dam-thu` đủ tám nhóm.

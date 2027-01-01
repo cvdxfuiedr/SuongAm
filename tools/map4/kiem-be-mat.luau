@@ -1,5 +1,5 @@
 -- So bề mặt NHÌN THẤY với bề mặt CHẶN ở mọi chỗ người chơi đứng được. Dùng chung cho mọi map, chạy ở Edit trên bản chép, đừng lưu.
---   node tools/kiem-be-mat.mjs <cửa sổ> <số map> [thư mục bo-cuc.json]
+--   node tools/map4/kiem-be-mat.mjs <cửa sổ> <số map> [thư mục bo-cuc.json]
 -- Hình: tách từng khối gộp về đúng mảnh gốc (GeometryService:SeparateAsync), khối thường chép nguyên. Chặn: mọi khối CanCollide, đúng như lúc chơi.
 -- Từ mỗi ô 4 stud người chơi tới được, bắn 16 tia ngang:
 --   LÚN: hình ở cao 1, 3, 5 mà khối chặn (cao 2,2 tới 4,5) nằm sâu sau hình quá 1 stud, thân người thật đứng lọt chỗ đó, và mặt sàn ở đó không phải là chính hình ấy

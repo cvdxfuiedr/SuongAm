@@ -1,7 +1,7 @@
-// So bề mặt nhìn thấy với khối chặn, xem kiem-be-mat.luau.   node tools/kiem-be-mat.mjs <cửa sổ không đuôi> <số map> [bo-cuc.json] [vùng x0,z0,x1,z1]
+// So bề mặt nhìn thấy với khối chặn, xem kiem-be-mat.luau.   node tools/map4/kiem-be-mat.mjs <cửa sổ không đuôi> <số map> [bo-cuc.json] [vùng x0,z0,x1,z1]
 // Mở place bằng Studio trước (bản chép, đừng lưu). In báo cáo ra màn hình.
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path';
-const [CUA, SO, BC, VUNG] = process.argv.slice(2), D = import.meta.dirname, ngu = s => new Promise(r => setTimeout(r, s)), b = JSON.parse(fs.readFileSync(BC || path.join(D, `map${SO}/bo-cuc.json`), 'utf8')), bo = JSON.parse(fs.readFileSync(path.join(D, 'kiem-be-mat-bo-qua.json'), 'utf8'))[SO] || [];
+const [CUA, SO, BC, VUNG] = process.argv.slice(2), D = import.meta.dirname, ngu = s => new Promise(r => setTimeout(r, s)), b = JSON.parse(fs.readFileSync(BC || path.join(D, `bo-cuc.json`), 'utf8')), bo = JSON.parse(fs.readFileSync(path.join(D, 'kiem-be-mat-bo-qua.json'), 'utf8'))[SO] || [];
 const goc = process.env.LOCALAPPDATA + '\\Roblox\\Versions\\', exe = fs.readdirSync(goc).map(v => goc + v + '\\StudioMCP.exe').find(f => fs.existsSync(f)), p = spawn(exe, [], { stdio: ['pipe', 'pipe', 'ignore'] });
 let buf = '', id = 0; const cho = new Map(); p.stdout.setEncoding('utf8'); p.stdout.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); try { const m = JSON.parse(l); cho.get(m.id)?.(m); } catch {} } });
 const goi = (method, params) => new Promise(ok => { const n = ++id; cho.set(n, ok); p.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: n, method, params }) + '\n'); }), tool = async (name, a) => { const r = await goi('tools/call', { name, arguments: a }); return (r.result?.content || []).map(c => c.text).join('\n') || JSON.stringify(r); };
