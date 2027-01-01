@@ -3,7 +3,9 @@
 local CS = game:GetService("CollectionService") local tong, dat = 0, 0 local function K(ten, ok, so) tong += 1 if ok then dat += 1 else print("  HỎNG", ten, so or "") end end
 local op = OverlapParams.new() op.RespectCanCollide = true local rp = RaycastParams.new() rp.RespectCanCollide, rp.IgnoreWater = true, true
 -- khối chặn trong hộp, trừ chính món đó
-local function VUONG(cf, s, tru) local r = "" for _, p in W:GetPartBoundsInBox(cf, s, op) do if p ~= T and p.CanCollide then local bo = false for _, t in tru do if p:IsDescendantOf(t) then bo = true end end if not bo then r ..= " " .. p.Parent.Name .. "/" .. p.Name end end end return r end
+-- đo đúng hình: khối gộp lớn có hộp bao rộng hơn hình nhiều
+local DO_ = Instance.new("Part") DO_.Anchored, DO_.CanCollide, DO_.CanQuery, DO_.Transparency = true, false, false, 1 local function DUNGHINH(p, cf, s) DO_.Size, DO_.CFrame, DO_.Parent = s, cf, W local co = table.find(W:GetPartsInPart(DO_, op), p) ~= nil DO_.Parent = nil return co end
+local function VUONG(cf, s, tru) local r = "" for _, p in W:GetPartBoundsInBox(cf, s, op) do if p ~= T and p.CanCollide then local bo = false for _, t in tru do if p:IsDescendantOf(t) then bo = true end end if not bo and DUNGHINH(p, cf, s) then r ..= " " .. p.Parent.Name .. "/" .. p.Name end end end return r end
 local function SACH(ten, cf, s, tru) local v = VUONG(cf, s, tru or {}) K(ten .. " không vướng", v == "", v:sub(1, 90)) end
 local function DUNG(ten, p, sau) local r = W:Raycast(p + V(0, 3, 0), V(0, -(sau or 8), 0), rp) K(ten .. " có chỗ đứng", r ~= nil) if r then local v = VUONG(CF(r.Position + V(0, 3.2, 0)), V(2, 4.6, 2), {}) K(ten .. " đứng không kẹt", v == "", v:sub(1, 90)) end end
 for t, n in {Map3_BeCong = 3, Map3_SanBanhXe = 3, Map3_BeKeoDay = 4, Map3_CauVanMuc = 6, Map3_ChuongThuyen = 8, Map3_ThungNoi = 12, Map3_ThuyenTang = 1, Map3_LoTrinhTang = 1, Map3_LongChuong = 1} do K("số " .. t, #CS:GetTagged(t) == n, #CS:GetTagged(t)) end
