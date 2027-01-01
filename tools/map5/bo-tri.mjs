@@ -109,5 +109,10 @@ export function boTri(hong = '') {
   for (const s of [-1, 1]) for (const z of [64, 166]) themVat(2, { t: 'tuongthu', x: s * 64, z, r: 9, cao: 13 }, 9)
   for (const d of [[[-92, -21], [-60, -49]], [[-34, -58], [-2, -58]], [[52, -58], [86, -58]]]) themVat(3, { t: 'thuyentang', doan: d, r: 5.5, cao: 9 }, 5)
   for (const [x, z] of [[-112, 44], [-84, 20], [-20, -24], [-62, -92], [60, -24], [100, -20]]) themVat(3, { t: 'cotben', x, z, r: 2.6, cao: 19 }, 2.6)
+  // đầu cầu phải thông: bỏ căn nhà nào xây bịt đầu cầu
+  for (const p of phuong) for (const c of p.vat.filter(v => v.t === 'cau')) for (const s of [-1, 1]) { const q = [-Math.sin(c.g || 0) * s, Math.cos(c.g || 0) * s], o = { doan: [[c.x, c.z], [c.x + q[0] * (c.d / 2 + 2), c.z + q[1] * (c.d / 2 + 2)]], r: 11 }, chan = e => (e.t === 'nha' || e.t === 'thap') && cach(e, o) < 4; p.vat = p.vat.filter(e => !chan(e)); p.nho = p.nho.filter(e => !chan(e)) }
+  // bậc nào cắt ngang tim phố thì xoay cho chạy dọc mặt nhà, chừa phố cho người đi
+  for (const p of phuong) for (const l of p.leo) { if (l.rong !== 14 || l.diem.length !== 2) continue; const [a, b] = l.diem, f = p.pho.find(f => f.diem.length === 2 && xaDuong(a[0], a[1], f.diem) < f.rong / 2 && [0, .25, .5, .75].some(t => xaDuong(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, f.diem) < 4)); if (!f) continue
+    const u = [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])], n = [-u[1], u[0]], w = [b[0] - u[0] * 9, b[1] - u[1] * 9]; for (const s of [-1, 1]) { const d = [w[0] + n[0] * s * 34, w[1] + n[1] * s * 34], k = { doan: [d, w], r: 7 }; if (p.vat.every(e => e.di || xaVat(...d, e) > 6.5) && diem.every(e => !(e.ph === phuong.indexOf(p) && e.khi === 'lo') || xaVat(e.x, e.z, k) > 32)) { l.diem = [[...d.map(R), 0], [...w.map(R), b[2]], [b[0], b[1], b[2]]]; break } } }
   return { so: 5, ten: 'Kinh Thành Cát Vùi', canh_map: 3600, cao: { cat: 0, phuong: -SAU }, vien, khu, canh, phuong, diem, noi, bai, chan, go, leo, ruong, duong: [] }
 }

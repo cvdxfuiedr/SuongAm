@@ -1,11 +1,11 @@
 # Map 5: Kinh Thành Cát Vùi, mặt bằng bản 2
 
-Làm lại ngày 2027-01-01 vì sếp chê bản 1 sơ sài. **Bố cục và hình chưa duyệt, chờ sếp xem.** Chưa dựng khối. Ý tưởng đã duyệt: [map5-y-tuong.md](map5-y-tuong.md), hướng A. Cỡ 3.600 stud.
+Làm lại ngày 2027-01-01 vì sếp chê bản 1 sơ sài. **Sếp đã duyệt bố cục bản 2 và sáu hình ngày 2027-01-02, nguyên văn: "Duyệt, dựng đi".** Mã khối thô đã viết, chưa dựng trong Studio: [map5-khoi-tho.md](map5-khoi-tho.md). Ý tưởng đã duyệt: [map5-y-tuong.md](map5-y-tuong.md), hướng A. Cỡ 3.600 stud.
 
 ![Mặt bằng Map 5](anh-map5/mat-bang.png)
 
 ## Cái nhìn mới: hoàng hôn đỏ, u ám, hơi kinh dị
-Làm ngày 2027-01-01. Sếp chê: "Sao map này nhìn chán thế". Rồi gật **hướng**: "Đúng rồi ai cập u ám cho thêm tí kinh dị đi". Hình đầu tiên theo kiểu này, **chưa duyệt**. Sáu hình sau ở mục dưới.
+Làm ngày 2027-01-01. Sếp chê: "Sao map này nhìn chán thế". Rồi gật **hướng**: "Đúng rồi ai cập u ám cho thêm tí kinh dị đi". Hình đầu tiên theo kiểu này. Sáu hình sau ở mục dưới, **đã duyệt 2027-01-02**.
 
 ![Tượng vua lúc hoàng hôn](anh-map5/tam-mat-tuong.png)
 
@@ -32,7 +32,7 @@ Hình phác, chưa phải hình trong game. Người áo choàng đỏ cao 5,5 s
 - Giới hạn: không máu me, nội tạng, xác thật. Rợn bằng bóng tối và hình dáng. Quái và vòng báo đòn luôn phải dễ thấy trên điện thoại.
 
 ## Sáu hình hoàng hôn
-Vẽ ngày 2027-01-01, cùng kiểu với hình tượng vua, thay ba hình ban ngày cũ. **Chưa duyệt, chờ sếp xem.** Hình phác bằng máy vẽ riêng, chưa phải hình trong game. Người áo choàng đỏ là người chơi, cao 5,5 stud. Dáng boss là bản nháp.
+Vẽ ngày 2027-01-01, cùng kiểu với hình tượng vua, thay ba hình ban ngày cũ. **Sếp đã duyệt ngày 2027-01-02.** Hình phác bằng máy vẽ riêng, chưa phải hình trong game. Người áo choàng đỏ là người chơi, cao 5,5 stud. Dáng boss là bản nháp.
 
 **1. Phường Thợ Vàng lúc lộ.** Sắc nhấn: cam lò nung. Nhớ bởi xưởng đúc treo kín mặt nạ, rãnh vàng nóng chảy, thác cát đổ xuống hố.
 ![Phường Thợ Vàng lúc lộ](anh-map5/tam-mat-phuong-lo.png)
@@ -64,7 +64,7 @@ Vẽ ngày 2027-01-01, cùng kiểu với hình tượng vua, thay ba hình ban 
 - Tầng trên và mặt nạ lớn của cổng đền.
 
 ## Kiểu dựng
-Sếp chỉ yêu cầu hơi hướng Ai Cập. Các nét cụ thể dưới đây là đề xuất, chưa duyệt.
+Sếp chỉ yêu cầu hơi hướng Ai Cập. Các nét cụ thể dưới đây là đề xuất của em. Nét nào có trong sáu hình thì đã duyệt 2027-01-02.
 
 **Chung cho cả map**
 - Tường dày, chân rộng, trên thu vào. Mép mái loe ra thành gờ.
@@ -200,11 +200,11 @@ Chạy `node tools/map5/can-bang.mjs <thư mục chép> mat-bang.luau`, 720 tr�
 ## Chưa kiểm
 - Mới là số trên giấy, **chưa ai chơi**. Mô phỏng chỉ trả lời "đủ đồ không", chưa trả lời "thắng được không".
 - **Đổi cát giữa trận vẫn chưa thử trong game.**
-- **Chưa đo được độ nặng.** Map có 157 nhà và 198 vật ngoài trời, nhiều hơn bản 1. Khối thô phải đếm khối và thử trên điện thoại, nặng quá thì bớt nhà.
+- **Chưa đo được độ nặng.** Map có 154 nhà (đã bỏ 3 căn bịt đầu cầu ở Kênh Ngọc) và 198 vật ngoài trời, nhiều hơn bản 1. Khối thô phải đếm khối và thử trên điện thoại, nặng quá thì bớt nhà.
 - Chưa biết máy quay có vướng ở ngõ hẹp 17 stud và trên mái không.
 
 ## Khối thô phải chứng minh
-1. **Đổi cát, thử trước mọi thứ khác:** mười trận liền, máy chủ không khựng quá 0,1 giây mỗi lần ghi, bộ nhớ không phình. Không đạt thì sang nắp cát bằng khối.
+1. **Đổi cát, thử trước mọi thứ khác:** mười trận liền, máy chủ không khựng quá 0,1 giây mỗi lần dời cát, bộ nhớ không phình. Đã chọn tấm cát bằng khối ngay từ đầu, không ghi lại đất giữa trận. Không mượt thì dừng, báo lại kèm cách khác.
 2. Người máy đi hết đường ở cả sáu cặp phường. Không ai kẹt, không lún vào tường, mái.
 3. Chụp bốn phường từ mặt cát, ảnh xám: vẫn phải nhận ra phường nào.
 4. Đi bộ thoát Sâu Cát từ 20 chỗ trong mỗi bãi.
