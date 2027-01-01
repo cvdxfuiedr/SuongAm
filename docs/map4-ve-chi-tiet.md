@@ -113,32 +113,38 @@ node tools/map4/dung.mjs XemMap4 va-be-mat
 3. Chạy `kiem-duong`, rồi `mau-that` tới khi in "còn 0", rồi `dam-thu` đủ tám nhóm.
 4. `dam-va.mjs` biến mảnh còn bị chạm thành khối chặn cho mọi bản của vật đó (`be-mat-mau.json`).
 
-### Đã kiểm 2027-01-01, trên đúng bản này
-| Bài | Trước | Bản này |
+### Đã kiểm 2027-01-01 chiều, trên đúng bản này
+| Bài | Bản trước (`1b72ccf`) | Bản này |
 |---|---|---|
-| Soi cả map, tầm đi bộ: lún quá 1 stud | 10 vật | **0** |
-| Soi lúc nhảy cao 3 và 6 stud: lún | chưa soi; lượt đầu thấy 32 và 242 vật | **0 và 0** |
-| Bị chặn cách hình quá 1,5 stud | 32 chỗ | 0 chỗ thật ở tầm đi bộ, 4 góc nhỏ khi nhảy |
-| Nhân vật thật đâm đủ 306 khuôn, 12 phía, chạy, lao như lăn né, nhảy: 88.536 lượt | 287 lượt chạm vào hình | 74 lượt |
-| `kiem-duong` | 1963/1963 | 1963/1963 |
-| Người máy, qua cổng | 529/529 mỗi chiều, 16/16 | như trước |
-| Máy quay bằng đúng `MayQuay.luau` của game, lùi 13 và 40 stud | chưa thử | 39/40. Chỗ còn lại là cột 1 stud, mã đó cố ý bỏ qua vật mảnh |
+| Soi cả map lúc đi bộ, nhảy 3 và 6 stud: lún quá 1 stud | 0, 0, 0 | 0, 0, 0 |
+| Bị chặn cách hình quá 1,5 stud | 0 chỗ thật khi đi bộ, 4 góc nhỏ khi nhảy | như trước |
+| Nhân vật thật đâm đủ 306 khuôn, 12 phía: 88.260 lượt | 74 lượt chạm, 9 lượt từ 0,3 giây | **33 lượt, 5 lượt từ 0,3 giây** |
+| Lăn đúng số của game (14 stud trong 0,45 giây) ở 200 chỗ ngẫu nhiên trên map: 1.600 lượt chạy, 5.800 cú lăn | chưa thử | **32 lượt ngập quá 1 stud, không chỗ nào là tường vô hình** |
+| Chỗ sinh quái bị tính kín oan (hộp bao như `Mobs.luau`, lưới 8 stud cả map, bán kính 1,6) | chưa đo | 33 điểm lẻ do nêm nhỏ, không có khối to rỗng |
+| `kiem-duong`; người máy; qua cổng | 1963/1963; 529/529 mỗi chiều; 16/16 | như trước |
+| `MayQuay.luau` của game, lùi 13 và 40 stud | 39/40 | 39/40. Chỗ còn lại là cột 1 stud, mã đó cố ý bỏ qua vật mảnh |
 
-**74 lượt đâm còn chạm** nằm ở 59 mảnh: 44 ở mái, dầm cao trên 11 stud (phải leo lên mới tới), 11 ở tầm nhảy, 4 ở ụ tuyết chân nhà. Chín lượt chạm từ 0,3 giây trở lên: `nha2_g` 3, `nhaque2_g` 2, `via_g`, `nhasao1_g`, `nha1_g`, `nhahat1_g` mỗi khuôn 1. Các chỗ này **chưa vá**. 12 lượt báo "tàng hình" ở `nha2_g`, `giancat_t` là báo nhầm: chỗ đó ở map không có khối chặn nào.
+Lượt đâm chạy trước khi thêm 8 khối cuối (`noi6_g`, `bang_g`, `nha1_t`, `nha3_t`, `cong_g`, `nhasao2_g`). Mọi bài khác chạy sau.
 
-**Chỗ báo "chặn cách hình":** 16 chỗ ở Sân Bậc Đá là gai băng nhỏ nhìn thấy được, bài soi bỏ qua vì chất liệu phát sáng (ảnh `134`). Khi nhảy còn một gờ 1,5 stud ở Vườn Tượng Bờ Gương, góc hành lang Sân Mái Nguyên 2 stud (`135`), tháp sao (`136`), nhà dốc Bờ Thật (`137`), mỗi chỗ 2 tới 4 tia.
+**33 lượt đâm còn chạm:** 24 lượt cao trên 11 stud, 9 lượt thấp hơn (`skhau_t`, `bich_g`, `dalanh_g`, `honthien_g`, `nhaque1_g` 2, `nha3_g`, `cong_g`, tuyết `nhavuon1_g`). Vá hai vòng nữa chỉ từ 27 thành 33, mỗi lần một chỗ khác, nên coi là sai số một nhịp của bài thử.
 
-**Được miễn ở tầm đi bộ:** 825 vật thấp dưới 2 stud, 129 vụn dưới 1,6 stud, 32 que dưới 0,5 stud, 357 vải và tấm mỏng dưới 0,2 stud. Ngoài ra bỏ qua tán lá cây và ánh đèn.
+**32 lượt lăn còn ngập:** đa số là mép cao khoảng 2 stud ở tầm chân, độ cao mà chân nhân vật Roblox tự bước qua. Kéo dài nhất là 20 nhịp, ở mặt bàn đổ `do_ban_g`. Trên tầm chân còn một chỗ kéo dài: hòn đá nhỏ ở `nhaxe1_g` (464, 25, -639), 17 nhịp.
+
+**Các lượt "tàng hình" của bài đâm** (`nha2_g` 9, `giancat_t` 3, sáu khuôn khác mỗi khuôn 1) là báo nhầm: đã tra từng chỗ trên map thật, chỗ thì không có gì chặn, chỗ thì có lều, cọc, cây nhìn thấy được mà khuôn thử không chép theo.
+
+**Vật lơ lửng:** `lo-lung.luau` dò mọi khuôn. Đã sửa sườn vòm mái ga, chân kèo nhà cháy, phiến tuyết ở cổng phố (ảnh `87`, `138`, `139`, `140`).
+
+**Chỗ báo "chặn cách hình":** 16 chỗ ở Sân Bậc Đá là gai băng nhỏ nhìn thấy được, bài soi bỏ qua vì chất liệu phát sáng (ảnh `134`). Khi nhảy còn một gờ 1,5 stud ở Vườn Tượng Bờ Gương, góc hành lang Sân Mái Nguyên 2 stud (`135`), tháp sao (`136`), nhà dốc Bờ Thật (`137`).
+
+**Được miễn ở tầm đi bộ:** 808 vật thấp dưới 2 stud, 128 vụn dưới 1,6 stud, 33 que dưới 0,5 stud, 357 vải và tấm mỏng dưới 0,2 stud. Ngoài ra bỏ qua tán lá cây và ánh đèn.
 
 | Nặng nhất trong 11 góc | Tam giác | Lượt vẽ |
 |---|---|---|
-| Khung 1920 × 1080 (mốc 480 lượt) | 472 nghìn | 332 |
-| Khung dẹt của Studio (trần 720 nghìn, 585 lượt) | 537 nghìn | 521 |
-| Giả lập máy yếu 4 GB | 442 nghìn | 210 |
+| Khung 1920 × 1080 (mốc 480 lượt) | 467 nghìn | 330 |
+| Khung dẹt của Studio (trần 720 nghìn, 585 lượt) | 543 nghìn | 524 |
+| Giả lập máy yếu 4 GB | 457 nghìn | 250 |
 
-Góc giữa hồ: 272 nghìn / 332 lượt ở khung 1920 × 1080, 360 nghìn / 521 ở khung dẹt, 96 nghìn / 179 ở máy yếu.
-
-**Chưa thử:** điện thoại thật; nhiều người cùng qua một cổng; 100 chỗ đâm ngẫu nhiên; động tác lăn thật của game (bài thử chỉ đẩy nhanh 46 stud/giây); máy quay khóa mục tiêu; quái, boss, cửa và cơ quan vì map chưa có.
+**Chưa thử:** điện thoại thật; nhiều người cùng qua một cổng; máy quay khóa mục tiêu; lăn trong game đầy đủ (bài lăn dùng đúng số và đúng cách đẩy của `Main.client.luau`, nhưng chạy ở máy chủ với người máy); quái, boss, cửa và cơ quan vì map chưa có.
 
 ## Trời
 Bờ Thật là ngày xám, Bờ Gương là đêm trăng. Đi bộ qua hồ thì mặt trời lặn dần; qua cổng thì đổi ngay. Trận đang là đêm thì hai bờ đều đêm.

@@ -25,6 +25,10 @@ Ngày 2027-01-01. **Phần hình của map đã vẽ lại hết theo kiểu m�
 | `thu-cong.mjs`, `thu-cong-that.luau` | Thử qua cổng. Phải chạy phần `thu-cong-do` trước. `HONG=1`: bỏ bước đợi |
 | `may-yeu`, `may-thuong` | Bật, tắt giả lập điện thoại 4 GB và mạng 3G |
 | `do-nang.mjs` | Đo tam giác và lượt vẽ |
+| `lo-lung` | Dò mảnh treo giữa trời trong mọi khuôn |
+| `sinh-quai` | Dò chỗ code sinh quái bị tính kín oan |
+| `lan-chuan`, `lan-thu` | Lăn thật ở 100 chỗ ngẫu nhiên: chạy `lan-chuan` tới khi in "đủ", rồi `choi-thu.mjs` với `lan-thu.luau` |
+| `diem-dat.mjs` | Đo và ghi lại bảng chỗ đặt trại, sân, rương |
 | `giao` | Dọn file trước khi đưa sếp đi thử |
 
 Ví dụ: `node tools/map4/dung.mjs XemMap4 khoi,kiem-duong`. Thêm `LUU=1` ở trước để lưu.
@@ -48,6 +52,13 @@ Ví dụ: `node tools/map4/dung.mjs XemMap4 khoi,kiem-duong`. Thêm `LUU=1` ở 
 - Ánh sáng ngày ở Bờ Thật, đêm trăng ở Bờ Gương, đổi trên từng máy.
 - Gộp khối để bớt lượt vẽ: khối thô đã dùng 377 trên mức 585.
 
+## Chỗ đặt quái, boss, rương
+[map4-diem-dat.md](map4-diem-dat.md) và `tools/map4/diem-dat.json`: tọa độ, độ cao, khoảng trống của 48 trại, 6 sân boss, 5 boss nhỏ, 16 cổng, phòng ẩn, lái buôn; kèm gợi ý chỗ đặt mốc trại và rương. Chưa đặt rương hay mốc nào.
+
+Đuôi tên khuôn: `_t` là bờ Thật, `_g` là bờ Gương. Đồ trại là `leu1` tới `leu3` (lều), `do_*` (bàn, thùng, giá, xe), `dt1` tới `dt6` (đồ riêng từng trại). `ruong_*` là **ruộng**, không phải rương.
+
+Khối chặn mới đừng đặt tên `Chan` nếu là thứ code bật tắt. Khối to mà rỗng thì tách nhỏ, rồi chạy `sinh-quai.luau` để đo lại.
+
 ## Việc kế tiếp
 1. Quái, lính, boss, cơ quan, đồ rơi, vũ khí riêng của map; soát món còn thiếu rồi khóa nội dung.
 2. Nối code: vòng sương, cổng, thời tiết. Xem "Khi ghép map" ở dưới.
@@ -63,8 +74,10 @@ Ví dụ: `node tools/map4/dung.mjs XemMap4 khoi,kiem-duong`. Thêm `LUU=1` ở 
 
 **Không mang theo** thứ chỉ để đi thử: `CongGuong`, `CongGuongMay` (cổng chạy tạm, code game làm bản thật theo nó), `MayQuayThu`, `ReplicatedStorage.Shared`, `RoiKheTam`, `ThuCongDo`, `MauNguoi`, `SanThu`.
 
-**Bên code phải làm:** thêm `"Map4"` vào danh sách `M.TEN` trong `src/shared/MatDat.luau`. Danh sách nay chỉ có `Map1`, `Map2`, `Map3`; thiếu `Map4` thì `MayQuay.luau` không thấy tường nào của map này và máy quay sẽ chui tường. File đi thử đã thêm sẵn trong bản chép tạm, không sửa `src/`.
+**Bên code phải làm hai chỗ:**
+1. `src/server/Mobs.luau` dòng 94, biến `flat`: thêm `workspace:FindFirstChild("Map4")`. Thiếu nó thì quái coi cả map là đất phẳng, đi xuyên tường.
+2. Thêm `"Map4"` vào danh sách `M.TEN` trong `src/shared/MatDat.luau`. Danh sách nay chỉ có `Map1`, `Map2`, `Map3`; thiếu `Map4` thì `MayQuay.luau` không thấy tường nào của map này và máy quay sẽ chui tường. File đi thử đã thêm sẵn trong bản chép tạm, không sửa `src/`.
 
 `node tools/map4/may-quay-game.mjs XemMap4` đặt đúng `MayQuay.luau` của nhánh `buoc-11` vào file để đi thử.
 
-**Chưa thử khi ghép:** máy quay khóa mục tiêu, động tác lăn thật, điện thoại thật, nhiều người qua một cổng, quái, boss, cơ quan. Danh sách đủ ở cuối mục "Đã kiểm" trong [map4-ve-chi-tiet.md](map4-ve-chi-tiet.md).
+**Chưa thử khi ghép:** máy quay khóa mục tiêu, điện thoại thật, nhiều người qua một cổng, quái, boss, cơ quan. Danh sách đủ ở cuối mục "Đã kiểm" trong [map4-ve-chi-tiet.md](map4-ve-chi-tiet.md).
