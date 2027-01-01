@@ -8,7 +8,7 @@ const C = (x, y, r, f, ex = '') => a(`<circle cx="${x}" cy="${y}" r="${r}" fill=
 a(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Segoe UI, Arial, sans-serif">`)
 R(0, 0, W, H, '#1a1712')
 T(40, 46, 'Map 5: Kinh Thành Cát Vùi, hướng A nhìn từ trên xuống', 28, SANG, 'start', true)
-T(40, 74, 'Ví dụ một trận. Hai phường lộ ở ngày 1 thì ngày 2 bị vùi, hai phường kia trồi lên. Hình phác, chưa phải mặt bằng.', 16, XAM)
+T(40, 74, 'Ví dụ một trận. Hai phường lộ ở ngày 1 thì ngày 2 bị vùi, hai phường kia trồi lên. Hình đồng hồ ở giữa: Đồng Hồ Cát Lớn. Hình phác, chưa phải mặt bằng.', 16, XAM)
 function ban(px, ten, lo) {
   const k = 0.2, X = x => px + 360 + x * k, Y = z => 500 + z * k
   T(px + 360, 118, ten, 21, SANG, 'middle', true)
@@ -20,12 +20,14 @@ function ban(px, ten, lo) {
     if (mo) for (let u = 1; u < 4; u++) { R(x + u * n / 2 - 2, y + 4, 4, 2 * n - 8, '#2f7a72'); R(x + 4, y + u * n / 2 - 2, 2 * n - 8, 4, '#2f7a72') }
     else for (const [u, v] of [[.3, .25], [1.6, .4], [.5, 1.65], [1.45, 1.6]]) R(x + u * n - 5, y + v * n - 5, 11, 11, '#6d5330', 'stroke="#d9bc84"')
   })
+  for (const b of M.BAI) { C(X(b.x), Y(b.z), b.r * k, '#3f2f1b', 'stroke="#c8703a" stroke-width="2" stroke-dasharray="4 5"'); for (const d of b.da) C(X(d.x), Y(d.z), 2.6, '#b9b2a4') }
   for (const d of M.le) C(X(d.x), Y(d.z), 2.4, '#d9bc84')
   for (const d of M.diem) if (d.loai === 'Trai' && (d.ph < 0 || !d.noc === lo.includes(d.ph))) C(X(d.x), Y(d.z), 4.5, '#e46a4a', 'stroke="#2a1a12"')
   for (const s of M.SAN) C(X(s.x), Y(s.z), 30, 'none', 'stroke="#fff" stroke-width="2.5"')
   M.KHU.forEach((q, i) => C(X(q.x), Y(q.z), q.r * k, i ? '#7a6746' : VANG, `fill-opacity="${i ? .75 : 1}" stroke="${VANG}" stroke-width="2"`))
   M.PHUONG.forEach((p, i) => { const mo = lo.includes(i); T(X(p.x), Y(p.z) - 2, p.ten, 15, SANG, 'middle', true, mo ? '#12302d' : '#4a3819'); T(X(p.x), Y(p.z) + 17, mo ? 'LỘ' : 'VÙI', 14, mo ? '#9ff0e2' : '#ffe2a8', 'middle', true, mo ? '#12302d' : '#4a3819') })
   M.KHU.forEach((q, i) => T(X(q.x), i ? Y(q.z) + q.r * k + 15 : Y(q.z) - q.r * k - 8, q.ten, i ? 13 : 15, i ? SANG : VANG, 'middle', true, '#3a2e1c'))
+  a(`<path d="M${X(0) - 10} ${Y(0) - 14} h20 l-20 28 h20 z" fill="#3a2e1c"/>`) // đồng hồ cát lớn dưới chân tượng vua
 }
 ban(40, 'Ngày 1', [0, 2]); ban(840, 'Ngày 2', [1, 3])
 T(800, 492, '&#8594;', 44, VANG, 'middle', true); T(800, 522, 'bão', 15, VANG, 'middle', true); T(800, 540, 'đêm', 15, VANG, 'middle', true)
@@ -33,7 +35,7 @@ const y = 892
 R(40, y - 14, 20, 16, '#1f5a55', `stroke="${NGOC}" stroke-width="2"`); T(68, y, 'phường lộ: vào được phố, đồ tốt', 15)
 R(320, y - 14, 20, 16, '#a5834f', 'stroke="#c9a768" stroke-width="2" stroke-dasharray="5 3"'); T(348, y, 'phường vùi: chạy trên cát, mái nhà nhô lên', 15)
 C(690, y - 6, 9, 'none', 'stroke="#fff" stroke-width="2.5"'); T(708, y, 'sân boss đêm', 15); C(840, y - 6, 5, '#e46a4a'); T(854, y, 'trại quái', 15)
-C(945, y - 6, 8, '#7a6746', `stroke="${VANG}" stroke-width="2"`); T(962, y, 'khu không bao giờ đổi', 15); C(1150, y - 6, 3, '#d9bc84'); T(1162, y, 'chỗ nhỏ: giếng, cột gãy, lều', 15)
+C(945, y - 6, 8, '#7a6746', `stroke="${VANG}" stroke-width="2"`); T(962, y, 'khu không bao giờ đổi', 15); C(1150, y - 6, 3, '#d9bc84'); T(1162, y, 'chỗ nhỏ', 15); C(1245, y - 6, 9, '#3f2f1b', 'stroke="#c8703a" stroke-width="2" stroke-dasharray="4 3"'); T(1262, y, 'Bãi Sâu có Sâu Cát, chấm xám là phiến đá', 15)
 // --- B, C
 const khung = (x, t, d) => { R(x, 925, 750, 440, '#241f18', 'stroke="#4b4030"'); T(x + 22, 960, t, 20, SANG, 'start', true); d.forEach((s, i) => T(x + 22, 1320 + i * 23, s, 15, '#d8ccb4')) }
 khung(40, 'Hướng B: Dòng Sông Chết', ['Lòng sông khô cắt ngang map, kinh thành trải dọc hai bờ. Cồn cát lấn từ tây sang đông.', 'Dễ hiểu nhất, nhưng trận nào cũng đi cùng một chiều.'])

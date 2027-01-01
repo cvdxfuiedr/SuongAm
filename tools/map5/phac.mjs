@@ -23,13 +23,13 @@ const ngoai = [[1180, 30], [-1180, -60], [-60, 1250], [330, -560], [-330, 470], 
 const nguyen = [[-400, -1450], [420, -1180], [1560, 1100], [450, 1380], [-500, 1250], [-1580, -900], [-300, -260]].map(([x, z]) => ({ x, z, ph: -1, loai: 'NhaNguyen' }))
 const nha = trai.filter(t => t.ph < 0)
 const diem = [...trai, ...noc, ...nho, ...ngoai, ...nguyen].map((d, i) => ({ ...d, x: Math.round(d.x), z: Math.round(d.z), id: 'P' + i }))
-// bậc trại: ngoài trời 15 / 8 / 3, phường 2 / 3 / 2, mặt cát 1 / 1. Bậc 3 có đội trưởng
-const dem = {}; for (const d of diem) if (d.loai === 'Trai') { const k = d.ph + (d.noc ? 'n' : ''), i = dem[k] = (dem[k] ?? -1) + 1; d.bac = d.noc ? [1, 2][i] : d.ph < 0 ? (i < 15 ? 1 : i < 23 ? 2 : 3) : (i < 2 ? 1 : i < 5 ? 2 : 3) }
-// rương: ngoài trời 30 (20 / 8 / 2), mỗi phường 13 (5 / 6 / 2), mặt cát mỗi phường 1 (bậc 2)
+// bậc trại: ngoài trời 13 / 8 / 5, phường 2 / 3 / 2, mặt cát 1 / 1. Bậc 3 có đội trưởng
+const dem = {}; for (const d of diem) if (d.loai === 'Trai') { const k = d.ph + (d.noc ? 'n' : ''), i = dem[k] = (dem[k] ?? -1) + 1; d.bac = d.noc ? [1, 2][i] : d.ph < 0 ? (i < 13 ? 1 : i < 21 ? 2 : 3) : (i < 2 ? 1 : i < 5 ? 2 : 3) }
+// rương: ngoài trời 30 (14 / 14 / 2), mỗi phường 13 (5 / 6 / 2), mặt cát mỗi phường 1 (bậc 2)
 const ruong = [], dat = (d, bac, kieu) => ruong.push({ x: d.x + 20, z: d.z + 12, bac, kieu, ph: d.ph, noc: !!d.noc })
 const chia = (ds, bacs) => bacs.forEach((b, i) => dat(ds[i % ds.length], b, b === 3 ? 'quy' : 'go'))
 const lap = (n, b) => Array(n).fill(b)
-chia(diem.filter(d => d.ph < 0 && d.loai !== 'BossMap'), [...lap(20, 1), ...lap(8, 2), 3, 3])
+chia(diem.filter(d => d.ph < 0 && d.loai !== 'BossMap'), [...lap(14, 1), ...lap(14, 2), 3, 3])
 PHUONG.forEach((_, i) => { chia(diem.filter(d => d.ph === i && !d.noc), [...lap(5, 1), ...lap(6, 2), 3, 3]); chia(diem.filter(d => d.ph === i && d.noc), [2]) })
 // chỗ nhỏ (giếng, cột gãy, lều): đặt vào đúng lỗ trống lớn nhất, tới khi đâu cũng cách chỗ đáng ghé không quá 12 giây chạy
 const cap = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]], luoi = []
@@ -41,7 +41,21 @@ for (;;) {
   if (xn[0] <= 12) break
   const q = xn[1]; le.push({ x: Math.max(-1560, Math.min(1560, q.x)), z: Math.max(-1560, Math.min(1560, q.z)) })
 }
-writeFileSync(new URL('phac.json', import.meta.url), JSON.stringify({ PHUONG, NUA, KHU, SAN, diem, ruong, le }))
+// Bãi Sâu: chỗ cát trống có Sâu Cát, hai bãi cách nhau từ 800. Đặt vào khoảng hở rộng nhất, cách trại, sân boss, khu, phường. Trong bãi rải phiến đá an toàn
+const BAI = [], DA = 10, CACH = 104 // bán kính phiến đá, khoảng cách hai phiến
+for (;;) {
+  let t = [0]
+  for (let x = -1650; x <= 1650; x += 25) for (let z = -1650; z <= 1650; z += 25) {
+    const p = { x, z }, hinh = PHUONG.map(q => Math.hypot(Math.max(0, Math.abs(x - q.x) - NUA), Math.max(0, Math.abs(z - q.z) - NUA)) - 40)
+    const r = Math.min(190, 1690 - Math.max(Math.abs(x), Math.abs(z)), ...hinh, ...diem.map(d => xa(d, p) - 80), ...SAN.map(s => xa(s, p) - 200), ...KHU.map(k => xa(k, p) - k.r - 30), ...BAI.map(b => (xa(b, p) - 800) * 9))
+    if (r > t[0]) t = [r, p]
+  }
+  if (t[0] < 110 || BAI.length === 6) break
+  const b = { ...t[1], r: Math.round(t[0]), da: [] }
+  for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const p = { x: b.x + (i + (j & 1) / 2) * CACH, z: b.z + j * CACH * Math.sqrt(3) / 2 }; if (xa(p, b) < b.r) b.da.push({ x: Math.round(p.x), z: Math.round(p.z) }) }
+  BAI.push(b)
+}
+writeFileSync(new URL('phac.json', import.meta.url), JSON.stringify({ PHUONG, NUA, KHU, SAN, diem, ruong, le, BAI }))
 const lua = o => '{ ' + Object.entries(o).map(([k, v]) => `${k} = ${JSON.stringify(v)}`).join(', ') + ' }'
 writeFileSync(new URL('phac.luau', import.meta.url), `-- tự sinh từ phac.mjs, đừng sửa tay\nreturn { diem = {\n${diem.map(d => '\t' + lua(d)).join(',\n')} },\nruong = {\n${ruong.map(d => '\t' + lua(d)).join(',\n')} } }\n`)
 // ===== đo =====
@@ -54,3 +68,7 @@ console.log('giây chạy tới chỗ đáng ghé gần nhất [giữa, 90%, xa 
 let g = 9e9; SAN.forEach((a, i) => SAN.forEach((b, j) => { if (i < j) g = Math.min(g, xa(a, b)) })); console.log('hai sân gần nhau nhất', Math.round(g))
 console.log('sân tới mép phường gần nhất', Math.round(Math.min(...SAN.flatMap(s => PHUONG.map(q => Math.hypot(Math.max(0, Math.abs(s.x - q.x) - NUA), Math.max(0, Math.abs(s.z - q.z) - NUA)))))), '| sân tới mép khu', Math.round(Math.min(...SAN.flatMap(s => KHU.map(k => xa(s, k) - k.r)))))
 console.log('chỗ nhỏ phải thêm', le.length); console.log('mỗi ngày: trại', 26 + 14 + 4, 'rương', 30 + 26 + 2, 'boss nhỏ', 2 + 2, '| cả map: trại', diem.filter(d => d.loai === 'Trai').length, 'rương', ruong.length, 'boss nhỏ', nho.length)
+// Sâu Cát: từ mọi chỗ trong bãi, đi bộ 18 stud/giây tới phiến đá hoặc mép bãi
+let xaNhat = 0, dt = 0
+for (const b of BAI) { dt += Math.PI * b.r ** 2; for (let x = -b.r; x <= b.r; x += 4) for (let z = -b.r; z <= b.r; z += 4) { const p = { x: b.x + x, z: b.z + z }, c = xa(p, b); if (c < b.r) xaNhat = Math.max(xaNhat, Math.min(b.r - c, ...b.da.map(d => xa(d, p) - DA))) } }
+console.log('bãi sâu', BAI.length, 'bán kính', BAI.map(b => b.r).join(' '), '| phiến đá', BAI.reduce((n, b) => n + b.da.length, 0), '| chỗ xa nền an toàn nhất', Math.round(xaNhat), 'stud =', (xaNhat / 18).toFixed(1), 'giây đi bộ | phần map', (dt / 3600 ** 2 * 100).toFixed(1) + '%')
