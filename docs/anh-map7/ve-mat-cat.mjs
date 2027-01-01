@@ -1,4 +1,4 @@
-// Vẽ hình mặt cắt Map 5. Chạy: node docs/anh-map5/ve-mat-cat.mjs (ra mat-cat.svg cùng thư mục)
+// Vẽ hình mặt cắt Map 7. Chạy: node docs/anh-map7/ve-mat-cat.mjs (ra mat-cat.svg cùng thư mục)
 import { writeFileSync } from 'node:fs'
 const W = 1600, H = 1290, o = []
 const a = s => o.push(s)
@@ -10,7 +10,7 @@ const MAU = ['#9fb0c0', '#e0ad45', '#e0702f', '#c2393b', '#58a6d8'], DA = '#2f2c
 let h0 = 4; const rnd = (u, v) => { h0 = h0 * 48271 % 2147483647; return u + (v - u) * h0 / 2147483647 }
 a(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Segoe UI, Arial, sans-serif">`)
 R(0, 0, W, H, '#15151a')
-T(40, 46, 'Map 5: Mỏ Đáy Lửa, hướng A nhìn cắt ngang', 28, SANG, 'start', true)
+T(40, 46, 'Map 7: Mỏ Đáy Lửa, hướng A nhìn cắt ngang', 28, SANG, 'start', true)
 T(40, 74, 'Hình phác để dễ hình dung, không phải mặt bằng. Chiều cao kéo giãn gần 4 lần so với chiều ngang.', 16, XAM)
 // --- mặt cắt: s = stud tính từ tâm hố, h = độ cao
 const X = s => 690 + s * 0.36, Y = h => 330 - h * 1.35

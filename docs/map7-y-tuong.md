@@ -1,15 +1,15 @@
-# Map 5 "Mỏ Đáy Lửa": trang ý tưởng
+# Map 7 "Mỏ Đáy Lửa": trang ý tưởng
 
-Ngày 2027-01-01. **Bước 1, chờ sếp duyệt.** Chưa có mặt bằng, chưa dựng gì. Mọi con số là số tạm.
+**ĐỂ DÀNH, CHƯA DUYỆT.** Ngày 2027-01-01 sếp dời ý này từ Map 5 sang Map 7. Chưa có mặt bằng, chưa dựng gì. Mọi con số là số tạm, số dòng code phải dò lại khi làm.
 
-![Mặt cắt hướng A và hai hướng còn lại](anh-map5/mat-cat.png)
+![Mặt cắt hướng A và hai hướng còn lại](anh-map7/mat-cat.png)
 
 ## Nét riêng
 **Một cái hố khổng lồ xuống từng bậc: càng sâu đồ càng tốt, và càng xa đường chạy sương.** Lúc nào người chơi cũng phải tự hỏi: "xuống thêm một bậc nữa, hay thôi?"
 
 **Cảnh nhớ nhất, "Trời Dưới Đáy":** bước vào thang máy cũ ở chân núi. Thang chạy xuống giếng tối chừng 4 giây, tưởng sắp tới đáy. Rồi vách giếng hết, thang treo giữa một hang rộng mênh mông, trần đầy tinh thể sáng như sao, và còn xuống tiếp 7 giây nữa. Đêm cuối đánh trùm ngay dưới bầu trời giả đó.
 
-Khác bốn map trước: Map 1 công thành, Map 2 săn trong rừng, Map 3 canh giờ nước, Map 4 hai bờ soi nhau. Map 5 là **chọn độ sâu**.
+Khác bốn map trước: Map 1 công thành, Map 2 săn trong rừng, Map 3 canh giờ nước, Map 4 hai bờ soi nhau. Map 7 là **chọn độ sâu**.
 
 ## Ba hướng bố cục
 | | A. Hố Bậc Thang (khuyên) | B. Ba Tầng Chồng | C. Chuỗi Hang |
@@ -140,8 +140,8 @@ Em đọc nhánh mới nhất có code là `map3-co-che` (1bf8f32). Số dòng d
 **Việc phải xin**
 | # | Việc | Vì sao | Cỡ |
 |---|---|---|---|
-| 1 | Khai báo Map 5 | Khung map dựng sẵn chỉ nhận map 2, 3 (`RunConfig.luau:5`). Danh sách đất chưa có `Map5` (`MatDat.luau:5`), thiếu thì máy quay chui tường | Nhỏ |
-| 2 | Số độ cao riêng | Tia tìm chỗ sống lại chỉ tới -140 (`DatDung.luau:9`), dưới -45 bị coi là lọt map (`:11`). Map 5 xuống tới -200 | Nhỏ |
+| 1 | Khai báo Map 7 | Khung map dựng sẵn chỉ nhận map 2, 3 (`RunConfig.luau:5`). Danh sách đất chưa có `Map7` (`MatDat.luau:5`), thiếu thì máy quay chui tường | Nhỏ |
+| 2 | Số độ cao riêng | Tia tìm chỗ sống lại chỉ tới -140 (`DatDung.luau:9`), dưới -45 bị coi là lọt map (`:11`). Map 7 xuống tới -200 | Nhỏ |
 | 3 | Sân đêm 3 cố định trong hang | Ba sân đang bốc ngẫu nhiên (`MapRieng.luau:45`) | Nhỏ |
 | 4 | Số tầng và mũi tên lên xuống trên bản đồ | Bản đồ chỉ tô chỗ cao sáng, chỗ thấp tối (`BanDoView.luau:331`) | Vừa |
 | 5 | Dung nham dâng | Luật nước đang chỉ bật cho Map 3 (`Nuoc.luau:17`) và dùng một mực chung cho cả map. Cần chỉ tính trong rãnh, nếu không người ở hang -200 sẽ bị coi là chìm | Vừa |
@@ -162,6 +162,12 @@ Em đọc nhánh mới nhất có code là `map3-co-che` (1bf8f32). Số dòng d
 | **Sương đuổi người dưới sâu** | Nhiều dốc, cột hơi nóng, hang ba lối. Người máy chạy thử từ chỗ xa nhất của mọi tầng |
 | **Thang dài: đồng đội bị bỏ lại, máy yếu chưa tải kịp hang** | Thang đợi 1,2 giây, gọi được từ hai đầu. Đoạn giếng tối là lúc tải hang. Thử với ba người và máy yếu ở khối thô |
 | **Hang quá sáng hoặc quá tối** | Sàn hang luôn đủ sáng để thấy quái; tinh thể trần chỉ để ngắm |
+
+## Cân bằng: ghi dở
+Sếp hỏi map này có cân bằng không. Chưa viết xong, mới có ba điều cần giữ khi làm tiếp:
+- **Lao thẳng xuống đáy:** bậc đồ cầm được đã bị khóa theo cấp 1, 3, 6, 10 (`src/shared/LevelLogic.luau`, `TIER_AT`), nên xuống sớm chưa chắc dùng được đồ. Quái sâu còn phải khó hơn hẳn, và tầng trên phải đủ đồ đánh boss đêm.
+- **Rương:** dự kiến 40 là ít hơn các map đã có mốc (Map 1: 64, Map 2: 54, Map 3: 63). Phải nâng lên.
+- **Thợ mỏ giúp đánh trùm:** chưa tính phần sát thương cho một người và ba người.
 
 ## Học từ đâu
 **Em mới đọc bản tóm tắt của máy tìm kiếm, chưa mở bài gốc.** Đây là ý kiến báo và người chơi lẻ, không phải khảo sát. Chỉ lấy ý, không lấy tên, hình hay bố cục.

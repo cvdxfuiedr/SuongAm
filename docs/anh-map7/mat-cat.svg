@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1290" width="1600" height="1290" font-family="Segoe UI, Arial, sans-serif">
 <rect x="0" y="0" width="1600" height="1290" fill="#15151a" />
-<text x="40" y="46" font-size="28" fill="#e9e4da" text-anchor="start" font-weight="700">Map 5: Mỏ Đáy Lửa, hướng A nhìn cắt ngang</text>
+<text x="40" y="46" font-size="28" fill="#e9e4da" text-anchor="start" font-weight="700">Map 7: Mỏ Đáy Lửa, hướng A nhìn cắt ngang</text>
 <text x="40" y="74" font-size="16" fill="#a9a39a" text-anchor="start">Hình phác để dễ hình dung, không phải mặt bằng. Chiều cao kéo giãn gần 4 lần so với chiều ngang.</text>
 <polygon points="78,684 78,330 283,330 283,398 431,398 431,465 575,465 575,533 805,533 805,465 949,465 949,398 1097,398 1097,330 1158,330 1169,236 1252,107 1356,168 1457,87 1561,249 1561,684" fill="#2f2c31" stroke="#57525a" stroke-width="2"/>
 <line x1="804.48" y1="532.5" x2="1156.2" y2="600" stroke="#9fd0f0" stroke-width="4" stroke-dasharray="12 7"/>
