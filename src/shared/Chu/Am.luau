@@ -16,6 +16,11 @@ return {
 	CD_SO_1 = { vi = "NHỎ", en = "SMALL" },
 	CD_SO_2 = { vi = "VỪA", en = "MEDIUM" },
 	CD_SO_3 = { vi = "TO", en = "LARGE" },
-	CD_LAI = { vi = "Xem lại mọi gợi ý", en = "Show all tips again" },
+	CD_doHoa = { vi = "Đồ họa: %s", en = "Graphics: %s" },
+	CD_DH_0 = { vi = "TỰ ĐỘNG", en = "AUTO" },
+	CD_DH_1 = { vi = "NHẸ", en = "LOW" },
+	CD_DH_2 = { vi = "VỪA", en = "MEDIUM" },
+	CD_DH_3 = { vi = "ĐẸP", en = "HIGH" },
+	CD_LAI = { vi = "Xem lại gợi ý", en = "Show tips again" },
 	TB_CD_LAI = { vi = "Gợi ý sẽ hiện lại từ đầu", en = "Tips will start over" },
 }

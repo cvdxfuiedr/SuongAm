@@ -62,9 +62,12 @@ return function(t)
 	local function put(x, z, from)
 		local hit = from and workspace:Raycast(Vector3.new(x, from, z), Vector3.new(0, -400, 0), params)
 		local spot = hit and hit.Position or require(script.Parent.DatDung).gan(x, z) or Vector3.new(x, 0, z)
+		workspace:SetAttribute("ViecTest", "nhảy cóc") -- bài test ném người qua đầu kia map: cả nghìn khối tới trong một khung, đi bộ không gặp
+		task.wait(0.1)
 		pcall(p.RequestStreamAroundAsync, p, spot, 6)
 		p.Character:PivotTo(CFrame.new(spot + Vector3.new(0, 3.2, 0)))
 		task.wait(0.7)
+		workspace:SetAttribute("ViecTest", "chơi")
 		said()
 	end
 	-- đường đi do server dò (server có đủ map), máy khách bước theo
@@ -159,7 +162,10 @@ return function(t)
 	print(("[AUTOTEST] sau khi đi nhiều nơi: máy khách %d khối, %.0f khung/giây, %d khung trên 0,1 giây: %s"):format(k.parts, k.fps, k.slow, k.why))
 	local lag = 0
 	for w in k.why:gmatch("chơi %d+ ms") do lag += 1 end
-	check("đi khắp map không khựng quá 0,1 giây (trừ lúc bài test chụp cảnh, dò đường)", lag == 0, lag)
+	check("đi khắp map không khựng quá 0,1 giây (trừ lúc bài test chụp cảnh, dò đường, nhảy cóc)", lag == 0, lag)
+	local hop = 0
+	for ms in k.why:gmatch("nhảy cóc (%d+) ms") do hop = math.max(hop, tonumber(ms) :: number) end
+	check("nhảy cóc qua đầu kia map: khựng không quá 0,2 giây", hop <= 200, hop .. " ms")
 
 	-- ===== bản đồ, dấu =====
 	do

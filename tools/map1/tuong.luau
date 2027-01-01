@@ -1,4 +1,4 @@
--- Tường thành còn lại: đoạn 3 tới 10, bảy tháp góc, cổng phụ tây bắc, chỗ tường vỡ phía đông, thang lên mặt tường, ba cỗ nỏ lớn.
+-- Tường thành còn lại: đoạn 3 tới 10, bảy tháp góc, cổng phụ tây bắc, chỗ tường vỡ phía đông, lối tường sập phía tây, thang lên mặt tường, ba cỗ nỏ lớn.
 -- Đoạn 1, 2, 11 và cổng chính nằm ở cong.luau; khuôn tường và tháp chép từ đó. -Z của mọi khung hướng ra ngoài thành.
 local g = MOI("TuongThanh") NGAU = Random.new(808)
 --@chep cong.luau | S.tuong, S.bong = DO(S.tuong | local function CHANTHAP(
@@ -38,6 +38,26 @@ end
 local function DATTHANG(B) NB(nb, "thangda", B, THANGDA, {va=false,k=4}) local L0 = NB_*DAIB
 	P0(chan, V(8,MT,L0), B*CF(-5-L0/2,MT/2,14.1)*G(0,-90,0)*G(0,180,0), C3(90,90,90), M.Slate, {trong=1,bong=false,lop="WedgePart"}) VC(V(10.4,MT,11.4), B*CF(0,MT/2,12.7))
 	local goc = math.deg(math.atan2(MT,L0)) VC(V(math.sqrt(MT*MT+L0*L0),5,1.2), B*CF(-5-L0/2,MT/2+2,18.4)*G(0,0,goc)) VC(V(11,5,1.2), B*CF(0,MT+2.5,18.4)) VC(V(1.2,5,9), B*CF(4.9,MT+2.5,14)) VC(V(2.4,8,2.4), B*CF(-60,4,18.3)) end
+-- chỗ tường sập phía tây: khúc bên chỗ trống, mép vỡ xiên từ mặt tường xuống chân. huong = 1: cao dần sang phải (+X của B). thang: mặt trong có chân thang đá, chừa trống
+-- Số ngẫu nhiên riêng, để mọi đoạn tường khác dựng ra y như cũ. Đá vụn từ 2 stud trở lên có khối chặn đúng hình, nhỏ hơn thì không, khỏi vấp
+local function TUONGSAP(B, huong, thang) local NG0, t0, n0, b0 = NGAU, S.tuong, S.nga, S.bong NGAU = Random.new(909+huong) S.tuong, S.nga, S.bong = DO(t0,1.3), DO(n0,1.25), DO(b0,1.5)
+	local function DAVO(s, cf, mau) P(g, s, cf, mau or DO(S.tuong,R(0.8,1.02)), LM) if math.min(s.X,s.Y,s.Z) >= 2 then VC(s, cf) end end
+	local n = 10 local b = LT/n local hn = {49,49,49,46.5,42,43.5,34,24.5,17,7.5} local ht = {49,49,47,43,44,36,27,20.5,9.5,4} -- mặt ngoài, mặt trong; lõi lấy khoảng giữa
+	for i = 1, n do local x = (i-(n+1)/2)*b*-huong local a, c = hn[i], ht[i] local l = i <= 2 and MT-0.05 or (a+c)/2+R(-1.6,1)
+		P(g, V(b+0.05,a,2.5), B*CF(x,a/2,-8.75), S.tuong, LM) P(g, V(b+0.05,c,2.5), B*CF(x,c/2,8.75), S.tuong, LM) LOI(V(b,l,15.1), B*CF(x,l/2,0), S.bong)
+		VC(V(b,math.max(a,l),2.4), B*CF(x,math.max(a,l)/2,-8.8)) VC(V(b,math.max(c,1),2.4), B*CF(x,math.max(c,1)/2,8.8))
+		if i > 2 then for _, q in {{a,-8.6,3},{l,-4,4.6},{l,2.4,5},{c,8.4,3}} do P(g, V(b*R(0.7,1.05),R(1.6,3),q[3]*R(0.85,1.1)), B*CF(x+R(-0.5,0.3)*huong,q[1]-0.3,q[2]+R(-0.5,0.5))*G(R(-11,11),R(-15,15),R(4,20)*huong), i%2 == 0 and S.nga or DO(S.tuong,R(0.9,1.08)), LM) end end
+		-- hàng đá xây còn thò ra ở mặt vỡ, so le từng lớp
+		local h2 = i < n and math.min(hn[i+1],ht[i+1]) or 0 for y = h2+2, math.min(a,c)-2, 4.2 do P(g, V(R(1.2,2.6),2.6,R(4,8)), B*CF(x-huong*(b/2+0.2),y,R(-4.5,4.5)), DO(S.nga,R(0.84,1)), LM) end end
+	-- lan can còn sót, chân choãi và trụ ốp phía tường lành
+	for i = 1, 2 do local x = (i-(n+1)/2)*b*-huong P(g, V(b,4-i*0.6,1.7), B*CF(x,49+(4-i*0.6)/2+0.4,-12), S.tuong, LM) P(g, V(b,2.6/i,1.1), B*CF(x,50.9+1.3/i,9.8), S.tuong, LM) P(g, V(b,0.8,4.4), B*CF(x,48.8,-11.2), S.sang, LM) P(g, V(b+0.05,1,18), B*CF(x,50.4,0), S.bong, LM) VC(V(b,8,2.4), B*CF(x,54,-12)) end
+	local cx = huong*LT*0.17 P(g, V(LT*0.66,10,3.8), B*CF(cx,8,-11.9), S.chan, LM, WG) P(g, V(LT*0.66,3,4.6), B*CF(cx,1.5,-11.7), S.chan, LM) P(g, V(LT*0.66,0.6,5), B*CF(cx,3.1,-11.8), S.nga, LM) VC(V(LT*0.66,12,6), B*CF(cx,6,-11)) VACH(g, B*CF(cx,0,-8.75), LT*0.66, 17, 2.5, 4.1)
+	TRU(g, B*CF(huong*11.6,0,-10), 4.6, {{0,16,6.4},{16,31,4}}) VC(V(4.6,16,6.4), B*CF(huong*11.6,8,-13.2))
+	-- gạch vụn dồn về phía tường, không lấn quá mép khúc
+	local function DONG(x0, z0, r, m) for k = 1, m do local t = (k-0.5)/m local d = r*t^0.6 local q = k*2.4 local s = (1-t)*3+R(2,3.2) DAVO(V(s*R(1,1.5),s*R(0.7,0.9),s), B*CF(x0+cos(q)*d,s*0.22+(1-t)*1.4,z0+sin(q)*d*0.8)*G(R(-20,20),R(0,360),R(-20,20))) end
+		for k = 1, m do local q = R(0,6.28) local d = r*R(0.7,1.1) local s = R(0.7,1.5) P(g, V(s*1.4,s,s*1.1), B*CF(x0+cos(q)*d,s*0.25,z0+sin(q)*d*0.8)*G(R(-20,20),R(0,360),R(-20,20)), DO(S.tuong,R(0.8,1)), LM, NHE) end end
+	DONG(-huong*6, -17, 7.5, 13) DONG(-huong*11, -5, 4, 6) if not thang then DONG(-huong*5, 17, 7.5, 12) end DONG(-huong*11.4, 5, 3.6, 5)
+	S.tuong, S.nga, S.bong = t0, n0, b0 NGAU = NG0 end
 ---------------------------------------------------------------- đặt tường
 local soD = 0
 -- tháp KHO (kho vũ khí ẩn) có ruột rỗng: hai khúc tường chạm vào nó phải cắt theo lòng tháp bát giác
@@ -48,12 +68,13 @@ local function CAT(p, B, B1) B1 = B1 or B local L = B:ToObjectSpace(p.CFrame) lo
 	local tx, ra, chua = MEP(B1, L.Z-d, L.Z+d) local moc = tx+ra*chua local xa, gan = (L.X-moc)*ra+h, (L.X-moc)*ra-h if gan >= 0 then return end if xa <= 0.05 or not truc then if xa <= 0.05 or (L.X-moc)*ra < 0 then p:Destroy() end return end
 	p.Size = V(truc == "X" and xa or s.X, truc == "Y" and xa or s.Y, truc == "Z" and xa or s.Z) p.CFrame = B*(L+V(moc+ra*xa/2-L.X,0,0)) end
 local function TUONGCAT(B1) return function(m, B) TUONGMAU(m, B) for _, p in m:GetChildren() do if p:IsA("BasePart") then CAT(p, B, B1) end end end end -- B1: khung thật ngoài map, B: khung của khuôn
--- a, b hai đầu; ta, tb: đầu đó có tháp không; ds: kiểu từng đoạn (. thường, x mẻ răng, t có thang, v vỡ thủng về phía a, V vỡ về phía b, g kèm chòi gỗ)
+-- a, b hai đầu; ta, tb: đầu đó có tháp không; ds: kiểu từng đoạn (. thường, x mẻ răng, t có thang, v vỡ thủng về phía a, V vỡ về phía b, g kèm chòi gỗ, - trống hẳn, s sập về phía b, S sập về phía a)
 local function DOAN(a, b, ta, tb, ds) a, b = V(a[1],0,a[2]), V(b[1],0,b[2]) local l, u = (b-a).Magnitude, (b-a).Unit local ra = V(-u.Z,0,u.X) if ra:Dot(a+b) < 0 then ra = -ra end
 	local n = #ds local can = l-(ta and 17 or 0)-(tb and 17 or 0) if n*LT < can-0.1 or n*LT > l+0.5 then print("SỐ ĐOẠN SAI", a, b, n, "cần từ", can/LT, "tới", l/LT) end
 	local d0 = ta and tb and (l-n*LT)/2 or ta and l-n*LT or 0
 	for i = 1, n do local p, k = a+u*(d0+(i-0.5)*LT), ds:sub(i,i) local B = CFrame.lookAt(p, p+ra) soD += 1 local cat = (i == 1 and a == KHO4) or (i == n and b == KHO4)
-		if k == "v" or k == "V" then local tr = B.RightVector:Dot(u) > 0 TUONGVO(B, (k == "v") == tr and 1 or -1) -- phía a thấp khi k = v
+		if k == "-" then continue elseif k == "s" or k == "S" then TUONGSAP(B, ((k == "S") == (B.RightVector:Dot(u) > 0)) and 1 or -1, k == "s")
+		elseif k == "v" or k == "V" then local tr = B.RightVector:Dot(u) > 0 TUONGVO(B, (k == "v") == tr and 1 or -1) -- phía a thấp khi k = v
 		else for _, q in NB(nb, cat and "tuongcat"..i or k == "x" and "tuongnut" or k == "t" and "tuongthang" or "tuong", B, cat and TUONGCAT(B) or k == "x" and TUONGNUT or k == "t" and TUONGTHANG or TUONGMAU, {va=false,k=4}) do if q.Material ~= LM then q.CastShadow = false end end
 			local l1, l2 = LOI(V(LT,MT-0.05,15.1), B*CF(0,(MT-0.05)/2,0)), VC(V(LT,12,6), B*CF(0,6,-11)) if cat then CAT(l1, B) CAT(l2, B) end VC(V(LT,8,2.4), B*CF(0,54,-12)) VC(V(LT,1.6,4), B*CF(0,MT-0.8,8.6))
 			if k == "t" then for s = -1, 1, 2 do VC(V(10.4,3,1.2), B*CF(s*10.6,MT+1.4,9.8)) end DATTHANG(B) else VC(V(LT,3,1.2), B*CF(0,MT+1.4,9.8)) end
@@ -64,7 +85,7 @@ DOAN({558,-198}, {342,-486}, true, true, ".xg...xt..g") task.wait()
 DOAN({342,-486}, {36,-576}, true, true, "g..t.x..g.") task.wait()
 DOAN({36,-576}, {-306,-512}, true, true, ".xg....xg..") task.wait()
 DOAN({-306,-512}, {-421,-394}, true, false, ".x...") DOAN({-446,-368}, {-558,-252}, false, true, "..x.g") task.wait()
-DOAN({-558,-252}, {-584,126}, true, true, "..gxt..x..g.") task.wait()
+DOAN({-558,-252}, {-584,126}, true, true, "..gxt.s-S.g.") task.wait()
 DOAN({-584,126}, {-386,460}, true, true, ".x..xgt..xg.") task.wait()
 print("đoạn tường", soD)
 -- tháp thứ 4 ruột rỗng, mặt trong có hốc 7,2 x 10 (tường giả bịt, đồ trong kho ở phong-an.luau)
@@ -111,12 +132,14 @@ end
 NB(nb, "congphu", BG, CONGPHU, {va=false,k=4})
 for s = -1, 1, 2 do LOI(V(13.4,42,13.4), BG*CF(s*19.5,21,0)) VC(V(21,14,21), BG*CF(s*(10.5+9.9),7,0)) VC(V(8,12,21), BG*CF(s*13.8,6,0)) VC(V(17,56,17), BG*CF(s*19.5,28,0)) HA.LONG(nb, BG*CF(s*12.4,12.4,-14.4), 1.4, {22,0.9}) P(g, V(0.4,0.4,4.6), BG*CF(s*12.4,17,-12.6), S.thep2, ME) end VC(V(26,20,18), BG*CF(0,37,0))
 DEN(P0(g, V(0.2,0.2,0.2), BG*CF(0,11,0), S.toi, M.Slate, {trong=1,bong=false,va=false}), C3(255,206,164), 30, 0.55)
----------------------------------------------------------------- chỗ tường vỡ phía đông: đống đổ hai bên, giữa chừa 54 stud
+---------------------------------------------------------------- lối tường sập phía tây (khúc 8 của đoạn 9 trống, z từ -31 tới 0): hai mảng tường ngã ở hai bên, nằm ngoài lối đi
 local function MANGDO(m, X) P(m, V(16,11,5), X, S.tuong, LM) P(m, V(16.4,1,6.4), X*CF(0,5.4,0), S.sang, LM) for i = -1, 1 do P(m, V(3.4,4,2), X*CF(i*5,7.8,-1.4), S.nga, LM) P(m, V(3.9,0.6,2.7), X*CF(i*5,10,-1.4), S.sang, LM) end for i, h in {2,3.2,1.4,2.6,1} do P(m, V(3.2,h,4.4), X*CF(-9.6+i*3.2,-5.4-h/2,0), DO(S.tuong,0.95), LM) end VACH(m, X*CF(0,-5.5,0), 15, 10, 5, 3.4) end
+do local NG0 = NGAU NGAU = Random.new(77) for _, q in {{-607,3.4,16,-80,96,6},{-606,3,-47,78,-70,-7}} do local X = CF(q[1],q[2],q[3])*G(q[4],q[5],q[6]) MANGDO(g, X) VC(V(16,11,5), X) end NGAU = NG0 end
+---------------------------------------------------------------- chỗ tường vỡ phía đông: đống đổ hai bên, giữa chừa 54 stud
 for _, q in {{562,24,18,1},{578,20,10,1},{553,12,9,1},{560,-57,18,-1},{576,-52,11,-1},{548,-50,8,-1}} do DATANG(g, q[1], q[2], q[3]*0.8, math.floor(q[3]*2.6), 4.4) VC(V(q[3]*1.3,4.2,q[3]*1.1), CF(q[1],2.1,q[2])) end
 MANGDO(g, CF(584,4.6,28)*G(62,-70,8)) VC(V(14,7,18), CF(584,3.5,28)) MANGDO(g, CF(545,3.4,26)*G(-78,50,-6)) VC(V(16,5,14), CF(545,2.5,26)) MANGDO(g, CF(588,5,-62)*G(48,-120,-10)) VC(V(14,8,18), CF(588,4,-62)) MANGDO(g, CF(546,3.6,-64)*G(-74,140,5)) VC(V(16,5,14), CF(546,2.5,-64))
 -- thang công thành bỏ lại, dựa mặt ngoài tường
 local function THANGGO(m, B) local function q(x, t) return (B*CF(x,t*50,-28+t*14.6)).Position end for s = -1, 1, 2 do THANH(m, q(s*1.7,0), q(s*1.7,1.04), 0.6, S.go2, WD) end for i = 1, 21 do if i ~= 8 and i ~= 15 then THANH(m, q(-2,i/22), q(2,i/22+(i%7==0 and 0.012 or 0)), 0.4, DO(S.go,R(0.8,1.1)), WD) end end end
-for _, q in {{0.36,{414,450},{572,162}},{0.4,{414,450},{572,162}},{0.3,{558,-198},{342,-486}},{0.72,{-584,126},{-386,460}},{0.76,{-584,126},{-386,460}},{0.62,{-558,-252},{-584,126}}} do local a, b = V(q[2][1],0,q[2][2]), V(q[3][1],0,q[3][2]) local p, u = a:Lerp(b,q[1]), (b-a).Unit local n = V(-u.Z,0,u.X) if n:Dot(p) < 0 then n = -n end local B = CFrame.lookAt(p,p+n) NB(nb, "thanggo", B, THANGGO, {va=false}) P0(chan, V(4,53,1), B*CF(0,25,-20.7)*G(-16.3,0,0), C3(90,90,90), M.Slate, {trong=1,bong=false}) end
+for _, q in {{0.36,{414,450},{572,162}},{0.4,{414,450},{572,162}},{0.3,{558,-198},{342,-486}},{0.72,{-584,126},{-386,460}},{0.76,{-584,126},{-386,460}},{0.79,{-558,-252},{-584,126}}} do local a, b = V(q[2][1],0,q[2][2]), V(q[3][1],0,q[3][2]) local p, u = a:Lerp(b,q[1]), (b-a).Unit local n = V(-u.Z,0,u.X) if n:Dot(p) < 0 then n = -n end local B = CFrame.lookAt(p,p+n) NB(nb, "thanggo", B, THANGGO, {va=false}) P0(chan, V(4,53,1), B*CF(0,25,-20.7)*G(-16.3,0,0), C3(90,90,90), M.Slate, {trong=1,bong=false}) end
 local function KHONGCHAN() for _, p in g:GetDescendants() do if p:IsA("BasePart") and p.Parent ~= loi and p.Parent ~= chan then p.CanCollide = false p.CanTouch = false p.CanQuery = false end end end
 KHONGCHAN() XONG(g, 110) KHONGCHAN()

@@ -19,7 +19,7 @@ if ($Nguoi -gt 0) { $j.tree.Workspace.Map1 = [ordered]@{ '$className' = 'Folder'
 $req = [ordered]@{ '$className' = 'StringValue'; '$attributes' = $thuoc; '$properties' = [ordered]@{ Value = [string](Get-Date).Ticks } }
 $j.tree | Add-Member -NotePropertyName ServerStorage -NotePropertyValue ([ordered]@{ AutoTestRequest = $req }) -Force
 $j.tree.StarterPlayer.StarterPlayerScripts | Add-Member -NotePropertyName AutotestMute -NotePropertyValue ([ordered]@{ '$path' = 'tools/AutotestMute.client.luau' }) -Force
-$rieng = if ($Phan -in 'chayMap2Y', 'chayMap3Y') { 'chayNhe' } elseif ($Phan -in 'chayMap1CQ', 'chayPhongAn') { 'chayCoQuan' } elseif ($Phan -eq 'chayMap2M') { 'chayBD' } else { $Phan } # hai bai co quan tren Map 1 dung chung tay chan voi chayCoQuan
+$rieng = if ($Phan -in 'chayMap2Y', 'chayMap3Y') { 'chayNhe' } elseif ($Phan -in 'chayMap2L', 'chayMap3L') { 'chayYeu' } elseif ($Phan -in 'chayMap1CQ', 'chayPhongAn') { 'chayCoQuan' } elseif ($Phan -eq 'chayMap2M') { 'chayBD' } else { $Phan } # hai bai co quan tren Map 1 dung chung tay chan voi chayCoQuan
 if (Test-Path "$proj\tools\Autotest_$rieng.client.luau") { $j.tree.StarterPlayer.StarterPlayerScripts | Add-Member -NotePropertyName AutotestRieng -NotePropertyValue ([ordered]@{ '$path' = "tools/Autotest_$rieng.client.luau" }) -Force } # tay chan phia client cua rieng phan nay, chi co trong place test
 if ($Phan -eq 'chayRung') { foreach ($f in 'art/Map2_Canh.rbxm', 'tmp/Map2_Canh.rbxm') { if (Test-Path "$proj\$f") { $j.tree.ServerStorage['DoThu'] = [ordered]@{ '$path' = $f }; break } } } # mau co quan rung lay tu file map 2 (nhanh do-hoa), chi nam trong place test
 [IO.File]::WriteAllText("$proj\autotest$Phan.project.json", ($j | ConvertTo-Json -Depth 20), (New-Object Text.UTF8Encoding $false))

@@ -1440,7 +1440,7 @@ function L.inReach(mobs, x: number, y: number, z: number, lookX: number, lookZ: 
 	local cone = math.acos(math.clamp(minDot, -1, 1))
 	for _, m in mobs do
 		local dx, dz = m.x - x, m.z - z
-		if m.k.dai then -- thân dài: lấy chỗ gần nhất trên đoạn dọc thân
+		if m.k and m.k.dai then -- (hình nộm ở sảnh không có k) thân dài: lấy chỗ gần nhất trên đoạn dọc thân
 			local fx, fz = forward(m.yaw)
 			local u = math.clamp(-(dx * fx + dz * fz), -m.k.dai, m.k.dai)
 			dx, dz = dx + fx * u, dz + fz * u

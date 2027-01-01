@@ -14,7 +14,7 @@ Game trên nhánh này **vẫn chạy map cũ**, Map 1 chưa nối: làm theo m�
 - Số quạ ở sáu trại: bảng ở mục 4.
 - Quái của 37 trại, con đứng ở sáu chỗ boss nhỏ (trường `Con`), bốn hình vẽ lại: `docs/map1-quai-boss.md`.
 
-**Bản xuất:** 30/12/2026, từ `XemMap1`, đã sửa sáu chỗ theo ghi chú bước 11 (`docs/map1-sua-buoc-11.md`). Phải lấy lại cả `Map1_Canh.rbxm` và `Map1_Dat.rbxm`.
+**Bản xuất:** 30/12/2026, từ `XemMap1`, đã sửa sáu chỗ theo ghi chú bước 11 (`docs/map1-sua-buoc-11.md`). Ngày 31/12/2026 sửa thêm tường viền và một khe đá (`docs/map1-sua-quet-cheo.md`), chỉ đổi `Map1_Canh.rbxm`. Ngày 01/01/2027 mở lối tường sập phía tây (`docs/map1-tuong-tay.md`), đổi cả đất. Phải lấy lại cả `Map1_Canh.rbxm` và `Map1_Dat.rbxm`.
 
 ## 1. Có những file gì
 
@@ -49,7 +49,7 @@ Ghép vào game:
 |---|---|
 | `ThoiTiet` | Mưa phùn, tro bay, chớp, tiếng mưa và sấm. Thiếu thì map vẫn chạy, chỉ mất thời tiết |
 | `XaGan` | Đổi nhà xa sang bản nhẹ, máy cảm ứng còn bớt thêm đồ ở xa. Thiếu thì hình vẫn đúng nhưng nặng hơn nhiều |
-| `StreamingEnabled`, tầm 192/400, `StreamOutBehavior = Opportunistic` | Thiếu thì càng chạy càng nặng |
+| `StreamingEnabled`, tầm 96/400, `StreamOutBehavior = Opportunistic` | Thiếu thì càng chạy càng nặng |
 | Thư mục `Loi`, `VaCham`, `Chan`; khối `Khung` trong cơ quan | Tàng hình nhưng là phần chặn người và mốc cơ quan. Đừng xóa |
 
 Đã bỏ khỏi bản giao vì chỉ để đi thử:

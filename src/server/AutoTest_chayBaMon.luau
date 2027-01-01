@@ -98,7 +98,10 @@ return function(t)
 	CollectionService:AddTag(mark, C.THE.ChuongLon)
 	CoQuan.start(1)
 	local all, by, mem = CoQuan.debug()
-	local e = by.ChuongLon and by.ChuongLon[1]
+	local e = nil -- map có sẵn chuông thật ở chỗ khác, thứ tự trong danh sách không cố định: lấy đúng cái vừa dựng
+	for _, x in by.ChuongLon or {} do
+		if (x.model:GetPivot().Position - at).Magnitude < 40 then e = x end
+	end
 	check("đọc được mốc chuông lớn", e ~= nil and #CoQuan.bad == 0, table.concat(CoQuan.bad, "; "))
 	go(0, 8, 0, 0)
 	may("cam", at + Vector3.new(14, 12, 26), at + Vector3.new(0, 5, 0))

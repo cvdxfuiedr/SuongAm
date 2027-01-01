@@ -1,6 +1,7 @@
 -- Dựng lại đất ở vài chỗ, không đụng phần còn lại. Dùng khi sửa cao.luau hay bo-cuc.json mà không muốn chạy lại cả "dat" (dat xóa sạch Terrain).
 --   sửa bảng CHO: {x, z, bán kính bị đổi} rồi: node tools/map1/dung.mjs XemMap1 dat-lai
-local CHO = {{1560, 1489, 200}, {-10, -1686, 200}}
+local CHO = {{1560, 1489, 200}, {-10, -1686, 200}} -- hai chỗ này đã xong
+CHO = {{-680, 0, 190}, {-560, 30, 90}} -- lối tường sập phía tây
 local T0 = T local T = {Clear = function() end, SetMaterialColor = function() end, WriteVoxelChannels = function(_, r, b, k) return T0:WriteVoxelChannels(r, b, k) end}
 --@chep dat.luau | local noise, abs | local N, B, GOC = 60, 4, -1920
 local TREN = 260 local oDat, doi = 0, 0

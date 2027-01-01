@@ -217,7 +217,14 @@ function V.beat(t, x, z, yaw, st, hp, poise, finished, figs)
 			V.pha += hp <= at * V.maxHp and (st ~= "roar" or V.cfg.DOI_DANG ~= nil) and 1 or 0
 		end
 		put(b, x, z, yaw)
-		if st == "wake" then
+		V.chuaGam = st == "wake"
+	end
+	if V.chuaGam then -- nhịp đầu máy quay còn ở chỗ cũ, cách sân cả nghìn stud: đợi nó tới nơi rồi mới gầm, không thì chẳng ai nghe thấy
+		local cam = workspace.CurrentCamera
+		if st ~= "wake" then
+			V.chuaGam = false
+		elseif cam and (cam.CFrame.Position - b.pos).Magnitude < 200 then
+			V.chuaGam = false
 			AmThanh.play("Gam_" .. V.id, b.pos)
 		end
 	end
@@ -639,7 +646,7 @@ end
 
 -- ban ngày: cất boss đi
 function V.clear()
-	V.state, attack, V.hidden = "none", nil, false
+	V.state, attack, V.hidden, V.chuaGam = "none", nil, false, false
 	wipe()
 	unbuild()
 end
