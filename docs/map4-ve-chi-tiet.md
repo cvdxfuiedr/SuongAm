@@ -128,6 +128,8 @@ Lượt đâm đủ 306 khuôn chạy trước vòng vá cuối (thêm 21 mảnh
 
 **Lỗi gốc đã sửa:** tầng trên của nhà phố bờ Gương nhô ra trước hơn khối chặn 0,7 stud, cộng cột gỗ 0,45, nên đứng trên gờ sát tường là chìm nửa người trở lên. `va-tang.mjs` dò mọi mặt thân nhà và cửa sổ lồi, hở thì thêm tấm chặn; giờ không còn mặt nào hở. Ảnh `141`.
 
+**Ngoại lệ đã nhận (4 lượt, mỗi lượt khoảng 0,1 giây, cao trên 14 stud):** `nhaxe2_t` ba lượt (dầm gỗ, chìm 12 tới 15 %), `skhau_t` một lượt (khối đá, chìm 38 %). Còn nợ: đâm lại đủ 306 khuôn một lượt trên bản cuối.
+
 **Lượt đâm còn chạm:** 18 khuôn đâm lại còn 8 lượt trong 15.528, lượt nào cũng chỉ một nhịp (0,1 giây): 4 ở `dalanh_g` là máy ước lượng, thân chìm 0 %; 4 ở dầm vỡ cao trên 14 stud của `nhaxe2_t`, `skhau_t`, thân chìm 12 tới 38 %. Mỗi lần thử rơi vào mảnh khác, nên vẫn có thể còn chỗ tương tự ở nhà đổ trên cao.
 
 **17 lượt lăn còn báo ngập:** đều là chân lướt qua gờ thấp, trừ hai bệ đá `nhasao1_t` và một dầm `nhaque2_t`, mỗi chỗ một hai nhịp. Lâu nhất là mép bàn `do_ban_g`, 20 nhịp: thân ở ngoài, chỉ chân chạm mép bàn (ảnh `142`), vì chân nhân vật Roblox không va chạm.
