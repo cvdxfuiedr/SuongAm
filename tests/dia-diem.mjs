@@ -5,7 +5,7 @@ import fs from 'node:fs'; import path from 'node:path';
 import { root, plans, load, kid, all, place, ext, turn, walkGrid } from './lib/doc-map.mjs'; import { canh, tuong, dat, moc, tra } from './lib/doc-map1.mjs';
 const seeds = process.argv.slice(2).filter(a => /^\d+$/.test(a)); if (!seeds.length) seeds.push('1', '7');
 let bad = 0; const ok = (c, n, more = '') => { if (!c) bad++; console.log(`${c ? 'ĐẠT ' : 'HỎNG'}  ${n}${more ? '  ' + more : ''}`); }, list = l => l.slice(0, 8).join('; ') + (l.length > 8 ? ` ... (+${l.length - 8})` : '');
-const files = ['DoVat', 'DoVatMoi', 'DiaDiem', 'DoVat9', 'QuaiMoi'], tree = load(files, 'dia-diem'), get = (f, n) => kid(kid(tree, f), n);
+const files = ['DoVat', 'DoVatMoi', 'DiaDiem', 'DoVat9', 'QuaiMoi', 'Map3_Do', 'VuKhiMap12'], tree = load(files, 'dia-diem'), get = (f, n) => kid(kid(tree, f), n) ?? (n.startsWith('Du_') ? kid(kid(tree, 'Map3_Do'), n) ?? kid(kid(tree, 'VuKhiMap12'), n) : undefined); // đồ dùng riêng từng map nằm ở file của map đó
 
 // ===== 1. hình =====
 const loot = fs.readFileSync(path.join(root, 'src/server/Loot.luau'), 'utf8'), moi = [...loot.match(/for _, k in \{ ("RuongQuy"[^}]*)\} do\s*FILE/)[1].matchAll(/"(\w+)"/g)].map(m => m[1]);
