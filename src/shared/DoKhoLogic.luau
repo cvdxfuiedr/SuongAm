@@ -76,14 +76,17 @@ function D.flasks(n: number, bac: number): number
 end
 
 -- bảng số của boss ở bậc này. Bậc 0 trả lại đúng bảng gốc. Máu thì Fight nhân riêng (theo đêm và số người)
-function D.boss(cfg, bac: number)
+-- n = số người: đội đông cứu được nhau nên boss đánh đau thêm. Không đưa thì như một người
+D.DOI = { 1, 1.07, 1.16 }
+function D.boss(cfg, bac: number, n: number?)
 	local k = D.at(bac)
 	if D.clamp(bac) == 0 then
 		return cfg
 	end
 	local c = table.clone(cfg)
-	c.DAU = k.bossDau
-	c.BURN = cfg.BURN and cfg.BURN * k.bossDau
+	local dau = k.bossDau * D.DOI[math.clamp(n or 1, 1, #D.DOI)]
+	c.DAU = dau
+	c.BURN = cfg.BURN and cfg.BURN * dau
 	if D.has(bac, "dienSom") then
 		c.PHASE_AT = {}
 		for i, at in cfg.PHASE_AT do

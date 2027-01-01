@@ -404,11 +404,15 @@ function C.bellTroops(people: number, dot: number)
 	return C.CHUONG.quan[math.clamp(people, 1, #C.CHUONG.quan)][dot]
 end
 
--- boss của đêm đã dâng Vật Tế: bảng số riêng, đánh đau hơn. Máu thì Fight nhân
-function C.offered(cfg)
+-- boss đánh đau theo số người khi dâng Vật Tế: một mình nhẹ tay hơn, đội đông nặng hơn. Đo: tests/lib/do-che-do.luau
+C.TE_DOI = { 1.15, 1.45, 1.55 }
+
+-- boss của đêm đã dâng Vật Tế: bảng số riêng, đánh đau hơn. Máu thì Fight nhân. n = số người, không đưa thì dùng TE.dau như cũ
+function C.offered(cfg, n: number?)
 	local c = table.clone(cfg)
-	c.DAU = (cfg.DAU or 1) * C.TE.dau
-	c.BURN = cfg.BURN and cfg.BURN * C.TE.dau
+	local dau = n and C.TE_DOI[math.clamp(n, 1, #C.TE_DOI)] or C.TE.dau
+	c.DAU = (cfg.DAU or 1) * dau
+	c.BURN = cfg.BURN and cfg.BURN * dau
 	c.REST = table.clone(cfg.REST)
 	for i, s in c.REST do
 		c.REST[i] = s * C.TE.nghi

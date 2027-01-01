@@ -351,6 +351,8 @@ do
 	local goc = B.get("QuyDaBao")
 	local dau = goc.DAU
 	local c = C.offered(goc)
+	local m1, m2, m3, m4 = C.offered(goc, 1).DAU, C.offered(goc, 2).DAU, C.offered(goc, 3).DAU, C.offered(goc, 4).DAU
+	check("Vật Tế: đông người thì boss đánh đau hơn, quá ba người như ba", m1 < m2 and m2 < m3 and m3 == m4 and m1 > (goc.DAU or 1), ("%.2f %.2f %.2f"):format(m1, m2, m3))
 	local name = next(goc.ATTACKS)
 	local a, b = BL.damageOf({ cfg = goc }, { name = name }), BL.damageOf({ cfg = c }, { name = name })
 	check("Vật Tế: boss đánh đau thêm đúng hệ số, bảng gốc không đổi", math.abs(b / a - C.TE.dau) < 1e-6 and goc.DAU == dau and c.id == goc.id)

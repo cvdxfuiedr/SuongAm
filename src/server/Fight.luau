@@ -378,8 +378,8 @@ function Fight.start(hpMult: number?, bossId: string?, te: boolean?)
 	n = math.max(1, n) -- cả đội đang nạp lại nhân vật: boss vẫn ra, đứng chờ
 	table.clear(strikes)
 	local m = bossMark.Position - origin
-	local cfg = DoKho.boss(B.get(bossId or Fight.auto and Fight.autoBoss or nil), Fight.bac)
-	boss = BL.new(m.X, m.Z, math.pi, n, now, te and CoQuan.offered(cfg) or cfg)
+	local cfg = DoKho.boss(B.get(bossId or Fight.auto and Fight.autoBoss or nil), Fight.bac, n)
+	boss = BL.new(m.X, m.Z, math.pi, n, now, te and CoQuan.offered(cfg, n) or cfg)
 	boss.team = n
 	BL.scale(boss, (hpMult or 1) * DoKho.at(Fight.bac).bossMau * (te and CoQuan.TE.mau or 1))
 	workspace:SetAttribute("CoBoss", true)

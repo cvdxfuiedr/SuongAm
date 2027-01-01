@@ -161,6 +161,7 @@ do
 	end
 	check("bậc 5: boss đổi pha sớm hơn, bảng gốc không bị sửa", ok)
 	local b = BL.new(0, 0, 0, 1, 0, D.boss(B.get("KeGacChuong"), 5))
+	check("Sương Đặc: đông người thì boss đánh đau hơn, bậc 0 thì không đổi", D.boss(B, 5, 3).DAU > D.boss(B, 5, 2).DAU and D.boss(B, 5, 2).DAU > D.boss(B, 5, 1).DAU and D.boss(B, 5, 1).DAU == D.boss(B, 5).DAU and D.boss(B, 0, 3) == B)
 	check("boss đánh đau theo bậc", math.abs(BL.damageOf(b, { name = "BoChuy" }) - 78 * D.at(5).bossDau) < 1e-6)
 	-- cặp chó: con đầu ngã sớm, tổng máu không đổi, con còn lại phải bị đánh hết
 	local function pair(bac)

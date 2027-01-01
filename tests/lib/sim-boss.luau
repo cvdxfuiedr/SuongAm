@@ -40,9 +40,9 @@ function S.sim(night, seed, skill, n, o)
 	local function rand() s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648 end
 	local kho, team0 = o.kho or 0, o.heroes
 	local base = B.get(o.boss or N[night].boss)
-	local cfg, mods = DK.boss(base, kho), S.with(o.mods or N[night].who)
+	local cfg, mods = DK.boss(base, kho, n), S.with(o.mods or N[night].who)
 	if o.te then -- đêm đã dâng Vật Tế
-		cfg = CQ.offered(cfg)
+		cfg = CQ.offered(cfg, n)
 	end
 	local te = o.te and CQ.TE.mau or 1
 	mods.flasks = DK.flasks(mods.flasks, kho)
