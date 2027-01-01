@@ -44,6 +44,15 @@ Trong game (nhánh `buoc-11` 6d6976f): chayMap2A 52, B 52, C 11, D 7, E 34, M 8,
 
 Chưa đo trên điện thoại thật. Khối chặn người trong map: 24.453 (trước các vòng vá 12.770).
 
+## Gờ đứng trên cao và phòng ẩn (bản 695613d)
+
+- Bài soi thường dùng lưới 4 stud nên bỏ sót gờ hẹp. Dò lưới 1 stud ở mọi tầng (`GO=1 GORUNG=1`): chìm 921 vật (86 ở công trình và rễ, còn lại chủ yếu là thân cây rừng). Sau khi vá: đi bộ 0, nhảy 1 (`Rung.O-1_1.than3`, 0,8 stud).
+- Khuôn không có chỗ đứng quanh: 348, chép ra bãi trống đâm (`BAI=1`), 6.597 lượt, 171 khuôn thiếu hướng. Phần với tới được là 18 món trong bốn phòng ẩn (tường giả bịt kín nên bài soi không vào), đã chặn và soi lại sau khi mở tường giả. Phần còn lại là cành Cổ Thụ trên cao, Vòng Rễ Treo, mái Tổ Quạ, mái Sọ Nai: bài dò gờ không thấy chỗ nào người chơi đứng chạm được, để nguyên.
+- 57 chỗ từng lọt, đâm lại 1.065 lượt: còn 13 vật, quá 10 khung hình 4, đều là cây rừng khi nhảy liên tục (12 đến 20 khung). Miễn.
+- Cản rộng hơn hình khi soi cả phòng ẩn: 15 `Vien.TuongVien` và `PhongAn.HangVachNut.Chan` (chỉ nhảy mới chạm).
+- Khối chặn 24.453 lên 26.251. Người máy 213/213 hai chiều, phòng ẩn 6/6, kiem-chat 1575/1575 và 96/96, 11 bài trong game 0 trượt, specs 0 trượt. Độ nặng trung bình bảy chỗ: giữ 5.359 khối, nhìn gần 152 lượt vẽ, Instances 318 MB.
+- Chưa chạy lại trên bản này: đâm đủ mọi khuôn, soi tầm nhảy 3 và 6, máy quay. Chưa thử điện thoại thật.
+
 ## Lỗi tìm thấy thêm và đã sửa trong mã dựng
 
 - Lò Ba: sau tường giả là vách đá đặc, phá tường xong người chơi đi xuyên đá. Đã đục cửa thật.
