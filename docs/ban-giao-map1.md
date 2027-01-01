@@ -49,7 +49,7 @@ Ghép vào game:
 |---|---|
 | `ThoiTiet` | Mưa phùn, tro bay, chớp, tiếng mưa và sấm. Thiếu thì map vẫn chạy, chỉ mất thời tiết |
 | `XaGan` | Đổi nhà xa sang bản nhẹ, máy cảm ứng còn bớt thêm đồ ở xa. Thiếu thì hình vẫn đúng nhưng nặng hơn nhiều |
-| `StreamingEnabled`, tầm 192/400, `StreamOutBehavior = Opportunistic` | Thiếu thì càng chạy càng nặng |
+| `StreamingEnabled`, tầm 96/400, `StreamOutBehavior = Opportunistic` | Thiếu thì càng chạy càng nặng |
 | Thư mục `Loi`, `VaCham`, `Chan`; khối `Khung` trong cơ quan | Tàng hình nhưng là phần chặn người và mốc cơ quan. Đừng xóa |
 
 Đã bỏ khỏi bản giao vì chỉ để đi thử:

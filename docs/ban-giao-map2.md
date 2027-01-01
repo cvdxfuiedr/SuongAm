@@ -52,7 +52,7 @@ Mỗi place một map (bạn sếp chọn ở `buoc-11`): `tools/ghep-map2.mjs` 
 | `ThoiTiet` | Thời tiết ba vùng, sự kiện Gió Đổi Chiều, tiếng mưa và gió rít. Thiếu thì map vẫn chạy, chỉ mất thời tiết |
 | `XaGan` | Ẩn đồ nhỏ, tắt đèn và khói ở xa; máy cảm ứng cắt gần hơn. Thiếu thì hình vẫn đúng nhưng nặng hơn |
 | `TiengMap` | Tiếng gió, lửa, gỗ, quạ. Vào nhóm âm lượng `Tieng` nếu có |
-| `StreamingEnabled`, tầm 192/400, `StreamOutBehavior = Opportunistic` | Thiếu thì càng chạy càng nặng |
+| `StreamingEnabled`, tầm 96/400, `StreamOutBehavior = Opportunistic` | Thiếu thì càng chạy càng nặng |
 | Khối tàng hình, gồm `Chan`, thư mục `VaCham` và 48 tường `Vien/TuongVien` | Phần chặn người thật. Đừng xóa |
 
 Bật, tắt lúc chơi bằng thuộc tính trên `workspace`:

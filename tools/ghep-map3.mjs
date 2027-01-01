@@ -8,7 +8,7 @@ delete w.BanDo; delete w.Map1; w.Terrain = f('Dat'); w.Map3 = f('Canh');
 const phan = j.tree.ServerStorage?.AutoTestRequest?.$attributes?.Phan ?? '', nhanh = +(process.env.NHANH || 0);
 if (/^chayMap3/.test(phan)) j.tree.StarterPlayer.StarterPlayerScripts.AutotestRieng ??= { $path: 'tools/Autotest_chayMap2.client.luau' };
 w.$attributes = { ...w.$attributes, MapSo: 3, TenMap: 'Dam Chuong Chim', ...(nhanh ? { NHANH: nhanh } : {}) };
-w.$properties = { ...w.$properties, StreamingEnabled: true, ModelStreamingBehavior: 'Improved', StreamingMinRadius: 192, StreamingTargetRadius: 400, StreamOutBehavior: 'Opportunistic' };
+w.$properties = { ...w.$properties, StreamingEnabled: true, ModelStreamingBehavior: 'Improved', StreamingTargetRadius: 400, StreamOutBehavior: 'Opportunistic' };
 const s = j.tree.StarterPlayer.StarterPlayerScripts; delete s.ThoiTiet; s.NuocDep = f('NuocDep'); s.XaGan = f('XaGan');
 for (const n of ['ThoiTiet', 'TiengMap']) if (fs.existsSync(`${dir}/Map3_${n}.rbxm`)) s[n] = f(n); // mưa mù, tiếng nền
 // như tools/map3/troi.luau. Mây nằm trong file đất

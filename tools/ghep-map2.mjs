@@ -8,7 +8,7 @@ delete w.BanDo; delete w.Map1; w.Terrain = f('Dat'); w.Map2 = f('Canh');
 const phan = j.tree.ServerStorage?.AutoTestRequest?.$attributes?.Phan ?? '', nhanh = +(process.env.NHANH || (phan === 'chayMap2C' ? 3 : 0));
 if (/^chayMap2/.test(phan)) j.tree.StarterPlayer.StarterPlayerScripts.AutotestRieng ??= { $path: `tools/Autotest_${fs.existsSync(`tools/Autotest_${phan}.client.luau`) ? phan : 'chayMap2'}.client.luau` };
 w.$attributes = { ...w.$attributes, MapSo: 2, ...(nhanh ? { NHANH: nhanh } : {}) };
-w.$properties = { ...w.$properties, StreamingEnabled: true, ModelStreamingBehavior: 'Improved', StreamingMinRadius: 192, StreamingTargetRadius: 400, StreamOutBehavior: 'Opportunistic' };
+w.$properties = { ...w.$properties, StreamingEnabled: true, ModelStreamingBehavior: 'Improved', StreamingTargetRadius: 400, StreamOutBehavior: 'Opportunistic' };
 const s = j.tree.StarterPlayer.StarterPlayerScripts; s.ThoiTiet = f('ThoiTiet'); s.XaGan = f('XaGan'); s.TiengMap = f('Tieng');
 // như tools/map2/map2.project.json của nhánh map2-ban-cuoi
 const px = 'rbxasset://textures/AvatarEditorImages/LightPixel.png';
