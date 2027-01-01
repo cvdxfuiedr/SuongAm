@@ -1,0 +1,6 @@
+-- Soi lại những khối mà kiem-vat báo đi xuyên: bắn tia ngang từ tám phía vào giữa. Nhà rỗng ruột thì tia phải gặp tường chặn trước khi tới giữa. Khối đứng ngang tầm người mà lọt từ ba phía trở lên là lỗi thật
+local rp = RaycastParams.new() rp.RespectCanCollide = true local ov = OverlapParams.new() ov.RespectCanCollide = true local dem, loi = 0, 0
+for _, p in KHO:GetDescendants() do if p:IsA("BasePart") and ({pho4 = 1, san0 = 1, san1 = 1, thuyen1 = 1})[p.Name] and not p.CanCollide then local c, s = p.Position, p.Size local san = H(c.X, c.Z) local a = p.CFrame
+	local hy = (math.abs(a.XVector.Y) * s.X + math.abs(a.YVector.Y) * s.Y + math.abs(a.ZVector.Y) * s.Z) / 2 if c.Y - hy > san + 5 or c.Y + hy < san + 2 then continue end local y = math.clamp(c.Y, san + 1, san + 5) if #W:GetPartBoundsInBox(CF(c.X, y, c.Z), V(3, 1, 3), ov) > 0 then continue end
+	dem += 1 local lot = {} for i = 0, 7 do local d = CFrame.Angles(0, i * math.pi / 4, 0).LookVector local r0 = math.max(s.X, s.Z) * 0.5 + 6 if not W:Raycast(V(c.X, y, c.Z) + d * r0, -d * (r0 - 1), rp) then lot[#lot + 1] = i end end
+	if #lot >= 3 then loi += 1 print("  LỌT", p.Parent.Name .. "/" .. p.Name, "cỡ", s.X // 1, s.Y // 1, s.Z // 1, "ở", c.X // 1, c.Y // 1, c.Z // 1, "đất", san // 1, "lọt", #lot) end end end print("soi", dem, "lọt thật", loi)

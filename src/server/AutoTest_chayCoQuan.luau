@@ -1,5 +1,5 @@
 -- Autotest cơ quan trong map. Chạy: tools\autotest.ps1 -Phan chayCoQuan -TimeoutSec 300 (thêm -Chup để chụp hình).
--- Map đang chạy chưa đặt thẻ nào nên bài này dựng một sân thử trên cao, gắn đủ thẻ như bên vẽ map sẽ làm, rồi gọi CoQuan đọc lại.
+-- Dựng một sân thử trên cao, gắn đủ thẻ như bên vẽ map, rồi gọi CoQuan đọc lại. Cơ quan có thật trên Map 1 thì bài chayMap1CQ lo, ở đây gỡ thẻ của chúng ra.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local C = require(ReplicatedStorage.Shared.CoQuanLogic)
@@ -53,9 +53,15 @@ local function run(t)
 	local function may(...) return rf:InvokeClient(p, ...) end
 	local function me() return (Fight.debug())[p] end
 	check("vào ngày 1", until_(function() return Run.stage == "day" end, 70), Run.stage)
-	check("map chưa có thẻ: không dựng gì, không nhắc gì", #CoQuan.bad == 0, table.concat(CoQuan.bad, "; "))
+	check("thẻ có sẵn trong map: không mốc nào sai", #CoQuan.bad == 0, table.concat(CoQuan.bad, "; "))
 	task.wait(1.5)
 	local at = p.Character.HumanoidRootPart.Position + Vector3.new(0, 90, 0)
+	CoQuan.stop() -- trả các Model đang bị cất tạm về map, không thì thẻ của chúng còn sót
+	for _, tag in C.THE do
+		for _, x in CollectionService:GetTagged(tag) do
+			CollectionService:RemoveTag(x, tag)
+		end
+	end
 	local san = San.build(at)
 	CoQuan.start(1)
 	local all, by, mem = CoQuan.debug()
@@ -246,18 +252,7 @@ local function run(t)
 	san:Destroy()
 	check("dọn sạch", next(all) == nil and #workspace.DiaDiem.CoQuan:GetChildren() == 0)
 	Run.toNight()
-	check("đêm xuống có sương ở cửa sân", until_(function() return Run.stage == "night" and #workspace.DiaDiem.SuongCua:GetChildren() > 0 end, 8), #workspace.DiaDiem.SuongCua:GetChildren())
-	local man = workspace.DiaDiem.SuongCua:FindFirstChildWhichIsA("Model")
-	if man then
-		task.wait(2)
-		local c, s = man:GetBoundingBox()
-		local tam = workspace.SanDau.TamSan.Position
-		check("màn sương dùng hình vẽ sẵn, có hạt bay", man:FindFirstChildWhichIsA("ParticleEmitter", true) ~= nil)
-		check("sương vừa khung cổng, không phủ cả cạnh sân", math.max(s.X, s.Z) < 30 and s.Y < 20, s)
-		may("cam", tam + Vector3.new(0, 14, 0) + (c.Position - tam) * Vector3.new(0.3, 0, 0.3), c.Position)
-		print("[AUTOTEST] CHUP 11-suong-cua")
-		task.wait(game:GetService("ServerStorage").AutoTestRequest:GetAttribute("Cham") or 0.1)
-	end
+	check("đêm xuống thì vòng sương quanh sân khép lại", until_(function() return Run.stage == "night" and workspace.SanDau.VongSuong:GetAttribute("Dong") == true end, 8), Run.stage)
 end
 
 return run

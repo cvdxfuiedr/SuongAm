@@ -2,8 +2,8 @@
 --   ECHO: đòn có echo = true thì đánh lại đúng chỗ cũ sau delay giây (times lần theo pha, mạnh bằng weak), dù vua đã đi chỗ khác. Phá thế thì tiếng vọng tắt hết.
 local B = { id = "VuaSuong" }
 
-B.HP = 6700
-B.HP_MULT = { 1, 2.6, 4.5 }
+B.HP = 4800
+B.HP_MULT = { 1, 2.2, 3.5 }
 B.POISE = 130
 B.POISE_REGEN = 4
 B.POISE_DELAY = 6

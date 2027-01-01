@@ -1,93 +1,70 @@
--- Dựng bố cục của trận: nhân bản công trình từ ReplicatedStorage.DoHoa.CongTrinh vào workspace.BanDo.CongTrinh theo BoCucLogic.plan(seed),
--- rồi gom mọi mốc về workspace.BanDo.Moc. Danh sách mốc: docs/moc-buoc-9.md. Chỉ chạy lúc đầu trận.
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local BoCucLogic = require(ReplicatedStorage.Shared.BoCucLogic)
+-- Bố cục của trận trên Map 1: gắn mốc tàng hình vào workspace.BanDo.Moc theo Map1Data và BoCucLogic.plan(seed). Công trình nằm sẵn trong map, ở đây không dựng gì.
+-- TamBanDo, SanBoss, XuatPhat có ngay từ lúc nạp (Run.init đọc trước khi có trận), mốc còn lại thì build đầu trận. Danh sách mốc: docs/hop-dong-map1.md.
+local Shared = game:GetService("ReplicatedStorage").Shared
+local BoCucLogic = require(Shared.BoCucLogic)
+local D = require(Shared.Map1Data)
+local MatDat = require(Shared.MatDat)
 
-local R = require(ReplicatedStorage.Shared.RunConfig)
+local R = require(Shared.RunConfig)
 
 local BoCuc = {}
 BoCuc.plan = nil :: any -- bố cục đang dựng
 
-local COUNTED = { -- mốc cố định của BanDoLon, giữ nguyên qua các trận
-	TamBanDo = true, SanBoss = true, XuatPhat = true, CotGio = true, DayGio = true,
-}
-local slots: { [string]: any } = {} -- id ô -> { o, marks, model }
-local count: { [string]: number } = {}
-local warned = {}
-
-local function warnOnce(key: string)
-	if not warned[key] then
-		warned[key] = true
-		warn("[BoCuc] " .. key)
-	end
-end
+local FIXED = { TamBanDo = true, SanBoss = true, XuatPhat = true } -- giữ nguyên qua các trận
+local CHEST_CHAT = 200 -- rương cách chỗ boss nhỏ chừng này thì mang chất của chỗ đó
+local slots: { [string]: any } = {} -- id ô -> { o, marks, state }
 
 local function kind(name: string): string
-	return (name:gsub("_%d+$", ""):gsub("%d+[ab]?$", ""))
+	return (name:gsub("%d+$", ""))
+end
+
+local function folder(parent: Instance, name: string): Instance
+	local f = parent:FindFirstChild(name)
+	if not f then
+		f = Instance.new("Folder")
+		f.Name, f.Parent = name, parent
+	end
+	return f :: Instance
 end
 
 -- Mốc là khối nên xa quá thì máy khách không có. Bản đồ cần biết chỗ nào đã dọn ở khắp map, nên chép ra thuộc tính của thư mục
--- BanDo.TrangThai (thư mục thì máy nào cũng có): tên mốc = "id ô", thêm "|x" là đã dọn, "|l" là kho báu, bọ đã lộ
+-- BanDo.TrangThai (thư mục thì máy nào cũng có): tên mốc = "id ô", thêm "|x" là đã dọn
 local function note(m: BasePart)
 	local map = workspace:FindFirstChild("BanDo")
 	local book = map and map:FindFirstChild("TrangThai")
 	if book and m.Parent then
-		book:SetAttribute(m.Name, m:GetAttribute("O") .. (m:GetAttribute("Xong") and "|x" or "") .. (m:GetAttribute("Lo") and "|l" or ""))
+		book:SetAttribute(m.Name, m:GetAttribute("O") .. (m:GetAttribute("Xong") and "|x" or ""))
 	end
 end
 
-local function addMark(moc: Instance, src: BasePart, cf: CFrame, name: string, o)
-	count[name] = (count[name] or 0) + 1
-	local m = src:Clone()
-	m.Name = name .. count[name]
-	m.CFrame = cf
-	m.Anchored, m.CanCollide, m.CanQuery, m.CanTouch, m.Transparency = true, false, false, false, 1
-	m:SetAttribute("O", o.id)
-	m:SetAttribute("DiaDiem", o.loai)
-	m:SetAttribute("Vung", o.vung)
-	m:SetAttribute("Chat", o.chat)
-	m.Parent = moc
-	if name ~= "LaiBuon" then -- lái buôn không có chuyện dọn xong
-		note(m)
-		m.AttributeChanged:Connect(function(key)
-			if key == "Xong" or key == "Lo" then
-				note(m)
-			end
-		end)
-	end
-	table.insert(slots[o.id].marks, m)
-	return m
-end
-
--- mốc trơn do bố cục tính ra (kho báu, bọ)
-local function bare(moc: Instance, name: string, at: Vector3, o)
-	local p = Instance.new("Part")
-	p.Size = Vector3.one
-	local m = addMark(moc, p, CFrame.new(at), name, o)
-	p:Destroy()
-	return m
-end
-
--- nhóm tấm nền của các ô (file art đánh số sau tên: DatO_2)
-local function tiles(hinh: Instance?): Instance?
-	for _, m in hinh and hinh:GetChildren() or {} do
-		if m.Name:match("^DatO") then
-			return m
+-- p: một điểm của Map1Data. Trường viết hoa thành thuộc tính cùng tên
+local function mark(moc: Instance, name: string, p, yaw: number?): BasePart
+	local m = Instance.new("Part")
+	m.Name, m.Size, m.Transparency = name, Vector3.one, 1
+	m.Anchored, m.CanCollide, m.CanQuery, m.CanTouch, m.CastShadow = true, false, false, false, false
+	m.CFrame = CFrame.new(D.TAM.x + p.x, D.TAM.cao + (p.cao or p.y), D.TAM.z + p.z) * CFrame.Angles(0, math.rad(yaw or 0), 0)
+	for k, v in p do
+		if type(k) == "string" and k:match("^%u") then
+			m:SetAttribute(k, v)
 		end
 	end
-	return nil
+	m.Parent = moc
+	return m
 end
 
--- ===== Map 2: cảnh đứng yên trong workspace.Map2, ở đây chỉ dựng mốc =====
-local function rungMarks(map: Instance)
+-- ===== Map 2, Map 3: cảnh đứng yên trong workspace.Map2, Map3, ở đây chỉ dựng mốc =====
+local function fixedMarks(map: Instance)
 	local moc = Instance.new("Folder")
 	moc.Name = "Moc"
-	for _, m in require(ReplicatedStorage.Shared.RungMap).moc() do
+	for _, m in BoCucLogic.RIENG.moc() do
 		local p = Instance.new("Part")
 		p.Name, p.Size = m.ten, Vector3.one
 		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency = true, false, false, false, 1
 		local at = Vector3.new(m.x, m.y, m.z)
 		p.CFrame = at.Magnitude < 1 and CFrame.new(at) or CFrame.lookAt(at, Vector3.new(0, m.y, 0)) -- file map chưa ghi hướng: quay về giữa map
+		if m.yaw then
+			p.CFrame = CFrame.new(at) * CFrame.Angles(0, math.rad(m.yaw), 0)
+		end
 		for k, v in m.at do
 			p:SetAttribute(k, v)
 		end
@@ -97,14 +74,14 @@ local function rungMarks(map: Instance)
 	moc.Parent = map
 end
 
--- Main gọi trước mọi thứ. Map 2 chưa có thư mục BanDo thì tạo, cất cảnh của sân boss cũ (map đã vẽ sân), dời sảnh ra ngoài map
+-- Main gọi trước mọi thứ. Map 2, Map 3 chưa có thư mục BanDo thì tạo, cất cảnh của sân boss cũ (map đã vẽ sân), dời sảnh ra ngoài map
 function BoCuc.prepare()
-	if R.MAP ~= 2 or workspace:FindFirstChild("BanDo") then
+	if not R.RIENG or workspace:FindFirstChild("BanDo") then
 		return
 	end
 	local map = Instance.new("Folder")
 	map.Name = "BanDo"
-	rungMarks(map)
+	fixedMarks(map)
 	map.Parent = workspace
 	local san, sanh = workspace:FindFirstChild("SanDau"), workspace:FindFirstChild("Sanh")
 	for _, d in san and san:GetDescendants() or {} do
@@ -119,7 +96,7 @@ function BoCuc.prepare()
 	if sanh then
 		sanh:PivotTo(sanh:GetPivot() + Vector3.new(0, 0, -2600))
 	end
-	local spawn = workspace:FindFirstChild("Map2")
+	local spawn = workspace:FindFirstChild("Map" .. R.MAP)
 	spawn = spawn and spawn:FindFirstChildWhichIsA("SpawnLocation", true)
 	if spawn then
 		spawn:Destroy()
@@ -127,7 +104,7 @@ function BoCuc.prepare()
 end
 
 local watched = false
-local function buildRung(map: Instance, moc: Instance, seed: number): Instance
+local function buildFixed(map: Instance, moc: Instance, seed: number): Instance
 	BoCuc.plan = BoCucLogic.plan(seed)
 	for _, o in BoCuc.plan.o do
 		local m = moc:FindFirstChild(o.id)
@@ -148,96 +125,110 @@ local function buildRung(map: Instance, moc: Instance, seed: number): Instance
 	return moc
 end
 
--- Dựng lại từ đầu. Trả về thư mục mốc (nil nếu map không có Moc)
--- pause: gọi giữa chừng để nghỉ một nhịp, chia nhỏ việc dựng (Run.startMatch)
-function BoCuc.build(seed: number, pause: (() -> ())?): Instance?
+-- mốc cố định. Gọi bao nhiêu lần cũng được, thiếu cái nào mới thêm cái đó
+function BoCuc.fixed(): Instance?
 	local map = workspace:FindFirstChild("BanDo")
-	local moc = map and map:FindFirstChild("Moc")
-	local center = moc and moc:FindFirstChild("TamBanDo") :: BasePart?
-	if not map or not moc or not center then
-		warnOnce("map thiếu Moc hoặc TamBanDo, không dựng được bố cục")
-		return moc
+	if not map then
+		return nil
+	end
+	local moc = folder(map, "Moc")
+	folder(map, "TrangThai")
+	if R.RIENG then
+		return moc -- mốc của Map 2, Map 3 do prepare dựng một lần
+	end
+	if not moc:FindFirstChild("TamBanDo") then
+		mark(moc, "TamBanDo", { x = 0, z = 0, cao = 0 })
+	end
+	for _, loai in { "SanBoss", "XuatPhat" } do
+		for _, p in D.DIEM[loai] do
+			if not moc:FindFirstChild(loai .. p.i) then
+				mark(moc, loai .. p.i, p, BoCucLogic.huong(p.x, p.z, 0, 0))
+			end
+		end
+	end
+	return moc
+end
+
+-- hướng thoáng nhất quanh một chỗ, để rương không úp mặt vào tường
+local ray = RaycastParams.new()
+ray.FilterType, ray.RespectCanCollide = Enum.RaycastFilterType.Include, true
+local function open(x: number, y: number, z: number): number
+	local best, yaw = -1, 0
+	for i = 0, 7 do
+		local free = 0
+		for k = -1, 1 do -- ba tia sát nhau: khe hẹp thì không tính là thoáng
+			local a = math.rad(i * 45 + k * 14)
+			local hit = workspace:Raycast(Vector3.new(x, y + 2.5, z), Vector3.new(-math.sin(a), 0, -math.cos(a)) * 16, ray)
+			free += hit and hit.Distance or 16
+		end
+		if free > best + 0.5 then
+			best, yaw = free, i * 45
+		end
+	end
+	return yaw
+end
+
+-- Gắn lại từ đầu. Trả về thư mục mốc (nil nếu không có map)
+-- pause: gọi giữa chừng để nghỉ một nhịp, chia nhỏ việc (Run.startMatch)
+function BoCuc.build(seed: number, pause: (() -> ())?): Instance?
+	local moc = BoCuc.fixed()
+	if not moc then
+		return nil
 	end
 	BoCuc.clear()
 	local rest = pause or function() end
 	rest()
-	if not map:FindFirstChild("TrangThai") then
-		local book = Instance.new("Folder")
-		book.Name = "TrangThai"
-		book.Parent = map
-	end
-	if R.MAP == 2 then
-		return buildRung(map, moc, seed)
+	if R.RIENG then
+		return buildFixed(workspace.BanDo, moc, seed)
 	end
 	local plan = BoCucLogic.plan(seed)
 	BoCuc.plan = plan
-	local art = ReplicatedStorage:FindFirstChild("DoHoa")
-	local lib = art and art:FindFirstChild("CongTrinh")
-	local world = Instance.new("Folder")
-	world.Name = "CongTrinh"
-	world.Parent = map
-	local origin = CFrame.new(center.Position)
-	local hinh = map:FindFirstChild("Hinh")
-	local ground = tiles(hinh)
-
+	local strong = {} -- chỗ có chất
 	for _, o in plan.o do
-		rest() -- gọi nhiều, nhường hay không do bên gọi canh giờ
-		slots[o.id] = { o = o, marks = {} }
-		if o.loai == "LauDai" then -- nằm sẵn trong map, chỉ chép mốc
-			local castle = hinh and hinh:FindFirstChild("LauDai")
-			for _, m in castle and castle:FindFirstChild("Moc") and castle.Moc:GetChildren() or {} do
-				addMark(moc, m, m.CFrame, kind(m.Name), o)
-			end
-			continue
+		rest()
+		local src = D.DIEM[o.loai] and D.DIEM[o.loai][o.i] or o
+		local m = mark(moc, o.loai .. o.i, src, o.yaw)
+		m:SetAttribute("O", o.id)
+		m:SetAttribute("DiaDiem", o.loai)
+		m:SetAttribute("Vung", o.vung)
+		m:SetAttribute("Chat", o.chat)
+		m:SetAttribute("Ngay", o.ngay)
+		for k, v in o.quan or {} do
+			m:SetAttribute(k, v)
 		end
-		local at = origin * CFrame.new(o.x, 0, o.z) * CFrame.Angles(0, math.rad(o.yaw), 0)
-		local src = lib and lib:FindFirstChild(BoCucLogic.model(o))
-		local goc = src and src:FindFirstChild("Goc") :: BasePart?
-		if not src or not goc then
-			warnOnce("thiếu công trình " .. BoCucLogic.model(o))
-			continue
+		slots[o.id] = { o = o, marks = { m } }
+		if o.chat then
+			table.insert(strong, o)
 		end
-		local model = src:Clone()
-		model.Name = o.id .. "_" .. o.loai
-		model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
-		model:PivotTo(at * (goc.CFrame * CFrame.new(0, 0.5, 0)):Inverse() * model:GetPivot()) -- Goc nằm dưới mặt đất nửa stud
-		for _, m in model.Moc:GetChildren() do
-			local mark = addMark(moc, m, m.CFrame, kind(m.Name), o)
-			if o.quan and mark.Name:match("^Trai%d") and mark:GetAttribute("Bac") == nil then
-				for k, v in o.quan do
-					mark:SetAttribute(k, v)
+		if o.loai ~= "LaiBuon" then -- lái buôn không có chuyện dọn xong
+			note(m)
+			m.AttributeChanged:Connect(function(key)
+				if key == "Xong" then
+					note(m)
 				end
-			end
-			if o.ngay then
-				mark:SetAttribute("Ngay", o.ngay)
-			end
+			end)
 		end
-		model.Moc:Destroy()
-		if model:GetAttribute("DatRieng") and ground then -- công trình có hầm mang theo nền riêng: cất tấm nền của ô
-			local tile = ground:FindFirstChild(o.id)
-			if tile then
-				tile.CanCollide, tile.CanQuery, tile.Transparency = false, false, 1
-			end
-		end
-		model.Parent = world
-		slots[o.id].model = model
 	end
-	for _, name in { "khoBau", "bo" } do
-		for _, p in plan[name] do
-			local fort = slots[p.o]
-			local m = bare(moc, name == "bo" and "Bo" or "KhoBau", center.Position + Vector3.new(p.x, 0, p.z), fort.o)
-			table.remove(fort.marks) -- dọn pháo đài không làm mất hai thứ này
-			m:SetAttribute("DiaDiem", name == "bo" and "BoDeoBua" or "KhoBau")
+	ray.FilterDescendantsInstances = MatDat.list()
+	for _, p in D.DIEM.Ruong do -- rương không phải địa điểm: không có O, không lên bản đồ
+		rest()
+		local m = mark(moc, "Ruong" .. p.i, p, open(p.x, p.cao, p.z))
+		local best = CHEST_CHAT
+		for _, o in strong do
+			local d = math.sqrt((o.x - p.x) ^ 2 + (o.z - p.z) ^ 2)
+			if d < best then
+				best = d
+				m:SetAttribute("Chat", o.chat)
+			end
 		end
 	end
 	workspace:SetAttribute("BoCuc", seed) -- client tính lại cùng bố cục để vẽ bản đồ
 	return moc
 end
 
--- bỏ công trình và mốc của trận trước, trả nền về chỗ cũ
+-- bỏ mốc của trận trước
 function BoCuc.clear()
 	table.clear(slots)
-	table.clear(count)
 	BoCuc.plan = nil
 	workspace:SetAttribute("BoCuc", nil)
 	local map = workspace:FindFirstChild("BanDo")
@@ -248,20 +239,12 @@ function BoCuc.clear()
 	for key in book and book:GetAttributes() or {} do
 		book:SetAttribute(key, nil)
 	end
-	local old = map:FindFirstChild("CongTrinh")
-	if old then
-		old:Destroy()
-	end
 	for _, m in map:FindFirstChild("Moc") and map.Moc:GetChildren() or {} do
-		if R.MAP == 2 then
+		if R.RIENG then
 			m:SetAttribute("Xong", nil)
-		elseif not COUNTED[kind(m.Name)] then
+		elseif not FIXED[kind(m.Name)] then
 			m:Destroy()
 		end
-	end
-	local ground = tiles(map:FindFirstChild("Hinh"))
-	for _, tile in ground and ground:GetChildren() or {} do
-		tile.CanCollide, tile.CanQuery, tile.Transparency = true, true, 0
 	end
 end
 
@@ -291,14 +274,6 @@ function BoCuc.setState(oId: string, state: string?)
 	end
 end
 
--- đọc bản đồ trong pháo đài: kho báu, bọ của nó hiện trên bản đồ
-function BoCuc.reveal(oId: string)
-	local map = workspace:FindFirstChild("BanDo")
-	for _, m in map and map:FindFirstChild("Moc") and map.Moc:GetChildren() or {} do
-		if m:GetAttribute("O") == oId and (kind(m.Name) == "KhoBau" or kind(m.Name) == "Bo") then
-			m:SetAttribute("Lo", true)
-		end
-	end
-end
+BoCuc.fixed()
 
 return BoCuc

@@ -25,6 +25,17 @@ return function(t)
 		root.Anchored = false
 		Fight.refill(p)
 	end
+	-- Map 1 chưa đặt thùng, giá vũ khí: gắn tạm ở một sân boss đang trống (như chayDo9)
+	local open
+	for i = 1, 6 do open = open or moc["SanBoss" .. i] ~= Run.site and moc["SanBoss" .. i] or nil end
+	for _, r in { { "Thung1", -30 }, { "GiaVuKhi1", 30 } } do
+		local m = Instance.new("Part")
+		m.Name, m.Anchored, m.Transparency, m.CanCollide, m.CanQuery = r[1], true, 1, false, false
+		m.Size, m.CFrame = Vector3.one, open.CFrame * CFrame.new(r[2], 0, 0)
+		m:SetAttribute("O", "thu" .. r[1])
+		m.Parent = moc
+	end
+	require(script.Parent.KhamPha).start(Run.day)
 	local rack = moc:FindFirstChild("GiaVuKhi1")
 	stand(a, rack, 6, -2)
 	stand(b, rack, 6, 2)

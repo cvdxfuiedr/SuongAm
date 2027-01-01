@@ -25,7 +25,7 @@ for _, id in K.ORDER do
 end
 local count = 0
 for id in W do count += 1; check("ORDER có " .. id, table.find(K.ORDER, id) ~= nil) end
-check("8 loại vũ khí", count == 8)
+check("8 loại vũ khí chung, mỗi map một món riêng", count == 11)
 
 -- đánh bằng đúng luật CombatLogic. Người chơi biết giữ sức: luôn chừa đủ thể lực để né 1 cái
 CL.WEAPONS = W
@@ -188,7 +188,7 @@ do
 		good = good and #o == 3 and kinds.vukhi >= 1 and kinds.bua >= 1
 	end
 	check("thưởng: 3 món, có vũ khí và bùa, không trùng, lặp lại được", good and same)
-	check("Bac lạ không lỗi", K.mobSouls("Linh gi", false, nil) == 25 and K.mobSouls("ChoTro", false, 99) == 30 and K.chest(1, "x", 1, "a") ~= nil)
+	check("Bac lạ không lỗi", K.mobSouls("Linh gi", false, nil) == 25 and K.mobSouls("ChoTro", false, 99) == 35 and K.chest(1, "x", 1, "a") ~= nil)
 end
 
 -- (mô phỏng 1 ngày farm đã chuyển sang nhip.spec và tran.spec: đi trên bố cục map lớn)

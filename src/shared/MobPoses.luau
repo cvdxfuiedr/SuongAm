@@ -7,8 +7,11 @@ P.BO = { LinhDaoNgu = "NGUOI", XaThu = "NO", ChoTro = "CHO", CanhMoBua = "BUA", 
 	HiepSiSat = "GIAP", KeNemVac = "VAC", VeBinhLe = "LE", KhongLoDa = "DA", SoiXam = "SOI", PhuThuyTro = "TRO", KySiGiao = "GIAO", DoTe = "TE", CaiNgucXich = "XICH", VuaGiaSat = "VUA", DaiTuTe = "TUTE", QuaChanSat = "QUA", BoDeoBua = "BODEO", LinhCanh = "CANH",
 	GocCayRinh = "GOC", NaiSo = "NAI", ThoDotThan = "DOT", KeGaiBay = "GAI", LonThan = "LON", ThoSanCutSung = "CUNG", NguoiGanhThan = "GANH",
 	ThoNemRiu = "RIU", RetRe = "RET", GauThan = "GAU", BaMoiToQua = "MOI",
+	DiaBun = "DIA", KeThoiPhiTieu = "TIEU", NamDiBo = "NAM", KeGiuCong = "CONG", NguoiChetDuoi = "DUOI", CuaMangMo = "CUA", LinhCheoThuyen = "CHEO",
+	LinhKhienThap = "KHIEN", KeThoiKen = "KEN",
+	MuLuoiChim = "LUOI", CaNuotChuong = "CA", ThoLanNang = "LANG", ThoLanNhe = "LNHE",
 }
-P.THU = { CHO = true, NAI = true, LON = true, SOI = true, BODEO = true, RET = true, GAU = true } -- bộ dáng 4 chân, bộ phận theo PHAN_CHO
+P.THU = { CHO = true, NAI = true, LON = true, SOI = true, BODEO = true, RET = true, GAU = true, DIA = true, CUA = true, CA = true } -- bộ dáng 4 chân, bộ phận theo PHAN_CHO
 P.PHAN_NGUOI = { "Than", "Dau", "TayTrai", "TayPhai", "VuKhi", "ChanTrai", "ChanPhai" } -- cha đứng trước con
 P.PHAN_CHO = { "Than", "Dau", "ChanTT", "ChanTP", "ChanST", "ChanSP", "Duoi" }
 P.CHA_NGUOI = { Dau = "Than", TayTrai = "Than", TayPhai = "Than", VuKhi = "TayPhai" }
@@ -27,9 +30,24 @@ P.CHA_LON.NanhTrai = "Dau"
 P.PHAN_CUNG, P.CHA_CUNG = table.clone(P.PHAN_NGUOI), table.clone(P.CHA_NGUOI)
 table.insert(P.PHAN_CUNG, "GacTrai")
 P.CHA_CUNG.GacTrai = "Dau"
+-- Map 3: cua có hai càng, mụ lưới có hai cần chống lưới, cá có hàm và quả chuông trong bụng
+local RIENG = {
+	CUA = { P.PHAN_CHO, P.CHA_CHO, { CangTrai = "Than", CangPhai = "Than" } },
+	LUOI = { P.PHAN_NGUOI, P.CHA_NGUOI, { SaoTrai = "Than", SaoPhai = "Than" } },
+	CA = { P.PHAN_CHO, P.CHA_CHO, { Ham = "Dau", Chuong = "Than" } },
+}
+for _, r in RIENG do
+	r[1], r[2] = table.clone(r[1]), table.clone(r[2])
+	for name, cha in r[3] do
+		table.insert(r[1], name)
+		r[2][name] = cha
+	end
+end
 -- tên bộ phận (cha trước con) và cha của từng bộ phận theo bộ dáng
 function P.boPhan(set: string?)
-	if set == "QUA" then
+	if RIENG[set] then
+		return RIENG[set][1], RIENG[set][2]
+	elseif set == "QUA" then
 		return P.PHAN_QUA, P.CHA_QUA
 	elseif set == "GANH" then
 		return P.PHAN_GANH, P.CHA_GANH
@@ -282,6 +300,38 @@ local function borrow(from, more)
 	return t
 end
 P.GIAP = borrow(P.NGUOI, { SatChem = P.NGUOI.ChemDon, SatHat = P.NGUOI.ChemDoi, SatTra = P.NGUOI.ChemHai, Do = P.KIEM.Do })
+-- Lính Khiên Tháp: khiên gắn ở tay trái, chỉ đứng thẳng khi tay trái quanh 46 độ. Đâm qua mép khiên; húc bằng cả khiên
+local KHIEN = { u = 0, TayPhai = { 30, 0, 10 }, TayTrai = { 46, 0, -4 }, VuKhi = { -84, 0, 0 } }
+local function khien(u: number) -- về sau khiên
+	local k = table.clone(KHIEN)
+	k.u = u
+	return k
+end
+local DAM_KHIEN = {
+	KHIEN,
+	{ u = 0.6, cao = -0.15, Than = { -4, -22, 0 }, Dau = { 2, 18, 0 }, TayPhai = { 6, 0, 14 }, TayTrai = { 50, 0, -10 }, VuKhi = { -94, 0, 0 }, ChanTrai = { 14, 0, 0 }, ChanPhai = { -16, 0, 0 } },
+	{ u = 0.85, cao = -0.2, Than = { -4, -28, 0 }, Dau = { 2, 22, 0 }, TayPhai = { 0, 0, 16 }, TayTrai = { 50, 0, -12 }, VuKhi = { -90, 0, 0 }, ChanTrai = { 16, 0, 0 }, ChanPhai = { -18, 0, 0 } },
+	{ u = 1, cao = -0.35, Than = { -10, 16, 0 }, Dau = { 6, -12, 0 }, TayPhai = { 84, 0, -2 }, TayTrai = { 56, 0, -14 }, VuKhi = { -172, 0, 0 }, ChanTrai = { 28, 0, 0 }, ChanPhai = { -24, 0, 0 } },
+	{ u = 1.4, cao = -0.35, Than = { -10, 18, 0 }, Dau = { 6, -12, 0 }, TayPhai = { 80, 0, -4 }, TayTrai = { 56, 0, -14 }, VuKhi = { -168, 0, 0 }, ChanTrai = { 28, 0, 0 }, ChanPhai = { -24, 0, 0 } },
+	khien(2),
+}
+P.KHIEN = borrow(P.NGUOI, {
+	Dung = { KHIEN }, Do = { KHIEN }, SatChem = DAM_KHIEN, SatTra = DAM_KHIEN,
+	SatHat = {
+		KHIEN,
+		{ u = 0.7, cao = -0.2, Than = { 6, 16, 0 }, Dau = { 0, -10, 0 }, TayPhai = { 10, 0, 14 }, TayTrai = { 34, 0, 0 }, VuKhi = { -72, 0, 0 }, ChanTrai = { -10, 0, 0 }, ChanPhai = { 12, 0, 0 } },
+		{ u = 1, cao = -0.4, Than = { -18, -14, 0 }, Dau = { 12, 10, 0 }, TayPhai = { -6, 0, 16 }, TayTrai = { 64, 0, 2 }, VuKhi = { -60, 0, 0 }, ChanTrai = { 34, 0, 0 }, ChanPhai = { -30, 0, 0 } },
+		khien(2),
+	},
+})
+-- Kẻ Thổi Kèn: kèn dài cầm một tay, lúc thổi hai tay nâng lên miệng, loe hướng ra trước. Đưa lên nhanh rồi giữ suốt lúc báo trước
+local KEN = { u = 0, Than = { -4, 0, 0 }, TayPhai = { 34, 0, 6 }, TayTrai = { 16, 0, -8 }, VuKhi = { -40, 0, -6 } }
+local function thoi(u: number, nga: number)
+	return { u = u, cao = -0.1, Than = { nga, 0, 0 }, Dau = { 6, 0, 0 }, TayPhai = { 104, 0, -22 }, TayTrai = { 104, 0, 24 }, VuKhi = { -194, 0, 22 }, ChanTrai = { 16, 0, 0 }, ChanPhai = { -16, 0, 0 } }
+end
+local kenVe = table.clone(KEN)
+kenVe.u = 2
+P.KEN = borrow(P.NGUOI, { Dung = { KEN }, KenGo = P.NGUOI.ChemDon, ThoiKen = { KEN, thoi(0.3, 4), thoi(0.85, 12), thoi(1, 2), thoi(1.5, 4), kenVe } })
 P.VAC = borrow(P.BUA, { VacNem = P.DEN.DenCau, VacDap = P.BUA.BuaBo })
 P.LE = borrow(P.SAN, { LeDam = P.KIEM.KiemLao, LeQuet = P.SAN.SanChem })
 P.TRO = borrow(P.DEN, { TroChum = P.DEN.DenCau, TroMua = P.DEN.DenRoi, TroDay = P.KIEM.KiemXoay })
@@ -609,6 +659,123 @@ P.MOI = borrow(P.NGUOI, {
 		{ u = 1.5, Than = { -6, -14, 0 }, TayTrai = { 80, 0, 0 }, TayPhai = { 14, 0, 12 }, VuKhi = { -14, 0, -12 } },
 		veMoi(),
 	},
+})
+
+-- ===== Đầm Chuông Chìm (Map 3). Góc lúc trúng lấy từ tools/map3/quai-dang.luau =====
+-- một đòn: đứng, lấy đà (giơ dần tới gần lúc trúng), trúng, theo đà, về thế đứng
+local function don(dung, da, trung, sau)
+	local function k(u: number, p)
+		local c = table.clone(p)
+		c.u = u
+		return c
+	end
+	local nua = { u = 0.45, cao = (da.cao or 0) * 0.7 }
+	for name, g in da do
+		if type(g) == "table" then
+			local d = dung[name] or { 0, 0, 0 }
+			nua[name] = { d[1] + (g[1] - d[1]) * 0.7, d[2] + (g[2] - d[2]) * 0.7, d[3] + (g[3] - d[3]) * 0.7 }
+		end
+	end
+	return { k(0, dung), nua, k(0.88, da), k(1, trung), k(1.4, sau or trung), k(2, dung) }
+end
+P.DIA = borrow(P.RET, {
+	Rinh = { { u = 0, cao = -2.6 } },
+	DiaPhong = don({}, { cao = 0.4, Than = { 26, 0, 0 }, Dau = { -40, 0, 0 }, Duoi = { -34, 16, 0 } }, { cao = 0.5, Than = { 6, 0, 0 }, Dau = { 14, 0, 0 }, Duoi = { 8, 0, 0 } }, { Than = { -4, 0, 0 }, Dau = { -12, 0, 0 } }),
+})
+local TIEU = { u = 0, Than = { -6, 0, 0 }, Dau = { 6, 0, 0 }, TayPhai = { 36, 0, 4 }, TayTrai = { 24, 0, -8 }, VuKhi = { -66, 0, -4 } }
+P.TIEU = borrow(P.NGUOI, {
+	Dung = { TIEU },
+	ThoiTieu = don(TIEU, { cao = -0.35, Than = { -2, 0, 0 }, Dau = { 2, 0, 0 }, TayPhai = { 118, 0, -23 }, TayTrai = { 104, 0, 34 }, VuKhi = { -112, 0, 23 }, ChanTrai = { 26, 0, 0 }, ChanPhai = { -22, 0, 0 } },
+		{ cao = -0.35, Than = { -14, 0, 0 }, Dau = { 12, 0, 0 }, TayPhai = { 118, 0, -23 }, TayTrai = { 104, 0, 34 }, VuKhi = { -112, 0, 23 }, ChanTrai = { 30, 0, 0 }, ChanPhai = { -26, 0, 0 } }),
+})
+local NAM = { u = 0, TayTrai = { 12, 0, -6 }, TayPhai = { 18, 0, 8 } }
+P.NAM = borrow(P.NGUOI, {
+	Dung = { NAM },
+	NamVung = don(NAM, { cao = 0.1, Than = { 8, -38, 0 }, Dau = { 0, 26, 0 }, TayPhai = { 60, 0, 70 }, TayTrai = { 40, 0, 0 }, ChanTrai = { 10, 0, 0 }, ChanPhai = { -14, 0, 0 } },
+		{ cao = -0.1, Than = { -16, 14, 0 }, Dau = { 8, -10, 0 }, TayTrai = { -20, 0, -36 }, TayPhai = { 112, 0, -10 }, ChanTrai = { 30, 0, 0 }, ChanPhai = { -24, 0, 0 } },
+		{ cao = -0.1, Than = { -14, 40, 0 }, TayTrai = { -24, 0, -40 }, TayPhai = { 80, 0, -40 }, ChanTrai = { 28, 0, 0 }, ChanPhai = { -22, 0, 0 } }),
+})
+local CONG = { u = 0, TayPhai = { 20, 0, 8 }, VuKhi = { -20, 0, -8 }, TayTrai = { 16, 0, -8 } }
+local function quay(u: number, a: number) -- hai tay quay cống trước ngực, người lắc theo
+	local s, c = math.sin(a), math.cos(a)
+	return { u = u, cao = -0.35, Than = { -10 + c * 5, s * 12, 0 }, Dau = { 6, -s * 10, 0 }, TayPhai = { 80 + c * 22, 0, -6 + s * 18 }, TayTrai = { 80 + c * 22, 0, 12 + s * 18 }, VuKhi = { -84, 0, 0 }, ChanTrai = { 20, 0, 0 }, ChanPhai = { -18, 0, 0 } }
+end
+local xa = { CONG }
+for i = 1, 16 do
+	xa[i + 1] = quay(i / 17, i * math.pi / 2)
+end
+table.insert(xa, { u = 1, cao = -0.6, Than = { -30, 0, 0 }, Dau = { 14, 0, 0 }, TayPhai = { 50, 0, 10 }, TayTrai = { 50, 0, -10 }, VuKhi = { -60, 0, 0 }, ChanTrai = { 28, 0, 0 }, ChanPhai = { -22, 0, 0 } })
+table.insert(xa, { u = 2, TayPhai = { 20, 0, 8 }, VuKhi = { -20, 0, -8 }, TayTrai = { 16, 0, -8 } })
+P.CONG = borrow(P.NGUOI, {
+	Dung = { CONG }, CongXa = xa,
+	CongVan = don(CONG, { cao = 0.2, Than = { 14, -20, 0 }, Dau = { -6, 14, 0 }, TayPhai = { 168, 0, 8 }, VuKhi = { -130, 0, 0 }, TayTrai = { 120, 0, 20 }, ChanTrai = { 14, 0, 0 }, ChanPhai = { -18, 0, 0 } },
+		{ cao = -0.3, Than = { -14, -4, 0 }, Dau = { 6, 4, 0 }, TayPhai = { 92, 0, -6 }, VuKhi = { -150, 0, 0 }, TayTrai = { 78, 0, 24 }, ChanTrai = { 28, 0, 0 }, ChanPhai = { -24, 0, 0 } },
+		{ cao = -0.5, Than = { -30, 6, 0 }, Dau = { 12, 0, 0 }, TayPhai = { 60, 0, -8 }, VuKhi = { -140, 0, 0 }, TayTrai = { 50, 0, 16 }, ChanTrai = { 30, 0, 0 }, ChanPhai = { -24, 0, 0 } }),
+})
+local DUOI = { u = 0, Than = { -12, 0, 4 }, Dau = { -6, 0, 8 }, TayTrai = { 18, 0, -6 }, TayPhai = { 14, 0, 6 } }
+P.DUOI = borrow(P.NGUOI, {
+	Dung = { DUOI },
+	Rinh = { { u = 0, cao = -2.15, Than = { -84, 0, 0 }, Dau = { 8, 0, 0 }, TayTrai = { 165, 0, -24 }, TayPhai = { 150, 0, 34 }, ChanTrai = { -84, 0, -8 }, ChanPhai = { -80, 0, 8 } } },
+	DuoiVo = don(DUOI, { cao = -0.5, Than = { 6, -10, 0 }, Dau = { -14, 8, 0 }, TayTrai = { -30, 0, -26 }, TayPhai = { -24, 0, 26 }, ChanTrai = { 24, 0, 0 }, ChanPhai = { -20, 0, 0 } },
+		{ cao = -0.3, Than = { -26, 10, 0 }, Dau = { 22, -8, 0 }, TayTrai = { 104, 0, -10 }, TayPhai = { 122, 0, 6 }, ChanTrai = { 38, 0, 0 }, ChanPhai = { -30, 0, 0 } },
+		{ cao = -0.7, Than = { -40, 6, 0 }, Dau = { 20, 0, 0 }, TayTrai = { 80, 0, 12 }, TayPhai = { 90, 0, -12 }, ChanTrai = { 40, 0, 0 }, ChanPhai = { -30, 0, 0 } }),
+})
+P.CUA = borrow(P.CHO, {
+	Dung = { { u = 0 } },
+	Do = { { u = 0, cao = -1.05, Dau = { -6, 0, 0 }, CangTrai = { -10, 30, 0 }, CangPhai = { -10, -30, 0 } } },
+	CuaKep = don({}, { cao = 0.45, Than = { 16, 0, 0 }, Dau = { 10, 0, 0 }, CangTrai = { 40, 34, 0 }, CangPhai = { 58, -34, 0 }, ChanTT = { 0, 14, 8 }, ChanTP = { 0, -14, -8 } },
+		{ cao = -0.2, Than = { -8, 0, 0 }, Dau = { 8, 0, 0 }, CangTrai = { 4, -26, 0 }, CangPhai = { 6, 20, 0 } }),
+	CuaGat = don({}, { cao = 0.1, Than = { 4, -30, 0 }, CangPhai = { 14, -56, 0 }, CangTrai = { 0, 10, 0 } }, { Than = { -2, 16, 0 }, CangPhai = { 6, 26, 0 }, CangTrai = { 0, 20, 0 } }, { Than = { 0, 30, 0 }, CangPhai = { 0, 44, 0 } }),
+	Choang = { { u = 0, cao = -0.7, Than = { 0, 0, 10 }, Dau = { -14, 0, 0 }, CangTrai = { -20, 40, 0 }, CangPhai = { -20, -40, 0 } } },
+	Khung = { { u = 0, cao = 0.1, Than = { 8, 10, 0 }, CangTrai = { 16, 20, 0 }, CangPhai = { 16, -20, 0 } } },
+	Chet = { { u = 0, cao = 0.6, Than = { 0, 0, 172 }, CangTrai = { 30, 20, 0 }, CangPhai = { 30, -20, 0 }, ChanTT = { 20, 0, 30 }, ChanTP = { 20, 0, -30 } } },
+})
+local CHEO = { u = 0, TayPhai = { 18, 0, 8 }, VuKhi = { -18, 0, -8 }, TayTrai = { 14, 0, -8 } }
+P.CHEO = borrow(P.NGUOI, {
+	Dung = { CHEO },
+	CheoQuet = don(CHEO, { cao = -0.3, Than = { -6, -66, 0 }, Dau = { 4, 48, 0 }, TayPhai = { 66, 0, 58 }, VuKhi = { -142, 0, 0 }, TayTrai = { 76, 0, 24 }, ChanTrai = { 22, 0, 0 }, ChanPhai = { -20, 0, 0 } },
+		{ cao = -0.3, Than = { -12, 6, 0 }, TayPhai = { 78, 0, 16 }, VuKhi = { -146, 0, 0 }, TayTrai = { 60, 0, 6 }, ChanTrai = { 28, 0, 0 }, ChanPhai = { -24, 0, 0 } },
+		{ cao = -0.3, Than = { -10, 62, 0 }, Dau = { 0, -40, 0 }, TayPhai = { 74, 0, -14 }, VuKhi = { -146, 0, 0 }, TayTrai = { 30, 0, -20 }, ChanTrai = { 28, 0, 0 }, ChanPhai = { -24, 0, 0 } }),
+	CheoBo = P.NGUOI.BoManh,
+})
+local LUOI = { u = 0, TayPhai = { 16, 0, 6 }, VuKhi = { -16, 0, -6 }, TayTrai = { 20, 0, -6 } }
+P.LUOI = borrow(P.NGUOI, {
+	Dung = { LUOI },
+	Gay = { { u = 0, cao = -0.4, Than = { -18, 0, 6 }, Dau = { 10, 0, -8 }, TayPhai = { 40, 0, 10 }, VuKhi = { -20, 0, -10 }, TayTrai = { 60, 0, 10 }, ChanTrai = { 18, 0, 0 } } },
+	LuoiQuang = don(LUOI, { cao = 0.3, Than = { 20, -44, 0 }, Dau = { -8, 34, 0 }, TayTrai = { 40, 0, -70 }, TayPhai = { 40, 0, 26 }, VuKhi = { -50, 0, -16 }, SaoTrai = { 10, 0, 6 }, SaoPhai = { 10, 0, -6 }, ChanTrai = { 14, 0, 0 }, ChanPhai = { -18, 0, 0 } },
+		{ cao = 0.1, Than = { -8, 16, 0 }, Dau = { 6, -10, 0 }, TayTrai = { 128, 0, -20 }, TayPhai = { 50, 0, 30 }, VuKhi = { -60, 0, -20 }, SaoTrai = { -16, 0, 10 }, SaoPhai = { -16, 0, -10 }, ChanTrai = { 24, 0, 0 }, ChanPhai = { -18, 0, 0 } },
+		{ Than = { -14, 24, 0 }, TayTrai = { 84, 0, -10 }, TayPhai = { 40, 0, 20 }, VuKhi = { -50, 0, -14 }, ChanTrai = { 24, 0, 0 }, ChanPhai = { -18, 0, 0 } }),
+	LuoiDam = P.KIEM.KiemLao, LuoiQuet = P.SAN.SanChem,
+})
+P.CA = borrow(P.CHO, {
+	Dung = { { u = 0 } },
+	Gay = { { u = 0, cao = -0.7, Than = { 0, 0, 10 }, Dau = { -16, 14, 8 }, Ham = { -24, 0, 0 }, Chuong = { 6, 0, -26 }, ChanTT = { 0, 20, 0 }, ChanTP = { 0, -26, 0 }, Duoi = { -20, -24, 0 } } },
+	Choang = { { u = 0, cao = -0.7, Than = { 0, 0, 10 }, Dau = { -16, 14, 8 }, Ham = { -24, 0, 0 }, Chuong = { 6, 0, -26 }, ChanTT = { 0, 20, 0 }, ChanTP = { 0, -26, 0 }, Duoi = { -20, -24, 0 } } },
+	Khung = { { u = 0, cao = 0.1, Than = { 4, 6, 0 }, Dau = { 8, 0, 0 }, Ham = { -14, 0, 0 }, Duoi = { 0, -14, 0 } } },
+	CaNuot = don({}, { cao = 0.2, Than = { 8, 0, 0 }, Dau = { 26, 0, 0 }, Ham = { -52, 0, 0 }, Chuong = { -14, 0, 8 }, ChanTT = { 16, 0, 0 }, ChanTP = { -10, 0, 0 }, Duoi = { -14, 18, 0 } },
+		{ cao = -0.3, Than = { -6, 0, 0 }, Dau = { -8, 0, 0 }, Ham = { 2, 0, 0 }, Chuong = { 20, 0, 0 }, ChanTT = { 30, 0, 0 }, ChanTP = { 26, 0, 0 }, Duoi = { 10, 0, 0 } }),
+	CaLao = don({}, { cao = -0.5, Than = { -4, 0, 0 }, Dau = { -10, 0, 0 }, Ham = { -10, 0, 0 }, Chuong = { -20, 0, 0 }, ChanTT = { 34, 0, 0 }, ChanTP = { 26, 0, 0 }, ChanST = { 30, 0, 0 }, ChanSP = { 24, 0, 0 }, Duoi = { -10, 24, 0 } },
+		{ cao = 0.3, Than = { 4, 0, 0 }, Dau = { 12, 0, 0 }, Ham = { -40, 0, 0 }, Chuong = { 24, 0, 0 }, ChanTT = { -30, 0, 0 }, ChanTP = { 30, 0, 0 }, ChanST = { 30, 0, 0 }, ChanSP = { -30, 0, 0 }, Duoi = { 0, -20, 0 } }),
+	CaDuoi = don({}, { cao = 0, Than = { 0, 24, 0 }, Dau = { 0, 24, 0 }, Duoi = { 6, 54, 0 } }, { cao = 0, Than = { 0, -14, 0 }, Dau = { 0, -10, 0 }, Duoi = { 0, -40, 0 }, Chuong = { 0, 0, 20 } }, { Than = { 0, -26, 0 }, Duoi = { 0, -60, 0 } }),
+	CaChuong = don({}, { cao = 1, Than = { 24, 0, 0 }, Dau = { 10, 0, 0 }, Ham = { -30, 0, 0 }, Chuong = { -34, 0, 0 }, ChanTT = { -30, 0, 0 }, ChanTP = { -30, 0, 0 }, ChanST = { -20, 0, 0 }, ChanSP = { -20, 0, 0 } },
+		{ cao = -0.9, Than = { -4, 0, 0 }, Dau = { -10, 0, 0 }, Chuong = { 34, 0, 0 }, ChanTT = { 20, 0, 0 }, ChanTP = { 20, 0, 0 } }, { cao = -0.7, Chuong = { -24, 0, 0 } }),
+	Chet = { { u = 0, cao = -1.6, Than = { 0, 0, 78 }, Dau = { -14, 10, 0 }, Ham = { -36, 0, 0 }, Chuong = { 0, 0, -50 }, Duoi = { 0, 26, 0 } } },
+})
+local LANG = { u = 0, TayPhai = { 16, 0, 6 }, VuKhi = { -16, 0, -6 }, TayTrai = { 12, 0, -8 } }
+local HET_HOI = { { u = 0, cao = -1.6, Than = { -32, 0, 8 }, Dau = { -20, 0, 10 }, TayPhai = { 50, 0, 6 }, VuKhi = { -20, 0, 0 }, TayTrai = { 120, 0, 40 }, ChanTrai = { 62, 0, 0 }, ChanPhai = { -36, 0, 0 } } }
+P.LANG = borrow(P.NGUOI, {
+	Dung = { LANG }, Choang = HET_HOI,
+	LanBo = don(LANG, { cao = 0.3, Than = { 18, -14, 0 }, Dau = { -10, 10, 0 }, TayPhai = { 172, 0, 6 }, VuKhi = { -128, 0, 0 }, TayTrai = { 140, 0, 20 }, ChanTrai = { 14, 0, 0 }, ChanPhai = { -20, 0, 0 } },
+		{ cao = -0.4, Than = { -20, 8, 0 }, Dau = { 8, -8, 0 }, TayPhai = { 92, 0, -8 }, VuKhi = { -150, 0, 0 }, TayTrai = { 70, 0, 26 }, ChanTrai = { 30, 0, 0 }, ChanPhai = { -24, 0, 0 } },
+		{ cao = -0.6, Than = { -36, 6, 0 }, Dau = { 14, 0, 0 }, TayPhai = { 70, 0, -8 }, VuKhi = { -144, 0, 0 }, TayTrai = { 50, 0, 20 }, ChanTrai = { 34, 0, 0 }, ChanPhai = { -26, 0, 0 } }),
+	LanQuet = P.BUA.BuaQuet,
+})
+local LNHE = { u = 0, Than = { -8, 0, 0 }, Dau = { 8, 0, 0 }, TayPhai = { 18, 0, 8 }, VuKhi = { -18, 0, -8 }, TayTrai = { 44, 0, 8 } }
+P.LNHE = borrow(P.NGUOI, {
+	Dung = { LNHE },
+	NheDam = don(LNHE, { cao = -0.5, Than = { -10, -46, 0 }, Dau = { 8, 36, 0 }, TayPhai = { -40, 0, 20 }, VuKhi = { -60, 0, 0 }, TayTrai = { 80, 0, 10 }, ChanTrai = { 26, 0, 0 }, ChanPhai = { -24, 0, 0 } },
+		{ cao = -0.3, Than = { -18, 24, 0 }, Dau = { 12, -20, 0 }, TayPhai = { 92, 0, -6 }, VuKhi = { -176, 0, 0 }, TayTrai = { -10, 0, -40 }, ChanTrai = { 34, 0, 0 }, ChanPhai = { -28, 0, 0 } }),
+	NheQuet = P.NGUOI.ChemDon,
 })
 
 -- Quạ Chân Sắt. Cánh vẽ dang ngang; cánh trái: z âm = vẫy lên, cánh phải ngược lại. Đứng thì gập cánh đậu dưới đất, đi là bay (xem P.gait)

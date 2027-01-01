@@ -1,5 +1,5 @@
 -- Autotest hầm mộ, lò rèn, chìa khóa, đá mài. Chạy: tools\autotest.ps1 -Phan chayMo -TimeoutSec 240 (thêm -Chup để chụp hình).
--- Bước 9: hầm, lò nằm ở mốc Nguc<n>, LoRen<n> của bố cục, số lượng theo mốc. Bản đồ và chú thích do chayMap kiểm.
+-- Map 1 chỉ có 1 lò rèn, không có hầm nào: phần hầm mộ vẫn còn trong code nên bài này tự gắn 3 mốc Nguc ở mấy sân boss không dùng để giữ cho nó khỏi hỏng.
 -- Mobs.spawn chưa có, hoặc Run chưa gọi DiaDiem, thì bài này tự thế tạm và ghi rõ chữ GIẢ trong kết quả.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
@@ -19,6 +19,22 @@ return function(t)
 	local function find(name) return workspace.DiaDiem:FindFirstChild(name) or world():FindFirstChild(name) end
 	check("vào ngày 1", until_(function() return Run.stage == "day" end, 70), Run.stage)
 	task.wait(1.5)
+	check("Map 1: không có hầm nào, có 1 lò rèn", next((DiaDiem.debug())) == nil and #select(2, DiaDiem.debug()) == 1)
+	local used = 0
+	for i = 1, 6 do
+		local s = workspace.BanDo.Moc["SanBoss" .. i]
+		if s ~= Run.site and used < 3 then
+			used += 1
+			local m = s:Clone()
+			m.Name = "Nguc" .. used
+			m:SetAttribute("O", "N" .. used)
+			m.Parent = workspace.BanDo.Moc
+		end
+	end
+	DiaDiem.start(R.daySeed(Run.seed, Run.day), Run.day, 1)
+	local giau -- rương giấu chìa giờ hiếm: tự giấu vào một cái
+	for i = 24, 64 do giau = giau or workspace.DoTranDau:FindFirstChild("Ruong" .. i) and "Ruong" .. i end
+	Loot.hideKeys(giau, true)
 
 	-- ===== phần của bên kia chưa có thì thế tạm =====
 	local fakeRun = next((DiaDiem.debug())) == nil
@@ -89,15 +105,15 @@ return function(t)
 	table.sort(ham)
 	local moc = workspace.BanDo.Moc
 	local function many(kind) local n = 0; for i = 1, 20 do if moc:FindFirstChild(kind .. i) then n += 1 end end return n end
-	check("mốc nào cũng có hầm, lò", nDoor == many("Nguc") and #forges == many("LoRen") and nDoor >= 2 and #forges >= 2, nDoor .. " " .. #forges)
+	check("mốc nào cũng có hầm, lò", nDoor == many("Nguc") and #forges == many("LoRen") and nDoor == 3 and #forges == 1, nDoor .. " " .. #forges)
 	local mid = moc["XuatPhat" .. require(script.Parent.BoCuc).plan.xuatPhat.i].Position -- chỗ trống để đứng tạm
 	local function yard(i) local m = moc["Nguc" .. i]; local look = m.CFrame.LookVector; return D.yard(m.Position.X, m.Position.Z, math.deg(math.atan2(-look.X, -look.Z))) end
 	local floaty = ""
 	for _, m in workspace.DiaDiem:GetChildren() do
 		local kind = m:GetAttribute("Loai")
 		if kind == "ham" or kind == "lo" then
-			local y = m.Hinh:GetPivot().Position.Y
-			if math.abs(y - mid.Y) > 0.6 or not m.Hinh:FindFirstChild("Goc") then floaty ..= m.Name .. " " .. y end
+			local y, mark = m.Hinh:GetPivot().Position.Y, moc[(kind == "ham" and "Nguc" or "LoRen") .. m.Name:match("%d+$")]
+			if math.abs(y - mark.Position.Y) > 0.6 or kind == "ham" and not m.Hinh:FindFirstChild("Goc") then floaty ..= m.Name .. " " .. y end
 		end
 	end
 	check("hình thật (không phải khối xám), chân chạm đất", floaty == "", floaty)

@@ -9,7 +9,7 @@ for _, d in BC.duong do local n = #d.diem local a, b = d.diem[n-1], d.diem[n]
 		for i = 1, N do local mau = i%3 == 0 and S.nga or S.tuong
 			for k = 1, 3 do local le = W0*0.09*(i%2*2-1) local x1, x2 = k == 1 and -W0/2 or -W0/2+(k-1)*W0/3+le, k == 3 and W0/2 or -W0/2+k*W0/3+le P(g, V(x2-x1-0.1,h+0.5,r+0.9), B*CF((x1+x2)/2,i*h-(h+0.5)/2+0.12+(i*k%4)*0.03,-(i-0.5)*r+0.4), DO(mau,0.8+((i*7+k*5)%5)*0.05), LM, {va=false}) end end
 		P(g, V(W0,CAO-1,L), B*CF(0,(CAO-1)/2-0.7,-L/2)*G(0,180,0), S.chan, LM, {lop="WedgePart",va=false})
-		CHAN(V(W0,CAO,L), B*CF(0,CAO/2+0.1,-L/2)*G(0,180,0), "WedgePart") CHAN(V(W0,2,12), B*CF(0,CAO-0.9,-L-6))
+		CHAN(V(W0,CAO,L), B*CF(0,CAO/2+0.6,-L/2)*G(0,180,0), "WedgePart") CHAN(V(W0,2,12), B*CF(0,CAO-0.9,-L-6))
 		for s = -1, 1, 2 do local x = s*(W0/2+1.6) -- lan can đặc hai bên, có trụ chia khúc và chóp nhọn
 			P(g, V(3.2,CAO,L), B*CF(x,CAO/2+0.4,-L/2)*G(0,180,0), S.chan, LM, {lop="WedgePart",va=false})
 			P(g, V(2.4,4.6,xieng), B*CF(x,CAO/2+2.2,-L/2)*CFrame.Angles(goc,0,0), S.tuong, LM, {va=false})

@@ -4,8 +4,8 @@
 -- Tầm đòn chém, quét, vật đo theo mép binh khí của hình (gươm bổ 13,6, giáo 15, tay 6,4 stud).
 local B = { id = "LaoTuong" }
 
-B.HP = 7700
-B.HP_MULT = { 1, 2.25, 3.65 }
+B.HP = 5500
+B.HP_MULT = { 1, 1.95, 2.95 }
 B.POISE = 110 -- thấp hơn các trùm khác: đỡ chuẩn liên tục là phá được thế
 B.POISE_REGEN = 3
 B.POISE_DELAY = 6

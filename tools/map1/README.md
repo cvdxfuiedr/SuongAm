@@ -171,3 +171,13 @@ Chưa thử trên điện thoại thật. Nếu cần nhẹ hơn: giảm tầm �
 - Lúc chơi: `workspace:SetAttribute("Mua", 0..1)` chỉnh độ nặng mưa (0 là tạnh, bỏ trống thì tự lúc nặng lúc nhẹ), `SetAttribute("Chop", false)` tắt chớp.
 - Script này tự đổi `workspace.GlobalWind`. Phần khác muốn chỉnh gió thì bỏ dòng đó.
 - Chỗ có mái: dò tia lên trời; mái không có hộp chặn (nhà nguyện, tháp Cầu Thu Phí) thì ghi tay vào bảng `MAI`. Dời hay thêm nhà nguyện thì sửa bảng này.
+
+**Hai lính mới** (`art/Map1_Quai3.rbxm`: `LinhKhienThap`, `KeThoiKen`; ảnh `docs/anh-map1/66-linh-khien-thap-ke-thoi-ken.jpg`), làm lại:
+
+    D:/tools/rojo/rojo.exe build tools/map3/quai-xem.project.json -o XemLinhMoi.rbxlx     # mở bằng Studio
+    LUU=1 node tools/map1/dung.mjs XemLinhMoi giap,linh,linh-moi,xem-linh-moi
+    node tools/tach-quai.mjs XemLinhMoi.rbxlx Map1_Quai3 art/Map1_Quai3.rbxm
+
+- Dáng đề nghị ở `linh-moi-dang.luau`: `Dung`, `Dam`, `Huc` cho lính khiên; `Dung`, `Thoi` cho kẻ thổi kèn. Khiên gắn vào `TayTrai`, chỉ đứng thẳng khi tay trái ở góc 46 độ như dáng `Dung`.
+- Khác `HiepSiSat` (khiên bên hông) và `LinhCanh` (tù và nhỏ, trùm mũ đỏ). Hai con cũ giữ nguyên.
+- Chưa có trong `default.project.json` và `MobPoses`.

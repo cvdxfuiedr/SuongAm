@@ -2,8 +2,8 @@
 -- Kiểu bảng như BossConfig và CoThuTro. Thêm: burnPhase: để lại vũng từ pha mấy | POOL: vũng nước chứ không phải lửa | DRY: chỗ khô phải chừa quanh thân
 local B = { id = "MeDamLay" }
 
-B.HP = 7600
-B.HP_MULT = { 1, 2.4, 4.15 }
+B.HP = 5400
+B.HP_MULT = { 1, 2.1, 3.3 }
 B.POISE = 140
 B.POISE_REGEN = 4
 B.POISE_DELAY = 6
@@ -41,5 +41,16 @@ B.CHOICES = {
 B.CLOSE = 7.5
 B.LOOK, B.DOT = 6.5, 8.5
 B.MARK = { 120, 214, 150 }
+
+-- hình vẽ lại cho Map 3 to hơn một phần tư: gò bùn rộng 6,8 stud, tay dài hơn (bảng đo trong docs/map3-quai-boss.md). Map 1 giữ bản trên
+function B.toRa()
+	B.RADIUS, B.CLOSE = 6.5, 9.5
+	B.LOOK, B.DOT = 8.5, 11
+	B.HP, B.HP_MULT = 5300, { 1.04, 2.1, 3.3 } -- thân to dễ trúng hơn
+	B.ATTACKS.DapBun.range = 18 -- vuốt đập xa 18,5
+	B.ATTACKS.QuatTay.range, B.ATTACKS.VaNguoc.range = 17.8, 17.8
+	B.ATTACKS.SongBun.inner = 11.5
+	B.CHOICES[1].upTo = 16
+end
 
 return B

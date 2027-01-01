@@ -25,14 +25,22 @@ local MateView = require(script.Parent.MateView)
 local SanhView = require(script.Parent.SanhView)
 local SuKienView = require(script.Parent.SuKienView)
 local CoQuanView = require(script.Parent.CoQuanView)
+local MayQuay = require(script.Parent.MayQuay)
+local TranView = require(script.Parent.TranView)
 local CoQuanRungView = require(script.Parent.CoQuanRungView)
+local CoQuanDamView = require(script.Parent.CoQuanDamView)
+local DoiDat = require(script.Parent.DoiDat)
+local BuaLuat = require(game:GetService("ReplicatedStorage").Shared.BuaLuat)
+local DiChuyen = require(game:GetService("ReplicatedStorage").Shared.DiChuyenLogic)
 local BuonRongView = require(script.Parent.BuonRongView)
+local NuocView = require(script.Parent.NuocView)
 local NhanVatView = require(script.Parent.NhanVatView)
 local Controls = require(script.Parent.Controls)
 local AmThanh = require(script.Parent.AmThanh)
 local CaiDat = require(script.Parent.CaiDat)
 local HuongDan = require(script.Parent.HuongDan)
 local DiChuyenMap = require(script.Parent.DiChuyenMap)
+local MucHinh = require(script.Parent.MucHinh)
 
 L.WEAPONS = require(Shared.Weapons)
 L.HEROES = require(Shared.NhanVat).TABLE
@@ -68,6 +76,8 @@ local function steady(char: Model)
 	end
 end
 me.CharacterAdded:Connect(steady)
+DoiDat.start()
+MucHinh.start()
 -- nút Reset của Roblox hồi đầy máu mà không bị phạt: tắt. Danh sách người chơi che bản đồ nhỏ: tắt
 task.spawn(function()
 	local sg = game:GetService("StarterGui")
@@ -91,7 +101,8 @@ end)
 
 -- lực đẩy khi né / nhích tới: dùng LinearVelocity để đi đúng quãng đường ở mọi mức khung hình
 local pusher: LinearVelocity? = nil
-local function push(root: BasePart, v: Vector3?)
+local dayLuc = nil -- quái đang đẩy hay hút mình: { v, till, hut }
+local function push(root: BasePart, v: Vector3?, manh: boolean?)
 	if not pusher or pusher.Parent ~= root then
 		local lv = Instance.new("LinearVelocity")
 		lv.Name = "DayNguoi"
@@ -104,6 +115,8 @@ local function push(root: BasePart, v: Vector3?)
 	end
 	local lv = pusher :: LinearVelocity
 	if v then
+		-- bị đẩy lúc đang đứng yên thì chân Humanoid ghì lại rất khỏe, phải mạnh hơn hẳn lúc né mới đi đủ quãng
+		lv.MaxForce = root.AssemblyMass * (manh and 12000 or 1200)
 		lv.PlaneVelocity = Vector2.new(v.X, v.Z)
 	end
 	lv.Enabled = v ~= nil
@@ -449,7 +462,11 @@ if roaming then
 		[LootView] = { other = false }, -- AmThanh tự nghe kênh DoCap
 		[SuKienView] = { HienRa = "SK_KeSan" },
 	}
-	for _, v in { FogView, MobView, LootView, BagUi, SanhView, SuKienView, DiChuyenMap, CoQuanView, CoQuanRungView, BuonRongView } do
+	-- quái đẩy, hút: cộng thêm một lực trong giay giây, đang lăn thì thôi
+	ctx.day = function(dir: Vector3, nhanh: number, giay: number)
+		dayLuc = { v = dir * nhanh, till = Net.now() + giay + 0.06, hut = giay > 0.5 }
+	end
+	for _, v in { FogView, MobView, LootView, BagUi, SanhView, SuKienView, DiChuyenMap, CoQuanView, CoQuanRungView, CoQuanDamView, BuonRongView, NuocView, TranView } do
 		local c = table.clone(ctx)
 		c.Fx = own[v] and AmThanh.fx(Fx, own[v]) or Fx
 		v.start(c)
@@ -458,7 +475,7 @@ end
 do
 	local c = table.clone(ctx)
 	c.Boss, c.RunView, c.FogView, c.BagUi, c.roaming = Boss, RunView, FogView, BagUi, roaming
-	c.MobView, c.MateView, c.SanhView, c.Controls = MobView, MateView, SanhView, Controls
+	c.MobView, c.MateView, c.SanhView, c.CoQuanView, c.Controls = MobView, MateView, SanhView, CoQuanView, Controls
 	AmThanh.start(c)
 	if roaming then
 		c.f = function()
@@ -623,6 +640,9 @@ Net.onEvent(function(name, d)
 					AmThanh.play(d.result == "guardbreak" and "VoThe" or "TrungMinh", root.Position)
 				end
 			end
+			if d.result == "dodge" then
+				BuaLuat.neSat(f, Net.now()) -- Răng Sói: né sát thì chân nhanh
+			end
 			if d.result == "parry" then
 				Fx.kick(0.4)
 				Boss.freezeUntil = Net.now() + 0.08
@@ -642,7 +662,7 @@ Net.onEvent(function(name, d)
 			end
 		elseif d.healed and root then
 			Fx.play("HoiMau", root.Position)
-		elseif d.drain == "lua" and root then
+		elseif (d.drain == "lua" or d.drain == "nuoc" or d.drain == "doc") and root then
 			Fx.number(root.Position + Vector3.new(0, 3, 0), "-" .. d.dealt, Theme.MAU_CHU)
 			Fx.kick(0.2)
 		end
@@ -720,19 +740,8 @@ Net.onEvent(function(name, d)
 end)
 Net.onBeat(Boss.beat)
 
--- người khác đang đỡ / đã gục. Máy quay khóa mục tiêu cũng bỏ qua thân đồng đội
-local ray = RaycastParams.new()
-ray.FilterType = Enum.RaycastFilterType.Exclude
-local function refilter()
-	local list = {}
-	for _, p in Players:GetPlayers() do
-		table.insert(list, p.Character)
-	end
-	ray.FilterDescendantsInstances = list
-end
+-- người khác đang đỡ / đã gục
 local function watch(p: Player)
-	p.CharacterAdded:Connect(refilter)
-	refilter()
 	if p ~= me then
 		local function show()
 			View.hold(p, p:GetAttribute("Guc") and (p:GetAttribute("ChoCuu") and "guc" or "dead") or p:GetAttribute("Do") and "guard" or nil)
@@ -744,9 +753,6 @@ local function watch(p: Player)
 		show()
 	end
 end
-Players.PlayerRemoving:Connect(function()
-	task.defer(refilter)
-end)
 Players.PlayerAdded:Connect(watch)
 for _, p in Players:GetPlayers() do
 	watch(p)
@@ -796,7 +802,7 @@ local function step(dt: number)
 			sprintSent, held.Ne = false, nil -- hết hơi
 		end
 		running = free and (f.sprint or not fighting and now - movingSince > C.RUN_AFTER)
-		local speed = (running and (f.sprint and not fighting and C.BURST_SPEED or C.RUN_SPEED) or C.WALK_SPEED) * f.mods.speed
+		local speed = (running and (f.sprint and not fighting and C.BURST_SPEED or C.RUN_SPEED) or C.WALK_SPEED) * f.mods.speed * BuaLuat.chan(f, now)
 		if crawl then
 			speed = D.CRAWL
 		elseif f.dead or stunned then
@@ -804,7 +810,7 @@ local function step(dt: number)
 		elseif a and now < a.freeAt then
 			speed = a.kind == "heal" and C.HEAL_SPEED or a.kind == "shot" and 9 or a.kind == "skill" and 8 or 4
 		elseif f.guard then
-			speed = C.GUARD_SPEED
+			speed = DiChuyen.guardSpeed(f)
 		end
 		if now < (me:GetAttribute("Cham") or 0) then
 			speed *= Rung.HO.k -- sụp hố lá
@@ -853,7 +859,15 @@ local function step(dt: number)
 				dash = nil
 			end
 		end
-		if dash then
+		if dayLuc and (now >= dayLuc.till or rolling or f.dead) then
+			dayLuc = nil
+		end
+		if dayLuc and dayLuc.hut then -- hút: kéo lê từ từ, vẫn đi được
+			root.CFrame += dayLuc.v * dt
+		end
+		if dayLuc and not dayLuc.hut then
+			push(root, dayLuc.v, true)
+		elseif dash then
 			push(root, dash.dir * dash.speed)
 		elseif pusher and pusher.Enabled then
 			push(root, nil)
@@ -877,10 +891,13 @@ local function step(dt: number)
 		MobView.step(now, dt)
 		LootView.step(now, dt)
 		SanhView.step(now, dt)
+		TranView.step(now)
 		SuKienView.step(now, dt)
 		CoQuanView.step(now, dt)
 		CoQuanRungView.step(now, dt)
+		CoQuanDamView.step(now, dt)
 		BuonRongView.step(now, dt)
+		NuocView.step(now, dt)
 		HuongDan.step(now)
 	end
 	RunView.step()
@@ -910,8 +927,7 @@ RunService:BindToRenderStep("SuongAmMay", Enum.RenderPriority.Camera.Value + 1, 
 			local head = root.Position + Vector3.new(0, 2.5, 0)
 			wide = foe.boss and #Boss.targets() > 1
 			local want = -dir * (wide and 24 or 13) + side * 2.2 + Vector3.new(0, wide and 10.5 or 4.5, 0)
-			local hit = workspace:Raycast(head, want, ray)
-			local at = hit and head + want.Unit * math.max(3, hit.Distance - 0.8) or head + want
+			local at = head + want -- vướng tường thì MayQuay lo
 			local goal = CFrame.lookAt(at, root.Position:Lerp(foe.pos + Vector3.new(0, foe.boss and Boss.cfg.LOOK or 1.5, 0), foe.boss and 0.55 or 0.45))
 			if wide then
 				farCam = (farCam or cam.CFrame):Lerp(goal, 1 - math.exp(-8 * dt))
@@ -924,6 +940,9 @@ RunService:BindToRenderStep("SuongAmMay", Enum.RenderPriority.Camera.Value + 1, 
 		cam.CFrame = cam.CFrame:Lerp(farCam, pull * pull * (3 - 2 * pull))
 	else
 		farCam = nil
+	end
+	if root then
+		MayQuay.block(cam, root, dt)
 	end
 	if Fx.shake > 0.01 then
 		local s = Fx.shake * Fx.shake * 0.6
@@ -938,7 +957,7 @@ if ReplicatedStorage:WaitForChild("Mang"):GetAttribute("AutoTest") then
 			onDown(name, true)
 		end, release = onUp, Net = Net, Boss = Boss, Hud = Hud, Controls = Controls, View = View, Fx = Fx,
 		f = function() return f end,
-		RunView = RunView, FogView = FogView, MobView = MobView, LootView = LootView, BagUi = BagUi, MateView = MateView, SanhView = SanhView, SuKienView = SuKienView, CoQuanView = CoQuanView, CoQuanRungView = CoQuanRungView, NhanVatView = NhanVatView, AmThanh = AmThanh, CaiDat = CaiDat, HuongDan = HuongDan, roaming = roaming,
+		RunView = RunView, FogView = FogView, MobView = MobView, LootView = LootView, BagUi = BagUi, MateView = MateView, SanhView = SanhView, SuKienView = SuKienView, CoQuanView = CoQuanView, CoQuanRungView = CoQuanRungView, MayQuay = MayQuay, NhanVatView = NhanVatView, AmThanh = AmThanh, CaiDat = CaiDat, HuongDan = HuongDan, roaming = roaming,
 		mob = function() return mobId end,
 		lock = function(v) locked = v end,
 		locked = function() return locked end,

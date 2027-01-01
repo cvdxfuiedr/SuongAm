@@ -5,6 +5,7 @@ local FogLogic = script and require(script.Parent.FogLogic) or require("./FogLog
 local DoKho = script and require(script.Parent.DoKhoLogic) or require("./DoKhoLogic")
 local R = script and require(script.Parent.RunConfig) or require("./RunConfig")
 local Rung = script and require(script.Parent.BanDoRung) or require("./BanDoRung")
+local Dam = script and require(script.Parent.BanDoDam) or require("./BanDoDam")
 local S = {}
 local N = R.NHANH -- bài test cho ngày trôi nhanh thì giờ của sự kiện cũng phải theo
 
@@ -35,16 +36,27 @@ S.LINH_RUNG = {
 	{ { "ThoDotThan", -6, 3 }, { "ThoDotThan", 6, 3 }, { "ThoNemRiu", -4, -11 }, { "ThoNemRiu", 4, -11 }, { "ChoTro", 0, 12 } },
 }
 S.DUONG_RUNG = Rung.XE
--- Đường xe đi: theo đường mòn của map lớn (BoCucLogic.DUONG), từ rìa vào rồi vòng quanh lâu đài. tests/su-kien.mjs kiểm đường trống
+-- Map 3: lính chèo thuyền đưa thuyền tang đi trên đường khô, nước cao hay rút đều đi được
+S.LINH_DAM = {
+	{ { "LinhCheoThuyen", -6, 3 }, { "LinhCheoThuyen", 6, 3 }, { "XaThu", 0, -11 } },
+	{ { "LinhCheoThuyen", -6, 3 }, { "LinhCheoThuyen", 6, 3 }, { "XaThu", 0, -11 }, { "NamDiBo", 0, 12 } },
+	{ { "LinhCheoThuyen", -6, 3 }, { "LinhCheoThuyen", 6, 3 }, { "XaThu", -4, -11 }, { "XaThu", 4, -11 }, { "NamDiBo", 0, 12 } },
+}
+S.DUONG_DAM = Dam.XE
+-- Đường xe đi: theo mấy con đường lát đá của Map 1 (Map1Data.DUONG), một đầu ở rìa, một đầu ở cổng thành hay ngã ba lớn. Dài 1.500-2.300 stud:
+-- đi 6 stud/giây từ giây 20 thì tới nơi trước lúc vòng 1 khép xong (giây 450). Bài Studio chayM1 kiểm đường trống
 S.DUONG = {
-	{ { -1080, -600 }, { -660, -180 }, { -400, -180 }, { -220, 0 }, { -220, 180 }, { -180, 220 }, { 180, 220 }, { 220, 180 }, { 220, 0 } },
-	{ { 700, 1040 }, { 700, 900 }, { 180, 380 }, { 180, 340 }, { 60, 220 }, { -180, 220 }, { -220, 180 }, { -220, 0 }, { -400, -180 } },
-	{ { -380, -1040 }, { -380, -500 }, { -100, -220 }, { 180, -220 }, { 220, -180 }, { 220, -60 }, { 500, -340 }, { 700, -340 } },
-	{ { 880, -500 }, { 880, 0 }, { 220, 0 }, { 220, 180 }, { 180, 220 }, { -180, 220 } },
+	{ { -1470, 588 }, { -1235, 1117 }, { -639, 1205 }, { 20, 896 }, { 0, 640 } }, -- đường làng cháy -> cổng nam
+	{ { 1354, 863 }, { 1230, 850 }, { 1060, 775 }, { 955, 775 }, { 925, 740 }, { 930, 560 }, { 928, 328 }, { 905, 180 }, { 896, 0 }, { 640, -14 } }, -- vườn quả -> tường vỡ phía đông. Cầu thu phí thì thấp quá, xe không lọt
+	{ { 1235, -1058 }, { 1441, -500 }, { 896, 0 }, { 640, -14 } }, -- đường đông -> tường vỡ phía đông
+	{ { -860, -777 }, { -560, -900 }, { -300, -930 }, { -270, -905 }, { -230, -905 }, { -195, -935 }, { -60, -1000 }, { 420, -900 }, { 600, -640 }, { 735, -210 }, { 740, -20 } }, -- vòng phía bắc thành, né trụ đá giữa ngã ba (-250, -960)
+	{ { -1480, 240 }, { -1494, 86 }, { -1477, -60 }, { -1410, -411 }, { -860, -777 }, { -480, -430 } }, -- đường tây -> cổng phụ tây bắc
 }
 
 if R.MAP == 2 then
 	S.LINH, S.DUONG = S.LINH_RUNG, S.DUONG_RUNG
+elseif R.MAP == 3 then
+	S.LINH, S.DUONG = S.LINH_DAM, S.DUONG_DAM
 end
 
 -- Mưa tàn lửa: chọn 1 trong 2 lúc, đều là lúc sương đang đứng yên

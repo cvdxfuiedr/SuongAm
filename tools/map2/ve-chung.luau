@@ -32,11 +32,18 @@ local function DAI(cha, ds, r0, r1, mau, vl, chan, nhon) local n = #ds - 1 local
 	ten = if i == n and nhon then "nhon" else if rb / ra > 0.8 then (if i % 2 == 0 then "deu" else "deu2") else (if i % 2 == 0 then "thon" else "thon2") TH(cha, ten, a - u * ra * (if i > 1 then 0.35 else 0), b + u * (if ten == "nhon" then 0 else rb * 0.2), ra, if type(mau) == "table" then mau[(i - 1) % #mau + 1] else mau, vl, chan) end end
 -- khuôn: vẽ một lần ở trên trời rồi gộp theo vật liệu (theo cả thuộc tính Bong), nhân bản khắp map
 local KH = {}
-local function KHUON(ten, f, chan) local m = Instance.new("Model") m.Parent = W NG = Random.new(#ten * 131 + string.byte(ten, 1) * 7 + string.byte(ten, -1) * 31) f(m) local nh, ra, tg = {}, {}, 0 for _, p in m:GetChildren() do local q = p.Material.Name nh[q] = nh[q] or {} table.insert(nh[q], p) end
+-- khối chặn đúng theo hình: gộp mọi mảnh đặc có phần thấp hơn 5 stud (thân, chân rễ, đá), tách mảnh lồi. Cả map dùng chung một lưới va chạm
+local MEM = {[M.Grass] = 1, [M.LeafyGrass] = 1, [M.Neon] = 1, [M.CrackedLava] = 1}
+local function CHANHINH(ten, m) local l = {} for _, p in m:GetChildren() do local a, s = p.CFrame, p.Size local thap = p.Position.Y - (math.abs(a.XVector.Y) * s.X + math.abs(a.YVector.Y) * s.Y + math.abs(a.ZVector.Y) * s.Z) / 2 if not MEM[p.Material] and thap < 5 then l[#l + 1] = p end end
+	local a = table.remove(l, 1) local ok, u = pcall(function() return a:UnionAsync(l, Enum.CollisionFidelity.PreciseConvexDecomposition, Enum.RenderFidelity.Automatic) end) if not ok then print("khối chặn hỏng", ten, u) return end
+	u.Anchored, u.CanCollide, u.CanQuery, u.CanTouch, u.Transparency, u.CastShadow, u.Locked, u.Name, u.Material, u.Parent = true, true, true, false, 1, false, true, "Chan", SL, nil return {u, u.CFrame, u.Size} end
+-- chan = danh sách hộp, hoặc "HINH" = theo đúng hình
+local function KHUON(ten, f, chan) local m = Instance.new("Model") m.Parent = W NG = Random.new(#ten * 131 + string.byte(ten, 1) * 7 + string.byte(ten, -1) * 31) f(m) local hinh if chan == "HINH" then hinh, chan = CHANHINH(ten, m), {} end local nh, ra, tg = {}, {}, 0 for _, p in m:GetChildren() do local q = p.Material.Name nh[q] = nh[q] or {} table.insert(nh[q], p) end
 	for q, t in nh do local a = table.remove(t, 1) local u = a if #t > 0 then local ok, e = pcall(function() return a:UnionAsync(t, Enum.CollisionFidelity.Box, Enum.RenderFidelity.Automatic) end) if ok then u = e u.UsePartColor, u.Anchored, u.Material = false, true, a.Material else print("khuôn hỏng", ten, q, e) end end u.CanCollide, u.CanQuery, u.CanTouch, u.Locked, u.Name, u.Parent = false, false, false, true, ten, nil ra[#ra + 1] = {u, u.CFrame, u.Size} tg += if u:IsA("PartOperation") then u.TriangleCount else 12 end
-	m:Destroy() KH[ten] = {ds = ra, chan = chan or {}, tg = tg, n = 0} end
+	m:Destroy() KH[ten] = {ds = ra, chan = chan or {}, hinh = hinh, tg = tg, n = 0} end
 -- đặt khuôn; chan = {{cỡ, khung}} là khối tàng hình chặn người
 local function DAT(cha, ten, cf, tl, khongBong) local k = KH[ten] tl = tl or 1 k.n += 1 for _, x in k.ds do local p = x[1]:Clone() p.Size, p.CFrame = x[3] * tl, cf * CF(x[2].Position * tl) * x[2].Rotation if khongBong then p.CastShadow = false end p.Parent = cha end
+	if k.hinh then local x = k.hinh local p = x[1]:Clone() p.Size, p.CFrame = x[3] * tl, cf * CF(x[2].Position * tl) * x[2].Rotation p.Parent = cha end
 	for _, c in k.chan do local p = P(cha, c[1] * tl, cf * CF(c[2].Position * tl) * c[2].Rotation, C3(90, 90, 90), SL) p.Transparency, p.CastShadow, p.Name, p.Locked = 1, false, "Chan", true end end
 local function BAOKHUON() local s = "" for t, k in KH do s ..= t .. " " .. k.tg .. "x" .. k.n .. "  " end print("khuôn:", s) end
 local function DEM(m) local n, tg, c = 0, 0, 0 for _, p in m:GetDescendants() do if p:IsA("BasePart") then n += 1 if p.Transparency < 1 then tg += if p:IsA("PartOperation") then p.TriangleCount else 12 end if p.CanCollide then c += 1 end end end print(m.Name, "khối", n, "chặn", c, "tam giác", tg) end

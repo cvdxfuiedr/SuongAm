@@ -1,5 +1,5 @@
-// Kiểm map và đồ bước 2 từ chính file trong art/ (kể cả sau khi sửa tay trong Studio). Không cần mở Studio.
-// Map cũ (art/BanDo.rbxm) từ bước 9 không còn dùng trong game: map mới kiểm ở map-lon.mjs.
+// Kiểm mốc của Map 1 (khoảng cách, bậc, trải đều) và hình quái, vũ khí, đồ vật trong art/. Không cần mở Studio.
+// Đi lại, chỗ trống, số khối của Map 1 kiểm ở map-lon.mjs.
 // Chạy: node tests/ban-do.mjs          Thêm --chi-tiet để in hết danh sách
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 const root = path.resolve(import.meta.dirname, '..'), tmp = path.join(root, 'tmp', 'map'), full = process.argv.includes('--chi-tiet'); fs.mkdirSync(tmp, { recursive: true });
@@ -7,7 +7,7 @@ let bad = 0; const ok = (c, name, more = '') => { if (!c) bad++; console.log(`${
 const list = l => l.length ? (full ? l : l.slice(0, 8)).join('; ') + (l.length > 8 && !full ? ` ... (+${l.length - 8})` : '') : '';
 
 // ===== đọc file =====
-const names = ['BanDo', 'Quai', 'VuKhiMoi', 'DoVat', 'SanDau'], pj = path.join(tmp, 'kiem.project.json'), xmlFile = path.join(tmp, 'kiem.rbxmx');
+const names = ['Quai', 'VuKhiMoi', 'DoVat'], pj = path.join(tmp, 'kiem.project.json'), xmlFile = path.join(tmp, 'kiem.rbxmx');
 fs.writeFileSync(pj, JSON.stringify({ name: 'Kiem', tree: { $className: 'Folder', ...Object.fromEntries(names.map(n => [n, { $path: path.join(root, 'art', n + '.rbxm') }])) } }));
 execFileSync('D:\\tools\\rojo\\rojo.exe', ['build', pj, '-o', xmlFile], { stdio: 'pipe' });
 function attrs(b64) { const b = Buffer.from(b64, 'base64'), o = {}; if (b.length < 4) return o; let p = 4; for (let n = b.readUInt32LE(0); n--;) { const l = b.readUInt32LE(p), k = b.toString('utf8', p + 4, p + 4 + l); p += 4 + l; const t = b[p++]; if (t === 2) { const m = b.readUInt32LE(p); o[k] = b.toString('utf8', p + 4, p + 4 + m); p += 4 + m; } else if (t === 3) o[k] = !!b[p++]; else if (t === 5) { o[k] = b.readFloatLE(p); p += 4; } else if (t === 6) { o[k] = b.readDoubleLE(p); p += 8; } else break; } return o; }
@@ -17,81 +17,19 @@ function parse(xml) { const top = { kids: [] }, st = [top]; for (const m of xml.
   if (cf && /Part$/.test(it.cls)) { it.p = ['X', 'Y', 'Z'].map(k => num(cf, k)); it.R = [0, 1, 2].map(i => [0, 1, 2].map(j => num(cf, `R${i}${j}`))); const s = blk('size') || blk('Size'); it.s = ['X', 'Y', 'Z'].map(k => num(s, k)); it.shape = it.cls === 'Part' ? +g('shape', 1) : 1; it.tr = +g('Transparency', 0); it.col = g('CanCollide', 'true') === 'true'; it.color = g('Color3uint8'); it.shadow = g('CastShadow', 'true') === 'true'; it.query = g('CanQuery', 'true') === 'true'; }
   it.up.kids.push(it); st.push(it); } return top.kids[0]; }
 const tree = parse(fs.readFileSync(xmlFile, 'utf8')), kid = (n, k) => n?.kids.find(x => x.name === k), all = (n, f, o = []) => { for (const k of n?.kids || []) { if (f(k)) o.push(k); all(k, f, o); } return o; };
-const BD = kid(tree, 'BanDo'), Moc = kid(BD, 'Moc'), Hinh = kid(BD, 'Hinh'), full_name = p => (p.up?.up?.up ? p.up.name + '/' : '') + p.name + `(${p.p.map(Math.round)})`;
-const parts = all(Hinh, p => p.p), every = all(BD, p => p.p);
 
-// ===== hình học: mỗi khối là khối lồi {pháp tuyến, khoảng cách} trong toạ độ riêng =====
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], colm = (R, j) => [R[0][j], R[1][j], R[2][j]], unit = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
-function shape(p) { const [x, y, z] = p.s.map(v => v / 2), ax = [0, 1, 2].map(j => colm(p.R, j)); let pl = [[[1, 0, 0], x], [[-1, 0, 0], x], [[0, 1, 0], y], [[0, -1, 0], y], [[0, 0, 1], z], [[0, 0, -1], z]];
-  if (p.cls === 'WedgePart') { const n = unit([0, z, -y]); pl = [pl[0], pl[1], pl[3], pl[4], [n, 0]]; } if (p.cls === 'CornerWedgePart') pl = [pl[0], pl[3], pl[5], [unit([-y, x, 0]), 0], [unit([0, z, y]), 0]];
-  if (p.shape === 2) { const r = Math.min(y, z); pl = [pl[0], pl[1]]; for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; pl.push([[0, Math.cos(a), Math.sin(a)], r]); } }
-  p.pl = pl.map(([n, d]) => { const w = [0, 1, 2].map(i => ax[0][i] * n[0] + ax[1][i] * n[1] + ax[2][i] * n[2]); return [w, d + dot(w, p.p)]; }); p.ax = ax; p.h = p.shape === 2 ? [x, Math.min(y, z), Math.min(y, z)] : [x, y, z];
-  p.ext = [0, 1, 2].map(i => Math.abs(ax[0][i]) * p.h[0] + Math.abs(ax[1][i]) * p.h[1] + Math.abs(ax[2][i]) * p.h[2]); return p; }
-every.forEach(shape);
-const line = (p, x, z, r = 0) => { let lo = -1e9, hi = 1e9; for (const [n, d] of p.pl) { const c = d - n[0] * x - n[2] * z + r * Math.hypot(n[0], n[2]); if (Math.abs(n[1]) < 1e-6) { if (c < 0) return null; } else if (n[1] > 0) hi = Math.min(hi, c / n[1]); else lo = Math.max(lo, c / n[1]); } return lo < hi ? [lo, hi] : null; };
-const hash = (l, S) => { const m = new Map(); for (const p of l) for (let i = Math.floor((p.p[0] - p.ext[0] - 2) / S); i <= Math.floor((p.p[0] + p.ext[0] + 2) / S); i++) for (let k = Math.floor((p.p[2] - p.ext[2] - 2) / S); k <= Math.floor((p.p[2] + p.ext[2] + 2) / S); k++) { const h = i * 10007 + k; (m.get(h) || m.set(h, []).get(h)).push(p); } return (x, z) => m.get(Math.floor(x / S) * 10007 + Math.floor(z / S)) || []; };
-const touch = (a, b, e) => { const t = sub(b.p, a.p); for (let i = 0; i < 3; i++) if (Math.abs(t[i]) > a.ext[i] + b.ext[i] + e) return false; const C = [...a.ax, ...b.ax]; for (const u of a.ax) for (const v of b.ax) { const c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; if (Math.hypot(...c) > 1e-3) C.push(unit(c)); }
-  const w = (p, n) => Math.abs(dot(p.ax[0], n)) * p.h[0] + Math.abs(dot(p.ax[1], n)) * p.h[1] + Math.abs(dot(p.ax[2], n)) * p.h[2]; return C.every(n => Math.abs(dot(t, n)) <= w(a, n) + w(b, n) + e); };
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], colm = (R, j) => [R[0][j], R[1][j], R[2][j]];
 
 // ===== 1. mốc =====
-const art = fs.readFileSync(path.join(root, 'src/shared/ArtNames.luau'), 'utf8'), MOC = ['TamBanDo', ...[['SanBoss', 3], ['XuatPhat', 4], ['TruChuong', 5], ['NhaNguyen', 2], ['Trai', 8], ['Ruong', 14]].flatMap(([k, n]) => Array.from({ length: n }, (_, i) => k + (i + 1)))];
-const mk = Object.fromEntries((Moc?.kids || []).map(k => [k.name, k])), G = re => Object.values(mk).filter(k => re.test(k.name)), miss = MOC.filter(n => !mk[n]);
-ok(BD && Hinh && !miss.length && Moc.kids.length === new Set(Moc.kids.map(k => k.name)).size, 'đủ mốc, tên không trùng', `${Moc?.kids.length} mốc ${list(miss)}`); if (miss.length) process.exit(1);
-const c0 = mk.TamBanDo.p, [cx, , cz] = c0; ok(cx === 0 && cz === 700, 'TamBanDo ở (0, 0, 700)');
-ok(G(/./).every(k => Math.abs(k.p[0] - cx) < 290 && Math.abs(k.p[2] - cz) < 290), 'mốc nằm trong map');
-ok(G(/./).every(k => k.tr >= 1 && !k.col && !k.query), 'mốc tàng hình, không va chạm');
-const trai = G(/^Trai\d/), at = (k, a) => k.attr[a], tot = trai.reduce((s, k) => s + at(k, 'Linh') + at(k, 'Cho') + at(k, 'Xa'), 0);
-ok(trai.every(k => [1, 2, 3].includes(at(k, 'Bac')) && ['Linh', 'Cho', 'Xa'].every(a => at(k, a) >= 0) && typeof at(k, 'TinhNhue') === 'boolean'), 'trại đủ attribute'); ok(tot >= 40 && tot <= 55 && trai.filter(k => at(k, 'TinhNhue')).length === 3, 'tổng quái và đội trưởng', `${tot} con, ${trai.filter(k => at(k, 'TinhNhue')).length} đội trưởng`);
-ok(G(/^Ruong/).every(k => [1, 2, 3].includes(at(k, 'Bac'))), 'rương đủ Bac');
-const dxz = (a, b) => Math.hypot(a.p[0] - b.p[0], a.p[2] - b.p[2]), pairMin = (A, B) => { let m = [1e9]; for (const a of A) for (const b of B) if (a !== b && dxz(a, b) < m[0]) m = [dxz(a, b), a.name, b.name]; return m; }, show = m => `${m[0].toFixed(0)} (${m[1]}-${m[2]})`;
-const san = G(/^SanBoss/), xp = G(/^XuatPhat/), tru = G(/^TruChuong/); let m;
-m = pairMin(san, san); ok(m[0] >= 180, 'sân boss cách nhau >= 180', show(m)); m = pairMin(trai, xp); ok(m[0] >= 45, 'trại cách chỗ xuất phát >= 45', show(m)); m = pairMin(trai, trai); ok(m[0] >= 50, 'trại không chồng nhau', show(m));
-const avg = b => { const l = trai.filter(k => at(k, 'Bac') === b); return l.reduce((s, k) => s + Math.hypot(k.p[0] - cx, k.p[2] - cz), 0) / l.length; }; ok(avg(1) > avg(2) && avg(2) > avg(3), 'Bac tăng dần vào giữa', [1, 2, 3].map(b => avg(b).toFixed(0)).join(' > '));
-ok(trai.every((t, i) => dxz(t, mk[`Ruong${i + 1}`]) < 30), 'mỗi trại 1 rương gần đó (Ruong1-8)');
-
-// ===== 2. ngân sách =====
-const lights = all(BD, k => /Light$/.test(k.cls)); ok(every.length <= 1100, 'số khối <= 1.100', `${every.length} (cảnh ${parts.length}, mốc ${every.length - parts.length}, va chạm ${parts.filter(p => p.col).length}, có bóng ${parts.filter(p => p.shadow && p.tr < 1).length})`); ok(lights.length <= 25, 'đèn <= 25', String(lights.length));
-if (full) for (const k of Hinh.kids) console.log('      ', k.name, all(k, p => p.p).length);
-
-// ===== 3. sân boss trống =====
-const inv = [], solidAll = parts.filter(p => p.s[0] * p.s[2] < 700 * 700 && !/^Nen\d/.test(p.name)); for (const s of san) { ok(Math.abs(s.p[1] - 0.2) < 1e-3, `${s.name} ở y = 0,2`); const pad = parts.find(p => /^Nen\d/.test(p.name) && Math.abs(p.p[0] - s.p[0]) < 0.1 && Math.abs(p.p[2] - s.p[2] + 10) < 0.1); ok(pad && pad.s[0] >= 160 && pad.s[2] >= 150 && Math.abs(pad.p[1] + pad.s[1] / 2 - 0.15) < 0.01, `${s.name} có nền phẳng 160 x 150, mặt ở 0,15`);
-  const box = { p: [s.p[0], 60.16, s.p[2] - 10], ax: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], h: [80, 60, 75], ext: [80, 60, 75] }; for (const p of solidAll) if (touch(box, p, -0.01)) inv.push(s.name + ': ' + full_name(p)); }
-ok(!inv.length, 'không khối nào lấn vào sân boss', list(inv));
-
-// ===== 4. đi được: lưới 2 stud, bước lên tối đa 2,1, người rộng 2,8 cao 5,2 =====
-const S = 2, N0 = 150, solid = parts.filter(p => p.col); let cells;
-function grid(solid) { cells = new Map(); const near = hash(solid, 16); for (let i = -N0; i <= N0; i++) for (let k = -N0; k <= N0; k++) { const x = cx + i * S, z = cz + k * S, l = near(x, z), a = [], fat = []; for (const p of l) { const c = line(p, x, z); if (c) a.push(c); const f = line(p, x, z, 1.4); if (f) fat.push(f); } if (!a.length) continue;
-  const tops = [...new Set(a.map(c => c[1]))].filter(h => !a.some(c => c[0] < h + 5 && c[1] > h + 0.01) && !fat.some(c => c[0] < h + 5.2 && c[1] > h + 2.4)).sort((p, q) => p - q).slice(0, 4); if (tops.length) cells.set((i + N0) * 400 + k + N0, tops); } }
-grid(solid);
-const around = (key, h, up, out) => { const i = Math.floor(key / 400), k = key % 400; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (a || b) { const t = cells.get((i + a) * 400 + k + b); if (!t) continue; if (a && b && !(cells.get((i + a) * 400 + k) && cells.get(i * 400 + k + b))) continue; const c = Math.hypot(a, b) * S; t.forEach((g, l) => { if (up(g - h, c)) out(((i + a) * 400 + k + b) * 4 + l, c); }); } };
-const keyOf = p => { let best = null; const i0 = Math.round((p.p[0] - cx) / S), k0 = Math.round((p.p[2] - cz) / S); for (let i = i0 - 1; i <= i0 + 1; i++) for (let k = k0 - 1; k <= k0 + 1; k++) (cells.get((i + N0) * 400 + k + N0) || []).forEach((h, l) => { const d = Math.abs(h - p.p[1]) * 3 + Math.hypot(i - (p.p[0] - cx) / S, k - (p.p[2] - cz) / S); if (Math.abs(h - p.p[1]) < 1.6 && (!best || d < best[0])) best = [d, ((i + N0) * 400 + k + N0) * 4 + l]; }); return best?.[1]; };
-function flood(start, back) { const D = new Map([[start, 0]]), Q = [[start]]; for (let d = 0; d < Q.length; d++) for (const n of Q[d] || []) { if (D.get(n) < d * 0.5 - 0.5) continue; const key = n >> 2, h = cells.get(key)[n & 3], c0 = D.get(n); around(key, h, (dy, c) => (back ? -dy : dy) <= 2.1 * c / S * (c > S ? 0.8 : 1), (q, c) => { const nd = c0 + c; if (nd < (D.get(q) ?? 1e9) - 1e-6) { D.set(q, nd); const b = Math.round(nd * 2); (Q[b] ||= []).push(q); } }); } return D; }
-const goal = Object.fromEntries(G(/./).map(k => [k.name, keyOf(k)])), dead = Object.keys(goal).filter(n => goal[n] == null); ok(!dead.length, 'mọi mốc đều đứng được', list(dead));
-let worst = [0], lost = [], reach; for (const s of xp) { const D0 = flood(goal[s.name]); reach ||= D0; for (const [n, g] of Object.entries(goal)) { if (n === s.name || g == null) continue; const d = D0.get(g); if (d == null) lost.push(`${s.name} -> ${n}`); else { const st = dxz(s, mk[n]), r = d / st; if (st > 40 && r / (/^Ruong/.test(n) ? 1.2 : 1) > worst[0]) worst = [r / (/^Ruong/.test(n) ? 1.2 : 1), s.name, n]; } } } ok(!lost.length, 'từ mọi chỗ xuất phát đi bộ tới mọi mốc', list(lost));
-ok(worst[0] < 1.35, 'đường đi so với đường thẳng (lưới tự nó dài hơn tới 1,08; rương được vòng thêm 1,2)', `tệ nhất ${worst[0].toFixed(2)} lần (${worst[1]} -> ${worst[2]})`);
-const homes = san.map(s => flood(goal[s.name], true)), stuck = [], far = [0]; let slow = [0]; for (const [n] of reach) { const key = n >> 2, x = Math.floor(key / 400) - N0, z = key % 400 - N0; homes.forEach((h, j) => { const d = h.get(n); if (d == null) { if (!j) stuck.push(`(${cx + x * S}, ${cz + z * S})`); } else { const st = Math.hypot(cx + x * S - san[j].p[0], cz + z * S - san[j].p[2]); if (st > 90 && d / st > slow[0]) slow = [d / st, `(${x * S}, ${z * S}) -> ${san[j].name}`]; } });
-  const d = Math.min(...tru.map(t => Math.hypot(cx + x * S - t.p[0], cz + z * S - t.p[2]))); if (d > far[0]) { far[0] = d; far[1] = `(${x * S}, ${z * S})`; } }
-ok(!stuck.length, 'không có chỗ kẹt: đứng đâu cũng chạy được về sân boss', `${reach.size} ô, ${list(stuck)}`); ok(slow[0] < 1.4, 'từ mọi nơi chạy khá thẳng tới 3 sân boss', `vòng nhất ${slow[0].toFixed(2)} lần, ${slow[1]}`);
-ok(far[0] <= 170.55, 'mỗi chỗ tới trụ chuông gần nhất <= 170 (cho lệch 0,5)', `xa nhất ${far[0].toFixed(1)} ở ${far[1]}`);
-{ let esc = 0; const seen = flood(goal.TamBanDo); const hi = new Map([[goal.TamBanDo, 1]]), q = [goal.TamBanDo]; while (q.length) { const n = q.pop(), key = n >> 2; const i = Math.floor(key / 400) - N0, k = key % 400 - N0; if (Math.abs(i) >= N0 - 3 || Math.abs(k) >= N0 - 3) esc++; around(key, cells.get(key)[n & 3], dy => dy <= 8, w => { if (!hi.has(w)) { hi.set(w, 1); q.push(w); } }); } ok(!esc, 'nhảy cũng không ra khỏi map', `${seen.size} ô đi bộ, ${hi.size} ô nếu nhảy 8 stud`);
-  const trap = [...hi.keys()].filter(n => !homes[0].has(n)); ok(trap.length < 1, 'chỗ nhảy lên được đều xuống được', list(trap.slice(0, 20).map(n => `(${(Math.floor((n >> 2) / 400) - N0) * S}, ${((n >> 2) % 400 - N0) * S})`))); }
-
-// có SanDau đặt vào, xoay góc vuông cho cổng (phía +Z, ban ngày mở) nhìn về giữa map, giống moveArena trong Run.luau: vẫn chạy được từ mọi chỗ xuất phát vào giữa sân
-const sd = kid(tree, 'SanDau'), tam = kid(sd, 'TamSan'), quay = s => { const q = Math.round(Math.atan2(cx - s.p[0], cz - s.p[2]) / (Math.PI / 2)), c = [1, 0, -1, 0][q & 3], n = [0, 1, 0, -1][q & 3], r = v => [c * v[0] + n * v[2], v[1], c * v[2] - n * v[0]]; return p => { const o = r(sub(p.p, tam.p)), C = [0, 1, 2].map(j => r(colm(p.R, j))); return shape({ ...p, p: s.p.map((v, i) => v + o[i]), R: [0, 1, 2].map(i => C.map(a => a[i])) }); }; }; for (const s of san) { const dat = quay(s), arena = all(sd, p => p.p && p.col).filter(p => !/^SongSat/.test(p.name) && !(/^RaoVoHinh/.test(p.name) && p.p[2] - tam.p[2] > 40 && Math.abs(p.p[0] - tam.p[0]) < 5)).map(dat);
-  { const de = all(sd, p => p.p && p.tr < 1 && p.p[1] + p.s[1] / 2 > 0.6).map(dat), hit = []; for (const a of de) for (const b of solidAll) if (touch(a, b, -0.2)) hit.push(full_name(a) + ' ~ ' + full_name(b)); ok(!hit.length, `${s.name}: sân xoay cổng về giữa map không đè lên cảnh`, list(hit)); }
-  grid([...solid, ...arena]); const h = flood(keyOf(s), true), r = [...xp, ...trai].map(k => { const d = h.get(keyOf(k)); return [d, k.name, d / dxz(k, s)]; }), w = r.reduce((a, b) => (b[0] ?? 1e9) > (a[0] ?? 1e9) ? b : a), v = r.reduce((a, b) => b[2] > a[2] ? b : a); ok(r.every(a => a[0] < 600), `${s.name} có sân đặt vào: chạy vào giữa sân được`, `xa nhất ${w[0]?.toFixed(0)} stud (${w[1]}), vòng nhất ${v[2].toFixed(2)} lần (${v[1]}, ${v[0]?.toFixed(0)} stud)`); }
-grid(solid);
-
-// ===== 5. chỗ trống quanh mốc =====
-const clear = (k, r, hi = 14) => solid.filter(p => p.p[1] + p.ext[1] > k.p[1] + 0.35 && [0, 30, 60, 90, 120, 150].some(a => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180), h = [r * 0.966, hi / 2, r * 0.259]; return touch({ p: [k.p[0], k.p[1] + 0.4 + hi / 2, k.p[2]], ax: [[c, 0, s], [0, 1, 0], [-s, 0, c]], h, ext: [r, hi / 2, r] }, p, -0.05); })).map(p => k.name + ': ' + full_name(p));
-const box = [...trai.flatMap(k => clear(k, 13.5)), ...tru.flatMap(k => clear(k, 6)), ...G(/^NhaNguyen/).flatMap(k => clear(k, 14, 26)), ...G(/^Ruong/).flatMap(k => clear(k, 2.4, 4)), ...xp.flatMap(k => clear(k, 7))]; ok(!box.length, 'quanh trại, trụ, nhà nguyện, rương, xuất phát đều trống', list(box));
-
-// ===== 6. lỗi hình: lơ lửng, mặt trùng nhau =====
-const vis = parts.filter(p => p.tr < 1), nv = hash(vis, 24), pairs = (fn) => { for (const p of vis) { const seen = new Set(); for (let x = p.p[0] - p.ext[0]; x < p.p[0] + p.ext[0] + 24; x += 24) for (let z = p.p[2] - p.ext[2]; z < p.p[2] + p.ext[2] + 24; z += 24) for (const q of nv(Math.min(x, p.p[0] + p.ext[0]), Math.min(z, p.p[2] + p.ext[2]))) if (q.ref > p.ref && !seen.has(q)) { seen.add(q); fn(p, q); } } };
-const par = new Map(vis.map(p => [p, p])), find = p => { while (par.get(p) !== p) p = par.get(p); return p; }; pairs((p, q) => { if (find(p) !== find(q) && touch(p, q, 0.12)) par.set(find(p), find(q)); }); const ground = vis.find(p => p.s[0] >= 600), fly = vis.filter(p => find(p) !== find(ground)); ok(!fly.length, 'không khối nào lơ lửng', list(fly.map(full_name)));
-const poly = (p, i) => { const [n, d] = p.pl[i]; let u = unit(Math.abs(n[1]) > 0.9 ? [1, 0, 0] : [n[2], 0, -n[0]]); u = unit(sub(u, n.map(v => v * dot(u, n)))); const v = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]], o = n.map(x => x * d); return { n, d, u, v, o }; };
-function overlap(p, q, i) { const f = poly(p, i); const B = Math.max(...p.ext) * 2 + 1, c = [dot(sub(p.p, f.o), f.u), dot(sub(p.p, f.o), f.v)]; let P = [[-B, -B], [B, -B], [B, B], [-B, B]].map(a => [a[0] + c[0], a[1] + c[1]]); for (const [n, d] of [...p.pl, ...q.pl]) { if (Math.abs(dot(n, f.n)) > 0.9995) continue; const a = dot(n, f.u), b = dot(n, f.v), e = d - dot(n, f.o), out = []; for (let k = 0; k < P.length; k++) { const s = P[k], t = P[(k + 1) % P.length], x = a * s[0] + b * s[1] - e, y = a * t[0] + b * t[1] - e; if (x <= 0) out.push(s); if (x * y < 0) { const r = x / (x - y); out.push([s[0] + (t[0] - s[0]) * r, s[1] + (t[1] - s[1]) * r]); } } P = out; if (P.length < 3) return 0; } let A = 0; for (let k = 0; k < P.length; k++) { const s = P[k], t = P[(k + 1) % P.length]; A += s[0] * t[1] - s[1] * t[0]; } return Math.abs(A) / 2; }
-const zf = []; pairs((p, q) => { if (!touch(p, q, 0.01)) return; for (let i = 0; i < p.pl.length; i++) for (const [n, d] of q.pl) if (dot(n, p.pl[i][0]) > 0.9995 && n[1] > -0.9 && Math.abs(d - p.pl[i][1]) < 0.045 && (p.color !== q.color || Math.abs(n[1]) > 0.9)) { const a = overlap(p, q, i); if (a > 0.5) { zf.push(`${full_name(p)} ~ ${full_name(q)} ${a.toFixed(0)} stud2`); return; } } }); ok(!zf.length, 'không có mặt phẳng trùng nhau gây nhấp nháy', `${zf.length} cặp ${list(zf)}`);
+const { D } = JSON.parse(execFileSync('D:\\tools\\luau\\luau.exe', ['tools/bo-cuc-json.luau', '-a', '1'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }));
+const SO = { TamBanDo: 0, SanBoss: 6, XuatPhat: 6, Trai: 37, BossNho: 6, Ruong: 64, TruChuong: 20, LaiBuon: 8, NhaNguyen: 7, LoRen: 1 }, kinds = Object.keys(SO).filter(k => SO[k]);
+ok(kinds.every(k => D[k]?.length === SO[k] && D[k].every((d, i) => d.i === i + 1)), 'đủ số mốc từng loại, đánh số liền', kinds.map(k => k + ' ' + (D[k]?.length ?? 0)).join(', '));
+const dxz = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), show = m => m[0].toFixed(0) + ' (' + m[1] + ' - ' + m[2] + ')', pairMin = (A, B) => { let m = [1e9]; for (const a of A) for (const b of B) if (a !== b && dxz(a, b) < m[0]) m = [dxz(a, b), a.ten, b.ten]; return m; };
+ok(kinds.every(k => D[k].every(d => Math.max(Math.abs(d.x), Math.abs(d.z)) < 1700 && d.cao > -30 && d.cao < 200)), 'mốc nằm trong map, không cái nào ở đồi viền');
+ok(D.Trai.every(d => [1, 2, 3].includes(d.Bac)) && D.Ruong.every(d => [1, 2, 3].includes(d.Bac) && d.Kieu), 'trại, rương đủ bậc và kiểu');
+let m = pairMin(D.SanBoss, D.SanBoss); ok(m[0] >= 180, 'sân boss cách nhau >= 180', show(m)); m = pairMin(D.SanBoss, D.XuatPhat); ok(m[0] >= 200, "sân boss cách chỗ xuất phát >= 200", show(m)); m = pairMin(D.Trai, D.XuatPhat); ok(m[0] >= 45, 'trại cách chỗ xuất phát >= 45', show(m)); m = pairMin(D.Trai, D.Trai); ok(m[0] >= 50, 'trại không chồng nhau', show(m));
+{ const avg = b => { const l = D.Trai.filter(d => d.Bac === b); return l.reduce((s, d) => s + Math.hypot(d.x, d.z), 0) / l.length; }; ok(avg(1) > avg(2) && avg(2) > avg(3), 'bậc trại tăng dần vào giữa', [1, 2, 3].map(b => avg(b).toFixed(0)).join(' > ')); }
+{ const far = [0]; for (let x = -1500; x <= 1500; x += 50) for (let z = -1500; z <= 1500; z += 50) { const d = Math.min(...D.TruChuong.map(t => dxz(t, { x, z }))); if (d > far[0]) { far[0] = d; far[1] = '(' + x + ', ' + z + ')'; } } ok(far[0] <= 900, "mỗi chỗ tới trụ chuông gần nhất <= 900", 'xa nhất ' + far[0].toFixed(0) + ' ở ' + far[1]); }
 
 // ===== 7. quái, vũ khí, đồ vật =====
 const span = m => { const l = all(m, p => p.p && p.tr < 1).map(p => { const ax = [0, 1, 2].map(j => colm(p.R, j)); return [p, [0, 1, 2].map(i => ax.reduce((s, a, j) => s + Math.abs(a[i]) * p.s[j] / 2, 0))]; }); return [0, 1, 2].map(i => [Math.min(...l.map(([p, e]) => p.p[i] - e[i])), Math.max(...l.map(([p, e]) => p.p[i] + e[i]))]); }, f1 = v => v.toFixed(1);

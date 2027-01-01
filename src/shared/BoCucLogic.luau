@@ -1,100 +1,73 @@
--- Bố cục map lớn, hàm thuần: chỗ nào cố định, chỗ nào xáo theo seed của TRẬN. Cùng seed thì lúc nào cũng ra y như nhau.
--- Mọi toạ độ ở đây đo từ mốc TamBanDo (x sang đông, z xuống nam). tools/tao-map-lon.mjs đọc chính các bảng này để dựng địa hình,
--- server/BoCuc dựng công trình theo B.plan. Đổi vị trí ô thì phải chạy lại tools/tao-map-lon.mjs rồi tests/map-lon.mjs.
+-- Bố cục một trận trên Map 1 "Thành Chuông Câm", hàm thuần: chỗ nào cố định, chỗ nào xáo theo seed của TRẬN. Cùng seed thì lúc nào cũng ra y như nhau.
+-- Công trình, đường, tường nằm sẵn trong map, toạ độ mọi điểm lấy ở Map1Data (x sang đông, z xuống nam, tâm map là 0, 0).
+-- Mỗi trận khác nhau ở: chỗ bắt đầu, 3 trong 6 sân boss và thứ tự, quân từng trại, boss nhỏ, chất của chỗ boss nhỏ, chỗ đứng của boss ngoài map.
+local D = script and require(script.Parent.Map1Data) or require("./Map1Data")
 local R = script and require(script.Parent.RunConfig) or require("./RunConfig")
 local B = {}
 
-B.HALF = 1200
-B.LAU_DAI = 150 -- nửa cạnh lâu đài (kể cả tường). Vùng quanh nó tới 280 không có ô nào
-B.NUA = { L = 100, V = 60, M = 60, N = 40, G = 40, B = 40, T = 20, R = 20, SB = 80, XP = 20, K = 10 } -- nửa cạnh từng cỡ ô
+B.HALF = D.HALF
 
--- Các ô. Tên ô = chữ + số thứ tự (N5). Không ô nào đè nhau, đè đường, suối hay vực
-B.O = {
-	L = { -- lớn: pháo đài, thị trấn
-		{ 620, 180 }, { -260, -700 }, { -300, 500 },
-	},
-	V = { -- vừa: trại chính, nhà thờ lớn, phế tích
-		{ 180, -420 }, { 980, 620 }, { -1020, -140 }, { -900, 1060 }, { 940, -1060 }, { -20, 580 }, { -660, -1060 }, { 1060, -300 },
-		{ 460, 1060 },
-	},
-	M = { -- chân núi: hầm mỏ
-		{ 580, -500 }, { -740, 780 }, { 460, 820 }, { -1060, -1060 },
-	},
-	N = { -- nhỏ: trại, nhà nguyện, tháp ấn, chòi. Ô 2i-1 và 2i nằm cạnh chỗ bắt đầu thứ i
-		{ -920, -800 }, { -1080, -480 }, { -480, -1000 }, { -80, -1080 }, { 600, -1000 }, { 280, -1080 }, { 920, -680 }, { 1080, -1000 },
-		{ 1000, 280 }, { 960, -120 }, { 600, 1000 }, { 1000, 960 }, { -480, 1000 }, { -80, 1080 }, { -1000, 840 }, { -960, 440 },
-		{ 360, 200 }, { -120, -400 }, { -560, 0 }, { 440, -400 }, { -120, 440 }, { -600, -480 },
-	},
-	G = { -- nghĩa địa: hầm mộ khóa
-		{ -600, -120 }, { 120, 840 }, { 520, -760 }, { -1080, 1080 }, { 1080, 480 }, { -960, -920 }, { 360, 80 },
-	},
-	B = { -- bãi trống: boss ngoài map
-		{ 480, -200 }, { 240, 1080 }, { -800, -160 }, { -880, 880 }, { -200, -1080 }, { 800, -1080 }, { 1080, 800 }, { -1080, -920 },
-		{ 120, 400 }, { 1080, 40 }, { -240, -480 }, { 320, -760 },
-	},
-	T = { -- Trụ Chuông
-		{ 780, 740 }, { -340, -220 }, { 340, -860 }, { -780, 900 }, { 20, 900 }, { 20, 420 }, { 300, -340 }, { -860, -700 },
-		{ 820, -700 }, { -820, 100 }, { -260, -860 }, { 780, 60 },
-	},
-	R = { -- lò rèn
-		{ 260, 540 }, { -1060, 140 }, { 1020, -500 }, { -140, -940 }, { -580, 1100 },
-	},
-}
-B.SAN_BOSS = {
-	{ 720, -240 }, { 160, -840 }, { -760, -480 }, { -800, 240 }, { -160, 760 }, { 560, 560 },
-}
-B.XUAT_PHAT = {
-	{ -1060, -740 }, { -340, -1060 }, { 460, -1060 }, { 1060, -740 }, { 1060, 140 }, { 740, 1060 }, { -340, 1060 }, { -1060, 700 },
-}
-B.KHO = { -- góc khuất: kho báu, bọ đeo bùa
-	{ -700, -300 }, { -60, -840 }, { 760, -920 }, { 960, -560 }, { 830, 290 }, { 380, 640 },
-	{ 840, 860 }, { -60, 940 }, { -410, 900 }, { -860, 600 }, { -1080, 300 }, { 380, -120 },
-	{ -290, 350 }, { -560, -820 },
-}
+-- Map 1 không có mấy thứ này (vực, cầu, cột gió, dây gió của map cũ): để bảng rỗng cho chỗ nào còn đọc
+B.VUC = {} :: { any }
+B.CAU = {} :: { any }
+B.COT_GIO = {} :: { any }
+B.DAY_GIO = {} :: { any }
 
--- Địa hình cố định
-B.SUOI = { { -840, -1240 }, { -840, -960 }, { -680, -800 }, { -440, -560 }, { -440, 240 }, { -560, 400 }, { -560, 800 }, { -680, 960 }, { -680, 1240 } }
-B.VUC = { { 320, -680, 560, -640 }, { 520, -640, 800, -600 } } -- x0, z0, x1, z1. Rơi xuống thì được đưa về mép (server/DiChuyenMap)
-B.VUC_SAU = 60
-B.CAU = { { 420, -660, 14 } } -- cầu bắc qua vực: x, z, rộng
--- đoạn đường mòn: x0, z0, x1, z1
-B.DUONG = {
-	{ -1100, -780, -1100, -620 }, { -1100, -780, -1020, -860 }, { -1100, -620, -660, -180 }, { -1100, 660, -1100, 700 }, { -1100, 660, -940, 500 },
-	{ -1020, -860, -800, -860 }, { -940, 500, -540, 500 }, { -900, -420, -900, 500 }, { -800, -860, -720, -940 }, { -720, -940, -420, -940 },
-	{ -660, -180, -400, -180 }, { -540, 500, -220, 180 }, { -540, 500, -380, 660 }, { -420, -940, -380, -980 }, { -420, 380, -420, 500 },
-	{ -400, -180, -220, 0 }, { -380, -1060, -380, -500 }, { -380, -1020, 380, -1020 }, { -380, -500, -100, -220 }, { -380, 660, -380, 1060 },
-	{ -380, 780, -220, 620 }, { -220, -180, -220, 180 }, { -220, -180, -180, -220 }, { -220, 180, -180, 220 }, { -220, 620, -180, 620 },
-	{ -180, -220, 180, -220 }, { -180, 220, 180, 220 }, { -180, 380, -180, 620 }, { -180, 380, -20, 220 }, { 0, -400, 260, -660 },
-	{ 0, -400, 0, -220 }, { 60, 220, 180, 340 }, { 180, -220, 220, -180 }, { 180, 220, 220, 180 }, { 180, 340, 180, 380 },
-	{ 180, 380, 700, 900 }, { 220, -180, 220, 180 }, { 220, -60, 500, -340 }, { 220, 0, 880, 0 }, { 260, -900, 420, -1060 },
-	{ 260, -900, 260, -660 }, { 400, 0, 420, 20 }, { 420, -1060, 420, -1020 }, { 420, -1020, 700, -740 }, { 420, 20, 420, 100 },
-	{ 420, 100, 500, 180 }, { 500, -340, 700, -340 }, { 700, -740, 1020, -740 }, { 700, -340, 1020, -660 }, { 700, 460, 1020, 140 },
-	{ 700, 460, 700, 1060 }, { 880, -520, 880, 0 }, { 880, 0, 1020, 140 }, { 1020, -740, 1020, -660 },
-}
-B.COT_GIO = { -- đứng vào là bị hất lên. Hai cái đầu nằm sát tường lâu đài, đủ cao để đáp lên mặt tường
-	{ -172, -100 }, { 172, 104 },
-	{ 490, -596 }, { 490, -732 }, { 660, -560 }, { 660, -680 }, { -660, -560 }, { -700, 560 },
-	{ 700, 320 }, { 80, 720 }, { -60, -620 }, { -1040, -300 },
-}
-B.DAY_GIO = { -- hai đầu dây, đi được cả hai chiều
-	{ { -1000, -820 }, { -300, -360 } }, { { -1020, 540 }, { -320, 320 } }, { { 1000, -820 }, { 300, -260 } },
-	{ { 860, 940 }, { 300, 300 } }, { { -550, -590 }, { -930, 120 } }, { { 640, -900 }, { 960, -420 } },
-}
-
-B.LOAI_LON = { PhaoDai = true, ThiTran = true, NhaThoLon = true, PheTich = true, TraiChinh = true, HamMo = true, Thap = true } -- thấy trên bản đồ từ đầu trận
-B.KIEU = { Trai = 3, TraiChinh = 2, NhaNguyen = 2, NhaThoLon = 1, PhaoDai = 2, PheTich = 2, HamMo = 1, Thap = 2, ThiTran = 1, Choi = 3, Nguc = 2, LoRen = 1, TruChuong = 2, BossMap = 2 }
-
-B.CHAT = { TraiChinh = true, NhaThoLon = true, PhaoDai = true, PheTich = true } -- mấy loại này mang chất (ChatLogic): đồ trong đó hay ra đúng chất đó, bản đồ có chấm màu
+B.LOAI_LON = { BossNho = true } -- thấy trên bản đồ từ đầu trận
+B.CHAT = { BossNho = true } -- sáu chỗ có boss nhỏ mang chất (ChatLogic): đồ ở đó, rương quanh đó hay ra đúng chất ấy
 local CHAT = { "lua", "set", "thanh", "mau", "bang", "doc" } -- như ChatLogic.ORDER
 
--- vùng của một chỗ: rung (rừng chết) | dam (đầm) | nui (đá) | dong (đồng tro) | thanh (quanh lâu đài)
+-- Boss ngoài map đứng ở đâu: bãi phẳng trong đĩa bán kính 26 không vướng gì (đo bằng tia trong Studio, bài chayM1 kiểm lại), cách mọi trại từ 110 stud.
+-- y = mặt đất. Số thứ tự là id nên chỉ thêm vào cuối. 1-6 là sân boss đêm: sân nào trận này không dùng thì mới tính
+B.BAI = {} :: { any }
+for i, p in D.DIEM.SanBoss do
+	B.BAI[i] = { x = p.x, y = p.cao, z = p.z, san = i, ten = p.ten }
+end
+for _, p in {
+	{ 8, 0.8, 1134, "Cây Treo Xác" }, { 1168, 0, -235, "Trạm Gác Đổ Phía Đông" }, { -1096, 1.2, -619, "Vòng Đá Cổ" },
+	{ -1485, 0.3, -164, "Trạm Gác Đổ Phía Tây" }, { 916, 0, -994, "Xe Đá Đổ" }, { 1223, 0, -600, "Ruộng Bù Nhìn" },
+	{ 62, 0, -709, "Mảng Tường Bắn Rơi" }, { -1395, 2.1, 1379, "Nghĩa Địa Làng" }, { 311, 6.2, 775, "Bãi Quân Tan" },
+	{ -347, 0, -720, "Nhịp Cầu Rơi" }, { -619, 1, -607, "Xe Tiếp Tế Bỏ Lại" }, { 1503, 0, -1409, "Trại Ngựa Chết" },
+	{ 660, 0, -1474, "Bãi Đá Tế" }, { -1256, 0, 1076, "Bia Đầu Làng" }, { 297, 0, 1112, "Giếng Khô Ngã Ba" },
+} do
+	table.insert(B.BAI, { x = p[1], y = p[2], z = p[3], ten = p[4] })
+end
+B.XA_XUAT_PHAT = 400 -- boss ngoài map cách chỗ bắt đầu ít nhất chừng này
+B.XA_SAN = 230 -- và cách tâm sân boss của trận: lòng sân 140 + dây xích 62 + một ít
+
+-- vùng của một chỗ: thanh (trong tường thành và dải chân tường) | dong (đồng, sông phía nam và đông) | nui (đồi đá, mỏ đông bắc) | rung (rừng khô phía tây) | lang (làng cháy tây nam)
 function B.vung(x: number, z: number): string
-	if math.max(math.abs(x), math.abs(z)) < 380 and x > -440 then
+	if x * x + z * z < 640 * 640 then
 		return "thanh"
-	elseif x < -440 or x < -560 and z > 300 then
-		return z < 60 and "rung" or "dam"
+	elseif x < 0 and z < 600 or x < -1300 and z < 900 then
+		return "rung"
+	elseif x < -300 and z >= 600 then
+		return "lang"
 	end
-	return z < 40 and "nui" or "dong"
+	return x > 0 and z < -350 and "nui" or "dong"
+end
+
+-- góc quay (độ) để mặt trước (-Z) của vật đứng ở (x, z) nhìn về (tx, tz)
+function B.huong(x: number, z: number, tx: number, tz: number): number
+	return math.deg(math.atan2(x - tx, z - tz))
+end
+
+-- quay ra con đường gần nhất: người vẽ đặt sạp, trụ chuông, nhà nguyện theo đúng luật này (RADUONG trong tools/map1/cho-nho.luau)
+function B.raDuong(x: number, z: number): number
+	local best, bx, bz = math.huge, 0, 0
+	for _, road in D.DUONG do
+		for i = 1, #road.diem - 1 do
+			local ax, az = road.diem[i][1], road.diem[i][2]
+			local ux, uz = road.diem[i + 1][1] - ax, road.diem[i + 1][2] - az
+			local t = math.clamp(((x - ax) * ux + (z - az) * uz) / math.max(ux * ux + uz * uz, 1e-6), 0, 1)
+			local qx, qz = ax + ux * t, az + uz * t
+			local d = math.sqrt((x - qx) ^ 2 + (z - qz) ^ 2)
+			if d < best and d > 3 then
+				best, bx, bz = d, qx, qz
+			end
+		end
+	end
+	return B.huong(x, z, bx, bz)
 end
 
 -- bộ số ngẫu nhiên lặp lại được, mỗi việc (salt) một dãy riêng để thêm việc mới không làm xáo việc cũ
@@ -154,7 +127,7 @@ local function spread(rand, free, n: number, already, gap: number)
 	return out
 end
 
--- quân của một trại, theo độ khó 1..3 của chỗ đó (Attribute của mốc Trai)
+-- quân của một trại, theo độ khó 1..3 của chỗ đó (Bac trong Map1Data)
 local QUAN = {
 	{ { 3, 2, 0 }, { 4, 0, 1 }, { 2, 3, 0 }, { 3, 1, 1 } },
 	{ { 3, 1, 2 }, { 4, 1, 1 }, { 3, 2, 1 } },
@@ -165,15 +138,7 @@ function B.quan(rand, bac: number, elite: boolean?)
 	return { Bac = bac, Linh = q[1], Cho = q[2], Xa = q[3], TinhNhue = elite or bac >= 3 or bac == 2 and rand() < 0.4 }
 end
 
-local function slots(kind: string)
-	local out = {}
-	for i, p in B.O[kind] do
-		table.insert(out, { id = kind .. i, x = p[1], z = p[2] })
-	end
-	return out
-end
-
--- quay mặt trước (-Z) về giữa map, tròn theo góc vuông
+-- quay về giữa map, tròn theo góc vuông (dời sân boss chỉ quay từng góc vuông)
 local function inward(x: number, z: number): number
 	if math.abs(x) > math.abs(z) then
 		return x > 0 and 90 or -90
@@ -181,169 +146,104 @@ local function inward(x: number, z: number): number
 	return z > 0 and 0 or 180
 end
 
+-- hướng của mấy thứ dựng sẵn trong map mà không theo luật raDuong
+local QUAY = {
+	NhaNguyen1 = B.huong(0, 0, 0.669, 0.743), -- nhà nguyện trong nghĩa địa (tools/map1/nghia-dia.luau)
+	LoRen1 = B.huong(0, 0, -0.499, 0.867), -- tools/map1/san-tap.luau
+	TruChuong1 = 180, -- trên nền tháp
+}
+
+local MA = { Trai = "T", BossNho = "BN", LaiBuon = "LB", TruChuong = "TC", NhaNguyen = "NN", LoRen = "LR" }
+B.NHA_NGUYEN = 3 -- mỗi trận chừng này nhà nguyện còn đèn trong 7 cái
+B.THU_TU = { "Trai", "BossNho", "LaiBuon", "TruChuong", "NhaNguyen", "LoRen" }
+
 -- ===== bố cục của một trận =====
--- { seed, xuatPhat = { i, x, z, yaw }, sanBoss = { { i, x, z, yaw } x3 },
---   o = { { id, loai, x, z, yaw, vung, kieu, quan = { Bac, Linh, Cho, Xa, TinhNhue }?, ngay = 1|2 (boss ngoài map) } },
---   khoBau = { { x, z, o = id pháo đài } }, bo = { { x, z, o } }, lauDai = { san, ham, noc } số 1..3 / 0..1 để bốc quân và boss }
+-- { seed, xuatPhat = { i, x, z, yaw }, sanBoss = { { i, x, z, yaw } x3 }, khoBau = {}, bo = {},
+--   o = { { id, loai, i, x, y, z, yaw, vung, ten, khu?, chat?, quan = { Bac, Linh, Cho, Xa, Qua, TinhNhue, Doi }?, ngay = 1|2 (boss ngoài map) } } }
 function B.plan(seed: number)
 	local out: any = { seed = seed, o = {}, sanBoss = {}, khoBau = {}, bo = {} }
-	local yawRand, kindRand, quanRand = B.rng(seed, 2), B.rng(seed, 3), B.rng(seed, 4)
-	local function put(slot, loai: string, extra)
-		local o: any = {
-			id = slot.id, loai = loai, x = slot.x, z = slot.z, yaw = (int(yawRand, 1, 4) - 1) * 90,
-			vung = B.vung(slot.x, slot.z), kieu = int(kindRand, 1, B.KIEU[loai]),
-		}
-		for k, v in extra or {} do
-			o[k] = v
-		end
-		table.insert(out.o, o)
-		return o
-	end
 
 	-- chỗ bắt đầu, sân boss từng đêm
 	local rand = B.rng(seed, 1)
-	local xp = int(rand, 1, #B.XUAT_PHAT)
-	local start = { x = B.XUAT_PHAT[xp][1], z = B.XUAT_PHAT[xp][2] }
-	out.xuatPhat = { i = xp, x = start.x, z = start.z, yaw = inward(start.x, start.z) }
-	local sites = {}
-	for i, p in B.SAN_BOSS do
-		sites[i] = { i = i, x = p[1], z = p[2], yaw = inward(p[1], p[2]) }
-	end
-	sites = shuffled(rand, sites)
-	for i = 1, 3 do
-		out.sanBoss[i] = sites[i]
-	end
-
-	-- lâu đài
-	rand = B.rng(seed, 5)
-	out.lauDai = { san = int(rand, 1, 3), ham = rand(), noc = rand() }
-	table.insert(out.o, { id = "LD", loai = "LauDai", x = 0, z = 0, yaw = 0, vung = "thanh", kieu = out.lauDai.san })
-
-	-- ô nhỏ: cạnh chỗ bắt đầu luôn có một trại dễ và một nhà nguyện
-	rand = B.rng(seed, 6)
-	local n = slots("N")
-	local easy, chapel = n[xp * 2 - 1], n[xp * 2]
-	table.remove(n, xp * 2)
-	table.remove(n, xp * 2 - 1)
-	local chapels = spread(rand, n, rand() < 0.15 and 3 or 2, { chapel }, 700)
-	table.insert(chapels, 1, chapel)
-	local towers = spread(rand, n, 3, {}, 700)
-	local camps = spread(rand, n, int(rand, 7, 9), { easy }, 330)
-	table.insert(camps, 1, easy)
-	local huts = spread(rand, n, math.min(#n, int(rand, 4, 6)), {}, 500)
-	for i, s in camps do
-		local d = math.max(math.abs(s.x), math.abs(s.z)) -- càng gần lâu đài càng khó
-		put(s, "Trai", { quan = i == 1 and { Bac = 1, Linh = 3, Cho = 1, Xa = 0, TinhNhue = false } or B.quan(quanRand, d < 520 and 3 or d < 900 and 2 or 1) })
-	end
-	for _, s in chapels do
-		put(s, "NhaNguyen")
-	end
-	for _, s in towers do
-		put(s, "Thap")
-	end
-	for _, s in huts do
-		put(s, "Choi")
-	end
-
-	-- ô vừa, ô lớn
-	rand = B.rng(seed, 7)
-	local v = slots("V")
-	for _, s in spread(rand, v, 2, {}, 900) do
-		put(s, "TraiChinh", { quan = B.quan(quanRand, math.max(math.abs(s.x), math.abs(s.z)) < 700 and 3 or 2, true) })
-	end
-	for _, s in spread(rand, v, 2, {}, 900) do
-		put(s, "NhaThoLon")
-	end
-	for _, s in spread(rand, v, 4, {}, 500) do
-		put(s, "PheTich")
-	end
-	local forts = shuffled(rand, slots("L"))
-	put(forts[1], "PhaoDai")
-	put(forts[2], "PhaoDai")
-	if rand() < 0.6 then
-		put(forts[3], "ThiTran")
-	end
-	for _, s in spread(rand, slots("M"), int(rand, 2, 3), {}, 700) do
-		put(s, "HamMo")
-	end
-	for _, s in spread(rand, slots("G"), 5, {}, 500) do
-		put(s, "Nguc")
-	end
-	for _, s in spread(rand, slots("R"), 2, {}, 900) do
-		put(s, "LoRen")
-	end
-
-	-- Trụ Chuông: bỏ bớt nhiều nhất 2 trụ, không bỏ trụ gần chỗ bắt đầu
-	rand = B.rng(seed, 8)
-	local bells = slots("T")
-	for _ = 1, int(rand, 0, 2) do
-		local i = int(rand, 1, #bells)
-		if dist(bells[i], start) > 450 then
-			table.remove(bells, i)
+	local first = D.DIEM.XuatPhat[int(rand, 1, #D.DIEM.XuatPhat)]
+	out.xuatPhat = { i = first.i, x = first.x, z = first.z, yaw = B.huong(first.x, first.z, 0, 0) }
+	for k, p in shuffled(rand, D.DIEM.SanBoss) do
+		if k <= 3 then
+			out.sanBoss[k] = { i = p.i, x = p.x, z = p.z, yaw = inward(p.x, p.z) }
 		end
 	end
-	for _, s in bells do
-		put(s, "TruChuong")
+
+	-- trại gần chỗ bắt đầu nhất (mà người vẽ không ghi sẵn quân) luôn dễ
+	local easy
+	for _, p in D.DIEM.Trai do
+		if not p.Linh and p.DiaDiem ~= "LauDai" and (not easy or dist(p, first) < dist(easy, first)) then
+			easy = p
+		end
 	end
 
-	-- boss ngoài map: ngày 1 có 2-3 con, ngày 2 thêm cho đủ 7-8 con. Không đứng ngay chỗ bắt đầu
+	-- trận này nhà nguyện nào còn đèn (cầu nguyện được): map có 7, mở cả thì đêm nào cũng đầy bình
+	local lit = {}
+	for k, p in shuffled(B.rng(seed, 6), D.DIEM.NhaNguyen) do
+		lit[p.i] = k <= B.NHA_NGUYEN
+	end
+
+	local quanRand, chatRand, chats = B.rng(seed, 4), B.rng(seed, 11), {}
+	for _, loai in B.THU_TU do
+		for _, p in D.DIEM[loai] do
+			if loai == "NhaNguyen" and not lit[p.i] then
+				continue
+			end
+			local o: any = {
+				id = MA[loai] .. p.i, loai = loai, i = p.i, x = p.x, y = p.cao, z = p.z, vung = B.vung(p.x, p.z), ten = p.ten, khu = p.Khu,
+				yaw = QUAY[loai .. p.i] or (loai == "Trai" or loai == "BossNho") and B.huong(p.x, p.z, 0, 0) or B.raDuong(p.x, p.z),
+			}
+			if loai == "Trai" then
+				local q = B.quan(quanRand, p.Bac) -- bốc cả khi không dùng, để ghi thêm quân cho một trại không làm xáo các trại sau
+				if p.Linh then
+					q = { Bac = p.Bac, Linh = p.Linh, Cho = p.Cho or 0, Xa = p.Xa or 0, Qua = p.Qua or 0, TinhNhue = p.TinhNhue == true }
+				elseif p == easy then
+					q = { Bac = 1, Linh = 3, Cho = 1, Xa = 0, TinhNhue = false }
+				end
+				q.Doi = p.DiaDiem == "LauDai" or nil -- đội quân của thành (BossMapLogic.QUAN, đổi theo trận) giữ chỗ này
+				o.quan = q
+			elseif B.CHAT[loai] then -- xáo cả 6 chất rồi chia lần lượt: trận nào cũng đủ
+				if #chats == 0 then
+					chats = shuffled(chatRand, CHAT)
+				end
+				o.chat = table.remove(chats)
+			end
+			table.insert(out.o, o)
+		end
+	end
+
+	-- boss ngoài map: ngày 1 có 2-3 con, ngày 2 thêm cho đủ 7-8 con
 	rand = B.rng(seed, 9)
-	local fields = {}
-	for _, s in slots("B") do
-		if dist(s, start) > 300 then
-			table.insert(fields, s)
+	local free = {}
+	for i, p in B.BAI do
+		local ok = dist(p, first) >= B.XA_XUAT_PHAT
+		for _, s in out.sanBoss do
+			ok = ok and dist(p, s) >= B.XA_SAN
+		end
+		if ok then
+			table.insert(free, { i = i, x = p.x, y = p.y, z = p.z, ten = p.ten })
 		end
 	end
-	local early = spread(rand, fields, int(rand, 2, 3), {}, 900)
-	local late = spread(rand, fields, int(rand, 7, 8) - #early, early, 450)
+	local early = spread(rand, free, int(rand, 2, 3), {}, 1100)
+	local late = spread(rand, free, int(rand, 7, 8) - #early, early, 600)
 	for day, list in { early, late } do
 		for _, s in list do
-			put(s, "BossMap", { ngay = day })
-		end
-	end
-
-	-- kho báu và bọ đeo bùa: chỗ khuất gần pháo đài, chỉ hiện khi đọc bản đồ trong đó
-	rand = B.rng(seed, 10)
-	local hide = {}
-	for i, p in B.KHO do
-		hide[i] = { x = p[1], z = p[2] }
-	end
-	local function closest(o)
-		table.sort(hide, function(a, b)
-			return dist(a, o) < dist(b, o)
-		end)
-		local p = table.remove(hide, int(rand, 1, 2)) :: any
-		return { x = p.x, z = p.z, o = o.id }
-	end
-	for i, s in { forts[1], forts[2] } do
-		table.insert(out.khoBau, closest(s))
-		table.insert(out.bo, closest(s))
-		if i == 2 and rand() < 0.5 then
-			table.insert(out.bo, closest(s))
-		end
-	end
-
-	-- chất của địa điểm: xáo cả 6 rồi chia lần lượt, trận nào cũng đủ 6 chất
-	rand = B.rng(seed, 11)
-	local pool = {}
-	for _, o in out.o do
-		if B.CHAT[o.loai] then
-			if #pool == 0 then
-				pool = shuffled(rand, CHAT)
-			end
-			o.chat = table.remove(pool)
+			table.insert(out.o, {
+				id = "BM" .. s.i, loai = "BossMap", i = s.i, x = s.x, y = s.y, z = s.z, vung = B.vung(s.x, s.z), ten = s.ten,
+				yaw = B.huong(s.x, s.z, 0, 0), ngay = day,
+			})
 		end
 	end
 	return out
 end
 
--- tên Model trong art/CongTrinh.rbxm
-function B.model(o): string
-	return o.loai .. "_" .. o.kieu
-end
-
-if R.MAP == 2 then
-	require(script.Parent.RungMap).apply(B)
+-- Map 2, Map 3: thay cả bố cục bằng bảng của map đó
+if R.RIENG then
+	require(R.MAP == 2 and script.Parent.RungMap or script.Parent.DamMap).apply(B)
 end
 
 return B

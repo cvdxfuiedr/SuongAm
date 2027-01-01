@@ -1,4 +1,4 @@
--- Autotest phòng ẩn của Map 1: tường giả, rương, quái canh, thử đúng chỗ trên map thật. Place test phải ghép Map 1 trước như chayMap1CQ.
+-- Autotest phòng ẩn của Map 1: tường giả, rương, quái canh, thử đúng chỗ trên map thật.
 local CoQuan = require(script.Parent.CoQuan)
 local Fog = require(script.Parent.Fog)
 
@@ -15,10 +15,7 @@ return function(t)
 	task.wait(1.5)
 	Fog.stop()
 	Mobs.clear()
-	local hinh = workspace.BanDo.Hinh -- cất map cũ, cho Map 1 vào đúng chỗ code coi là đất
-	hinh:ClearAllChildren()
-	workspace.BanDo.CongTrinh:ClearAllChildren()
-	map1.Parent = hinh
+	require(script.Parent.CanhGac).NEAR = 0 -- quái canh trại đừng chen vào
 	CoQuan.start(1)
 	local _, by, mem = CoQuan.debug()
 	local n = {}
@@ -114,6 +111,7 @@ return function(t)
 		check(ten(e) .. ": từ xa, từ bên kia vách không mở được, không lộ lời nhắc và cột sáng", not xa and not xuyen and (not lo or not lo.hien) and not r.cot, ("xa %s xuyên %s vách %s hiện %s kèm %s"):format(tostring(xa), tostring(xuyen), tostring(vach ~= nil), tostring(lo and lo.hien), r.them))
 		check(ten(e) .. ": bấm lần hai không được thêm", Loot.state(p).souls == sau)
 	end
+	require(script.Parent.CanhGac).NEAR = 60 -- lính canh cơ quan cũng gọi theo số này, mở lại vừa đủ gần
 	for _, e in by.QuaiAn or {} do
 		local look, c = flat(e.cf.LookVector).Unit, e.cf.Position
 		Mobs.clear()
@@ -127,6 +125,7 @@ return function(t)
 		check(ten(e) .. ": hạ rồi thì thôi hẳn", until_(function() return mem[e.key] == true end, 3) and not until_(function() return e.mob ~= nil end, 2))
 		me().f.invulnUntil = 0
 	end
+	require(script.Parent.CanhGac).NEAR = 0
 	do -- sang ngày hôm sau: tường đã tan vẫn mở, rương đã mở vẫn là đã mở
 		CoQuan.start(2)
 		local con = 0

@@ -3,7 +3,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local L = require(ReplicatedStorage.Shared.BuonRongLogic)
 local ArtNames = require(ReplicatedStorage.Shared.ArtNames)
-local Nen = require(ReplicatedStorage.Shared.Nen)
 
 local V = {}
 local ctx, folder
@@ -11,8 +10,7 @@ local hinh = nil -- { model, phan = { [tên] = { khop, cha, parts, offs } }, thu
 local chu, tin = nil, nil -- chữ thuộc tính đang có và bản đã đọc
 local y, goalY, lookAt, yaw = nil, nil, 0, nil
 local di = 0 -- 0 đứng, 1 đang đi
-local ray = RaycastParams.new()
-ray.FilterType, ray.RespectCanCollide = Enum.RaycastFilterType.Include, true
+local ray = require(script.Parent.DatNen).ray(true)
 local FAR = 260
 local THU = { "Than", "Dau", "TayTrai", "Den", "TayPhai", "ChanTrai", "ChanPhai" }
 local CHA = { Dau = "Than", TayTrai = "Than", TayPhai = "Than", Den = "TayTrai" }
@@ -73,7 +71,6 @@ function V.start(c)
 	folder = Instance.new("Folder")
 	folder.Name = "BuonRongTam"
 	folder.Parent = workspace
-	Nen.gan(ray)
 end
 
 local function xoay(x: number, yy: number, z: number): CFrame

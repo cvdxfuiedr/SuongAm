@@ -4,7 +4,6 @@ local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local R = require(Shared.RunConfig)
-local Nen = require(Shared.Nen)
 local FogLogic = require(Shared.FogLogic)
 local Fog = require(script.Parent.Fog)
 local Mobs = require(script.Parent.Mobs)
@@ -12,10 +11,17 @@ local Loot = require(script.Parent.Loot)
 local BoCuc = require(script.Parent.BoCuc)
 local Sanh = require(script.Parent.Sanh)
 local Kho = require(script.Parent.Kho)
+local Dat = require(script.Parent.DatDung)
+local VongSan = require(script.Parent.VongSan)
+local Nuoc = require(script.Parent.Nuoc) -- nước lên xuống của Map 3, map khác thì không làm gì
 local Night = require(Shared.NightConfig)
 local K = require(Shared.KinhLogic)
 local DoKho = require(Shared.DoKhoLogic)
+local MatDat = require(Shared.MatDat)
 local CQ = require(Shared.CoQuanLogic)
+local Ngan = require(Shared.TranNganLogic)
+local ChonTran = require(script.Parent.ChonTran)
+local VaoLai = require(script.Parent.VaoLai)
 -- hầm mộ, lò rèn (DiaDiem), sự kiện trong ngày (SuKien), cột gió và trèo gờ (DiChuyenMap), cơ quan trong map (CoQuan): file nào chưa có thì ngày vẫn chạy, chỉ thiếu phần đó
 local EXTRA = {}
 for _, name in { "DiaDiem", "SuKien", "DiChuyenMap", "CoQuan" } do
@@ -35,24 +41,26 @@ end
 -- stage: wait | lobby | day | dusk | night | dawn | camp | result. day: 1..3, đêm n thuộc ngày n
 -- seed: của trận, startAt: đầu ngày, beganAt: đầu trận, sites: sân boss của từng ngày
 -- bac: bậc Sương Đặc, chốt lúc rời sảnh. forceKho: bài test ép bậc
+-- ngan: đang đi trận ngắn (1 ngày, 1 đêm), chốt lúc rời sảnh. Số ở shared/TranNganLogic
 -- skipLobby = true: không qua sảnh, hết trận vào luôn trận mới (autotest)
-local Run = { stage = "wait", bac = 0, forceKho = nil, day = 1, seed = 0, startAt = 0, beganAt = 0, plan = nil, site = nil, sites = {}, skipLobby = false }
+local Run = { stage = "wait", ngan = false, bac = 0, forceKho = nil, day = 1, seed = 0, startAt = 0, beganAt = 0, plan = nil, site = nil, sites = {}, skipLobby = false }
 local Fight, api, moc
 local stageAt, nextAt = 0, 0
 local respawn = {} -- [player] = { at = lúc dậy, x, z = chỗ chết }
 local nights = {} -- [UserId] = có mặt lúc hạ boss mấy đêm. Rời ra vào lại vẫn còn
 local gateAt = 0
 local gate = {} -- { part, transparency, collide }
-local NIGHT = R.DAY[#R.DAY].at
-local RUNG = R.MAP == 2
+local RIENG = R.RIENG
 local DUSK = 0.7 -- màn hình tối đi rồi mới dời người
 local CALM = 1.5 -- sảnh, trại: mất nhân vật thì chừng này giây sau dậy lại, không bị phạt
 
 local down = RaycastParams.new()
 down.FilterType = Enum.RaycastFilterType.Include
+down.RespectCanCollide, down.IgnoreWater = true, true
+-- from: dò từ độ cao này xuống. Bỏ trống thì từ trên ngọn tháp, coi chừng trúng mái nhà
 local function ground(x: number, z: number, from: number?): CFrame
-	down.FilterDescendantsInstances = Nen.list()
-	local hit = workspace:Raycast(Vector3.new(x, from or 250, z), Vector3.new(0, -400, 0), down)
+	down.FilterDescendantsInstances = MatDat.list()
+	local hit = workspace:Raycast(Vector3.new(x, from or Dat.CAO, z), Vector3.new(0, -Dat.SAU, 0), down)
 	return CFrame.new(x, hit and hit.Position.Y or 0, z)
 end
 
@@ -65,17 +73,21 @@ local lastMsg = nil
 local function setStage(s: string, info)
 	Run.stage, stageAt = s, api.clock()
 	local msg = info or {}
-	msg.stage, msg.day = s, Run.day
+	msg.stage, msg.day, msg.ngan = s, Run.day, Run.ngan or nil
 	lastMsg = msg
 	Fight.toAll("run", msg)
+	if Run.onStage then -- DoLuong nghe
+		Run.onStage(s, msg)
+	end
 end
 
 local function team(): { any }
 	return api.players()
 end
 
--- ban ngày cổng sân boss mở toang, đêm xuống thì đóng lại
+-- ban ngày sân boss mở toang, đêm xuống thì vòng sương khép lại (VongSan). gate: song sắt của SanDau cũ, map có sân dựng sẵn thì không còn
 local function setGate(open: boolean)
+	VongSan.set(not open)
 	for _, g in gate do
 		g[1].CanCollide = not open and g[3]
 		g[1].Transparency = open and 1 or g[2]
@@ -89,8 +101,8 @@ local function setGate(open: boolean)
 	end
 end
 
--- dời sân tới mốc, xoay cổng (phía +Z của sân) về giữa map để ai cũng tới thẳng được cửa.
--- Xoay theo góc vuông cho vừa nền. tests/ban-do.mjs tính y như vậy
+-- dời các mốc luật của sân (TamSan, DiemBoss, DiemNguoi, vòng sương) tới sân của đêm đó, xoay phía +Z của sân về giữa map theo góc vuông:
+-- người đứng phía giữa map, trại nghỉ cũng ở phía đó
 local function moveArena(site: BasePart)
 	local san = workspace.SanDau
 	local to = moc.TamBanDo.Position - site.Position
@@ -103,30 +115,46 @@ end
 local function altar()
 	if EXTRA.CoQuan then
 		EXTRA.CoQuan.altar(workspace.SanDau.TamSan.CFrame, function(cf)
-			return ground(cf.X, cf.Z, cf.Y + 9) * cf.Rotation
+			return ground(cf.X, cf.Z, cf.Y + 12) * cf.Rotation
 		end)
 	end
 end
 
+-- Map 1 dựng sẵn cảnh 6 sân: bỏ hết hình và khối chặn của SanDau cũ, chỉ giữ ba mốc luật, thêm vòng sương
+local RULE = { TamSan = true, DiemBoss = true, DiemNguoi = true }
 local function findGate()
 	local san = workspace.SanDau
 	local at = san.TamSan.Position
+	if workspace:FindFirstChild("Map1") then
+		for _, p in san:GetDescendants() do
+			if RULE[p.Name] and p:IsA("BasePart") then
+				p.Parent = san
+				p.Transparency, p.CanCollide, p.CanQuery, p.CanTouch = 1, false, false, false
+			end
+		end
+		for _, p in san:GetChildren() do
+			if not RULE[p.Name] then
+				p:Destroy()
+			end
+		end
+		VongSan.build(san, san.TamSan)
+	end
 	for _, p in san:GetDescendants() do
 		if p:IsA("BasePart") then
 			local d = p.Position - at
-			-- Map 2 đã giấu cảnh sân cũ: cả bốn hàng rào vô hình đều mở lúc ban ngày
-			if RUNG and p.Name:match("^RaoVoHinh") or not RUNG and (p.Name:match("^SongSat") or p.Name:match("^RaoVoHinh") and d.Z > 40 and math.abs(d.X) < 5) then
+			-- Map 2, Map 3 đã giấu cảnh sân cũ: cả bốn hàng rào vô hình đều mở lúc ban ngày
+			if RIENG and p.Name:match("^RaoVoHinh") or not RIENG and (p.Name:match("^SongSat") or p.Name:match("^RaoVoHinh") and d.Z > 40 and math.abs(d.X) < 5) then
 				table.insert(gate, { p, p.Transparency, p.CanCollide })
 			end
 		end
 	end
 end
 
--- ngày 1: chỗ bắt đầu của bố cục. Các ngày sau: ngay sân vừa hạ boss đêm trước (sân thật đã dời đi, còn lại nền đá trống)
+-- ngày 1: chỗ bắt đầu của bố cục. Các ngày sau: ngay sân vừa hạ boss đêm trước
 local function startCF(i: number): CFrame
 	local last = Run.day > 1 and Run.sites[Run.day - 1]
 	local mark = last or BoCuc.plan and moc:FindFirstChild("XuatPhat" .. BoCuc.plan.xuatPhat.i) or moc:FindFirstChild("XuatPhat1") or moc.TamBanDo
-	local at = ground(mark.Position.X + (i - 1) * 5, mark.Position.Z, mark.Position.Y + (RUNG and 6 or 20)).Position
+	local at = ground(mark.Position.X + (i % 3 - 1) * 5, mark.Position.Z, mark.Position.Y + (RIENG and 6 or 12)).Position
 	local mid = moc.TamBanDo.Position
 	if math.abs(mid.X - at.X) + math.abs(mid.Z - at.Z) < 1 then
 		return CFrame.new(at) -- nhìn vào đúng chỗ đang đứng thì hướng thành NaN, engine xóa luôn nhân vật
@@ -134,41 +162,29 @@ local function startCF(i: number): CFrame
 	return CFrame.lookAt(at, Vector3.new(mid.X, at.Y, mid.Z))
 end
 
--- túi của người chết: mặt sàn ngay dưới chân, đúng tầng đang đứng (hầm, lầu, nóc). Dò từ chỗ chết xuống, đừng dò từ trên trời: sẽ trúng mái
+-- túi của người chết: mặt sàn ngay dưới chân, đúng tầng đang đứng (đáy mỏ, lầu, nóc tháp). Dò từ chỗ chết xuống, đừng dò từ trên trời: sẽ trúng mái
 local function bagAt(pos: Vector3): Vector3
 	local mid = moc.TamBanDo.Position
-	local rim = EXTRA.DiChuyenMap and pos.Y < mid.Y - 3 and EXTRA.DiChuyenMap.edge(pos.X - mid.X, pos.Z - mid.Z)
-	if rim then -- đang rơi xuống vực: để trên mép, xuống đáy thì không ai nhặt được
-		return ground(mid.X + rim.X, mid.Z + rim.Z, mid.Y + 8).Position
-	end
-	-- hầm sâu nhất là 20: dưới nữa là đã lọt khỏi map, đưa về mặt đất
-	return ground(pos.X, pos.Z, pos.Y < mid.Y - (RUNG and 75 or 45) and mid.Y + 5 or pos.Y).Position
-end
-
--- chỗ đứng ngoài trời, ngang mặt đất, trong vòng sáng, gần tâm vòng nhất. Tránh lâu đài, mái nhà, sườn gò, vực, chỗ vướng cây đá
-local CASTLE = 190 -- nửa cạnh khu lâu đài
-local function outdoor(s, wide: number?): CFrame? -- wide: chỗ trống phải rộng chừng này
-	local room = wide or 6
-	local mid, solid = moc.TamBanDo.Position, {}
-	solid = Nen.list({ "DiaDiem", "DoTranDau" })
-	local sky, near = RaycastParams.new(), OverlapParams.new()
-	sky.FilterType, near.FilterType = Enum.RaycastFilterType.Include, Enum.RaycastFilterType.Include
-	sky.FilterDescendantsInstances, near.FilterDescendantsInstances = solid, solid
-	near.RespectCanCollide = true
-	for far = 0, 480, 12 do
-		for i = 1, far == 0 and 1 or 12 do
-			local a = (i + far / 24) * math.pi / 6
-			local x, z = s.x + math.cos(a) * far, s.z + math.sin(a) * far
-			local dx, dz = math.abs(x - mid.X), math.abs(z - mid.Z)
-			if (RUNG or math.max(dx, dz) > CASTLE) and math.max(dx, dz) < R.HALF - 60 and FogLogic.outside(s, x, z) < -6 then
-				local hit = workspace:Raycast(Vector3.new(x, mid.Y + (RUNG and 30 or 250), z), Vector3.new(0, -400, 0), sky) -- rừng: dò dưới tán cây và lưng rễ
-				if hit and math.abs(hit.Position.Y - mid.Y) < (RUNG and 18 or 1.5) and hit.Normal.Y > 0.95 and #workspace:GetPartBoundsInBox(CFrame.new(x, hit.Position.Y + 4, z), Vector3.new(room, 6.5, room), near) == 0 then
-					return CFrame.new(hit.Position)
-				end
-			end
+	if pos.Y > mid.Y + Dat.DAY and Dat.vien(pos.X, pos.Z) > 0 then
+		local y = Dat.duoi(pos.X, pos.Y, pos.Z, 420)
+		if y then
+			return Vector3.new(pos.X, y, pos.Z)
 		end
 	end
-	return nil
+	return Dat.gan(pos.X, pos.Z) or ground(mid.X, mid.Z).Position -- lọt khỏi map: để ở chỗ gần nhất nhặt được
+end
+
+-- chỗ đứng ngoài trời trong vòng sáng, gần tâm vòng nhất. Tránh trong thành (quái khó), mái nhà, vách, chỗ vướng cây đá
+local CASTLE = RIENG and 0 or 640 -- tường thành xa tâm nhất khoảng 600
+local function outdoor(s, wide: number?): CFrame? -- wide: chỗ trống phải rộng chừng này
+	local mid = moc.TamBanDo.Position
+	local function find(far: number)
+		return Dat.gan(s.x, s.z, function(x, z)
+			return (x - mid.X) ^ 2 + (z - mid.Z) ^ 2 > far ^ 2 and FogLogic.outside(s, x, z) < -6
+		end, 0, 1300, wide)
+	end
+	local at = find(CASTLE) or find(0) -- cả vòng sáng nằm gọn trong thành thì đành đứng trong đó, còn hơn ra giữa sương
+	return at and CFrame.new(at)
 end
 Run.outdoor = outdoor -- cho autotest
 
@@ -178,8 +194,13 @@ local function wakeCF(x: number, z: number): CFrame
 	local bell = Loot.nearestBell(x, z, function(bx, bz)
 		return not s or FogLogic.outside(s, bx, bz) < -12
 	end)
-	if bell then
+	if bell and R.MAP == 2 then -- trụ của rừng có cái nằm trên lưng rễ, dưới lòng chảo: đứng đúng tầng của nó
 		return ground(bell.x + 7, bell.z, bell.y + 8)
+	elseif bell then -- cạnh trụ, ngoài bệ đá
+		local at = Dat.gan(bell.x, bell.z, nil, 14, 60)
+		if at then
+			return CFrame.lookAt(at, Vector3.new(bell.x, at.Y, bell.z))
+		end
 	end
 	return s and outdoor(s) or startCF(1)
 end
@@ -187,7 +208,7 @@ end
 -- chỗ trong trại nghỉ, đo theo sân boss (R.CAMP), chân chạm mặt đất
 local function campCF(at, yaw: number): CFrame
 	local p = workspace.SanDau.TamSan.CFrame * CFrame.new(at.x, 0, at.z)
-	return ground(p.X, p.Z, p.Y + 9) * p.Rotation * CFrame.Angles(0, math.rad(yaw), 0)
+	return ground(p.X, p.Z, p.Y + 12) * p.Rotation * CFrame.Angles(0, math.rad(yaw), 0)
 end
 
 local function campSpawn(i: number): CFrame
@@ -292,13 +313,15 @@ local function startDay(n: number)
 	moveArena(Run.site)
 	setGate(true)
 	Run.startAt = api.clock()
+	Nuoc.ngay(n, Run.ngan, Run.startAt)
 	rest(nil)
 	breathe()
 	Loot.start(seed, moc, n)
 	breathe()
 	Mobs.start(seed, moc, Fight.count(), n, Run.bac)
 	local mid = moc.TamBanDo.Position
-	Run.plan = DoKho.fog(FogLogic.plan(seed, { x = mid.X, z = mid.Z }, { x = Run.site.Position.X, z = Run.site.Position.Z }), Run.bac)
+	local plan = FogLogic.plan(seed, { x = mid.X, z = mid.Z }, { x = Run.site.Position.X, z = Run.site.Position.Z })
+	Run.plan = DoKho.fog(Run.ngan and Ngan.plan(plan, ChonTran.map()) or plan, Run.bac)
 	Fog.start(Run.plan, Run.startAt)
 	if EXTRA.DiaDiem then
 		breathe()
@@ -330,8 +353,12 @@ function Run.startMatch(seed: number?)
 	Run.beganAt = api.clock()
 	Run.bac = Sanh.lock(Run.forceKho)
 	Fight.bac = Run.bac
+	Run.ngan = ChonTran.lock()
+	Loot.dom, Loot.ruong = Run.ngan and Ngan.DOM or 1, Run.ngan and Ngan.RUONG or 0
+	Loot.dom *= Nuoc.tran(Run.seed, Run.forceSeed ~= nil)
 	Fight.setCharge(0)
 	table.clear(nights)
+	VaoLai.moi()
 	-- cả trận một bố cục, 3 ngày 3 sân khác nhau
 	if Run.loading then
 		endDay() -- mốc cũ sắp bị dọn, đừng để thứ gì của ngày trước còn chạy
@@ -348,6 +375,7 @@ local function toCamp()
 	Run.day, Run.site = R.CAMP_DAY, Run.sites[R.CAMP_DAY]
 	moveArena(Run.site)
 	setGate(false)
+	Nuoc.doi("rut")
 	rest("camp")
 	Loot.camp(R.daySeed(Run.seed, Run.day), Run.day, campCF(R.CAMP.TRU, R.CAMP.TRU.yaw), campCF(R.CAMP.XE, R.CAMP.XE.yaw))
 	altar()
@@ -382,21 +410,30 @@ local function night()
 	Fight.mobs = Mobs
 	Sanh.setMode(nil)
 	setGate(false)
+	Nuoc.dem(Run.day, Run.ngan)
 	Run.te = EXTRA.CoQuan ~= nil and EXTRA.CoQuan.te
 	setStage("night", { te = Run.te or nil })
-	Run.boss = Night.pick(Run.day, Run.seed, Run.forceBoss or workspace:GetAttribute("TrumCuoi"), workspace:GetAttribute("MapSo"))
-	Fight.start(Night[Run.day].hp, Run.boss, Run.te)
+	local khai = Run.ngan and ChonTran.map()
+	Run.boss = khai and Ngan.pick(Run.seed, khai, Run.forceBoss) or Night.pick(Run.day, Run.seed, Run.forceBoss or workspace:GetAttribute("TrumCuoi"), workspace:GetAttribute("MapSo"))
+	Fight.start(khai and khai.hp[Run.boss] or Night[Run.day].hp, Run.boss, Run.te)
 end
 
 local function result(won: boolean)
 	local rows, now = {}, api.clock()
+	local function thuong(uid: number)
+		local dem = nights[uid] or 0
+		if Run.ngan then
+			return Ngan.award(Run.seed, uid, won and dem > 0 and ChonTran.du(uid, now - Run.beganAt), Run.bac, Run.te)
+		end
+		return K.award(Run.seed, uid, dem, Run.bac, won and Run.te and CQ.TE.kinh or 0)
+	end
 	for _, p in Players:GetPlayers() do
-		local s = Loot.summary(p)
-		local a = K.award(Run.seed, p.UserId, nights[p.UserId] or 0, Run.bac, won and Run.te and CQ.TE.kinh or 0)
-		a.trum = won
+		local s, a = Loot.summary(p), thuong(p.UserId)
+		a.trum = won and not Run.ngan -- trận ngắn không tính là hạ trùm cuối: không mở bậc Sương Đặc
 		Kho.award(p, a)
 		table.insert(rows, { name = p.DisplayName, userId = p.UserId, level = s.level, kills = s.kills, xu = a.xu, kinh = a.kinh })
 	end
+	VaoLai.cat(thuong) -- người đang rớt mạng: cất lại, vào lại thì nhận
 	nextAt = now + R.RESULT_SECS
 	preload(Sanh.spawnCF(1).Position) -- lát nữa về sảnh
 	setStage("result", { won = won, night = won and Run.day or Run.day - 1, secs = math.floor(now - Run.beganAt), rows = rows, nextAt = nextAt })
@@ -413,13 +450,16 @@ local function finish(how: string)
 	for _, p in Players:GetPlayers() do
 		nights[p.UserId] = (nights[p.UserId] or 0) + 1
 	end
-	if Run.day >= #Night then
+	if Run.ngan or Run.day >= #Night then
 		result(true)
 		return
 	end
 	workspace:SetAttribute("CoBoss", false) -- boss chết rồi: cho mở bảng chọn thưởng
 	nextAt = api.clock() + R.DAWN_SECS
 	setStage("dawn", { boss = Run.boss, nextAt = nextAt })
+	if Run.day == 1 then
+		Nuoc.doi("lui") -- cạn dần cho kịp đầu ngày 2
+	end
 	Loot.nightWon(Run.day, Run.te)
 end
 
@@ -443,6 +483,32 @@ local function again()
 	end
 end
 
+-- xóa trận: không còn ai, hoặc trận đang giữ cho người khác
+local function xoa(now: number)
+	endDay()
+	Loot.clear()
+	Sanh.setMode(nil)
+	table.clear(nights)
+	Run.stage, Run.day, stageAt = "wait", 1, now
+end
+
+-- VaoLai: trận vừa đứng yên (cả đội vắng), dời mọi mốc giờ. vang(stageAt) = đứng yên mấy giây. Trả về số giây đó
+function Run.doi(vang: (number) -> number): number
+	local dt = vang(stageAt)
+	Run.startAt += dt
+	Run.beganAt += dt
+	stageAt += dt
+	nextAt += dt
+	if lastMsg and lastMsg.nextAt then
+		lastMsg.nextAt += dt
+	end
+	if Run.stage == "day" then
+		Fog.start(Run.plan, Run.startAt)
+	end
+	Nuoc.dich(dt)
+	return dt
+end
+
 function Run.step(dt: number)
 	if Run.loading then
 		return
@@ -450,17 +516,16 @@ function Run.step(dt: number)
 	local now = api.clock()
 	local list = team()
 	if #list == 0 then
+		if VaoLai.giu(now) then
+			return -- cả đội rớt mạng: trận đứng yên chờ họ
+		end
 		-- cả đội đang nạp lại nhân vật ở chặng có giờ: chờ có người rồi mới đi tiếp
 		if #Players:GetPlayers() > 0 and Run.stage ~= "wait" and not Fight.idle() then
 			return -- vẫn còn người, chỉ là đang nạp lại nhân vật: đừng xóa trận
 		end
 		stageAt = now -- phòng chờ tính giờ từ lúc có người
 		if Run.stage ~= "wait" then
-			endDay()
-			Loot.clear()
-			Sanh.setMode(nil)
-			table.clear(nights)
-			Run.stage, Run.day, stageAt = "wait", 1, now
+			xoa(now)
 		end
 		return
 	end
@@ -497,8 +562,9 @@ function Run.step(dt: number)
 		Fog.step(now, dt)
 		Mobs.step(now, dt)
 		Loot.step(now, dt)
+		Nuoc.step(now)
 		wakeUp(now)
-		if now - Run.startAt >= NIGHT then
+		if now - Run.startAt >= Run.plan.day[#Run.plan.day].at then
 			Run.toNight()
 		else
 			extras("step", now, dt) -- để cuối: lỗi ở đây cũng không chặn được trời tối
@@ -527,9 +593,15 @@ function Run.init(fight)
 	findGate()
 	Fight.auto, Fight.mobs = false, Mobs
 	Fight.onEnd = finish
+	VaoLai.init(Fight, Run)
 	Fight.onJoin = function(p)
+		if VaoLai.vao(p) then
+			xoa(api.clock())
+		end
 		Loot.join(p)
 		Sanh.join(p)
+		VaoLai.nhan(p)
+		ChonTran.join(p)
 		if Run.stage == "day" then
 			Mobs.setTeam(Fight.count())
 		end
@@ -581,6 +653,10 @@ function Run.init(fight)
 		elseif Run.stage == "camp" then
 			return campSpawn(math.max(1, #team()))
 		elseif Run.stage == "day" then
+			local cu, x, z = VaoLai.choCu(p)
+			if x then -- vừa vào lại: chỗ an toàn gần nơi đã rời đi, đúng tầng
+				return cu and not Nuoc.sau(cu.Y - 3) and cu or wakeCF(x, z)
+			end
 			local mates, mate = team(), nil
 			for _, m in mates do
 				if m.player ~= p and not m.dead then
@@ -603,6 +679,11 @@ function Run.init(fight)
 	Mobs.onBay = function(p, secs)
 		Fight.cham(p, api.clock() + secs)
 	end
+	Mobs.onDay = require(script.Parent.ChongHack).day
+	fight.onKeo = Mobs.dayRa
+	Mobs.onDoc = function(p)
+		Loot.say(p, "TB_PHI_TIEU")
+	end
 	Mobs.onTo = function(p)
 		Loot.say(p, "TB_TO_HONG")
 	end
@@ -612,8 +693,10 @@ function Run.init(fight)
 		Fog.init(api)
 		Mobs.init(api)
 		Loot.init(api)
+		Nuoc.init(api)
 		extras("init", api)
 		Sanh.init(api)
+		ChonTran.init(api, Run)
 		-- sàn tàng hình dưới sảnh thì máy nào cũng giữ: về sảnh mà hình chưa tới kịp vẫn có chỗ đứng
 		local floor, foot = Instance.new("Model"), Instance.new("Part")
 		floor.Name, floor.ModelStreamingMode = "NenSanh", Enum.ModelStreamingMode.Persistent

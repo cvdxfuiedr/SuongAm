@@ -225,6 +225,12 @@ function H.devPanel(onLag, onAgain, onBoss)
 	local open = text({ Name = "MoBangThu", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -116, 0, 6), Size = UDim2.fromOffset(44, 44), Text = "DEV", TextSize = 13, BackgroundTransparency = 0.5, BackgroundColor3 = rgb(Theme.NUT) }, root, "TextButton")
 	new("UICorner", { CornerRadius = UDim.new(0, 8) }, open)
 	local box = new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -116, 0, 54), Size = UDim2.fromOffset(118, 140), BackgroundTransparency = 1, Visible = false, ZIndex = 15 }, root)
+	local function canh() -- đứng cạnh mép trái bản đồ nhỏ
+		local x = -(Touch.mapSize(root.AbsoluteSize.X, root.AbsoluteSize.Y)) - 16
+		open.Position, box.Position = UDim2.new(1, x, 0, 6), UDim2.new(1, x, 0, 54)
+	end
+	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(canh)
+	canh()
 	open.Activated:Connect(function()
 		box.Visible = not box.Visible
 	end)

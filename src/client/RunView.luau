@@ -60,7 +60,7 @@ end
 local function fill()
 	title.Text = Lang.get(info.won and "KQ_won" or "KQ_lost")
 	title.TextColor3 = Hud.rgb(info.won and Theme.KET_LIEU or Theme.MAU_CHU)
-	nights.Text = Lang.get("KQ_dem", info.night or 0, info.secs // 60, info.secs % 60)
+	nights.Text = info.ngan and Lang.get("KQ_NGAN", info.secs // 60, info.secs % 60) or Lang.get("KQ_dem", info.night or 0, info.secs // 60, info.secs % 60)
 	mine.Text = ""
 	for i = 1, 3 do
 		local r = info.rows[i]
@@ -73,7 +73,7 @@ local function fill()
 			for _, m in kinh do
 				table.insert(names, shard(m))
 			end
-			mine.Text = #names > 0 and Lang.get("KQ_nhan", table.concat(names, "; ")) or Lang.get("KQ_khong")
+			mine.Text = #names > 0 and Lang.get("KQ_nhan", table.concat(names, "; ")) or Lang.get(info.ngan and (info.won and "KQ_NGAN_HUT" or "KQ_NGAN_THUA") or "KQ_khong")
 		end
 	end
 end
@@ -85,7 +85,7 @@ function V.event(d)
 		end
 		return
 	end
-	V.stage, V.day, V.nextAt, V.won = d.stage, d.day or 1, d.nextAt, d.won
+	V.stage, V.day, V.nextAt, V.won, V.ngan = d.stage, d.day or 1, d.nextAt, d.won, d.ngan == true
 	panel.Visible = false
 	Hud.showKeys(d.stage ~= "result")
 	local key = BANNER[d.stage] and BANNER[d.stage][V.day]

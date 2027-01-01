@@ -1,5 +1,6 @@
--- In bảng ô và bố cục các seed ra JSON cho tools/tao-map-lon.mjs, tests/map-lon.mjs đọc. Chạy: luau tools/bo-cuc-json.luau -a 1 7 42
+-- In bố cục các seed và mốc của map (D) ra JSON cho các bài tests/*.mjs đọc. Chạy: luau tools/bo-cuc-json.luau -a 1 7 42
 local B = require("../src/shared/BoCucLogic")
+local D = require("../src/shared/Map1Data")
 local function json(v)
 	if type(v) == "table" then
 		local out = {}
@@ -16,4 +17,4 @@ local plans = {}
 for _, s in { ... } do table.insert(plans, json(B.plan(tonumber(s) :: number))) end
 local t = {}
 for k, v in B do if type(v) ~= "function" then t[k] = v end end
-print(`\{"B":{json(t)},"plans":[{table.concat(plans, ",")}]}`)
+print(`\{"B":{json(t)},"D":{json(D.DIEM)},"plans":[{table.concat(plans, ",")}]}`)

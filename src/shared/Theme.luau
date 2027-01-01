@@ -105,15 +105,14 @@ T.ICON = {
 	{ "ChieuCuoi_TienPhong", "chiêu cuối Tiên Phong" }, { "ChieuCuoi_ThoSan", "chiêu cuối Thợ Săn" }, { "ChieuCuoi_ThoKhacAn", "chiêu cuối Thợ Khắc Ấn" }, { "ChieuCuoi_KichSi", "chiêu cuối Kịch Sĩ" },
 	{ "VuKhi_ChuyDai", "chùy dài" }, { "VuKhi_GuomDai", "gươm dài" }, { "VuKhi_RiuLon", "rìu lớn" }, { "VuKhi_GiaoDai", "giáo dài" },
 	-- moi: thêm sau khi người vẽ đã nhận file, thiếu thì dùng chữ, không báo
-	{ "VuKhi_DaoGam", "dao găm", moi = true }, { "VuKhi_KiemBan", "kiếm bản", moi = true }, { "VuKhi_BuaTa", "búa tạ", moi = true }, { "VuKhi_LuoiHai", "lưỡi hái", moi = true },
+	{ "VuKhi_DaoGam", "dao găm", moi = true }, { "VuKhi_KiemBan", "kiếm bản", moi = true }, { "VuKhi_BuaTa", "búa tạ", moi = true }, { "VuKhi_LuoiHai", "lưỡi hái", moi = true }, { "VuKhi_BuaXich", "búa xích", moi = true }, { "VuKhi_KhienGuom", "khiên gươm", moi = true }, { "VuKhi_RiuDoi", "rìu đôi", moi = true }, { "Du_tuva", "Tù Và", moi = true }, { "Du_phaotep", "Pháo Tép", moi = true }, { "Du_giaidoc", "Lọ Giải Độc", moi = true },
 	{ "Du_theluc", "Thuốc Thể Lực" }, { "Du_bom", "Bom Lửa" }, { "Du_dao", "Dao Ném" }, { "Du_mo", "Mỡ Lửa" }, { "Du_mo_set", "Mỡ Sét", moi = true }, { "Du_mo_thanh", "Mỡ Thánh", moi = true }, { "Du_mo_mau", "Mỡ Máu", moi = true }, { "Du_mo_bang", "Mỡ Băng", moi = true }, { "Du_mo_doc", "Mỡ Độc", moi = true }, { "Du_bui", "Bụi Sao" }, { "Du_suong", "Bùa Trốn Sương" }, { "Du_hoisinh", "Bùa Hồi Sinh" }, { "Du_sanh", "Mảnh Sành", moi = true }, { "Du_keo", "Kẹo Lặng", moi = true }, { "Du_dau", "Đầu Lâu Mồi", moi = true },
 	{ "Bua_mau", "bùa máu tối đa" }, { "Bua_satthuong", "bùa sát thương" }, { "Bua_phathe", "bùa phá thế" }, { "Bua_theluc", "bùa thể lực" }, { "Bua_nere", "bùa né" },
 	{ "Bua_giap", "bùa giáp" }, { "Bua_hutmau", "bùa hút máu" }, { "Bua_domsang", "bùa Đốm Sáng" }, { "Bua_chanhanh", "bùa chân nhanh" },
 	{ "Do_da", "đá rèn" }, { "Do_chia", "chìa khóa" }, { "Do_binh", "bình máu" },
-	{ "DiaDiem_TruChuong", "trụ chuông" }, { "DiaDiem_LauDai", "lâu đài" }, { "DiaDiem_PhaoDai", "pháo đài" }, { "DiaDiem_ThiTran", "thị trấn" }, { "DiaDiem_NhaThoLon", "nhà thờ lớn" },
-	{ "DiaDiem_NhaNguyen", "nhà nguyện" }, { "DiaDiem_PheTich", "phế tích" }, { "DiaDiem_TraiChinh", "trại chính" }, { "DiaDiem_HamMo", "hầm mỏ" }, { "DiaDiem_Thap", "tháp ấn" },
-	{ "DiaDiem_Nguc", "hầm mộ khóa" }, { "DiaDiem_LoRen", "lò rèn" }, { "DiaDiem_BossMap", "boss ngoài map" }, { "DiaDiem_KhoBau", "kho báu" }, { "DiaDiem_Bo", "bọ đeo bùa" },
-	{ "DiaDiem_CotGio", "cột gió" }, { "DiaDiem_Dau", "dấu người chơi cắm (vẽ màu trắng, game tô màu từng người)" },
+	{ "DiaDiem_TruChuong", "trụ chuông" }, { "DiaDiem_NhaNguyen", "nhà nguyện" }, { "DiaDiem_LoRen", "lò rèn" }, { "DiaDiem_BossMap", "boss ngoài map" },
+	{ "DiaDiem_Trai", "trại địch", moi = true }, { "DiaDiem_BossNho", "boss nhỏ", moi = true }, { "DiaDiem_LaiBuon", "lái buôn", moi = true },
+	{ "DiaDiem_Dau", "dấu người chơi cắm (vẽ màu trắng, game tô màu từng người)" },
 }
 
 return T

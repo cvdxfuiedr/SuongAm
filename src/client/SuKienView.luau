@@ -5,7 +5,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local S = require(Shared.SuKienLogic)
 local Lang = require(Shared.Lang)
-local Nen = require(Shared.Nen)
 local ArtNames = require(Shared.ArtNames)
 local V = { state = nil, embers = 0 } -- state: trạng thái đang có (autotest đọc)
 local ctx, line, arrow, mark
@@ -15,8 +14,7 @@ local pool = {} -- [tên] = các khối đang rảnh
 local folder = Instance.new("Folder")
 folder.Name = "SuKienTam"
 folder.Parent = workspace
-local ray = RaycastParams.new()
-ray.FilterType, ray.RespectCanCollide = Enum.RaycastFilterType.Include, true
+local ray = require(script.Parent.DatNen).ray(true)
 local HIGH, FALL = 70, 0.55 -- tàn lửa rơi từ độ cao này, trong chừng này giây cuối
 local FAR = 200 -- xa hơn thì khỏi vẽ
 
@@ -358,7 +356,6 @@ function V.start(theCtx)
 		return
 	end
 	ctx = theCtx
-	Nen.gan(ray)
 	local Hud, Theme = ctx.Hud, ctx.Theme
 	line = Hud.text({ Name = "SuKien", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 52), Size = UDim2.new(0.42, 0, 0, 22), TextScaled = true, Text = "", Visible = false }, Hud.root)
 	Hud.new("UITextSizeConstraint", { MaxTextSize = 17, MinTextSize = 9 }, line)

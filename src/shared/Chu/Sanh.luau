@@ -82,5 +82,11 @@ for k, t in script and require(script.Parent.DoKho) or require("./DoKho") do
 	assert(TEXT[k] == nil, "trùng tên chữ: " .. k)
 	TEXT[k] = t
 end
+for _, them in script and { require(script.Parent.TranNgan), require(script.Parent.VaoLai) } or { require("./TranNgan"), require("./VaoLai") } do
+	for k, t in them do
+		assert(TEXT[k] == nil, "trùng tên chữ: " .. k)
+		TEXT[k] = t
+	end
+end
 
 return TEXT

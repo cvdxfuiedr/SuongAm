@@ -147,7 +147,7 @@ return function(t)
 	ask("caiDat", "rung", true)
 	ask("caiDat", "so", 2)
 	-- ===== trong trận =====
-	only("cong", "binh", "tru", "lo", "ham", "suong")
+	only("cong", "binh", "tru", "lo", "chia", "suong")
 	Run.startMatch(7)
 	check("vào ngày 1", stage("day", 2))
 	check("lên đường là học xong câu vào cổng", knows("cong"))
@@ -171,7 +171,18 @@ return function(t)
 	Loot.changed(p)
 	check("có đá, đủ cấp: nhắc tới lò rèn", shows("lo", 6))
 	ask("goiYHoc", { "lo" })
-	check("có chìa: nhắc tới hầm mộ", shows("ham", 6))
+	-- đứng phía ngoài một cửa lối tắt còn cài then
+	local _, by = require(script.Parent.CoQuan).debug()
+	local e = by.CuaTat and by.CuaTat[1]
+	check("map có cửa lối tắt", e ~= nil)
+	if e then
+		local look = (e.cf.LookVector * Vector3.new(1, 0, 1)).Unit
+		local at = e.cf.Position - Vector3.new(0, e.size.Y / 2, 0) + look * 9
+		pcall(p.RequestStreamAroundAsync, p, at, 8)
+		Fight.revive(p, CFrame.lookAt(at, at - look))
+		task.wait(1.5)
+	end
+	check("có chìa, gần cửa lối tắt: nhắc mở cửa", shows("chia", 6))
 	t.shot("5-chia-khoa")
 	-- rớt mạng rồi vào lại, 2 lần liền
 	local a = st().s
@@ -182,7 +193,7 @@ return function(t)
 	local now = { a.stones, Loot.keys(), #st().pending, a.souls, #a.weapons, st().pending[1] and st().pending[1].id }
 	check("rớt mạng vào lại: đá, chìa, thưởng chờ, Đốm Sáng y nguyên, không nhân đôi", table.concat(was, " ") == table.concat(now, " ") and was[3] == 1, table.concat(was, " ") .. " -> " .. table.concat(now, " "))
 	until_(function() return data() ~= nil end, 10)
-	ask("goiYHoc", { "ham" })
+	ask("goiYHoc", { "chia" })
 	-- sự kiện: dấu trên bản đồ nhỏ, tiếng báo
 	local heard = {}
 	local function listen() -- amLog đưa những tiếng đã kêu rồi đếm lại từ đầu

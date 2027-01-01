@@ -51,7 +51,12 @@ function cmd.giu()
 	return { coc = n, dong = l.Visible, chu = l.Text }
 end
 function cmd.bam(name) -- ép lời nhắc bật như máy đã bị sửa
-	local m = workspace.DiaDiem.CoQuan:WaitForChild(name, 5)
+	local m = workspace.DiaDiem.CoQuan:WaitForChild(name, 15)
+	if not m then
+		local co = {}
+		for _, x in workspace.DiaDiem.CoQuan:GetChildren() do table.insert(co, x.Name) end
+		error(("máy khách không thấy %s, đang có: %s, đứng ở %s"):format(name, table.concat(co, ", "), tostring(me.Character.HumanoidRootPart.Position)))
+	end
 	local pr = m:WaitForChild("Neo", 5):WaitForChild("ProximityPrompt", 5)
 	local old = view
 	view = CFrame.lookAt(me.Character.HumanoidRootPart.Position + Vector3.new(0, 5, 0.1), pr.Parent.Position)

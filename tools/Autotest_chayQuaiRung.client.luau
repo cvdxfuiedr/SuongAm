@@ -24,7 +24,11 @@ function cmd.do_(kind)
 		end
 	end
 	-- cùng phép đo trên hình gốc: hộp của khối nghiêng thò xuống dưới mép thật, nên so với hình gốc chứ không so với đất
-	local goc = game:GetService("ReplicatedStorage"):FindFirstChild(kind, true)
+	local goc
+	for _, kho in { "Map2_Quai", "Map2_Trum" } do -- đừng tìm cả ReplicatedStorage: DongTac cũng có mục trùng tên
+		local k = game:GetService("ReplicatedStorage").DoHoa:FindFirstChild(kho)
+		goc = goc or k and k:FindFirstChild(kind)
+	end
 	out.mau = math.huge
 	for _, d in goc and goc:GetDescendants() or {} do
 		if d:IsA("BasePart") and d.Transparency < 0.9 and d.Name ~= "Khop" then

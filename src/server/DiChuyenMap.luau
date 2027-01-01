@@ -1,25 +1,25 @@
--- Các kiểu đi lại của map lớn phía server: cột gió, dây gió, trèo gờ, rơi vực, và dấu cắm trên bản đồ. Client tự bay cho mượt (client/DiChuyenMap),
+-- Các kiểu đi lại phía server: trèo gờ, dấu cắm trên bản đồ, kéo người lọt khỏi map về. Cột gió, dây gió vẫn còn luật nhưng Map 1 không đặt mốc nào. Client tự bay cho mượt (client/DiChuyenMap),
 -- server chỉ kiểm rồi cấp "phép" cho ChongHack để khỏi kéo oan. Số liệu ở DiChuyenLogic (GIO, DAY, TREO).
 local Shared = game:GetService("ReplicatedStorage").Shared
 local M = require(Shared.DiChuyenLogic)
-local B = require(Shared.BoCucLogic)
+local MatDat = require(Shared.MatDat)
 local R = require(Shared.RunConfig)
-local Nen = require(Shared.Nen)
 local ChongHack = require(script.Parent.ChongHack)
+local Dat = require(script.Parent.DatDung)
 
-local Di = { onFall = nil } -- onFall(player): cho bài test
+local Di = { onFall = nil } -- onFall(player): vừa kéo người này về, cho bài test
 local KENH = "DiChuyen"
-local VUC_DAU = 0.15 -- rơi vực mất chừng này máu, không bao giờ chết vì rơi
-local VUC_Y = -24 -- thấp hơn mặt đất chừng này trong vùng vực là rơi rồi
+local NGOAI = 6 -- ra ngoài viền quá chừng này là lọt khỏi map
 
 local api, remote
 local winds, ropes = {}, {} -- { x, y, z } | { { x, y, z } đầu a, đầu b }
 local center = Vector3.zero
 local asked = {} -- [player] = lần xin gần nhất
+local lostAt = {} -- [player] = lúc bắt đầu thấy lọt khỏi map
 
 local solid = RaycastParams.new()
 solid.FilterType = Enum.RaycastFilterType.Include
-solid.RespectCanCollide = true
+solid.RespectCanCollide, solid.IgnoreWater = true, true
 
 local function readMap()
 	table.clear(winds)
@@ -39,7 +39,7 @@ local function readMap()
 			ropes[i] = { a = a.Position, b = b.Position }
 		end
 	end
-	solid.FilterDescendantsInstances = Nen.list()
+	solid.FilterDescendantsInstances = MatDat.list()
 end
 
 local function who(p: Player)
@@ -69,7 +69,7 @@ function Di.init(a)
 		asked[p] = now
 		if what == "dau" then -- cắm 1 dấu trên bản đồ, cả đội thấy (Attribute Dau trên Player). Không kèm chỗ = nhổ
 			if type(i) == "number" and type(side) == "number" and math.abs(i - center.X) <= R.HALF and math.abs(side - center.Z) <= R.HALF then
-				local hit = workspace:Raycast(Vector3.new(i, center.Y + 150, side), Vector3.new(0, -220, 0), solid)
+				local hit = workspace:Raycast(Vector3.new(i, center.Y + Dat.CAO, side), Vector3.new(0, -Dat.SAU, 0), solid)
 				p:SetAttribute("Dau", Vector3.new(i, hit and hit.Position.Y or center.Y, side))
 			elseif i == nil then
 				p:SetAttribute("Dau", nil)
@@ -102,24 +102,9 @@ function Di.start()
 	end
 end
 
--- mép vực gần nhất, đứng trên đất được
-function Di.edge(x: number, z: number): Vector3?
-	local best, gap
-	for _, v in B.VUC do
-		if x > v[1] - 6 and x < v[3] + 6 and z > v[2] - 6 and z < v[4] + 6 then
-			for _, c in { { v[1] - 9, z }, { v[3] + 9, z }, { x, v[2] - 9 }, { x, v[4] + 9 } } do
-				local inside = false
-				for _, q in B.VUC do
-					inside = inside or c[1] > q[1] - 4 and c[1] < q[3] + 4 and c[2] > q[2] - 4 and c[2] < q[4] + 4
-				end
-				local d = math.abs(c[1] - x) + math.abs(c[2] - z)
-				if not inside and (not gap or d < gap) then
-					best, gap = Vector3.new(c[1], 0, c[2]), d
-				end
-			end
-		end
-	end
-	return best
+-- người này có lọt khỏi map không: rơi dưới đáy, hoặc ra ngoài viền
+function Di.lost(x: number, y: number, z: number): boolean
+	return y < center.Y + Dat.DAY or Dat.vien(x, z) < -NGOAI
 end
 
 local nextAt = 0
@@ -130,17 +115,16 @@ function Di.step(now: number)
 	nextAt = now + 0.1
 	for _, e in api.players() do
 		local p = e.player
-		if e.y < center.Y + VUC_Y then
-			local at = Di.edge(e.x - center.X, e.z - center.Z)
+		if Di.lost(e.x, e.y, e.z) then -- không trừ máu: lỗi của map chứ không phải của người chơi
+			-- tự dịch chuyển ra ngoài hay xuống dưới đất để được đặt lên chỗ khác là gian lận: để ChongHack soát và kéo về chỗ cũ trước.
+			-- Nó không chê gì (hoặc quá 1,5 giây vẫn còn lọt) thì mới là rơi thật
+			lostAt[p] = lostAt[p] or now
+			local at = (ChongHack.trust(p) or now - lostAt[p] > 1.5) and Dat.gan(e.x, e.z)
 			if at then
-				local to = center + at
-				local hit = workspace:Raycast(to + Vector3.new(0, 60, 0), Vector3.new(0, -80, 0), solid)
-				ChongHack.place(p, CFrame.new(to.X, (hit and hit.Position.Y or to.Y) + 3.2, to.Z))
+				lostAt[p] = nil
+				ChongHack.place(p, CFrame.new(at.X, at.Y + 3.2, at.Z))
 				if e.root then
 					e.root.AssemblyLinearVelocity = Vector3.zero
-				end
-				if not e.dead then
-					api.hurt(p, math.min(e.f.hp - 1, math.ceil(e.f.hpMax * VUC_DAU)), "vuc")
 				end
 				remote:FireClient(p, "vuc")
 				if Di.onFall then
@@ -148,6 +132,7 @@ function Di.step(now: number)
 				end
 			end
 		elseif not e.dead then
+			lostAt[p] = nil
 			for _, w in winds do
 				if flat(w, e.x, e.z) < M.GIO.near and e.y < w.Y + 7 and e.y > w.Y - 4 then
 					ChongHack.grant(p, { kind = "gio", y = w.Y + 3 })
@@ -159,7 +144,7 @@ function Di.step(now: number)
 end
 
 function Di.leave(p: Player)
-	asked[p] = nil
+	asked[p], lostAt[p] = nil, nil
 end
 
 return Di

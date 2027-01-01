@@ -2,8 +2,8 @@
 -- BoNhao: bay mất (hide) rồi bổ xuống cạnh người, vòng tròn báo đúng chỗ rơi.
 local B = { id = "QuyDaBao" }
 
-B.HP = 5000
-B.HP_MULT = { 1, 2.15, 3.45 }
+B.HP = 3600
+B.HP_MULT = { 1, 1.95, 2.9 }
 B.POISE = 115
 B.POISE_REGEN = 4
 B.POISE_DELAY = 6

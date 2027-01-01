@@ -57,6 +57,8 @@
   {"ten":"Dốc gò Sọ phía đông","rong":26,"diem":[[-790,-1040],[-655,-1000]],"doc":true,"caoDau":60,"caoCuoi":0},
   {"ten":"Dốc gò Sọ phía nam","rong":26,"diem":[[-925,-960],[-960,-810]],"doc":true,"caoDau":60,"caoCuoi":0},
   {"ten":"Dốc gò Sọ phía bắc","rong":26,"diem":[[-880,-1155],[-835,-1300]],"doc":true,"caoDau":60,"caoCuoi":0},
+  {"ten":"Dốc đông Khe Nứt","rong":14,"diem":[[-1019,544],[-1114,633]],"doc":true,"caoDau":1,"caoCuoi":-42},
+  {"ten":"Dốc tây Khe Nứt","rong":14,"diem":[[-1510,708],[-1396,649]],"doc":true,"caoDau":0,"caoCuoi":-42},
   {"ten":"Lối hốc cây bắc","rong":18,"diem":[[-380,-420],[-385,-610]],"tren":true},
   {"ten":"Lối hốc cây đông","rong":18,"diem":[[-380,-420],[-185,-400]],"tren":true},
   {"ten":"Lối hốc cây tây nam","rong":18,"diem":[[-380,-420],[-520,-275]],"tren":true},

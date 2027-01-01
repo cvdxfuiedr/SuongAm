@@ -1,4 +1,5 @@
--- Autotest map lớn: bố cục dựng đúng, chạy bứt, cột gió, dây gió, trèo gờ, vực, đi bộ vào lâu đài / hầm / nóc, bản đồ, dấu, sương, map nạp dần.
+-- Autotest đi lại trên Map 1: bố cục dựng đúng, chạy bứt, trèo gờ, đi bộ vào thành / sân duyệt binh / tháp / mỏ, bản đồ, dấu, sương, map nạp dần.
+-- Mốc, chỗ đứng, cả trận: xem chayM1.
 -- tools\autotest.ps1 -Phan chayMap   (thêm -Chup để có hình)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LogService = game:GetService("LogService")
@@ -55,13 +56,18 @@ return function(t)
 	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
-	params.FilterDescendantsInstances = { workspace.BanDo, workspace.SanDau }
+	params.FilterDescendantsInstances = require(Shared.MatDat).list()
 	params.RespectCanCollide = true
+	-- from: dò sàn từ độ cao này xuống (đúng chỗ x, z). Bỏ trống: chỗ trống gần đó nhất
 	local function put(x, z, from)
-		pcall(p.RequestStreamAroundAsync, p, Vector3.new(x, 5, z), 6)
-		local hit = workspace:Raycast(Vector3.new(x, from or 200, z), Vector3.new(0, -400, 0), params)
-		p.Character:PivotTo(CFrame.new(x, (hit and hit.Position.Y or 0) + 3.2, z))
+		local hit = from and workspace:Raycast(Vector3.new(x, from, z), Vector3.new(0, -400, 0), params)
+		local spot = hit and hit.Position or require(script.Parent.DatDung).gan(x, z) or Vector3.new(x, 0, z)
+		workspace:SetAttribute("ViecTest", "nhảy cóc") -- bài test ném người qua đầu kia map: cả nghìn khối tới trong một khung, đi bộ không gặp
+		task.wait(0.1)
+		pcall(p.RequestStreamAroundAsync, p, spot, 6)
+		p.Character:PivotTo(CFrame.new(spot + Vector3.new(0, 3.2, 0)))
 		task.wait(0.7)
+		workspace:SetAttribute("ViecTest", "chơi")
 		said()
 	end
 	-- đường đi do server dò (server có đủ map), máy khách bước theo
@@ -91,12 +97,12 @@ return function(t)
 		end
 	end
 	print("[AUTOTEST] khối theo nhóm: " .. table.concat(ai, ", "))
-	check("server khoảng 14.000 khối", n < 14500, n)
-	check("bố cục dựng theo seed của trận", workspace:GetAttribute("BoCuc") == Run.seed and BoCuc.plan.seed == Run.seed and #workspace.BanDo.CongTrinh:GetChildren() == #BoCuc.plan.o - 1, #workspace.BanDo.CongTrinh:GetChildren())
+	print("[AUTOTEST] server giữ " .. n .. " khối")
+	check("bố cục dựng theo seed của trận", workspace:GetAttribute("BoCuc") == Run.seed and BoCuc.plan.seed == Run.seed, Run.seed)
 	check("bắt đầu đúng chỗ của bố cục", flat(at(), moc["XuatPhat" .. BoCuc.plan.xuatPhat.i].Position) < 30, flat(at(), moc["XuatPhat" .. BoCuc.plan.xuatPhat.i].Position))
 	check("sân boss đêm 1 theo bố cục", flat(Run.site.Position, c + Vector3.new(BoCuc.plan.sanBoss[1].x, 0, BoCuc.plan.sanBoss[1].z)) < 1, Run.site.Name)
 	local k = tay("count")
-	check("máy người chơi chỉ nạp một phần map", k.parts < 4000, ("%d / %d khối, %.0f khung/giây"):format(k.parts, n, k.fps))
+	check("máy người chơi chỉ nạp một phần map", k.parts < n * 0.75, ("%d / %d khối, %.0f khung/giây"):format(k.parts, n, k.fps))
 	chup("1-xuat-phat")
 	Mobs.clear()
 	Fight.refill(p)
@@ -111,50 +117,9 @@ return function(t)
 		check("chạy bứt không bị kéo", pulls == 0, said())
 	end
 
-	-- ===== cột gió =====
 	local Canh = require(script.Parent.CanhGac) -- quái canh địa điểm: tắt lúc đo đi lại
-	local near = Canh.NEAR
 	Canh.NEAR = 0
-	local fell = 0 -- cột cạnh vực: lượn xong rơi xuống vực là đúng, khỏi tính máu
-	require(script.Parent.DiChuyenMap).onFall = function() fell += 1 end
-	local bad, info = {}, {}
-	for i, w in B.COT_GIO do
-		local m = moc["CotGio" .. i].Position
-		local dir = -Vector3.new(w[1], 0, w[2]).Unit
-		put(m.X - dir.X * 9, m.Z - dir.Z * 9, 12)
-		Mobs.clear() -- khỏi bị quái đánh lẫn vào máu
-		Fight.refill(p)
-		local r = tay("push", dir, 1.5)
-		local lift = r.high
-		fell = 0
-		r = tay("push", dir, 4.2)
-		table.insert(info, ("%d: lên %.0f, tới y %.0f"):format(i, lift, r.pos.Y))
-		if lift < 45 or not (r.kinds:find("gio") or lift > 45) or pulls > 0 then table.insert(bad, i .. " " .. said()) end
-		if i <= 2 and r.pos.Y < 18 and Vector3.new(r.pos.X - c.X, 0, r.pos.Z - c.Z).Magnitude > 170 then table.insert(bad, i .. " không lên được tường lâu đài") end
-		if me().f.hp < me().f.hpMax and fell == 0 then table.insert(bad, i .. " mất " .. me().f.hpMax - me().f.hp .. " máu") end
-		said()
-	end
-	print("[AUTOTEST] cột gió " .. table.concat(info, " | "))
-	check("12 cột gió: hất lên, lượn, không bị kéo, không mất máu", #bad == 0, table.concat(bad, "; "))
-
-	-- ===== dây gió =====
-	bad, info = {}, {}
-	for i = 1, #B.DAY_GIO do
-		for _, side in { "a", "b" } do
-			local from, to = moc[`DayGio{i}{side}`].Position, moc[`DayGio{i}{side == "a" and "b" or "a"}`].Position
-			put(from.X, from.Z, 12)
-			local t0 = os.clock()
-			tay("push", Vector3.zero, 1.2)
-			local far = flat(from, to)
-			until_(function() return flat(at(), to) < 14 and at().Y < 14 end, far / M.DAY.speed + 4)
-			local gap = flat(at(), to)
-			table.insert(info, ("%d%s %.0f stud %.1f giây"):format(i, side, far, os.clock() - t0))
-			if gap > 16 or pulls > 0 then table.insert(bad, ("%d%s cách %.0f %s"):format(i, side, gap, said())) end
-			said()
-		end
-	end
-	print("[AUTOTEST] dây gió " .. table.concat(info, " | "))
-	check("6 dây gió, cả hai chiều: tới nơi, không bị kéo", #bad == 0, table.concat(bad, "; "))
+	Mobs.clear()
 
 	-- ===== trèo gờ =====
 	do
@@ -175,79 +140,37 @@ return function(t)
 		end
 	end
 
-	-- ===== vực =====
-	do
-		local v = B.VUC[1]
-		put(c.X + v[1] + 60, c.Z + v[4] + 14, 12)
+	-- ===== đi bộ thật tới các chỗ chính =====
+	for _, r in {
+		{ "cổng nam -> Phố Dưới", 0, 640, "Trai19" }, { "tường vỡ phía đông -> sân duyệt binh", 640, -14, "BossNho2" }, { "đường nam -> nền tháp", 0, 300, "Trai23" },
+		{ "đường -> đáy mỏ đá", 925, -480, "BossNho4" }, { "đường -> gò giá treo", -885, -290, "BossNho5" }, { "đường -> trại vây", -800, 640, "BossNho6" },
+	} do
+		put(r[2], r[3])
+		Mobs.clear()
 		Fight.refill(p)
-		local hp = me().f.hp
-		local r = tay("push", Vector3.new(0, 0, -1), 1.5) -- ngắn thôi, kẻo về mép rồi lại lao xuống
-		until_(function() return at().Y > -5 end, 4)
-		task.wait(0.6)
-		local lost = hp - me().f.hp
-		check("rơi vực: về mép, mất chút máu, không chết", r.low < -8 and at().Y > -2 and not me().f.dead and lost > 0 and lost <= math.ceil(me().f.hpMax * 0.15) + 1, ("y %.0f (thấp nhất %.0f), mất %d %s"):format(at().Y, r.low, lost, said()))
-		Fight.refill(p)
+		local to = moc[r[4]].Position
+		local e = go(to, flat(at(), to) / 28 * 2.5 + 8)
+		check("đi bộ " .. r[1], e.left < 14, ("%s còn %.0f, %.0f giây, y %.0f, điểm %s/%s %s"):format(e.found, e.left, e.secs, e.y, tostring(e.at), tostring(e.of), said()))
 	end
-
-	Canh.NEAR = near
-	-- ===== lâu đài đi bộ thật =====
+	-- nóc tháp: đường lên có thang, gờ phải trèo nên chỉ dò đường, không đi thật
 	do
-		local castle = {}
-		for _, m in BoCuc.marks("LD") do
-			local key = m.Name:match("^%a+") .. (m:GetAttribute("Khu") or "")
-			castle[key] = castle[key] or m
-		end
-		for _, g in { { "cổng nam", 0, 196 }, { "cổng tây", -196, -40 }, { "cửa bắc", 60, -196 }, { "tường sập đông", 196, 42 } } do
-			put(c.X + g[2], c.Z + g[3], 14)
-			local r = go(c + Vector3.new(0, 0, 60), 25)
-			check("vào sân lâu đài từ " .. g[1], r.left < 9, ("%s còn %.0f, %.0f giây, %s"):format(r.found, r.left, r.secs, said()))
-			Fight.refill(p)
-		end
-		chup("2-san-lau-dai")
-		for _, e in { { "BossNhoham", "hầm" }, { "BossNhonoc", "nóc" } } do
-			local m = castle[e[1]]
-			put(c.X, c.Z + 60, 14)
-			local r = go(m.Position, 60)
-			check("đi bộ từ sân tới boss " .. e[2], r.left < 12, ("%s còn %.0f, %.0f giây, y %.0f, điểm %s/%s %s"):format(r.found, r.left, r.secs, r.y, tostring(r.at), tostring(r.of), said()))
-			chup("3-" .. (e[1]:sub(8)))
-		end
-	end
-
-	-- ===== vào vài công trình lớn =====
-	for _, o in BoCuc.plan.o do
-		if ({ PheTich = true, HamMo = true, NhaThoLon = true })[o.loai] and not why["_" .. o.loai] then
-			local boss
-			for _, m in BoCuc.marks(o.id) do boss = m.Name:match("^BossNho") and m or boss end
-			local out = c + Vector3.new(o.x, 0, o.z)
-			local side = Vector3.new(-o.x, 0, -o.z).Unit
-			put(out.X + side.X * 74, out.Z + side.Z * 74, 14)
-			if boss then
-				local r = go(boss.Position, 30)
-				if r.found == "NoPath" then -- dò từng nấc xem kẹt ở đâu
-					local cf, says = CFrame.new(out) * CFrame.Angles(0, math.rad(o.yaw or 0), 0), {}
-					for z = 40, -20, -4 do
-						local w = (cf * CFrame.new(0, 0, z)).Position
-						local hit = workspace:Raycast(w + Vector3.new(0, 3, 0), Vector3.new(0, -40, 0))
-						local path = game:GetService("PathfindingService"):CreatePath({ AgentRadius = 1.6, AgentHeight = 5, AgentCanJump = true })
-						pcall(path.ComputeAsync, path, at() - Vector3.new(0, 2.5, 0), hit and hit.Position or w)
-						table.insert(says, ("%d:%s %.0f %s"):format(z, hit and hit.Instance.Name or "-", hit and hit.Position.Y or 0, path.Status == Enum.PathStatus.Success and "tới" or "x"))
-					end
-					print("[AUTOTEST] dò " .. o.id .. " " .. table.concat(says, " | "))
-				end
-				check(("đi bộ vào %s %s tới boss"):format(o.loai, o.id), r.left < 12, ("%s còn %.0f, %.0f giây, y %.0f %s"):format(r.found, r.left, r.secs, r.y, said()))
-			end
-		end
+		local path = game:GetService("PathfindingService"):CreatePath({ AgentRadius = 1.6, AgentHeight = 5, AgentCanJump = true, AgentCanClimb = true })
+		local ok = pcall(path.ComputeAsync, path, moc.Trai23.Position + Vector3.yAxis, moc.BossNho1.Position + Vector3.yAxis)
+		print("[AUTOTEST] dò đường nền tháp -> nóc tháp: " .. (ok and path.Status.Name or "lỗi"))
 	end
 	k = tay("count")
 	print(("[AUTOTEST] sau khi đi nhiều nơi: máy khách %d khối, %.0f khung/giây, %d khung trên 0,1 giây: %s"):format(k.parts, k.fps, k.slow, k.why))
 	local lag = 0
 	for w in k.why:gmatch("chơi %d+ ms") do lag += 1 end
-	check("đi khắp map không khựng quá 0,1 giây (trừ lúc bài test chụp cảnh, dò đường)", lag == 0, lag)
+	check("đi khắp map không khựng quá 0,1 giây (trừ lúc bài test chụp cảnh, dò đường, nhảy cóc)", lag == 0, lag)
+	local hop = 0
+	for ms in k.why:gmatch("nhảy cóc (%d+) ms") do hop = math.max(hop, tonumber(ms) :: number) end
+	check("nhảy cóc qua đầu kia map: khựng không quá 0,2 giây", hop <= 200, hop .. " ms")
 
 	-- ===== bản đồ, dấu =====
 	do
 		local m = tay("map", true)
-		check("mở bản đồ to, biểu tượng theo bố cục", m.zoomed and m.seed == Run.seed and m.icons > 35 and (m.kinds.BossMap or 0) == 0 and m.kinds.LauDai == 1, m.icons)
+		check("mở bản đồ to, biểu tượng theo bố cục", m.zoomed and m.seed == Run.seed and m.icons > 35 and (m.kinds.BossMap or 0) == 0 and m.kinds.BossNho == 6 and m.kinds.LoRen == 1, m.icons)
 		chup("4-ban-do")
 		local to = c + Vector3.new(300, 0, -420)
 		tay("tap", to)
@@ -258,12 +181,6 @@ return function(t)
 		tay("map", true)
 		tay("tap", p:GetAttribute("Dau") - Vector3.new(0, 0, 8 / tay("map", true).s))
 		check("chạm lại đúng dấu thì nhổ", until_(function() return p:GetAttribute("Dau") == nil end, 2))
-		tay("map", false)
-		BoCuc.setState("LD", "xong")
-		BoCuc.reveal(BoCuc.plan.khoBau[1].o)
-		task.wait(0.8)
-		m = tay("map", true)
-		check("đọc bản đồ pháo đài: kho báu và bọ hiện ra", (m.kinds.KhoBau or 0) >= 1 and (m.kinds.Bo or 0) >= 1)
 		tay("map", false)
 		for _, z in { { 667, 317 }, { 568, 262 }, { 844, 332 } } do
 			for _, code in { "vi", "en" } do

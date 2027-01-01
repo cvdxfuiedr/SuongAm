@@ -43,6 +43,13 @@ function cmd.pace(speed: number, wide: number, secs: number)
 		root().CFrame = CFrame.new(at.X + x, root().Position.Y, at.Z)
 	end)
 end
+-- neo đúng chỗ at, như client/DoiDat lúc chờ đất tải
+function cmd.neo(at: Vector3, secs: number)
+	every(secs, function()
+		root().CFrame = CFrame.new(at)
+		root().AssemblyLinearVelocity = Vector3.zero
+	end)
+end
 -- treo lơ lửng cao hơn chỗ đứng up stud
 function cmd.hover(up: number, secs: number)
 	local y = root().Position.Y + up
@@ -89,7 +96,13 @@ function cmd.stubborn(at: Vector3, secs: number)
 		root().CFrame = CFrame.new(at)
 	end)
 end
+local thao: RBXScriptConnection?
 function cmd.bad(kind: string)
+	-- hacker thật gỡ luôn phần tự neo của client/DoiDat, không thì toạ độ hỏng chẳng gửi đi được
+	thao = thao or RunService.Heartbeat:Connect(function()
+		local r = me.Character and me.Character:FindFirstChild("HumanoidRootPart")
+		if r and r.Anchored then r.Anchored = false end
+	end)
 	every(0.3, function()
 		root().CFrame = CFrame.new(kind == "nan" and 0 / 0 or 1e9, 5, 0)
 	end)

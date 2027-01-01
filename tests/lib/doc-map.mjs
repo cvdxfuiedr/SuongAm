@@ -34,10 +34,12 @@ export function assemble(tree, plan) {
   for (const p of all(hinh, p => p.p)) if (!(p.up.name === 'Moc') && !own.has(p.name)) parts.push(p); return { parts, marks, C };
 }
 // lưới đi bộ: mỗi ô nhiều tầng. half = nửa cạnh vùng (stud), tâm (cx, cz)
-export function walkGrid(solid, cx, cz, half, S = 2) {
+// dat(x, z): độ cao đất (map có Terrain), bỏ trống = không có đất, chỉ có khối
+export function walkGrid(solid, cx, cz, half, S = 2, dat = null) {
   const N = Math.floor(half / S), W = 2 * N + 1, mk = cap => ({ head: new Int32Array(W * W).fill(-1), next: new Int32Array(cap), lo: new Float32Array(cap), hi: new Float32Array(cap), n: 0, cap }), grow = l => { l.cap *= 2; for (const k of ['next', 'lo', 'hi']) { const a = new l[k].constructor(l.cap); a.set(l[k]); l[k] = a; } };
   const thin = mk(1 << 20), fat = mk(1 << 20), put = (l, c, a, b) => { if (l.n >= l.cap) grow(l); const i = l.n++; l.next[i] = l.head[c]; l.head[c] = i; l.lo[i] = a; l.hi[i] = b; };
   for (const p of solid) { const e = ext(p), i0 = Math.max(-N, Math.ceil((p.p[0] - e[0] - 1.4 - cx) / S)), i1 = Math.min(N, Math.floor((p.p[0] + e[0] + 1.4 - cx) / S)), k0 = Math.max(-N, Math.ceil((p.p[2] - e[2] - 1.4 - cz) / S)), k1 = Math.min(N, Math.floor((p.p[2] + e[2] + 1.4 - cz) / S)); for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) { const x = cx + i * S, z = cz + k * S, c = (i + N) * W + k + N, a = line(p, x, z); if (a) put(thin, c, a[0], a[1]); const f = line(p, x, z, 1.4); if (f) put(fat, c, f[0], f[1]); } }
+  if (dat) for (let i = -N; i <= N; i++) for (let k = -N; k <= N; k++) { const h = dat(cx + i * S, cz + k * S); put(thin, (i + N) * W + k + N, h - 60, h); }
   const start = new Int32Array(W * W + 1), tops = []; for (let c = 0; c < W * W; c++) { start[c] = tops.length; const l = []; for (let i = thin.head[c]; i >= 0; i = thin.next[i]) { const h = thin.hi[i]; let ok = !l.some(v => Math.abs(v - h) < 0.05); for (let j = thin.head[c]; ok && j >= 0; j = thin.next[j]) if (thin.lo[j] < h + 5 && thin.hi[j] > h + 0.01) ok = false; for (let j = fat.head[c]; ok && j >= 0; j = fat.next[j]) if (fat.lo[j] < h + 5.2 && fat.hi[j] > h + 2.4) ok = false; if (ok) l.push(h); } l.sort((a, b) => a - b); tops.push(...l); } start[W * W] = tops.length;
   const cell = new Int32Array(tops.length); for (let c = 0; c < W * W; c++) for (let i = start[c]; i < start[c + 1]; i++) cell[i] = c; const H = Float32Array.from(tops);
   const pos = q => [cx + (Math.floor(cell[q] / W) - N) * S, H[q], cz + (cell[q] % W - N) * S];

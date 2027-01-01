@@ -1,9 +1,16 @@
--- Nhịp một trận: 2 ngày chạy sương + 1 trại nghỉ, 3 đêm boss, map 2.400 stud, mỗi ngày 15 phút. R.DAY tính bằng giây từ đầu ngày.
+-- Nhịp một trận: 2 ngày chạy sương + 1 trại nghỉ, 3 đêm boss, map 3.600 stud, mỗi ngày 15 phút. R.DAY tính bằng giây từ đầu ngày.
 local R = {}
 
-R.MAP = script and tonumber(workspace:GetAttribute("MapSo")) or 1 -- map mấy, đặt thuộc tính MapSo trên workspace trong file place
-local RUNG = R.MAP == 2
-R.HALF = RUNG and 1800 or 1200 -- nửa cạnh map
+R.MAP = script and tonumber(workspace:GetAttribute("MapSo")) or 1 -- map mấy: 1 Thành Chuông Câm, 2 Rừng Tro Tàn, 3 Đầm Chuông Chìm. Đặt thuộc tính MapSo trên workspace trong file place
+R.RIENG = R.MAP == 2 or R.MAP == 3 -- map dựng sẵn cả sân boss, mốc đứng yên, bảng riêng (MapRieng). Map 1 thì không
+R.HALF = 1800 -- nửa cạnh map. Người đi được tới viền khoảng 1.717, góc xa tâm nhất 2.195
+-- ===== vì sao vòng sương và mốc giờ là mấy số dưới đây (Map 1) =====
+-- Chạy 28 stud/giây lúc không đánh nhau. Đường vòng qua cổng thành, vách, nhà: đo trong Studio từ 6 chỗ xuất phát và 6 sân thì trung bình 1,1 lần đường thẳng, 99% dưới 1,65.
+-- Tính theo hệ số 1,3, tức là mỗi giây gần đích thêm 28 / 1,3 = 21,5 stud.
+-- Vòng 1: người ở góc xa nhất còn cách mép 2.350 stud, cần 2.350 / 21,5 = 109 giây. Sương thu trong 180 giây, đi ngay lúc nó bắt đầu thì dư 71 giây.
+--   Mép sương lùi nhanh nhất 15,3 stud/giây (< 21,5) nên người đang chạy vào không bị sương đuổi kịp.
+-- Vòng 2: từ mép xa của vòng 1 còn 1.640 stud = 76 giây, cũng thu trong 180 giây.
+-- Hai chỗ đều dư nên giữ ngày 15 phút như trước, không cần dài thêm. tests/fog.spec.luau tính lại đúng mấy số này.
 -- bài test cho ngày trôi nhanh: đặt Attribute NHANH trên workspace từ trong file place (trước khi script nào chạy). Người chơi thật luôn là 1
 R.NHANH = script and tonumber(workspace:GetAttribute("NHANH")) or 1
 R.DAY = {
@@ -18,11 +25,12 @@ for _, e in R.DAY do
 	e.at /= R.NHANH
 	e.till = e.till and e.till / R.NHANH
 end
-R.R0 = RUNG and 2560 or 1720 -- bán kính lúc mở: trùm cả góc map
-R.R1 = RUNG and 990 or 660 -- 55% đường kính map
-R.R2 = 140 -- trùm sân boss và một dải quanh, tới đêm thì cả đội được đưa vào sân
--- mất máu / giây theo số giây đứng trong sương. Đầy máu thì sống khoảng 70 giây, đủ chạy gần 2.000 stud. Vào lại vòng sáng thì tính lại từ đầu
-R.PAIN = { { upTo = 20, frac = 0.005 }, { upTo = 45, frac = 0.01 }, { upTo = 65, frac = 0.02 }, { upTo = math.huge, frac = 0.04 } }
+R.R0 = 2600 -- bán kính lúc mở: trùm cả góc map (1.800 x 1,414 = 2.546)
+R.R1 = 990 -- 55% đường kính map
+R.R2 = R.RIENG and 140 or 170 -- trùm trọn lòng sân boss (bán kính 140) và một dải quanh, tới đêm thì cả đội được đưa vào sân
+-- mất máu / giây theo số giây đứng trong sương. Đầy máu thì sống khoảng 97 giây, chạy được 97 x 21,5 = 2.080 stud: bằng quãng từ góc map xa nhất
+-- vào vòng 1 tính trung bình các trận, tức là lỡ cả lúc sương thu mà chạy ngay thì vẫn còn cửa sống. Vào lại vòng sáng thì tính lại từ đầu
+R.PAIN = { { upTo = 25, frac = 0.004 }, { upTo = 60, frac = 0.008 }, { upTo = 90, frac = 0.014 }, { upTo = math.huge, frac = 0.03 } }
 R.GATHER = 5 -- người đầu tiên vào rồi thì đợi thêm chừng này giây cho đồng đội vào cùng
 R.RESPAWN = 4
 R.RESULT_SECS = 14
@@ -30,11 +38,11 @@ R.DAWN_SECS = 12 -- hạ boss đêm xong, chọn thưởng rồi sang ngày mớ
 R.CAMP_SECS = 90
 R.CAMP_DAY = 3 -- ngày này không farm, chỉ nghỉ ở trại
 
--- trại nghỉ, đo theo sân boss (x sang phải, z ra phía cổng). tests/sanh.mjs đọc các số này để kiểm chỗ trống
+-- trại nghỉ, đo theo sân boss (x sang phải, z về phía giữa map), đứng ngay ngoài vòng sương (bán kính ngoài 61). tests/sanh.mjs đọc các số này để kiểm chỗ trống
 R.CAMP = {
-	TRU = { x = -17, z = 62, yaw = -90 },
-	XE = { x = 17, z = 62, yaw = 90 },
-	NGUOI = { x = 0, z = 63 },
+	TRU = { x = -17, z = 72, yaw = -90 },
+	XE = { x = 17, z = 72, yaw = 90 },
+	NGUOI = { x = 0, z = 73 },
 }
 
 -- cổng lên đường ở sảnh

@@ -15,6 +15,10 @@ local A = {}
 function A.run(Fight, Run)
 	local Fog, Mobs, Loot = require(script.Parent.Fog), require(script.Parent.Mobs), require(script.Parent.Loot)
 	local only = game:GetService("ServerStorage").AutoTestRequest:GetAttribute("Phan") or ""
+	if not workspace.BanDo:FindFirstChild("Hinh") then -- nhiều bài dựng sàn thử ở đây: nằm trong BanDo thì được tính là đất
+		local f = Instance.new("Folder")
+		f.Name, f.Parent = "Hinh", workspace.BanDo
+	end
 	local pass, fail = 0, 0
 	local function check(name, ok, d)
 		if ok then pass += 1 else fail += 1 end
@@ -50,7 +54,10 @@ function A.run(Fight, Run)
 		if only:sub(1, 4) ~= "tran" then
 			Run.forceBoss = "KeGacChuong" -- các phần này ép đòn của Kẻ Gác Chuông, trận sau bốc ra Cặp Chó Xích thì hỏng
 		end
-		local rieng = script.Parent:FindFirstChild("AutoTest_" .. only) or script.Parent:FindFirstChild("AutoTest_" .. only:gsub("^(chayMap2)%u$", "%1")) -- mỗi phần mới 1 file riêng, khỏi sửa chung file này
+		local rieng = script.Parent:FindFirstChild("AutoTest_" .. only) or script.Parent:FindFirstChild("AutoTest_" .. only:gsub("^(chayMap[23])%u$", "%1")) -- mỗi phần mới 1 file riêng, khỏi sửa chung file này
+		if only == "chayM1do" then
+			rieng = script.Parent:FindFirstChild("AutoTest_chayM1") -- cùng một file, chỉ phần đo mốc
+		end
 		if rieng then
 			require(rieng)({ check = check, until_ = until_, ask = ask, Fight = Fight, Run = Run, Mobs = Mobs, Loot = Loot, p = p, rf = rf, shot = shot })
 			return
@@ -72,13 +79,9 @@ function A.run(Fight, Run)
 		local moc = workspace.BanDo.Moc
 		local function me() return (Fight.debug())[p] end
 		local function put(x, z, face: Vector3?)
-			local cf = workspace:Raycast(Vector3.new(x, 200, z), Vector3.new(0, -400, 0), (function()
-				local r = RaycastParams.new()
-				r.FilterType = Enum.RaycastFilterType.Include
-				r.FilterDescendantsInstances = { workspace.BanDo, workspace.SanDau }
-				return r
-			end)())
-			local at = Vector3.new(x, (cf and cf.Position.Y or 0) + 3.2, z)
+			local open = require(script.Parent.DatDung).gan(x, z) or Vector3.new(x, 0, z) -- chỗ trống gần nhất trên mặt đất, không phải mái nhà
+			local at = open + Vector3.new(0, 3.2, 0)
+			pcall(p.RequestStreamAroundAsync, p, at, 5)
 			p.Character:PivotTo(face and CFrame.lookAt(at, Vector3.new(face.X, at.Y, face.Z)) or CFrame.new(at))
 			task.wait(0.4)
 		end
@@ -123,23 +126,28 @@ function A.run(Fight, Run)
 			check("sân boss dời đúng mốc", (at - Run.site.Position).Magnitude < 0.1, Run.site.Name)
 			local open = true
 			for _, d in workspace.SanDau:GetDescendants() do
-				if d:IsA("BasePart") and d.Name:match("^SongSat") and d.CanCollide then open = false end
+				if d:IsA("BasePart") and d.CanCollide then open = false end
 			end
-			check("ban ngày cổng mở", open)
+			check("ban ngày sân boss mở toang", open)
 			local start = me().root.Position
-			check("xuất phát trong map, đứng trên đất", math.abs(start.X - moc.TamBanDo.Position.X) < R.HALF and math.abs(start.Z - moc.TamBanDo.Position.Z) < R.HALF and start.Y > 0 and start.Y < 40, start)
+			check("xuất phát trong map, đứng trên đất", math.abs(start.X - moc.TamBanDo.Position.X) < R.HALF and math.abs(start.Z - moc.TamBanDo.Position.Z) < R.HALF and start.Y > -30 and start.Y < 48, start)
 		elseif only == "chayD" then
 			local mid = moc.TamBanDo.Position
 			local v1 = ask("runTo", mid, 1.6)
 			check("ngoài giao tranh tự chạy nhanh", v1.top > 25 and v1.top < 31, ("%.1f stud/giây"):format(v1.top))
 			-- đi từ chỗ xuất phát tới sân boss bằng chân: có mắc kẹt không
 			-- máy khách chỉ có map quanh mình nên đi một chặng 200 stud (quãng xa xem ở chayMap)
-			for i = 1, 4 do
-				local s = moc["XuatPhat" .. i].Position
-				put(s.X, s.Z)
+			for i = 1, 6 do -- đường thẳng nào quanh đó cũng được, miễn có hướng chạy thông 200 stud
+				local s, r = moc["XuatPhat" .. i].Position, nil
 				local to = moc.TamBanDo.Position - s
-				local r = ask("walk", s + Vector3.new(to.X, 0, to.Z).Unit * 200, 200 / 28 * 2 + 4)
-				check(("chạy bộ từ XuatPhat%d về phía giữa map"):format(i), r.left < 25, ("còn %.0f/200 stud, %.0f giây"):format(r.left, r.secs))
+				for _, turn in { 0, 30, -30, 60, -60 } do
+					put(s.X, s.Z)
+					Mobs.clear()
+					Fight.refill(p)
+					r = ask("walk", s + CFrame.Angles(0, math.rad(turn), 0):VectorToWorldSpace(Vector3.new(to.X, 0, to.Z).Unit) * 200, 200 / 28 * 1.5 + 2)
+					if r.left < 25 then break end
+				end
+				check(("chạy bộ từ XuatPhat%d vào trong map"):format(i), r.left < 25, ("còn %.0f/200 stud, %.0f giây"):format(r.left, r.secs))
 			end
 		elseif only == "chayA2" then
 			local mid = moc.TamBanDo.Position
@@ -151,8 +159,10 @@ function A.run(Fight, Run)
 			task.wait(0.5)
 			s = Fog.state(Fight.clock())
 			check("vòng 1 thu xong", math.abs(s.r - R.R1) < 3, ("%.0f %s"):format(s.r, s.stage))
-			local h0 = me().f.hp
 			put(s.x, s.z + 5)
+			Fight.refill(p) -- lúc nhảy giờ có thể đang đứng ngoài vòng
+			task.wait(0.3)
+			local h0 = me().f.hp
 			task.wait(2)
 			check("trong vùng sáng không mất máu", me().f.hp == h0, me().f.hp)
 			local dir = Vector3.new(mid.X - s.x, 0, mid.Z - s.z)
@@ -309,10 +319,11 @@ function A.loot(check, until_, ask, put, p, Fight, Run, Loot, _Mobs, me)
 		local neo = m:FindFirstChild("Neo")
 		local back = neo.Position + Vector3.new(0, 0, 6)
 		pcall(p.RequestStreamAroundAsync, p, back, 6)
-		put(back.X, back.Z, neo.Position)
-		if math.abs(p.Character:GetPivot().Position.Y - neo.Position.Y) > 6 then -- đồ nằm trong nhà, trong hầm: put dò từ trên trời nên rơi lên mái
-			p.Character:PivotTo(CFrame.lookAt(back + Vector3.new(0, 0.3, 0), neo.Position + Vector3.new(0, 0.3, 0)))
+		local spot = require(script.Parent.DatDung).gan(neo.Position.X, neo.Position.Z, nil, 4, 12)
+		if spot and math.abs(spot.Y + 3 - neo.Position.Y) < 6 then
+			back = spot + Vector3.new(0, 3.2, 0)
 		end
+		p.Character:PivotTo(CFrame.lookAt(back, Vector3.new(neo.Position.X, back.Y, neo.Position.Z)))
 		task.wait(0.6)
 		return m
 	end
@@ -337,7 +348,7 @@ function A.loot(check, until_, ask, put, p, Fight, Run, Loot, _Mobs, me)
 	local st = ask("status")
 	check("client nhận chỉ số mới", st.hpMax == me().f.hpMax, st.hpMax)
 	ask("bag", nil)
-	put(moc.TamBanDo.Position.X + 40, moc.TamBanDo.Position.Z)
+	put(Run.site.Position.X, Run.site.Position.Z)
 	lv = Loot.summary(p).level
 	ask("level")
 	task.wait(0.6)
@@ -358,10 +369,13 @@ function A.loot(check, until_, ask, put, p, Fight, Run, Loot, _Mobs, me)
 		return cam and (cam.Position - p.Character.RightHand.Position).Magnitude < 1
 	end, 2), me().mods.weapon)
 	-- nhà nguyện
-	local nha = world.NhaNguyen1.Neo.Position
+	local ten = "NhaNguyen1" -- mỗi trận chỉ vài nhà nguyện còn đèn
+	for i = 1, 7 do ten = world:FindFirstChild("NhaNguyen" .. i) and "NhaNguyen" .. i or ten end
+	local nha = world[ten].Neo.Position
+	pcall(p.RequestStreamAroundAsync, p, nha, 6)
 	p.Character:PivotTo(CFrame.new(nha))
 	task.wait(0.5)
-	check("nhà nguyện thêm bình", ask("prompt", "NhaNguyen1") and until_(function() return me().f.flasks == 4 end, 3), me().f.flasks)
+	check("nhà nguyện thêm bình", ask("prompt", ten) and until_(function() return me().f.flasks == 4 end, 3), me().f.flasks)
 	-- chết: tụt cấp, rơi túi, nhặt lại. Bỏ đồ dùng trước, lỡ nhặt được Bùa Hồi Sinh thì không gục
 	table.clear(Loot.state(p).dung)
 	Loot.give(p, 77)

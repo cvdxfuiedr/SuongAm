@@ -3,8 +3,9 @@
 local B = {}
 
 B.id = "KeGacChuong"
-B.HP = 2400
-B.HP_MULT = { 1, 2.2, 4.2 } -- theo số người đánh. Đông người thì chia đòn và cứu được nhau nên máu tăng nhanh hơn số người (tests/doi.spec.luau)
+-- máu cả bảng giảm sau lần chơi thử 1 (31/12/2026): người mới đồ kém 40% phải đánh 2 tới 5 phút. Đo lại: tests/lib/do-mau.luau, bảng số ở docs/map3-choi-thu-1.md
+B.HP = 1800
+B.HP_MULT = { 1, 1.95, 3.2 } -- theo số người đánh. Đông người thì chia đòn và cứu được nhau nên máu tăng nhanh hơn số người (tests/doi.spec.luau)
 B.POISE = 100
 B.POISE_REGEN = 4
 B.POISE_DELAY = 6
@@ -51,9 +52,19 @@ local LIST = {
 	VuaSuong = script and require(script.Parent.Boss.VuaSuong) or require("./Boss/VuaSuong"),
 	ChuaNaiBaBong = script and require(script.Parent.Boss.ChuaNaiBaBong) or require("./Boss/ChuaNaiBaBong"),
 	LaoTuong = script and require(script.Parent.Boss.LaoTuong) or require("./Boss/LaoTuong"),
+	LaoLaiDoChim = script and require(script.Parent.Boss.LaoLaiDoChim) or require("./Boss/LaoLaiDoChim"),
 	NuHoangGuong = script and require(script.Parent.Boss.NuHoangGuong) or require("./Boss/NuHoangGuong"),
 }
 B.LIST = LIST
+-- đổi bảng boss sang bản của map đó. Mẹ Đầm Lầy của đầm to hơn bản Map 1
+function B.theoMap(map: number)
+	if map == 3 then
+		LIST.MeDamLay.toRa()
+	end
+end
+if script then
+	B.theoMap(require(script.Parent.RunConfig).MAP)
+end
 -- không truyền tên, hoặc tên lạ: Kẻ Gác Chuông
 function B.get(id: string?)
 	return id and LIST[id] or B

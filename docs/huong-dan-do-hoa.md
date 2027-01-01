@@ -29,7 +29,7 @@ Chưa biết game chơi thế nào thì đọc [co-che-game.md](co-che-game.md) 
 | `art/VuaSuong.rbxm` | Trùm cuối thứ ba, Vua Trong Sương (bước 10) | `ReplicatedStorage > DoHoa > VuaSuong` |
 | `art/HieuUng10.rbxm` | Sét, gió, lưỡi sương, tiếng vọng, hạt máu / băng / độc (bước 10) | `ReplicatedStorage > DoHoa > HieuUng10` |
 | `art/HieuUngBoss.rbxm` | Xích, nước, bùn của 2 boss trên | `ReplicatedStorage > DoHoa > HieuUngBoss` |
-| `art/NhanVat.rbxm` | Bộ đồ 4 nhân vật (**chưa có, đang chờ vẽ**) | `ReplicatedStorage > DoHoa > NhanVat` |
+| `art/NhanVat.rbxm` | Bộ đồ 4 nhân vật (dựng bằng `tools/map1/nhan-vat.luau`) | `ReplicatedStorage > DoHoa > NhanVat` |
 | `art/HieuUngNhanVat.rbxm` | Khiên, tên, dấu ấn, hạt và tiếng của kỹ năng | `ReplicatedStorage > DoHoa > HieuUngNhanVat` |
 | `art/AmThanh.rbxm` | Nhạc nền và mọi tiếng | `ReplicatedStorage > DoHoa > AmThanh` |
 | `art/DiaDiem.rbxm` | Hầm mộ, lò rèn, chìa khóa, đá mài | `ReplicatedStorage > DoHoa > DiaDiem` |
@@ -92,6 +92,16 @@ Hai người đừng sửa cùng một file `.rbxm` một lúc: file này không
 - `u = 0` bắt đầu, `u = 1` **đúng lúc trúng đòn**, `u = 2` xong. Đừng dời mốc `u = 1`.
 - Góc tính bằng độ. Tay, chân: x dương là đưa ra trước. Thân, đầu, chùy: x âm là ngả ra trước.
 - Xem ảnh các dáng không cần Studio: `tools/xem-anh.py` (dòng đầu file có lệnh).
+
+## Hình của map nào chỉ gửi cho map đó
+
+Lúc chơi, server cất hình quái, boss mà map đang mở không dùng (`src/server/KhoHinh.luau`, luật ở `src/shared/KhoHinhLogic.luau`), để máy người chơi khỏi tải hình của hai map kia. Người vẽ không phải làm gì thêm:
+
+- Quái đọc từ mốc map (`Loai`, `Quai1`...), đổi quái trên mốc thì danh sách tự đổi theo.
+- Hai file có cùng tên con thì bản vẽ lại (`Map1_*`, `Map2_*`, `Map3_*`) thắng, bản cũ bị cất.
+- Món lẻ (bẫy, rìu ném, lưới...) đặt trong `Map2_*`, `Map3_*` thì chỉ map đó có. Món mà map nào cũng dùng thì đặt ở file chung.
+- Output hiện `[KHO HINH] trả lại hình X`: con X bị gọi ra mà danh sách chưa có. Game vẫn hiện đúng hình, nhưng báo bên code để thêm vào.
+- Đo độ nặng: `tools\autotest.ps1 -Phan chayNhe` (Map 1), `chayMap2Y`, `chayMap3Y`.
 
 ## Khi có lỗi
 - Thiếu tên: mở Output trong Studio, tìm dòng `[DO HOA]`, nó ghi thiếu gì ở file nào. Game vẫn chạy.
@@ -158,7 +168,7 @@ Hai người đừng sửa cùng một file `.rbxm` một lúc: file này không
 
 ## Vẽ 4 nhân vật (bước 5)
 
-Cả 4 bộ đồ nằm trong **một** file: `art/NhanVat.rbxm`. File này chưa có. Thiếu nó game vẫn chạy, người chơi mặc đồ Roblox của họ.
+Cả 4 bộ đồ nằm trong **một** file: `art/NhanVat.rbxm`. Bộ hiện tại đã duyệt 31/12/2026, ảnh ở `docs/anh-phong-cach/nhan-vat-mau.jpeg`. Sửa bằng mã: sửa `tools/map1/nhan-vat.luau`, dựng bằng `tools/map1/dung.mjs`, lưu place rồi `node tools/tach-quai.mjs <place> KhungNhanVat art/NhanVat.rbxm`. Khối trong cùng bộ phận phải khác tên. Thiếu file này game vẫn chạy, người chơi mặc đồ Roblox của họ.
 
 **Bắt đầu**
 1. Mở Studio, tạo place trống. Chuột phải vào `Workspace`, chọn **Insert from File...**, lấy `art/mau/KhungNhanVat.rbxm`.

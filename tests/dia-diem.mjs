@@ -1,11 +1,11 @@
-// Đồ của phần ĐỒ đặt lên mốc của map lớn: không đâm vào cảnh, cửa chặn kín đúng lỗ, vẫn đi bộ tới bấm được. Và hình trong art có đủ khối code cần.
+// Đồ của phần ĐỒ đặt lên mốc của Map 1: không đâm vào tường, vẫn đi bộ tới bấm được. Và hình trong art có đủ khối code cần.
 // Chạy: node tests/dia-diem.mjs [seed ...]     (bỏ trống = seed 1 và 7). Không cần mở Studio.
 // (Trước bước 9 bài này kiểm toạ độ hầm, lò ghi cứng trên map cũ. Nay chỗ đặt là mốc của map nên kiểm theo mốc.)
 import fs from 'node:fs'; import path from 'node:path';
-import { root, plans, load, kid, all, place, ext, turn, assemble, walkGrid, line } from './lib/doc-map.mjs';
+import { root, plans, load, kid, all, place, ext, turn, walkGrid } from './lib/doc-map.mjs'; import { canh, tuong, dat, moc, tra } from './lib/doc-map1.mjs';
 const seeds = process.argv.slice(2).filter(a => /^\d+$/.test(a)); if (!seeds.length) seeds.push('1', '7');
 let bad = 0; const ok = (c, n, more = '') => { if (!c) bad++; console.log(`${c ? 'ĐẠT ' : 'HỎNG'}  ${n}${more ? '  ' + more : ''}`); }, list = l => l.slice(0, 8).join('; ') + (l.length > 8 ? ` ... (+${l.length - 8})` : '');
-const files = ['BanDoLon', 'CongTrinh', 'DoVat', 'DoVatMoi', 'DiaDiem', 'DoVat9', 'QuaiMoi'], tree = load(files, 'dia-diem'), get = (f, n) => kid(kid(tree, f), n);
+const files = ['DoVat', 'DoVatMoi', 'DiaDiem', 'DoVat9', 'QuaiMoi', 'Map3_Do', 'VuKhiMap12'], tree = load(files, 'dia-diem'), get = (f, n) => kid(kid(tree, f), n) ?? (n.startsWith('Du_') ? kid(kid(tree, 'Map3_Do'), n) ?? kid(kid(tree, 'VuKhiMap12'), n) : undefined); // đồ dùng riêng từng map nằm ở file của map đó
 
 // ===== 1. hình =====
 const loot = fs.readFileSync(path.join(root, 'src/server/Loot.luau'), 'utf8'), moi = [...loot.match(/for _, k in \{ ("RuongQuy"[^}]*)\} do\s*FILE/)[1].matchAll(/"(\w+)"/g)].map(m => m[1]);
@@ -26,21 +26,16 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], col = (R, j) => [
 // hai hộp xoay lấn nhau hơn e không
 const touch = (a, b, e) => { const t = a.p.map((v, i) => b.p[i] - v), A = [0, 1, 2].map(j => col(a.R, j)), B = [0, 1, 2].map(j => col(b.R, j)), ha = half(a), hb = half(b), C = [...A, ...B]; for (const u of A) for (const v of B) { const c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...c); if (l > 1e-3) C.push(c.map(x => x / l)); }
   return C.every(n => Math.abs(dot(t, n)) <= A.reduce((s, x, i) => s + Math.abs(dot(x, n)) * ha[i], 0) + B.reduce((s, x, i) => s + Math.abs(dot(x, n)) * hb[i], 0) - e); };
-const HINH = { Nguc: ['DiaDiem', 'HamMo'], LoRen: ['DiaDiem', 'LoRen'], Quang: ['DoVat9', 'QuangDa'], GiaVuKhi: ['DoVat9', 'GiaVuKhi'], LaiBuon: ['DoVat9', 'LaiBuon'], BanDoKho: ['DoVat9', 'BanDoKho'], An: ['DoVat9', 'An'], KhoBau: ['DoVat9', 'KhoBau'], KhoBua: ['DoVat9', 'BanThuong'], TruChuong: ['DoVat', 'TruChuong'], NhaNguyen: ['DoVat', 'NhaNguyen'], CuaThap: ['DoVat9', 'CuaThap'], CuaKho: ['DoVat9', 'CuaKho'], TuongGia: ['DoVat9', 'TuongGia'] };
-// lấn được bao nhiêu: ống khói phải xuyên mái, mẻ quặng mọc ra từ vách, thùng kê sát ghế
-const DAM = { OngKhoi: 9, Quang: +(process.env.SAU || 1.2), Thung: +(process.env.SAU || 0.6) };
-const RUONG = { quy: 'RuongQuy', laudai: 'RuongLauDai', kho: 'RuongKho' }, CUA = ['CuaThap', 'CuaKho', 'TuongGia'], TRUOC = { Nguc: 9.5, LoRen: 7, GiaVuKhi: 3, LaiBuon: 5, BanDoKho: 4, KhoBua: 4, Ruong: 3, TruChuong: 6.5 };
-for (const plan of plans(seeds).plans) { const { parts, marks, C } = assemble(tree, plan), solid = parts.filter(p => p.col), cell = new Map(), key = (x, z) => Math.floor(x / 24) + ',' + Math.floor(z / 24);
-  for (const p of parts) { const e = ext(p); for (let i = Math.floor((p.p[0] - e[0]) / 24); i <= Math.floor((p.p[0] + e[0]) / 24); i++) for (let k = Math.floor((p.p[2] - e[2]) / 24); k <= Math.floor((p.p[2] + e[2]) / 24); k++) { const s = i + ',' + k; if (!cell.has(s)) cell.set(s, []); cell.get(s).push(p); } }
-  const dam = {}, them = [], ho = []; let n = 0;
-  for (const m of marks) { const h = m.kind === 'Ruong' ? (RUONG[m.at.Kieu] ? ['DoVat9', RUONG[m.at.Kieu]] : ['DoVat', 'Ruong']) : m.kind === 'Thung' ? ['DoVat9', 'ThungGo'] : HINH[m.kind]; if (!h) continue; n++;
-    const yaw = Math.atan2(m.R[0][2], m.R[2][2]) * 180 / Math.PI, R = turn(yaw), mine = khoi(get(...h)).filter(p => p.name !== 'Khop').map(p => place(p, m.p, R)); them.push(...mine.filter(p => p.col).map(p => ({ ...p, kind: m.kind })));
-    if (CUA.includes(m.kind)) { // lỗ cửa phải kín: lấy các điểm trong khung cửa, điểm nào ngoài tấm chắn mà cảnh cũng không che thì hở
-      const [w, tall] = m.s, box = { p: [m.p[0], m.p[1] + tall / 2, m.p[2]], R, s: m.s }; for (let a = -w / 2 - 1; a <= w / 2 + 1; a += 0.5) for (let b = 0.5; b < tall + 1; b += 0.5) { const q = [m.p[0] + R[0][0] * a, m.p[1] + b, m.p[2] + R[2][0] * a], hit = Math.abs(a) <= w / 2 && b <= tall || solid.some(p => Math.hypot(p.p[0] - q[0], p.p[2] - q[2]) < 90 && touch({ p: q, R, s: [0.1, 0.1, 6] }, p, 0)); if (!hit) { ho.push(`${m.name} (${a}, ${b})`); break; } } continue; }
-    const seen = new Set(); for (const a of mine) { const e = ext(a); for (const s of new Set([key(a.p[0] - e[0], a.p[2] - e[2]), key(a.p[0] + e[0], a.p[2] + e[2]), key(a.p[0] - e[0], a.p[2] + e[2]), key(a.p[0] + e[0], a.p[2] - e[2])])) for (const b of cell.get(s) || []) { if (seen.has(b) || b.tr >= 1 || b.p[1] + ext(b)[1] < m.p[1] + 0.7) continue; if (touch(a, b, DAM[a.name] ?? DAM[m.kind] ?? 0.35)) { seen.add(b); (dam[m.kind] ||= []).push(`${m.name}@${m.o?.loai}${m.o?.kieu ?? ''} ${a.name} ~ ${b.name}`); } } } }
-  console.log(`--- seed ${plan.seed}: ${n} món`); ok(!Object.keys(dam).length, 'không món nào đâm vào cảnh', Object.entries(dam).map(([k, l]) => `${k}: ${list([...new Set(l)])}`).join(' || ')); ok(!ho.length, 'cửa tháp, cửa kho, tường giả kín lỗ', list(ho));
-  // đặt hết đồ (trừ cửa chặn, thứ sẽ mở ra) rồi đi bộ từ chỗ xuất phát tới trước từng món
-  const g = walkGrid([...solid, ...them.filter(p => !CUA.includes(p.kind))], C[0], C[2], 1190), x = marks.find(m => m.name === 'XuatPhat' + plan.xuatPhat.i), D = g.flood(g.near(x.p[0], 0, x.p[2], 2)), xa = [];
-  for (const m of marks) { const d = TRUOC[m.kind]; if (!d) continue; const q = g.near(m.p[0] - m.R[0][2] * d, m.p[1], m.p[2] - m.R[2][2] * d, 2, 3); if (q < 0 || D[q] < 0) xa.push(`${m.name}@${m.o?.loai}${m.o?.kieu ?? ''}`); } ok(!xa.length, 'đi bộ tới được trước mặt mọi thứ phải bấm', list(xa));
+// trụ chuông, nhà nguyện, lò rèn: cảnh vẽ sẵn trong map, code không đặt hình nên chỉ kiểm chỗ bấm
+const RUONG = { quy: 'RuongQuy', laudai: 'RuongLauDai', kho: 'RuongKho' }, HINH = { LaiBuon: ['DoVat9', 'LaiBuon', 8.5] }, TRUOC = { LoRen: 2, LaiBuon: 13.5, Ruong: 3, TruChuong: 6.5, NhaNguyen: 0 };
+const { D, plans: P } = plans(seeds), solid = tuong(canh()), nen = tra(solid);
+for (const plan of P) { const ms = moc(plan, D, nen), dam = {}, them = []; let n = 0;
+  for (const m of ms) { const h = m.kind === 'Ruong' ? (RUONG[m.d.Kieu] ? ['DoVat9', RUONG[m.d.Kieu]] : ['DoVat', 'Ruong']) : HINH[m.kind]; if (!h) continue; n++; const lui = h[2] ?? 0, at = [m.p[0] - m.R[0][2] * lui, m.p[1], m.p[2] - m.R[2][2] * lui];
+    const mine = khoi(get(h[0], h[1])).filter(p => p.name !== 'Khop').map(p => place(p, at, m.R)); them.push(...mine.filter(p => p.col));
+    const seen = new Set(); for (const a of mine) for (const b of nen(a.p[0], a.p[2])) if (!seen.has(b) && b.p[1] + ext(b)[1] > m.p[1] + 0.7 && touch(a, b, 0.6)) { seen.add(b); (dam[m.kind] ||= []).push(`${m.name} ${a.name} ~ ${b.name}(${b.p.map(Math.round)})`); } }
+  console.log(`--- seed ${plan.seed}: ${n} món đặt thêm`); ok(!Object.keys(dam).length, 'không món nào đâm vào tường', Object.entries(dam).map(([k, l]) => `${k}: ${list(l)}`).join(' || '));
+  // đặt hết đồ rồi đi bộ từ chỗ xuất phát tới trước từng món
+  const g = walkGrid([...solid, ...them], 0, 0, 1790, 2, dat), x = ms.find(m => m.name === 'XuatPhat' + plan.xuatPhat.i), S = g.flood(g.near(x.p[0], x.p[1], x.p[2], 3, 4)), xa = [];
+  for (const m of ms) { const d = TRUOC[m.kind]; if (d === undefined) continue; let toi = false; for (const [a, b] of [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2], ...(m.kind === 'Ruong' ? [[0, 6], [4, 3], [-4, 3], [0, -4]] : [])]) { const q = g.near(m.p[0] - m.R[0][2] * d + a, m.p[1], m.p[2] - m.R[2][2] * d + b, 2, 3); toi ||= q >= 0 && S[q] >= 0; } if (!toi) xa.push(m.name); } ok(!xa.length, 'đi bộ tới được trước mặt mọi thứ phải bấm', list(xa));
 }
 console.log(bad ? `\n${bad} mục HỎNG` : '\nTẤT CẢ ĐẠT'); process.exit(bad ? 1 : 0);

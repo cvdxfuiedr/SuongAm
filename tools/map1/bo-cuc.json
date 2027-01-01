@@ -68,7 +68,8 @@
   {"ten":"Tường thành 7","day":20,"diem":[[36,-576],[-306,-512]]},
   {"ten":"Tường thành 8 (trái cửa)","day":20,"diem":[[-306,-512],[-421,-394]]},
   {"ten":"Tường thành 8 (phải cửa)","day":20,"diem":[[-446,-368],[-558,-252]]},
-  {"ten":"Tường thành 9","day":20,"diem":[[-558,-252],[-584,126]]},
+  {"ten":"Tường thành 9 (bắc lối sập)","day":20,"diem":[[-558,-252],[-573,-33]]},
+  {"ten":"Tường thành 9 (nam lối sập)","day":20,"diem":[[-575,2],[-584,126]]},
   {"ten":"Tường thành 10","day":20,"diem":[[-584,126],[-386,460]]},
   {"ten":"Tường thành 11","day":20,"diem":[[-386,460],[-126,572]]}
  ],
@@ -122,6 +123,7 @@
   {"ten":"Lối trại phía bắc","rong":14,"diem":[[-250,-960],[-345,-1195],[-352,-1408]],"kieu":"mon"},
   {"ten":"Lối trạm dịch cháy","rong":14,"diem":[[420,-900],[330,-1240],[345,-1380]],"kieu":"mon"},
   {"ten":"Lối Trại Bảy","rong":14,"diem":[[529,-1366],[701,-1154],[881,-1060]],"kieu":"mon"},
+  {"ten":"Lối Tường Sập","rong":14,"diem":[[-526,90],[-548,62],[-542,14],[-552,-14],[-576,-17],[-618,-20]],"kieu":"mon"},
   {"ten":"Đường Giá Treo phía bắc","rong":18,"diem":[[-690,-621],[-777,-520],[-860,-400],[-885,-275]],"kieu":"lat"},
   {"ten":"Dốc gò phía bắc","rong":24,"diem":[[-885,-275],[-895,-196]],"kieu":"lat","doc":true},
   {"ten":"Dốc gò phía nam","rong":24,"diem":[[-912,-103],[-915,-25]],"kieu":"lat","doc":true},
@@ -383,7 +385,7 @@
  "thuTuVe": ["Khối thô cả map","Tháp chuông và tường thành","Bộ phố và đất","Đồi Tro, làng cháy, đồn canh, cối xay, mỏ đá, gò giá treo, trại vây, cầu dẫn nước, cầu thu phí","Đồ trang trí","Quái và trùm","Ánh sáng và mưa"],
  "canh_map": 3600,
  "dai": [
-  {"ten":"Cầu dẫn nước","loai":"cauDanNuoc","rong":14,"cao":58,"nhip":34,"diem":[[-600,-1717],[-440,-1330],[-250,-960],[-146,-556]],"gay":[[-318,-1092,60],[-205,-785,45]],"moTa":"Hai tầng vòm nhọn, mặt máng rộng 14. \"gay\" = [x, z, nửa dài] đoạn đã sập. Chân trụ phải né đường, chừa vòm qua đường rộng từ 28."}
+  {"ten":"Cầu dẫn nước","loai":"cauDanNuoc","rong":14,"cao":58,"nhip":34,"diem":[[-600,-1717],[-440,-1330],[-247.3,-949.3],[-146,-556]],"gay":[[-318,-1092,60],[-205,-785,45]],"moTa":"Hai tầng vòm nhọn, mặt máng rộng 14. \"gay\" = [x, z, nửa dài] đoạn đã sập. Chân trụ phải né đường, chừa vòm qua đường rộng từ 28."}
  ],
  "noi": [
   {"ten":"Vườn Quả Chết","x":928,"z":328,"r":130,"moTa":"Hàng cây ăn quả trụi lá trồng thẳng lối, cách nhau 34 để chạy len được, tường đá thấp đổ quanh vườn. Chừa trống bán kính 45 quanh trại."},

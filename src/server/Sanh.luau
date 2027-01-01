@@ -14,7 +14,7 @@ local Loot = require(script.Parent.Loot)
 local Sanh = { mode = nil }
 local FORGE_RANGE = 22
 local PER_SEC = 6
-local ORIGIN = Vector3.new(0, 0, -900)
+local ORIGIN = Vector3.new(0, 0, -5000) -- Map 1 nằm ở giữa thế giới, cảnh xa ra tới 2.525: sảnh phải dời hẳn ra ngoài
 -- tâm từng bộ phận của người đứng thẳng, chân ở y = 0
 local STAND = {
 	Head = Vector3.new(0, 4.6, 0), UpperTorso = Vector3.new(0, 3.2, 0), LowerTorso = Vector3.new(0, 2.2, 0),
@@ -29,6 +29,7 @@ local marks = {} -- [tên mốc] = CFrame
 local dummy = nil
 local gate = {} -- xem R.gate
 local tokens = {} -- [player] = { n, at }
+local given = {} -- [player] = đã gắn mảnh kính lúc đọc xong dữ liệu
 local stands
 
 local function flat(cf: CFrame): Vector3
@@ -38,6 +39,10 @@ end
 local function findMarks()
 	local model = workspace:FindFirstChild("Sanh")
 	local moc = model and model:FindFirstChild("Moc")
+	local mid0 = moc and moc:FindFirstChild("TamSanh")
+	if model and model:IsA("PVInstance") and mid0 and mid0:IsA("BasePart") then -- file vẽ đặt sảnh ở (0, 0, -900), giữa map mới
+		model:PivotTo(model:GetPivot() + (ORIGIN - mid0.Position))
+	end
 	for name, at in SPARE do
 		local p = moc and moc:FindFirstChild(name)
 		marks[name] = p and p:IsA("BasePart") and p.CFrame or CFrame.new(ORIGIN + at)
@@ -322,7 +327,7 @@ end
 
 function Sanh.leave(p: Player)
 	Kho.leave(p)
-	tokens[p] = nil
+	tokens[p], given[p] = nil, nil
 	refreshKho()
 end
 
@@ -342,19 +347,17 @@ function Sanh.init(a)
 	workspace:SetAttribute("BacKho", 0)
 	workspace:SetAttribute("BacKhoMo", 0)
 	stands()
-	local given = {} -- [player] = đã gắn mảnh kính lúc đọc xong dữ liệu
 	Kho.onChange = function(p)
 		if not given[p] then
 			given[p] = true
-			wear(p) -- vào giữa trận cũng được dùng mảnh đang đeo
-			Loot.setHero(p, (Kho.get(p)).nv)
+			if Sanh.mode == "lobby" or not Loot.back(p) then
+				wear(p) -- vào giữa trận cũng được dùng mảnh đang đeo
+				Loot.setHero(p, (Kho.get(p)).nv)
+			end
 		end
 		refreshKho()
 		sync(p)
 	end
-	game:GetService("Players").PlayerRemoving:Connect(function(p)
-		given[p] = nil
-	end)
 	Kho.init()
 end
 

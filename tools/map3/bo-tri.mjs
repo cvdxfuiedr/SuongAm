@@ -1,6 +1,8 @@
 // Bố trí Map 3 "Đầm Chuông Chìm": đất, nước, khu, cầu, dốc, đường, trại. Đường tự tìm lối trên lưới 10 stud.
+import fs from 'node:fs';
 import { kc, trong, xaDoan, xaDuong, tron, uon, rai, vong, dai2 } from './hinh-hoc.mjs';
-export const CAO = { sau: -60, day: -30, dat: 8, de: 26 }, NUOC = { cao: 4, thap: -29 }, O = 10, S = 344;
+import { motHo } from './mot-ho.mjs';
+export const CAO = { sau: -60, day: -30, nong: 2.5, bai: 5, dat: 8, go: 23, de: 26 }, NUOC = { cao: 4, thap: -29 }, O = 10, S = 344;
 export const id = (i, j) => i * S + j, at = i => (i - S / 2 + 0.5) * O, o = v => Math.floor(v / O + S / 2);
 export function boTri(HONG = '') {
   const m = { so: 3, ten: 'Đầm Chuông Chìm', canh_map: 3600, motCau: 'Ngày 1 thành phố nằm dưới nước, ngày 2 nước rút lộ cả khu phố dưới đáy.', nen: CAO.dat, nuoc: NUOC, cao: CAO };
@@ -86,6 +88,8 @@ export function boTri(HONG = '') {
     const trong = day.map(q => { const [t, n] = tn(q); return t > -4 && t < L + 4 && Math.abs(n) < can - 1; }); const k0 = trong.indexOf(true), k1 = trong.lastIndexOf(true); if (k0 <= 0 || k1 === day.length - 1) continue;
     const n0 = tn(day[k0 - 1])[1], n1 = tn(day[k1 + 1])[1], s0 = n0 < 0 ? -1 : 1, s1 = n1 < 0 ? -1 : 1, giua = s0 !== s1 ? [xy(L + 16, s0 * can), xy(L + 16, s1 * can)] : [xy(tn(day[k0 - 1])[0], s0 * can), xy(tn(day[k1 + 1])[0], s0 * can)];
     d.diem = [...day.slice(0, k0), ...giua, ...day.slice(k1 + 1)].map(q => q.map(Math.round)).filter((q, k, l) => !k || k === l.length - 1 || k % 3 === 0 || giua.some(g => g[0] === q[0] && g[1] === q[1])); }
+  // chỉ giữ một hồ sâu; --cu trên dòng lệnh: mặt bằng cũ năm hồ
+  if (!process.argv.includes('--cu')) { const cho = JSON.parse(fs.readFileSync(new URL('./cho.json', import.meta.url), 'utf8')); motHo(m, cao, V, Object.entries(cho).filter(([k]) => !/^pho/.test(k)).flatMap(([, v]) => v)); for (let i = 0; i < S; i++) for (let j = 0; j < S; j++) H[id(i, j)] = cao(at(i), at(j)); }
   // bản cố tình hỏng, để thử máy kiểm
   if (HONG === 'cau') m.duong = m.duong.filter(d => !(d.cau && xaDuong(30, 850, d.diem) < 80)); if (HONG === 'san') san[2].x += 190; if (HONG === 'sanngap') { san[3].x = 300; san[3].z = 420; } if (HONG === 'trai') { const t = m.diem.find(d => d.loai === 'Trai'); t.x = 620; t.z = -395; } if (HONG === 'dungdoc') m.duong.find(d => d.doc).caoCuoi -= 30; if (HONG === 'trong') { m.diem = m.diem.filter(d => d.loai !== 'Trai' || d.x < 300); m.noi = m.noi.filter(d => d.x < 300); }
   return { m, cao, H, V };

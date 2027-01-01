@@ -1,14 +1,14 @@
-// Đổi một file project của Rojo sang chơi trên Map 2 (bỏ BanDo cũ, thêm đất, cảnh, script, ánh sáng, MapSo = 2):
+// Đổi một file project của Rojo sang chơi trên Map 2 (bỏ Map 1, thêm đất, cảnh, script, ánh sáng, MapSo = 2):
 //   node tools/ghep-map2.mjs <vào.project.json> <ra.project.json> <thư mục chứa Map2_*.rbxm, tính từ gốc repo>
 import fs from 'node:fs';
 const [vao, ra, dir] = process.argv.slice(2), j = JSON.parse(fs.readFileSync(vao, 'utf8').replace(/^\uFEFF/, '')), w = j.tree.Workspace, f = n => ({ $path: `${dir}/Map2_${n}.rbxm` });
 for (const n of ['Dat', 'Canh', 'ThoiTiet', 'XaGan', 'Tieng']) if (!fs.existsSync(`${dir}/Map2_${n}.rbxm`)) throw Error(`thiếu ${dir}/Map2_${n}.rbxm`);
-delete w.BanDo; w.Terrain = f('Dat'); w.Map2 = f('Canh');
+delete w.BanDo; delete w.Map1; w.Terrain = f('Dat'); w.Map2 = f('Canh');
 // place bài thử (có AutoTestRequest): gắn phần máy khách của bài, bài C cho ngày trôi nhanh gấp 3. Đặt biến môi trường NHANH để chọn số khác
 const phan = j.tree.ServerStorage?.AutoTestRequest?.$attributes?.Phan ?? '', nhanh = +(process.env.NHANH || (phan === 'chayMap2C' ? 3 : 0));
 if (/^chayMap2/.test(phan)) j.tree.StarterPlayer.StarterPlayerScripts.AutotestRieng ??= { $path: `tools/Autotest_${fs.existsSync(`tools/Autotest_${phan}.client.luau`) ? phan : 'chayMap2'}.client.luau` };
 w.$attributes = { ...w.$attributes, MapSo: 2, ...(nhanh ? { NHANH: nhanh } : {}) };
-w.$properties = { ...w.$properties, StreamingEnabled: true, ModelStreamingBehavior: 'Improved', StreamingMinRadius: 192, StreamingTargetRadius: 400, StreamOutBehavior: 'Opportunistic' };
+w.$properties = { ...w.$properties, StreamingEnabled: true, ModelStreamingBehavior: 'Improved', StreamingTargetRadius: 400, StreamOutBehavior: 'Opportunistic' };
 const s = j.tree.StarterPlayer.StarterPlayerScripts; s.ThoiTiet = f('ThoiTiet'); s.XaGan = f('XaGan'); s.TiengMap = f('Tieng');
 // như tools/map2/map2.project.json của nhánh map2-ban-cuoi
 const px = 'rbxasset://textures/AvatarEditorImages/LightPixel.png';

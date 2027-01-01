@@ -27,8 +27,16 @@ local function land(p: Player, id: string, x: number, y: number, z: number, mult
 		end
 		return
 	end
+	if id == "phaotep" then
+		if stage == "roam" and Fight.mobs == Mobs then
+			Loot.fx({ kind = "no", x = x, y = y, z = z, r = k.r * 0.6 })
+			CoQuan.noise(Mobs.list(), x, z, k.r * 2, now)
+		end
+	end
 	local foes, hit = Fight.foes(), {}
-	if id == "bom" then
+	if id == "phaotep" then
+		hit = D.blast(id, x, y, z, foes)
+	elseif id == "bom" then
 		hit = D.blast(id, x, y, z, foes)
 		Loot.fx({ kind = "no", x = x, y = y, z = z, r = k.r })
 		if Fight.onSwing and stage == "roam" then
@@ -48,6 +56,13 @@ local function land(p: Player, id: string, x: number, y: number, z: number, mult
 		local r = Fight.strikeFoe(p, { foe = e, damage = math.floor(k.damage * mult + 0.5), poise = k.poise, kind = "nem", chat = id == "bom" and "lua" or nil }, now)
 		if type(r) == "table" then
 			table.insert(rows, r)
+		end
+	end
+	if id == "phaotep" and stage == "roam" and Fight.mobs == Mobs then -- thú giật mình: sau khi trừ máu, kẻo đòn trừ trụ đè mất
+		for _, m in table.clone(Mobs.list()) do
+			if (m.k.thu or D.THU[m.kind]) and not m.k.big and not m.elite and m.state ~= "dead" and (m.x - x) ^ 2 + (m.z - z) ^ 2 <= k.r * k.r and math.abs(m.y - y) < 12 then
+				Mobs.snare(m, k.giat, now)
+			end
 		end
 	end
 	if #rows > 0 then
@@ -116,11 +131,26 @@ local function use(p: Player, st, slot: any, seen: any, yaw: any)
 		local look = d.root.CFrame.LookVector
 		throw(p, d, id, type(yaw) == "number" and yaw == yaw and math.abs(yaw) < 10 and yaw or math.atan2(-look.X, -look.Z))
 	else
+		if id == "tuva" then
+			CoQuan.noise(Mobs.list(), d.root.Position.X, d.root.Position.Z, D.KINDS.tuva.r, now)
+		end
 		Fight.buff(p, id)
 		Loot.fx({ kind = "uong", id = id, userId = p.UserId })
 	end
 	Loot.tell(p, "da dung", id)
 	Loot.sync(p)
+end
+
+-- bài thử: dùng thẳng một món đang có trong túi, qua đúng đường của lệnh thật
+function DoDung.thu(p: Player, id: string, yaw: number?)
+	local s = Loot.state(p)
+	for i, x in s.dung do
+		if x.id == id then
+			nextAt[p] = nil
+			use(p, { s = s }, i, id, yaw)
+			return
+		end
+	end
 end
 
 function DoDung.start()

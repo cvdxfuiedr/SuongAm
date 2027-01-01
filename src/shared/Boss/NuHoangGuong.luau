@@ -4,8 +4,8 @@
 --   comboPhase, comboChance: nối đòn từ pha mấy, xác suất bao nhiêu | shape "split": tách hình
 local B = { id = "NuHoangGuong" }
 
-B.HP = 7400
-B.HP_MULT = { 1, 2.3, 3.85 }
+B.HP = 5300
+B.HP_MULT = { 1, 2, 3.1 }
 B.POISE = 120
 B.POISE_REGEN = 4
 B.POISE_DELAY = 6

@@ -12,7 +12,8 @@ local CaiDat = require(script.Parent.CaiDat)
 
 local V = { device = "phim", cur = nil, log = {} } -- log: các câu đã hiện, autotest xem
 local SLOW, SAY = 0.15, 1.1 -- nhịp đo, và "Tốt lắm!" hiện bao lâu
-local CASTLE = 160 -- nửa bề ngang lâu đài ở giữa map
+local CASTLE = 215 -- bán kính nền tháp chuông ở giữa map (Map1Data.TANG)
+local GATE = 26 -- cách cửa lối tắt chừng này thì nhắc
 local ctx, frame, label
 local st = L.new()
 local nextAt, praiseTill, placed, lastStage = 0, 0, "", nil
@@ -90,16 +91,20 @@ local function look(now: number)
 	local bag = ctx.BagUi.state()
 	if bag and stage ~= "lobby" then
 		s.level = Level.afford(bag.level, bag.souls) > 0
-		s.key = bag.keys > 0 and ctx.FogView.spot("ham")
+		s.key = bag.keys > 0 and ctx.CoQuanView.near("CuaTat", pos, GATE)
 		for i in bag.weapons do
 			local cost = Loot.forgeCost(bag, i)
 			s.forge = s.forge or cost ~= nil and cost <= bag.stones and ctx.FogView.spot("lo")
 		end
 	end
+	if stage == "day" then
+		s.spied = ctx.CoQuanView.spied(pos)
+		s.trap = ctx.CoQuanView.near("BanDap", pos, 22)
+	end
 	if bag and stage == "day" then
 		local mid = workspace:FindFirstChild("BanDo")
 		mid = mid and mid:GetAttribute("Tam")
-		if mid and workspace:GetAttribute("MapSo") ~= 2 and math.abs(pos.X - mid.X) < CASTLE and math.abs(pos.Z - mid.Z) < CASTLE then
+		if mid and (workspace:GetAttribute("MapSo") or 1) == 1 and gap(pos, mid) < CASTLE then
 			s.castle = bag.level < 5
 		elseif V.cur == "laudai" then
 			s.castle = false -- nghe lời, đi ra rồi
@@ -268,11 +273,10 @@ function V.start(c)
 				end
 			elseif name == "fx" and d.kind == "cap" and d.userId == c.me.UserId then
 				V.did("tru")
-			elseif name == "fx" and d.kind == "ham" then
-				local root, world = c.root(), workspace:FindFirstChild("DiaDiem")
-				local m = world and world:FindFirstChild(d.name)
-				if root and m and gap(root.Position, m:GetPivot().Position) < 30 then
-					V.did("ham")
+			elseif name == "fx" and d.kind == "cq_cua" and d.mo then
+				local root = c.root()
+				if root and gap(root.Position, Vector3.new(d.x, d.y, d.z)) < GATE then
+					V.did("chia") -- rút then hay tốn chìa đều được
 				end
 			end
 		end)

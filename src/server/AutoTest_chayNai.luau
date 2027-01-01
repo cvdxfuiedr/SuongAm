@@ -112,7 +112,12 @@ return function(t)
 	-- phá thế, rồi hạ
 	until_(function() return b.state == "chase" end, 8)
 	b.state, b.untilT = "recover", Fight.clock() + 9
-	b.x, b.z = 0, 8
+	b.x, b.z, b.actor = 0, 8, nil -- bóng đang cầm đòn thì con thật cứ đi vòng quanh người: ghim nó lại
+	local giuB = game:GetService("RunService").Heartbeat:Connect(function()
+		if b.state ~= "dead" then
+			b.x, b.z = 0, 8
+		end
+	end)
 	dung(0, 14)
 	task.wait(0.6) -- máy người chơi vẽ boss tới chỗ mới rồi mới chém
 	b.poise = 0.1
@@ -123,6 +128,7 @@ return function(t)
 	dung(b.x, b.z + 7)
 	ask("tap", "Danh")
 	check("hạ được", until_(function() return b.state == "dead" end, 2), b.state)
+	giuB:Disconnect()
 	check("hạ xong thì bóng tan hết", until_(function() return may("bong") == 0 end, 2), may("bong"))
 	task.wait(1.6)
 	h = may("hinh", 1)

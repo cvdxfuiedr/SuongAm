@@ -3,7 +3,6 @@
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local M = require(Shared.DiChuyenLogic)
 local B = require(Shared.BoCucLogic)
-local Nen = require(Shared.Nen)
 
 local Di = {}
 Di.kind = nil :: string? -- "gio" | "day" | "treo" | nil: đang đi kiểu nào
@@ -16,9 +15,7 @@ local coolTill = 0
 local floorY: number? = nil -- mặt đất lần cuối còn đứng
 local BUSY = { "Climbing", "Swimming", "Seated", "Dead" }
 
-local solid = RaycastParams.new()
-solid.FilterType = Enum.RaycastFilterType.Include
-solid.RespectCanCollide = true
+local solid = require(script.Parent.DatNen).ray(true)
 
 local function flat(v: Vector3): Vector3
 	return Vector3.new(v.X, 0, v.Z)
@@ -39,14 +36,12 @@ function Di.start(c)
 			map:GetAttributeChangedSignal("Tam"):Wait()
 		end
 		local mid = map:GetAttribute("Tam") -- mốc xa thì máy mình không có, nên tính chỗ từ bố cục
-		for _, w in B.COT_GIO do
+		for _, w in B.COT_GIO or {} do -- Map 1 không có cột gió, dây gió
 			table.insert(winds, mid + Vector3.new(w[1], 0, w[2]))
 		end
-		for i, d in B.DAY_GIO do
+		for i, d in B.DAY_GIO or {} do
 			ropes[i] = { a = mid + Vector3.new(d[1][1], 0, d[1][2]), b = mid + Vector3.new(d[2][1], 0, d[2][2]) }
 		end
-		workspace:WaitForChild("SanDau", 10)
-		Nen.gan(solid)
 	end)
 end
 

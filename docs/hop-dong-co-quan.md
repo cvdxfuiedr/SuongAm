@@ -187,7 +187,7 @@ Số ở `CoQuanLogic.CHUONG` và `CoQuanLogic.TE`, đã duyệt 28/12/2026.
 - Boss ngoài map (từ ngày 2) ngã thì đội được 1 Vật Tế, giữ tối đa 1, có thêm thì đổi ra 150 Đốm Sáng.
 - Dâng ở bàn thờ cạnh sân boss, ban ngày hoặc trong trại nghỉ. Đêm đó boss thêm 12% máu, đau thêm 8%. Thua cũng mất.
 - Thắng đêm 2 thì bảng thưởng có món thứ tư: một vũ khí bậc 3 hoặc 4. Thắng đêm 3 thì thêm 1 mảnh kính.
-- Bàn thờ ở (-13, 72) so với tâm sân, phía ngoài cổng. Map vẽ sân boss xin chừa trống 6 x 4 stud chỗ đó.
+- Bàn thờ ở (-13, 82) so với tâm sân, cạnh trại nghỉ, ngoài vòng sương đêm (bán kính 61). Map vẽ sân boss xin chừa trống 6 x 4 stud chỗ đó.
 - Mô phỏng một người, né đúng 70%: tỉ lệ thắng từ 58–71% xuống 24–43%; né đúng 80% thì 71–81% (`tests/vat-te.spec.luau`).
 
 **Bài thử**: `chayBaMon` (mỡ, chuông lớn, Vật Tế).
@@ -250,7 +250,7 @@ Gãy nanh hoặc gạc thì mỗi người ở gần được một vũ khí rơ
 
 **Nanh, gạc gãy**: bộ phận vừa gãy văng ra, nằm dưới đất 20 giây rồi lún mất (`MobView`). Con vừa gãy khựng bằng dáng `Gay` trong `MobPoses`.
 
-**Bật Map 2**: `workspace.MapSo = 2` trong file place. Khi đó mốc và đường trên bản đồ lấy từ `shared/BanDoRung` (sinh bằng `tools/rung-moc.mjs`), nửa cạnh map 1.800, sương mở 2.560 rồi về 990, không xáo công trình, sân boss cũ giấu hình.
+**Bật Map 2**: `workspace.MapSo = 2` trong file place. Khi đó mốc và đường trên bản đồ lấy từ `shared/BanDoRung` (sinh bằng `tools/rung-moc.mjs`), nửa cạnh map 1.800, sương mở 2.600 rồi về 990, không xáo công trình, sân boss cũ giấu hình.
 
 Dựng place chơi thử (cần năm file `Map2_Dat, Canh, ThoiTiet, XaGan, Tieng.rbxm` của nhánh `map2-ban-cuoi` trong `art`):
 

@@ -98,7 +98,10 @@ return function(t)
 	CollectionService:AddTag(mark, C.THE.ChuongLon)
 	CoQuan.start(1)
 	local all, by, mem = CoQuan.debug()
-	local e = by.ChuongLon and by.ChuongLon[1]
+	local e = nil -- map có sẵn chuông thật ở chỗ khác, thứ tự trong danh sách không cố định: lấy đúng cái vừa dựng
+	for _, x in by.ChuongLon or {} do
+		if (x.model:GetPivot().Position - at).Magnitude < 40 then e = x end
+	end
 	check("đọc được mốc chuông lớn", e ~= nil and #CoQuan.bad == 0, table.concat(CoQuan.bad, "; "))
 	go(0, 8, 0, 0)
 	may("cam", at + Vector3.new(14, 12, 26), at + Vector3.new(0, 5, 0))
@@ -159,7 +162,7 @@ return function(t)
 		end
 		return false
 	end
-	check("hạ boss đêm 1: 3 món để chọn như cũ", kill() and until_(function() return #st().pending == 1 end, 5) and #st().pending[1].options == 3, #st().pending)
+	check("hạ boss đêm 1: 3 món để chọn như cũ", kill() and until_(function() Loot.moHom(p) return #st().pending == 1 end, 5) and #st().pending[1].options == 3, #st().pending)
 	table.clear(st().pending)
 	Loot.sync(p)
 	check("sang ngày 2", until_(function() return Run.stage == "day" and Run.day == 2 end, 25), Run.stage)
@@ -186,6 +189,8 @@ return function(t)
 	souls = s.souls
 	Loot.gainTe(g.x, g.y, g.z)
 	check("chỉ giữ được 1, cái thừa đổi ra Đốm Sáng", Loot.te() == 1 and s.souls > souls)
+	task.wait(0.6)
+	Loot.moHom(p) -- mở luôn hòm của boss này, kẻo lát nữa lẫn với hòm boss đêm
 	Loot.sync(p)
 	table.clear(st().pending)
 	ask("bag", "tui")
@@ -207,7 +212,7 @@ return function(t)
 	local name = next(BC.get("QuyDaBao").ATTACKS)
 	check("và đánh đau thêm, bảng gốc không bị sửa", math.abs(BL.damageOf(boss(), { name = name }) / BC.get("QuyDaBao").ATTACKS[name].damage - C.TE.dau) < 1e-6 and BC.get("QuyDaBao").DAU == nil)
 	check("máy khách vẫn dựng đúng boss", until_(function() return ask("bossName") == "QuyDaBao" end, 4))
-	check("hạ được: 4 món để chọn", kill() and until_(function() return #st().pending == 1 end, 5) and #st().pending[1].options == 4, st().pending[1] and #st().pending[1].options)
+	check("hạ được: 4 món để chọn", kill() and until_(function() Loot.moHom(p) return #st().pending == 1 end, 5) and #st().pending[1].options == 4, st().pending[1] and #st().pending[1].options)
 	until_(function() ask("openPending") return ask("bagOpen") end, 4)
 	task.wait(0.5)
 	chup("8-bon-mon")

@@ -9,7 +9,7 @@ local N = {
 	{ boss = "NuHoangGuong", list = { "NuHoangGuong", "MeDamLay", "VuaSuong", "LaoTuong" }, hp = 1.27, who = { hpMax = 590, dmg = 3.05, flasks = 5 } },
 }
 
-N.MAP = { [2] = { [3] = { "ChuaNaiBaBong" } } }
+N.MAP = { [2] = { [3] = { "ChuaNaiBaBong" } }, [3] = { [2] = { "LaoLaiDoChim" }, [3] = { "MeDamLay" } } }
 function N.listOf(n: number, map: number?): { string }
 	return N.MAP[map or 1] and N.MAP[map or 1][n] or N[n].list
 end

@@ -5,7 +5,7 @@ local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local C = require(ReplicatedStorage.Shared.CoQuanLogic)
 local AmThanh = require(script.Parent.AmThanh)
-local Nen = require(ReplicatedStorage.Shared.Nen)
+local DatNen = require(script.Parent.DatNen)
 
 local V = {}
 local ctx, world, MobView
@@ -136,6 +136,7 @@ end
 
 -- ===== chuông lớn =====
 local COC = 28
+local cocRay: RaycastParams? = nil
 local function ringOff()
 	for _, p in posts do
 		p:Destroy()
@@ -144,9 +145,8 @@ local function ringOff()
 end
 
 local function ringOn(at: Vector3, tam: number)
-	local ray = RaycastParams.new()
-	ray.FilterType, ray.RespectCanCollide = Enum.RaycastFilterType.Include, true
-	ray.FilterDescendantsInstances = Nen.list()
+	cocRay = cocRay or DatNen.ray(true)
+	local ray = cocRay
 	for i = 1, COC do
 		local a = i / COC * 2 * math.pi
 		local x, z = at.X + math.cos(a) * tam, at.Z + math.sin(a) * tam
@@ -553,6 +553,27 @@ function V.step(now: number, dt: number)
 		end
 		lang = ctx.Lang.code
 	end
+end
+
+-- có cơ quan loại này còn hoạt động trong tầm không (HuongDan hỏi). Cửa lối tắt đã mở, bẫy đã khóa thì không tính
+function V.near(kind: string, pos: Vector3, tam: number): boolean
+	for m, r in items do
+		if r.kind == kind and r.home and not m:GetAttribute("Mo") and not m:GetAttribute("Tat") and (r.home.Position - pos).Magnitude < tam then
+			return true
+		end
+	end
+	return false
+end
+
+-- có lính canh đang thấy mình, dấu nghi ngờ đang đầy lên
+function V.spied(pos: Vector3): boolean
+	for id, e in eyes do
+		local m = e.up and MobView.get(id)
+		if m and (m.pos - pos).Magnitude < 70 then
+			return true
+		end
+	end
+	return false
 end
 
 -- cho autotest

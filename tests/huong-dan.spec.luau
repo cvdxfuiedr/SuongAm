@@ -25,7 +25,7 @@ do
 		{ "cong", { stage = "lobby" } }, { "danh", { foe = 12 } }, { "ne", { foe = 8, threat = true } }, { "do", { foe = 8, threat = true }, { "ne" } }, { "binh", { hp = 0.3, foe = 5 } },
 		{ "phathe", { stage = "night", foe = 9, boss = true }, { "ne", "danh" } }, { "ketlieu", { stage = "night", boss = true, stagger = true, threat = true } }, { "suong", { fogOut = true } },
 		{ "cuu", { mate = true, hp = 0.2 } }, { "kynang", { foe = 9, skill = true }, { "danh" } }, { "chieucuoi", { foe = 9, skill = true, ult = true }, { "danh" } },
-		{ "tru", { level = true } }, { "lo", { forge = true } }, { "ham", { key = true } }, { "dodung", { item = true, foe = 9 }, { "ne", "danh" } }, { "thung", { crate = true } }, { "laudai", { castle = true } }, { "kynang", { stage = "lobby", foe = 9, skill = true }, { "danh" } },
+		{ "tru", { level = true } }, { "lo", { forge = true } }, { "chia", { key = true } }, { "bay", { trap = true } }, { "canh", { spied = true, foe = 14 } }, { "dodung", { item = true, foe = 9 }, { "ne", "danh" } }, { "thung", { crate = true } }, { "laudai", { castle = true } }, { "kynang", { stage = "lobby", foe = 9, skill = true }, { "danh" } },
 	}
 	local had = {}
 	for _, c in cases do
@@ -45,7 +45,7 @@ do
 	check("câu nào cũng có chữ, có lúc hiện", miss == "", miss)
 	check("đủ 12 việc trong hợp đồng", #H.TIPS >= 12, #H.TIPS)
 	check("ngày yên ổn, không có gì để nhắc: im", H.step(H.new(), s(), 5) == nil)
-	check("đứng cạnh địch thì không nhắc đi lên cấp, rèn, hầm", H.step(H.new({ danh = true }), s({ foe = 5, level = true, forge = true, key = true }), 5) == nil)
+	check("đứng cạnh địch thì không nhắc đi lên cấp, rèn, mở cửa, coi chừng bẫy", H.step(H.new({ danh = true }), s({ foe = 5, level = true, forge = true, key = true, trap = true }), 5) == nil)
 	check("tổng kết, bình minh: im", H.step(H.new(), s({ stage = "result", foe = 3, hp = 0.1 }), 5) == nil and H.step(H.new(), s({ stage = "dawn", level = true }), 5) == nil)
 	check("hết bình thì không bảo uống", H.step(H.new({ danh = true }), s({ hp = 0.1, flasks = 0, foe = 5 }), 5) == nil)
 end
@@ -136,7 +136,7 @@ do
 				least = math.min(least, r.w)
 				local list = {
 					{ "máu", 0, 0, 12 + w * 0.24, 67 }, { "cấp, túi", 0, 67, 13 + math.clamp(w * 0.24, 214, 260), 120 }, { "đồng hồ, máu boss", w * 0.29, 0, w * 0.71, 50 },
-					{ "bản đồ nhỏ", w - T.mapSide(h) - 10, 0, w, T.mapSide(h) + 10 }, { "DEV", w - 160, 0, w - 116, 50 },
+					{ "bản đồ nhỏ", w - (T.mapSize(w, h)) - 10, 0, w, select(2, T.mapSize(w, h)) + 10 },
 				}
 				if not boss then table.insert(list, { "dòng sự kiện", w * 0.29, 52, w * 0.71, 74 }) end
 				if boss then table.insert(list, { "boss", w / 2 - h * 0.22, h * 0.12, w / 2 + h * 0.22, h * 0.76 }) end
@@ -187,7 +187,7 @@ do
 	for _, z in { { 568, 262, true }, { 667, 317, true }, { 780, 332, true }, { 844, 332, true }, { 1024, 710, true }, { 1024, 710, false }, { 1920, 1000, false } } do
 		local w, h, touch = z[1], z[2], z[3]
 		local e = T.event(w, h, touch)
-		local list = { { "đồng hồ", 0, 0, w, 50 }, { "máu", 0, 0, 12 + w * 0.24, 67 }, { "TÚI", 0, 67, 110, 120 }, { "bản đồ", w - T.mapSide(h) - 8, 0, w, T.mapSide(h) + 8 } }
+		local list = { { "đồng hồ", 0, 0, w, 50 }, { "máu", 0, 0, 12 + w * 0.24, 67 }, { "TÚI", 0, 67, 110, 120 }, { "bản đồ", w - (T.mapSize(w, h)) - 8, 0, w, select(2, T.mapSize(w, h)) + 8 } }
 		if touch then for name, b in (T.layout(w, h)) do table.insert(list, { name, b.x - b.size / 2, b.y - b.size / 2, b.x + b.size / 2, b.y + b.size / 2 }) end end
 		for _, mates in { false, true } do
 			local b, t = T.banner(w, h, mates), T.tip(w, h, touch, false, mates)

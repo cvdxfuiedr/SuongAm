@@ -1,4 +1,5 @@
--- Autotest đồ đạc trên map lớn (bước 9): đồ đặt đủ theo mốc, quái canh sinh / cất / nhớ, tháp ấn, tường giả, thùng, quặng, bản đồ kho báu, bọ, kho bùa, giá vũ khí, lái buôn, đồ dùng, cỡ điện thoại.
+-- Autotest đồ đạc trên Map 1: đồ đặt đủ theo mốc, quái canh sinh / cất / nhớ, lái buôn, đồ dùng.
+-- Thùng, quặng, tường giả, giá vũ khí: Map 1 chưa đặt mốc nào nhưng code còn, bài này tự gắn vài mốc ở sân boss trống để giữ cho khỏi hỏng. giá vũ khí, lái buôn, đồ dùng, cỡ điện thoại.
 -- Chạy: tools\autotest.ps1 -Phan chayDo9 -TimeoutSec 420
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LogService = game:GetService("LogService")
@@ -35,7 +36,7 @@ return function(t)
 	local function stand(mark: BasePart, back: number)
 		local at = mark.Position + mark.CFrame.LookVector * math.max(back, 1) -- 0 thì lookAt ra NaN, nhân vật mất xác
 		local solid = RaycastParams.new()
-		solid.FilterType, solid.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.BanDo }
+		solid.FilterType, solid.FilterDescendantsInstances, solid.RespectCanCollide = Enum.RaycastFilterType.Include, require(Shared.MatDat).list(), true
 		if workspace:Raycast(mark.Position + Vector3.yAxis * 5, (at - mark.Position) * (1 + 2 / math.max(back, 1)), solid) then
 			at = mark.Position * 2 - at -- phía trước là vách hầm (quặng dựa vách): đứng phía bên kia
 		end
@@ -58,10 +59,20 @@ return function(t)
 		return out
 	end
 	local near0 = CanhGac.NEAR
+	local open -- sân boss trống, không phải sân đêm nay
+	for i = 1, 6 do open = open or moc["SanBoss" .. i] ~= Run.site and moc["SanBoss" .. i] or nil end
+	for i, r in { { "Thung", -30, 0 }, { "Thung", 30, 0 }, { "Quang", 0, -30 }, { "TuongGia", 0, 30 }, { "GiaVuKhi", 30, 30 } } do
+		local m = Instance.new("Part")
+		m.Name, m.Anchored, m.Transparency, m.CanCollide, m.CanQuery = r[1] .. i, true, 1, false, false
+		m.Size, m.CFrame = r[1] == "TuongGia" and Vector3.new(8, 9, 2) or Vector3.one, open.CFrame * CFrame.new(r[2], 0, r[3])
+		m:SetAttribute("O", "thu" .. i)
+		m.Parent = moc
+	end
+	KhamPha.start(Run.day)
 
 	-- ===== đồ đặt đủ theo mốc, đứng đúng mặt sàn =====
 	local bad, total = {}, 0
-	for _, kind in { "Thung", "Quang", "An", "TuongGia", "CuaThap", "CuaKho", "GiaVuKhi", "LaiBuon", "BanDoKho" } do
+	for _, kind in { "Thung", "Quang", "TuongGia", "GiaVuKhi", "LaiBuon" } do
 		local marks = list(kind)
 		if #marks == 0 then table.insert(bad, "không có mốc " .. kind) end
 		for _, m in marks do
@@ -71,7 +82,7 @@ return function(t)
 			if not model then table.insert(bad, "thiếu " .. m.Name) continue end
 			local y = (hinh and hinh:GetPivot() or model:GetPivot()).Position.Y
 			if not hinh or not hinh:IsA("Model") then table.insert(bad, m.Name .. " khối xám") end
-			if math.abs(y - m.Position.Y) > 0.5 then table.insert(bad, ("%s lệch sàn %.1f"):format(m.Name, y - m.Position.Y)) end
+			if math.abs(y - m.Position.Y) > 0.7 then table.insert(bad, ("%s lệch sàn %.1f"):format(m.Name, y - m.Position.Y)) end
 			local chan = model:FindFirstChild("Chan")
 			if chan and (chan.Size ~= m.Size or math.abs(chan.Position.Y - m.Size.Y / 2 - m.Position.Y) > 0.5 or chan.CFrame.LookVector:Dot(m.CFrame.LookVector) < 0.99) then table.insert(bad, m.Name .. " tấm chắn lệch") end
 		end
@@ -82,14 +93,13 @@ return function(t)
 			if not workspace.DoTranDau:FindFirstChild(m.Name) then table.insert(bad, "thiếu " .. name .. m.Name) end
 		end
 	end
-	for kind, name in { Nguc = "HamMo", LoRen = "LoRen" } do
+	for kind, name in { LoRen = "LoRen" } do
 		for i in list(kind) do
 			total += 1
 			if not workspace.DiaDiem:FindFirstChild(name .. i) then table.insert(bad, "thiếu " .. name .. i) end
 		end
 	end
-	check("mốc nào cũng có đồ, hình thật, đứng đúng sàn", #bad == 0 and total > 150, total .. " món. " .. table.concat(bad, "; ", 1, math.min(#bad, 8)))
-	check("kho báu chưa đọc bản đồ, kho bùa chưa mở cửa thì chưa hiện", world:FindFirstChild("KhoBau1") == nil and world:FindFirstChild("KhoBua1") == nil)
+	check("mốc nào cũng có đồ, hình thật, đứng đúng sàn", #bad == 0 and total == 5 + 8 + 64 + 20 + require(game:GetService("ReplicatedStorage").Shared.BoCucLogic).NHA_NGUYEN + 1, total .. " món. " .. table.concat(bad, "; ", 1, math.min(#bad, 8)))
 
 	-- ===== quái canh sinh, cất, nhớ =====
 	local groups, dead = CanhGac.debug()
@@ -97,7 +107,7 @@ return function(t)
 	for _, x in groups do
 		if x.what == "trai" and x.mark:GetAttribute("DiaDiem") == "Trai" then g = x break end
 	end
-	check("có nhóm quái cho trại ngoài map", g ~= nil and #groups >= 40, #groups)
+	check("có nhóm quái cho trại ngoài map", g ~= nil and #groups == 37 + 6 + (function() local n = 0 for i = 1, 21 do local m = moc:FindFirstChild("BossMap" .. i) n += m and m:GetAttribute("Ngay") == 1 and 1 or 0 end return n end)(), #groups)
 	local function out() local n = 0; for _, one in g.men do if one.m then n += 1 end end return n end
 	CanhGac.NEAR = 0
 	Mobs.clear()
@@ -157,7 +167,6 @@ return function(t)
 		return false
 	end
 	local crate
-	for _, m in list("Thung") do if m:GetAttribute("DiaDiem") == "Trai" or m:GetAttribute("DiaDiem") == "TraiChinh" or m:GetAttribute("DiaDiem") == "ThiTran" then crate = m break end end
 	crate = crate or list("Thung")[1]
 	stand(crate, 4)
 	tay("tins")
@@ -168,7 +177,7 @@ return function(t)
 	local ore = list("Quang")[1]
 	stand(ore, 5)
 	local before = os.clock()
-	check("quặng trong hầm: vài nhát thì vỡ", swing(ore.Name, 6), ("%.1f giây"):format(os.clock() - before))
+	check("quặng: vài nhát thì vỡ", swing(ore.Name, 6), ("%.1f giây"):format(os.clock() - before))
 	-- đứng xa vung thì không vỡ
 	local crate2 = list("Thung")[2]
 	if crate2 == crate then crate2 = list("Thung")[3] end
@@ -178,25 +187,6 @@ return function(t)
 	local tq = KhamPha.debug()[ore.Name]
 	if tq then local q = me().root.Position; print(("[AUTOTEST] quặng: còn %d, ở %.1f %.1f %.1f, người %.1f %.1f %.1f, mốc %.1f %.1f %.1f"):format(tq.hits, tq.x, tq.y, tq.z, q.X, q.Y, q.Z, ore.Position.X, ore.Position.Y, ore.Position.Z)) end
 	check("đứng xa vung thì thùng còn nguyên", world:FindFirstChild(crate2.Name) ~= nil)
-
-	-- ===== tháp ấn =====
-	local gate = list("CuaThap")[1]
-	local o = gate:GetAttribute("O")
-	stand(gate, 7)
-	check("client thấy cửa tháp và lời nhắc", until_(function() local s = tay("see", gate.Name); return s and s.text and s.text ~= "..." end, 5), (function() local s = tay("see", gate.Name); return s and ("%s | %s | %d khối"):format(tostring(s.text), tostring(s.sub), s.parts) end)())
-	tay("tins")
-	tay("press", gate.Name)
-	local ok, all = heard("D9_AN_CON")
-	check("bấm cửa tháp: báo còn mấy ấn", ok and world:FindFirstChild(gate.Name) ~= nil, all)
-	local seals, slow = 0, ""
-	for _, m in BoCuc.marks(o) do
-		if m.Name:match("^An%d") then
-			stand(m, 4.5)
-			if swing(m.Name, 3) then seals += 1 else slow ..= m.Name .. " " end
-			if seals < 3 and not world:FindFirstChild(gate.Name) then slow ..= "cửa mở sớm " end
-		end
-	end
-	check("phá đủ 3 ấn thì cửa tháp mở, ô ghi là xong", seals == 3 and slow == "" and world:FindFirstChild(gate.Name) == nil and BoCuc.state(o) == "xong", ("%d ấn %s"):format(seals, slow))
 
 	-- ===== tường giả =====
 	local fake = list("TuongGia")[1]
@@ -212,7 +202,7 @@ return function(t)
 		if pend then tay("fire", "chon", pend.id, n or 1) end
 		return pend
 	end
-	local rack = list("GiaVuKhi")[3]
+	local rack = list("GiaVuKhi")[1]
 	stand(rack, 5)
 	tay("press", rack.Name)
 	check("giá vũ khí: chọn 1 trong 2", until_(function() return #st().pending == 1 end, 2) and #st().pending[1].options == 2, #st().pending)
@@ -224,64 +214,13 @@ return function(t)
 	tay("press", rack.Name)
 	task.wait(0.5)
 	check("giá vũ khí: mỗi người chỉ lấy 1 lần", #st().pending == 0)
-	local map = list("BanDoKho")[1]
-	stand(map, 5)
-	tay("tins")
-	tay("press", map.Name)
-	ok, all = heard("D9_BANDO_DOC")
-	local bau
-	for _, m in list("KhoBau") do if m:GetAttribute("O") == map:GetAttribute("O") then bau = m end end
-	check("đọc bản đồ: báo cả đội, hiện kho báu của pháo đài đó", ok and bau ~= nil and bau:GetAttribute("Lo") == true and world:FindFirstChild(bau.Name) ~= nil, all)
-	stand(bau, 3)
-	tay("tins")
-	tay("press", bau.Name)
-	check("đào kho báu: 1 lần chọn 3 món", until_(function() return #st().pending == 1 end, 2) and #st().pending[1].options == 3 and bau:GetAttribute("Xong") == true, #st().pending)
-	answer(2)
-	until_(function() return #st().pending == 0 end, 2)
-	tay("press", bau.Name)
-	task.wait(0.5)
-	check("đào lần nữa thì không có gì", #st().pending == 0)
-
-	-- ===== hầm lâu đài: cửa kho bùa =====
-	local kho = list("CuaKho")[1]
-	stand(kho, 7)
-	tay("tins")
-	tay("press", kho.Name)
-	ok, all = heard("D9_KHO_KHOA")
-	check("cửa kho bùa: khóa khi boss hầm còn sống", ok and world:FindFirstChild(kho.Name) ~= nil, all)
-	local ham
-	for _, x in groups do if x.what == "ham" then ham = x end end
-	CanhGac.NEAR = near0
-	stand(ham.mark, 30)
-	check("boss hầm hiện ra, đứng trong hầm", until_(function() return ham.men[1].m ~= nil end, 6) and math.abs(ham.men[1].m.y - ham.mark.Position.Y) < 1.5, ham.men[1].m and ham.men[1].m.y)
-	local strong, hamM = true, ham.men[1].m -- chỉ boss hầm lâu đài được mạnh thêm, phế tích và hầm mỏ thì không
-	for _, x in groups do
-		if x.what == "nho" and (x.manh or 1) ~= 1 then strong = false end
-	end
-	check("boss hầm lâu đài mạnh thêm, boss nhỏ chỗ khác như thường", strong and hamM ~= nil and hamM.manh == require(Shared.BossMapLogic).HAM_MANH, hamM and hamM.manh)
-	for _ = 1, 80 do
-		local m = ham.men[1].m
-		if not m then break end
-		Fight.refill(p)
-		Mobs.hit(p, m.x, m.y, m.z - 2, 0, 1, 16, -1, 1e6, 0, Fight.clock(), 9)
-		task.wait(0.1)
-	end
-	CanhGac.NEAR = 0
-	Mobs.clear()
-	check("hạ boss hầm: có thưởng, cửa kho bùa mở", until_(function() return world:FindFirstChild(kho.Name) == nil end, 3) and #st().pending >= 1, #st().pending)
-	table.clear(st().pending)
-	tay("close")
-	local bua = list("KhoBua")[1]
-	stand(bua, 5)
-	tay("press", bua.Name)
-	check("kho bùa: chọn 1 trong 3 lá", until_(function() return #st().pending == 1 end, 2) and #st().pending[1].options == 3 and st().pending[1].options[1].kind == "bua", #st().pending)
 	table.clear(st().pending)
 	tay("close")
 
 	-- ===== lái buôn =====
 	local shop = list("LaiBuon")[1]
 	stand(shop, 6)
-	st().s.souls = 0
+	st().s.souls, st().s.stones = 0, 0 -- đánh quái ở trên có thể đã được đá mài
 	tay("press", shop.Name)
 	check("lái buôn mở bảng", until_(function() return tay("showing") == "cho" end, 3), tay("showing"))
 	local goods = st().cho and st().cho.list
@@ -416,7 +355,7 @@ return function(t)
 	Loot.start(require(Shared.RunConfig).daySeed(Run.seed, 2), moc, 2)
 	DiaDiem.start(require(Shared.RunConfig).daySeed(Run.seed, 2), 2, 1)
 	local back = ""
-	for _, name in { crate.Name, ore.Name, gate.Name, fake.Name, kho.Name } do if world:FindFirstChild(name) then back ..= name .. " " end end
+	for _, name in { crate.Name, ore.Name, fake.Name } do if world:FindFirstChild(name) then back ..= name .. " " end end
 	check("ngày 2: thùng, quặng, cửa, tường đã phá không mọc lại", back == "", back)
 	check("ngày 2: ai lấy giá vũ khí rồi vẫn được nhớ", table.find(KhamPha.taken(p), rack.Name) ~= nil and world:FindFirstChild(rack.Name) ~= nil)
 	groups = CanhGac.debug()

@@ -13,6 +13,7 @@ local rf = ReplicatedStorage:WaitForChild("ThuUi", 60)
 local function mod(name) return require(me.PlayerScripts:FindFirstChild(name, true)) end
 local H, U, Lang = mod("Hud"), mod("BagUi"), require(ReplicatedStorage.Shared.Lang)
 local G = me.PlayerScripts:FindFirstChild("GiaoDien", true) and mod("GiaoDien") -- bản cũ chưa có
+local goc0 = H.root.Position
 local cmd = {}
 
 -- ===== chụp ra chữ: mỗi thứ thật sự vẽ ra là 1 dòng, theo đúng thứ tự vẽ =====
@@ -60,7 +61,7 @@ local function manHinh(out, ten: string)
 	local d, loc = {}, {}
 	chup(H.gui, H.root.AbsolutePosition, d)
 	for _, l in d do -- bỏ câu gợi ý tự hiện theo giờ, mũi tên gục đang nháy thì coi như không nháy
-		if not (l:find("Bản đồ có #", 1, true) or l:find("Chìa: đội", 1, true) or l:find("Tombs and", 1, true) or l:find("Keys: ", 1, true)) then
+		if not (l:find("Bản đồ có #", 1, true) or l:find("Chìa mở lối", 1, true) or l:find("lesser bosses,", 1, true) or l:find("Shortcut keys", 1, true)) then
 			table.insert(loc, (l:gsub("nền 240,92,70 trong 0.35", "nền 240,92,70 trong 0")))
 		end
 	end
@@ -285,10 +286,29 @@ local function nhan(x: number, y: number)
 	end
 	return nil
 end
+-- cửa sổ Studio nhỏ hơn cỡ đang thử thì phần thò ra ngoài khung nhìn không dò được cú bấm (máy trả về rỗng): dời cả giao diện cho nút lọt vào khung nhìn
+local dichX, dichY = 0, 0
+local ngoai, rong = 0, 0 -- mấy nút nằm ngoài khung nhìn, trong đó mấy nút dò tại chỗ thì máy trả về rỗng
+local function dich(x: number, y: number)
+	if dichX ~= x or dichY ~= y then
+		dichX, dichY = x, y
+		H.root.Position = UDim2.fromOffset(goc0.X.Offset + x, goc0.Y.Offset + y)
+		task.wait(0.1)
+	end
+end
+local function choThay(d)
+	local nhin = H.gui.AbsoluteSize
+	local p, s = d.AbsolutePosition - H.gui.AbsolutePosition, d.AbsoluteSize
+	if p.X >= 0 and p.Y >= 0 and p.X + s.X <= nhin.X and p.Y + s.Y <= nhin.Y then return end
+	if p.X - dichX >= 0 and p.Y - dichY >= 0 and p.X - dichX + s.X <= nhin.X and p.Y - dichY + s.Y <= nhin.Y then return dich(0, 0) end
+	ngoai += 1
+	if #me.PlayerGui:GetGuiObjectsAtPosition(p.X + H.gui.AbsolutePosition.X + s.X / 2, p.Y + H.gui.AbsolutePosition.Y + s.Y / 2) == 0 then rong += 1 end
+	dich(math.min(0, nhin.X - H.root.AbsoluteSize.X), math.min(0, nhin.Y - H.root.AbsoluteSize.Y))
+end
 function cmd.soi(w: number, h: number, cham: boolean, code: string)
 	dat(w, h, cham, code)
+	ngoai, rong = 0, 0
 	local xau, nut, chu = {}, 0, 0
-	local o = H.root.AbsolutePosition
 	diHet(function(ten)
 		task.wait(0.1) -- khung vừa hiện, đợi máy xếp xong mới dò được cú bấm
 		for _, d: any in H.root:GetDescendants() do
@@ -299,6 +319,8 @@ function cmd.soi(w: number, h: number, cham: boolean, code: string)
 				local p, s = d.AbsolutePosition, d.AbsoluteSize
 				if cham and math.min(s.X, s.Y) < 43.5 then table.insert(xau, ("%s: %s nhỏ %.0fx%.0f"):format(ten, d.Name, s.X, s.Y)) end
 				if d:FindFirstAncestor("KhungNhin") or d.Name == "KhungNhin" then continue end
+				choThay(d)
+				p, s = d.AbsolutePosition, d.AbsoluteSize
 				for _, q in { { 0.5, 0.5 }, { 0.2, 0.5 }, { 0.8, 0.5 }, { 0.5, 0.2 }, { 0.5, 0.8 } } do
 					local x, y = p.X + s.X * q[1], p.Y + s.Y * q[2]
 					if cuon and (y < cuon.AbsolutePosition.Y + 1 or y > cuon.AbsolutePosition.Y + cuon.AbsoluteSize.Y - 1) then continue end
@@ -320,9 +342,10 @@ function cmd.soi(w: number, h: number, cham: boolean, code: string)
 				if not d.TextFits then table.insert(xau, ("%s: chữ tràn %s '%s' (%.0fx%.0f trong %.0fx%.0f)"):format(ten, d.Name, d.Text, d.TextBounds.X, d.TextBounds.Y, d.AbsoluteSize.X, d.AbsoluteSize.Y)) end
 			end
 		end
+		dich(0, 0)
 	end)
 	tra()
-	return { xau = xau, nut = nut, chu = chu }
+	return { nhin = ("%dx%d, %d lần phải dời giao diện vì nút thò ra ngoài, dò tại chỗ thì %d lần trả về rỗng"):format(H.gui.AbsoluteSize.X, H.gui.AbsoluteSize.Y, ngoai, rong), xau = xau, nut = nut, chu = chu }
 end
 
 -- mẫu lạ mà tình trạng vẫn đọc được

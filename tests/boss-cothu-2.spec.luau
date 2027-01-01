@@ -1,2 +1,2 @@
 -- Mô phỏng Cổ Thụ Tro (đêm 2), 2 người. Cách mô phỏng: lib/sim-boss.luau
-require("./lib/sim-boss").report(2, 2, { 0.6, 0.8, 120, 210 }, 150)
+require("./lib/sim-boss").report(2, 2, { 0.85, 1, 80, 210 }, 150)

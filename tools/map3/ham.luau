@@ -27,7 +27,7 @@ local function DON(cf, mat) local bo, la, cho = 0, "", {} local hop, tam = V(20,
 -- hầm khoét: F gốc ở chân sườn, -Z đi vào. Trả khung có gốc ở sát tường giả
 local RG, DAI_, CAO_ = 26, 28, 12
 local function KHOET(ten, x, z, do_, mat, ve, ten3) NHOM(ten3) local y = H(x, z) local a = rad(do_) local F = CFrame.lookAt(V(x, y, z), V(x + cos(a), y, z + sin(a))) DON(F, mat) local Q = F * CF(0, 0, -mat)
-	local le = if ten == "RuotDe" then 1 else 3 DUC(F, 19, 26, 3, -mat + 2, -4) DUC(Q, 12, 12, 2, -8, -4) DUC(Q, RG + 5, CAO_ + le, -6, -10 - DAI_, -4) -- lối trước cổng mở tới trời; lòng hầm khoét dư vì đất làm mịn lồi vào
+	local le = if ten == "HamRuou" then 3 else 1 DUC(F, 19, 26, 3, -mat + 2, -4) DUC(Q, 12, 12, 2, -8, -4) DUC(Q, RG + 5, CAO_ + le, -6, -10 - DAI_, -4) -- lối trước cổng mở tới trời; lòng hầm khoét dư vì đất làm mịn lồi vào
 	-- cổng: hai trụ, đá đầu cửa, đủ dày để không hở vào đất quanh tường
 	for s = -1, 1, 2 do P(f, V(6, 17, 5), Q * CF(s * 7.9, 7, 0), D2, SL) for i = 0, 4 do P(f, V(3, 2.6, 0.7), Q * CF(s * 6.6, 1.4 + i * 3.1, 2.7), if i % 2 == 0 then D1 else D3, SL, true) end end P(f, V(22, 6.4, 5), Q * CF(0, 13.6, 0), D3, SL) for s = -1, 1, 2 do P(f, V(1.8, 6.4, 5.8), Q * CF(s * 2.3, 13.4, 0) * CFrame.Angles(0, 0, s * 0.8), D1, SL, true) end
 	-- sàn, tường, trần lót

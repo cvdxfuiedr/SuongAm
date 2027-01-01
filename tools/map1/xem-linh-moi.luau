@@ -1,0 +1,11 @@
+-- bày hai lính mới cạnh hiệp sĩ và lính cũ: mỗi con ở dáng đứng, dáng đánh, quay lưng. Chỉ để xem
+local SS = game:GetService("ServerStorage") local cu = workspace:FindFirstChild("XemLinh") if cu then cu:Destroy() end local g = Instance.new("Folder") g.Name = "XemLinh" g.Parent = workspace
+--@nap linh-moi-dang.luau
+local CHA = {Dau="Than",TayTrai="Than",TayPhai="Than",VuKhi="TayPhai"} local GT = game:GetService("ReplicatedStorage"):FindFirstChild("GiapThu")
+local function DAT(nguon, d, goc) local mo = nguon:Clone() local kh, w = {}, {} for _, bp in mo:GetChildren() do kh[bp.Name] = CF(bp.Khop.Position) end local base = goc*CF(0,d.cao or 0,0)
+	local function khung(t) if w[t] then return w[t] end local a, c = d[t] or {0,0,0}, CHA[t] w[t] = (c and khung(c)*kh[c]:ToObjectSpace(kh[t]) or base*kh[t])*G(a[1],a[2],a[3]) return w[t] end
+	local lo, cao = 99, 0 for _, bp in mo:GetChildren() do for _, p in bp:GetChildren() do if p.Name ~= "Khop" then p.CFrame = khung(bp.Name)*kh[bp.Name]:ToObjectSpace(p.CFrame) for i = 0, 7 do local y = goc:PointToObjectSpace((p.CFrame*CF(p.Size*V(i%2-0.5,i//2%2-0.5,i//4-0.5))).Position).Y lo, cao = math.min(lo,y), math.max(cao,y) end end end bp.Khop:Destroy() end mo.Parent = g print(nguon.Name, ("thấp %.1f cao %.1f"):format(lo, cao)) end
+local K3 = SS.Map1_Quai3 local a, b = K3.LinhKhienThap, K3.KeThoiKen local A_, B_ = DANG_MOI.LinhKhienThap, DANG_MOI.KeThoiKen local cu1 = {TayPhai={28,0,8},TayTrai={30,0,-10},VuKhi={-78,0,0}}
+for i, q in {{a,A_.Dung,8},{a,A_.Dam,24},{a,A_.Dung,176},{b,B_.Dung,-8},{b,B_.Thoi,60},{b,B_.Dung,170},{SS.Map1_Quai.LinhDaoNgu,cu1,0},{SS.Map1_Quai.HiepSiSat,cu1,0}} do DAT(q[1], q[2], CF((i-4.5)*6.4,0,0)*G(0,q[3],0)) end
+if GT then for _, p in GT:GetChildren() do local c = p:Clone() c.CFrame = CF(-30,0,0)*p:GetAttribute("Cho") c.Parent = g end end
+do local n = Instance.new("Part") n.Anchored, n.Size, n.CFrame, n.Color, n.Material, n.Name, n.Parent = true, V(160,1,90), CF(0,-0.5,0), C3(96,92,86), M.Slate, "Nen", g local L = game:GetService("Lighting") L.Ambient, L.OutdoorAmbient, L.Brightness, L.ClockTime = C3(96,94,96), C3(110,108,112), 3, 13 L.GeographicLatitude = -50 for i = 0, 0 do local s = n:Clone() s.Size, s.CFrame, s.Color, s.Parent = V(160,30,1), CF(0,15,i == 0 and 34 or -70), C3(128,126,124), g end end

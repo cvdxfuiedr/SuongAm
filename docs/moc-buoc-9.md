@@ -85,7 +85,7 @@ Attribute `Dau` (Vector3, toạ độ thế giới) trên Player. Mỗi người
 - Sửa tay `art/BanDoLon.rbxm`, `art/CongTrinh.rbxm` thì chạy lại `map-lon.mjs`. `node tools/tao-map-lon.mjs --lam-lai BanDoLon,CongTrinh` **ghi đè, mất hết đồ sửa tay**.
 
 ## Map nạp dần: máy khách KHÔNG có đủ map
-- Bán kính nạp 400 stud (tối thiểu 192). Luôn giữ: nền đất, viền map, bộ khung lâu đài (`LauDai.Khung`: mảng tường, tháp to). Còn lại, kể cả **mốc, sảnh, sân boss**, ở xa thì máy khách không có.
+- Bán kính nạp 400 stud (tối thiểu 96). Luôn giữ: nền đất, viền map, bộ khung lâu đài (`LauDai.Khung`: mảng tường, tháp to). Còn lại, kể cả **mốc, sảnh, sân boss**, ở xa thì máy khách không có.
 - Code client đừng đọc `BanDo.Moc`: tâm map ở Attribute `Tam` của `BanDo`, chỗ đứng của ô tính từ `BoCucLogic.plan(workspace:GetAttribute("BoCuc"))`, đã dọn hay đã lộ thì đọc thư mục `BanDo.TrangThai` (Attribute `tên mốc = "id ô|x|l"`, x = xong, l = lộ). Server cứ `SetAttribute("Xong")` trên mốc như cũ, BoCuc tự chép sang.
 - Đồ nạp lại thì đổi của riêng máy khách (chữ lời nhắc, độ trong) có thể mất: nghe `ChildAdded` rồi điền lại.
 - Vào trận, sang ngày: `Run` chia việc dựng ra nhiều nhịp (`Run.loading`). Gọi thẳng `Run.startMatch` thì vẫn xong ngay.

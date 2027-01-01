@@ -121,7 +121,7 @@ return function(t)
 	local n, heads, wrong = 0, 0, ""
 	for _ in Mobs.list() do n += 1 end
 	for _, g in require(script.Parent.CanhGac).debug() do
-		if g.what == "trai" and not g.khu then
+		if g.what == "trai" and not g.khu and not g.doi then -- g.doi: quân trong thành, đã mạnh sẵn nên không thêm đội trưởng
 			local c = 0
 			for _, one in g.men do c += one.elite and 1 or 0 end
 			heads += c

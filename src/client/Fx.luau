@@ -4,6 +4,7 @@ local RunService = game:GetService("RunService")
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local AmThanh = require(script.Parent.AmThanh)
 local CaiDat = require(script.Parent.CaiDat)
+local MucHinh = require(script.Parent.MucHinh)
 local Fx = { shake = 0 }
 local art = ReplicatedStorage:WaitForChild("DoHoa")
 local libs = {}
@@ -121,7 +122,7 @@ function Fx.play(name: string, pos: Vector3, tieng: (string | boolean)?)
 	end
 	c.p.CFrame = CFrame.new(pos)
 	for _, d in c.hat do
-		d:Emit(d:GetAttribute("SoHat") or 10)
+		d:Emit(MucHinh.hat(d:GetAttribute("SoHat") or 10))
 	end
 	for _, d in quiet and {} or c.keu do
 		d:Play()

@@ -1,1 +1,1 @@
-require("./lib/rung-kho")("LonThan")
+require("./lib/rung-kho")("LonThan", nil, true)

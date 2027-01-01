@@ -1,5 +1,7 @@
 # Bàn giao Map 1 "Thành Chuông Câm"
 
+> **Cập nhật 31/12/2026:** Map 1 đã nối vào game từ `buoc-11`, mục 2 và 4 bên dưới đã làm xong, giữ lại để tra. Việc còn lại cho bên code: `docs/viec-cho-ban-code-map1.md`.
+
 Map mới 3.600 × 3.600 stud, thay cho bản đồ 2.400 cũ. Cách dựng lại từ đầu: `tools/map1/README.md`.
 
 **Nhánh bản cuối:** `map1-ban-cuoi`. Nhánh này gộp đủ `buoc-10`, `do-hoa` (map, hình) và `co-quan` (code), chỉ cần lấy một nhánh này.
@@ -12,13 +14,13 @@ Game trên nhánh này **vẫn chạy map cũ**, Map 1 chưa nối: làm theo m�
 - Số quạ ở sáu trại: bảng ở mục 4.
 - Quái của 37 trại, con đứng ở sáu chỗ boss nhỏ (trường `Con`), bốn hình vẽ lại: `docs/map1-quai-boss.md`.
 
-**Bản xuất:** 28/12/2026, từ `XemMap1`, có phòng ẩn, bản nhẹ cho máy cảm ứng, chuông lớn. Bản trước chưa có chuông lớn, phải lấy lại `Map1_Canh.rbxm`.
+**Bản xuất:** 30/12/2026, từ `XemMap1`, đã sửa sáu chỗ theo ghi chú bước 11 (`docs/map1-sua-buoc-11.md`). Ngày 31/12/2026 sửa thêm tường viền và một khe đá (`docs/map1-sua-quet-cheo.md`), chỉ đổi `Map1_Canh.rbxm`. Ngày 01/01/2027 mở lối tường sập phía tây (`docs/map1-tuong-tay.md`), đổi cả đất. Phải lấy lại cả `Map1_Canh.rbxm` và `Map1_Dat.rbxm`.
 
 ## 1. Có những file gì
 
 | File | Là gì | Nặng |
 |---|---|---|
-| `map/Map1.rbxl` | Place đủ cả map, mở bằng Studio là xem được | 22,0 MB |
+| `map/Map1.rbxl` | Place đủ cả map, mở bằng Studio là xem được | 36,2 MB |
 | `art/Map1_Canh.rbxm` | Model `Map1`: mọi khối, cơ quan, phòng ẩn, thẻ, thuộc tính | 32,8 MB |
 | `art/Map1_Dat.rbxm` | `Terrain`: đất, đường, nước, màu đất, mây | 3,3 MB |
 | `art/Map1_ThoiTiet.rbxm`, `art/Map1_XaGan.rbxm` | Hai LocalScript của map | dưới 10 KB |
@@ -47,7 +49,7 @@ Ghép vào game:
 |---|---|
 | `ThoiTiet` | Mưa phùn, tro bay, chớp, tiếng mưa và sấm. Thiếu thì map vẫn chạy, chỉ mất thời tiết |
 | `XaGan` | Đổi nhà xa sang bản nhẹ, máy cảm ứng còn bớt thêm đồ ở xa. Thiếu thì hình vẫn đúng nhưng nặng hơn nhiều |
-| `StreamingEnabled`, tầm 192/400, `StreamOutBehavior = Opportunistic` | Thiếu thì càng chạy càng nặng |
+| `StreamingEnabled`, tầm 96/400, `StreamOutBehavior = Opportunistic` | Thiếu thì càng chạy càng nặng |
 | Thư mục `Loi`, `VaCham`, `Chan`; khối `Khung` trong cơ quan | Tàng hình nhưng là phần chặn người và mốc cơ quan. Đừng xóa |
 
 Đã bỏ khỏi bản giao vì chỉ để đi thử:
@@ -186,3 +188,15 @@ Phần chênh với bản gốc là hình trưng bày `TrumLai` và hai Model th
 `Technology` trong mẫu Rojo phải có: thiếu thì Studio tự đổi ánh sáng sang kiểu khác. Studio không cho đọc `ModelStreamingBehavior` bằng lệnh nên thiết lập này chưa so được.
 
 Chưa kiểm: chạy với code game, điện thoại thật.
+
+## Ba kiểu trời theo trận
+
+Server đặt `workspace:SetAttribute("TroiKieu", tên)` lúc vào trận, bỏ trống thì trời như cũ. `ThoiTiet` ở máy người chơi tự đổi êm trong vài giây. Script không đụng `Atmosphere`, FogView vẫn giữ màu sương.
+
+| `TroiKieu` | Trời |
+|---|---|
+| `giong` | Đêm Giông: mưa nặng quất xiên, gió giật, chớp dày gấp ba, trời sẫm |
+| `hoang` | Hoàng Hôn Đỏ: tạnh mưa, mây rách, ánh đỏ đồng, tàn lửa bay |
+| `trang` | Trăng Lạnh: tạnh mưa, xanh bạc, hơi đất là là, gần như lặng gió |
+
+**Chưa nhìn được, chưa tính là đạt (31/12/2026, máy khóa màn hình):** ba kiểu trời này mới kiểm bằng số lúc Play (mưa, gió, mây, độ sáng đổi đúng, không lỗi). Chưa xem hình, chưa đo độ nặng, chưa thử ban đêm và điện thoại giả lập. Đừng gộp vào nhánh bản cuối của map trước khi xem.

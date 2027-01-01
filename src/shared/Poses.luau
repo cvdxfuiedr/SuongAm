@@ -284,6 +284,87 @@ P.VuaSuong = {
 	Nga = { { u = 0, cao = -3.1, Than = { -84, 0, 0 }, Dau = { -10, 0, 16 }, TayPhai = { 140, 0, 34 }, Kiem = { 30, 0, 0 }, TayTrai = { 126, 0, -30 }, ChanTrai = { -74, 0, 0 }, ChanPhai = { -70, 0, 0 }, Ao = { -10, 0, 0 } } },
 }
 
+-- Lão Lái Đò Chìm: Sao vẽ dựng đứng như chùy. Dạng hai (z2): cái xác gập xuống lủng lẳng, ConThu vươn lên, hai chi chống đất.
+-- Góc mẫu: tools/map3/quai-dang.luau
+local z1 = tu({ Than = { -6, 0, 0 }, Dau = { 6, 0, 0 }, TayPhai = { 16, 0, 8 }, Sao = { -10, 0, -8 }, TayTrai = { 12, 0, -10 } })
+local z2 = tu({ cao = 1.2, Than = { -44, 0, 6 }, Dau = { -34, 0, 14 }, TayPhai = { 52, 0, 12 }, Sao = { -30, 0, 0 }, TayTrai = { 46, 0, -10 }, ChanTrai = { 26, 0, -6 }, ChanPhai = { 38, 0, 6 }, ConThu = { 44, 0, -6 } })
+P.LaoLaiDoChim = {
+	Dung = { z1(0, {}) },
+	Dung2 = { z2(0, {}), z2(1, { cao = 1.5, Than = { -42, 3, 3 }, ConThu = { 40, -6, 4 }, Dau = { -38, 4, -8 } }), z2(2, {}) },
+	SaoQuet = { -- từ phải sang trái, sào nằm ngang
+		z1(0, {}),
+		z1(0.5, { cao = -0.2, Than = { -6, -36, 0 }, Dau = { 2, 28, 0 }, TayPhai = { 70, 0, 46 }, Sao = { -140, 0, 0 }, TayTrai = { 60, 0, 6 }, ChanTrai = { 18, 0, 0 }, ChanPhai = { -18, 0, 0 } }),
+		z1(0.88, { cao = -0.4, Than = { -10, -62, 0 }, Dau = { 6, 48, 0 }, Ao = { -8, 0, 0 }, TayPhai = { 80, 0, 56 }, Sao = { -150, 0, 0 }, TayTrai = { 80, 0, 14 }, ChanTrai = { 24, 0, 0 }, ChanPhai = { -24, 0, 0 } }),
+		z1(1, { cao = -0.5, Than = { -20, 8, 0 }, Dau = { 6, 0, 0 }, Ao = { -14, 0, 0 }, TayPhai = { 68, 0, 12 }, Sao = { -158, 0, 0 }, TayTrai = { 50, 0, 0 }, ChanTrai = { 30, 0, 0 }, ChanPhai = { -26, 0, 0 } }),
+		z1(1.4, { cao = -0.4, Than = { -18, 64, 0 }, Dau = { 4, -40, 0 }, Ao = { -10, 0, 0 }, TayPhai = { 66, 0, -22 }, Sao = { -158, 0, 0 }, TayTrai = { 16, 0, -28 }, ChanTrai = { 28, 0, 0 }, ChanPhai = { -24, 0, 0 } }),
+		z1(2, {}),
+	},
+	SaoChoc = { -- kéo sào về hông rồi chọc thẳng
+		z1(0, {}),
+		z1(0.82, { cao = -0.8, Than = { -10, -56, 0 }, Dau = { 6, 48, 0 }, TayPhai = { -26, 0, 14 }, Sao = { -62, 0, 0 }, TayTrai = { 80, 0, 6 }, ChanTrai = { 34, 0, 0 }, ChanPhai = { -32, 0, 0 } }),
+		z1(1, { cao = -0.7, Than = { -30, 22, 0 }, Dau = { 20, -16, 0 }, Ao = { -16, 0, 0 }, TayPhai = { 92, 0, -6 }, Sao = { -156, 0, 0 }, TayTrai = { -30, 0, -20 }, ChanTrai = { 42, 0, 0 }, ChanPhai = { -42, 0, 0 } }),
+		z1(1.45, { cao = -0.7, Than = { -28, 24, 0 }, Dau = { 18, -18, 0 }, TayPhai = { 90, 0, -6 }, Sao = { -154, 0, 0 }, TayTrai = { -28, 0, -20 }, ChanTrai = { 40, 0, 0 }, ChanPhai = { -40, 0, 0 } }),
+		z1(2, {}),
+	},
+	SaoMoc = { -- vung sào qua đầu, thả móc ra xa rồi giật về
+		z1(0, {}),
+		z1(0.55, { cao = 0.2, Than = { 12, -24, 0 }, Dau = { -6, 18, 0 }, TayPhai = { 150, 0, 14 }, Sao = { -110, 0, 0 }, TayTrai = { 90, 0, 0 }, ChanTrai = { 16, 0, 0 }, ChanPhai = { -18, 0, 0 } }),
+		z1(0.88, { cao = 0.3, Than = { 20, -30, 0 }, Dau = { -12, 24, 0 }, TayPhai = { 172, 0, 12 }, Sao = { -112, 0, 0 }, TayTrai = { 104, 0, 4 }, ChanTrai = { 20, 0, 0 }, ChanPhai = { -22, 0, 0 } }),
+		z1(1, { cao = -0.6, Than = { -32, 8, 0 }, Dau = { 18, -6, 0 }, TayPhai = { 80, 0, -4 }, Sao = { -160, 0, 0 }, TayTrai = { 66, 0, 18 }, ChanTrai = { 38, 0, 0 }, ChanPhai = { -34, 0, 0 } }),
+		z1(1.45, { cao = -0.7, Than = { 14, -36, 0 }, Dau = { -4, 30, 0 }, TayPhai = { 30, 0, 24 }, Sao = { -96, 0, 0 }, TayTrai = { 60, 0, 8 }, ChanTrai = { 30, 0, 0 }, ChanPhai = { -30, 0, 0 } }),
+		z1(2, {}),
+	},
+	-- u tới 1: gục 2 giây. Sau đó lưng nứt ra, đứng dậy bằng dáng của con thú
+	DoiDang = {
+		z1(0, {}),
+		z1(0.35, { cao = -2.4, Than = { -34, 0, 8 }, Dau = { -24, 0, 12 }, TayPhai = { 40, 0, 20 }, Sao = { -30, 0, 20 }, TayTrai = { 40, 0, -10 }, ChanTrai = { 70, 0, 0 }, ChanPhai = { -40, 0, 0 } }),
+		z1(0.6, { cao = -4.2, Than = { -80, 0, 6 }, Dau = { -12, 0, 16 }, TayPhai = { 120, 0, 34 }, Sao = { 10, 0, 40 }, TayTrai = { 120, 0, -30 }, ChanTrai = { -72, 0, -6 }, ChanPhai = { -70, 0, 6 } }),
+		z1(1, { cao = -4.2, Than = { -82, 0, 6 }, Dau = { -12, 0, 16 }, TayPhai = { 120, 0, 34 }, Sao = { 10, 0, 40 }, TayTrai = { 120, 0, -30 }, ChanTrai = { -74, 0, -6 }, ChanPhai = { -72, 0, 6 }, ConThu = { 40, 0, 0 } }),
+		z2(1.3, { cao = -2.6, Than = { -70, 0, -8 }, Dau = { -30, 0, -14 }, ConThu = { 66, 0, 10 }, ChiTrai = { 30, 0, -14 }, ChiPhai = { 26, 0, 14 }, ChanTrai = { -30, 0, -6 }, ChanPhai = { -20, 0, 6 } }),
+		z2(1.7, { cao = 1.6, Than = { -36, 0, 10 }, Dau = { -40, 0, 16 }, ConThu = { 24, 0, -8 } }),
+		z2(2, {}),
+	},
+	ChiPhaiCam = {
+		z2(0, {}),
+		z2(0.8, { cao = 1.6, Than = { -34, -20, 8 }, ConThu = { 40, 14, -10 }, ChiPhai = { 62, 0, 10 } }),
+		z2(1, { cao = 0.6, Than = { -56, 12, -4 }, ConThu = { 40, -8, 4 }, ChiPhai = { 26, 0, 0 } }),
+		z2(1.4, { cao = 0.7, Than = { -54, 12, -4 }, ConThu = { 40, -8, 4 }, ChiPhai = { 22, 0, 0 } }),
+		z2(2, {}),
+	},
+	ChiTraiCam = {
+		z2(0, {}),
+		z2(0.8, { cao = 1.6, Than = { -34, 20, -4 }, ConThu = { 40, -14, 10 }, ChiTrai = { 62, 0, -10 } }),
+		z2(1, { cao = 0.6, Than = { -56, -12, 8 }, ConThu = { 40, 8, -4 }, ChiTrai = { 26, 0, 0 } }),
+		z2(1.4, { cao = 0.7, Than = { -54, -12, 8 }, ConThu = { 40, 8, -4 }, ChiTrai = { 22, 0, 0 } }),
+		z2(2, {}),
+	},
+	BoMom = { -- vươn cổ lên cao, khựng, bổ xuống rồi nằm cúi: lúc đánh
+		z2(0, {}),
+		z2(0.5, { cao = 2, Than = { -30, 0, 6 }, ConThu = { 50, 0, -6 } }),
+		z2(0.88, { cao = 2.6, Than = { -22, 0, 4 }, ConThu = { 58, 0, -4 }, ChiTrai = { 14, 0, -8 }, ChiPhai = { 14, 0, 8 }, Dau = { -46, 0, 12 } }),
+		z2(1, { cao = -0.4, Than = { -66, 0, -6 }, ConThu = { 2, 0, 6 }, Dau = { -30, 0, -16 }, ChiTrai = { 30, 0, -12 }, ChiPhai = { 30, 0, 12 } }),
+		z2(1.75, { cao = -0.6, Than = { -66, 0, -6 }, ConThu = { 0, 0, 6 }, Dau = { -30, 0, -16 }, ChiTrai = { 32, 0, -12 }, ChiPhai = { 32, 0, 12 } }),
+		z2(2, {}),
+	},
+	XacQuet = { -- xách cái xác quăng ngang: xác duỗi ra trước, tay chân văng theo
+		z2(0, {}),
+		z2(0.85, { cao = 1.4, Than = { -40, -76, 14 }, ConThu = { 40, 34, -10 }, TayPhai = { 60, 0, 60 }, Sao = { -120, 0, 0 }, TayTrai = { 50, 0, 20 } }),
+		z2(1, { cao = 1, Than = { -52, 6, 0 }, ConThu = { 44, 0, 0 }, TayPhai = { 90, 0, 24 }, Sao = { -150, 0, 0 }, ChanTrai = { 60, 0, -20 }, ChanPhai = { 66, 0, -10 } }),
+		z2(1.35, { cao = 1.2, Than = { -44, 78, -12 }, ConThu = { 42, -34, 10 }, TayPhai = { 80, 0, -30 }, Sao = { -150, 0, 0 }, ChanTrai = { 40, 0, -40 }, ChanPhai = { 46, 0, -30 } }),
+		z2(2, {}),
+	},
+	ThuLao = {
+		z2(0, {}),
+		z2(0.85, { cao = -0.6, Than = { -34, 0, 6 }, ConThu = { 54, 0, -6 }, ChiTrai = { -16, 0, -10 }, ChiPhai = { -16, 0, 10 } }),
+		z2(1, { cao = 1, Than = { -60, 0, 0 }, ConThu = { 26, 0, 0 }, ChiTrai = { 46, 0, 0 }, ChiPhai = { 10, 0, 0 } }),
+		z2(1.45, { cao = 0.8, Than = { -58, 0, 0 }, ConThu = { 26, 0, 0 }, ChiTrai = { 12, 0, 0 }, ChiPhai = { 44, 0, 0 } }),
+		z2(2, {}),
+	},
+	Choang = { { u = 0, cao = -2, Than = { -32, 0, 8 }, Dau = { -24, 0, 12 }, TayPhai = { 50, 0, 10 }, Sao = { -20, 0, 0 }, TayTrai = { 46, 0, -6 }, ChanTrai = { 66, 0, 0 }, ChanPhai = { -36, 0, 0 }, ConThu = { 10, 0, 14 }, ChiTrai = { 24, 0, -14 }, ChiPhai = { 24, 0, 14 } } },
+	Gam = { { u = 0, cao = 0.2, Than = { 12, 0, 0 }, Dau = { 20, 0, 0 }, TayPhai = { 120, 0, 40 }, Sao = { -110, 0, 0 }, TayTrai = { 60, 0, -60 }, ConThu = { 30, 0, 0 } } },
+	Nga = { { u = 0, cao = -4.2, Than = { -84, 0, 0 }, Dau = { -10, 0, 16 }, TayPhai = { 130, 0, 34 }, Sao = { 20, 0, 30 }, TayTrai = { 126, 0, -30 }, ChanTrai = { -74, 0, 0 }, ChanPhai = { -70, 0, 0 }, ConThu = { 6, 0, 20 }, ChiTrai = { -30, 0, -30 }, ChiPhai = { -30, 0, 30 } } },
+}
+
 -- Lão Tướng Ba Binh Khí: Guom, Giao vẽ đứng thẳng như chùy. Mỗi pha một thế đứng: Dung (gươm), Dung2 (giáo), Dung3 (tay không)
 local l1 = tu({ Than = { -3, -16, 0 }, Dau = { 0, 14, 0 }, TayPhai = { 14, 0, 12 }, TayTrai = { 16, 0, -12 }, Guom = { -128, 0, 0 } })
 local l2 = tu({ Than = { -6, -40, 0 }, Dau = { 2, 36, 0 }, TayPhai = { 26, 0, 18 }, TayTrai = { 58, 0, -6 }, Giao = { -104, 0, 0 } })

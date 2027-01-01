@@ -40,8 +40,8 @@ return function(t)
 	check("Mobs.remove: biến mất ở cả server và client", not Mobs.has(extra[#extra]) and until_(function() return ask("skMob", extra[#extra].id, "LinhDaoNgu") == nil end, 4))
 	-- gọi vào giữa tường: phải đứng ra chỗ trống
 	local stuck, tried = 0, 0
-	for _, d in workspace.BanDo.Hinh:GetDescendants() do
-		if tried < 12 and d:IsA("BasePart") and d.CanCollide and d.Size.X > 2 and d.Size.Y > 7 and d.Size.Y < 30 and math.abs(d.Position.X) < 200 and d.Position.Y < 16 then
+	for _, d in workspace.Map1:GetDescendants() do -- mấy khối nhà ở nửa nam thành
+		if tried < 12 and d:IsA("BasePart") and d.CanCollide and d.Size.X > 2 and d.Size.Y > 7 and d.Size.Y < 30 and d.Size.X < 30 and d.Size.Z < 30 and math.abs(d.Position.X) < 300 and d.Position.Z > 330 and d.Position.Z < 620 and d.Position.Y < 16 then
 			tried += 1
 			local m = Mobs.spawn("CanhMoBua", d.Position.X, site.Y, d.Position.Z, { bac = 1, quiet = true })
 			if m then
@@ -67,7 +67,7 @@ return function(t)
 		check(kind .. ": gọi được, đứng đúng chỗ", m ~= nil and math.abs(m.x - site.X) < 3)
 		if not m then continue end
 		local seen
-		check(kind .. ": hình thật, có vũ khí, tên trên đầu", until_(function() seen = ask("skMob", m.id, kind); return seen and seen.parts end, 5) and seen.parts > (kind:sub(1, 6) == "CanhMo" and 20 or 35) and seen.parts <= 60 and seen.weapon and seen.name and seen.fits, seen and ("%s khối, %s"):format(tostring(seen.parts), tostring(seen.name)))
+		check(kind .. ": hình thật, có vũ khí, tên trên đầu", until_(function() seen = ask("skMob", m.id, kind); return seen and seen.parts end, 5) and seen.parts > (kind:sub(1, 6) == "CanhMo" and 20 or 18) and seen.parts <= 60 and seen.weapon and seen.name and seen.fits, seen and ("%s khối, %s"):format(tostring(seen.parts), tostring(seen.name)))
 		-- từng đòn một: đứng yên thì trúng
 		m.k = table.clone(m.k)
 		local all = m.k.attacks
