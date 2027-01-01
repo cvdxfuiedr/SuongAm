@@ -1,10 +1,12 @@
 # Kế hoạch 6 map
 
+> **Đổi 2027-01-01:** sếp chọn **Kinh Thành Cát Vùi** làm Map 5 (bố cục và luật chờ duyệt: [map5-y-tuong.md](map5-y-tuong.md)). **Mỏ Đáy Lửa dời thành Map 7**, để dành ([map7-y-tuong.md](map7-y-tuong.md)). Kế hoạch nay có bảy map, tên tệp giữ nguyên để không hỏng đường dẫn. Tài liệu khác ghi "Map 5" trước ngày này là nói Mỏ Đáy Lửa, trong đó có món 5 và 6 của [mon-hut-nguoi-choi.md](mon-hut-nguoi-choi.md) và cột Map 5 của [co-che-map.md](co-che-map.md).
+
 Bản nháp 1, ngày 2026-12-26, do bên đồ họa đề xuất. **Chưa bàn với bên code.** Phong cách: [phong-cach-do-hoa.md](phong-cach-do-hoa.md). Cơ chế đang có: [co-che-game.md](co-che-game.md).
 
 ## Nguyên tắc
 - **Học cơ chế, tự làm hình.** Cột "Học từ" chỉ ghi ý tưởng cách đánh hay cảm giác. Tên, dáng, bố cục, bộ chiêu cụ thể đều là của mình.
-- **Dùng lại trước, thêm sau.** Mọi quái, boss đang có đều được chia về 6 map, không bỏ con nào.
+- **Dùng lại trước, thêm sau.** Mọi quái, boss đang có đều được chia về 7 map, không bỏ con nào.
 - **Ưu tiên quái dùng kiểu đòn code đã có:** chém quạt, lao, bắn thẳng, thả vòng nổ, sóng tròn, giơ khiên gạt.
 - Mỗi trận chơi **một map**, chọn ở sảnh.
 - Mỗi map **3.600 x 3.600 stud** (đổi 2026-12-28; bản đầu là 2.400). Không để khoảng trống dài quá 20 giây chạy mà không có gì.
@@ -21,15 +23,16 @@ Bản nháp 1, ngày 2026-12-26, do bên đồ họa đề xuất. **Chưa bàn 
 
 Mỗi trận 3 đêm: boss đêm của map, một boss đêm mượn từ map khác, rồi trùm của map.
 
-## Sáu map
+## Bảy map
 | # | Tên | Nhìn là nhớ | Luật riêng | Màu chủ đạo | Cảm giác học từ |
 |---|---|---|---|---|---|
 | 1 | **Thành Chuông Câm** | Tháp chuông gãy đôi giữa thành | Kèn báo động gọi thêm lính | Xám đá, cờ đỏ sẫm | Lâu đài mở đầu của Elden Ring, phố thành của Dark Souls |
 | 2 | **Rừng Tro Tàn** | Cây khổng lồ cháy dở | Tro rơi che tầm nhìn, quái giả làm cây | Nâu than, xanh rêu | Rừng mục của Nightreign |
 | 3 | **Đầm Chuông Chìm** | Nhà thờ chìm nửa trong nước | Nước độc, phải đi cầu gỗ và mái nhà | Xanh lục xỉn, vàng úa | Các đầm độc của Dark Souls |
 | 4 | **Thành Băng Gương** | Cung điện băng phản chiếu trăng | Sàn trơn, gương lộ lối giấu | Xanh lam lạnh, trắng | Thành phố đêm lạnh của Dark Souls 3, núi tuyết của Nightreign |
-| 5 | **Mỏ Đáy Lửa** | Hố xoáy nhiều tầng, lò rèn khổng lồ ở đáy | Càng xuống sâu đồ càng tốt, dung nham dâng | Đen, đỏ gạch | Miệng hố của Nightreign |
+| 5 | **Kinh Thành Cát Vùi** | Tượng vua khổng lồ chìm nửa người trong cát | Sau đêm 1 bão cát đổi chỗ: phường đang lộ bị vùi, phường kia trồi lên | Vàng cát, xanh ngọc | Địa hình đổi của Nightreign |
 | 6 | **Tu Viện Trên Mây** | Các tháp treo nối nhau bằng cầu xích | Gió giật, bay dây giữa các tháp | Xanh xám, trắng, vàng nhạt | Thành trên cao của Dark Souls, đường mái nhà của Sekiro |
+| 7 | **Mỏ Đáy Lửa** (để dành) | Hố xoáy nhiều tầng, lò rèn khổng lồ ở đáy | Càng xuống sâu đồ càng tốt, dung nham dâng | Đen, đỏ gạch | Miệng hố của Nightreign |
 
 ## Quái thường
 Con đầu mỗi map là quái đang có.
@@ -52,14 +55,16 @@ Con đầu mỗi map là quái đang có.
 | 4 | **Kiếm Sĩ Gương** | Gạt đòn nhẹ rồi trả đòn, phải dụ | Kiếm sĩ gạt đòn Sekiro |
 | 4 | **Thầy Đèn Băng** | Thả vòng băng làm chậm | Pháp sư Elden Ring |
 | 4 | **Tượng Canh** | Đứng im tới khi có người đi qua | Tượng đá sống của dòng Souls |
-| 5 | Kẻ Ném Vạc | đang có | |
-| 5 | **Rương Đói** | Giả làm rương, nhìn kỹ thấy nắp thở | Rương giả Dark Souls |
-| 5 | **Thợ Mỏ Da Đá** | Đòn nhẹ gần như vô hại, đòn nặng làm vỡ da | Thợ mỏ Elden Ring |
-| 5 | **Bọ Pha Lê** | Chạy trốn, hạ được thì rơi đá mài | Thằn lằn pha lê Dark Souls |
+| 5 | Xạ Thủ | đang có, dùng chung với Map 3 | |
+| 5 | **Lính Đất Nung, Kẻ Vùi Cát, Bọ Hung Xanh, Kẻ Thổi Sừng, Người Quấn Vải, Thợ Đào Trộm, Chó Rừng Mào Đỏ, Nữ Tế Cát** | xem [map5-y-tuong.md](map5-y-tuong.md) | |
 | 6 | Hiệp Sĩ Sắt | đang có | |
 | 6 | **Kẻ Đu Dây** | Lao hai lần liền, đánh từ mái xuống | Ninja Sekiro |
 | 6 | **Quỷ Đá Mái Vòm** | Giả làm tượng nóc, rơi xuống nện sóng | Quỷ đá Dark Souls |
 | 6 | **Tu Sĩ Dâng Nến** | Không đánh, làm đồng bọn mạnh lên. Hạ trước | Quái tiếp sức của dòng Souls |
+| 7 | Kẻ Ném Vạc | đang có | |
+| 7 | **Rương Đói** | Giả làm rương, nhìn kỹ thấy nắp thở | Rương giả Dark Souls |
+| 7 | **Thợ Mỏ Da Đá** | Đòn nhẹ gần như vô hại, đòn nặng làm vỡ da | Thợ mỏ Elden Ring |
+| 7 | **Bọ Pha Lê** | Chạy trốn, hạ được thì rơi đá mài | Thằn lằn pha lê Dark Souls |
 
 ## Boss nhỏ (đều đang có)
 | Map | Hai con |
@@ -68,8 +73,9 @@ Con đầu mỗi map là quái đang có.
 | 2 | Sói Đầu Đàn Ba Sẹo, Mụ Phù Thủy Tro |
 | 3 | Khổng Lồ Phủ Rêu, Kẻ Cầm Đèn Tang |
 | 4 | Kẻ Săn Trong Sương, Kẻ Gác Quan Tài |
-| 5 | Đồ Tể Hầm Rượu, Cai Ngục Kéo Xích |
+| 5 | Kẻ Nện Huyệt (mượn của Map 6) và năm con mới, xem [map5-y-tuong.md](map5-y-tuong.md) |
 | 6 | Đại Tư Tế Tàn Lửa, Kẻ Nện Huyệt |
+| 7 | Đồ Tể Hầm Rượu, Cai Ngục Kéo Xích |
 
 ## Boss đêm và trùm
 | Map | Boss đêm | Trùm |
@@ -78,8 +84,9 @@ Con đầu mỗi map là quái đang có.
 | 2 | Cổ Thụ Tro | **Chúa Nai Ba Bóng** |
 | 3 | **Lão Lái Đò Chìm** | Mẹ Đầm Lầy |
 | 4 | **Rồng Sương Trắng** | Nữ Hoàng Gương |
-| 5 | Cặp Chó Xích | **Kẻ Rèn Sao Rơi** |
+| 5 | **Bọ Hung Khiêng Trời** | **Vị Vua Không Được Chôn** |
 | 6 | **Quan Cân Tội** | **Vị Chúa Trong Sương** |
+| 7 | Cặp Chó Xích | **Kẻ Rèn Sao Rơi** |
 
 | Boss mới | Điểm hay | Học từ |
 |---|---|---|
@@ -87,6 +94,8 @@ Con đầu mỗi map là quái đang có.
 | Chúa Nai Ba Bóng | Tách làm ba con chung thanh máu, mỗi con ép một người, rồi nhập lại tung đòn lớn | Gladius (Nightreign) |
 | Lão Lái Đò Chìm | Ngã xuống tưởng xong, thứ sống trong xác lại điều khiển nó đánh kiểu khác hẳn | Guardian Ape (Sekiro) |
 | Rồng Sương Trắng | Ẩn vào sương rồi quét hơi lạnh. Đập vỡ băng ở chân thì nó ngã | Caligo (Nightreign) và các trận rồng |
+| Bọ Hung Khiêng Trời | Lăn cầu đá theo vạch, chui cát rồi trồi lên. Gãy thế lúc tựa cầu thì cầu đè chính nó | Tự nghĩ |
+| Vị Vua Không Được Chôn | Mặt nạ đôi: mặt vàng đánh gần, mặt ngọc đánh xa, đổi mặt có chuông báo | Tự nghĩ |
 | Kẻ Rèn Sao Rơi | Nửa trận bay mất, rơi xuống như sao băng, cả đội phải tản ra | Radahn (Elden Ring) |
 | Quan Cân Tội | Trước trận đưa ra giao kèo: nhận sức mạnh, chịu một điều bất lợi | Libra (Nightreign) |
 | Vị Chúa Trong Sương | Pha 1 giấu mình trong áo sương, pha 2 lộ hình và nhanh hẳn. Trùm khó nhất | Heolstor (Nightreign), Nameless King (Dark Souls 3) |
@@ -100,12 +109,13 @@ Con đầu mỗi map là quái đang có.
 | 2 | **Lưỡi Hái**: quét rộng, mạnh khi địch yếu máu | **Pháo Tép**: làm thú giật mình | **Răng Sói**: né sát đòn thì chạy nhanh |
 | 3 | **Búa Xích**: vượt qua khiên | **Lọ Giải Độc** | **Vỏ Ốc Chìm**: đứng yên thì hồi máu chậm |
 | 4 | **Kiếm Cong**: dễ đỡ chuẩn hơn | **Đá Sưởi**: vùng hồi máu cho cả đội | **Mảnh Gương Nứt**: đỡ chuẩn trả lại sát thương |
-| 5 | **Búa Rèn**: phá thế cực mạnh | **Đá Nặng**: hút quái lại gần | **Than Hồng**: đòn kết liễu nổ lan |
+| 5 | **Quạt Sắt**: nhẹ nhanh, nặng đẩy lùi | **Vò Bọ Hung**: quái bị quấy, **Bình Nước Mát**: hồi thể lực cả đội | **Nửa Mặt Nạ**: đầy máu đánh mạnh, **Cát Trong Tay**: né sát đòn đánh mạnh |
 | 6 | **Song Đao**: nhanh, nạp chiêu cuối mau | **Bom Khói**: quái mất dấu mình | **Lông Quạ**: thoát chết một lần mỗi ngày |
+| 7 | **Búa Rèn**: phá thế cực mạnh | **Đá Nặng**: hút quái lại gần | **Than Hồng**: đòn kết liễu nổ lan |
 
 ## Sảnh chờ: Nhà Nguyện Trú Chuông
 - Nhà nguyện còn nguyên duy nhất, ấm lửa than giữa vùng sương lạnh.
-- **6 ô kính màu lớn**, mỗi ô một map. Hạ trùm map nào thì ô đó sáng lên.
+- **7 ô kính màu lớn**, mỗi ô một map. Hạ trùm map nào thì ô đó sáng lên.
 - Bàn đá tròn ở giữa có bản đồ để chọn map.
 - Giữ nguyên các mốc: `TamSanh`, `DiemVao`, `CongTran`, `LoKinh`, `NguoiRom`, `BiaDa`, `TuAo`.
 

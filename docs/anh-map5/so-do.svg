@@ -1,0 +1,348 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1400" width="1600" height="1400" font-family="Segoe UI, Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="1400" fill="#1a1712" />
+<text x="40" y="46" font-size="28" fill="#f1e7d2" text-anchor="start" font-weight="700">Map 5: Kinh Thành Cát Vùi, hướng A nhìn từ trên xuống</text>
+<text x="40" y="74" font-size="16" fill="#b3a78f" text-anchor="start">Ví dụ một trận. Hai phường lộ ở ngày 1 thì ngày 2 bị vùi, hai phường kia trồi lên. Hình phác, chưa phải mặt bằng.</text>
+<text x="400" y="118" font-size="21" fill="#f1e7d2" text-anchor="middle" font-weight="700">Ngày 1</text>
+<rect x="40" y="140" width="720" height="720" fill="#5c4a2f" stroke="#8a6d43" stroke-width="2"/>
+<path d="M44 160 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M44 208 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M44 256 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M44 304 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M44 352 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M44 400 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M44 448 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M44 496 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M44 544 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M44 592 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M44 640 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M44 688 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M44 736 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M44 784 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M44 832 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<rect x="164" y="272" width="128" height="128" fill="#1f5a55" stroke="#3fb5a3" stroke-width="3" />
+<rect x="194" y="276" width="4" height="120" fill="#2f7a72" />
+<rect x="168" y="302" width="120" height="4" fill="#2f7a72" />
+<rect x="226" y="276" width="4" height="120" fill="#2f7a72" />
+<rect x="168" y="334" width="120" height="4" fill="#2f7a72" />
+<rect x="258" y="276" width="4" height="120" fill="#2f7a72" />
+<rect x="168" y="366" width="120" height="4" fill="#2f7a72" />
+<rect x="508" y="280" width="128" height="128" fill="#a5834f" stroke="#c9a768" stroke-width="3" stroke-dasharray="9 7"/>
+<rect x="522.2" y="291" width="11" height="11" fill="#6d5330" stroke="#d9bc84"/>
+<rect x="605.4" y="300.6" width="11" height="11" fill="#6d5330" stroke="#d9bc84"/>
+<rect x="535" y="380.6" width="11" height="11" fill="#6d5330" stroke="#d9bc84"/>
+<rect x="595.8" y="377.4" width="11" height="11" fill="#6d5330" stroke="#d9bc84"/>
+<rect x="504" y="604" width="128" height="128" fill="#1f5a55" stroke="#3fb5a3" stroke-width="3" />
+<rect x="534" y="608" width="4" height="120" fill="#2f7a72" />
+<rect x="508" y="634" width="120" height="4" fill="#2f7a72" />
+<rect x="566" y="608" width="4" height="120" fill="#2f7a72" />
+<rect x="508" y="666" width="120" height="4" fill="#2f7a72" />
+<rect x="598" y="608" width="4" height="120" fill="#2f7a72" />
+<rect x="508" y="698" width="120" height="4" fill="#2f7a72" />
+<rect x="168" y="600" width="128" height="128" fill="#a5834f" stroke="#c9a768" stroke-width="3" stroke-dasharray="9 7"/>
+<rect x="182.2" y="611" width="11" height="11" fill="#6d5330" stroke="#d9bc84"/>
+<rect x="265.4" y="620.6" width="11" height="11" fill="#6d5330" stroke="#d9bc84"/>
+<rect x="195" y="700.6" width="11" height="11" fill="#6d5330" stroke="#d9bc84"/>
+<rect x="255.8" y="697.4" width="11" height="11" fill="#6d5330" stroke="#d9bc84"/>
+<circle cx="712" cy="188" r="2.4" fill="#d9bc84" />
+<circle cx="88" cy="740" r="2.4" fill="#d9bc84" />
+<circle cx="620" cy="812" r="2.4" fill="#d9bc84" />
+<circle cx="88" cy="620" r="2.4" fill="#d9bc84" />
+<circle cx="712" cy="812" r="2.4" fill="#d9bc84" />
+<circle cx="88" cy="188" r="2.4" fill="#d9bc84" />
+<circle cx="712" cy="420" r="2.4" fill="#d9bc84" />
+<circle cx="490" cy="188" r="2.4" fill="#d9bc84" />
+<circle cx="120" cy="812" r="2.4" fill="#d9bc84" />
+<circle cx="180" cy="600" r="2.4" fill="#d9bc84" />
+<circle cx="620" cy="420" r="2.4" fill="#d9bc84" />
+<circle cx="240" cy="188" r="2.4" fill="#d9bc84" />
+<circle cx="370" cy="310" r="2.4" fill="#d9bc84" />
+<circle cx="630" cy="730" r="2.4" fill="#d9bc84" />
+<circle cx="712" cy="590" r="2.4" fill="#d9bc84" />
+<circle cx="310" cy="812" r="2.4" fill="#d9bc84" />
+<circle cx="450" cy="700" r="2.4" fill="#d9bc84" />
+<circle cx="390" cy="390" r="2.4" fill="#d9bc84" />
+<circle cx="570" cy="570" r="2.4" fill="#d9bc84" />
+<circle cx="540" cy="812" r="2.4" fill="#d9bc84" />
+<circle cx="130" cy="680" r="2.4" fill="#d9bc84" />
+<circle cx="712" cy="260" r="2.4" fill="#d9bc84" />
+<circle cx="88" cy="450" r="2.4" fill="#d9bc84" />
+<circle cx="570" cy="480" r="2.4" fill="#d9bc84" />
+<circle cx="150" cy="410" r="2.4" fill="#d9bc84" />
+<circle cx="160" cy="740" r="2.4" fill="#d9bc84" />
+<circle cx="160" cy="188" r="2.4" fill="#d9bc84" />
+<circle cx="550" cy="250" r="2.4" fill="#d9bc84" />
+<circle cx="650" cy="188" r="2.4" fill="#d9bc84" />
+<circle cx="250" cy="400" r="2.4" fill="#d9bc84" />
+<circle cx="440" cy="330" r="2.4" fill="#d9bc84" />
+<circle cx="270" cy="250" r="2.4" fill="#d9bc84" />
+<circle cx="570" cy="750" r="2.4" fill="#d9bc84" />
+<circle cx="430" cy="440" r="2.4" fill="#d9bc84" />
+<circle cx="88" cy="560" r="2.4" fill="#d9bc84" />
+<circle cx="450" cy="550" r="2.4" fill="#d9bc84" />
+<circle cx="483.2" cy="392.8" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="699.8" cy="325.6" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="294.8" cy="465.6" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="447" cy="261.4" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="205" cy="791.4000000000001" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="91.39999999999998" cy="375.8" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="97.59999999999997" cy="271" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="583.8" cy="192.59999999999997" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="679" cy="653" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="148" cy="327.6" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="173.2" cy="509.8" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="353.2" cy="744.4" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="179.79999999999998" cy="232.59999999999997" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="649.6" cy="562.4" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="358.4" cy="218" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="470" cy="807.4000000000001" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="614" cy="262.2" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="475.6" cy="606" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="493.8" cy="482" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="274.6" cy="753.4" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="312.4" cy="374.6" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="384" cy="572" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="206" cy="455.6" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="251.79999999999998" cy="527.8" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="328.8" cy="636" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="389.8" cy="801.8" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="197.79999999999998" cy="387.8" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="193.79999999999998" cy="286.2" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="218.79999999999998" cy="350.2" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="252.79999999999998" cy="293.4" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="189.6" cy="327.2" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="255.2" cy="338" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="279" cy="363.79999999999995" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="512.4" cy="673.8" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="602.8" cy="711.2" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="553.4" cy="724.6" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="550.6" cy="631.8" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="583.4" cy="660" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="513" cy="633.4" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="620.4" cy="674.4" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="546" cy="366" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="600" cy="320" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="206" cy="686" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="260" cy="640" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="400" cy="334" r="30" fill="none" stroke="#fff" stroke-width="2.5"/>
+<circle cx="688" cy="406" r="30" fill="none" stroke="#fff" stroke-width="2.5"/>
+<circle cx="688" cy="612" r="30" fill="none" stroke="#fff" stroke-width="2.5"/>
+<circle cx="400" cy="696" r="30" fill="none" stroke="#fff" stroke-width="2.5"/>
+<circle cx="112" cy="600" r="30" fill="none" stroke="#fff" stroke-width="2.5"/>
+<circle cx="112" cy="414" r="30" fill="none" stroke="#fff" stroke-width="2.5"/>
+<circle cx="400" cy="500" r="38" fill="#e2b454" fill-opacity="1" stroke="#e2b454" stroke-width="2"/>
+<circle cx="406" cy="216" r="34" fill="#7a6746" fill-opacity="0.75" stroke="#e2b454" stroke-width="2"/>
+<circle cx="392" cy="786" r="34" fill="#7a6746" fill-opacity="0.75" stroke="#e2b454" stroke-width="2"/>
+<circle cx="114" cy="506" r="32" fill="#7a6746" fill-opacity="0.75" stroke="#e2b454" stroke-width="2"/>
+<circle cx="686" cy="512" r="34" fill="#7a6746" fill-opacity="0.75" stroke="#e2b454" stroke-width="2"/>
+<circle cx="500" cy="512" r="26" fill="#7a6746" fill-opacity="0.75" stroke="#e2b454" stroke-width="2"/>
+<circle cx="306" cy="500" r="24" fill="#7a6746" fill-opacity="0.75" stroke="#e2b454" stroke-width="2"/>
+<circle cx="400" cy="600" r="24" fill="#7a6746" fill-opacity="0.75" stroke="#e2b454" stroke-width="2"/>
+<text x="228" y="334" font-size="15" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#12302d" stroke-width="4" paint-order="stroke">Phường Thợ Vàng</text>
+<text x="228" y="353" font-size="14" fill="#9ff0e2" text-anchor="middle" font-weight="700" stroke="#12302d" stroke-width="4" paint-order="stroke">LỘ</text>
+<text x="572" y="342" font-size="15" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#4a3819" stroke-width="4" paint-order="stroke">Phường Vũ Nữ</text>
+<text x="572" y="361" font-size="14" fill="#ffe2a8" text-anchor="middle" font-weight="700" stroke="#4a3819" stroke-width="4" paint-order="stroke">VÙI</text>
+<text x="568" y="666" font-size="15" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#12302d" stroke-width="4" paint-order="stroke">Phường Lăng Mộ</text>
+<text x="568" y="685" font-size="14" fill="#9ff0e2" text-anchor="middle" font-weight="700" stroke="#12302d" stroke-width="4" paint-order="stroke">LỘ</text>
+<text x="232" y="662" font-size="15" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#4a3819" stroke-width="4" paint-order="stroke">Phường Kênh Ngọc</text>
+<text x="232" y="681" font-size="14" fill="#ffe2a8" text-anchor="middle" font-weight="700" stroke="#4a3819" stroke-width="4" paint-order="stroke">VÙI</text>
+<text x="400" y="454" font-size="15" fill="#e2b454" text-anchor="middle" font-weight="700" stroke="#3a2e1c" stroke-width="4" paint-order="stroke">Vua Nửa Người</text>
+<text x="406" y="265" font-size="13" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#3a2e1c" stroke-width="4" paint-order="stroke">Vách Mộ Đá</text>
+<text x="392" y="835" font-size="13" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#3a2e1c" stroke-width="4" paint-order="stroke">Ốc Đảo Ngọc</text>
+<text x="114" y="553" font-size="13" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#3a2e1c" stroke-width="4" paint-order="stroke">Chợ Lữ Hành</text>
+<text x="686" y="561" font-size="13" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#3a2e1c" stroke-width="4" paint-order="stroke">Bãi Xương Khổng Lồ</text>
+<text x="500" y="553" font-size="13" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#3a2e1c" stroke-width="4" paint-order="stroke">Chiến Trường Ma</text>
+<text x="306" y="539" font-size="13" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#3a2e1c" stroke-width="4" paint-order="stroke">Giếng Bậc</text>
+<text x="400" y="639" font-size="13" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#3a2e1c" stroke-width="4" paint-order="stroke">Hàng Cột Nghìn Bước</text>
+<text x="1200" y="118" font-size="21" fill="#f1e7d2" text-anchor="middle" font-weight="700">Ngày 2</text>
+<rect x="840" y="140" width="720" height="720" fill="#5c4a2f" stroke="#8a6d43" stroke-width="2"/>
+<path d="M844 160 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M844 208 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M844 256 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M844 304 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M844 352 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M844 400 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M844 448 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M844 496 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M844 544 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M844 592 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M844 640 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M844 688 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M844 736 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M844 784 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<path d="M844 832 q 90 -16 180 0 t 180 0 t 180 0 t 170 0" fill="none" stroke="#6b5737" stroke-width="2"/>
+<rect x="964" y="272" width="128" height="128" fill="#a5834f" stroke="#c9a768" stroke-width="3" stroke-dasharray="9 7"/>
+<rect x="978.2" y="283" width="11" height="11" fill="#6d5330" stroke="#d9bc84"/>
+<rect x="1061.4" y="292.6" width="11" height="11" fill="#6d5330" stroke="#d9bc84"/>
+<rect x="991" y="372.6" width="11" height="11" fill="#6d5330" stroke="#d9bc84"/>
+<rect x="1051.8" y="369.4" width="11" height="11" fill="#6d5330" stroke="#d9bc84"/>
+<rect x="1308" y="280" width="128" height="128" fill="#1f5a55" stroke="#3fb5a3" stroke-width="3" />
+<rect x="1338" y="284" width="4" height="120" fill="#2f7a72" />
+<rect x="1312" y="310" width="120" height="4" fill="#2f7a72" />
+<rect x="1370" y="284" width="4" height="120" fill="#2f7a72" />
+<rect x="1312" y="342" width="120" height="4" fill="#2f7a72" />
+<rect x="1402" y="284" width="4" height="120" fill="#2f7a72" />
+<rect x="1312" y="374" width="120" height="4" fill="#2f7a72" />
+<rect x="1304" y="604" width="128" height="128" fill="#a5834f" stroke="#c9a768" stroke-width="3" stroke-dasharray="9 7"/>
+<rect x="1318.2" y="615" width="11" height="11" fill="#6d5330" stroke="#d9bc84"/>
+<rect x="1401.4" y="624.6" width="11" height="11" fill="#6d5330" stroke="#d9bc84"/>
+<rect x="1331" y="704.6" width="11" height="11" fill="#6d5330" stroke="#d9bc84"/>
+<rect x="1391.8" y="701.4" width="11" height="11" fill="#6d5330" stroke="#d9bc84"/>
+<rect x="968" y="600" width="128" height="128" fill="#1f5a55" stroke="#3fb5a3" stroke-width="3" />
+<rect x="998" y="604" width="4" height="120" fill="#2f7a72" />
+<rect x="972" y="630" width="120" height="4" fill="#2f7a72" />
+<rect x="1030" y="604" width="4" height="120" fill="#2f7a72" />
+<rect x="972" y="662" width="120" height="4" fill="#2f7a72" />
+<rect x="1062" y="604" width="4" height="120" fill="#2f7a72" />
+<rect x="972" y="694" width="120" height="4" fill="#2f7a72" />
+<circle cx="1512" cy="188" r="2.4" fill="#d9bc84" />
+<circle cx="888" cy="740" r="2.4" fill="#d9bc84" />
+<circle cx="1420" cy="812" r="2.4" fill="#d9bc84" />
+<circle cx="888" cy="620" r="2.4" fill="#d9bc84" />
+<circle cx="1512" cy="812" r="2.4" fill="#d9bc84" />
+<circle cx="888" cy="188" r="2.4" fill="#d9bc84" />
+<circle cx="1512" cy="420" r="2.4" fill="#d9bc84" />
+<circle cx="1290" cy="188" r="2.4" fill="#d9bc84" />
+<circle cx="920" cy="812" r="2.4" fill="#d9bc84" />
+<circle cx="980" cy="600" r="2.4" fill="#d9bc84" />
+<circle cx="1420" cy="420" r="2.4" fill="#d9bc84" />
+<circle cx="1040" cy="188" r="2.4" fill="#d9bc84" />
+<circle cx="1170" cy="310" r="2.4" fill="#d9bc84" />
+<circle cx="1430" cy="730" r="2.4" fill="#d9bc84" />
+<circle cx="1512" cy="590" r="2.4" fill="#d9bc84" />
+<circle cx="1110" cy="812" r="2.4" fill="#d9bc84" />
+<circle cx="1250" cy="700" r="2.4" fill="#d9bc84" />
+<circle cx="1190" cy="390" r="2.4" fill="#d9bc84" />
+<circle cx="1370" cy="570" r="2.4" fill="#d9bc84" />
+<circle cx="1340" cy="812" r="2.4" fill="#d9bc84" />
+<circle cx="930" cy="680" r="2.4" fill="#d9bc84" />
+<circle cx="1512" cy="260" r="2.4" fill="#d9bc84" />
+<circle cx="888" cy="450" r="2.4" fill="#d9bc84" />
+<circle cx="1370" cy="480" r="2.4" fill="#d9bc84" />
+<circle cx="950" cy="410" r="2.4" fill="#d9bc84" />
+<circle cx="960" cy="740" r="2.4" fill="#d9bc84" />
+<circle cx="960" cy="188" r="2.4" fill="#d9bc84" />
+<circle cx="1350" cy="250" r="2.4" fill="#d9bc84" />
+<circle cx="1450" cy="188" r="2.4" fill="#d9bc84" />
+<circle cx="1050" cy="400" r="2.4" fill="#d9bc84" />
+<circle cx="1240" cy="330" r="2.4" fill="#d9bc84" />
+<circle cx="1070" cy="250" r="2.4" fill="#d9bc84" />
+<circle cx="1370" cy="750" r="2.4" fill="#d9bc84" />
+<circle cx="1230" cy="440" r="2.4" fill="#d9bc84" />
+<circle cx="888" cy="560" r="2.4" fill="#d9bc84" />
+<circle cx="1250" cy="550" r="2.4" fill="#d9bc84" />
+<circle cx="1283.2" cy="392.8" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1499.8" cy="325.6" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1094.8" cy="465.6" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1247" cy="261.4" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1005" cy="791.4000000000001" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="891.4" cy="375.8" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="897.5999999999999" cy="271" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1383.8" cy="192.59999999999997" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1479" cy="653" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="948" cy="327.6" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="973.2" cy="509.8" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1153.2" cy="744.4" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="979.8" cy="232.59999999999997" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1449.6" cy="562.4" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1158.4" cy="218" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1270" cy="807.4000000000001" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1414" cy="262.2" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1275.6" cy="606" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1293.8" cy="482" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1074.6" cy="753.4" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1112.4" cy="374.6" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1184" cy="572" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1006" cy="455.6" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1051.8" cy="527.8" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1128.8" cy="636" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1189.8" cy="801.8" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1348.8" cy="373.6" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1423.6" cy="367.2" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1324.6" cy="330.6" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1372.4" cy="336.2" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1384" cy="375.8" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1316.4" cy="394.8" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1373.6" cy="294.2" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1047.4" cy="633" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1035.2" cy="686" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="989.4" cy="615" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1082.2" cy="659.8" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="992.4" cy="650.2" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1079.6" cy="714.8" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="996.2" cy="708.2" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1002" cy="358" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1056" cy="312" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1342" cy="690" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1396" cy="644" r="4.5" fill="#e46a4a" stroke="#2a1a12"/>
+<circle cx="1200" cy="334" r="30" fill="none" stroke="#fff" stroke-width="2.5"/>
+<circle cx="1488" cy="406" r="30" fill="none" stroke="#fff" stroke-width="2.5"/>
+<circle cx="1488" cy="612" r="30" fill="none" stroke="#fff" stroke-width="2.5"/>
+<circle cx="1200" cy="696" r="30" fill="none" stroke="#fff" stroke-width="2.5"/>
+<circle cx="912" cy="600" r="30" fill="none" stroke="#fff" stroke-width="2.5"/>
+<circle cx="912" cy="414" r="30" fill="none" stroke="#fff" stroke-width="2.5"/>
+<circle cx="1200" cy="500" r="38" fill="#e2b454" fill-opacity="1" stroke="#e2b454" stroke-width="2"/>
+<circle cx="1206" cy="216" r="34" fill="#7a6746" fill-opacity="0.75" stroke="#e2b454" stroke-width="2"/>
+<circle cx="1192" cy="786" r="34" fill="#7a6746" fill-opacity="0.75" stroke="#e2b454" stroke-width="2"/>
+<circle cx="914" cy="506" r="32" fill="#7a6746" fill-opacity="0.75" stroke="#e2b454" stroke-width="2"/>
+<circle cx="1486" cy="512" r="34" fill="#7a6746" fill-opacity="0.75" stroke="#e2b454" stroke-width="2"/>
+<circle cx="1300" cy="512" r="26" fill="#7a6746" fill-opacity="0.75" stroke="#e2b454" stroke-width="2"/>
+<circle cx="1106" cy="500" r="24" fill="#7a6746" fill-opacity="0.75" stroke="#e2b454" stroke-width="2"/>
+<circle cx="1200" cy="600" r="24" fill="#7a6746" fill-opacity="0.75" stroke="#e2b454" stroke-width="2"/>
+<text x="1028" y="334" font-size="15" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#4a3819" stroke-width="4" paint-order="stroke">Phường Thợ Vàng</text>
+<text x="1028" y="353" font-size="14" fill="#ffe2a8" text-anchor="middle" font-weight="700" stroke="#4a3819" stroke-width="4" paint-order="stroke">VÙI</text>
+<text x="1372" y="342" font-size="15" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#12302d" stroke-width="4" paint-order="stroke">Phường Vũ Nữ</text>
+<text x="1372" y="361" font-size="14" fill="#9ff0e2" text-anchor="middle" font-weight="700" stroke="#12302d" stroke-width="4" paint-order="stroke">LỘ</text>
+<text x="1368" y="666" font-size="15" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#4a3819" stroke-width="4" paint-order="stroke">Phường Lăng Mộ</text>
+<text x="1368" y="685" font-size="14" fill="#ffe2a8" text-anchor="middle" font-weight="700" stroke="#4a3819" stroke-width="4" paint-order="stroke">VÙI</text>
+<text x="1032" y="662" font-size="15" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#12302d" stroke-width="4" paint-order="stroke">Phường Kênh Ngọc</text>
+<text x="1032" y="681" font-size="14" fill="#9ff0e2" text-anchor="middle" font-weight="700" stroke="#12302d" stroke-width="4" paint-order="stroke">LỘ</text>
+<text x="1200" y="454" font-size="15" fill="#e2b454" text-anchor="middle" font-weight="700" stroke="#3a2e1c" stroke-width="4" paint-order="stroke">Vua Nửa Người</text>
+<text x="1206" y="265" font-size="13" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#3a2e1c" stroke-width="4" paint-order="stroke">Vách Mộ Đá</text>
+<text x="1192" y="835" font-size="13" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#3a2e1c" stroke-width="4" paint-order="stroke">Ốc Đảo Ngọc</text>
+<text x="914" y="553" font-size="13" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#3a2e1c" stroke-width="4" paint-order="stroke">Chợ Lữ Hành</text>
+<text x="1486" y="561" font-size="13" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#3a2e1c" stroke-width="4" paint-order="stroke">Bãi Xương Khổng Lồ</text>
+<text x="1300" y="553" font-size="13" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#3a2e1c" stroke-width="4" paint-order="stroke">Chiến Trường Ma</text>
+<text x="1106" y="539" font-size="13" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#3a2e1c" stroke-width="4" paint-order="stroke">Giếng Bậc</text>
+<text x="1200" y="639" font-size="13" fill="#f1e7d2" text-anchor="middle" font-weight="700" stroke="#3a2e1c" stroke-width="4" paint-order="stroke">Hàng Cột Nghìn Bước</text>
+<text x="800" y="492" font-size="44" fill="#e2b454" text-anchor="middle" font-weight="700">&#8594;</text>
+<text x="800" y="522" font-size="15" fill="#e2b454" text-anchor="middle" font-weight="700">bão</text>
+<text x="800" y="540" font-size="15" fill="#e2b454" text-anchor="middle" font-weight="700">đêm</text>
+<rect x="40" y="878" width="20" height="16" fill="#1f5a55" stroke="#3fb5a3" stroke-width="2"/>
+<text x="68" y="892" font-size="15" fill="#f1e7d2" text-anchor="start">phường lộ: vào được phố, đồ tốt</text>
+<rect x="320" y="878" width="20" height="16" fill="#a5834f" stroke="#c9a768" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="348" y="892" font-size="15" fill="#f1e7d2" text-anchor="start">phường vùi: chạy trên cát, mái nhà nhô lên</text>
+<circle cx="690" cy="886" r="9" fill="none" stroke="#fff" stroke-width="2.5"/>
+<text x="708" y="892" font-size="15" fill="#f1e7d2" text-anchor="start">sân boss đêm</text>
+<circle cx="840" cy="886" r="5" fill="#e46a4a" />
+<text x="854" y="892" font-size="15" fill="#f1e7d2" text-anchor="start">trại quái</text>
+<circle cx="945" cy="886" r="8" fill="#7a6746" stroke="#e2b454" stroke-width="2"/>
+<text x="962" y="892" font-size="15" fill="#f1e7d2" text-anchor="start">khu không bao giờ đổi</text>
+<circle cx="1150" cy="886" r="3" fill="#d9bc84" />
+<text x="1162" y="892" font-size="15" fill="#f1e7d2" text-anchor="start">chỗ nhỏ: giếng, cột gãy, lều</text>
+<rect x="40" y="925" width="750" height="440" fill="#241f18" stroke="#4b4030"/>
+<text x="62" y="960" font-size="20" fill="#f1e7d2" text-anchor="start" font-weight="700">Hướng B: Dòng Sông Chết</text>
+<text x="62" y="1320" font-size="15" fill="#d8ccb4" text-anchor="start">Lòng sông khô cắt ngang map, kinh thành trải dọc hai bờ. Cồn cát lấn từ tây sang đông.</text>
+<text x="62" y="1343" font-size="15" fill="#d8ccb4" text-anchor="start">Dễ hiểu nhất, nhưng trận nào cũng đi cùng một chiều.</text>
+<rect x="270" y="980" width="290" height="290" fill="#5c4a2f" stroke="#8a6d43" stroke-width="2"/>
+<path d="M270 1190 C 340 1180 350 1090 420 1110 S 500 1060 560 1040" fill="none" stroke="#8fa39a" stroke-width="26"/>
+<rect x="285" y="1100" width="52" height="46" fill="#a5834f" stroke="#c9a768" stroke-width="2"/>
+<rect x="300" y="1215" width="52" height="46" fill="#a5834f" stroke="#c9a768" stroke-width="2"/>
+<rect x="380" y="1020" width="52" height="46" fill="#a5834f" stroke="#c9a768" stroke-width="2"/>
+<rect x="375" y="1160" width="52" height="46" fill="#a5834f" stroke="#c9a768" stroke-width="2"/>
+<rect x="455" y="1000" width="52" height="46" fill="#1f5a55" stroke="#3fb5a3" stroke-width="2"/>
+<rect x="460" y="1140" width="52" height="46" fill="#1f5a55" stroke="#3fb5a3" stroke-width="2"/>
+<rect x="500" y="1075" width="52" height="46" fill="#1f5a55" stroke="#3fb5a3" stroke-width="2"/>
+<text x="120" y="1115" font-size="16" fill="#e2b454" text-anchor="start" font-weight="700">cồn cát</text>
+<line x1="120" y1="1130" x2="245" y2="1130" stroke="#e2b454" stroke-width="5"/><polygon points="245,1120 262,1130 245,1140" fill="#e2b454"/>
+<rect x="810" y="925" width="750" height="440" fill="#241f18" stroke="#4b4030"/>
+<text x="832" y="960" font-size="20" fill="#f1e7d2" text-anchor="start" font-weight="700">Hướng C: Kinh Thành Liền Khối</text>
+<text x="832" y="1320" font-size="15" fill="#d8ccb4" text-anchor="start">Một thành phố lớn ở giữa, sáu phường sát nhau, mỗi ngày ba phường lộ.</text>
+<text x="832" y="1343" font-size="15" fill="#d8ccb4" text-anchor="start">Không lo trống, nhưng nặng nhất và dễ giống Map 1 công thành.</text>
+<rect x="1040" y="980" width="290" height="290" fill="#5c4a2f" stroke="#8a6d43" stroke-width="2"/>
+<rect x="1085" y="1050" width="64" height="74" fill="#1f5a55" stroke="#3fb5a3" stroke-width="2"/>
+<rect x="1153" y="1050" width="64" height="74" fill="#a5834f" stroke="#c9a768" stroke-width="2"/>
+<rect x="1221" y="1050" width="64" height="74" fill="#1f5a55" stroke="#3fb5a3" stroke-width="2"/>
+<rect x="1085" y="1128" width="64" height="74" fill="#a5834f" stroke="#c9a768" stroke-width="2"/>
+<rect x="1153" y="1128" width="64" height="74" fill="#1f5a55" stroke="#3fb5a3" stroke-width="2"/>
+<rect x="1221" y="1128" width="64" height="74" fill="#a5834f" stroke="#c9a768" stroke-width="2"/>
+</svg>
