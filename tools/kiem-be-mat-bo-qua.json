@@ -29,9 +29,29 @@
   [
    "%.lua %[Neon",
    "ngọn lửa trại, bên code gây bỏng chứ không chặn"
+  ],
+  [
+   "%.reu%d %[LeafyGrass",
+   "tán lá và rêu trên cây, thân cây đã chặn riêng"
+  ],
+  [
+   "%.luoi %[",
+   "lưới, dây leo mềm"
+  ],
+  [
+   "%.ReKho%d",
+   "rễ khô phá được, code tự đặt và bỏ khối chặn"
+  ],
+  [
+   "%.TuongGia_",
+   "tường giả phá được, code tự đặt và bỏ khối chặn"
   ]
  ],
  "3": [
+  [
+   "%.NuocTrangTri%.",
+   "lá sen, ván nổi trang trí: máy khách cho dập dềnh theo mặt nước, nước rút thì ẩn"
+  ],
   [
    "%.coua%d ",
    "bụi cỏ úa, đi xuyên được"
