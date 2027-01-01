@@ -67,7 +67,7 @@ Búa Xích (qua khiên), Lọ Giải Độc, bùa Vỏ Ốc Chìm. Cần cả lu
 | Nước chạy | `thu-nuoc-chay.mjs` | 18/18 |
 | Nặng, máy tính | 42 lần đo, hai mực nước | Cao nhất 578 nghìn tam giác, 426 lượt vẽ |
 | Nặng, trong game thật, 01/01/2027 | Sáu góc của `do-goc.json`, nước cao, mức Đẹp và Vừa, mức vẽ của Studio để tự động | Cao nhất 425 nghìn, 456 lượt vẽ. Bến Phà 314, Phố Chìm 420 |
-| Nặng, bản mở tạm, ép mức vẽ cao nhất | Hai góc nặng, nước cao | Phố Chìm 648 nghìn, 461. Bến Phà 537 nghìn, 480. Dưới trần 720 nghìn, 585 |
+| Nặng, bản mở tạm, 11 lần đo | Đặt `StreamOutBehavior` là `Opportunistic` như game | Cao nhất 569 nghìn, 411. Quên đặt thì máy giữ cả vật ở xa, số vọt lên 1.017 nghìn |
 | Nặng, Galaxy A06 giả lập 6 GB, đồ họa 6 | 8 góc nặng nhất, hai mực nước | Cao nhất 494 nghìn, 324 |
 | Nặng, Galaxy A06 giả lập 4 GB, đồ họa 1 | như trên | Cao nhất 346 nghìn, 160 |
 
