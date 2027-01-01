@@ -61,8 +61,10 @@ Ví dụ: `node tools/map4/dung.mjs XemMap4 khoi,kiem-duong`. Thêm `LUU=1` ở 
 | `NhaXa` | Chỉ vẽ kỹ khoảng 14 nhà gần nhất, nhà xa dùng bản đơn giản. Thiếu nó nhà vẫn hiện, chỉ nặng hơn. Không đụng tới máy quay |
 | `ThoiTiet` | Trời và tuyết theo bờ, theo trận |
 
-**Không mang theo** thứ chỉ để đi thử: `MayQuayThu`, `ReplicatedStorage.Shared`, `RoiKheTam`, `ThuCongDo`, `MauNguoi`, `SanThu`.
+**Không mang theo** thứ chỉ để đi thử: `CongGuong`, `CongGuongMay` (cổng chạy tạm, code game làm bản thật theo nó), `MayQuayThu`, `ReplicatedStorage.Shared`, `RoiKheTam`, `ThuCongDo`, `MauNguoi`, `SanThu`.
 
 **Bên code phải làm:** thêm `"Map4"` vào danh sách `M.TEN` trong `src/shared/MatDat.luau`. Danh sách nay chỉ có `Map1`, `Map2`, `Map3`; thiếu `Map4` thì `MayQuay.luau` không thấy tường nào của map này và máy quay sẽ chui tường. File đi thử đã thêm sẵn trong bản chép tạm, không sửa `src/`.
 
 `node tools/map4/may-quay-game.mjs XemMap4` đặt đúng `MayQuay.luau` của nhánh `buoc-11` vào file để đi thử.
+
+**Chưa thử khi ghép:** máy quay khóa mục tiêu, động tác lăn thật, điện thoại thật, nhiều người qua một cổng, quái, boss, cơ quan. Danh sách đủ ở cuối mục "Đã kiểm" trong [map4-ve-chi-tiet.md](map4-ve-chi-tiet.md).

@@ -1,1 +1,0 @@
-workspace:SetAttribute("LamLaiMau", true)

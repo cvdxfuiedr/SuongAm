@@ -100,36 +100,45 @@ Mọi khu đã vẽ lại. Ảnh `75` tới `86` là mẫu phố, `87` tới `10
 **Bên code lưu ý:** xem "Khi ghép map" trong [map4-ban-giao.md](map4-ban-giao.md).
 
 ### Lập lại bảng vá
-Mở `XemMap4`, dựng đủ các phần, rồi lặp hai lượt:
+**Sửa gì cũng dựng lại từ `san-thu`, đừng dựng lẻ `ve-ngoai`.** Phần này dò chỗ trống theo khối chặn; còn khối vá cũ thì nhà quê và thuyền bị xếp sang chỗ khác, khối vá nằm lại giữa trời.
+
+1. Cho `be-mat.json` về `{"nhom":[],"them":[],"xoa":[]}`, dựng đủ các phần theo thứ tự `san-thu,troi,dat,cong,khoi,vien,ve-pho,ve-xe,ve-hat,ve-tuong,ve-sao,ve-cong,ve-diem,ve-ngoai,thoi-tiet,kiem-duong`.
+2. Lặp hai vòng, mỗi vòng ba độ cao: đi bộ, `NHAY=3`, `NHAY=6`:
 ```
-MANH=tmp/manh.json node tools/kiem-be-mat.mjs XemMap4 4 tools/map4/bo-cuc.json
+NHAY=6 MANH=tmp/manh.json node tools/kiem-be-mat.mjs XemMap4 4 tools/map4/bo-cuc.json
 node tools/map4/manh-loi.mjs tmp/manh.json
 node tools/gop-be-mat.mjs tmp/manh.json tools/map4/be-mat.json tools/map4/be-mat.json
-node tools/map4/dung.mjs XemMap4 va-be-mat,kiem-duong
+node tools/map4/dung.mjs XemMap4 va-be-mat
 ```
-Lượt đầu xóa `be-mat.json` cũ. Xong phải chạy lại `kiem-duong`: khối vá có thể lấn vòng trống trước cổng.
+3. Chạy `kiem-duong`, rồi `mau-that` tới khi in "còn 0", rồi `dam-thu` đủ tám nhóm.
+4. `dam-va.mjs` biến mảnh còn bị chạm thành khối chặn cho mọi bản của vật đó (`be-mat-mau.json`).
 
 ### Đã kiểm 2027-01-01, trên đúng bản này
-| Bài | Kết quả |
-|---|---|
-| `kiem-duong` sau khi vá | 1963/1963 |
-| Người máy chạy mọi đường | 529/529 mỗi chiều |
-| Qua cổng | 16/16, không ai rơi |
-| Soi bề mặt cả map, có vật đặt lẻ và mặt cầu | Lún: 278 vật xuống 10, đều ở tầm ống chân, mỗi vật vài tia. Cách hình: còn 32 chỗ đi bộ gặp, gồm 16 gai băng nhỏ nhìn thấy được, 15 chỗ khối viền map đứng trước vách núi tới 7 stud, 1 chỗ mũi thuyền kẹt băng |
-| Nhân vật thật đâm vào 117 chỗ từng lún | 101 chỗ bị chặn hoặc không có chỗ lấy đà, 16 chỗ thân còn chạm hình. Xem danh sách dưới |
-| Máy quay | 0/40 bức tường bị chui |
+| Bài | Trước | Bản này |
+|---|---|---|
+| Soi cả map, tầm đi bộ: lún quá 1 stud | 10 vật | **0** |
+| Soi lúc nhảy cao 3 và 6 stud: lún | chưa soi; lượt đầu thấy 32 và 242 vật | **0 và 0** |
+| Bị chặn cách hình quá 1,5 stud | 32 chỗ | 0 chỗ thật ở tầm đi bộ, 4 góc nhỏ khi nhảy |
+| Nhân vật thật đâm đủ 306 khuôn, 12 phía, chạy, lao như lăn né, nhảy: 88.536 lượt | 287 lượt chạm vào hình | 74 lượt |
+| `kiem-duong` | 1963/1963 | 1963/1963 |
+| Người máy, qua cổng | 529/529 mỗi chiều, 16/16 | như trước |
+| Máy quay bằng đúng `MayQuay.luau` của game, lùi 13 và 40 stud | chưa thử | 39/40. Chỗ còn lại là cột 1 stud, mã đó cố ý bỏ qua vật mảnh |
+
+**74 lượt đâm còn chạm** nằm ở 59 mảnh: 44 ở mái, dầm cao trên 11 stud (phải leo lên mới tới), 11 ở tầm nhảy, 4 ở ụ tuyết chân nhà. Chín lượt chạm từ 0,3 giây trở lên: `nha2_g` 3, `nhaque2_g` 2, `via_g`, `nhasao1_g`, `nha1_g`, `nhahat1_g` mỗi khuôn 1. Các chỗ này **chưa vá**. 12 lượt báo "tàng hình" ở `nha2_g`, `giancat_t` là báo nhầm: chỗ đó ở map không có khối chặn nào.
+
+**Chỗ báo "chặn cách hình":** 16 chỗ ở Sân Bậc Đá là gai băng nhỏ nhìn thấy được, bài soi bỏ qua vì chất liệu phát sáng (ảnh `134`). Khi nhảy còn một gờ 1,5 stud ở Vườn Tượng Bờ Gương, góc hành lang Sân Mái Nguyên 2 stud (`135`), tháp sao (`136`), nhà dốc Bờ Thật (`137`), mỗi chỗ 2 tới 4 tia.
+
+**Được miễn ở tầm đi bộ:** 825 vật thấp dưới 2 stud, 129 vụn dưới 1,6 stud, 32 que dưới 0,5 stud, 357 vải và tấm mỏng dưới 0,2 stud. Ngoài ra bỏ qua tán lá cây và ánh đèn.
 
 | Nặng nhất trong 11 góc | Tam giác | Lượt vẽ |
 |---|---|---|
-| Khung 1920 × 1080 (mốc 480 lượt) | 472 nghìn | 331 |
-| Khung dẹt của Studio (trần 720 nghìn, 585 lượt) | 537 nghìn | 519 |
-| Giả lập máy yếu 4 GB | 429 nghìn | 210 |
+| Khung 1920 × 1080 (mốc 480 lượt) | 472 nghìn | 332 |
+| Khung dẹt của Studio (trần 720 nghìn, 585 lượt) | 537 nghìn | 521 |
+| Giả lập máy yếu 4 GB | 442 nghìn | 210 |
 
-Riêng góc giữa hồ: 264 nghìn / 331 lượt ở khung 1920 × 1080, 351 nghìn / 519 ở khung dẹt, 96 nghìn / 179 ở máy yếu.
+Góc giữa hồ: 272 nghìn / 332 lượt ở khung 1920 × 1080, 360 nghìn / 521 ở khung dẹt, 96 nghìn / 179 ở máy yếu.
 
-**Còn chạm hình khi đâm thử:** chân tường `nhasao1_t` (hai chỗ), `nha3_t`, đầu tường `nha1_t`, gầm cầu `cau2` (đầu chạm dầm), xe trượt đổ `xetr2_t`, `vongsao_g`, `hanhlang1_t`; tám chỗ khác chỉ từ 1 tới 5 khung hình. Bài này đếm khung hình chạm, chưa đo sâu bao nhiêu. Riêng `nhasao1_t` và `nha3_t` đã so khối: khối chặn phủ tường, bệ cửa sổ nhô thêm chừng 0,3 stud.
-
-**Chưa thử:** điện thoại thật; nhiều người cùng qua một cổng; đâm thử đủ mọi khuôn trên bản này (lượt 54.648 lần là của bản trước); mang `NhaXa` vào game thật cùng máy quay khóa mục tiêu.
+**Chưa thử:** điện thoại thật; nhiều người cùng qua một cổng; 100 chỗ đâm ngẫu nhiên; động tác lăn thật của game (bài thử chỉ đẩy nhanh 46 stud/giây); máy quay khóa mục tiêu; quái, boss, cửa và cơ quan vì map chưa có.
 
 ## Trời
 Bờ Thật là ngày xám, Bờ Gương là đêm trăng. Đi bộ qua hồ thì mặt trời lặn dần; qua cổng thì đổi ngay. Trận đang là đêm thì hai bờ đều đêm.
