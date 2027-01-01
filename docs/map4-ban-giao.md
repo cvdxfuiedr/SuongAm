@@ -25,6 +25,8 @@ Ngày 2027-01-01. **Phần hình của map đã vẽ lại hết theo kiểu m�
 | `thu-cong.mjs`, `thu-cong-that.luau` | Thử qua cổng. Phải chạy phần `thu-cong-do` trước. `HONG=1`: bỏ bước đợi |
 | `may-yeu`, `may-thuong` | Bật, tắt giả lập điện thoại 4 GB và mạng 3G |
 | `do-nang.mjs` | Đo tam giác và lượt vẽ |
+| `va-tang.mjs` | Dò mặt tường tầng trên còn hở, thêm tấm chặn |
+| `xem-cham.mjs` | Dựng lại tư thế từng lượt chạm rồi chụp gần |
 | `lo-lung` | Dò mảnh treo giữa trời trong mọi khuôn |
 | `sinh-quai` | Dò chỗ code sinh quái bị tính kín oan |
 | `lan-chuan`, `lan-thu` | Lăn thật ở 100 chỗ ngẫu nhiên: chạy `lan-chuan` tới khi in "đủ", rồi `choi-thu.mjs` với `lan-thu.luau` |

@@ -113,22 +113,26 @@ node tools/map4/dung.mjs XemMap4 va-be-mat
 3. Chạy `kiem-duong`, rồi `mau-that` tới khi in "còn 0", rồi `dam-thu` đủ tám nhóm.
 4. `dam-va.mjs` biến mảnh còn bị chạm thành khối chặn cho mọi bản của vật đó (`be-mat-mau.json`).
 
-### Đã kiểm 2027-01-01 chiều, trên đúng bản này
+### Đã kiểm 2027-01-02, trên đúng bản này
 | Bài | Bản trước (`1b72ccf`) | Bản này |
 |---|---|---|
 | Soi cả map lúc đi bộ, nhảy 3 và 6 stud: lún quá 1 stud | 0, 0, 0 | 0, 0, 0 |
 | Bị chặn cách hình quá 1,5 stud | 0 chỗ thật khi đi bộ, 4 góc nhỏ khi nhảy | như trước |
-| Nhân vật thật đâm đủ 306 khuôn, 12 phía: 88.260 lượt | 74 lượt chạm, 9 lượt từ 0,3 giây | **33 lượt, 5 lượt từ 0,3 giây** |
-| Lăn đúng số của game (14 stud trong 0,45 giây) ở 200 chỗ ngẫu nhiên trên map: 1.600 lượt chạy, 5.800 cú lăn | chưa thử | **32 lượt ngập quá 1 stud, không chỗ nào là tường vô hình** |
+| Nhân vật thật đâm đủ 306 khuôn, 12 phía: 88.260 lượt | 74 lượt chạm, 9 lượt từ 0,3 giây | **16 lượt, 0 lượt từ 0,3 giây** |
+| Lăn đúng số của game (14 stud trong 0,45 giây) ở 200 chỗ ngẫu nhiên trên map: 1.600 lượt chạy, 5.800 cú lăn | chưa thử | **17 lượt báo ngập, chỉ 1 lượt thân lấn vào hình trên 10 % (11 %, một nhịp). Không có tường vô hình** |
 | Chỗ sinh quái bị tính kín oan (hộp bao như `Mobs.luau`, lưới 8 stud cả map, bán kính 1,6) | chưa đo | 33 điểm lẻ do nêm nhỏ, không có khối to rỗng |
 | `kiem-duong`; người máy; qua cổng | 1963/1963; 529/529 mỗi chiều; 16/16 | như trước |
-| `MayQuay.luau` của game, lùi 13 và 40 stud | 39/40 | 39/40. Chỗ còn lại là cột 1 stud, mã đó cố ý bỏ qua vật mảnh |
+| `MayQuay.luau` của game, lùi 13 và 40 stud | 39/40 | 40/40 |
 
-Lượt đâm chạy trước khi thêm 8 khối cuối (`noi6_g`, `bang_g`, `nha1_t`, `nha3_t`, `cong_g`, `nhasao2_g`). Mọi bài khác chạy sau.
+Lượt đâm đủ 306 khuôn chạy trước vòng vá cuối (thêm 21 mảnh). Sau vòng đó chỉ đâm lại 18 khuôn liên quan, mỗi khuôn hai lượt; mọi bài khác chạy lại hết.
 
-**33 lượt đâm còn chạm:** 24 lượt cao trên 11 stud, 9 lượt thấp hơn (`skhau_t`, `bich_g`, `dalanh_g`, `honthien_g`, `nhaque1_g` 2, `nha3_g`, `cong_g`, tuyết `nhavuon1_g`). Vá hai vòng nữa chỉ từ 27 thành 33, mỗi lần một chỗ khác, nên coi là sai số một nhịp của bài thử.
+**Lỗi gốc đã sửa:** tầng trên của nhà phố bờ Gương nhô ra trước hơn khối chặn 0,7 stud, cộng cột gỗ 0,45, nên đứng trên gờ sát tường là chìm nửa người trở lên. `va-tang.mjs` dò mọi mặt thân nhà và cửa sổ lồi, hở thì thêm tấm chặn; giờ không còn mặt nào hở. Ảnh `141`.
 
-**32 lượt lăn còn ngập:** đa số là mép cao khoảng 2 stud ở tầm chân, độ cao mà chân nhân vật Roblox tự bước qua. Kéo dài nhất là 20 nhịp, ở mặt bàn đổ `do_ban_g`. Trên tầm chân còn một chỗ kéo dài: hòn đá nhỏ ở `nhaxe1_g` (464, 25, -639), 17 nhịp.
+**Lượt đâm còn chạm:** 18 khuôn đâm lại còn 8 lượt trong 15.528, lượt nào cũng chỉ một nhịp (0,1 giây): 4 ở `dalanh_g` là máy ước lượng, thân chìm 0 %; 4 ở dầm vỡ cao trên 14 stud của `nhaxe2_t`, `skhau_t`, thân chìm 12 tới 38 %. Mỗi lần thử rơi vào mảnh khác, nên vẫn có thể còn chỗ tương tự ở nhà đổ trên cao.
+
+**17 lượt lăn còn báo ngập:** đều là chân lướt qua gờ thấp, trừ hai bệ đá `nhasao1_t` và một dầm `nhaque2_t`, mỗi chỗ một hai nhịp. Lâu nhất là mép bàn `do_ban_g`, 20 nhịp: thân ở ngoài, chỉ chân chạm mép bàn (ảnh `142`), vì chân nhân vật Roblox không va chạm.
+
+**Nhìn lại một chỗ chạm:** bài đâm và bài lăn in mỗi lượt một dòng `#`; `xem-cham.mjs` dựng người đúng tư thế đó trên map rồi chụp gần.
 
 **Các lượt "tàng hình" của bài đâm** (`nha2_g` 9, `giancat_t` 3, sáu khuôn khác mỗi khuôn 1) là báo nhầm: đã tra từng chỗ trên map thật, chỗ thì không có gì chặn, chỗ thì có lều, cọc, cây nhìn thấy được mà khuôn thử không chép theo.
 
@@ -140,9 +144,9 @@ Lượt đâm chạy trước khi thêm 8 khối cuối (`noi6_g`, `bang_g`, `nh
 
 | Nặng nhất trong 11 góc | Tam giác | Lượt vẽ |
 |---|---|---|
-| Khung 1920 × 1080 (mốc 480 lượt) | 467 nghìn | 330 |
-| Khung dẹt của Studio (trần 720 nghìn, 585 lượt) | 543 nghìn | 524 |
-| Giả lập máy yếu 4 GB | 457 nghìn | 250 |
+| Khung 1920 × 1080 (mốc 480 lượt) | 472 nghìn | 332 |
+| Khung dẹt của Studio (trần 720 nghìn, 585 lượt) | 545 nghìn | 521 |
+| Giả lập máy yếu 4 GB (đo ở bản chiều 01/01, khối chặn mới không thêm hình) | 457 nghìn | 250 |
 
 **Chưa thử:** điện thoại thật; nhiều người cùng qua một cổng; máy quay khóa mục tiêu; lăn trong game đầy đủ (bài lăn dùng đúng số và đúng cách đẩy của `Main.client.luau`, nhưng chạy ở máy chủ với người máy); quái, boss, cửa và cơ quan vì map chưa có.
 
