@@ -37,6 +37,14 @@
   [
    "%.luoi %[",
    "lưới, dây leo mềm"
+  ],
+  [
+   "%.ReKho%d",
+   "rễ khô phá được, code tự đặt và bỏ khối chặn"
+  ],
+  [
+   "%.TuongGia_",
+   "tường giả phá được, code tự đặt và bỏ khối chặn"
   ]
  ],
  "3": [
