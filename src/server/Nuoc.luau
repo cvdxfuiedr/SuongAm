@@ -5,13 +5,16 @@ local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local N = require(Shared.NuocLogic)
 local K = require(Shared.DamKieu)
+local Troi = require(Shared.TroiKieu)
 local MAP = require(Shared.RunConfig).MAP
 local Dat = require(script.Parent.DatDung)
 local ChongHack = require(script.Parent.ChongHack)
+local Fog = require(script.Parent.Fog)
+local FogLogic = require(Shared.FogLogic)
 local Loot = require(script.Parent.Loot)
 local Mobs = require(script.Parent.Mobs)
 
-local Nuoc = { co = MAP == 3, onDat = nil, onDoi = nil, dam = nil :: string?, epDam = nil :: string? } -- onDat(player, máu mất): vừa đưa người này lên bờ, cho bài thử
+local Nuoc = { co = MAP == 3, onDat = nil, onDoi = nil, dam = nil :: string?, epDam = nil :: string?, epTroi = nil :: string? } -- onDat(player, máu mất): vừa đưa người này lên bờ, cho bài thử
 local EVERY = 0.2
 local kieu, tu = "cao", 0
 local nextAt = 0
@@ -78,6 +81,7 @@ function Nuoc.tran(seed: number, thu: boolean): number
 		return daCo[the]
 	end) or nil
 	workspace:SetAttribute(K.THUOC_TINH, Nuoc.dam)
+	workspace:SetAttribute(Troi.THUOC_TINH, Nuoc.epTroi or not thu and Troi.pick(MAP, seed) or nil) -- Map 1, Map 2: chỉ đổi trời
 	return Nuoc.dam and K.BANG[Nuoc.dam].dom or 1
 end
 
@@ -108,7 +112,7 @@ function Nuoc.dich(dt: number)
 	end
 end
 
--- chỗ khô gần nhất, tránh quái đang đứng sát
+-- chỗ khô gần nhất, tránh quái đang đứng sát, và nằm trong vòng sáng: đẩy người ra ngoài sương thì khác gì giết họ
 local function bo(x: number, z: number, tranh: boolean?): Vector3?
 	local function thoang(px: number, pz: number): boolean
 		for _, m in Mobs.list() do
@@ -118,7 +122,13 @@ local function bo(x: number, z: number, tranh: boolean?): Vector3?
 		end
 		return true
 	end
-	return tranh and Dat.gan(x, z, thoang, 0, 500, 5) or Dat.gan(x, z, nil, 0, nil, 5)
+	local vong = tranh and Fog.state(gio())
+	local trong = vong and (Dat.gan(x, z, function(px: number, pz: number): boolean
+		return FogLogic.outside(vong, px, pz) < -8 and thoang(px, pz)
+	end, 0, 320, 5) or Dat.gan(x, z, function(px: number, pz: number): boolean
+		return FogLogic.outside(vong, px, pz) < -2
+	end, 0, nil, 5))
+	return trong or tranh and Dat.gan(x, z, thoang, 0, 500, 5) or Dat.gan(x, z, nil, 0, nil, 5)
 end
 Nuoc.bo = bo
 
@@ -143,6 +153,7 @@ local function vaoBo(e, now: number)
 		if mat > 0 then
 			api.hurt(p, mat, "nuoc")
 		end
+		e.f.invulnUntil = math.max(e.f.invulnUntil, now + N.LEN_BO)
 	end
 	remote:FireClient(p, "bo", mat)
 	if Nuoc.onDat then
@@ -192,6 +203,10 @@ function Nuoc.init(a)
 	Loot.ngap = function(y: number): boolean
 		return Nuoc.sau(y)
 	end
+	Loot.uot = function(y: number): boolean
+		return Nuoc.co and y < Nuoc.muc() - 2 -- nước nông 1,5 stud, hay đáy đầm lúc cạn xâm xấp 1 stud, thì hòm cứ nằm đó
+	end
+	Loot.bo = bo
 	Nuoc.doi("cao")
 end
 

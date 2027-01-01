@@ -3,6 +3,8 @@
 -- Mạng khựng rồi dồn gói thì vị trí nhảy một khúc, nhưng khúc đó vẫn nằm trong quỹ. Chạy nhanh hơn phép thì quỹ cạn dần.
 local C = script and require(script.Parent.CombatConfig) or require("./CombatConfig")
 local Down = script and require(script.Parent.DownLogic) or require("./DownLogic")
+local Luat = script and require(script.Parent.BuaLuat) or require("./BuaLuat")
+local VK = script and require(script.Parent.Weapons) or require("./Weapons")
 local M = {}
 
 M.EVERY = 0.1 -- nhịp kiểm (giây)
@@ -56,6 +58,12 @@ end
 
 -- tốc độ đi ngang tối đa theo trạng thái server đang giữ (khớp phần WalkSpeed ở Main.client).
 -- cham = đang vướng hố lá, còn mấy phần tốc độ. s = { f = bảng CombatLogic, crawl = đang gục chờ cứu, fighting = thuộc tính GiaoTranh client đang thấy }
+-- giơ đỡ thì đi nhanh chừng nào: khiên gươm đi được gần như thường. Máy khách cũng hỏi hàm này
+function M.guardSpeed(f): number
+	local kit = VK[f.mods.weapon]
+	return kit and kit.khien and kit.khien.di or C.GUARD_SPEED
+end
+
 function M.cap(s, now: number): number
 	local f = s.f
 	if f.dead then
@@ -72,10 +80,10 @@ function M.cap(s, now: number): number
 		end
 		return now < a.hitAt and M.LUNGE or 9
 	elseif f.guard then
-		return C.GUARD_SPEED
+		return M.guardSpeed(f)
 	end
 	local v = s.fighting and (f.sprint and C.RUN_SPEED or C.WALK_SPEED) or (f.sprint and C.BURST_SPEED or C.RUN_SPEED)
-	return v * f.mods.speed * (s.cham or 1)
+	return v * f.mods.speed * Luat.chan(f, now) * (s.cham or 1)
 end
 
 function M.new(now: number, x: number, y: number, z: number)

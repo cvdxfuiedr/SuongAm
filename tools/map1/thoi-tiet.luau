@@ -3,6 +3,7 @@
 -- Mỗi trận một kiểu trời: server đặt workspace:SetAttribute("TroiKieu", tên), bỏ trống thì như cũ. Độ mù xa (Atmosphere) để yên cho FogView
 --   giong (Đêm Giông): mưa nặng quất xiên, gió giật, chớp dày, trời sẫm | hoang (Hoàng Hôn Đỏ): tạnh, mây rách, nắng đỏ đồng, tàn lửa bay | trang (Trăng Lạnh): tạnh, xanh bạc, hơi đất là là, gần như lặng gió
 local NGUON = [==[
+if not game:IsLoaded() then game.Loaded:Wait() end -- mây và Terrain có thể tới sau script
 local W, RS, UIS = workspace, game:GetService("RunService"), game:GetService("UserInputService") local V, CF = Vector3.new, CFrame.new
 local cam = W.CurrentCamera local kho = Instance.new("Folder") kho.Name = "ThoiTiet" kho.Parent = W
 local PX, KHOI = "rbxasset://textures/AvatarEditorImages/LightPixel.png", "rbxasset://textures/particles/smoke_main.dds"

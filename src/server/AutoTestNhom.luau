@@ -382,7 +382,7 @@ function N.tran(t)
 			if until_(function() return Run.stage ~= "night" end, 1.5) then break end
 		end
 		if n < 3 then
-			check(("đêm %d: bình minh, cả 2 có thưởng"):format(n), stage("dawn", 3) and until_(function() return #Loot.debug()[a].pending > 0 and #Loot.debug()[b].pending > 0 end, 2), Run.stage)
+			check(("đêm %d: bình minh, cả 2 có thưởng"):format(n), stage("dawn", 3) and until_(function() Loot.moHom(a) Loot.moHom(b) return #Loot.debug()[a].pending > 0 and #Loot.debug()[b].pending > 0 end, 2), Run.stage)
 			check("sang chặng kế", until_(function() return Run.stage ~= "dawn" end, R.DAWN_SECS + 2) and Run.day == n + 1, Run.stage)
 			task.wait(1)
 		end

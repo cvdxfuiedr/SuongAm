@@ -52,17 +52,35 @@ end
 T.MATES = { x = 12, y = 122, w = 170, row = 26, gap = 3 } -- 2 dòng, hết ở y 177
 T.ARROW = 24 -- mũi tên chỉ đồng đội đang gục
 
-function T.mapSide(h: number): number
-	return math.clamp(math.floor(h * 0.24), 64, 100) -- màn điện thoại thấp: thu nhỏ để không đè nút KHÓA
+-- bản đồ nhỏ ở góc trên phải: rộng, cao. Cao tới sát trên cụm nút đánh thì dừng; màn thấp (điện thoại) thì kéo ngang ra cho đỡ bé, chừa đồng hồ ở giữa
+T.MAP_GAP = 8
+function T.mapSize(w: number, h: number): (number, number)
+	local most = math.floor(w * 0.29) - 2 * T.MAP_GAP
+	local high = math.min(math.clamp(math.floor(h * 0.3), 84, 240), most)
+	for _ = 1, 2 do -- lần hai: đã biết bề ngang thật
+		local wide = h < 480 and math.min(math.floor(high * 1.45), most) or high
+		for _, b in (T.layout(w, h)) do
+			if b.x + b.size / 2 > w - T.MAP_GAP - wide then
+				high = math.min(high, math.floor(b.y - b.size / 2) - T.MAP_GAP - 6)
+			end
+		end
+	end
+	if high < 64 then -- màn 4 inch hết chỗ: giữ cỡ cũ, thà chạm góc nút KHÓA còn hơn không đọc được
+		return 64, 64
+	end
+	return h < 480 and math.min(math.floor(high * 1.45), most) or high, high
 end
 
 -- thông báo giữa màn. Màn thấp mà đang có khung đồng đội thì thu lại cho khỏi chạm khung đó
 function T.banner(w: number, h: number, mates: boolean)
 	local x, y = w * 0.15, h * 0.34 - 27
+	local mw, mh = T.mapSize(w, h)
+	local mep = w - mw - 2 * T.MAP_GAP -- mép trái bản đồ nhỏ
 	if h < 480 then -- màn thấp: nằm lọt giữa cột cấp + TÚI bên trái và cụm nút bên phải
 		local left, right = math.max(x, 17 + math.clamp(w * 0.24, 214, 260)), w * 0.85
 		local top = math.max(y, 76) -- chừa dòng sự kiện ở trên, mép dưới giữ nguyên
 		local H = y + 54 - top
+		right = top < mh + T.MAP_GAP + 2 and math.min(right, mep) or right
 		for _, b in (T.layout(w, h)) do
 			if b.y + b.size / 2 > top and b.y - b.size / 2 < top + H then
 				right = math.min(right, b.x - b.size / 2 - 6)
@@ -71,9 +89,9 @@ function T.banner(w: number, h: number, mates: boolean)
 		return { x = left, y = top, w = right - left, h = H }
 	end
 	if mates and x < T.MATES.x + T.MATES.w and y < 178 and y + 54 > T.MATES.y then
-		return { x = x, y = 80, w = w * 0.7, h = 40 }
+		return { x = x, y = 80, w = math.min(w * 0.7, mep - x), h = 40 }
 	end
-	return { x = x, y = y, w = w * 0.7, h = 54 }
+	return { x = x, y = y, w = y < mh + T.MAP_GAP + 2 and math.min(w * 0.7, mep - x) or w * 0.7, h = 54 }
 end
 
 -- khung "mình đang gục": dưới banner, giữa màn, né cần di chuyển (trái) và nút đánh (phải)
@@ -117,7 +135,7 @@ function T.tip(w: number, h: number, touch: boolean, boss: boolean, mates: boole
 	local y = 78
 	local left, right = math.floor(w / 2 - 210), math.ceil(w / 2 + 210)
 	left = math.max(left, math.ceil(14 + math.clamp(w * 0.24, 214, 260)))
-	right = math.min(right, w - T.mapSide(h) - 14)
+	right = math.min(right, w - (T.mapSize(w, h)) - 14)
 	for _, b in touch and (T.layout(w, h)) or {} do
 		if b.y + b.size / 2 > y - 4 and b.y - b.size / 2 < y + H + 4 then
 			right = math.min(right, math.floor(b.x - b.size / 2) - 6)
@@ -144,7 +162,8 @@ end
 -- những ô đã có chủ trên màn, mũi tên phải tránh: { trái, trên, phải, dưới }
 -- event: dòng sự kiện đang hiện, tip: khung gợi ý đang hiện (kết quả T.tip). Không hiện thì khỏi chừa, chừa sẵn làm mũi tên trên điện thoại lệch hướng nhiều
 function T.busy(w: number, h: number, touch: boolean, event: boolean?, tip)
-	local m, side, f = T.MATES, T.mapSide(h), T.fallen(w, h, touch)
+	local m, f = T.MATES, T.fallen(w, h, touch)
+	local mw, mh = T.mapSize(w, h)
 	local e = event and T.event(w, h, touch)
 	local list = {
 		{ 0, 0, 12 + w * 0.24, 67 }, -- máu, thể lực, bình
@@ -152,8 +171,8 @@ function T.busy(w: number, h: number, touch: boolean, event: boolean?, tip)
 		{ 0, 120, m.x + m.w + 2, 180 }, -- khung đồng đội
 		{ w * 0.29, 0, w * 0.71, 50 }, -- đồng hồ sương / máu boss
 		{ w * 0.15, h < 480 and 78 or h * 0.34 - 27, w * 0.85, h * 0.34 + 27 }, -- banner
-		{ w - side - 10, 0, w, side + 10 }, -- bản đồ nhỏ
-		{ w - 160, 0, w - 116, 50 }, -- nút DEV
+		{ w - mw - 10, 0, w, mh + 10 }, -- bản đồ nhỏ
+		{ w - mw - 60, 0, w - mw - 16, 50 }, -- nút DEV
 		{ w * 0.3, h * 0.86 - 17, w * 0.7, h * 0.86 + 17 }, -- "sương đang rút máu"
 		{ f.x, f.y, f.x + f.w, f.y + f.h },
 	}

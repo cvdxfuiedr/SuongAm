@@ -1,5 +1,5 @@
 -- Map 3 "Đầm Chuông Chìm": thay các bảng của BoCucLogic bằng của map này. Hàm thuần, BoCucLogic gọi khi workspace.MapSo = 3. Khung chung ở MapRieng.
--- Đất khô 8, đê 26, lòng chìm -30, rãnh -60. Mực nước ở NuocLogic.
+-- Đất khô 8, đê 26, lòng Phố Chìm -30 (hồ sâu duy nhất), nước nông 2,5 lội qua được, bãi gò giữa nước nông 5. Mực nước ở NuocLogic.
 local D = script and require(script.Parent.BanDoDam) or require("./BanDoDam")
 local tao = script and require(script.Parent.MapRieng) or require("./MapRieng")
 
@@ -35,7 +35,7 @@ local function tang(x: number, z: number)
 	return nil
 end
 
-local MAU = { de = "de", long = "chim", sau = "sau", con = "con" }
+local MAU = { de = "de", long = "chim", nong = "nong", go = "go", con = "con" }
 local G = tao(D, function(x: number, z: number): string
 	local t = tang(x, z)
 	return t and MAU[t.loai] or "dam"

@@ -1,4 +1,4 @@
--- Cài đặt của mình (âm lượng, rung, tự khóa, số sát thương, gợi ý) và những gợi ý đã học. Server cất giùm (CaiDatKho), luật ở KinhLogic.
+-- Cài đặt của mình (âm lượng, rung, tự khóa, số sát thương, gợi ý, bản đồ nhỏ) và những gợi ý đã học. Server cất giùm (CaiDatKho), luật ở KinhLogic.
 -- Nơi khác chỉ đọc S.to.<tên>, hoặc S.listen để biết lúc đổi. Bảng cài đặt do AmThanh mở (phím N), phần nút của bảng vẽ ở S.rows.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local K = require(Shared.KinhLogic)
@@ -105,7 +105,7 @@ local function word(key: string): string
 	end
 	return Lang.get(S.to[key] and "CD_BAT" or "CD_TAT")
 end
-local ROWS = { { "rung", "tuKhoa", "so" }, { "goiY", "LAI" } }
+local ROWS = { { "rung", "tuKhoa", "so" }, { "goiY", "banDo", "LAI" } }
 function S.rows(U, panel: Frame, w: number, y: number, step: number)
 	for i, row in ROWS do
 		local wide = math.floor((w - 28 - 8 * (#row - 1)) / #row)
@@ -134,7 +134,7 @@ function S.rows(U, panel: Frame, w: number, y: number, step: number)
 end
 -- đổi thì bảng phải vẽ lại. Âm lượng không tính: AmThanh tự vẽ, dựng lại bảng thì đứt tay kéo
 function S.sign(): string
-	return ("%s|%s|%s|%d"):format(tostring(S.to.rung), tostring(S.to.tuKhoa), tostring(S.to.goiY), S.to.so)
+	return ("%s|%s|%s|%s|%d"):format(tostring(S.to.rung), tostring(S.to.tuKhoa), tostring(S.to.goiY), tostring(S.to.banDo), S.to.so)
 end
 
 return S

@@ -22,7 +22,7 @@ Thẻ gắn trên Model, `WorldPivot` là gốc đặt món. Khối tàng hình:
 
 ![Lồng Chuông và Bể Cống ở chỗ mới](anh-map3/22-long-chuong-be-cong.jpg)
 
-Bể Cống ở Nhà Máy Nước, Đập Vỡ, Đê Lớn (hai bể ở Nhà Máy Nước và Đê Lớn đã dời khỏi đường chính, sang (715, -171) và (-119, -802)). Bốn bè và sáu cầu mục đều là đường tắt: đi bộ thì vòng 354 tới 1.373 stud, qua đây chỉ 66 tới 144. Đường chính không cần món nào trong bảng.
+Bể Cống ở Nhà Máy Nước, Đập Vỡ, Đê Lớn (hai bể ở Nhà Máy Nước và Đê Lớn đã dời khỏi đường chính, sang (715, -171) và (-119, -802)). Bốn bè và sáu cầu mục đều là đường tắt: từ 31/12 đều nằm trên hồ Phố Chìm (dò bằng `do-bang-ho`). Đường chính không cần món nào trong bảng.
 
 **Theo mực nước.** Món mang thẻ `Map3_TheoNuoc` (bè, thùng nổi) phải lên xuống cùng nước: cao = mực nước + `Noi`, chạm đáy thì nằm lại. Làm ở server vì có người đứng trên bè và bắn thùng. Chưa có code này thì lúc nước rút chúng treo giữa trời.
 
@@ -53,6 +53,8 @@ Búa Xích (qua khiên), Lọ Giải Độc, bùa Vỏ Ốc Chìm. Cần cả lu
 
 ## 6. Quét lớn phần hình, 31/12/2026
 
+**Sau khi còn một hồ (31/12, tối):** người máy 459 đoạn nước cao, 73 đoạn nước rút, mỗi đoạn hai chiều, không kẹt; `kiem-cao` 1564/1564, `kiem-rut` 1849/1849, `kiem-co-quan` 586/586, `kiem-ham` 48/48, sáu hầm 6/6, `quet-vien` 60/60, `kiem-ho` (đúng một vũng sâu) 2/2. `quet-bay` báo 16 chỗ XEM vì nó nhìn từ trên xuống, cầu và bè che đáy hồ; `kiem-rut` dò từng tầng thì không có hố kẹt. **Chưa nhìn bằng mắt và chưa đo nặng** vì máy khóa màn hình. Bảng dưới là số của bản năm hồ.
+
 | Mục | Bài | Kết quả |
 |---|---|---|
 | Đi lại | Người máy chạy mọi đường, hai chiều, hai mực nước | 589 đoạn mỗi chiều, không kẹt |
@@ -69,7 +71,7 @@ Búa Xích (qua khiên), Lọ Giải Độc, bùa Vỏ Ốc Chìm. Cần cả lu
 
 Lỗi đã sửa: hai Bể Cống lấn đường chính (nặng); mái hiên đâm vào giếng Lồng Chuông (vừa).
 
-Lỗi nhẹ còn để lại: vách núi sát viền leo lên được tới cao 128, nhìn ra chỉ thấy núi. Rãnh Sâu và Cửa Xả rơi xuống thì không tự leo lên được, phải có luật đưa về bờ.
+Lỗi nhẹ còn để lại: vách núi sát viền leo lên được tới cao 128, nhìn ra chỉ thấy núi. Rãnh Sâu, Cửa Xả nay là lạch nông, tự đi lên được.
 
 Chưa thử: hình mới cùng code game (có quái), điện thoại thật, nhiều người, người lạ chơi.
 
@@ -102,3 +104,31 @@ Dựng lại: `node tools/map3/dung.mjs XemMap3 cay,ham,co-quan,nuoc,thoi-tiet,t
 | `Bua_vooc` | Bùa Vỏ Ốc Chìm, 29 khối | `Goc` ở tâm |
 
 **Chưa nhìn được, chưa tính là đạt (31/12/2026, máy khóa màn hình):** ba kiểu trời trên điện thoại giả lập; ba món trong `Map3_Do` mới xem bằng ảnh vẽ ngoài Studio (`tmp/do-map3.png`), chưa thấy trong ánh sáng game và chưa thử động tác vung.
+
+## Đồ riêng Map 1, Map 2 và script tải theo chỗ đứng (31/12/2026)
+
+`art/VuKhiMap12.rbxm` là hình thật, **thay hẳn tệp tạm cùng tên ở `map3-co-che`** (gộp nhánh mà trùng tệp thì lấy bản này, bỏ `tools/tao-vu-khi-map12.mjs`). Làm lại: `node tools/tao-do-map12.mjs --lam-lai`, ảnh `tmp/do-map12.png`.
+
+| Tên trong tệp | Món | Map |
+|---|---|---|
+| `KhienGuom` | Khiên Gươm | 1 |
+| `Du_tuva` | Tù Và | 1 |
+| `Bua_linhgia` | bùa Huy Hiệu Lính Già | 1 |
+| `RiuDoi`, `RiuBay` | Rìu Đôi, chiếc rìu đang bay | 2 |
+| `Du_phaotep` | Pháo Tép | 2 |
+| `Bua_rangsoi` | bùa Răng Sói | 2 |
+
+Code cần nối:
+- `DoDungView.art()` đang chỉ tìm `Du_` trong `Map3_Do` và `DoVat9`: thêm `VuKhiMap12`.
+- Cầm hai tay: `KhienGuom.Khien` và `RiuDoi.Riu2` là Model có khối `CamTrai`. Hàn `CamTrai` vào `LeftHand` với cùng `C0` như tay phải, các khối còn lại của Model đó hàn vào `CamTrai`. Chưa làm thì cả món theo tay phải, vẫn không chìm đất.
+- `RiuBay` có tâm ở giữa cán; muốn rìu xoay khi bay thì trong `fly()` nhân thêm góc quay quanh trục X.
+
+Khối trong `Map3` tải theo chỗ người đứng, có thể chưa tới hoặc bị dỡ khi đi xa. Đã sửa:
+- `NuocDep`: không giữ sẵn `NuocTrangTri`, `BotCao`, `BotThap`, `NoiCao`; thiếu thì bỏ qua, tới thì theo đúng mực nước. Ẩn hiện bằng `LocalTransparencyModifier`, còn `Transparency` để cho `XaGan`. Bọt bờ lúc nước thấp trước đây không bao giờ hiện, nay hiện.
+- `XaGan` Map 1: nhà bị dỡ rồi tải lại không còn bị kẹt ở trạng thái ẩn.
+- `ThoiTiet` cả ba map: đợi `game.Loaded` rồi mới tìm mây.
+- `TiengMap` và `XaGan` Map 2, Map 3 đã soi, không phải sửa.
+
+Đưa script vào `art` không cần Studio: `node tools/xuat-script.mjs 3:nuoc --place XemMap3.rbxlx`.
+
+**Chưa nhìn được:** sáu món mới xem bằng ảnh vẽ ngoài Studio. Bản sửa `NuocDep` đã thử bằng một máy khách (dỡ, đưa lại, đổi mực nước, đi qua ba chỗ), chưa chạy lại bài ba máy khách. `XaGan` Map 1 đã thử lúc chơi: dỡ một nhà lúc xa rồi tải lại lúc gần, hiện đủ.

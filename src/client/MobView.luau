@@ -1246,9 +1246,10 @@ local function warnAttack(r, now: number, head: CFrame)
 	local s = r.strips[1]
 	local u = math.clamp((now - a.startAt) / (a.hitAt - a.startAt), 0, 1)
 	if cfg.shape == "dash" then
-		-- vạch dưới đất: chó sẽ lao dọc theo đây
-		s.Size = Vector3.new(cfg.half * 2, 0.1, cfg.range)
-		s.CFrame = CFrame.new(r.pos + Vector3.new(0, 0.14, 0)) * CFrame.Angles(0, r.yaw, 0) * CFrame.new(0, 0, -cfg.range / 2)
+		-- vạch dưới đất: chó sẽ lao dọc theo đây. Dài đúng tới chỗ mõm, mũi giáo còn trúng (range + front)
+		local dai = cfg.range + (cfg.front or 0)
+		s.Size = Vector3.new(cfg.half * 2, 0.1, dai)
+		s.CFrame = CFrame.new(r.pos + Vector3.new(0, 0.14, 0)) * CFrame.Angles(0, r.yaw, 0) * CFrame.new(0, 0, -dai / 2)
 		s.Transparency = 0.85 - 0.35 * u
 	else
 		-- tia ngắm ngang ngực, càng sắp bắn càng rõ

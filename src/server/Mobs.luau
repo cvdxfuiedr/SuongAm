@@ -661,11 +661,10 @@ function Mobs.step(now: number, dt: number)
 end
 
 -- ch = { chat, diem = điểm tích, dmg = chỉ số sát thương người đánh }, xem ChatLogic
-local function wound(player: Player, m, damage: number, poise: number, now: number, x: number, z: number, ch)
+local function wound(player: Player, m, damage: number, poise: number, now: number, x: number, z: number, ch, xuyen: boolean?)
 	local weak, chat = m.state == "stagger" or L.hong(m, x, z), ch and ch.chat
 	local k = Chat.mult(m.kind, chat) * Chat.extra(m.chat, now)
-	local vk = ch and (ch.kind == "light" or ch.kind == "heavy") and Mobs.vuKhi and Mobs.vuKhi(player)
-	local dealt, ev = L.hurt(world, m, damage * k, poise, now, player, x, z, env, nil, vk ~= nil and VK[vk] ~= nil and VK[vk].xuyen == true)
+	local dealt, ev = L.hurt(world, m, damage * k, poise, now, player, x, z, env, nil, xuyen)
 	local out: any = { id = m.id, weak = weak, x = m.x, y = m.y, z = m.z, yeu = Chat.sign(m.kind, chat), chat = chat }
 	if ch and ch.diem and damage > 0 and m.state ~= "dead" and Chat.NO[chat] then
 		m.chat = m.chat or Chat.new()
@@ -689,8 +688,12 @@ end
 -- người chơi chém. (x, y chân, z), range tính tới mép thân quái
 function Mobs.hit(player: Player, x: number, y: number, z: number, lookX: number, lookZ: number, range: number, minDot: number, damage: number, poise: number, now: number, maxTargets: number, ch: any?)
 	local out = {}
+	local kit = Mobs.vuKhi and VK[Mobs.vuKhi(player)] or nil -- Fight chỉ gọi hàm này cho đòn vung bằng vũ khí
 	for _, m in L.inReach(world.mobs, x, y, z, lookX, lookZ, range, minDot, maxTargets) do
-		table.insert(out, wound(player, m, damage, poise, now, x, z, ch))
+		-- rìu ném xa: có tường chắn thì không trúng
+		if not (kit and kit.xa and (m.x - x) ^ 2 + (m.z - z) ^ 2 > kit.xa ^ 2 and not env.see(x, y, z, m.x, m.y, m.z)) then
+			table.insert(out, wound(player, m, damage, poise, now, x, z, ch, kit ~= nil and kit.xuyen == true))
+		end
 	end
 	return out
 end

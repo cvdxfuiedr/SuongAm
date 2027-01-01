@@ -4,8 +4,8 @@
 -- Số tạm, dựa theo Cổ Thụ Tro và Lão Tướng, chờ chơi thử.
 local B = { id = "LaoLaiDoChim" }
 
-B.HP = 5000
-B.HP_MULT = { 1, 2.4, 3.9 }
+B.HP = 3500
+B.HP_MULT = { 1, 2.1, 3.1 }
 B.POISE = 115
 B.POISE_REGEN = 4
 B.POISE_DELAY = 6
@@ -26,14 +26,14 @@ B.ARENA_RADIUS = 44
 
 B.ATTACKS = {
 	-- dạng một: sào
-	SaoQuet = { pha = 1, damage = 108, windup = 0.9, recover = 1.2, shape = "cone", range = 15, half = math.rad(95), fan = true, glide = 12 },
+	SaoQuet = { pha = 1, damage = 108, windup = 0.9, recover = 1.2, shape = "cone", range = 22.8, half = math.rad(95), fan = true, glide = 12 },
 	SaoChoc = { pha = 1, damage = 98, windup = 0.7, recover = 1.15, shape = "lane", speed = 56, range = 24, half = 2.6 },
 	SaoMoc = { pha = 1, damage = 62, windup = 1.0, recover = 0.9, shape = "cone", range = 24, half = math.rad(11), fan = true, keo = 16, comboTo = "SaoQuet", comboWindup = 0.95, comboPhase = 1, comboChance = 0.7 },
 	-- dạng hai: hai chi, cái mồm, cái xác
-	ChiPhaiCam = { pha = 2, damage = 82, windup = 0.6, recover = 0.8, shape = "cone", range = 12, half = math.rad(48), fan = true, glide = 24, comboTo = "ChiTraiCam", comboWindup = 0.6, comboChance = 0.85 },
-	ChiTraiCam = { pha = 2, damage = 82, windup = 0.6, recover = 1.0, shape = "cone", range = 12, half = math.rad(48), fan = true, glide = 24, comboTo = "BoMom", comboWindup = 1.1, comboChance = 0.35 },
+	ChiPhaiCam = { pha = 2, damage = 82, windup = 0.6, recover = 0.8, shape = "cone", range = 13.6, half = math.rad(48), fan = true, glide = 24, comboTo = "ChiTraiCam", comboWindup = 0.6, comboChance = 0.85 },
+	ChiTraiCam = { pha = 2, damage = 82, windup = 0.6, recover = 1.0, shape = "cone", range = 13.6, half = math.rad(48), fan = true, glide = 24, comboTo = "BoMom", comboWindup = 1.1, comboChance = 0.35 },
 	BoMom = { pha = 2, damage = 136, windup = 1.1, recover = 1.5, shape = "cone", range = 14.5, half = math.rad(34), fan = true, glide = 16 },
-	XacQuet = { pha = 2, damage = 106, windup = 0.95, recover = 1.25, shape = "cone", range = 16, half = math.rad(110), fan = true, glide = 12 },
+	XacQuet = { pha = 2, damage = 106, windup = 0.95, recover = 1.25, shape = "cone", range = 24.2, half = math.rad(110), fan = true, glide = 12 },
 	ThuLao = { pha = 2, damage = 100, windup = 0.9, recover = 1.3, shape = "lane", speed = 60, range = 32, half = 3.2 },
 }
 B.CHOICES = {

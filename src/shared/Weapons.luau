@@ -102,6 +102,34 @@ return {
 		dot = { light = -0.1, heavy = -0.5 },
 		tich = 1.15,
 	},
+	-- ===== riêng Map 1 (Thành Chuông Câm), số tạm =====
+	-- Khiên một tay, gươm một tay: giơ khiên vẫn đi được, đỡ đỡ tốn sức hơn, đỡ xong thì nhát kế trong tra.secs giây mạnh hơn. Bù lại tầm ngắn, chỉ trúng một con, không đỡ thì đánh kém một chút
+	KhienGuom = {
+		LIGHT = {
+			{ damage = 18, poise = 4.7, cost = 9.4, hit = 0.17, cancel = 0.25, free = 0.42 },
+			{ damage = 18, poise = 4.7, cost = 9.4, hit = 0.17, cancel = 0.25, free = 0.42 },
+			{ damage = 28, poise = 7.3, cost = 10, hit = 0.24, cancel = 0.36, free = 0.61 },
+		},
+		HEAVY = { damage = 51, poise = 14, cost = 21.5, hit = 0.4, cancel = 0.55, free = 0.84 },
+		range = { light = 7.5, heavy = 8.5 },
+		targets = { light = 1, heavy = 1 },
+		dot = { light = 0.2, heavy = 0.2 },
+		khien = { do_ = 0.75, di = 14, tra = 1.35, secs = 1.5 },
+	},
+	-- ===== riêng Map 2 (Rừng Tro Tàn), số tạm =====
+	-- Hai rìu nhỏ: đòn nặng ném một chiếc đi xa rồi thu về (xa: xa hơn chừng này stud thì phải nhìn thông, server/BuaMap vẽ rìu bay). Bù lại ném xong hở lâu, chỉ trúng một con ngay trước mặt
+	RiuDoi = {
+		LIGHT = {
+			{ damage = 17, poise = 4.5, cost = 7.2, hit = 0.14, cancel = 0.22, free = 0.36 },
+			{ damage = 17, poise = 4.5, cost = 7.2, hit = 0.14, cancel = 0.22, free = 0.36 },
+			{ damage = 26, poise = 7, cost = 8.3, hit = 0.21, cancel = 0.32, free = 0.55 },
+		},
+		HEAVY = { damage = 55, poise = 14.5, cost = 23.5, hit = 0.46, cancel = 0.7, free = 0.98 },
+		range = { light = 7.8, heavy = 20 },
+		targets = { light = 2, heavy = 1 },
+		dot = { light = -0.1, heavy = 0.93 },
+		xa = 13,
+	},
 	-- ===== riêng Map 3 (Đầm Chuông Chìm), số tạm =====
 	-- Quả tạ ở đầu xích: vòng qua khiên và tấm cửa cống (xuyen, MobLogic). Bù lại vung lâu, chỉ trúng một con, đánh con không khiên thì kém món khác một chút
 	BuaXich = {

@@ -30,7 +30,7 @@ local function beam(at: Vector3, color, height: number): BasePart
 	return p
 end
 
-local CHEST = { quy = "P_RUONG_QUY", laudai = "P_RUONG_LAUDAI", kho = "P_RUONG_KHO" }
+local CHEST = { quy = "P_RUONG_QUY", laudai = "P_RUONG_LAUDAI", kho = "P_RUONG_KHO", boss = "P_RUONG_BOSS" }
 local TAKE = { gia = { "P_GIA", "P_GIA_TEN" }, khobau = { "P_DAO", "P_KHOBAU_TEN" }, khobua = { "P_KHOBUA", "P_KHOBUA_TEN" } } -- mỗi người lấy 1 lần
 local BARE = { thung = true, quang = true, an = true, tuong = true } -- để đập, không có lời nhắc
 

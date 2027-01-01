@@ -17,10 +17,13 @@ D.KINDS = {
 	sanh = { max = 4, gia = 25, nem = true, thang = true, ngay = true, far = 28, speed = 46, r = 34 }, -- vỡ kêu: quái đang rảnh trong r stud đi tới xem
 	keo = { max = 2, gia = 90, ngay = true, secs = 20, thay = 0.4, nghe = 5 }, -- quái chỉ thấy từ thay phần tầm nhìn, nghe từ nghe stud. Ra đòn là hết
 	dau = { max = 2, gia = 110, nem = true, thang = true, ngay = true, far = 24, speed = 40, moi = 6, tam = 40 }, -- lính trong tam stud bỏ người mà vây lấy nó trong moi giây
+	tuva = { max = 2, gia = 70, ngay = true, r = 95 }, -- riêng Map 1: thổi thì lính đang rảnh trong r stud kéo cả tới chỗ mình đứng xem
+	phaotep = { max = 4, gia = 40, nem = true, ngay = true, thang = true, far = 30, speed = 44, r = 14, damage = 12, poise = 3, giat = 1.8 }, -- riêng Map 2: nổ lách tách, thú trong r stud giật mình đứng im giat giây (con to thì không)
 	giaidoc = { max = 3, gia = 45, secs = 25 }, -- riêng Map 3: hết độc ngay, trong secs giây không ngấm độc lại (Mobs đọc thuộc tính Dung_giaidoc)
 	hoisinh = { max = 1, gia = 400, tu = true, motMinh = true },
 }
-D.ORDER = { "theluc", "bom", "dao", "mo", "bui", "suong", "sanh", "keo", "dau", "giaidoc", "hoisinh" }
+D.THU = { ChoTro = true, NaiSo = true } -- Pháo Tép làm giật mình cả mấy con này, ngoài các loài có cờ thu trong MobConfig
+D.ORDER = { "theluc", "bom", "dao", "mo", "bui", "suong", "sanh", "keo", "dau", "tuva", "phaotep", "giaidoc", "hoisinh" }
 D.MO = { "mo" } -- 6 lọ mỡ, bôi lọ mới thì lọ cũ hết
 for _, chat in { "set", "thanh", "mau", "bang", "doc" } do
 	local id = "mo_" .. chat
@@ -41,7 +44,11 @@ D.ODDS = {
 }
 
 -- món riêng của map: chỉ map đó mới rơi
-D.RIENG = { [3] = { quai = { "giaidoc", 2, 1 }, thung = { "giaidoc", 2, 1 }, ruong = { "giaidoc", 2, 2 } } }
+D.RIENG = {
+	[1] = { quai = { "tuva", 1, 1 }, thung = { "tuva", 2, 1 }, ruong = { "tuva", 2, 1 } },
+	[2] = { quai = { "phaotep", 2, 2 }, thung = { "phaotep", 3, 2 }, ruong = { "phaotep", 2, 3 } },
+	[3] = { quai = { "giaidoc", 2, 1 }, thung = { "giaidoc", 2, 1 }, ruong = { "giaidoc", 2, 2 } },
+}
 function D.themMap(map: number)
 	for from, row in D.RIENG[map] or {} do
 		table.insert(D.ODDS[from], row)

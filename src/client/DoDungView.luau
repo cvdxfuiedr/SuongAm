@@ -16,7 +16,7 @@ local current = nil -- món đang chọn cho nút dùng (theo tên, túi đổi 
 local coolTill, sign = 0, ""
 local flying = {} -- { model, from, to, t0, secs, arc }
 
-local COLOR = { theluc = { 120, 190, 110 }, bom = { 236, 120, 60 }, dao = { 186, 196, 210 }, mo = { 240, 170, 70 }, bui = { 170, 150, 255 }, suong = { 130, 200, 220 }, hoisinh = { 255, 226, 150 }, sanh = { 200, 150, 110 }, keo = { 150, 170, 200 }, giaidoc = { 120, 196, 150 }, dau = { 230, 225, 205 } }
+local COLOR = { theluc = { 120, 190, 110 }, bom = { 236, 120, 60 }, dao = { 186, 196, 210 }, mo = { 240, 170, 70 }, bui = { 170, 150, 255 }, suong = { 130, 200, 220 }, hoisinh = { 255, 226, 150 }, sanh = { 200, 150, 110 }, keo = { 150, 170, 200 }, giaidoc = { 120, 196, 150 }, tuva = { 196, 160, 96 }, phaotep = { 214, 70, 58 }, riu = { 196, 200, 206 }, dau = { 230, 225, 205 } }
 V.COLOR = COLOR
 local KEYS = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four }
 for _, id in D.MO do
@@ -26,8 +26,14 @@ end
 local function art(id: string): Model?
 	local lib = ReplicatedStorage:FindFirstChild("DoHoa")
 	lib = lib and lib:FindFirstChild("DoVat9")
-	local rieng = ReplicatedStorage.DoHoa:FindFirstChild("Map3_Do") -- đồ riêng Map 3
-	local m = rieng and rieng:FindFirstChild("Du_" .. id) or lib and (lib:FindFirstChild("Du_" .. id) or lib:FindFirstChild("Du_" .. id:gsub("_.*", "")))
+	for _, file in { "Map3_Do", "VuKhiMap12" } do -- đồ riêng từng map
+		local rieng = ReplicatedStorage.DoHoa:FindFirstChild(file)
+		local x = rieng and rieng:FindFirstChild("Du_" .. id)
+		if x and x:IsA("Model") then
+			return x
+		end
+	end
+	local m = lib and (lib:FindFirstChild("Du_" .. id) or lib:FindFirstChild("Du_" .. id:gsub("_.*", "")))
 	return m and m:IsA("Model") and m or nil
 end
 
@@ -245,6 +251,10 @@ end
 
 local function loose(id: string): Model?
 	local src = art(id)
+	if id == "riu" then -- rìu đang bay của Rìu Đôi
+		local kho = ReplicatedStorage.DoHoa:FindFirstChild("VuKhiMap12")
+		src = kho and kho:FindFirstChild("RiuBay")
+	end
 	local m = src and src:Clone()
 	if not m then
 		m = Instance.new("Model")
@@ -313,7 +323,7 @@ local function onFx(d)
 		local m = loose(d.id)
 		if m then
 			m.Parent = workspace
-			table.insert(flying, { m = m, from = Vector3.new(d.x, d.y, d.z), to = Vector3.new(d.tx, d.ty, d.tz), t0 = os.clock(), secs = d.secs, arc = d.id == "dao" and 0 or 5 })
+			table.insert(flying, { m = m, from = Vector3.new(d.x, d.y, d.z), to = Vector3.new(d.tx, d.ty, d.tz), t0 = os.clock(), secs = d.secs, arc = (d.id == "dao" or d.id == "riu") and 0 or 5, xoay = d.id == "riu" and math.pi * 2 or nil })
 		end
 	elseif d.kind == "no" then
 		burst(d)
@@ -339,7 +349,7 @@ local function fly()
 		else
 			local at = f.from:Lerp(f.to, u) + Vector3.new(0, f.arc * 4 * u * (1 - u), 0)
 			local cf = CFrame.lookAt(at, at + (f.to - f.from))
-			f.m:PivotTo(f.arc > 0 and cf * CFrame.Angles(-u * 9, 0, 0) or cf * CFrame.Angles(math.rad(-90), 0, 0))
+			f.m:PivotTo(f.xoay and cf * CFrame.Angles(-u * f.xoay, 0, 0) or f.arc > 0 and cf * CFrame.Angles(-u * 9, 0, 0) or cf * CFrame.Angles(math.rad(-90), 0, 0))
 		end
 	end
 end

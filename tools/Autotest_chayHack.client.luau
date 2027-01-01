@@ -96,7 +96,13 @@ function cmd.stubborn(at: Vector3, secs: number)
 		root().CFrame = CFrame.new(at)
 	end)
 end
+local thao: RBXScriptConnection?
 function cmd.bad(kind: string)
+	-- hacker thật gỡ luôn phần tự neo của client/DoiDat, không thì toạ độ hỏng chẳng gửi đi được
+	thao = thao or RunService.Heartbeat:Connect(function()
+		local r = me.Character and me.Character:FindFirstChild("HumanoidRootPart")
+		if r and r.Anchored then r.Anchored = false end
+	end)
 	every(0.3, function()
 		root().CFrame = CFrame.new(kind == "nan" and 0 / 0 or 1e9, 5, 0)
 	end)

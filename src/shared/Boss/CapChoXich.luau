@@ -3,8 +3,8 @@
 --   PAIR: hai thân thật | shape "rays" + toMate: vạch chạy dọc sợi xích giữa hai con | cần hai con: both | chỉ khi còn một: alone
 local B = { id = "CapChoXich" }
 
-B.HP = 2000 -- đêm 1 còn nhân NightConfig.hp. Trước bước 9 là 2300: bài đo quên nhân nên trong game khó hơn mức đã tính
-B.HP_MULT = { 1, 2.65, 4.9 }
+B.HP = 1550 -- đêm 1 còn nhân NightConfig.hp. Trước bước 9 là 2300: bài đo quên nhân nên trong game khó hơn mức đã tính
+B.HP_MULT = { 1, 2.2, 3.5 }
 B.POISE = 90
 B.POISE_REGEN = 4
 B.POISE_DELAY = 6

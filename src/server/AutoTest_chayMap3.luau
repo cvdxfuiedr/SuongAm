@@ -122,7 +122,7 @@ return function(t)
 		check(mark.Name .. ": máy khách vẽ đủ hình", #sai == 0, table.concat(sai, "; "))
 		-- quái có tới được người không: con nào cũng phải từng ở trong tầm 16 stud (hoặc bắn, gài từ xa)
 		local gan, t0 = {}, os.clock()
-		local function du(kind) local k = M.KINDS[kind] return k.back and 40 or k.startAt > 16 and 24 or 16 end
+		local function du(kind) local k = M.KINDS[kind] return k.back and (k.far or 39) + 1 or k.startAt > 16 and 24 or 16 end
 		until_(function()
 			me().f.invulnUntil = math.huge
 			local r = at()
@@ -175,14 +175,15 @@ return function(t)
 		end
 		local S = require(Shared.SuKienLogic)
 		for i, d in S.DUONG do
-			local hut, bac, y = 0, 0, nil
-			for g = 0, S.length(d), 6 do
+			local hut, bac, thap, y = 0, 0, 99, nil
+			for g = 0, S.length(d), 2 do
 				local x, z = S.along(d, g)
 				local ny = Mobs.env.ground(x, z, y or 8)
-				if not ny then hut += 1 elseif y and math.abs(ny - y) > 4 then bac += 1 end
+				if not ny then hut += 1 elseif y and math.abs(ny - y) > 2.5 then bac += 1 note(("xe tang %d: bậc %.1f ở %.0f, %.0f"):format(i, ny - y, x, z)) end
 				y = ny or y
+				thap = math.min(thap, y or 99)
 			end
-			check(("xe tang đường %d: bám đất, không bậc, không xuống nước"):format(i), hut == 0 and bac == 0 and y > 4, ("%d hụt, %d bậc"):format(hut, bac))
+			check(("xe tang đường %d: bám đất, không bậc, không xuống nước sâu"):format(i), hut == 0 and bac == 0 and thap > 1.5, ("%d hụt, %d bậc"):format(hut, bac))
 		end
 		-- ===== mực nước, máy khách =====
 		local v = nuocKhach()
@@ -200,19 +201,19 @@ return function(t)
 		go(sauKhong.X + 6, sauKhong.Y + 0.5, sauKhong.Z)
 		check("rơi xuống chỗ sâu thì được đưa lên bờ khô", until_(function() return at().Y - 3 > 4 end, 3) and #datTin == 1, at())
 		local f = me().f
-		check("mất 15% máu", #datTin > 0 and datTin[1][2] == math.ceil(f.hpMax * 0.15) and f.hp <= f.hpMax - datTin[1][2] + 2, ("%s, còn %.0f/%.0f"):format(tostring(datTin[1] and datTin[1][2]), f.hp, f.hpMax))
+		check("mất 8% máu", #datTin > 0 and datTin[1][2] == math.ceil(f.hpMax * N.MAU) and f.hp <= f.hpMax - datTin[1][2] + 2, ("%s, còn %.0f/%.0f"):format(tostring(datTin[1] and datTin[1][2]), f.hp, f.hpMax))
 		task.wait(1.5)
 		check("đứng yên trên bờ, không bị kéo ngược xuống", at().Y - 3 > 4 and #datTin == 1 and keo == 0, ("%s, kéo %d"):format(tostring(at()), keo))
 		v = nuocKhach()
 		check("máy khách báo bị nước cuốn vào bờ", v.dat == 1, v.dat)
 		go(sauKhong.X + 6, sauKhong.Y + 0.5, sauKhong.Z)
 		until_(function() return #datTin >= 2 end, 3)
-		check("lặn lại ngay thì mất 30%", datTin[2] and datTin[2][2] == math.ceil(f.hpMax * 0.3), datTin[2] and datTin[2][2])
+		check("lặn lại ngay thì mất 12%", datTin[2] and datTin[2][2] == math.ceil(f.hpMax * N.MAU_LAI), datTin[2] and datTin[2][2])
 		task.wait(0.5)
 		me().f.hp = 5
 		ChongHack.place(p, CFrame.new(sauKhong.X + 6, sauKhong.Y + 3.5, sauKhong.Z))
 		until_(function() return #datTin >= 3 end, 3)
-		check("sắp hết máu mà rơi xuống nước thì còn 1 máu, không chết", me().f.hp >= 1 and me().f.hp < 5 and not me().f.dead, me().f.hp)
+		check("sắp hết máu mà rơi xuống nước thì không mất thêm, không chết", me().f.hp >= 5 and not me().f.dead, me().f.hp)
 		-- ===== gục dưới nước =====
 		go(sauKhong.X + 6, 40, sauKhong.Z)
 		until_(function() return at().Y - 3 > 4 and at().Y < 20 end, 4)
@@ -306,45 +307,47 @@ return function(t)
 			go(mark.Position.X + 40, dat(mark.Position.X + 40, mark.Position.Z, mark.Position.Y) or mark.Position.Y, mark.Position.Z)
 			check("nước rút lại: boss hiện lại, vẫn là con đó, giữ máu đã mất", until_(function() return g.men[1].m ~= nil end, 4) and g.men[1].m == con and Mobs.has(con) and math.abs(con.hp / con.maxHp - mau) < 0.02, ("%.2f so với %.2f"):format(con.hp / con.maxHp, mau))
 		end
-		-- ===== Rãnh Sâu luôn ngập =====
-		truoc = #datTin
-		local ranh = workspace:Raycast(Vector3.new(560, 100, 1), Vector3.zero, ray)
-		for x = -1500, 1500, 60 do
-			for z = -1500, 1500, 60 do
-				if not ranh then local h = workspace:Raycast(Vector3.new(x, 60, z), Vector3.new(0, -200, 0), ray) if h and h.Position.Y < -55 then ranh = h end end
-			end
-		end
-		if check("tìm được Rãnh Sâu", ranh ~= nil) or ranh then
-			ChongHack.place(p, CFrame.new(ranh.Position + Vector3.new(0, 4, 0)))
-			check("nước rút mà xuống Rãnh Sâu thì vẫn bị cuốn lên", until_(function() return at().Y > -40 end, 4) and #datTin > truoc, at())
-		end
-		-- rơi xuống Rãnh Sâu, Cửa Xả: đáy -60 không tự leo lên được, phải được đưa về bờ. Hai mực nước, còn đứng hay đang gục
+		-- ===== nước nông: lội được, không bị cuốn, không mất máu, kể cả lúc nước đầy =====
 		do
-			local cho = {}
-			for _, xz in { { "Rãnh Sâu", 1100, -400 }, { "Cửa Xả", 605, 1500 } } do
-				for r = 0, 60, 6 do
-					for i = 0, 11 do
-						local a = i * math.pi / 6
-						local h = not cho[xz[1]] and workspace:Raycast(Vector3.new(xz[2] + math.cos(a) * r, 60, xz[3] + math.sin(a) * r), Vector3.new(0, -200, 0), ray)
-						if h and h.Position.Y < -55 then cho[xz[1]] = h.Position end
-					end
-				end
-			end
+			local le, thu, D = {}, 0, require(Shared.BanDoDam)
 			batTu = false
-			for ten, v3 in cho do
-				for _, kieu in { "cao", "rut" } do
-					nuoc(kieu, 60)
-					for _, guc in { false } do -- đang gục: bài nhiều máy khách (chayMap3 H) thử, chơi một mình thì gục là chết hẳn
-						Fight.revive(p, moc.SanBoss1.CFrame)
-						task.wait(0.5)
-						local co = p:GetAttribute("ChoCuu") == true
-						ChongHack.place(p, CFrame.new(v3 + Vector3.new(0, 4, 0)))
-						local len = until_(function() return at().Y > (kieu == "cao" and 4 or -32) and flat(at(), v3) > 3 end, 4)
-						check(("%s, nước %s, %s: được đưa về chỗ khô"):format(ten, kieu, guc and "đang gục" or "còn đứng"), len and co == guc and not Nuoc.sau(at().Y - 3), ("%s | gục %s"):format(tostring(at()), tostring(co)))
+			nuoc("cao", 60)
+			task.wait(0.4)
+			for _, t in D.TANG do
+				if t.loai ~= "nong" then continue end
+				local cho
+				for _, v3 in t.vung do -- một chỗ nông thật, đất trống
+					for k = 1, 6 do
+						local x, z = v3[1] + math.cos(k) * 25, v3[2] + math.sin(k) * 25
+						local h = not cho and workspace:Raycast(Vector3.new(x, 40, z), Vector3.new(0, -80, 0), ray)
+						if h and h.Position.Y > 1 and h.Position.Y < 3.2 then cho = h.Position end
 					end
 				end
+				if not cho then table.insert(le, t.ten .. " không thấy chỗ nông") continue end
+				thu += 1
+				Fight.revive(p, moc.SanBoss1.CFrame)
+				task.wait(0.3)
+				local hp, tin = me().f.hp, #datTin
+				ChongHack.place(p, CFrame.new(cho + Vector3.new(0, 3.2, 0)))
+				task.wait(1)
+				if #datTin ~= tin or me().f.hp < hp or flat(at(), cho) > 6 then table.insert(le, t.ten) end
 			end
-			check("tìm được cả Rãnh Sâu lẫn Cửa Xả", cho["Rãnh Sâu"] ~= nil and cho["Cửa Xả"] ~= nil)
+			check("nước đầy: đứng ở chỗ nông nào cũng không bị cuốn, không mất máu", thu >= 8 and #le == 0, thu .. " chỗ, " .. table.concat(le, ", "))
+			-- quét cả map: ngoài Lòng Phố Chìm không còn chỗ nào sâu quá đầu gối
+			local G, sau = require(Shared.DamMap), {}
+			local function xaHo(x: number, z: number): boolean -- cách mép hồ sâu ít nhất 36 stud, khỏi dính dốc bờ
+				for k = 0, 7 do
+					for r = 12, 36, 12 do if G.cao(x + math.cos(k * math.pi / 4) * r, z + math.sin(k * math.pi / 4) * r) < 0 then return false end end
+				end
+				return G.cao(x, z) > 0
+			end
+			for x = -1500, 1500, 30 do
+				for z = -1500, 1500, 30 do
+					local h = xaHo(x, z) and workspace:Raycast(Vector3.new(x, 200, z), Vector3.new(0, -400, 0), ray)
+					if h and Nuoc.sau(h.Position.Y) then table.insert(sau, ("%d, %d cao %.0f"):format(x, z, h.Position.Y)) end
+				end
+			end
+			check("ngoài hồ Phố Chìm không còn chỗ nào bị cuốn", #sau == 0, #sau .. ": " .. table.concat(sau, " | ", 1, math.min(8, #sau)))
 			Fight.revive(p, moc.SanBoss1.CFrame)
 			batTu = true
 			-- hốc núi (123, -1563) leo ra ngoài được: luật viền phải kéo lại
@@ -859,6 +862,8 @@ return function(t)
 		end
 		ChongHack.onPull = nil
 	elseif phan == "V" then -- đồ riêng của map: Búa Xích, Lọ Giải Độc, Vỏ Ốc Chìm
+		Nuoc.epDam = "tang" -- trận thử ghim seed nên không tự bốc kiểu
+		Nuoc.tran(7, false)
 		dungGio()
 		local san = moc.SanBoss1.Position
 		local Do = require(Shared.DoDungLogic)
@@ -872,7 +877,12 @@ return function(t)
 			if not m then return -1 end
 			m.x, m.z, m.yaw, m.state, m.untilT, m.blockAt = x, z - 6, sau and 0 or math.pi, "guard", Fight.clock() + 9, 0
 			local hp = m.hp
-			Mobs.strike(p, m, { damage = 30, poise = 5, kind = loai or "light" }, Fight.clock(), x, z)
+			if loai then
+				Mobs.strike(p, m, { damage = 30, poise = 5, kind = loai }, Fight.clock(), x, z)
+			else -- đúng đường của một nhát vung thật (Fight gọi Mobs.hit)
+				for _, o in table.clone(Mobs.list()) do if o ~= m then Mobs.remove(o) end end
+				Mobs.hit(p, x, m.y, z, 0, -1, 14, 0, 30, 5, Fight.clock(), 1, nil)
+			end
 			local d = hp - m.hp
 			Mobs.remove(m)
 			return d
@@ -1011,18 +1021,19 @@ return function(t)
 		check("mụ lưới: trúng thì chân chậm", (me().f.slowUntil or me().chamTill or 0) > Fight.clock() or (p:GetAttribute("Cham") ~= nil), tostring(me().f.slowUntil))
 		-- phi tiêu: ba lần thì ngấm độc
 		m = sinh("KeThoiPhiTieu", 0, "ThoiTieu", 18)
-		local phat, luc = 0, nil
+		local phat, luc, ngam, cu = 0, nil, false, Mobs.onDoc
+		Mobs.onDoc = function(q) ngam = true if cu then cu(q) end end
 		hp = me().f.hp
-		local dau = {}
 		until_(function()
 			local h = me().f.hp
 			if h < hp then
-				table.insert(dau, hp - h)
-				if hp - h <= 7.5 then luc = luc or phat else phat += 1 end
+				phat += 1
+				if ngam then luc = luc or phat end
 			end
 			hp = h
 			return luc ~= nil or phat > 5
 		end, 30)
+		Mobs.onDoc = cu
 		check("phi tiêu: trúng ba lần thì mới ngấm độc", luc == 3, ("độc sau %s mũi"):format(tostring(luc)))
 		-- cá hút người
 		m = sinh("CaNuotChuong", 0, "CaNuot", 15)
@@ -1115,7 +1126,7 @@ return function(t)
 		task.wait(1)
 		local v = rf:InvokeClient(p, "boss")
 		check("hình mới của Map 3, chân chạm đất", v.khoi > 10 and v.thap < 0.8 and v.cao > 11, ("%d khối, thấp %.1f, cao %.1f"):format(v.khoi, v.thap, v.cao))
-		if phan == "D" then check("cỡ mới của Mẹ Đầm Lầy", C.RADIUS == 6.5 and C.ATTACKS.DapBun.range == 15, C.RADIUS) end
+		if phan == "D" then check("cỡ mới của Mẹ Đầm Lầy", C.RADIUS == 6.5 and C.ATTACKS.DapBun.range == 18, C.RADIUS) end
 		local function don(pha)
 			for name, a in C.ATTACKS do
 				if a.pha and a.pha ~= pha then continue end

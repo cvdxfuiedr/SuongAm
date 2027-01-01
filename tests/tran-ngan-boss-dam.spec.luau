@@ -1,4 +1,5 @@
 -- Lão Lái Đò Chìm ở trận ngắn (trùm Map 3): cùng mốc với tran-ngan-boss.spec.
+require("../src/shared/BossConfig").theoMap(3) -- máu bản Map 3
 local S = require("./lib/sim-boss")
 local N = require("../src/shared/NightConfig")
 local T = require("../src/shared/TranNganLogic")

@@ -494,7 +494,7 @@ function T.full(x, h)
 		check(("đêm %d: đánh hạ được boss"):format(n), h.kill())
 		if n < 3 then
 			check(("đêm %d xong thì bình minh"):format(n), stage("dawn", 4), Run.stage)
-			check("có thưởng chờ chọn, bảng mở được", until_(function() return #Loot.debug()[p].pending > 0 end, 2) and until_(function() ask("openPending") return ask("bagOpen") end, 3))
+			check("có thưởng chờ chọn, bảng mở được", until_(function() Loot.moHom(p) return #Loot.debug()[p].pending > 0 end, 2) and until_(function() ask("openPending") return ask("bagOpen") end, 3))
 			local w = Loot.debug()[p].pending[1]
 			local had = #Loot.summary(p).weapons + #Loot.debug()[p].s.charms
 			ask("fire", "DoCap", "chon", w.id, 1)

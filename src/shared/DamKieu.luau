@@ -7,7 +7,7 @@ K.THUOC_TINH = "DamKieu"
 -- can: thẻ phải có trên map thì kiểu này mới được bốc
 K.ORDER = { "tang", "dia", "trong" }
 K.BANG = {
-	tang = { can = "Map3_ThuyenTang", bao = "B_KIEU_TANG", dom = 1 }, -- Đêm Đưa Tang: chắc chắn có Thuyền Tang Không Người
+	tang = { can = "Map3_ThuyenTang", bao = "B_KIEU_TANG", dom = 1, mu = 1.5 }, -- Đêm Đưa Tang: chắc chắn có Thuyền Tang Không Người
 	dia = { bao = "B_KIEU_DIA", dom = 1.25 }, -- Mùa Đỉa: trại sát nước đổi bớt quái sang Đỉa Bùn, Đốm Sáng nhân lên
 	trong = { bao = "B_KIEU_TRONG", dom = 1, mu = 0.45, nuoc = 0.62 }, -- Nước Trong: mù còn chừng này phần, mặt nước trong hơn, trại dưới đáy thêm quái
 }
@@ -28,12 +28,12 @@ function K.pick(seed: number, co: (string) -> boolean): string
 	return list[h % #list + 1]
 end
 
--- quanh (x, z) có chỗ nước sâu không
+-- quanh (x, z) có nước không, sâu hay nông đều tính (mặt nước lúc đầy cao 4)
 function K.satNuoc(x: number, z: number): boolean
 	for _, r in { K.GAN * 0.5, K.GAN } do
 		for i = 1, 16 do
 			local a = i * math.pi / 8
-			if D.cao(x + math.cos(a) * r, z + math.sin(a) * r) < 0 then
+			if D.cao(x + math.cos(a) * r, z + math.sin(a) * r) < 4 then
 				return true
 			end
 		end

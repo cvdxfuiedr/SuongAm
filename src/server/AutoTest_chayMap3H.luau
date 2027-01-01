@@ -61,10 +61,10 @@ return function(t)
 	-- ===== gục ở chỗ nước sâu =====
 	local datTin = {}
 	Nuoc.onDat = function(q, mat) table.insert(datTin, { q, mat }) end
-	local cho = { { "Rãnh Sâu", tim(1100, -400, -55, -200) }, { "Cửa Xả", tim(605, 1500, -55, -200) } }
+	local cho = { { "Phố Chìm phía nam", tim(400, 850, -25, -40) }, { "Phố Chìm phía bắc", tim(560, 100, -25, -40) } }
 	for _, c in cho do
 		check("tìm được " .. c[1], c[2] ~= nil)
-		for _, kieu in c[2] and { "cao", "rut" } or {} do
+		for _, kieu in c[2] and { "cao" } or {} do -- nước rút thì đáy hồ đứng được
 			nuoc(kieu, 60)
 			hoi(a, kho)
 			Fight.knock(a)
@@ -78,6 +78,17 @@ return function(t)
 				("%s | còn %s giây"):format(tostring(at(a)), d and ("%.1f"):format(d.left) or "không"))
 		end
 	end
+	do -- gục giữa chỗ nước nông: nằm yên đó chờ cứu, không bị đưa đi
+		local n = tim(605, 1500, 3.2, 1.5)
+		nuoc("cao", 60)
+		hoi(a, kho)
+		Fight.knock(a)
+		until_(function() return down(a) end, 2)
+		local tin = #datTin
+		if n then ChongHack.place(a, CFrame.new(n + Vector3.new(0, 4, 0))) end
+		task.wait(1.5)
+		check("gục ở chỗ nước nông: nằm yên chờ cứu, không bị cuốn", n ~= nil and down(a) and #datTin == tin and flat(at(a), n) < 6, at(a))
+	end
 	-- nước dâng lúc đang gục dưới đáy, rồi đồng đội cứu ngay chỗ dạt vào
 	local day
 	for i = 1, 48 do
@@ -88,6 +99,7 @@ return function(t)
 	hoi(a, CFrame.new(day + Vector3.new(0, 0.5, 0)))
 	Mobs.clear()
 	check("nước rút: a đứng dưới đáy", at(a).Y < -15, at(a).Y)
+	F(a).downs = 0 -- các mục trên đã cho a gục mấy lần, gục càng nhiều thì cứu càng lâu: tính lại như lần gục đầu
 	Fight.knock(a)
 	until_(function() return down(a) end, 2)
 	local n0 = #datTin
@@ -115,7 +127,7 @@ return function(t)
 		don += 1
 		task.wait(0.5)
 	end
-	check("đồng đội đánh cứu được a ngay chỗ dạt vào", ok and up(a) and don <= 9, don .. " đòn")
+	check("đồng đội đánh cứu được a ngay chỗ dạt vào", ok and up(a) and don <= 9, ("%d đòn, chỗ đứng %s, cách %s, b còn %.0f máu, gục %s, %d quái, a %s"):format(don, tostring(ok), tostring(at(b) - at(a)), F(b).f.hp, tostring(down(b)), #Mobs.list(), tostring(at(a))))
 
 	-- ===== túi nổi =====
 	nuoc("ngay1", 470)

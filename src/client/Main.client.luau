@@ -30,6 +30,8 @@ local TranView = require(script.Parent.TranView)
 local CoQuanRungView = require(script.Parent.CoQuanRungView)
 local CoQuanDamView = require(script.Parent.CoQuanDamView)
 local DoiDat = require(script.Parent.DoiDat)
+local BuaLuat = require(game:GetService("ReplicatedStorage").Shared.BuaLuat)
+local DiChuyen = require(game:GetService("ReplicatedStorage").Shared.DiChuyenLogic)
 local BuonRongView = require(script.Parent.BuonRongView)
 local NuocView = require(script.Parent.NuocView)
 local NhanVatView = require(script.Parent.NhanVatView)
@@ -636,6 +638,9 @@ Net.onEvent(function(name, d)
 					AmThanh.play(d.result == "guardbreak" and "VoThe" or "TrungMinh", root.Position)
 				end
 			end
+			if d.result == "dodge" then
+				BuaLuat.neSat(f, Net.now()) -- Răng Sói: né sát thì chân nhanh
+			end
 			if d.result == "parry" then
 				Fx.kick(0.4)
 				Boss.freezeUntil = Net.now() + 0.08
@@ -795,7 +800,7 @@ local function step(dt: number)
 			sprintSent, held.Ne = false, nil -- hết hơi
 		end
 		running = free and (f.sprint or not fighting and now - movingSince > C.RUN_AFTER)
-		local speed = (running and (f.sprint and not fighting and C.BURST_SPEED or C.RUN_SPEED) or C.WALK_SPEED) * f.mods.speed
+		local speed = (running and (f.sprint and not fighting and C.BURST_SPEED or C.RUN_SPEED) or C.WALK_SPEED) * f.mods.speed * BuaLuat.chan(f, now)
 		if crawl then
 			speed = D.CRAWL
 		elseif f.dead or stunned then
@@ -803,7 +808,7 @@ local function step(dt: number)
 		elseif a and now < a.freeAt then
 			speed = a.kind == "heal" and C.HEAL_SPEED or a.kind == "shot" and 9 or a.kind == "skill" and 8 or 4
 		elseif f.guard then
-			speed = C.GUARD_SPEED
+			speed = DiChuyen.guardSpeed(f)
 		end
 		if now < (me:GetAttribute("Cham") or 0) then
 			speed *= Rung.HO.k -- sụp hố lá

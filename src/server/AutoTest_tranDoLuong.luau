@@ -44,6 +44,7 @@ return function(t)
 	win()
 	check("gửi hỏng: vẫn thắng đêm 1, sang bình minh", stage("dawn", 6), Run.stage)
 	task.wait(0.3)
+	Loot.moHom(p)
 	local cho = 0
 	for _, w in (Loot.debug())[p].pending do cho += w.dem == 1 and 1 or 0 end
 	check("gửi hỏng: thưởng đêm 1 vẫn tới tay", cho == 1, cho)

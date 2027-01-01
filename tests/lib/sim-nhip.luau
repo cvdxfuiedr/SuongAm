@@ -49,6 +49,7 @@ local function best(s)
 end
 local function take(s, o)
 	if o.kind == "bua" then table.insert(s.charms, o) return end
+	if o.kind == "luat" then return end -- bùa có luật không cộng chỉ số, mô phỏng bỏ qua
 	if K.add(s, o.item) then return end
 	local low
 	for i, w in s.weapons do if i ~= s.equip and (not low or w.tier < s.weapons[low].tier) then low = i end end

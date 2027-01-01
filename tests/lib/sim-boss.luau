@@ -461,7 +461,7 @@ function S.rate(night, skill, n, o)
 	return win / runs, win > 0 and tsum / win or 0, downs / runs, saves / runs, more
 end
 
--- chạy và chấm một cỡ đội. want = { thắng ít nhất, nhiều nhất, trận ngắn nhất, dài nhất }. Đội 2-3 người: trung bình của dồn một phía và tản ra,
+-- chạy và chấm một cỡ đội. want = { thắng ít nhất, nhiều nhất, trận ngắn nhất, dài nhất, true: đội có thể không ai gục }. Đội 2-3 người: trung bình của dồn một phía và tản ra,
 -- hoặc chỉ một kiểu nếu truyền only (tách 2 file cho nhanh)
 function S.report(night, n, want, runs, only, boss)
 	local id, fail = boss or N[night].boss, 0
@@ -479,7 +479,7 @@ function S.report(night, n, want, runs, only, boss)
 		table.sort(hurts)
 		print("  mất máu mỗi trận: " .. table.concat(hurts, ", "))
 		check(("trận %d-%d giây"):format(want[3], want[4]), t >= want[3] and t <= want[4], ("%.0f"):format(t))
-		if n > 1 then check("có gục và có cứu được", d > 0 and s > 0, ("%.1f / %.1f"):format(d, s)) end
+		if n > 1 and not want[5] then check("có gục và có cứu được", d > 0 and s > 0, ("%.1f / %.1f"):format(d, s)) end
 	end
 	local win = wins / count
 	check(("né đúng 70%% thì thắng %d-%d%%"):format(want[1] * 100, want[2] * 100), win >= want[1] and win <= want[2], ("%.1f%%"):format(win * 100))

@@ -34,7 +34,7 @@ for _, m in G.moc() do
 		if la or so < (m.at.Lon and 7 or 3) or so > (m.at.Lon and 8 or 5) then check("trại đủ quái, loại nào game cũng có: " .. m.ten, false, tostring(la) .. " " .. so) end
 	end
 end
-check("có mốc dưới đáy", ngap >= 19, ngap)
+check("có mốc dưới đáy", ngap >= 16, ngap)
 for k, v in { SanBoss = 6, XuatPhat = 6, TamBanDo = 1, Trai = 48, BossNho = 5, Ruong = 63, TruChuong = 16, NhaNguyen = 7, LaiBuon = 5, LoRen = 1 } do
 	check("đủ mốc " .. k, n[k] == v, n[k])
 end
@@ -45,7 +45,8 @@ for seed = 1, 300 do
 	ok = ok and a ~= b and b ~= c and a ~= c and q.sanBoss[1].i == a and q.xuatPhat.i == p.xuatPhat.i
 end
 check("300 trận: ba sân khác nhau, cùng seed ra y nhau", ok)
-check("tầng đất: đê 26, Phố Chìm -30, Rãnh Sâu -60, sân boss khô 8", G.cao(-60, -610) == 26 and G.cao(400, 850) == -30 and G.cao(1010, 990) == 8 and G.cao(560, 380) == -30)
+check("tầng đất: đê 26, Phố Chìm -30, kênh cũ nay nông 2,5, bãi trại 5, sân boss khô 8", G.cao(-60, -610) == 26 and G.cao(400, 850) == -30 and G.cao(1010, 990) == 8 and G.cao(560, 380) == -30 and G.cao(605, 1500) == 2.5 and G.cao(300, -900) == 5)
+check("bản đồ tô nước nông, bãi gò khác đất khô", B.RIENG.vung(605, 1500) == "nong" and B.RIENG.vung(300, -900) == "go")
 for i, d in D.XE do
 	local dai = S.length(d)
 	check(("đường xe tang %d dài vừa (đất khô, không vướng: đã dò trong Studio)"):format(i), dai > 1300 and dai < 2400, dai)

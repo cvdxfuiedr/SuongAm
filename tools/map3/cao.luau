@@ -1,4 +1,4 @@
--- độ cao mặt đất Map 3: đất khô 8, đê 26, lòng chìm -30, rãnh sâu -60, viền là núi.
+-- độ cao mặt đất Map 3: đất khô 8, đê 26, hồ sâu -30 (chỉ một hồ), nước nông 2, bãi đất ẩm 5, hai cồn cao 23, viền là núi.
 -- CACH(x, z): tới mép đường, tới mép bãi trống, tới viền (dương = ngoài), loại mặt ở đó, tới mép tang gần nhất, tới dốc
 local CAO, NUOC, H, CACH = BC.cao, BC.nuoc, nil, nil
 do
@@ -46,7 +46,7 @@ do
 		end
 		-- lớp sau đè lớp trước, mép dốc đứng rộng 12 stud nằm giữa đường biên
 		for _, e in c.g do local q = dau(e[1], x, z) if v > -10 then q += (v + 10) * 3 end
-			if q < 6 then local cao = e[2] if e[3] == "long" then cao += em((d - 2) / 40) * max(0, noise(x / 60, z / 60, 5.5) * 7) end local k = max(0, (q + 6) / 12) y = cao * (1 - k) + y * k end end
+			if q < 6 then local cao = e[2] if e[3] == "long" then cao += em((d - 2) / 40) * max(0, noise(x / 60, z / 60, 5.5) * 7) elseif e[3] == "nong" then cao += em((d - 2) / 30) * max(0, noise(x / 34, z / 34, 3.1) * 8 - 1.4) end local k = max(0, (q + 6) / 12) y = cao * (1 - k) + y * k end end
 		local tot, yy = 3, nil for _, s in c.r do local q, t = doan(s, x, z) q -= s[6] if q < tot then tot, yy = q, s.y1 + (s.y2 - s.y1) * t end end
 		if yy then local k = em(tot / 3) y = yy * (1 - k) + y * k end
 		return y

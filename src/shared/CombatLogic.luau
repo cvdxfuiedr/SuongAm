@@ -63,7 +63,7 @@ end
 
 function L.dodgeCost(f): number
 	local h = L.hero(f)
-	return C.DODGE.cost * f.mods.dodge * (h and h.mask and h.mask[f.mask].dodge or 1)
+	return C.DODGE.cost * f.mods.dodge * Luat.ne(f.mods.luat) * (h and h.mask and h.mask[f.mask].dodge or 1)
 end
 
 function L.moveOf(f, kind: string, now: number)
@@ -148,6 +148,13 @@ function L.start(f, kind: string, now: number): (any, string?)
 		damage = m.damage and math.floor(m.damage * f.mods.dmg + 0.5), poise = m.poise and m.poise * f.mods.poise,
 		hitAt = now + (m.hit or 0) * k, cancelAt = now + m.cancel * k, freeAt = now + m.free * k,
 	}
+	local khien = L.kit(f).khien
+	if khien and (kind == "light" or kind == "heavy") then -- khiên gươm: đỡ xong đâm trả, một nhát
+		if now < (f.traTill or 0) then
+			act.damage, act.tra = math.floor(act.damage * khien.tra + 0.5), true
+		end
+		f.traTill = 0
+	end
 	f.act = act
 	if kind == "light" then
 		f.combo, f.comboUntil = i, act.freeAt + C.COMBO_WINDOW
@@ -266,6 +273,7 @@ function L.takeHit(f, damage: number, t: number, facing: boolean): (string, numb
 		if hero and hero.ambush then
 			f.ambush = t + hero.ambush.secs
 		end
+		Luat.neSat(f, t)
 		return "dodge", 0
 	end
 	if t < f.invulnUntil then
@@ -275,15 +283,16 @@ function L.takeHit(f, damage: number, t: number, facing: boolean): (string, numb
 	local guarding = t >= f.guardAt and (f.guard or t <= f.guardEnd)
 	local result, dealt = "hit", damage
 	if guarding and facing then
+		local khien = L.kit(f).khien
 		if f.parryOk and t - f.guardAt <= C.PARRY_WINDOW then
-			if f.mods.luat == "vokiem" then
-				f.stamina = math.min(C.STAMINA, f.stamina + Luat.KINDS.vokiem.theluc)
-			end
+			f.stamina = math.min(C.STAMINA, f.stamina + Luat.parry(f.mods.luat))
+			f.traTill = khien and t + khien.secs or 0
 			return "parry", 0
 		end
-		local cost = damage * C.GUARD_COST * Luat.guard(f.mods.luat)
+		local cost = damage * C.GUARD_COST * Luat.guard(f.mods.luat) * (khien and khien.do_ or 1)
 		if f.stamina >= cost then
 			result, dealt = "block", damage * (1 - C.GUARD_CUT)
+			f.traTill = khien and t + khien.secs or 0
 		else
 			result, dealt = "guardbreak", damage * C.GUARDBREAK_MULT
 		end
