@@ -1,6 +1,7 @@
 -- Cho khối chặn khớp bề mặt nhìn thấy, theo bảng be-mat.json do tools/kiem-be-mat.mjs + tools/gop-be-mat.mjs lập ra. Chạy SAU mọi phần dựng, chạy lại bao nhiêu lần cũng được.
 -- Thêm: mảnh hình nào nhô ra mà chưa có gì chặn (trụ ốp, cột góc, vai đá) thì đặt một khối tàng hình đúng y mảnh đó. Thay: khối chặn cản quá xa hình thì bỏ, đã có mảnh đúng hình đứng thay.
 --@json be-mat.json | BM
+--@json be-mat-mau.json | BMM
 local FN = {} for _, c in KHO:GetChildren() do local f = c:FindFirstChild("ChanHinh") if f then f:Destroy() end end
 local function NHOMCUA(i) local f = FN[i] if not f then local c = KHO:FindFirstChild(BM.nhom[i+1]) if not c then return nil end f = Instance.new("Folder") f.Name = "ChanHinh" f.Parent = c FN[i] = f end return f end
 local bo, sot, o = 0, 0, {} local function KHOA(x, y, z) return math.round(x/2)*4000000+math.round(z/2)*1000+math.round(y/2) end
@@ -15,3 +16,8 @@ local them, mat = 0, 0 for i, t in BM.them do local f = NHOMCUA(t[11]) if not f 
 local ch, oh = 0, {} if #(BM.hinh or {}) > 0 then for _, p in KHO:GetDescendants() do if p:IsA("UnionOperation") and not p.CanCollide and p.Transparency < 0.95 then local k = KHOA(p.Position.X, p.Position.Y, p.Position.Z) local e = oh[k] if not e then e = {} oh[k] = e end e[#e+1] = p end end end
 for _, t in BM.hinh or {} do local vt, s, xong = Vector3.new(t[1],t[2],t[3]), Vector3.new(t[4],t[5],t[6]), false for a = -1, 1 do for b = -1, 1 do for c = -1, 1 do if xong then continue end for _, p in oh[KHOA(t[1]+a*2, t[2]+b*2, t[3]+c*2)] or {} do if (p.Position-vt).Magnitude < 0.05 and (p.Size-s).Magnitude < 0.05 then local f = NHOMCUA(t[7]) local q = p:Clone() q:ClearAllChildren() for _, g in q:GetTags() do q:RemoveTag(g) end q.Name, q.Transparency, q.CastShadow, q.CanCollide, q.CanQuery, q.CanTouch = "Chan", 1, false, true, true, false q.CollisionFidelity = Enum.CollisionFidelity.PreciseConvexDecomposition q.Parent = f ch += 1 xong = true break end end end end end end
 print("chép cả khối", ch, "thêm", them, "khối đúng hình, bỏ", bo, "khối cản xa, không thấy", sot, "đổi va chạm", dung, "mất nhóm", mat)
+-- mảnh theo khuôn (dam-va.mjs): đặt cho mọi bản của khuôn, cùng tỉ lệ
+do local ban, n = {}, 0 for _, q in BMM do ban[q[1]] = ban[q[1]] or {} end for _, c in KHO:GetChildren() do local f = c:FindFirstChild("ChanMau") if f then f:Destroy() end end
+for _, c in KHO:GetChildren() do local f = Instance.new("Folder") f.Name = "ChanMau" local cho = {} for _, p in c:GetDescendants() do if p:IsA("BasePart") and ban[p.Name] and p.Transparency < 0.95 then cho[#cho + 1] = p end end
+	for _, p in cho do for _, q in BMM do if q[1] ~= p.Name or q[2] ~= p.Material.Name then continue end local tl = p.Size.X / q[3][1] if math.abs(p.Size.Y / q[3][2] - tl) > 0.02 * tl or math.abs(p.Size.Z / q[3][3] - tl) > 0.02 * tl then continue end local k = CFrame.new(table.unpack(q[4]))
+		local b = Instance.new(if q[6] == 1 then "WedgePart" elseif q[6] == 2 then "CornerWedgePart" else "Part") b.Name, b.Anchored, b.CanTouch, b.CastShadow, b.Transparency, b.Material = "Chan", true, false, false, 1, Enum.Material.Slate b.Size = Vector3.new(table.unpack(q[5])) * tl b.CFrame = p.CFrame * (CFrame.new(k.Position * tl) * k.Rotation) b.Parent = f n += 1 end end f.Parent = c end print("khối chặn theo khuôn", #BMM, "mảnh,", n, "khối") end

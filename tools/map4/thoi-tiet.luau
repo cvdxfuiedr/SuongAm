@@ -51,17 +51,9 @@ while true do local cam = W.CurrentCamera local c = cam.CFrame.Position rp.Filte
 ]==]
 local sp = game:GetService("StarterPlayer").StarterPlayerScripts local cu = sp:FindFirstChild("ThoiTiet") if cu then cu:Destroy() end
 local s = Instance.new("LocalScript") s.Name, s.Source, s.Parent = "ThoiTiet", NGUON, sp print("thời tiết xong", #NGUON)
--- hai việc trên máy người chơi: giữ máy quay không chui tường, và nhà xa. Nhà ngoài 14 nhà gần nhất và xa hơn 200 stud, hoặc xa hơn 420 stud, đổi sang bản đơn giản (khuôn nhà ở nha-moi.luau gắn sẵn hai nhãn NhaGan, NhaXa). Thiếu script này thì nhà vẫn hiện đủ, chỉ nặng hơn
+-- nhà xa. Máy quay không đụng tới: game đã có src/client/MayQuay.luau lo. Nhà ngoài 14 nhà gần nhất và xa hơn 200 stud, hoặc xa hơn 420 stud, đổi sang bản đơn giản (khuôn nhà ở nha-moi.luau gắn sẵn hai nhãn NhaGan, NhaXa). Thiếu script này thì nhà vẫn hiện đủ, chỉ nặng hơn
 local XA = [==[
 local CS, W = game:GetService("CollectionService"), workspace local dang = setmetatable({}, {__mode = "k"})
--- máy quay: khối chặn trong suốt nên máy quay mặc định của Roblox bỏ qua và chui vào tường. Dò từ đầu nhân vật ra máy quay, vướng tường thì kéo máy quay lại trước mặt tường. Cột mảnh dưới 3 stud thì bỏ qua cho khỏi giật
-local rp = RaycastParams.new() rp.FilterType, rp.FilterDescendantsInstances = Enum.RaycastFilterType.Include, {W:WaitForChild("Map4")} local lui = nil
--- mấy khối mảnh đứng sát nhau thì vẫn là tường
-local op = OverlapParams.new() op.FilterType, op.FilterDescendantsInstances = Enum.RaycastFilterType.Include, {W.Map4} local function DAY(v) local n = 0 for _, p in W:GetPartBoundsInRadius(v, 2.4, op) do if p.Name == "Chan" and p.CanCollide and p.Size.Y > 3 then n += 1 end end return n >= 2 end
-game:GetService("RunService"):BindToRenderStep("MayQuayTuong", Enum.RenderPriority.Camera.Value + 1, function(dt) local k = W.CurrentCamera if k.CameraType ~= Enum.CameraType.Custom then lui = nil return end
-	local a, b = k.Focus.Position, k.CFrame.Position local d = (b - a).Magnitude if d < 1.5 then lui = nil return end local u, p, xa = (b - a) / d, a, d
-	for i = 1, 8 do local con = d - (p - a).Magnitude if con < 0.1 then break end local h = if i == 1 then W:Spherecast(p, 0.4, u * con, rp) else W:Raycast(p, u * con, rp) if not h then break end local q = h.Instance if q.Name == "Chan" and q.CanCollide and (math.max(q.Size.X, q.Size.Z) >= 3 or DAY(h.Position)) then xa = math.max(1, (p - a).Magnitude + h.Distance - 0.2) break end p += u * (h.Distance + 0.05) end
-	lui = if not lui or xa < lui then xa else math.min(xa, lui + dt * 30) if lui < d - 0.05 then k.CFrame = k.CFrame.Rotation + a + u * lui end end)
 while true do local c = W.CurrentCamera.CFrame.Position
 	-- D: ngưỡng đổi. Phố đông thì chỉ 14 nhà gần nhất vẽ kỹ (không đổi khi còn gần hơn 200 stud); phố thưa thì 420 stud
 	local ds = {} for _, p in CS:GetTagged("NhaXa") do if p.Material ~= Enum.Material.Neon then ds[#ds + 1] = (p.Position - c).Magnitude end end table.sort(ds) local D = math.clamp(ds[15] or 420, 200, 420)

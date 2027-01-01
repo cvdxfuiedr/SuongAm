@@ -90,11 +90,14 @@ Mọi khu đã vẽ lại. Ảnh `75` tới `86` là mẫu phố, `87` tới `10
 | `thoi-tiet.luau` | Đặt hai script máy người chơi: `ThoiTiet` và `NhaXa` |
 | `va-be-mat.luau`, `be-mat.json` | Đặt thêm khối chặn cho mảnh còn thò ra. **Chạy sau mọi phần dựng.** Đổi hình hay vị trí thứ gì thì phải lập lại bảng, xem "Lập lại bảng vá" |
 | `tools/kiem-be-mat.mjs` | Soi cả map, kể cả vật đặt lẻ và mặt cầu: lún quá 1 stud, bị chặn cách hình quá 1,5 stud |
+| `vien.luau` | Đắp đá ở viền map chỗ vách núi lùi sau khối chặn |
+| `mau-that.luau` | Lấy khuôn từ chính map đã vá cho `dam-thu`. Chạy lại tới khi in "còn 0" |
+| `may-quay-game.mjs` | Đặt `MayQuay.luau` của game vào file đi thử |
 | `them.luau` | Món thêm: tường rào đá, mộ có tượng nằm, bia nhọn, gò tuyết |
 | `thu-may-quay.mjs` | Thử máy quay có chui tường không |
 | `do-nang.mjs` | Đo nặng. `YEN=1`: đứng thêm 11 giây rồi đo lại |
 
-**Bên code lưu ý:** ghép map thì mang theo `StarterPlayerScripts.NhaXa`. Nó giữ máy quay không chui vào tường (khối chặn trong suốt nên máy quay mặc định của Roblox bỏ qua), và chỉ vẽ kỹ 14 nhà gần nhất (nhà dưới 200 stud luôn vẽ kỹ, trên 420 stud luôn là bản đơn giản) theo nhãn `NhaGan`, `NhaXa`. Thiếu nó thì nhà vẫn hiện đủ nhưng nặng hơn và máy quay chui tường. Script chỉ chạy khi `CameraType` là `Custom`.
+**Bên code lưu ý:** xem "Khi ghép map" trong [map4-ban-giao.md](map4-ban-giao.md).
 
 ### Lập lại bảng vá
 Mở `XemMap4`, dựng đủ các phần, rồi lặp hai lượt:

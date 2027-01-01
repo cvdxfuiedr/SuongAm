@@ -50,5 +50,19 @@ Ví dụ: `node tools/map4/dung.mjs XemMap4 khoi,kiem-duong`. Thêm `LUU=1` ở 
 
 ## Việc kế tiếp
 1. Quái, lính, boss, cơ quan, đồ rơi, vũ khí riêng của map; soát món còn thiếu rồi khóa nội dung.
-2. Nối code: vòng sương, cổng, thời tiết. Ghép map thì mang theo hai script `ThoiTiet` và `NhaXa` trong `StarterPlayerScripts`.
+2. Nối code: vòng sương, cổng, thời tiết. Xem "Khi ghép map" ở dưới.
 3. Thử điện thoại thật và nhiều người cùng qua một cổng.
+
+## Khi ghép map
+**Chỉ mang theo hai script** trong `StarterPlayerScripts`:
+
+| Script | Việc |
+|---|---|
+| `NhaXa` | Chỉ vẽ kỹ khoảng 14 nhà gần nhất, nhà xa dùng bản đơn giản. Thiếu nó nhà vẫn hiện, chỉ nặng hơn. Không đụng tới máy quay |
+| `ThoiTiet` | Trời và tuyết theo bờ, theo trận |
+
+**Không mang theo** thứ chỉ để đi thử: `MayQuayThu`, `ReplicatedStorage.Shared`, `RoiKheTam`, `ThuCongDo`, `MauNguoi`, `SanThu`.
+
+**Bên code phải làm:** thêm `"Map4"` vào danh sách `M.TEN` trong `src/shared/MatDat.luau`. Danh sách nay chỉ có `Map1`, `Map2`, `Map3`; thiếu `Map4` thì `MayQuay.luau` không thấy tường nào của map này và máy quay sẽ chui tường. File đi thử đã thêm sẵn trong bản chép tạm, không sửa `src/`.
+
+`node tools/map4/may-quay-game.mjs XemMap4` đặt đúng `MayQuay.luau` của nhánh `buoc-11` vào file để đi thử.

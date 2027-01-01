@@ -1,0 +1,6 @@
+-- viền map: chỗ nền phẳng chạy tới sát tường chặn mà vách núi còn lùi sau thì đắp đá cho lấp chỗ hở, khỏi đụng tường tàng hình. Chạy sau khoi
+local T = W.Terrain local rp = RaycastParams.new() rp.FilterType, rp.FilterDescendantsInstances = Enum.RaycastFilterType.Include, {T} local n = 0 local dat = {}
+for _, p in KHO.TuongVien:GetChildren() do local c, s = p.CFrame, p.Size local dai = if s.X > s.Z then s.X else s.Z local doc = if s.X > s.Z then c.XVector else c.ZVector local day = math.min(s.X, s.Z) / 2 local ng = V(-doc.Z, 0, doc.X) if ng:Dot(V(p.Position.X, 0, p.Position.Z)) < 0 then ng = -ng end
+	for t = -dai / 2 + 2, dai / 2 - 2, 2 do local m = p.Position + doc * t local o = m - ng * (day + 2.5) local d = W:Raycast(V(o.X, 420, o.Z), V(0, -460, 0), rp) if not d then continue end
+		local ho = false for _, c in {2.2, 4, 7, 10} do local v = W:Raycast(d.Position + V(0, c, 0), ng * (day + 2.5), rp) if not v or v.Distance > 3.4 then ho = true end end if not ho then continue end dat[#dat + 1] = {CFrame.lookAlong(V(m.X, d.Position.Y + 5, m.Z) - ng * (day - 2), ng), d} end end
+for _, e in dat do local xa = W:Raycast(e[2].Position + V(0, 9, 0), e[1].LookVector * 60, rp) T:FillBlock(e[1], V(7, 18 + n % 3 * 3, 6), if xa and xa.Material ~= M.Snow then xa.Material else M.Rock) n += 1 end print("đắp viền", n)
