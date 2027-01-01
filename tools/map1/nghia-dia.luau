@@ -32,7 +32,7 @@ local function NGUYEN(m, B) local k = KHOI(m, B)
 	for i = 1, 2 do CUNG(m, T*CF(0,10.2,-6.4-i*0.7), 3.4+i*0.9, 5.6+i*1, 0.95, 1, 6, i == 1 and S.nga or S.sang, LM) for s = -1, 1, 2 do P(m, V(0.9,9,1), T*CF(s*(3.9+i*0.9),5.7,-6.4-i*0.7), i == 1 and S.nga or S.sang, LM) end end
 	CHOP(m, T*CF(0,42.4,0), 7.4, 30, 8, 0.4, S.dong, M.Concrete) P(m, V(0.5,5,0.5), T*CF(0,73.6,0), S.vang2, ME) P(m, V(2.6,0.5,0.5), T*CF(0,74.4,0), S.vang2, ME)
 	P(m, V(8,0.8,0.8), T*CF(0,38,0), S.go2, WD) HA.NON(m, T*CF(0,32.6,0), 3.6, 3.6, 1.9, 1.9, 3.6, MAU(S.vang2,ME), ME) P(m, V(4.2,0.6,4.2), T*CF(0,32.6,0), S.vang2, ME) P(m, V(0.5,2,0.5), T*CF(0,37,0), S.thep2, ME)
-	for s = -1, 1, 2 do P(m, V(3.4,11.4,0.4), T*CF(s*3.7,6.8,-2)*G(0,s*72,0)*CF(s*-1.2,0,0), S.go, WP) end for i = 0, 1 do k(9+i*2,0.6-i*0.1,2,0,0.9-i*0.45,-28.4-i*1.7,S.nga,LM) end
+	for s = -1, 1, 2 do P(m, V(3.4,11.4,0.4), T*CF(s*3.7,6.8,-2)*G(0,s*72,0)*CF(s*-1.2,0,0), S.go, WP) end k(7.4,0.9,7.6,0,0.95,-23.7,S.nga,LM) for i = 0, 1 do k(9+i*2,0.6-i*0.1,2,0,0.9-i*0.45,-28.4-i*1.7,S.nga,LM) end
 	-- trong: bàn thờ, ghế dài xô lệch, lối giữa lát phiến
 	for i = 0, 5 do k(4.6,0.4,5,R(-0.2,0.2),1.3,-13+i*5.2,DO(S.nga,R(0.75,0.95)),LM,G(0,R(-2,2),0)) end k(11,0.9,6,0,1.7,15,S.nga,LM) k(6.4,3.4,2.6,0,3.8,16,S.tuong,LM) k(7.2,0.6,3.2,0,5.7,16,S.sang,LM) k(2,3.2,0.16,0,4.3,14.5,S.vai,FB) k(0.5,4.4,0.5,0,8.2,16.6,S.vang2,ME) k(2.4,0.5,0.5,0,9,16.6,S.vang2,ME)
 	for i, q in {{-6.8,-9,3},{6.8,-8.6,-4},{-6.6,-3,-8},{6.9,-2,0},{-6.9,3.4,2}} do local X = B*CF(q[1],1.4,q[2])*G(0,q[3],0) P(m, V(6.6,0.5,1.8), X*CF(0,1.7,0), S.go, WP) P(m, V(6.6,2.2,0.4), X*CF(0,3,1)*G(8,0,0), S.go2, WP) for s = -1, 1, 2 do P(m, V(0.5,3.4,2.2), X*CF(s*3.2,1.7,0.2), S.go, WD) end end
@@ -66,7 +66,7 @@ local function NENCUM(m, B) for i, q in {{-1.1,0.2,1.5},{-0.5,-0.5,2.3},{0.15,0.
 local NX for _, e in BC.diem do if e.loai == "NhaNguyen" and e.x == -355 then NX = F:PointToObjectSpace(V(e.x,0,e.z)) end end
 local BN = F*CF(NX.X,0,NX.Z) NB(nb, "nhanguyen", BN, NGUYEN, {va=false,k=2})
 VC(V(29,1.4,42), BN*CF(0,0.7,1)) VC(V(2,42,38), BN*CF(-12,21,1)) VC(V(2,42,19), BN*CF(12,21,-8.4)) VC(V(2,5,9.4), BN*CF(12,3.5,6.4)) VC(V(2,42,9.4), BN*CF(12,21,15.6)) VC(V(16.2,40,2), BN*CF(-3.9,20,19.4)) VC(V(1.8,40,2), BN*CF(11.1,20,19.4)) VC(V(6,31.8,2), BN*CF(7.2,24.3,19.4))
-for s = -1, 1, 2 do VC(V(9.2,40,2), BN*CF(s*8.4,20,-17)) VC(V(3,40,12), BN*CF(s*5,20,-21)) VC(V(3.4,40,3), BN*CF(s*5.2,20,-26.8)) for i = 0, 4 do VC(V(4,16,2.2), BN*CF(s*14.2,8,-17.6+i*9.4)) end end VC(V(9,1.2,4), BN*CF(0,0.5,-28.6)*G(12,0,0)) VC(V(7,5,3.2), BN*CF(0,3.5,16))
+for s = -1, 1, 2 do VC(V(9.2,40,2), BN*CF(s*8.4,20,-17)) VC(V(3,40,12), BN*CF(s*5,20,-21)) VC(V(3.4,40,3), BN*CF(s*5.2,20,-26.8)) for i = 0, 4 do VC(V(4,16,2.2), BN*CF(s*14.2,8,-17.6+i*9.4)) end end VC(V(9,1.2,4), BN*CF(0,0.5,-28.6)*G(-12,0,0)) VC(V(7.4,1.4,7.6), BN*CF(0,0.7,-23.7)) VC(V(7,5,3.2), BN*CF(0,3.5,16))
 for i, q in {{-6.8,-9},{6.8,-8.6},{-6.6,-3},{6.9,-2},{-6.9,3.4}} do VC(V(6.6,2.6,2.2), BN*CF(q[1],2.6,q[2]+0.3)) end
 for i, q in {{0,1.4,13,42,1.1},{0,1.4,-8,30,0.7}} do DEN(P0(nb, V(0.2,0.2,0.2), BN*CF(q[1],8,q[3]), S.toi, M.Slate, {trong=1,bong=false,va=false}), C3(255,190,122), q[4], q[5]) end for i, q in {{-4.6,1.4,14},{4.6,1.4,14},{-2.4,6,16},{2.4,6,16},{-9.4,1.4,9}} do NB(nb, "nencum", BN*CF(q[1],q[2],q[3])*G(0,i*50,0), NENCUM, {va=false}) end
 for s = -1, 1, 2 do HA.LONG(nb, BN*CF(s*6.4,9,-28.4), 1.3, {22,0.9}) P(g, V(0.4,0.4,2.6), BN*CF(s*6.4,13.1,-27.4), S.thep2, ME) end

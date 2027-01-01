@@ -75,11 +75,20 @@ do
 	end
 end
 
--- ===== tường chặn vô hình ngay trong lòng núi viền =====
+-- ===== tường chặn vô hình ngay ở viền: mặt trong trùng đúng đường viền =====
+-- Game coi ra ngoài viền quá 6 stud là lọt khỏi map rồi kéo về (NGOAI trong server/DiChuyenMap), nên tường phải đứng trong mức đó
 do
-	local v = BC.vien
-	for i, a in v do local b = v[i % #v + 1] local pa, pb = V(a[1], 0, a[2]) * 1.016, V(b[1], 0, b[2]) * 1.016
-		local p = P0(g, V(8, 420, (pb - pa).Magnitude + 8), CFrame.lookAt((pa + pb) / 2, pb) * CF(0, 200, 0), XAM, M.SmoothPlastic, {trong = 1, bong = false}) p.Name = "TuongVien" p.CanQuery, p.CanTouch = false, false end
+	local v, day, d = BC.vien, 8, {} local n = #v
+	local function PHAP(a, b) local u = V(b[2] - a[2], 0, a[1] - b[1]).Unit return if u:Dot(V(a[1], 0, a[2])) < 0 then -u else u end
+	for i = 1, n do local a, b, c = v[(i - 2) % n + 1], v[i], v[i % n + 1] local p, q = PHAP(a, b), PHAP(b, c) local m = (p + q).Unit d[i] = V(b[1], 0, b[2]) + m * (day / 2 / m:Dot(p)) end
+	for i = 1, n do local pa, pb = d[i], d[i % n + 1]
+		local p = P0(g, V(day, 420, (pb - pa).Magnitude + 8), CFrame.lookAt((pa + pb) / 2, pb) * CF(0, 200, 0), XAM, M.SmoothPlastic, {trong = 1, bong = false}) p.Name = "TuongVien" p.CanQuery, p.CanTouch = false, false end
+end
+
+-- ===== đá lấp khe giữa cầu thang bắc và vách nền tháp (rơi xuống đó rất khó ra) =====
+do
+	for _, q in {{V(6.5, 41, 13.5), CF(20.7, 16.4, -217.3) * G(3, 4, 0), DA2}, {V(4.6, 25, 5), CF(22.9, 8.5, -225) * G(6, -20, 3), DA1}, {V(4, 9, 4), CF(25.6, 2, -227.6) * G(-9, 33, -8), DA3}} do
+		local p = P0(g, q[1], q[2], q[3], M.Rock) p.Name = "DaLapKhe" p.CanCollide, p.CanQuery, p.CanTouch = true, true, false end
 end
 
 -- ===== sương thấp: dải Beam mềm nằm ở khe trũng và chân núi =====
