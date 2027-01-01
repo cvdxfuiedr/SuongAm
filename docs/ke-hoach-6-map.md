@@ -31,7 +31,7 @@ Mỗi trận 3 đêm: boss đêm của map, một boss đêm mượn từ map kh
 | 3 | **Đầm Chuông Chìm** | Nhà thờ chìm nửa trong nước | Nước độc, phải đi cầu gỗ và mái nhà | Xanh lục xỉn, vàng úa | Các đầm độc của Dark Souls |
 | 4 | **Thành Băng Gương** | Cung điện băng phản chiếu trăng | Sàn trơn, gương lộ lối giấu | Xanh lam lạnh, trắng | Thành phố đêm lạnh của Dark Souls 3, núi tuyết của Nightreign |
 | 5 | **Kinh Thành Cát Vùi** | Tượng vua khổng lồ chìm nửa người trong cát | Sau đêm 1 bão cát đổi chỗ: phường đang lộ bị vùi, phường kia trồi lên | Vàng cát, xanh ngọc | Địa hình đổi của Nightreign |
-| 6 | **Tu Viện Trên Mây** | Các tháp treo nối nhau bằng cầu xích | Gió giật, bay dây giữa các tháp | Xanh xám, trắng, vàng nhạt | Thành trên cao của Dark Souls, đường mái nhà của Sekiro |
+| 6 | **Tu Viện Trên Mây** (ý tưởng chờ duyệt: [map6-y-tuong.md](map6-y-tuong.md)) | Các tháp treo nối nhau bằng cầu xích | Gió giật, bay dây giữa các tháp | Xanh xám, trắng, vàng nhạt | Thành trên cao của Dark Souls, đường mái nhà của Sekiro |
 | 7 | **Mỏ Đáy Lửa** (để dành) | Hố xoáy nhiều tầng, lò rèn khổng lồ ở đáy | Càng xuống sâu đồ càng tốt, dung nham dâng | Đen, đỏ gạch | Miệng hố của Nightreign |
 
 ## Quái thường
