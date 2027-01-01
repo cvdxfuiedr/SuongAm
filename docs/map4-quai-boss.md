@@ -1,6 +1,6 @@
 # Map 4 "Thành Băng Gương": quái, boss, rương, đồ, cơ quan
 
-Ngày 01/01/2027, nhánh `map4-quai-boss`. **Đây là bản nháp, sếp chưa duyệt hình.** Mã dựng đã viết xong và chạy được ngoài Studio. Chưa dựng trong Roblox Studio, chưa có tệp `.rbxm`, chưa đánh thử con nào. Mọi số máu, sát thương, thời gian dưới đây là số đề xuất.
+Ngày 01/01/2027, nhánh `map4-quai-boss`. **Đây là bản nháp, sếp chưa duyệt hình.** Hình đã dựng trong Roblox Studio và xuất ra ba tệp `art/Map4_Quai.rbxm`, `art/Map4_Trum.rbxm`, `art/Map4_Do.rbxm`. Chưa nối vào game, chưa đánh thử con nào. Mọi số máu, sát thương, thời gian dưới đây là số đề xuất.
 
 Luật gốc đã duyệt: [map4-y-tuong.md](map4-y-tuong.md). Chỗ đặt đo trên map: [map4-diem-dat.md](map4-diem-dat.md).
 
@@ -302,38 +302,38 @@ Phần này em chưa làm và không sửa `src/`.
 - Vũ khí của người vẽ đứng, lưỡi lên trên. Riêng `Guom` của Nữ Hoàng vẽ chúc xuống như bản cũ.
 - `KiemCong` có `Khop` ở chỗ nắm; lúc đưa vào game đổi thành khối `Cam` như vũ khí khác. Món dùng và bùa đổi `Khop` thành `Goc`.
 
-| Con | Cao (stud) | Khối | Tam giác (đo ngoài Studio) | Khớp (x; y; z) |
+| Con | Cao (stud) | Khối | Tam giác (đo trong Studio) | Khớp (x; y; z) |
 |---|---|---|---|---|
-| `VeBinhLe` | 10,3 | 29 | 2.688 | Than (0; 2,8; 0), Dau (0; 5,3; -0,05), TayTrai (-0,9; 4,95; 0), TayPhai (0,9; 4,95; 0), ChanTrai (-0,42; 2,8; 0), ChanPhai (0,42; 2,8; 0), VuKhi (1,43; 2,2; -0,44) |
-| `KiemSiGuong` | 7,9 | 28 | 3.170 | Than (0; 2,8; 0), Dau (0; 5,35; 0), TayTrai (-0,9; 4,95; 0), TayPhai (0,9; 4,95; 0), ChanTrai (-0,42; 2,8; 0), ChanPhai (0,42; 2,8; 0), VuKhi (1,43; 2,2; -0,44) |
-| `LinhVoBang` | 7,5 | 24 | 3.080 | Than (0; 2,8; 0), VoBang (0; 4; 0), Dau (0; 5,3; -0,1), TayTrai (-0,9; 4,95; 0), TayPhai (0,9; 4,95; 0), ChanTrai (-0,42; 2,8; 0), ChanPhai (0,42; 2,8; 0), VuKhi (1,43; 2,2; -0,44) |
-| `ChoKeoXe` | 3,8 | 23 | 2.168 | Than (0; 2,1; 0), Dau (0; 2,5; -1,2), ChanTT (-0,5; 2,1; -0,9), ChanTP (0,5; 2,1; -0,9), ChanST (-0,42; 2,1; 1,2), ChanSP (0,42; 2,1; 1,2), Duoi (0; 2,3; 1,5) |
-| `ThayDenBang` | 9,2 | 23 | 2.790 | Than (0; 2,8; 0), Dau (0; 5,05; -0,15), TayTrai (-0,9; 4,75; 0), TayPhai (0,9; 4,75; 0), ChanTrai (-0,42; 2,8; 0), ChanPhai (0,42; 2,8; 0), VuKhi (1,43; 2,2; -0,44) |
-| `TuongCanh` | 7,9 | 9 | 1.918 | Than (0; 2,8; 0), Dau (0; 5,3; 0), TayTrai (-0,9; 4,95; 0), TayPhai (0,9; 4,95; 0), ChanTrai (-0,42; 2,8; 0), ChanPhai (0,42; 2,8; 0) |
-| `KhanGia` | 8,3 | 20 | 2.016 | Than (0; 2,8; 0), Dau (0; 5,2; 0), TayTrai (-0,9; 4,95; 0), TayPhai (0,9; 4,95; 0), ChanTrai (-0,42; 2,8; 0), ChanPhai (0,42; 2,8; 0) |
-| `ThoKinhRong` | 8,7 | 26 | 3.102 | Than (0; 2,8; 0), Dau (0; 5,3; 0), TayTrai (-0,9; 4,95; 0), TayPhai (0,9; 4,95; 0), ChanTrai (-0,42; 2,8; 0), ChanPhai (0,42; 2,8; 0), VuKhi (1,43; 2,2; -0,44) |
-| `CanhMoKiem` | 11,8 | 28 | 2.836 | Than (0; 3,64; 0), Dau (0; 6,955; -0,065), TayTrai (-1,17; 6,435; 0), TayPhai (1,17; 6,435; 0), ChanTrai (-0,546; 3,64; 0), ChanPhai (0,546; 3,64; 0), VuKhi (1,859; 2,86; -0,572) |
-| `KeSan` | 10,4 | 28 | 3.582 | Than (0; 3,64; 0), Dau (0; 6,955; -0,065), TayTrai (-1,17; 6,435; 0), TayPhai (1,17; 6,435; 0), ChanTrai (-0,546; 3,64; 0), ChanPhai (0,546; 3,64; 0), VuKhi (1,859; 2,86; -0,572) |
-| `BongSauGuong` | 12,6 | 25 | 3.262 | Than (0; 3,78; 0), Dau (0; 7,223; 0), TayTrai (-1,215; 6,683; 0), TayPhai (1,215; 6,683; 0), ChanTrai (-0,567; 3,78; 0), ChanPhai (0,567; 3,78; 0), VuKhi (1,931; 2,97; -0,594) |
-| `ThoCatBang` | 15,2 | 25 | 3.300 | Than (0; 4,2; 0), Dau (0; 8,175; -0,375), TayTrai (-1,425; 7,425; 0), TayPhai (1,425; 7,425; 0), ChanTrai (-0,75; 4,2; 0), ChanPhai (0,75; 4,2; 0), VuKhi (2,445; 3,15; -0,69) |
-| `BaCauBong` | 16,7 | 24 | 4.662 | Than (0; 3,64; 0), Dau (0; 6,65; -0,49), TayTrai (-1,19; 6,44; -0,14), TayPhai (1,19; 6,44; -0,14), ChanTrai (-0,588; 3,64; 0), ChanPhai (0,588; 3,64; 0), VuKhi (2,002; 3,01; -0,644) |
-| `NuHoangGuong` | 14,6 | 52 | 7.634 | Vay (0; 5,4; 0), Than (0; 5,4; 0), Dau (0; 9,2; 0), Vong (0; 8,4; 1,5), TayTrai (-1,4; 8,4; 0), TayPhai (1,4; 8,4; 0), Guom (1,8; 4,8; 0) |
-| `RongSuongTrang` | 18,3 | 40 | 10.392 | Than (0; 7,4; 0), Co (0; 8,6; -4,8), Dau (0; 14,1; -9,5), Ham (0; 13,7; -10,6), ChanTT (-1,7; 7,6; -3,8), ChanTP (1,7; 7,6; -3,8), ChanST (-1,4; 7; 4,2), ChanSP (1,4; 7; 4,2), BangTT (-3,3; 1,9; -4,2), BangTP (3,3; 1,9; -4,2), BangST (-3,2; 1,8; 5,1), BangSP (3,2; 1,8; 5,1), Duoi (0; 7,3; 5,8), CanhTrai (-1,2; 9,3; -2,2), CanhPhai (1,2; 9,3; -2,2) |
-| `BinhKinhNem` | 1,5 | 4 | 320 | Than (0; 0,6; 0) |
-| `MocCauNem` | 3,0 | 2 | 396 | Than (0; 1,5; 0) |
-| `CotBangMoc` | 6,2 | 1 | 160 | Than (0; 0; 0) |
-| `GuongXoay` | 11,3 | 10 | 1.692 | De (0; 0; 0), Guong (0; 2,3; 0), Kinh (0; 6,9; 0), Vien (0; 6,9; 0) |
-| `BangTreo` | 12,0 | 6 | 570 | Treo (0; 12; 0), Bang (0; 9,6; 0) |
-| `CanCuaKet` | 5,6 | 6 | 426 | De (0; 0; 0), Can (0; 2,2; 0) |
-| `RuongDoiThat` | 3,8 | 13 | 776 | Than (0; 0; 0), Nap (0; 2,15; 1,2) |
-| `RuongDoiGuong` | 4,3 | 9 | 1.240 | Than (0; 0; 0), Nap (0; 2,15; 1,2) |
-| `KiemCong` | 4,5 | 7 | 600 | Than (0; 0; 0) |
-| `DaSuoi` | 1,2 | 3 | 308 | Than (0; 0,5; 0) |
-| `BotSoi` | 1,4 | 3 | 598 | Than (0; 0,5; 0) |
-| `BuaManhGuongNut` | 2,6 | 4 | 232 | Than (0; 0,8; 0) |
-| `BuaBanSoi` | 2,5 | 4 | 416 | Than (0; 0,8; 0) |
+| `VeBinhLe` | 10,3 | 29 | 3.752 | Than (0; 2,8; 0), Dau (0; 5,3; -0,05), TayTrai (-0,9; 4,95; 0), TayPhai (0,9; 4,95; 0), ChanTrai (-0,42; 2,8; 0), ChanPhai (0,42; 2,8; 0), VuKhi (1,43; 2,2; -0,44) |
+| `KiemSiGuong` | 7,9 | 28 | 5.290 | Than (0; 2,8; 0), Dau (0; 5,35; 0), TayTrai (-0,9; 4,95; 0), TayPhai (0,9; 4,95; 0), ChanTrai (-0,42; 2,8; 0), ChanPhai (0,42; 2,8; 0), VuKhi (1,43; 2,2; -0,44) |
+| `LinhVoBang` | 7,5 | 24 | 4.560 | Than (0; 2,8; 0), VoBang (0; 4; 0), Dau (0; 5,3; -0,1), TayTrai (-0,9; 4,95; 0), TayPhai (0,9; 4,95; 0), ChanTrai (-0,42; 2,8; 0), ChanPhai (0,42; 2,8; 0), VuKhi (1,43; 2,2; -0,44) |
+| `ChoKeoXe` | 3,8 | 23 | 2.676 | Than (0; 2,1; 0), Dau (0; 2,5; -1,2), ChanTT (-0,5; 2,1; -0,9), ChanTP (0,5; 2,1; -0,9), ChanST (-0,42; 2,1; 1,2), ChanSP (0,42; 2,1; 1,2), Duoi (0; 2,3; 1,5) |
+| `ThayDenBang` | 9,2 | 23 | 4.346 | Than (0; 2,8; 0), Dau (0; 5,05; -0,15), TayTrai (-0,9; 4,75; 0), TayPhai (0,9; 4,75; 0), ChanTrai (-0,42; 2,8; 0), ChanPhai (0,42; 2,8; 0), VuKhi (1,43; 2,2; -0,44) |
+| `TuongCanh` | 7,9 | 9 | 2.892 | Than (0; 2,8; 0), Dau (0; 5,3; 0), TayTrai (-0,9; 4,95; 0), TayPhai (0,9; 4,95; 0), ChanTrai (-0,42; 2,8; 0), ChanPhai (0,42; 2,8; 0) |
+| `KhanGia` | 8,3 | 20 | 2.638 | Than (0; 2,8; 0), Dau (0; 5,2; 0), TayTrai (-0,9; 4,95; 0), TayPhai (0,9; 4,95; 0), ChanTrai (-0,42; 2,8; 0), ChanPhai (0,42; 2,8; 0) |
+| `ThoKinhRong` | 8,7 | 26 | 4.246 | Than (0; 2,8; 0), Dau (0; 5,3; 0), TayTrai (-0,9; 4,95; 0), TayPhai (0,9; 4,95; 0), ChanTrai (-0,42; 2,8; 0), ChanPhai (0,42; 2,8; 0), VuKhi (1,43; 2,2; -0,44) |
+| `CanhMoKiem` | 11,8 | 28 | 4.026 | Than (0; 3,64; 0), Dau (0; 6,955; -0,065), TayTrai (-1,17; 6,435; 0), TayPhai (1,17; 6,435; 0), ChanTrai (-0,546; 3,64; 0), ChanPhai (0,546; 3,64; 0), VuKhi (1,859; 2,86; -0,572) |
+| `KeSan` | 10,4 | 28 | 5.602 | Than (0; 3,64; 0), Dau (0; 6,955; -0,065), TayTrai (-1,17; 6,435; 0), TayPhai (1,17; 6,435; 0), ChanTrai (-0,546; 3,64; 0), ChanPhai (0,546; 3,64; 0), VuKhi (1,859; 2,86; -0,572) |
+| `BongSauGuong` | 12,6 | 25 | 3.814 | Than (0; 3,78; 0), Dau (0; 7,223; 0), TayTrai (-1,215; 6,683; 0), TayPhai (1,215; 6,683; 0), ChanTrai (-0,567; 3,78; 0), ChanPhai (0,567; 3,78; 0), VuKhi (1,931; 2,97; -0,594) |
+| `ThoCatBang` | 15,2 | 25 | 4.446 | Than (0; 4,2; 0), Dau (0; 8,175; -0,375), TayTrai (-1,425; 7,425; 0), TayPhai (1,425; 7,425; 0), ChanTrai (-0,75; 4,2; 0), ChanPhai (0,75; 4,2; 0), VuKhi (2,445; 3,15; -0,69) |
+| `BaCauBong` | 16,7 | 24 | 7.932 | Than (0; 3,64; 0), Dau (0; 6,65; -0,49), TayTrai (-1,19; 6,44; -0,14), TayPhai (1,19; 6,44; -0,14), ChanTrai (-0,588; 3,64; 0), ChanPhai (0,588; 3,64; 0), VuKhi (2,002; 3,01; -0,644) |
+| `NuHoangGuong` | 14,6 | 52 | 9.142 | Vay (0; 5,4; 0), Than (0; 5,4; 0), Dau (0; 9,2; 0), Vong (0; 8,4; 1,5), TayTrai (-1,4; 8,4; 0), TayPhai (1,4; 8,4; 0), Guom (1,8; 4,8; 0) |
+| `RongSuongTrang` | 18,3 | 40 | 16.508 | Than (0; 7,4; 0), Co (0; 8,6; -4,8), Dau (0; 14,1; -9,5), Ham (0; 13,7; -10,6), ChanTT (-1,7; 7,6; -3,8), ChanTP (1,7; 7,6; -3,8), ChanST (-1,4; 7; 4,2), ChanSP (1,4; 7; 4,2), BangTT (-3,3; 1,9; -4,2), BangTP (3,3; 1,9; -4,2), BangST (-3,2; 1,8; 5,1), BangSP (3,2; 1,8; 5,1), Duoi (0; 7,3; 5,8), CanhTrai (-1,2; 9,3; -2,2), CanhPhai (1,2; 9,3; -2,2) |
+| `BinhKinhNem` | 1,5 | 4 | 444 | Than (0; 0,6; 0) |
+| `MocCauNem` | 3,0 | 2 | 640 | Than (0; 1,5; 0) |
+| `CotBangMoc` | 6,2 | 1 | 306 | Than (0; 0; 0) |
+| `GuongXoay` | 11,3 | 10 | 2.448 | De (0; 0; 0), Guong (0; 2,3; 0), Kinh (0; 6,9; 0), Vien (0; 6,9; 0) |
+| `BangTreo` | 12,0 | 6 | 864 | Treo (0; 12; 0), Bang (0; 9,6; 0) |
+| `CanCuaKet` | 5,6 | 6 | 512 | De (0; 0; 0), Can (0; 2,2; 0) |
+| `RuongDoiThat` | 3,8 | 13 | 916 | Than (0; 0; 0), Nap (0; 2,15; 1,2) |
+| `RuongDoiGuong` | 4,3 | 9 | 1.920 | Than (0; 0; 0), Nap (0; 2,15; 1,2) |
+| `KiemCong` | 4,5 | 7 | 684 | Than (0; 0; 0) |
+| `DaSuoi` | 1,2 | 3 | 632 | Than (0; 0,5; 0) |
+| `BotSoi` | 1,4 | 3 | 794 | Than (0; 0,5; 0) |
+| `BuaManhGuongNut` | 2,6 | 4 | 392 | Than (0; 0,8; 0) |
+| `BuaBanSoi` | 2,5 | 4 | 608 | Than (0; 0,8; 0) |
 
-Studio cắt vụn chỗ khối giao nhau, nên số tam giác thật cao hơn bảng. Đo trên ba con Map 3 thì gấp 1,4 tới 1,7 lần. Con nặng nhất là rồng, ước 14.500 tới 18.000, dưới trần 50.000.
+Con nặng nhất là rồng, 16.508 tam giác, dưới trần 50.000. Quái nặng nhất 5.382.
 
 ## Dựng và kiểm lại
 
@@ -349,10 +349,11 @@ Mã vẽ: `quai4-linh-1`, `quai4-linh-2` (quái), `boss4-nguoi` (năm boss nhỏ
 
 ## Đã kiểm
 - 36 hình dựng hết bằng Studio giả: đủ bộ phận và khớp, không khối lơ lửng, chân chạm đất, dưới 50 khối mỗi quái, khớp Nữ Hoàng đúng bản cũ. Làm hỏng cố ý 13 kiểu, bắt được cả 13.
+- Trong Studio (02/01/2027): dựng đủ 36 hình, không khối lơ lửng, chân chạm đất, không khối nào va chạm.
 - Bảng chia trại, rương, cơ quan đúng luật. Làm hỏng cố ý 21 kiểu, bắt được cả 21.
 
 ## Chưa làm, chưa thử
-- Dựng trong Roblox Studio, chụp ảnh thật ngày và đêm, xuất `.rbxm`. Lúc đó chất liệu và độ sáng có thể phải chỉnh.
+- Mới chụp vài cảnh trong map. Còn phải soi từng boss ở đúng chỗ của nó, ngày và đêm.
 - Chỗ đặt băng treo. Ba chỗ gương xoay và ba cần kéo lấy từ điểm trống đã đo, nhưng chưa thử đặt thật.
 - Quái sinh ra và đuổi được ở mọi trại, boss không kẹt ở mọi sân, khối chặn khớp với hình.
 - Khán Giả ngồi có khớp ghế trong nhà hát không.
