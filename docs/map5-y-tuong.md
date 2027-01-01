@@ -1,6 +1,6 @@
 # Map 5 "Kinh Thành Cát Vùi": trang ý tưởng
 
-Ngày 2027-01-01. **Sếp đã duyệt** theo cả bốn lựa chọn khuyên ở cuối trang. Mặt bằng: [map5-mat-bang.md](map5-mat-bang.md), số trong đó mới hơn trang này. Chưa dựng gì. Ý cũ Mỏ Đáy Lửa để dành cho [Map 7](map7-y-tuong.md).
+Ngày 2027-01-01. **Sếp đã duyệt** theo cả bốn lựa chọn khuyên ở cuối trang. Mặt bằng **chưa duyệt**, bản 2 đang chờ sếp xem: [map5-mat-bang.md](map5-mat-bang.md), số trong đó mới hơn trang này. Chưa dựng gì. Ý cũ Mỏ Đáy Lửa để dành cho [Map 7](map7-y-tuong.md).
 
 ![Sơ đồ hướng A nhìn từ trên, và hai hướng còn lại](anh-map5/so-do.png)
 
