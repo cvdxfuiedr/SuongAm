@@ -5,7 +5,7 @@ Làm lại ngày 2027-01-01 vì sếp chê bản 1 sơ sài. **Bố cục và h�
 ![Mặt bằng Map 5](anh-map5/mat-bang.png)
 
 ## Cái nhìn mới: hoàng hôn đỏ, u ám, hơi kinh dị
-Làm ngày 2027-01-01. Sếp chê: "Sao map này nhìn chán thế". Rồi gật **hướng**: "Đúng rồi ai cập u ám cho thêm tí kinh dị đi". Mới vẽ một hình để chốt kiểu, hình này **chưa duyệt**.
+Làm ngày 2027-01-01. Sếp chê: "Sao map này nhìn chán thế". Rồi gật **hướng**: "Đúng rồi ai cập u ám cho thêm tí kinh dị đi". Hình đầu tiên theo kiểu này, **chưa duyệt**. Sáu hình sau ở mục dưới.
 
 ![Tượng vua lúc hoàng hôn](anh-map5/tam-mat-tuong.png)
 
@@ -31,19 +31,37 @@ Hình phác, chưa phải hình trong game. Người áo choàng đỏ cao 5,5 s
 - Chi tiết rợn: bọ hung bò từng đàn, tượng quay đầu khi không ai nhìn, tiếng trống dưới cát lúc bão sắp tới. Chỉ vài chỗ, không hù liên tục.
 - Giới hạn: không máu me, nội tạng, xác thật. Rợn bằng bóng tối và hình dáng. Quái và vòng báo đòn luôn phải dễ thấy trên điện thoại.
 
-## Ba hình cũ, kiểu Ai Cập ban ngày
-Ba hình dưới vẽ trước khi có hoàng hôn. Giữ để xem dáng nhà, ánh sáng sẽ vẽ lại theo kiểu trên.
+## Sáu hình hoàng hôn
+Vẽ ngày 2027-01-01, cùng kiểu với hình tượng vua, thay ba hình ban ngày cũ. **Chưa duyệt, chờ sếp xem.** Hình phác bằng máy vẽ riêng, chưa phải hình trong game. Người áo choàng đỏ là người chơi, cao 5,5 stud. Dáng boss là bản nháp.
 
-Vẽ ngày 2027-01-01 theo lời sếp: "làm cho theo kiểu ai cập tí cho lạ đi". Đây là hình phác bằng máy vẽ riêng, chưa phải hình trong game. Người áo choàng đỏ là một người chơi, cao 5,5 stud.
+**1. Phường Thợ Vàng lúc lộ.** Sắc nhấn: cam lò nung. Nhớ bởi xưởng đúc treo kín mặt nạ, rãnh vàng nóng chảy, thác cát đổ xuống hố.
+![Phường Thợ Vàng lúc lộ](anh-map5/tam-mat-phuong-lo.png)
 
-**Phường Thợ Vàng lúc lộ,** đứng ở dốc phía tây.
-![Phường lúc lộ](anh-map5/tam-mat-phuong-lo.png)
+**2. Cũng phường đó lúc vùi.** Cùng chỗ đứng, cùng hướng nhìn. Mặt cát cao hơn đáy phường 24 stud nên người và máy quay cũng cao hơn 24.
+![Phường Thợ Vàng lúc vùi](anh-map5/tam-mat-phuong-vui.png)
 
-**Cũng chỗ đứng đó, lúc vùi.** Mặt nạ vàng nửa chìm, đá vụn và bình chỉ là đồ trang trí thêm vào hình, chưa có trong mặt bằng.
-![Phường lúc vùi](anh-map5/tam-mat-phuong-vui.png)
+**3. Phường Vũ Nữ.** Sắc nhấn: đỏ rượu. Vũ nữ hóa đá đỡ vòng xà quanh sân múa, cổng vòng trăng ở cuối sân. Hai Chị Em Múa Đao đứng giữa sân.
+![Phường Vũ Nữ](anh-map5/tam-mat-vu-nu.png)
 
-**Một góc cổng đền ở Vách Mộ Đá.** Dáng Thầy Gọi Cát là bản nháp.
+**4. Phường Lăng Mộ.** Sắc nhấn: trắng lạnh. Tháp bậc có cột sáng, xác ướp đứng trong hốc tường hai bên.
+![Phường Lăng Mộ](anh-map5/tam-mat-lang-mo.png)
+
+**5. Phường Kênh Ngọc.** Sắc nhấn: xanh ngọc. Đoàn thuyền tang mắc cạn trên lòng kênh lát ngọc, Thủy Các mái vòm, guồng nước.
+![Phường Kênh Ngọc](anh-map5/tam-mat-kenh-ngoc.png)
+
+**6. Cổng đền ở Vách Mộ Đá.** Tám tượng thú chia hai hàng bên đường, mặt nạ vỡ khổng lồ trên cửa. Thầy Gọi Cát đứng trước cổng.
 ![Cổng đền](anh-map5/tam-mat-cong-den.png)
+
+**Đã thêm thật vào mặt bằng, máy kiểm vẫn ĐẠT, trại và rương không đổi chỗ**
+- Cổng đền: tám tượng thú, đường vào đi thẳng giữa hai hàng.
+- Vũ Nữ: năm cột, năm vũ nữ đá, vòng xà, cổng vòng trăng. Đều nằm ngoài sân múa.
+- Lăng Mộ: bốn tượng thú. Kênh Ngọc: ba thuyền tang, hai cột đo nước.
+
+**Chỉ có trong hình, lúc dựng phải chọn lại cho nhẹ máy**
+- Mặt nạ nhỏ trên tường, rãnh vàng, sạp, xe đẩy, chậu lửa, bụi, chim, xác ướp trong hốc.
+- Mặt nạ lớn và tay đá ở hình lúc vùi.
+- Vách cát và thác cát quanh hố: trong mặt bằng vẫn là tường kè.
+- Tầng trên và mặt nạ lớn của cổng đền.
 
 ## Kiểu dựng
 Sếp chỉ yêu cầu hơi hướng Ai Cập. Các nét cụ thể dưới đây là đề xuất, chưa duyệt.
@@ -182,7 +200,7 @@ Chạy `node tools/map5/can-bang.mjs <thư mục chép> mat-bang.luau`, 720 tr�
 ## Chưa kiểm
 - Mới là số trên giấy, **chưa ai chơi**. Mô phỏng chỉ trả lời "đủ đồ không", chưa trả lời "thắng được không".
 - **Đổi cát giữa trận vẫn chưa thử trong game.**
-- **Chưa đo được độ nặng.** Map có 157 nhà và 190 vật ngoài trời, nhiều hơn bản 1. Khối thô phải đếm khối và thử trên điện thoại, nặng quá thì bớt nhà.
+- **Chưa đo được độ nặng.** Map có 157 nhà và 198 vật ngoài trời, nhiều hơn bản 1. Khối thô phải đếm khối và thử trên điện thoại, nặng quá thì bớt nhà.
 - Chưa biết máy quay có vướng ở ngõ hẹp 17 stud và trên mái không.
 
 ## Khối thô phải chứng minh
