@@ -1,5 +1,5 @@
 // Thử cân bằng Map 5 bằng bài mô phỏng nhịp có sẵn (tests/lib/sim-nhip.luau), chỉ thay chỗ đứng của trại, rương, boss.
-// node tools/map5/can-bang.mjs <thư mục chép src/shared và tests, đường dẫn không dấu>. Không sửa src/, tests/ trong repo.
+// node tools/map5/can-bang.mjs <thư mục chép src/shared và tests, đường dẫn không dấu> [mat-bang.luau]. Bỏ trống tệp thì lấy bản phác. Không sửa src/, tests/ trong repo.
 import { readFileSync, writeFileSync, copyFileSync } from 'node:fs'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
@@ -28,11 +28,11 @@ s = s.replace('mo: boolean?, ngan', 'mo_: boolean?, ngan').replace('and not (o.k
 s = thay(s, 'local RUN = 27', 'local RUN = 27 S.cham = 1 S.giai = 0')
 s = thay(s, '* VONG / RUN', '* VONG / RUN * S.cham')
 s = thay(s, 'x, z = pick.x, pick.z\n', 'x, z = pick.x, pick.z\n\t\t\tif day == 2 and S.giai > 0 and pick.ph == S.lang and not pick.noc and not done.lang then done.lang = true now += S.giai end\n')
-writeFileSync(D + '/tests/lib/sim5.luau', s); copyFileSync(new URL('phac.luau', import.meta.url), D + '/tests/lib/phac5.luau')
+writeFileSync(D + '/tests/lib/sim5.luau', s); copyFileSync(new URL(process.argv[3] || 'phac.luau', import.meta.url), D + '/tests/lib/phac5.luau')
 const bai = (k, giu) => `local KIEU, GIU = "${k}", ${giu}
 local S = require("./lib/sim5") local Night = require("../src/shared/NightConfig")
 local CAP = { { 1, 2 }, { 1, 3 }, { 1, 4 }, { 2, 3 }, { 2, 4 }, { 3, 4 } }
-local XP = { { x = 0, z = 1600 }, { x = 0, z = -1620 }, { x = 1600, z = 300 }, { x = -1600, z = 250 }, { x = 1500, z = 1500 }, { x = -1500, z = -1500 } }
+local XP = require("./lib/phac5").xuatPhat or { { x = 0, z = 1600 }, { x = 0, z = -1620 }, { x = 1600, z = 300 }, { x = -1600, z = 250 }, { x = 1500, z = 1500 }, { x = -1500, z = -1500 } }
 for _, k in { ({ gan = { "gan", "gặp đâu ghé đó" }, phuong = { "phuong", "săn phường lộ" }, ria = { "ria", "né hẳn phường" } })[KIEU] } do
 	S.kieu = k[1]
 	if GIU >= 0 then S.cham, S.giai = 27 / 24, 75 end
