@@ -4,17 +4,44 @@ Làm lại ngày 2027-01-01 vì sếp chê bản 1 sơ sài. **Chưa duyệt, ch
 
 ![Mặt bằng Map 5](anh-map5/mat-bang.png)
 
-## Ba hình ngang tầm mắt
-Dựng từ đúng vị trí và độ cao của mặt bằng. Đây là hình phác để xem dáng và cỡ, không phải chất lượng hình cuối. Người trong hình cao 5,5 stud.
+## Bốn hình ngang tầm mắt, kiểu Ai Cập
+Vẽ lại ngày 2027-01-01 theo lời sếp: "làm cho theo kiểu ai cập tí cho lạ đi". Bố cục và số đo không đổi. Đây là hình phác bằng máy vẽ riêng, chưa phải hình trong game. Người áo choàng đỏ là một người chơi, cao 5,5 stud.
 
-**Tượng vua.** Người nhỏ dưới chân là một người chơi.
+**Tượng vua.**
 ![Tượng vua](anh-map5/tam-mat-tuong.png)
 
 **Phường Thợ Vàng lúc lộ,** đứng ở dốc phía tây.
 ![Phường lúc lộ](anh-map5/tam-mat-phuong-lo.png)
 
-**Cũng chỗ đứng đó, lúc vùi.**
+**Cũng chỗ đứng đó, lúc vùi.** Mặt nạ vàng nửa chìm, đá vụn và bình chỉ là đồ trang trí thêm vào hình, chưa có trong mặt bằng.
 ![Phường lúc vùi](anh-map5/tam-mat-phuong-vui.png)
+
+**Một góc cổng đền ở Vách Mộ Đá.** Dáng Thầy Gọi Cát là bản nháp.
+![Cổng đền](anh-map5/tam-mat-cong-den.png)
+
+## Kiểu dựng
+Sếp chỉ yêu cầu hơi hướng Ai Cập. Các nét cụ thể dưới đây là đề xuất, chưa duyệt.
+
+**Chung cho cả map**
+- Tường dày, chân rộng, trên thu vào. Mép mái loe ra thành gờ.
+- Cột to bó như búp sen, chân có bệ, cổ có đai ngọc cũ.
+- Tháp nhọn bốn cạnh, mộ đá, bình có nắp hình đầu thú, bọ cánh cứng trên cửa, thú nằm có sừng canh cổng.
+- Chữ khắc và con thú đều tự nghĩ ra. Không chép công trình, chữ hay biểu tượng có thật.
+- Màu: cát xỉn, đá xám nâu, trời đục bụi. Ngọc cũ và vải đỏ rượu chỉ điểm vài chỗ. Vàng bong tróc, không bóng cả mảng.
+- Đá có vết nứt, vệt nước, gạch mất. Không bo tròn mượt, không viền đen.
+- Sạp, xe, bình, đống quặng để sát tường, trong khoảng 7 stud. Giữa phố chừa trống để đánh nhau.
+
+**Từng phường**
+- **Thợ Vàng:** xưởng đúc mặt nạ vàng. Mặt nạ hỏng xếp quanh lò và trước cửa, có bể nung và than đỏ. Ba ống khói thành ba tháp lửa vuông thon dần, đỉnh có bốn mũi nhọn, giữ đúng chỗ và độ cao cũ.
+- **Vũ Nữ:** đền tròn, hàng cột búp sen ôm sân múa. Tường khắc dáng người múa, vải đỏ rượu rách treo giữa cột. Mái vòm thấp có gân đá.
+- **Lăng Mộ:** tháp bậc và dãy mộ tường nghiêng. Đại lộ có thú nằm hai bên. Mộ đá, bình nắp, cửa giả khắc sâu. Ít màu nhất, gần như không có vàng.
+- **Kênh Ngọc:** bến thuyền tang. Thuyền mũi cong chở mộ đá, cột bến khắc vạch mực nước. Ngọc cũ nhiều nhất map, bám ở chân tường và bờ kênh.
+
+**Tượng vua:** đá cát nứt, mất một mảng mặt. Đội khăn vua có nếp, hai dải rủ trước ngực, cổ đeo vòng nhiều lớp. Vàng chỉ còn vệt bong. Bỏ vương miện tia. Đường leo và lòng bàn tay giữ nguyên.
+
+**Lính và boss nhỏ:** xác quấn vải rách, giáp vàng xỉn lệch mảnh, mặt nạ nứt.
+
+Khi dựng khối: so với hình Map 1 trước khi gửi, và kiểm khối chặn theo tường nghiêng để không xuyên đá.
 
 ## Bản 2 khác gì bản 1
 | Sếp chê | Nay |
@@ -23,7 +50,7 @@ Dựng từ đúng vị trí và độ cao của mặt bằng. Đây là hình p
 | Khu chỉ là vòng tròn có tên | Tám khu vẽ đủ bên trong |
 | Phường giống nhau, nhà rải đều | Nhà liền vách thành dãy, thành khối. Mỗi phường một kiểu phố, một công trình lớn, số dốc và chỗ đặt dốc khác nhau |
 | Phường vùi trống trơn | Còn 15 tới 31 nóc nhô lên, hai trại, một việc để làm |
-| Tượng vua chưa ra tượng | Có mặt, vương miện, áo choàng, tay giơ và đường leo |
+| Tượng vua chưa ra tượng | Có mặt, khăn vua, áo choàng, tay giơ và đường leo |
 
 ## Bốn phường
 ![Bốn phường](anh-map5/phong-phuong.png)

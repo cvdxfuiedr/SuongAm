@@ -291,11 +291,6 @@
 <polygon points="962.7,1052.8 962.7,1082.7 941.2,1099.7 920.9,1107.6 920.9,1047.7" fill="#000" transform="translate(9.04 9.04)" fill-opacity=".33" opacity=".45"/>
 <circle cx="1012.0" cy="1083.4" r="14.1" fill="#000" fill-opacity=".33" opacity=".45"/>
 <polygon points="989.3,1081.6 994.4,1087.3 1005.6,1087.3 1010.7,1081.6" fill="#000" transform="translate(12 12)" fill-opacity=".33" opacity=".45"/>
-<line x1="999.344" y1="1080.05" x2="990.643" y2="1074.4" stroke="#000" stroke-width="3.3899999999999997" stroke-linecap="round" fill-opacity=".33" opacity=".45"/>
-<line x1="1005.672" y1="1080.05" x2="1001.3215" y2="1074.4" stroke="#000" stroke-width="3.3899999999999997" stroke-linecap="round" fill-opacity=".33" opacity=".45"/>
-<line x1="1012" y1="1080.05" x2="1012" y2="1074.4" stroke="#000" stroke-width="3.3899999999999997" stroke-linecap="round" fill-opacity=".33" opacity=".45"/>
-<line x1="1018.328" y1="1080.05" x2="1022.6785" y2="1074.4" stroke="#000" stroke-width="3.3899999999999997" stroke-linecap="round" fill-opacity=".33" opacity=".45"/>
-<line x1="1024.656" y1="1080.05" x2="1033.357" y2="1074.4" stroke="#000" stroke-width="3.3899999999999997" stroke-linecap="round" fill-opacity=".33" opacity=".45"/>
 <line x1="970.394" y1="1090.424" x2="957.9639999999999" y2="1107.374" stroke="#000" stroke-width="12.43" stroke-linecap="round" fill-opacity=".33" opacity=".45"/>
 <line x1="1045.9" y1="1082.31" x2="1082.06" y2="1063.1" stroke="#000" stroke-width="12.43" stroke-linecap="round" fill-opacity=".33" opacity=".45"/>
 <circle cx="1090.0" cy="1059.7" r="13.6" fill="#000" fill-opacity=".33" opacity=".45"/>
@@ -712,11 +707,6 @@
 <circle cx="1089.3" cy="1044.3" r="2.8" fill="#f5d27c" stroke="#22180c" stroke-width="0.7"/>
 <circle cx="1090.4" cy="1052.2" r="2.8" fill="#f5d27c" stroke="#22180c" stroke-width="0.7"/>
 <circle cx="1085.9" cy="1059.0" r="2.8" fill="#f5d27c" stroke="#22180c" stroke-width="0.7"/>
-<line x1="987.344" y1="1068.05" x2="978.643" y2="1062.4" stroke="#ffe08a" stroke-width="3.3899999999999997" stroke-linecap="round" />
-<line x1="1012.656" y1="1068.05" x2="1021.357" y2="1062.4" stroke="#ffe08a" stroke-width="3.3899999999999997" stroke-linecap="round" />
-<line x1="993.672" y1="1068.05" x2="989.3215" y2="1062.4" stroke="#ffe08a" stroke-width="3.3899999999999997" stroke-linecap="round" />
-<line x1="1006.328" y1="1068.05" x2="1010.6785" y2="1062.4" stroke="#ffe08a" stroke-width="3.3899999999999997" stroke-linecap="round" />
-<line x1="1000" y1="1068.05" x2="1000" y2="1062.4" stroke="#ffe08a" stroke-width="3.3899999999999997" stroke-linecap="round" />
 <line x1="915.25" y1="1109.86" x2="915.25" y2="1055.62" stroke="#22180c" stroke-width="12.169999999999998"/><line x1="915.25" y1="1109.86" x2="915.25" y2="1055.62" stroke="#fff6d8" stroke-width="10.169999999999998" stroke-dasharray="2 1.5"/>
 <line x1="915.25" y1="1055.62" x2="963.84" y2="1062.4" stroke="#22180c" stroke-width="12.169999999999998"/><line x1="915.25" y1="1055.62" x2="963.84" y2="1062.4" stroke="#fff6d8" stroke-width="10.169999999999998" stroke-dasharray="2 1.5"/>
 <line x1="1032.77" y1="1071.44" x2="1068.93" y2="1052.23" stroke="#22180c" stroke-width="9.91"/><line x1="1032.77" y1="1071.44" x2="1068.93" y2="1052.23" stroke="#fff6d8" stroke-width="7.909999999999999" stroke-dasharray="2 1.5"/>
