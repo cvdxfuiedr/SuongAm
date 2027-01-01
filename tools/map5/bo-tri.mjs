@@ -10,7 +10,9 @@ export function boTri(hong = '') {
   const san = [['Sân Bóng Vách', 0, -830], ['Sân Gió Đông', 1440, -470], ['Sân Xương Trắng', 1440, 560], ['Sân Chân Vua', 0, 980], ['Sân Lều Cháy', -1440, 500], ['Sân Cồn Tây', -1440, -430]]
   san.forEach(([ten, x, z], i) => { if (hong === 'san' && i === 0) z = -330; them('SanBoss', ten, x, z); cam(x, z, 165) })
   const datMau = (q, ten) => { for (const v of q.vat) chan.push({ ...doi(v, q.x, q.z), cho: ten }); for (const g of q.go || []) go.push({ ...doi(g, q.x, q.z), cho: ten }); for (const l of q.leo || []) leo.push({ cho: ten, rong: l.rong, diem: l.diem.map(([a, b, c]) => [a + q.x, b + q.z, c]) }) }
-  go.push({ ten: 'Bệ tượng', x: 0, z: 0, trong: 168, ngoai: 208, cao: 10 }, { ten: 'Giếng Bậc', x: -480, z: 0, trong: 18, ngoai: 92, cao: -18, vuong: true })
+  // rừng tay đá và cột vải liệm quanh tượng: có khối chặn, đường tự né
+  for (const [x, z] of [[-54, 60], [52, 62], [104, 40], [-22, 200], [62, 236], [-98, 236], [196, 40], [-160, 190], [-196, -150], [120, -160]]) chan.push({ t: 'cumtay', x, z, r: 10, cao: 9, cho: 'Vua Nửa Người' }); for (const [x, z] of [[58, 136], [-24, 128], [132, 96]]) chan.push({ t: 'cotvai', x, z, r: 2, cao: 26, cho: 'Vua Nửa Người' })
+  go.push({ ten: 'Bệ tượng', x: 0, z: 0, trong: 262, ngoai: 318, cao: 10 }, { ten: 'Giếng Bậc', x: -480, z: 0, trong: 18, ngoai: 92, cao: -18, vuong: true })
   const khu = KHU.map(k => { datMau(k, k.ten); cam(k.x, k.z, k.r); if (k.boss) them('BossNho', k.boss[0], k.x + k.boss[1], k.z + k.boss[2]); return { ten: k.ten, x: k.x, z: k.z, r: k.r, doKho: k.doKho, motCau: k.motCau } })
   // ---- phường
   const phuong = PHUONG.map((g, i) => {
@@ -74,7 +76,7 @@ export function boTri(hong = '') {
   ;[[-420, -1400], [460, -1260], [1500, 850], [480, 1380], [-600, 1400], [-1500, -800], [-300, -280]].forEach(([x, z], i) => datGan('NhaNguyen', `Miếu ${i + 1}`, x, z, 20))
   const KL = KHU.find(k => k.loRen), KB = KHU.find(k => k.laiBuon); them('LoRen', 'Lò rèn', KL.x + KL.loRen[0], KL.z + KL.loRen[1]); them('LaiBuon', 'Lái buôn', KB.x + KB.laiBuon[0], KB.z + KB.laiBuon[1])
   ;[[300, -1330], [1250, 200], [700, 1330], [-760, 1330], [-1240, 150], [200, 260]].forEach(([x, z], i) => datGan('TruChuong', `Trụ chuông ${i + 1}`, x, z, 12))
-  them('DongHo', 'Đồng Hồ Cát Lớn', 0, 112); them('PhongAn', 'Hầm Vách Mộ', 30, -1492); them('PhongAn', 'Hầm vai tượng', 30, -72); them('SuKien', 'Trống Cờ Vàng và Cờ Ngọc', 520, 50)
+  them('DongHo', 'Đồng Hồ Cát Lớn', 96, 172); them('PhongAn', 'Hầm Vách Mộ', 30, -1492); them('PhongAn', 'Hầm vai tượng', 48, -112); them('SuKien', 'Trống Cờ Vàng và Cờ Ngọc', 520, 50)
   // ---- Bãi Sâu
   const DA = 10, CACH = hong === 'da' ? 190 : 104, bai = []
   ;[[1330, -1230], [1230, 1290], [-420, 850], [-950, 300], [-1330, -1250], [560, -330]].forEach(([x, z], i) => {

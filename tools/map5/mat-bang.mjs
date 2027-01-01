@@ -30,7 +30,7 @@ if (hong === 'giong') m.phuong[1].doc = m.phuong[0].doc.map(d => ({ ...d, diem: 
 if (hong === 'rong') m.chan = m.chan.filter(c => c.cho !== 'Chợ Lữ Hành')
 if (hong === 'mai') m.phuong[2].leo.splice(1)
 if (hong === 'dungdoc') m.phuong[3].doc[0].diem[1] = m.phuong[3].doc[0].diem[0].map((v, i) => v + (i ? 20 : 0))
-if (hong === 'chan') m.chan.push({ ten: 'x', x: 0, z: 112, r: 34, cao: 9 })
+if (hong === 'chan') m.chan.push({ ten: 'x', x: 96, z: 172, r: 34, cao: 9 })
 const { loi, so } = kiem(m)
 if (!hong) { m.do = so; fs.writeFileSync(path.join(DAY, 'bo-cuc.json'), '{\n' + Object.entries(m).map(([k, v]) => `${JSON.stringify(k)}: ` + (Array.isArray(v) && !Array.isArray(v[0]) ? '[\n' + v.map(e => '  ' + JSON.stringify(e)).join(',\n') + '\n]' : JSON.stringify(v))).join(',\n') + '\n}\n')
   const lua = e => '{ ' + Object.entries(e).filter(([, v]) => v !== undefined).map(([k, v]) => `${k} = ${JSON.stringify(v)}`).join(', ') + ' }', ph = d => ({ ph: d.ph ?? -1, noc: d.khi === 'vui' || undefined })

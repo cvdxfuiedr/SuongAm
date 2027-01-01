@@ -1,14 +1,40 @@
 # Map 5: Kinh Thành Cát Vùi, mặt bằng bản 2
 
-Làm lại ngày 2027-01-01 vì sếp chê bản 1 sơ sài. **Chưa duyệt, chờ sếp xem.** Chưa dựng khối. Ý tưởng đã duyệt: [map5-y-tuong.md](map5-y-tuong.md), hướng A. Cỡ 3.600 stud.
+Làm lại ngày 2027-01-01 vì sếp chê bản 1 sơ sài. **Bố cục và hình chưa duyệt, chờ sếp xem.** Chưa dựng khối. Ý tưởng đã duyệt: [map5-y-tuong.md](map5-y-tuong.md), hướng A. Cỡ 3.600 stud.
 
 ![Mặt bằng Map 5](anh-map5/mat-bang.png)
 
-## Bốn hình ngang tầm mắt, kiểu Ai Cập
-Vẽ lại ngày 2027-01-01 theo lời sếp: "làm cho theo kiểu ai cập tí cho lạ đi". Bố cục và số đo không đổi. Đây là hình phác bằng máy vẽ riêng, chưa phải hình trong game. Người áo choàng đỏ là một người chơi, cao 5,5 stud.
+## Cái nhìn mới: hoàng hôn đỏ, u ám, hơi kinh dị
+Làm ngày 2027-01-01. Sếp chê: "Sao map này nhìn chán thế". Rồi gật **hướng**: "Đúng rồi ai cập u ám cho thêm tí kinh dị đi". Mới vẽ một hình để chốt kiểu, hình này **chưa duyệt**.
 
-**Tượng vua.**
-![Tượng vua](anh-map5/tam-mat-tuong.png)
+![Tượng vua lúc hoàng hôn](anh-map5/tam-mat-tuong.png)
+
+Hình phác, chưa phải hình trong game. Người áo choàng đỏ cao 5,5 stud. Có một người nữa đứng sát chân tượng để so cỡ.
+
+**Đã đổi thật trong bố cục, máy kiểm vẫn ĐẠT**
+- Tượng vua to gấp 1,6 lần, đỉnh đầu cao khoảng 200 stud. Bệ rộng theo, bán kính mặt phẳng 262.
+- Đường leo to theo cùng tỉ lệ nên không dốc hơn, chỉ dài hơn. Lòng bàn tay cao 141 tính từ bệ. Lối đi trên bậc rộng thêm 4.
+- Đồng Hồ Cát Lớn dời sang bên phải trước tượng, không nằm giữa đường.
+- Mười cụm tay đá và ba cột vải liệm quanh tượng. Đường tự né.
+- Trại, rương, boss, chỗ xuất phát không đổi chỗ, nên số cân bằng giữ nguyên.
+
+**Chỉ có trong hình**
+- Dải tay đá sát chân tượng, trong khoảng 25 stud. Lúc dựng phải bớt số lượng cho nhẹ.
+- Kim tự tháp đen nứt và tường bão là nền trời, không tới được. Tường bão màu nâu đỏ, có cuộn bụi, chỉ ở một phía. Vòng sương phải khác hẳn màu này.
+- Cát chảy từ bàn tay và vai, hai chậu lửa xanh ngọc.
+
+**Sẽ áp cho cả map nếu sếp gật (đề xuất)**
+- Cao thấp: đền nhiều tầng, cồn cao hơn nhưng vẫn thoải.
+- Trời: thêm kiểu hoàng hôn đỏ hoặc nhật thực. Kiểu "Nắng Trắng" trời xanh ở trang ý tưởng là kiểu dễ chán nhất, nên thay.
+- Phường lộ: vách cát dựng đứng quanh hố, thác cát đổ xuống, tượng nửa vùi.
+- Mỗi phường một cảnh nhớ từ xa. Thợ Vàng: tường treo kín mặt nạ. Vũ Nữ: vũ nữ hóa đá giữa điệu múa. Lăng Mộ: xác ướp đứng trong hốc tường, có con là quái giả tượng. Kênh Ngọc: đoàn thuyền tang, quan tài hé nắp có ánh ngọc.
+- Chi tiết rợn: bọ hung bò từng đàn, tượng quay đầu khi không ai nhìn, tiếng trống dưới cát lúc bão sắp tới. Chỉ vài chỗ, không hù liên tục.
+- Giới hạn: không máu me, nội tạng, xác thật. Rợn bằng bóng tối và hình dáng. Quái và vòng báo đòn luôn phải dễ thấy trên điện thoại.
+
+## Ba hình cũ, kiểu Ai Cập ban ngày
+Ba hình dưới vẽ trước khi có hoàng hôn. Giữ để xem dáng nhà, ánh sáng sẽ vẽ lại theo kiểu trên.
+
+Vẽ ngày 2027-01-01 theo lời sếp: "làm cho theo kiểu ai cập tí cho lạ đi". Đây là hình phác bằng máy vẽ riêng, chưa phải hình trong game. Người áo choàng đỏ là một người chơi, cao 5,5 stud.
 
 **Phường Thợ Vàng lúc lộ,** đứng ở dốc phía tây.
 ![Phường lúc lộ](anh-map5/tam-mat-phuong-lo.png)
@@ -37,7 +63,7 @@ Sếp chỉ yêu cầu hơi hướng Ai Cập. Các nét cụ thể dưới đâ
 - **Lăng Mộ:** tháp bậc và dãy mộ tường nghiêng. Đại lộ có thú nằm hai bên. Mộ đá, bình nắp, cửa giả khắc sâu. Ít màu nhất, gần như không có vàng.
 - **Kênh Ngọc:** bến thuyền tang. Thuyền mũi cong chở mộ đá, cột bến khắc vạch mực nước. Ngọc cũ nhiều nhất map, bám ở chân tường và bờ kênh.
 
-**Tượng vua:** đá cát nứt, mất một mảng mặt. Đội khăn vua có nếp, hai dải rủ trước ngực, cổ đeo vòng nhiều lớp. Vàng chỉ còn vệt bong. Bỏ vương miện tia. Đường leo và lòng bàn tay giữ nguyên.
+**Tượng vua:** đá cát nứt, mất một mảng mặt lộ hốc sọ tối, mắt còn lại sáng xanh ngọc. Đội khăn vua có nếp, hai dải rủ trước ngực, cổ đeo vòng nhiều lớp. Vàng chỉ còn vệt bong. Bỏ vương miện tia.
 
 **Lính và boss nhỏ:** xác quấn vải rách, giáp vàng xỉn lệch mảnh, mặt nạ nứt.
 
@@ -73,7 +99,7 @@ Việc lúc vùi:
 ## Tám khu
 ![Tám khu](anh-map5/phong-khu.png)
 
-**Đường leo tượng vua:** bậc đá cạnh áo choàng, qua vai, men cánh tay tới lòng bàn tay cao 88 tính từ bệ. Hầm kín ở sau lưng tượng.
+**Đường leo tượng vua:** bậc đá cạnh áo choàng, qua vai, men cánh tay tới lòng bàn tay cao 141 tính từ bệ. Hầm kín ở sau lưng tượng.
 
 ## Mười một chỗ trên cát
 ![Mười một chỗ trên cát](anh-map5/phong-canh.png)
@@ -130,7 +156,7 @@ Chạy `node tools/map5/mat-bang.mjs`: **ĐẠT**. Kiểm riêng cả sáu cặp
 | Từ chỗ xa nhất trong vòng sương 1 về sân boss | 77 giây | 100 giây |
 | Trong Bãi Sâu đi bộ tới đá, lâu nhất | 2,8 giây | 3,5 giây (sâu cần 4,2) |
 | Đoạn đường dài nhất không gặp gì | 330 stud | 560 stud |
-| Từ chỗ xuất phát tới Đồng Hồ Cát Lớn | 59 tới 74 giây | |
+| Từ chỗ xuất phát tới Đồng Hồ Cát Lớn | 55 tới 75 giây | |
 | Bậc leo không quá dốc, chân tới được, mái nào cũng có lối lên | Đạt, 17 lối | |
 | Bốn phường khác kiểu dốc, khác bộ công trình | Đạt | |
 | Đồng hồ còn trong vòng sương 1 | khoảng 92 % số trận | |
@@ -156,7 +182,7 @@ Chạy `node tools/map5/can-bang.mjs <thư mục chép> mat-bang.luau`, 720 tr�
 ## Chưa kiểm
 - Mới là số trên giấy, **chưa ai chơi**. Mô phỏng chỉ trả lời "đủ đồ không", chưa trả lời "thắng được không".
 - **Đổi cát giữa trận vẫn chưa thử trong game.**
-- **Chưa đo được độ nặng.** Map có 157 nhà và 177 vật ngoài trời, nhiều hơn bản 1. Khối thô phải đếm khối và thử trên điện thoại, nặng quá thì bớt nhà.
+- **Chưa đo được độ nặng.** Map có 157 nhà và 190 vật ngoài trời, nhiều hơn bản 1. Khối thô phải đếm khối và thử trên điện thoại, nặng quá thì bớt nhà.
 - Chưa biết máy quay có vướng ở ngõ hẹp 17 stud và trên mái không.
 
 ## Khối thô phải chứng minh
