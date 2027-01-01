@@ -225,6 +225,11 @@
         "$path": "src/server"
       }
     },
+    "ReplicatedFirst": {
+      "First": {
+        "$path": "src/first"
+      }
+    },
     "StarterPlayer": {
       "$properties": {
         "CharacterWalkSpeed": 18,
@@ -256,7 +261,7 @@
       "$properties": {
         "StreamingEnabled": true,
         "ModelStreamingBehavior": "Improved",
-        "StreamingMinRadius": 192,
+        "StreamingMinRadius": 96,
         "StreamingTargetRadius": 400,
         "StreamOutBehavior": "Opportunistic"
       },

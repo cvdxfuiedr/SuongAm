@@ -20,8 +20,9 @@ K.KHO_MAX = 5
 K.KHO = { [0] = { xu = 1, them = 0, doi = 0 }, { xu = 1.25, them = 0, doi = 5 }, { xu = 1.5, them = 1, doi = 10 }, { xu = 1.8, them = 1, doi = 15 }, { xu = 2.1, them = 2, doi = 20 }, { xu = 2.5, them = 2, doi = 25 } }
 
 -- cài đặt của từng người. so: cỡ số sát thương, 0 = tắt, 1..3 = nhỏ, vừa, to
-K.CAI_DAT = { nhac = 0.6, tieng = 0.8, rung = true, tuKhoa = true, so = 2, goiY = true, banDo = true }
+K.CAI_DAT = { nhac = 0.6, tieng = 0.8, rung = true, tuKhoa = true, so = 2, goiY = true, banDo = true, doHoa = 0 }
 K.SO = 3
+K.DO_HOA = 3 -- 0 tự động, 1 nhẹ, 2 vừa, 3 đẹp (MucHinhLogic)
 
 -- mỗi nấc được bao nhiêu (cùng loại hiệu ứng với đồ trong LootLogic.FX, cộng chung và chịu chung trần)
 K.STEP = { mau = 0.01, satthuong = 0.01, giap = 0.01, phathe = 0.02, theluc = 0.02, nere = 0.02, hutmau = 1, domsang = 0.02, chanhanh = 0.01 }
@@ -60,6 +61,8 @@ function K.setting(key: any, v: any): any
 		return nil
 	elseif key == "so" then
 		return math.clamp(math.floor(v), 0, K.SO)
+	elseif key == "doHoa" then
+		return math.clamp(math.floor(v), 0, K.DO_HOA)
 	elseif type(v) == "number" then
 		return math.floor(math.clamp(v, 0, 1) * 20 + 0.5) / 20
 	end

@@ -40,6 +40,7 @@ local AmThanh = require(script.Parent.AmThanh)
 local CaiDat = require(script.Parent.CaiDat)
 local HuongDan = require(script.Parent.HuongDan)
 local DiChuyenMap = require(script.Parent.DiChuyenMap)
+local MucHinh = require(script.Parent.MucHinh)
 
 L.WEAPONS = require(Shared.Weapons)
 L.HEROES = require(Shared.NhanVat).TABLE
@@ -76,6 +77,7 @@ local function steady(char: Model)
 end
 me.CharacterAdded:Connect(steady)
 DoiDat.start()
+MucHinh.start()
 -- nút Reset của Roblox hồi đầy máu mà không bị phạt: tắt. Danh sách người chơi che bản đồ nhỏ: tắt
 task.spawn(function()
 	local sg = game:GetService("StarterGui")

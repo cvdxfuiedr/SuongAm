@@ -1,4 +1,4 @@
--- Cài đặt của mình (âm lượng, rung, tự khóa, số sát thương, gợi ý, bản đồ nhỏ) và những gợi ý đã học. Server cất giùm (CaiDatKho), luật ở KinhLogic.
+-- Cài đặt của mình (âm lượng, rung, tự khóa, số sát thương, gợi ý, bản đồ nhỏ, mức hình) và những gợi ý đã học. Server cất giùm (CaiDatKho), luật ở KinhLogic.
 -- Nơi khác chỉ đọc S.to.<tên>, hoặc S.listen để biết lúc đổi. Bảng cài đặt do AmThanh mở (phím N), phần nút của bảng vẽ ở S.rows.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local K = require(Shared.KinhLogic)
@@ -102,10 +102,12 @@ end
 local function word(key: string): string
 	if key == "so" then
 		return Lang.get("CD_SO_" .. S.to.so)
+	elseif key == "doHoa" then
+		return Lang.get("CD_DH_" .. S.to.doHoa)
 	end
 	return Lang.get(S.to[key] and "CD_BAT" or "CD_TAT")
 end
-local ROWS = { { "rung", "tuKhoa", "so" }, { "goiY", "banDo", "LAI" } }
+local ROWS = { { "rung", "tuKhoa", "so" }, { "goiY", "banDo", "doHoa", "LAI" } }
 function S.rows(U, panel: Frame, w: number, y: number, step: number)
 	for i, row in ROWS do
 		local wide = math.floor((w - 28 - 8 * (#row - 1)) / #row)
@@ -119,10 +121,12 @@ function S.rows(U, panel: Frame, w: number, y: number, step: number)
 					U.refresh()
 				end)
 			else
-				local on = S.to[key] ~= false and S.to[key] ~= 0
+				local on = key == "doHoa" or S.to[key] ~= false and S.to[key] ~= 0
 				U.btn(panel, "CaiDat_" .. key, x, at, wide, 44, Lang.get("CD_" .. key, word(key)), on and "chinh" or "thuong", function()
 					if key == "so" then
 						S.set("so", (S.to.so + 1) % (K.SO + 1))
+					elseif key == "doHoa" then
+						S.set("doHoa", (S.to.doHoa + 1) % (K.DO_HOA + 1))
 					else
 						S.set(key, not S.to[key])
 					end
@@ -134,7 +138,7 @@ function S.rows(U, panel: Frame, w: number, y: number, step: number)
 end
 -- đổi thì bảng phải vẽ lại. Âm lượng không tính: AmThanh tự vẽ, dựng lại bảng thì đứt tay kéo
 function S.sign(): string
-	return ("%s|%s|%s|%s|%d"):format(tostring(S.to.rung), tostring(S.to.tuKhoa), tostring(S.to.goiY), tostring(S.to.banDo), S.to.so)
+	return ("%s|%s|%s|%s|%d|%d"):format(tostring(S.to.rung), tostring(S.to.tuKhoa), tostring(S.to.goiY), tostring(S.to.banDo), S.to.so, S.to.doHoa)
 end
 
 return S
