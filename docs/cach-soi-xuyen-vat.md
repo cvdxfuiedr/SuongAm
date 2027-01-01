@@ -12,3 +12,5 @@ Bản chuẩn: nhánh `map2-sua-quet-cheo`, `tools/` (đổi số map cho hợp)
 10. Giới hạn: khuôn không có chỗ đứng quanh thì không đâm được (đọc dòng đầu tệp ra); chưa thử công cụ đâm bằng lỗi cố tình.
 
 Thêm sau khi đọc bẫy của Map 3: `mo.ps1` nay qua khóa SuongAmMoStudio, chờ RAM 9 GB và dưới ba cửa sổ; `ap.sh` chờ 110 giây rồi mới lưu; khối vá tên `ChanHinh` chứ không phải `Chan`; `bay1.luau` đếm chỗ trống bị code sinh quái coi là kín vì hộp bao rỗng (chạy trên bản gốc và bản vá rồi so).
+
+Dò gờ trên cao (02/01/2027): `GO=1 MANH=go.json node tools/kiem-be-mat.mjs <cs> <n> ...`, khoảng 5 phút. Lưới 1 stud trên mọi công trình, mọi tầng, đẩy thân người sát tường theo 8 hướng. Thêm `GORUNG=1` để dò cả nhóm `Rung` (cây rừng Map 2). Bài soi thường dùng lưới 4 stud nên bỏ sót gờ hẹp: Map 2 soi thường báo 0 mà dò gờ ra 86 vật ở công trình, rễ, hàng rào và hơn 800 ở thân cây.
