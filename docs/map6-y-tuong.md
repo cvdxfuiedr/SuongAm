@@ -46,7 +46,16 @@ Cầu vẫn còn, nhưng rộng từ 26 stud, có lan can thấp. Ngã xuống t
 - Không chỗ nào có hai sàn đè nhau, trừ gầm cầu. Nhờ vậy bản đồ chỉ cần hai màu, quái và chỗ sống lại không đặt nhầm tầng.
 - Bản đồ nhỏ ghi rõ mình đang ở tầng nào.
 - Mây mỏng chừng 12 stud và **không che người**: trong tầm đánh luôn thấy quái và vòng báo đòn.
-- Sương của trận đấu vẫn chạy như map khác, trùm cả hai tầng một lúc.
+- **Vòng sương** chạy như map khác: một vòng tròn nhìn từ trên, trùm cả hai tầng một lúc. Ai đang ở dưới mà sương tới thì luôn có đường lên trong 10 giây chạy.
+- **Bản đồ nhỏ:** đỉnh màu vàng, Đáy Mây màu xanh xám. Đồng đội ở tầng kia có mũi tên lên hoặc xuống cạnh tên.
+
+### Chống trống
+- Đứng đâu cũng cách chỗ đáng ghé không quá 12 giây chạy, như luật Map 5. Đo ở bước mặt bằng.
+- Khoảng 35 chỗ nhỏ từ tám khuôn: bàn thờ, lồng rơi, cụm nến, cột cờ gãy, giếng. Mỗi chỗ có một thứ nhặt được hoặc một dấu chỉ đường.
+
+### Sân boss
+- Sân hai đêm đầu nằm trên đỉnh, phẳng, bán kính trống từ 90 stud, mép sân cách mép núi từ 60 stud. Trong trận có tường sương nên không ai rơi.
+- Không đặt sân dưới Đáy Mây vì tối và hẹp.
 
 ## Luật gió
 | | Số đề xuất |
@@ -170,3 +179,6 @@ Các nguồn trên là bài đánh giá lẻ, không phải khảo sát người
 | Bố cục | **A. Năm Đỉnh Quanh Tượng** | B hoặc C |
 | Dưới mây | **Đi được, không chết** | Vực, rơi thì về mép và mất ít máu |
 | Gió | **Đổi hai lần mỗi ngày** | Cố định cả trận |
+| Trùm khó nhất | **Giữ Vị Chúa Trong Sương ở Map 6**, vì nó chính là pho tượng giữa map | Dời sang Map 7 là map cuối, Map 6 lấy Quan Cân Tội làm trùm |
+
+Giữ ở Map 6 thì nên chỉnh độ khó ngang các trùm khác, và để Kẻ Rèn Sao Rơi ở Map 7 thành trận khó nhất.
