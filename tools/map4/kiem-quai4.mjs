@@ -1,0 +1,4 @@
+// Kiểm đủ hình quái, boss, đồ Map 4 ngoài Studio:  node tools/map4/kiem-quai4.mjs. Soi cả cú pháp bằng luau-compile trước khi dựng.
+import { chay, CON, nap } from './xem-ngoai.mjs'; import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
+const phan = [...new Set(Object.values(CON))], t = path.join(import.meta.dirname, '../../tmp/nh'); fs.mkdirSync(t, { recursive: true }); for (const p of [...phan, 'quai4-xem']) { fs.writeFileSync(path.join(t, 'soi.luau'), 'local W, M, V, CF, C3, KHO\n' + nap(p + '.luau')); execFileSync('D:/tools/luau/luau-compile.exe', ['--null', 'soi.luau'], { cwd: t, stdio: 'pipe' }); } console.log('cú pháp ổn', phan.length + 1, 'tệp');
+const s = chay([...phan, 'kiem-quai4']); console.log(s.split('\n').filter(l => /ĐẠT|HỎNG|LỖI|LƠ LỬNG|BẮT|bắt/.test(l)).join('\n')); process.exitCode = /(^|\n)ĐẠT/.test(s) && /bắt được (\d+)\/\1\b/.test(s) ? 0 : 1;
