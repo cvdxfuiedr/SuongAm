@@ -1,6 +1,6 @@
 # Kế hoạch 6 map
 
-> **Đổi 2027-01-01:** sếp chọn **Kinh Thành Cát Vùi** làm Map 5 (bố cục và luật chờ duyệt: [map5-y-tuong.md](map5-y-tuong.md)). **Mỏ Đáy Lửa dời thành Map 7**, để dành ([map7-y-tuong.md](map7-y-tuong.md)). Kế hoạch nay có bảy map, tên tệp giữ nguyên để không hỏng đường dẫn. Tài liệu khác ghi "Map 5" trước ngày này là nói Mỏ Đáy Lửa, trong đó có món 5 và 6 của [mon-hut-nguoi-choi.md](mon-hut-nguoi-choi.md) và cột Map 5 của [co-che-map.md](co-che-map.md).
+> **Đổi 2027-01-01:** sếp chọn **Kinh Thành Cát Vùi** làm Map 5 (ý tưởng đã duyệt: [map5-y-tuong.md](map5-y-tuong.md), mặt bằng: [map5-mat-bang.md](map5-mat-bang.md)). **Mỏ Đáy Lửa dời thành Map 7**, để dành ([map7-y-tuong.md](map7-y-tuong.md)). Kế hoạch nay có bảy map, tên tệp giữ nguyên để không hỏng đường dẫn. Tài liệu khác ghi "Map 5" trước ngày này là nói Mỏ Đáy Lửa, trong đó có món 5 và 6 của [mon-hut-nguoi-choi.md](mon-hut-nguoi-choi.md) và cột Map 5 của [co-che-map.md](co-che-map.md).
 
 Bản nháp 1, ngày 2026-12-26, do bên đồ họa đề xuất. **Chưa bàn với bên code.** Phong cách: [phong-cach-do-hoa.md](phong-cach-do-hoa.md). Cơ chế đang có: [co-che-game.md](co-che-game.md).
 

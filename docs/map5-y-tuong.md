@@ -1,6 +1,6 @@
 # Map 5 "Kinh Thành Cát Vùi": trang ý tưởng
 
-Ngày 2027-01-01. **Bước 1, chờ sếp duyệt.** Sếp đã chọn ý sa mạc cát vùi; đồng ý thêm Sâu Cát, Đồng Hồ Cát Lớn và lăng mộ bị vùi; trang này chờ duyệt bố cục và luật. Chưa có mặt bằng, chưa dựng gì. Ý cũ Mỏ Đáy Lửa để dành cho [Map 7](map7-y-tuong.md).
+Ngày 2027-01-01. **Sếp đã duyệt** theo cả bốn lựa chọn khuyên ở cuối trang. Mặt bằng: [map5-mat-bang.md](map5-mat-bang.md), số trong đó mới hơn trang này. Chưa dựng gì. Ý cũ Mỏ Đáy Lửa để dành cho [Map 7](map7-y-tuong.md).
 
 ![Sơ đồ hướng A nhìn từ trên, và hai hướng còn lại](anh-map5/so-do.png)
 
@@ -156,7 +156,7 @@ Mọi số là **số đề xuất, chưa chơi thử**.
 - Chỗ nhỏ dùng lại khoảng tám khuôn. Mỗi chỗ có một thứ: bình đập được, đồ dùng lẻ hoặc dấu chỉ đường.
 - Cồn cát thấp, không che tượng vua. Cát **không** làm chậm, không có cát lún. Cát thường vô hại, chỉ Bãi Sâu mới có Sâu Cát.
 - Chỗ nhỏ nằm trong Bãi Sâu thì đặt trên nền đá, thành chỗ an toàn luôn.
-- Sáu bãi trên bản phác đang lệch về phía bắc và tây. Tới mặt bằng sẽ dời cho đều.
+- Sáu bãi trên bản phác lệch về phía bắc và tây, mặt bằng đã dời cho đều.
 
 ## Quái: 1 có sẵn, 8 mới
 | Con | Cách đánh | Kiểu đòn đã có |
@@ -344,7 +344,8 @@ Số dòng theo nhánh `map3-co-che` (1bf8f32), **không phải** `src/` trong n
 | [Escapist](https://www.escapistmagazine.com/all-elden-ring-nightreign-shifting-earth-events/) | Thưởng giữa các vùng đổi không đều, có vùng bị coi là vô ích | Bốn phường cùng số đồ, đã thử bằng máy |
 | [Tài liệu Terrain của Roblox](https://create.roblox.com/docs/reference/engine/classes/Terrain), [bài về rò bộ nhớ](https://devforum.roblox.com/t/terrainpasteregion-memory-leaks/2133522) | Có giới hạn ô mỗi lần ghi; có người báo một cách dán đất làm phình bộ nhớ | Ghi từng mảnh, thử mười trận liền |
 
-## Sếp chọn giúp
+## Sếp đã chọn
+Sếp duyệt hết theo cột bên phải, 2027-01-01.
 | # | Câu hỏi | Em khuyên |
 |---|---|---|
 | 1 | Bố cục: A Bốn Phường Quanh Vua, B Dòng Sông Chết, C Kinh Thành Liền Khối | **A** |
