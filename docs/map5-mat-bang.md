@@ -1,6 +1,6 @@
 # Map 5: Kinh Thành Cát Vùi, mặt bằng bản 2
 
-Làm lại ngày 2027-01-01 vì sếp chê bản 1 sơ sài. **Sếp đã duyệt bố cục bản 2 và sáu hình ngày 2027-01-02, nguyên văn: "Duyệt, dựng đi".** Mã khối thô đã viết, chưa dựng trong Studio: [map5-khoi-tho.md](map5-khoi-tho.md). Ý tưởng đã duyệt: [map5-y-tuong.md](map5-y-tuong.md), hướng A. Cỡ 3.600 stud.
+Làm lại ngày 2027-01-01 vì sếp chê bản 1 sơ sài. **Sếp đã duyệt bố cục bản 2 và sáu hình ngày 2027-01-02, nguyên văn: "Duyệt, dựng đi".** Khối thô đã dựng và thử trong Studio: [map5-khoi-tho.md](map5-khoi-tho.md). Ý tưởng đã duyệt: [map5-y-tuong.md](map5-y-tuong.md), hướng A. Cỡ 3.600 stud.
 
 ![Mặt bằng Map 5](anh-map5/mat-bang.png)
 
