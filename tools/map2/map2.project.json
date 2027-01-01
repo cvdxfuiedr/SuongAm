@@ -3,7 +3,7 @@
   "tree": {
     "$className": "DataModel",
     "Workspace": {
-      "$properties": { "StreamingEnabled": true, "ModelStreamingBehavior": "Improved", "StreamingMinRadius": 192, "StreamingTargetRadius": 400, "StreamOutBehavior": "Opportunistic" },
+      "$properties": { "StreamingEnabled": true, "ModelStreamingBehavior": "Improved", "StreamingMinRadius": 96, "StreamingTargetRadius": 400, "StreamOutBehavior": "Opportunistic" },
       "Terrain": { "$path": "../../art/Map2_Dat.rbxm" },
       "Map2": { "$path": "../../art/Map2_Canh.rbxm" }
     },
