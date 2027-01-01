@@ -4,7 +4,14 @@ Ngày 01/01/2027, nhánh `map4-quai-boss`. **Đây là bản nháp, sếp chưa 
 
 Luật gốc đã duyệt: [map4-y-tuong.md](map4-y-tuong.md). Chỗ đặt đo trên map: [map4-diem-dat.md](map4-diem-dat.md).
 
-Ảnh dưới đây vẽ bằng máy ngoài Studio, đúng khối và tỉ lệ. Chất liệu và ánh sáng chỉ gần đúng. Khối người xám bên phải để so cỡ.
+Bốn ảnh chụp trong map thật (bản `ce5d95a`), tầm mắt người chơi:
+
+![Tám quái, Trại Găng Rơi, ban ngày](anh-map4/quai-1-tam-quai.jpg)
+![Nữ Hoàng và năm boss nhỏ, Sân Bờ Tuyết](anh-map4/quai-2-boss.jpg)
+![Rồng Sương Trắng, Sân Bờ Tuyết](anh-map4/quai-3-rong.jpg)
+![Trại Cát Chảy, bờ Gương, ban đêm](anh-map4/quai-4-trai-dem.jpg)
+
+Các ảnh sau đây vẽ bằng máy ngoài Studio, đúng khối và tỉ lệ. Chất liệu và ánh sáng chỉ gần đúng. Khối người xám bên phải để so cỡ.
 
 ![Tám quái bờ Thật](anh-map4/quai-nhap-1-bo-that.png)
 ![Tám quái bờ Gương](anh-map4/quai-nhap-2-bo-guong.png)
