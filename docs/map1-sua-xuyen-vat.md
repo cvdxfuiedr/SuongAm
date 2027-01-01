@@ -8,12 +8,14 @@ Trước đây khối chặn tàng hình là hộp thô, lệch với hình nên
 |---|---|
 | Soi bề mặt 156.360 mảnh hình | Còn 14 mảnh hở, đều là bậc thang, khung cửa, ngưỡng đã có dốc hay lối đi riêng |
 | Khối chặn đứng cách hình quá 1,5 stud | 1 đến 2 chỗ |
-| Người R15 đâm 1.171 khuôn, 8 hướng, chạy, nhảy, lăn (41.778 lượt) | Kẹt 0, rơi 0. 15 chỗ còn chạm nhẹ lúc đâm, 9 mảnh trong đó đã vá thêm sau lượt này |
+| Người R15 đâm 1.171 khuôn, 8 hướng, chạy, nhảy, lăn (41.778 lượt) | Rơi 0. 15 chỗ người tới được còn lún vào hình; sau lượt này vá thêm 9 mảnh, chưa đâm lại cả map. Kẹt 2: một chỗ trên tháp tròn đã lấp, chỗ kia (-191, 40, 89) thử lại thì đi ra được cả 8 hướng |
 | Khối chặn tàng hình | 20.606 (hạn mức 26.000), đông nhất quanh một người 3.497 (hạn mức 3.500) |
 
 **Chỗ đông nhất còn sát hạn mức: 3.497 trên 3.500, ở giữa phố (200, 200). Thêm đồ ở phố thì chạy lại `node tests/map-lon.mjs`.**
 
 Cố ý để không chặn: cành cây mảnh dưới 1 stud; mái, chóp và đỉnh tháp mà người không lên được.
+
+Chưa đâm thử được khoảng 70 khuôn vì quanh đó không có chỗ lấy đà: núi viền `DatPhu`, phần trên `Thap` và `Cong`, `XacThap.Part#3x2x4`.
 
 Còn biết mà chưa xử lý:
 
