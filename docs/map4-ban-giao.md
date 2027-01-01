@@ -55,7 +55,7 @@ Ví dụ: `node tools/map4/dung.mjs XemMap4 khoi,kiem-duong`. Thêm `LUU=1` ở 
 ## Chỗ đặt quái, boss, rương
 [map4-diem-dat.md](map4-diem-dat.md) và `tools/map4/diem-dat.json`: tọa độ, độ cao, khoảng trống của 48 trại, 6 sân boss, 5 boss nhỏ, 16 cổng, phòng ẩn, lái buôn; kèm gợi ý chỗ đặt mốc trại và rương. Chưa đặt rương hay mốc nào.
 
-Đuôi tên khuôn: `_t` là bờ Thật, `_g` là bờ Gương. Đồ trại là `leu1` tới `leu3` (lều), `do_*` (bàn, thùng, giá, xe), `dt1` tới `dt6` (đồ riêng từng trại). `ruong_*` là **ruộng**, không phải rương.
+Đuôi tên khuôn: `_t` là bờ Thật, `_g` là bờ Gương. Mỗi trại có ba lều (`leu1` tới `leu3`), một đống lửa ngay tâm (`lua`), ba món đồ bốc từ sáu kiểu (`dt1` tới `dt6`). `do_ban`, `do_thung`, `do_gia`, `do_xe` là đồ ngoài phố. `ruong_*` là **tường rào thấp dài 22 stud**, không phải rương.
 
 Khối chặn mới đừng đặt tên `Chan` nếu là thứ code bật tắt. Khối to mà rỗng thì tách nhỏ, rồi chạy `sinh-quai.luau` để đo lại.
 
