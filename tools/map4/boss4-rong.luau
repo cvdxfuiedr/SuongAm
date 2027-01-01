@@ -1,8 +1,8 @@
 -- BOSS ĐÊM Map 4: RỒNG SƯƠNG TRẮNG, vẽ thẳng theo cỡ thật (dài khoảng 34, vai cao 10, cánh dang 40). Khung bốn chân, thêm Co, Ham, hai cánh, và bốn còng băng BangTT, BangTP, BangST, BangSP
 -- ở cổ chân: đập vỡ thì ẩn phần đó đi, rồng ngã, đầu hạ xuống cho người chơi đánh. Hai bên mõm là vết nứt tối, nơi phun hơi lạnh.
 --@nap quai4-do-nghe.luau
-BO = "t" CON(KHO_("Map4_Trum"), "RongSuongTrang", (function() local R1, R2, R3, R4 = C3(174,176,174), C3(140,144,148), C3(104,110,120), C3(70,76,88) -- vảy: lưng nhạt, bụng sẫm
-	local SU1, SU2 = C3(150,140,124), C3(104,97,90) local MA1, MA2 = C3(112,110,122), C3(84,84,98) -- sừng, màng cánh
+BO = "t" CON(KHO_("Map4_Trum"), "RongSuongTrang", (function() local R1, R2, R3, R4 = C3(222,226,226), C3(198,205,208), C3(168,178,186), C3(112,124,138) -- vảy: lưng nhạt, bụng sẫm
+	local SU1, SU2 = C3(150,140,124), C3(104,97,90) local MA1, MA2 = C3(150,176,184), C3(122,148,160) -- sừng, màng cánh
 	local function VAY(p, d, w, l, i, n) LA(p, p+d*l, w, w*0.26, ({R1,R2,R1,R3})[i%4+1], SL, n or V(0,1,0.3)) end -- một vảy to
 	local function MONG(x, y, z, s, k) for i = -1, 1 do DAI({V(x+i*0.55*k,y+0.5,z-0.5*s), V(x+i*0.75*k,y+0.62,z-1.35*s), V(x+i*0.82*k,y+0.02,z-2.05*s)}, 0.36*k, 0.05, {R3,SU2}, SL, {n=6}) end CO(V(x,y+0.5,z+0.4*s), V(x,y+0.03,z+1.3*s), 0.26*k, 0.04, SU2, SL, {n=5}) BU(V(x,y+0.45,z+0.6*s), V(x,y+0.42,z-0.9*s), 0.72*k, R3, SL, {n=7,h=V(0,1,0),d=0.6}) end
 	local function TRUOC() BU(V(1.7,7.8,-4.0), V(3.2,4.6,-3.4), 1.25, R2, SL, {n=8}) CO(V(3.15,5.0,-3.4), V(3.3,1.0,-4.4), 0.8, 0.5, R3, SL, {n=7}) BU(V(3.3,1.6,-4.3), V(3.3,0.3,-4.6), 0.62, R3, SL, {n=7}) MONG(3.3, 0, -4.9, 1, 1) for i = 0, 4 do VAY(V(2.5+i*0.18,7.4-i*0.85,-4.6+i*0.12), V(0.12,-0.95,-0.1).Unit, 1.15-i*0.1, 1.5, i, V(0.6,0.1,-1)) end for i = 0, 2 do CO(V(3.3,4.9-i*0.9,-2.9-i*0.25), V(3.7,5.6-i*1.0,-1.7-i*0.35), 0.28, 0.03, SU1, SL, {n=5}) end end

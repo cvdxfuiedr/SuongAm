@@ -89,6 +89,7 @@ Mỗi quái thường có hai bản: tên thường là bờ Thật (sứt mẻ,
 | **Bà Câu Bóng** `BaCauBong`: bà lão gù, giỏ đầy mặt nạ, cần câu dài | Hồ Gương (-658; 239) | Quăng lưỡi `MocCauNem` theo đường thẳng (1,0 giây, tầm 26), trúng thì kéo lại gần rồi quất cần (0,7 giây). Gõ cần xuống băng, ba lỗ băng nổ (0,95 giây) | Né ngang là hụt. Hụt thì bà gỡ dây 1,8 giây |
 
 ## Boss đêm: Rồng Sương Trắng (`RongSuongTrang`)
+- **Màu:** vảy trắng xám ngả băng, màng cánh xanh băng đục, sừng xám nâu.
 - **Cỡ:** dài khoảng 36 stud, vai cao 10, cánh dang 40. Sân trống 120 đủ chỗ xoay.
 - **Bốn còng băng ở chân** (`BangTT`, `BangTP`, `BangST`, `BangSP`): mỗi còng chịu 6 % máu tối đa. Vỡ hai còng thì rồng ngã 7 giây, đầu hạ xuống đất, đánh vào đầu đau gấp rưỡi. Dậy xong, hai còng đó đông lại sau 25 giây.
 - **Đòn pha 1:** vồ chân trước (0,8 giây), quật đuôi ra sau (0,9 giây, chỉ khi có người đứng sau), táp (0,7 giây).
@@ -340,6 +341,8 @@ Studio cắt vụn chỗ khối giao nhau, nên số tam giác thật cao hơn b
 |---|---|
 | `node tools/map4/xem-ngoai.mjs ra.png "VeBinhLe:Dung,KeSan:Chem:40" 8` | Xem hình không cần Studio. `DEN=1` tô đen soi dáng, `DEM=1` ánh trăng |
 | `node tools/map4/kiem-quai4.mjs` | Kiểm đủ 36 hình |
+| `node tools/map4/chup4.mjs QuaiMap4 phan quai4-linh-1,do-quai4` | Dựng, đo trong Studio (cửa sổ phải đang mở) |
+| `node tools/map4/chup4.mjs QuaiMap4 chup tools/map4/goc-quai4.json tmp/a` | Chụp trong map thật, ngày và đêm |
 | `node tools/map4/moc-quai.mjs` | Chia lại trại, rương. `--kiem` chỉ kiểm, `--hong` thử bài kiểm |
 
 Mã vẽ: `quai4-linh-1`, `quai4-linh-2` (quái), `boss4-nguoi` (năm boss nhỏ), `boss4-rong`, `boss4-nu-hoang`, `do4-vat` (đồ, cơ quan, rương). Dựng trong Studio: nạp các phần đó rồi `quai4-xem`, giống cách làm của Map 3.

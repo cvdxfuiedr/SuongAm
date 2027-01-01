@@ -1,0 +1,10 @@
+-- Chọn hướng máy quay thoáng, phía sau có cảnh, rồi bày quái ở đó. Thuộc tính Canh = "x,y,z,xa,cao,nhìn cao", DemTroi = 1 là trời đêm. In dòng "#M máy nhìn" cho chup4.mjs.
+local a = {} for s in KHO:GetAttribute("Canh"):gmatch("[^,]+") do a[#a+1] = tonumber(s) end local o = V(a[1],a[2],a[3]) local rp = RaycastParams.new() rp.FilterDescendantsInstances = {W:FindFirstChild("XemQuai")} local d0 = W:Raycast(o+V(0,6,0), V(0,-30,0), rp) if d0 then o = d0.Position end
+local tot, diem = 0, -1e9 for i = 0, 23 do local g = CF(o)*CFrame.Angles(0, i*math.pi/12, 0) local p = (g*CF(0,a[5],-a[4])).Position local m = o+V(0,a[6],0) local c = W:Raycast(m, (p-m)*1.15, rp) local s = c and -500+c.Distance or 0 for _, x in {-0.35,0,0.35} do local h = W:Raycast(o+V(0,7,0), (g*CFrame.Angles(0,x,0)).LookVector*-160, rp) s += if h then (if h.Distance < 14 then -60 elseif h.Distance < 110 then 30 else 10) else 0 end local dm = W:Raycast(p+V(0,2,0), V(0,-25,0), rp) if not dm or math.abs(dm.Position.Y-o.Y) > 4 then s -= 80 end s += KHO:GetAttribute("Huong") == i and 9999 or 0 if s > diem then tot, diem = i, s end end
+local g = CF(o)*CFrame.Angles(0, tot*math.pi/12, 0) KHO:SetAttribute("Tai", g) local p, m = (g*CF(a[4]*(a[7] or 0),a[5],-a[4])).Position, o+V(0,a[6],0) print("#M", string.format("%.1f,%.1f,%.1f %.1f,%.1f,%.1f", p.X, p.Y, p.Z, m.X, m.Y, m.Z), "hướng", tot, "điểm", math.floor(diem))
+do
+--@nap quai4-xem.luau
+end
+-- trời: số lấy từ thoi-tiet.luau (Bờ Gương và trận đêm)
+local CT = L:FindFirstChild("TroiThu4") if CT then CT:Destroy() end for k, v in {ClockTime = 15.2, Brightness = 3.1, Ambient = C3(46,50,62), OutdoorAmbient = C3(62,69,86), ExposureCompensation = -0.3} do L[k] = v end
+if KHO:GetAttribute("DemTroi") == 1 then for k, v in {ClockTime = 0.5, Brightness = 3.1*0.72, Ambient = C3(112,118,136), OutdoorAmbient = C3(124,132,156), ExposureCompensation = 0.2} do L[k] = v end local c = Instance.new("ColorCorrectionEffect") c.Name, c.TintColor, c.Saturation, c.Parent = "TroiThu4", C3(236,241,255), -0.18, L end

@@ -7,8 +7,10 @@ local function DAT(ten, dang, goc) if ten == "Nguoi" then NGUOI(goc) return end 
 	local function khung(t) if w[t] then return w[t] end local a, c = d[t] or {0,0,0}, cha[t] if c and not kh[c] then c = nil end w[t] = (c and khung(c)*kh[c]:ToObjectSpace(kh[t]) or base*kh[t])*G(a[1],a[2],a[3]) return w[t] end
 	local lo, cao, xa = 1e9, 0, 0 for _, bp in mo:GetChildren() do local t = bp.Name if d.an and d.an[t] then bp:Destroy() continue end for _, p in bp:GetDescendants() do if p:IsA("BasePart") and p.Name ~= "Khop" then p.CFrame = if kh[t] then khung(t)*kh[t]:ToObjectSpace(p.CFrame) else goc*p.CFrame for i = 0, 7 do local q = goc:PointToObjectSpace((p.CFrame*CF(p.Size*V(i%2-0.5,i//2%2-0.5,i//4-0.5))).Position) lo, cao, xa = math.min(lo,q.Y), math.max(cao,q.Y), math.max(xa,-q.Z) end end end if bp:FindFirstChild("Khop") then bp.Khop:Destroy() end end
 	mo.Parent = g print(ten, dang, string.format("thấp %.1f cao %.1f vươn trước %.1f", lo, cao, xa)) end
+-- "Tai" (CFrame) = đứng ở đâu trong map, mỗi con tự dò mặt đất dưới chân; bỏ trống thì đứng quanh gốc tọa độ
+local TAI = KHO:GetAttribute("Tai") local function CHO(x, z) if not TAI then return nil end local q = TAI*CF(x,0,z) local rp = RaycastParams.new() rp.FilterDescendantsInstances = {g} local t = W:Raycast(q.Position+V(0,7,0), V(0,-40,0), rp) return t and q-q.Position+t.Position or q end
 local DAT0 = (function() local t = W:Raycast(V(0,60,-3), V(0,-90,0)) return t and t.Position.Y or 0 end)() -- mặt đất địa hình không nằm đúng 0
 local ds, cach, x = (KHO:GetAttribute("Xem") or "XaThu:Dung"):split(","), KHO:GetAttribute("Cach") or 9, 0
-for i, q in ds do local a = q:split(":") DAT(a[1], a[2] or "Dung", CF((i-(#ds+1)/2)*cach, DAT0, 0)*G(0, tonumber(a[3] or 0), 0)) end
-if not KHO:GetAttribute("KhongNguoi") then NGUOI(CF((-(#ds+1)/2+0.35)*cach, DAT0, -1)) end
+for i, q in ds do local a = q:split(":") DAT(a[1], a[2] or "Dung", (CHO((i-(#ds+1)/2)*cach, 0) or CF((i-(#ds+1)/2)*cach, DAT0, 0))*G(0, tonumber(a[3] or 0), 0)) end
+if not KHO:GetAttribute("KhongNguoi") then local nx = KHO:GetAttribute("NguoiX") or (-(#ds+1)/2+0.35)*cach NGUOI(CHO(nx, -1) or CF(nx, DAT0, -1)) end
 if KHO:GetAttribute("Den") then for _, p in g:GetDescendants() do if p:IsA("BasePart") then if p:IsA("PartOperation") then p.UsePartColor = true end p.Color, p.Material = C3(6,6,7), M.SmoothPlastic end end end -- bóng đen để soi dáng

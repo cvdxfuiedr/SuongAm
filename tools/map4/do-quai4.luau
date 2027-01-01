@@ -1,0 +1,6 @@
+-- Đo trong Studio: khối, tam giác thật, khối lơ lửng, chân chạm đất của quái, boss, đồ Map 4. Chạy sau khi dựng xong các phần quai4-linh-*, boss4-*, do4-vat.
+local SS = game:GetService("ServerStorage")
+--@chep ../map3/kiem-quai.luau | local HONGCAT | local function KHOI(
+local loi, n = 0, 0 for _, kn in {"Map4_Quai","Map4_Trum","Map4_Do"} do local ds = SS:FindFirstChild(kn) and SS[kn]:GetChildren() or {} table.sort(ds, function(a, b) return a.Name < b.Name end) for _, k in ds do n += 1 local kh, tg, ch = 0, 0, {}
+	for _, p in k:GetDescendants() do if p:IsA("BasePart") and p.Name ~= "Khop" then kh += 1 tg += p:IsA("PartOperation") and p.TriangleCount or 12 if not p.Anchored or p.CanCollide or p.CanQuery or p.CanTouch then loi += 1 print("LỖI va chạm", k.Name, p.Name) end if p.Parent.Name:sub(1,4) == "Chan" then ch[p.Parent.Name] = ch[p.Parent.Name] or {} table.insert(ch[p.Parent.Name], p) end end end
+	local s = "" for t, c in ch do local y = THAP(c) s ..= string.format(" %s %.2f", t, y) if y > 0.2 or y < -0.35 then loi += 1 print("LỖI chân", k.Name, t, y) end end if (k:GetAttribute("Lo") or 0) ~= 0 then loi += 1 print("LỖI lơ lửng", k.Name) end if kh > 52 or tg > 50000 then loi += 1 print("LỖI nặng", k.Name) end print("#Q", k.Name, kh, tg, s) end end print("con", n, "lỗi", loi)

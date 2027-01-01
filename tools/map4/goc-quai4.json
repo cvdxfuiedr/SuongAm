@@ -1,0 +1,15 @@
+[
+{"ten":"tám quái bờ Thật","xem":"VeBinhLe:Dung,KiemSiGuong:Dung,ThayDenBang:Dung,LinhVoBang:Dung,TuongCanh:Dung,KhanGia:Dung,ThoKinhRong:Dung,ChoKeoXe:Dung:35","cach":5,"canh":"-134,40,928,30,7,4","dem":[0,1]},
+{"ten":"tám quái bờ Gương","xem":"VeBinhLe_g:Dung,KiemSiGuong_g:Dung,ThayDenBang_g:Dung,LinhVoBang_g:Dung,TuongCanh_g:Dung,KhanGia_g:Dung,ThoKinhRong_g:Dung,ChoKeoXe_g:Dung:35","cach":5,"canh":"-872,12,10,30,7,4","dem":[1]},
+{"ten":"Kẻ Gác Quan Tài","xem":"CanhMoKiem:Dung:15","canh":"-404,40,1200,17,7,5.5","nguoiX":6,"dem":[0,1]},
+{"ten":"Thợ Cắt Băng","xem":"ThoCatBang:Dung:15","canh":"1089,40,476,20,7.5,6.5","nguoiX":7,"dem":[0,1]},
+{"ten":"Bà Câu Bóng","xem":"BaCauBong:Dung:15","canh":"-658,0.2,239,21,7.5,7","nguoiX":7,"dem":[0,1]},
+{"ten":"Bóng Sau Gương","xem":"BongSauGuong:Dung:10","canh":"-1081,40,-660,18,7,6","nguoiX":7,"dem":[1]},
+{"ten":"Kẻ Săn Trong Sương","xem":"KeSan:Dung:15","canh":"528,40,-1065,17,7,5","nguoiX":6,"dem":[1]},
+{"ten":"Rồng, Sân Bờ Tuyết","xem":"RongSuongTrang:Phun:35","canh":"-805,12,740,42,9,8","nguoiX":18,"dem":[0,1]},
+{"ten":"Rồng ngã, Sân Bậc Kính","xem":"RongSuongTrang:Nga:20","canh":"-135,40,-898,40,9,6","nguoiX":18,"dem":[1]},
+{"ten":"Nữ Hoàng, Cung Gương","xem":"NuHoangGuong:Dung:10","canh":"0,12,0,24,7.5,7","nguoiX":8,"dem":[0,1]},
+{"ten":"cơ quan, rương đôi","xem":"GuongXoay:Dung:20,BangTreo:Dung,CanCuaKet:Dung:20,RuongDoiThat:Dung:25,RuongDoiGuong:Dung:25,CotBangMoc:Dung","cach":8,"canh":"-134,40,928,34,8,5","dem":[0]},
+{"ten":"vũ khí, món dùng, bùa","xem":"KiemCong:Dung:-60,DaSuoi:Dung,BotSoi:Dung,BuaManhGuongNut:Dung,BuaBanSoi:Dung,BinhKinhNem:Dung,MocCauNem:Dung","cach":2.4,"canh":"-134,40,928,12,5,1.2","nguoi":false,"dem":[0]},
+{"ten":"trại bờ Gương: lính vỏ, thợ kính, chó","xem":"ThoKinhRong_g:Dung:-20,LinhVoBang_g:Dung:10,KiemSiGuong_g:Dung:25,ChoKeoXe_g:Dung:40","cach":7,"canh":"-620,40,-911,20,7,4","dem":[1]}
+]
