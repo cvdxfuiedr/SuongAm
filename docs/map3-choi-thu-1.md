@@ -70,7 +70,14 @@ Boss nhỏ và boss ngoài map, chỉ giảm con đánh lâu (giây, cấp 3, đ
 | Lợn Than (Map 2) | 1550 → 1150 | 75 / 57 / 54 | 46 / 42 / 34 |
 | Bà Mối Tổ Quạ (Map 2) | 1650 → 1350 | 46 / 47 / 39 | 39 / 38 / 32 |
 
-Vị Vua Rỗng và Đại Tư Tế Tàn Lửa còn quá khó với một người (thắng 34% và 25%, máu mới thì 62% và 56%). Mới giảm máu; giảm thêm sát thương là đề xuất, chưa sửa.
+Vị Vua Rỗng và Đại Tư Tế Tàn Lửa còn quá khó với một người (thắng 34% và 25%, máu mới thì 62% và 56%). Đã giảm thêm sát thương, xem bảng dưới.
+
+Sát thương hai con này (`MobConfig.KINDS`, số `dmg`), tỉ lệ thắng một người, cũ → mới, đo bằng `tests/lib/do-dmg.luau`:
+
+| Boss | dmg | Cấp 3, đồ 1 | Cấp 4, đồ 2 | Nóc tháp (bậc 2): cấp 5, đồ 2 | Nóc tháp: cấp 8, đồ 3 |
+|---|---|---|---|---|---|
+| Vị Vua Rỗng | 1,95 → 1,75 | 70% → 81% | 86% → 91% | 66% → 70% | 92% → 95% |
+| Đại Tư Tế Tàn Lửa | 2,2 → 1,75 | 56% → 82% | 76% → 91% | 54% → 79% | 88% → 95% |
 
 ### Sương Đặc, Vật Tế: giữ khó như cũ
 

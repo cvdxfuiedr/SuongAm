@@ -315,7 +315,7 @@ M.KINDS = {
 
 	-- ===== boss lớn trên nóc lâu đài =====
 	VuaGiaSat = {
-		big = true, ten = "Q_VuaGiaSat", hp = 1750, dmg = 1.95, poise = 109, radius = 2.4, height = 10, team = { 1, 2, 2.85 },
+		big = true, ten = "Q_VuaGiaSat", hp = 1750, dmg = 1.75, poise = 109, radius = 2.4, height = 10, team = { 1, 2, 2.85 },
 		walk = 6, run = 19, strafe = 7, turn = math.rad(380),
 		sight = 70, ring = 13, close = 6.6, startAt = 10,
 		cool = { 0.7, 1.4 },
@@ -324,7 +324,7 @@ M.KINDS = {
 		attacks = { VuaChem = 4, VuaNen = 2, VuaLao = 3, VuaXoay = 2 },
 	},
 	DaiTuTe = {
-		big = true, ten = "Q_DaiTuTe", hp = 2100, dmg = 2.2, poise = 104, radius = 2.2, height = 10, team = { 1, 2.05, 2.85 }, ranged = true,
+		big = true, ten = "Q_DaiTuTe", hp = 2100, dmg = 1.75, poise = 104, radius = 2.2, height = 10, team = { 1, 2.05, 2.85 }, ranged = true,
 		walk = 5, run = 14, strafe = 6, back = 10, turn = math.rad(300),
 		sight = 70, ring = 22, near = 13, far = 34, close = 5, startAt = 48,
 		backFor = 1.3,
