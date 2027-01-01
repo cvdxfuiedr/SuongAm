@@ -58,7 +58,7 @@ for _, e in o do soO += 1 if #e.cho == 0 then continue end table.clear(goc)
 				local q = r.Position local f = W:Raycast(V(q.X+u.X*0.8, y+7, q.Z+u.Z*0.8), V(0,-12,0), rc) if f and f.Position.Y >= q.Y-0.7 then continue end
 				local nen = f and math.min(math.max(f.Position.Y, y), y+2) or y if VUONG(CFrame.lookAt(V(q.X, nen+2.85, q.Z), V(q.X, nen+2.85, q.Z)+u)) then continue end
 				local ma, st = r.Instance, r.Instance.Size local a1, a2, a3 = st.X, st.Y, st.Z if a1 > a2 then a1, a2 = a2, a1 end if a2 > a3 then a2, a3 = a3, a2 end if a1 > a2 then a1, a2 = a2, a1 end
-				local ld if a1 < 0.2 then ld = "vải, tấm mỏng dưới 0,2 stud" elseif a3 < 1.6 then ld = "vụn nhỏ hơn 1,6 stud" elseif a2 < 0.5 then ld = "que mảnh dưới 0,5 stud" elseif h == 1 and not (hv[2] and goc[hv[2].Instance] == goc[ma]) then ld = "thấp dưới 2 stud, chân bước qua" end
+				local ld if a1 < 0.2 then ld = "vải, tấm mỏng dưới 0,2 stud" elseif a3 < 1.6 then ld = "vụn nhỏ hơn 1,6 stud" elseif a2 < 0.5 then ld = "que mảnh dưới 0,5 stud" elseif h == 1 and not (hv[2] and goc[hv[2].Instance] == goc[ma] and hv[2].Distance-r.Distance < 1.5) then ld = "thấp dưới 2 stud, chân bước qua" end
 				if ld then local e = PHU[ld] if not e then e = {n = 0, v = {}} PHU[ld] = e end if not e.v[goc[ma]] then e.v[goc[ma]] = true e.n += 1 end continue end
 				GHI(LUN, goc[r.Instance], sau, V(q.X,q.Y,q.Z), h) MANH[r.Instance] = goc[r.Instance] if h == 5 then CAO[r.Instance] = true end end
 			if rC and not trong and rC.Instance ~= T and dc < L-2 and dv-dc > 1.5 then local sau = (dv-dc)*math.abs(rC.Normal:Dot(u)) if sau > 1.5 then if #W:GetPartBoundsInRadius(rC.Position, 1.5, ov) == 0 then GHI(CACH, rC.Instance, sau, rC.Position, 3) end end end end
